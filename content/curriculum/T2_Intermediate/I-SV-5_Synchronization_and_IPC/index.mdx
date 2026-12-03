@@ -115,7 +115,7 @@ Three rules of thumb follow from that table:
 
 - **If the waiter might arrive late, the tool must remember.** Use a mailbox, a semaphore created with 0 keys (each `put(1)` is banked until a `get(1)` takes it, §15.3.1–§15.3.3), or a flag you `wait` on. A bare event cannot do it.
 - **If data moves, the data is the signal.** A mailbox `get()` returns exactly when the item arrives, so you do not need a separate event.
-- **Between UVM components, connect TLM ports** instead of passing mailbox or event handles around. A `uvm_tlm_fifo` is a component that stores transactions, in the order they arrived, behind exports such as `put_export` and `get_peek_export` (in the Accellera reference implementation, a `local mailbox #(T)`). A `uvm_tlm_analysis_fifo` is unbounded, so the analysis `write()` that feeds it never blocks (IEEE 1800.2-2020 §12.2.8.2–§12.2.8.3). [I-UVM-2B: TLM Connections](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index) teaches them.
+- **Between UVM components, connect TLM ports** instead of passing mailbox or event handles around. A `uvm_tlm_fifo` is a component that stores transactions, in the order they arrived, behind endpoints named `put_export` and `get_peek_export` (in the Accellera reference implementation, a `local mailbox #(T)`). Despite their names, those two endpoints are imps (uvm-core 2020.3.1, `uvm_tlm_fifo_base.svh`), which implement the call, not exports, which only forward it. A `uvm_tlm_analysis_fifo` is unbounded, so the analysis `write()` that feeds it never blocks (IEEE 1800.2-2020 §12.2.8.2–§12.2.8.3). [I-UVM-2B: TLM Connections](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index) teaches them.
 
 ### Three patterns you will build again and again
 

@@ -376,7 +376,7 @@ wait fork;                           // waits for every immediate child process
 />
 
 Why each detail is there:
-- **`bg.kill()`** stops the background sequence explicitly (§14.2.5.11). Without it, the run phase kills the process that started `bg` when the objection drops, and uvm-core 2020.3.1 reacts with a warning (see Push Further).
+- **`bg.kill()`** stops the background sequence explicitly (§14.2.5.11). Without it, the run phase kills the process that started `bg` when the objection drops, and uvm-core 2020.3.1 reacts with a warning (see Push Further). A cooperative alternative, a stop bit that `bg` checks and then `wait fork`, is shown on the next page in [The shapes of body(): practitioner patterns](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer#the-shapes-of-body-practitioner-patterns).
 - **The isolation wrapper `fork begin … end join`.** `disable fork` terminates *every* descendant of the calling process (§9.6.3), not just the branches of the last fork. Without the wrapper it would also kill `bg` and any other child started earlier in the same `body()`.
 - **`automatic int k = i`.** Branches of a `join_none` start only after the loop has moved on, so a branch that read `i` directly would see a later value. A variable declared at the top of the `fork` is initialized each time execution enters the fork, before its branch is spawned, which gives every branch its own copy (§9.3.2 uses exactly this idiom).
 - **`wait fork`** waits for every *immediate* child process of the caller (§9.6.1), including an endless `bg` forked earlier. Use it only when every child forked so far in this process is meant to finish, or isolate the forks you want to wait for with `fork begin … end join`.

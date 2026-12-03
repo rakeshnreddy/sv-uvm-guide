@@ -211,7 +211,7 @@ export const PROJECT_BRIEFS: readonly ProjectBrief[] = [
     dut: {
       name: 'ALU with flags',
       description:
-        'The M3 ALU extended to op[2:0] with five legal operations (ADD, SUB, AND, OR, XOR) and three reserved encodings, plus a carry flag and a zero flag. Reuse the M3 environment.',
+        'The M3 ALU extended to op[2:0] with five legal operations (ADD, SUB, AND, OR, XOR) and three reserved encodings, plus a carry flag and a zero flag. Reuse the M3 environment. This project needs a finished M3 project, because it adds coverage closure to the M3 environment and scoreboard. On the Practitioner route, do the coverage-advanced-1 lab at the SystemVerilog deep dives step, and come back to this project after the Scoreboards, VIP and multi-agent environments step, where you build M3.',
     },
     requiredFeatures: [
       'A vplan excerpt of six rows written before any code: operations, operand corners (0, all ones, alternating bits), operation crossed with corners, carry out of ADD, zero results, and back-to-back operations.',
@@ -233,6 +233,7 @@ export const PROJECT_BRIEFS: readonly ProjectBrief[] = [
       'I-SV-3A_Functional_Coverage_Fundamentals/coverage-options',
       'I-SV-3B_Advanced_Functional_Coverage/closure-workflow',
       'I-SV-3B_Advanced_Functional_Coverage/linking-coverage',
+      'A-UVM-6_Scoreboards_and_Reference_Models/index',
     ],
     labs: ['coverage-advanced-1', 'randomization-advanced-1'],
     stretch: [

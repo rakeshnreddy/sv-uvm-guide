@@ -77,7 +77,7 @@
   {
     "id": "isv2b-rm-16",
     "question": "In uvm-core 2020.3.1, why does adding a component usually not shift other components' run_phase stimulus?",
-    "answer": "uvm-core reseeds each component in new(), each component's task-phase process, and each sequence and item in set_item_context, from a hash of type name, full name and uvm_global_random_seed. Seeds follow names, not creation order (uvm-core impl.)."
+    "answer": "uvm-core reseeds each component in new(), each component's phase process before every phase callback, and each sequence and item in set_item_context, from a hash of type name, full name and uvm_global_random_seed. Seeds follow names, not creation order (uvm-core impl.)."
   },
   {
     "id": "isv2b-rm-17",

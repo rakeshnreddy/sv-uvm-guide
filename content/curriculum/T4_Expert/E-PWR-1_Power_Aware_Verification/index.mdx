@@ -565,7 +565,7 @@ An **objection** keeps a phase alive; it does not protect the traffic ([I-UVM-1C
   ]}
 />
 
-The fatal's text in uvm-core 2020.3.1 is `Default timeout of <time> hit, indicating a probable testbench issue`, or `Explicit timeout` when `set_timeout` was called. The time prints with `%0t`, so with this bench's time format it reads `Explicit timeout of 100000 ns hit`. To find the objection that never dropped, rerun with `+UVM_OBJECTION_TRACE`; uvm-core prints the list of outstanding objections at the timeout only with `+UVM_PHASE_TRACE` (both are uvm-core 2020.3.1 implementation, not IEEE 1800.2).
+The fatal's text in uvm-core 2020.3.1 is `Default timeout of <time> hit, indicating a probable testbench issue`, or `Explicit timeout` when the timeout in force is not the 9200 s default (set here by `set_timeout`, or by `+UVM_TIMEOUT`; see the who-wins table under "Expert: the global timeout and hung power tests", and [I-UVM-1C](/curriculum/T2_Intermediate/I-UVM-1C_UVM_Phasing/index) for the details). The time prints with `%0t`, so with this bench's time format it reads `Explicit timeout of 100000 ns hit`. To find the objection that never dropped, rerun with `+UVM_OBJECTION_TRACE`; uvm-core prints the list of outstanding objections at the timeout only with `+UVM_PHASE_TRACE` (both are uvm-core 2020.3.1 implementation, not IEEE 1800.2).
 
 ### Power-aware assertions
 
@@ -606,7 +606,7 @@ What each one catches:
   - a reset sets `reset_seen`, and once `ever_off` is 1 it also clears `restored`, because a reset wipes an earlier restore;
   - a restore sets `restored`.
 
-  So after a power loss the release is legal only after power, then reset, then restore. Before the first power loss, the PMU's release of the power-on reset leaves `restored` at 1, so a release with no power loss in between (a light sleep, Kata 2) is legal.
+  So after a power loss the release is legal only after power, then reset, then restore. That rule fits this page's PD_CPU, whose retention element stays on the always-on supply, so every wake after a power loss has a saved value to restore. A domain that can also lose its retention supply has a cold wake with no restore ([I-SV-8](/curriculum/T2_Intermediate/I-SV-8_Power_Intent_and_UPF/index)'s RUN → OFF → RUN); this checker would flag it, so such a domain needs the extension under "Expert: retention corner cases". Before the first power loss, the PMU's release of the power-on reset leaves `restored` at 1, so a release with no power loss in between (a light sleep, Kata 2) is legal.
 - `a_no_x_into_top`: any leak, whatever its cause: `rsp_valid` must never be X, and the data must be known whenever `rsp_valid` is 1. This is the catch-all; the others say *which* step was wrong.
 
 The assertions report through `` `uvm_error ``, so a failure counts in the UVM report summary and fails the test, like any other check in the bench.
@@ -702,6 +702,16 @@ The actions are only half of it. Power verification also asks which **power stat
     { from: "off", to: "parked", style: "causal", label: "PWR_ON" }
   ]}
 />
+
+These states are not the supply states of [I-SV-8](/curriculum/T2_Intermediate/I-SV-8_Power_Intent_and_UPF/index) (RUN, RET and OFF); they are derived from the PMU's events. The mapping:
+
+| I-SV-8 state | This page |
+|---|---|
+| RUN (primary on) | `PD_RUN`, or `PD_PARKED` while isolation is on |
+| RET (primary off, retention supply on) | `PD_OFF`: this page's PD_CPU keeps its retention element on the always-on supply, so every power-off here is a RET |
+| OFF (primary and retention supply off) | not modelled here; it would also show as `PD_OFF` |
+
+`PD_PARKED` is the powered, isolated step that each of I-SV-8's arrows passes through. So the illegal bin `released_while_off` forbids releasing isolation while the domain is still unpowered; it does not forbid I-SV-8's OFF → RUN wake, which this bench would see as `PD_OFF => PD_PARKED => PD_RUN`.
 
 The covergroup and the code that derives the state:
 
@@ -2033,7 +2043,7 @@ Each case below is tool-dependent in its details, so check your simulator's powe
 - **Save while off** saves X (or whatever the corrupted value is); `a_save_while_on` catches it.
 - **Restore before power is back** restores into an unpowered register, which stays corrupted; `a_restore_while_on` catches it.
 - **Reset and restore together:** which one wins is not something to rely on; keep them in separate cycles, as this page does.
-- **The retention supply itself switched off** loses the saved value too.
+- **The retention supply itself switched off** loses the saved value too. This is [I-SV-8](/curriculum/T2_Intermediate/I-SV-8_Power_Intent_and_UPF/index)'s deep-sleep state OFF, which this page does not model. The next wake is a cold wake: power, reset and release, with no restore. `a_release_after_wake` as written would flag it, because a power loss clears `restored` and nothing sets it again. To cover such a domain, the checker needs to know whether retention survived: for example, a flag for "retention supply lost" that lets a reset alone satisfy the release, or a separate assertion for the cold wake. Keep the current rule for the retention wake. The cold wake, RET → OFF and the illegal OFF → RET from I-SV-8's state table are extensions you can add in the same pattern.
 - **A register not listed in the retention strategy's elements** is not retained, however the RTL names it. When a "retained" register comes back X, check the strategy first.
 - **Partial corruption.** IEEE 1801-2018 §4.8 defines simulation states (simstates) between full operation and full corruption, so a domain can be "on" for some behaviour and corrupted for other behaviour. Which simstates a given power state uses comes from the UPF.
 

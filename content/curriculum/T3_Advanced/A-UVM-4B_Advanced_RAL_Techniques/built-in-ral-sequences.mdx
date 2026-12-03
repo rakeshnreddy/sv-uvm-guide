@@ -1075,7 +1075,7 @@ A block of 200 32-bit registers costs about 25 600 frontdoor accesses for bit-ba
 
 ### Expert: making a false pass loud
 
-The skip warnings carry the sequence's class name as their ID, and the access sequence also uses that ID for legitimate skips ("has only RO fields … skipping"). Promoting the whole ID to an error would fail clean read-only registers, so match the message text instead with a report catcher (IEEE 1800.2-2020 §6.6; [I-UVM-1D](/curriculum/T2_Intermediate/I-UVM-1D_Reporting_and_Run_Control/index) teaches catchers):
+The skip warnings carry the sequence's class name as their ID, and the access sequence also uses that ID for legitimate skips ("has only RO fields … skipping"). Promoting the whole ID to an error would fail clean read-only registers, so match the message text instead with a report catcher (IEEE 1800.2-2020 §6.6). A report catcher is a callback the report server calls for each report before it counts it. In the snippet, `catch()` raises the matching warnings to `UVM_ERROR` with `set_severity` and returns `THROW`, which passes the changed report on to be printed and counted; `uvm_report_cb::add(null, c)` registers it type-wide, so it sees reports from every report object (§10.7.2.3.1). [E-DBG-1: Report catchers](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index#report-catchers-narrow-counted-audited) teaches catchers in full, and [I-UVM-1D](/curriculum/T2_Intermediate/I-UVM-1D_Reporting_and_Run_Control/index) shows where they sit in the report pipeline:
 
 ```systemverilog
 // snippet: turn "no backdoor" skips into errors; add before the access tests start
@@ -1378,7 +1378,8 @@ UVM_ERROR … [RegModel] Register "ral.CTRL" value read from DUT (0x000000000000
 - [A-UVM-4B: Advanced RAL Techniques](/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index): memories, multiple maps and the mirror-mismatch checklist.
 - [A-UVM-4A: RAL Fundamentals](/curriculum/T3_Advanced/A-UVM-4A_RAL_Fundamentals/index): building the model, access policies, reset values and maps.
 - [I-UVM-2C: Configuration and Resources](/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index): the resource database behind the exclusions.
-- [I-UVM-1D: Reporting and Run Control](/curriculum/T2_Intermediate/I-UVM-1D_Reporting_and_Run_Control/index): report catchers, used above to make a false pass loud.
+- [I-UVM-1D: Reporting and Run Control](/curriculum/T2_Intermediate/I-UVM-1D_Reporting_and_Run_Control/index): the report pipeline and the error counts that decide pass or fail.
+- [E-DBG-1: Report catchers](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index#report-catchers-narrow-counted-audited): report catchers, used above to make a false pass loud.
 - [E-SOC-1: SoC-Level Verification Strategies](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index): register testing across a whole chip.
 
 <NextLesson />

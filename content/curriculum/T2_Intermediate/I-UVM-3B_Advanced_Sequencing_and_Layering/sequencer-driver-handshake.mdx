@@ -775,7 +775,7 @@ The same knobs as a table, with the trap each one hides:
 
 | Knob | In IEEE 1800.2-2020? | What uvm-core 2020.3.1 does | Trap, or what it gives you |
 | --- | --- | --- | --- |
-| `uvm_root::get().set_timeout(...)` | yes, Annex F.7.3.3; the default value is left implementation specific | default 9200 s; "Explicit timeout of … hit" when set | the `time` value is scaled by the time unit of the code that wrote it: compile your code and `uvm_pkg` with the same timescale |
+| `uvm_root::get().set_timeout(...)` | yes, Annex F.7.3.3; the default value is left implementation specific | default 9200 s; "Explicit timeout of … hit" when the value in force is not 9200 s | the `time` value is scaled by the time unit of the code that wrote it: compile your code and `uvm_pkg` with the same timescale |
 | `+UVM_TIMEOUT=<integer>,<YES or NO>` | no, not in Annex G | reads the value with `%d` | `+UVM_TIMEOUT=10us,NO` is read as 10, not 10 µs, and the `NO` is lost |
 | `+UVM_OBJECTION_TRACE` | no, not in Annex G | logs every raise and drop | none: it shows who keeps the phase alive |
 | probes in `pre_abort()` | yes, §13.1.4.6 | called on every component when a `UVM_EXIT` action, such as the timeout fatal, ends the run | none: one line per sequencer names the blocked side without a rerun |

@@ -509,7 +509,7 @@ Each state and each arrow becomes a scenario in the verification plan:
 | OFF → RET (illegal) | negative test | the PMU refuses it, or an assertion flags it |
 | each state | state coverage | every state is reached, and each legal arrow is taken at least once |
 
-Coding these checks and the coverage in a UVM testbench is the job of [E-PWR-1](/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index).
+[E-PWR-1](/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index) codes the first row, the retention cycle RUN → RET → RUN, as a UVM testbench with assertions and state coverage, and adds a light sleep (isolate and release with no power-off). Its CPU domain keeps the retention supply on, so it has no OFF state of this kind: the cold wake, RET → OFF and the OFF → RET negative test follow the same pattern, and E-PWR-1 names them as extensions. It also uses its own state names, derived from the PMU's events; it maps them to RUN, RET and OFF.
 
 **Power state tables (PSTs) are legacy.** Older UPF lists legal supply combinations in a table: `create_pst` names supply *ports or nets*, and `add_pst_state` gives one row of *port states* (declared with `add_port_state`). The PST was marked legacy in 1801-2013, and §6.23 of 1801-2018 still lists it as legacy. Its job was static analysis, such as deciding where isolation and level shifters are needed. It does not drive power-aware simulation: the simulator follows the supply values and the simstates of the current power states. You will meet PSTs in older IP; do not start new UPF with them.
 
@@ -594,7 +594,7 @@ Each of these wrong orders produces a specific bug:
   rule="Stop the clock, isolate, save and power off; then power on, reset, restore, restart the clock, and release isolation last."
   code={"set_isolation iso_cpu -domain PD_CPU -applies_to outputs \\\n  -isolation_supply_set SS_AON -clamp_value 0 \\\n  -isolation_signal cpu_iso_en -isolation_sense high -location parent"}
   mistake="Powering the isolation cells from the switched supply (-isolation_supply_set SS_CPU): they lose power with the CPU and drive X instead of the clamp."
-  inTestbench="E-PWR-1 turns each legal power-state transition into a power-cycle sequence, checks the order with power-aware assertions (isolation on before power drops), and covers every state and arrow."
+  inTestbench="E-PWR-1 turns the retention cycle and a light sleep into power-cycle sequences, checks the order with power-aware assertions (isolation on before power drops), and covers the states and transitions of that cycle; the cold wake and deep sleep are left as extensions."
 >
   <ArchitectureDiagram
     title="Safe order for one power cycle of PD_CPU"
@@ -1398,7 +1398,7 @@ A GPU domain has three states: `ON` (full voltage), `LOW` (reduced voltage, sims
 | OFF → LOW | illegal (not listed) | negative test, as above |
 | each state reached, each legal arrow taken | coverage | transition coverage on the domain state, with illegal arcs as illegal bins |
 
-The two illegal arcs come from the transitions that are *not* in the list. The simstate `CORRUPT_STATE_ON_CHANGE` adds a scenario of its own: LOW is safe only if no state changes while the voltage is reduced. The coverage and assertions themselves are written in [E-PWR-1](/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index).
+The two illegal arcs come from the transitions that are *not* in the list. The simstate `CORRUPT_STATE_ON_CHANGE` adds a scenario of its own: LOW is safe only if no state changes while the voltage is reduced. [E-PWR-1](/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index) shows how to write such coverage and assertions for a CPU domain with retention; the same pattern (state coverage with illegal bins, ordering assertions) applies to this GPU domain.
 
 </details>
 

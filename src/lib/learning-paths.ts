@@ -399,7 +399,10 @@ export const LEARNING_ROUTES: readonly LearningRoute[] = [
         summary:
           'Model registers with RAL, keep the mirror in step with explicit prediction, and choose frontdoor or backdoor access.',
         modules: [{ id: 'A-UVM-4A_RAL_Fundamentals' }, { id: 'A-UVM-4B_Advanced_RAL_Techniques' }],
-        practice: [lab('ral-mirror-bug')],
+        practice: [
+          lab('ral-mirror-bug'),
+          { kind: 'project', href: '/projects#project-m7', label: 'M7 project: APB register block with an explicit predictor' },
+        ],
         milestones: ['M7'],
       },
       {
@@ -455,7 +458,7 @@ export const LEARNING_ROUTES: readonly LearningRoute[] = [
           { id: 'E-CUST-1_UVM_Methodology_Customization' },
           { id: 'E-PERF-1_UVM_Performance' },
         ],
-        practice: [lab('debug-waveform-trigger'), lab('methodology-custom-phase')],
+        practice: [lab('debug-waveform-trigger'), lab('methodology-custom-phase'), lab('uvm-performance-1')],
       },
       {
         id: 'formal-pss-power',

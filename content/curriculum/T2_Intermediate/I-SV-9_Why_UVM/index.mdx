@@ -315,6 +315,8 @@ uvm_analysis_port #(fifo_item) ap;   // built in build_phase: ap = new("ap", thi
 ap.write(t);                         // in run_phase, once per observed item
 
 // snippet: fifo_env::connect_phase
+// Shortcut for brevity: legal, but it reaches inside the agent.
+// A reusable env promotes through the agent's own ap (I-UVM-2B).
 agt.mon.ap.connect(sb.item_imp);         // an analysis imp the scoreboard declares
 agt.mon.ap.connect(cov.analysis_export); // uvm_subscriber's built-in imp
 ```
@@ -484,7 +486,7 @@ Put the two benches next to each other. On the left, the hand-built bench after 
 | `fifo_mon` | `uvm_monitor` with a `uvm_analysis_port` | §13.5, §12.2.10.1 |
 | Mailboxes `mon2sb`, `mon2cov` | One analysis port connected to analysis imps or exports | §12.2.10 |
 | `fifo_sb` | `uvm_scoreboard` (an empty base class: the reference model and the compare stay your code) | §13.6 |
-| `fifo_cov` | `uvm_subscriber` (an analysis export plus a `write` you define) | §13.9 |
+| `fifo_cov` | `uvm_subscriber` (an analysis imp named `analysis_export`, plus a `write` you define) | §13.9 |
 | (no equivalent) | `uvm_agent`: sequencer, driver and monitor grouped for active or passive reuse | §13.4 |
 | `fifo_env` | `uvm_env` | §13.3 |
 | `fifo_test` | `uvm_test`, chosen at run time with `+UVM_TESTNAME` | §13.2, Annex G.2.1 |

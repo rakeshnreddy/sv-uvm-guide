@@ -903,6 +903,7 @@ package timer_pkg;
       predictor.map     = ral.default_map;
       predictor.adapter = adapter;
       agent.mon.ap.connect(predictor.bus_in);    // explicit prediction
+      // (shortcut; a reusable env uses agent.ap, I-UVM-2B)
       // auto-predict stays 0: only the predictor predicts frontdoor accesses
     endfunction
   endclass

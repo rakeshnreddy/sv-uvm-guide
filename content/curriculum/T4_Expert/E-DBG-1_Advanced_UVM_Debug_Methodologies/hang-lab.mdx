@@ -182,7 +182,7 @@ The timeout fatal looks like this in uvm-core 2020.3.1 (`uvm_phase_hopper.svh`):
 UVM_FATAL @ 2000 ns: reporter [PH_TIMEOUT] Explicit timeout of 2000 ns hit, indicating a probable testbench issue
 ```
 
-- **"Explicit"** means the test called `set_timeout()`; **"Default"** means nobody did, and uvm-core used its default of 9200 s of simulated time. Set an explicit, realistic timeout in your base test, before `run_phase` starts (§9.8.1.5: the value applies if set "prior to `uvm_run_phase` starting").
+- **"Default"** means the watchdog fired at uvm-core's default of 9200 s of simulated time; **"Explicit"** means a different timeout was in force, set by `set_timeout()` in the test or by `+UVM_TIMEOUT` on the command line. uvm-core picks the word by the time, not by whether anyone called `set_timeout()`, so a test that sets exactly 9200 s still prints "Default" ([I-UVM-1C](/curriculum/T2_Intermediate/I-UVM-1C_UVM_Phasing/index), "Expert: timeout mechanics"). Set an explicit, realistic timeout in your base test, before `run_phase` starts (§9.8.1.5: the value applies if set "prior to `uvm_run_phase` starting").
 - The timeout is a *bound*, not a diagnosis. Its time tells you only how long you waited.
 - Rerun with **`+UVM_PHASE_TRACE`** (uvm-core only) and, just before the fatal, uvm-core prints each phase with outstanding objections and their counts.
 

@@ -37,7 +37,7 @@
   {
     "id": "isv5-8",
     "question": "What does a `uvm_tlm_fifo` add to a `mailbox`?",
-    "answer": "It is a UVM component that holds a `mailbox #(T)` behind TLM exports such as `put_export` and `get_peek_export`, so components connect through ports instead of sharing a handle; its depth defaults to 1. `uvm_tlm_analysis_fifo` is unbounded, and its `write()` never blocks (IEEE 1800.2-2020 §12.2.8.2–§12.2.8.3)."
+    "answer": "It is a UVM component that holds a `mailbox #(T)` behind endpoints named `put_export` and `get_peek_export` (imps despite their names; I-UVM-2B explains the difference), so components connect through ports instead of sharing a handle; its depth defaults to 1. `uvm_tlm_analysis_fifo` is unbounded, and its `write()` never blocks (IEEE 1800.2-2020 §12.2.8.2–§12.2.8.3)."
   },
   {
     "id": "isv5-9",

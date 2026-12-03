@@ -133,7 +133,7 @@ Read the specification and the bench diagram. Then build and run the starter wit
 ```text
 UVM_ERROR work/dma_tb_pkg.sv(464) @ 45 ns: uvm_test_top.env.sb [SB] no transfer was checked: a run that checks nothing is not a pass
 UVM_INFO work/dma_tb_pkg.sv(469) @ 45 ns: uvm_test_top.env.sb [SB] transfers started 0, checked 0; words matched 0; register reads checked 0
-UVM_INFO work/dma_tb_pkg.sv(741) @ 45 ns: uvm_test_top [RESULT] FAIL: 1 errors
+UVM_INFO work/dma_tb_pkg.sv(756) @ 45 ns: uvm_test_top [RESULT] FAIL: 1 errors
 ```
 
 The run ends at 45 ns: `dma_smoke_vseq` is empty, so the test waits its five closing clock edges (5 ns to 45 ns) and drops its objection. `+UVM_TESTNAME=dma_busy_test` ends the same way.
@@ -160,14 +160,16 @@ The ordering rule: **memory holds the source data and the responder is running b
 
 1. `dma_preload_sources(p_sequencer.mem)` fills the whole source window (a backdoor load: straight into the model, no bus traffic).
 2. `translate.up_sqr = p_sequencer.xfer_sqr;`
-3. In a `fork ... join_none`, `rsp_seq.start(p_sequencer.mem_sqr)` and `translate.start(p_sequencer.cfg_sqr)`. Both run forever, so they must not block the virtual sequence.
+3. In a `fork ... join_none`, `rsp_seq.start(p_sequencer.mem_sqr, this)` and `translate.start(p_sequencer.cfg_sqr, this)`, with the virtual sequence as their parent. Both run forever, so they must not block the virtual sequence. `rsp_seq` and `translate` are members of `dma_base_vseq` (given), so that `stop_background` can reach them.
 
-In `dma_smoke_vseq::body`, call `start_background()`, then `xfers.start(p_sequencer.xfer_sqr)`.
+Because neither sequence ever ends by itself, the virtual sequence also stops both on purpose when its stimulus is finished, before `body()` returns and the test drops its objection, instead of leaving them for the end of the run phase to kill. In `dma_base_vseq::stop_background`, call `translate.kill()` and then `rsp_seq.kill()` (IEEE 1800.2-2020 §14.2.5.11). Use `kill()`, not `stop_sequences()` on the memory sequencer: the memory driver holds an item while it waits for the next access, and in uvm-core 2020.3.1 only `kill()` leaves that item valid for its `item_done()` (`stop_sequences()` empties the request FIFO). [Layered Sequences and Protocol Layering](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences#where-the-translation-sequence-lives-and-how-it-ends) explains why an endless layer is stopped on purpose, and [Virtual Sequences and Sequencers](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences#expert-stopping-parallel-and-background-children-cleanly) gives the general rule. The run's result does not change: in the Verilator 5.052 runs for this README, the bench printed no extra warning with or without `stop_background()`.
+
+In `dma_smoke_vseq::body`, call `start_background()`, then `xfers.start(p_sequencer.xfer_sqr)`, then `stop_background()`.
 
 Rebuild and run `dma_smoke_test`. The copies now run, and the scoreboard rejects every destination write, because nothing predicts them yet. With the worked solution's stimulus:
 
 ```text
-UVM_INFO dma_tb_pkg.sv(615) @ 0 ns: uvm_test_top.env.cfg_agt.sqr@@translate [LAYER] copy 0 words 0x000012b0 -> 0x00008204
+UVM_INFO dma_tb_pkg.sv(615) @ 0 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 0 words 0x000012b0 -> 0x00008204
 UVM_INFO dma_tb_pkg.sv(409) @ 75 ns: uvm_test_top.env.sb [SB] transfer 1 started: 0 words 0x000012b0 -> 0x00008204
 ...
 UVM_ERROR dma_tb_pkg.sv(422) @ 195 ns: uvm_test_top.env.sb [SB] unexpected write: WRITE 0x00008a54 data 0xdce96a74
@@ -175,7 +177,7 @@ UVM_ERROR dma_tb_pkg.sv(422) @ 315 ns: uvm_test_top.env.sb [SB] unexpected write
 ...
 UVM_ERROR dma_tb_pkg.sv(457) @ 7235 ns: uvm_test_top.env.sb [SB] no transfer was checked: a run that checks nothing is not a pass
 UVM_INFO dma_tb_pkg.sv(462) @ 7235 ns: uvm_test_top.env.sb [SB] transfers started 9, checked 0; words matched 0; register reads checked 679
-UVM_INFO dma_tb_pkg.sv(770) @ 7235 ns: uvm_test_top [RESULT] FAIL: 75 errors
+UVM_INFO dma_tb_pkg.sv(788) @ 7235 ns: uvm_test_top [RESULT] FAIL: 75 errors
 ```
 
 74 unexpected writes (one per copied word) plus the empty-run error. The register reads already pass: the shadow updates in `write_cfg` are given.
@@ -200,7 +202,7 @@ UVM_INFO dma_tb_pkg.sv(409) @ 255 ns: uvm_test_top.env.sb [SB] transfer 3 starte
 ...
 UVM_INFO dma_tb_pkg.sv(409) @ 6785 ns: uvm_test_top.env.sb [SB] transfer 9 started: 4 words 0x00001334 -> 0x00008b6c
 UVM_INFO dma_tb_pkg.sv(472) @ 7235 ns: uvm_test_top.env.sb [SB] transfers started 9, checked 9; words matched 74; register reads checked 679
-UVM_INFO dma_tb_pkg.sv(779) @ 7235 ns: uvm_test_top [RESULT] PASS
+UVM_INFO dma_tb_pkg.sv(797) @ 7235 ns: uvm_test_top [RESULT] PASS
 ```
 
 with `UVM_ERROR :    0` and `UVM_FATAL :    0` in the report summary. Most of the 679 reads are the translation sequence's STATUS polls.
@@ -216,13 +218,14 @@ R3 says writes to SRC, DST and LEN are ignored while BUSY. The smoke test never 
    - `first.start(p_sequencer.xfer_sqr)`;
    - a loop that reads STATUS with a `dma_cfg_access_seq` started on `p_sequencer.cfg_sqr`, and, when BUSY is 1, reads LEN too, until the DMA is BUSY with LEN 16. Then one more `dma_cfg_access_seq` writes `DST_ALT` (0x9000) to DST, with a `` `uvm_info("VSEQ", ...) `` before it.
 3. After the `join`, read DST back with a `dma_cfg_access_seq`. The scoreboard checks the value against its shadow, which ignored the write.
+4. `stop_background()`, after the readback, so both drivers are idle when the background sequences are killed.
 
 Run `+UVM_TESTNAME=dma_busy_test`:
 
 ```text
-UVM_INFO dma_tb_pkg.sv(733) @ 405 ns: uvm_test_top.env.vsqr@@vseq [VSEQ] copy is BUSY: writing DST (R3 says it is ignored)
+UVM_INFO dma_tb_pkg.sv(750) @ 405 ns: uvm_test_top.env.vsqr@@vseq [VSEQ] copy is BUSY: writing DST (R3 says it is ignored)
 UVM_INFO dma_tb_pkg.sv(472) @ 1855 ns: uvm_test_top.env.sb [SB] transfers started 3, checked 3; words matched 17; register reads checked 164
-UVM_INFO dma_tb_pkg.sv(779) @ 1855 ns: uvm_test_top [RESULT] PASS
+UVM_INFO dma_tb_pkg.sv(797) @ 1855 ns: uvm_test_top [RESULT] PASS
 ```
 
 **Question 5.** Two sequences run on `cfg_sqr` at the same time: the translation sequence (polling STATUS) and your access sequences. Why can't a poll and your DST write corrupt each other on the bus? What could happen if your write arrived between the translation sequence's SRC and DST writes for the next copy, and which sequencer call would prevent it?
@@ -250,27 +253,27 @@ UVM_ERROR dma_tb_pkg.sv(420) @ 1605 ns: uvm_test_top.env.sb [SB] transfer 3 ende
 ...
 UVM_ERROR dma_tb_pkg.sv(420) @ 6515 ns: uvm_test_top.env.sb [SB] transfer 9 ended with 1 of its words not written; first missing: 0x00008b78
 UVM_INFO dma_tb_pkg.sv(472) @ 6565 ns: uvm_test_top.env.sb [SB] transfers started 9, checked 2; words matched 67; register reads checked 612
-UVM_INFO dma_tb_pkg.sv(780) @ 6565 ns: uvm_test_top [RESULT] FAIL: 7 errors
+UVM_INFO dma_tb_pkg.sv(798) @ 6565 ns: uvm_test_top [RESULT] FAIL: 7 errors
 ```
 
 `+DMA_BUG=2` with `dma_busy_test`:
 
 ```text
 dma_copy: planted bug 2 is active
-UVM_INFO dma_tb_pkg.sv(733) @ 405 ns: uvm_test_top.env.vsqr@@vseq [VSEQ] copy is BUSY: writing DST (R3 says it is ignored)
+UVM_INFO dma_tb_pkg.sv(750) @ 405 ns: uvm_test_top.env.vsqr@@vseq [VSEQ] copy is BUSY: writing DST (R3 says it is ignored)
 UVM_ERROR dma_tb_pkg.sv(438) @ 435 ns: uvm_test_top.env.sb [SB] transfer 3: wrote 0x00009000 = 0xfe9d0b0f, expected 0x000087a8 = 0xfe9d0b0f
 ...
 UVM_ERROR dma_tb_pkg.sv(438) @ 1775 ns: uvm_test_top.env.sb [SB] transfer 3: wrote 0x0000903c = 0x50c0db6e, expected 0x000087e4 = 0x50c0db6e
 UVM_ERROR dma_tb_pkg.sv(456) @ 1805 ns: uvm_test_top.env.sb [SB] read 0x04 returned 0x00009000, expected 0x000087a8
-UVM_INFO dma_tb_pkg.sv(780) @ 1855 ns: uvm_test_top [RESULT] FAIL: 17 errors
+UVM_INFO dma_tb_pkg.sv(798) @ 1855 ns: uvm_test_top [RESULT] FAIL: 17 errors
 ```
 
 The redirect lands at 405 ns, before the first destination write at 435 ns, so all 16 words go to the wrong place. The data is right every time; only the address is wrong.
 
-3. **A bench bug.** In `start_background`, comment out `rsp_seq.start(p_sequencer.mem_sqr);`, rebuild and run `dma_smoke_test`. Predict first: what does the DMA do when nobody grants its first read, and which part of the bench notices?
+3. **A bench bug.** In `start_background`, comment out `rsp_seq.start(p_sequencer.mem_sqr, this);`, rebuild and run `dma_smoke_test`. Predict first: what does the DMA do when nobody grants its first read, and which part of the bench notices?
 
 ```text
-UVM_FATAL dma_tb_pkg.sv(624) @ 2135 ns: uvm_test_top.env.cfg_agt.sqr@@translate [LAYER] DONE not set after 200 polls of STATUS
+UVM_FATAL dma_tb_pkg.sv(624) @ 2135 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] DONE not set after 200 polls of STATUS
 ```
 
 A `UVM_FATAL` ends the run at once, so there is no `[RESULT]` line; the report summary shows `UVM_FATAL :    1`. Without the poll limit, the run would end only at the base test's 100 us timeout.
@@ -322,6 +325,7 @@ The sequencer grants one item at a time, and the register driver completes each 
 
 - [ ] The translation sequence programs SRC, DST, LEN, starts the copy, polls STATUS with a limit, and calls `item_done` on the upper sequencer only after DONE.
 - [ ] The virtual sequence loads memory and starts the responder and the translation sequence in the background before any copy is sent.
+- [ ] Both background sequences are stopped with `kill()` once the last copy (and, in the busy test, the readback) is done, before the virtual sequence returns and the objection drops; nothing is left for the end of the run phase to kill.
 - [ ] The scoreboard predicts LEN writes per transfer from SRC and DST, and a done pulse with words outstanding is an error.
 - [ ] `dma_smoke_test` ends `transfers started 9, checked 9` and `[RESULT] PASS`; `dma_busy_test` ends `[RESULT] PASS`.
 - [ ] I have seen `+DMA_BUG=1` fail both tests, `+DMA_BUG=2` fail only the busy test, and the missing responder end the run with the poll-limit fatal, and I can say which check caught each.

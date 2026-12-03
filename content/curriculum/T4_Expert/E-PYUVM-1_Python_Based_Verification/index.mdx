@@ -184,7 +184,8 @@ A coroutine runs only when someone awaits it or starts it as a Task. The cocotb 
 | `fork p(); join_none` | `task = cocotb.start_soon(p())` | `start_soon` runs `p` at the next scheduling point, not immediately |
 | `fork a(); b(); join` | `await gather(a(), b())` | `gather` is new in 2.1 (PR 5165) |
 | `fork a(); b(); join_any` | `await select(a(), b())` | `select` cancels the coroutines that did not finish; passing Tasks to `First` is deprecated in 2.1 (PR 5206), and `First` is for triggers |
-| `disable fork` (one process) | `task.cancel()` | throws `CancelledError` into the Task |
+| `p.kill()` on one captured `process` handle ([I-SV-5](/curriculum/T2_Intermediate/I-SV-5_Synchronization_and_IPC/index)) | `task.cancel()` on the Task that `start_soon` returned | throws `CancelledError` into that Task; `p.kill()` also ends every descendant of `p` (IEEE 1800-2023 §9.7), so check what your cocotb version does with Tasks that Task started |
+| `disable fork` (every descendant of the caller, not one process; §9.6.3) | no single call | keep each Task handle and cancel each one; Tasks still running when the test returns are cancelled anyway |
 | `wait fork` | `await task` for each Task, or a `TaskManager` (2.1, a helper that starts a group of Tasks and waits for all of them) | `Join(task)` is deprecated; await the Task itself |
 | `@(posedge clk)` | `await RisingEdge(dut.clk)` | see the timing model above |
 | `#10ns` | `await Timer(10, unit="ns")` | `unit` was `units` before 2.0 |
@@ -827,7 +828,7 @@ Where the times come from: reset is released after the 15 ns edge, traffic start
 
 ### The same bench in pyuvm 5.0
 
-Now the architecture of [I-UVM-3C](/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index) and its capstone lab, in Python.
+Now the architecture of [I-UVM-3C](/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index) and its capstone lab, in Python, with one difference. The lab's agent promotes `monitor.ap` to its own `ap`, so the env never reaches inside the agent. This port skips that step: `FifoEnv` connects `self.agent.monitor.ap` directly. That is legal, but it is a shortcut, and the code marks it ([I-UVM-2B](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index)). An env meant for reuse connects to a port on the agent's boundary.
 
 **Try it first.** Before you read the code, port the lab's `fifo_driver` and `fifo_monitor` yourself, using the mapping table in [pyuvm: the same structure in Python](#pyuvm-the-same-structure-in-python). Then compare with the code below. Check four things: `create` without `type_id`; an awaited `get_next_item()`; a plain, not awaited, `item_done()`; and sampling at `FallingEdge` + `ReadOnly`, where the lab uses a clocking block.
 
@@ -986,6 +987,8 @@ class FifoEnv(uvm_env):
         self.sb = FifoScoreboard.create("sb", self)
 
     def connect_phase(self):
+        # Shortcut: legal, but it reaches inside the agent; the capstone lab
+        # promotes monitor.ap to the agent's ap (I-UVM-2B)
         self.agent.monitor.ap.connect(self.sb.analysis_export)
 
 
@@ -1408,6 +1411,7 @@ class FifoCapstoneSeq(FifoBaseSeq):
 # In FifoEnv:
 #   build_phase:   self.cov = FifoCoverage.create("cov", self)
 #   connect_phase: self.agent.monitor.ap.connect(self.cov.analysis_export)
+#                  (the same shortcut as the bench: it reaches inside the agent)
 # In FifoTest.run_phase: seq = FifoBaseSeq.create("seq")
 
 

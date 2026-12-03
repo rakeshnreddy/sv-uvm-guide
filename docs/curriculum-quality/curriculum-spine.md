@@ -90,7 +90,7 @@ Milestones M0–M8 are defined in [`tb-mastery-progression.md`](../audit/2026-10
 
 - **Entry skills:** T2 exit (first runnable UVM env).
 - **Exit competencies:**
-  1. **M3:** a reference-model scoreboard, in order and keyed out of order, with end-of-test accounting (A-UVM-6).
+  1. **M3:** a reference-model scoreboard with end-of-test accounting and a drain; the gate lab grades the in-order form (A-UVM-6). Keyed out-of-order matching is taught and practised (kata) in A-UVM-6 and applied per AXI ID in M6 (B-AXI-6).
   2. **M2 complete:** a reusable VIP agent with a config object, reused active and passive (A-UVM-7).
   3. Extend VIP behaviour with callbacks (A-UVM-5); handle mid-test reset and deliberate error injection with expected-error accounting (A-UVM-9).
   4. **M5:** a multi-agent environment with virtual sequences and cross-agent synchronization (A-UVM-8).

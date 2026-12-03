@@ -83,11 +83,11 @@ A new `uvm_reg_map` starts with auto-predict **off** and no predictor exists, so
 ral.default_map.set_sequencer(agent.sqr, adapter);
 predictor.map     = ral.default_map;
 predictor.adapter = adapter;
-agent.mon.ap.connect(predictor.bus_in);
+agent.mon.ap.connect(predictor.bus_in); // shortcut; a reusable env uses agent.ap (I-UVM-2B)
 // implicit (only when the register model is the sole initiator)
 ral.default_map.set_auto_predict(1);`}
   mistake="Calling a hand-written predict() 'explicit prediction', or turning on auto-predict next to a connected predictor: every model-started access is then predicted twice, which breaks W1T fields."
-  inTestbench="connect_phase of the env that owns the register model. Expose the predictor handle so tests never reach through component internals."
+  inTestbench="connect_phase of the env that owns the register model. Expose the predictor handle so tests never reach through component internals, and in a reusable env connect the agent's promoted ap rather than agent.mon.ap."
 >
   <svg viewBox="0 0 320 168" role="img" aria-label="Two paths into the mirror. Left: a register-model read() or write() goes to the map, which auto-predicts into the mirror (dashed arrow). Right: the bus monitor, which sees model, firmware and DMA traffic, feeds the uvm_reg_predictor, which predicts into the mirror (solid arrow)." style={{ width: "100%", maxWidth: 380 }}>
     <defs>
@@ -344,8 +344,8 @@ cpu_pred.map = ral.cfg_map;
 cpu_pred.adapter = cpu_adapter;
 dbg_pred.map = ral.dbg_map;
 dbg_pred.adapter = dbg_adapter;
-cpu_agent.mon.ap.connect(cpu_pred.bus_in);
-dbg_agent.mon.ap.connect(dbg_pred.bus_in);
+cpu_agent.mon.ap.connect(cpu_pred.bus_in);  // shortcut; a reusable env uses
+dbg_agent.mon.ap.connect(dbg_pred.bus_in);  // each agent's ap (I-UVM-2B)
 ```
 
 <ArchitectureDiagram
@@ -1329,7 +1329,7 @@ Answer each question yourself before you open the options' feedback.
 ral.default_map.set_sequencer(agent.sqr, adapter);
 predictor.map     = ral.default_map;   // a root map
 predictor.adapter = adapter;
-agent.mon.ap.connect(predictor.bus_in);
+agent.mon.ap.connect(predictor.bus_in); // shortcut; a reusable env uses agent.ap
 // test: read a hardware-set field before any check
 env.ral.int_status.read(st, rd);`}
   mistake="Blaming the DUT before walking the checkpoints: a missing connect() is silent, several other breaks log nothing at normal verbosity, and a double prediction shows only on W1T-like fields."
@@ -1558,6 +1558,8 @@ Each excerpt below comes from a different broken environment (illustrative, buil
 The lab gives you a complete environment that runs and fails. Using only the log and the debugging table on this page, you find and fix the faults one at a time.
 
 <LabLink labId="ral-mirror-bug" />
+
+**The M7 milestone build.** The lab checks that you can debug prediction on a bench that is already built. To build one yourself, take the self-directed [M7 project](/projects#project-m7): a register model, an adapter and an explicit predictor for a four-register APB block, a run of `uvm_reg_hw_reset_seq`, and the mutants your checks must catch. The model-and-adapter groundwork is the UART kata in [A-UVM-4A](/curriculum/T3_Advanced/A-UVM-4A_RAL_Fundamentals/index).
 
 ## References & Next Topics
 

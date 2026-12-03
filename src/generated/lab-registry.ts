@@ -1130,7 +1130,7 @@ export const GENERATED_LAB_MANIFESTS = [
         "version": "1",
         "completion": "self_attested",
         "title": "Step 3: The virtual sequence and its ordering rule",
-        "instructions": "Write dma_base_vseq::start_background: preload the sources with dma_preload_sources(p_sequencer.mem), set translate.up_sqr = p_sequencer.xfer_sqr, then start rsp_seq on p_sequencer.mem_sqr and translate on p_sequencer.cfg_sqr inside fork...join_none. Write dma_smoke_vseq::body: call start_background, then start xfers on p_sequencer.xfer_sqr. Rerun dma_smoke_test: the copies now run, and the scoreboard reports every destination write as unexpected, because it predicts nothing yet. Explain why.",
+        "instructions": "Write dma_base_vseq::start_background: preload the sources with dma_preload_sources(p_sequencer.mem), set translate.up_sqr = p_sequencer.xfer_sqr, then start rsp_seq on p_sequencer.mem_sqr and translate on p_sequencer.cfg_sqr, with this as their parent, inside fork...join_none. Write dma_base_vseq::stop_background: translate.kill(), then rsp_seq.kill(), because neither sequence ends by itself and the virtual sequence stops them on purpose before the objection drops. Write dma_smoke_vseq::body: call start_background, start xfers on p_sequencer.xfer_sqr, then call stop_background. Rerun dma_smoke_test: the copies now run, and the scoreboard reports every destination write as unexpected, because it predicts nothing yet. Explain why.",
         "starterCode": ""
       },
       {
@@ -1146,7 +1146,7 @@ export const GENERATED_LAB_MANIFESTS = [
         "version": "1",
         "completion": "self_attested",
         "title": "Step 5: Reprogram while busy",
-        "instructions": "Write dma_busy_vseq::body: call start_background and set first.n_random = 0. In a fork...join, run first on the upper-layer sequencer and, in parallel, read STATUS and LEN with dma_cfg_access_seq on p_sequencer.cfg_sqr until the DMA is BUSY with LEN 16, then write DST_ALT to DST. After the join, read DST back. Run +UVM_TESTNAME=dma_busy_test: [RESULT] PASS. Explain how two sequences share the register sequencer without corrupting each other's accesses.",
+        "instructions": "Write dma_busy_vseq::body: call start_background and set first.n_random = 0. In a fork...join, run first on the upper-layer sequencer and, in parallel, read STATUS and LEN with dma_cfg_access_seq on p_sequencer.cfg_sqr until the DMA is BUSY with LEN 16, then write DST_ALT to DST. After the join, read DST back, then call stop_background. Run +UVM_TESTNAME=dma_busy_test: [RESULT] PASS. Explain how two sequences share the register sequencer without corrupting each other's accesses.",
         "starterCode": ""
       },
       {
@@ -2016,7 +2016,7 @@ export const GENERATED_LAB_MANIFESTS = [
         "version": "2",
         "completion": "self_attested",
         "title": "Step 3: In-order scoreboard on two FIFOs",
-        "instructions": "TODO 3: give `alu_scoreboard` `exp_export` and `act_export` connected to private `uvm_tlm_analysis_fifo`s, a comparer with `set_threshold(0)`, and a `run_phase` loop: `peek()` the oldest prediction, `get()` the next actual, set it aside if its tag differs, otherwise `try_get()` the prediction and compare with a checked `compare()`. Connect `prd.ap` and `out_agt.out_mon.ap` to the exports in `alu_env`.",
+        "instructions": "TODO 3: give `alu_scoreboard` `exp_export` and `act_export` connected to private `uvm_tlm_analysis_fifo`s, a comparer with `set_threshold(0)` (it gates only field macros, so this item's hand-written `do_compare` compares both fields either way; uvm-core keeps it across `compare()`'s flush, but IEEE 1800.2-2020 §16.3.6 restores 1, so I-UVM-4's `scb_comparer` is the portable form), and a `run_phase` loop: `peek()` the oldest prediction, `get()` the next actual, set it aside if its tag differs, otherwise `try_get()` the prediction and compare with a checked `compare()`. Connect `prd.ap` and `out_agt.out_mon.ap` to the exports in `alu_env`.",
         "starterCode": ""
       },
       {

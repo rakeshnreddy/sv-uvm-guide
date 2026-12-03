@@ -64,7 +64,7 @@ The checker reports a packet one clock after the driver puts it on the bus, in t
 
 The test sets a drain time of 20 ns before it drops its objection. Without it, the run ends in the time step of the last check, and the third `PARITY_ERR` is never printed.
 
-**This run fails on purpose.** The report summary counts 3 `UVM_ERROR`s, so by the UVM pass/fail rule the test fails: the injected errors are detected, which is what this lab wants to see. In a real error test, the checker is told to expect the injected errors and does not count them as failures; that expected-error accounting is the subject of a planned module on reset handling and error injection.
+**This run fails on purpose.** The report summary counts 3 `UVM_ERROR`s, so by the UVM pass/fail rule the test fails: the injected errors are detected, which is what this lab wants to see. In a real error test, the checker is told to expect the injected errors and does not count them as failures; that expected-error accounting (a narrow report catcher, predicted error responses, and counts that must agree at the end of the test) is taught later on this route, in [Reset Handling and Error Injection](/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index).
 
 ## Step 4: Break it on purpose
 

@@ -990,7 +990,7 @@ A traced example. SystemVerilog passes `typedef struct packed { bit [7:0] opcode
 
 </details>
 
-The rule: convert field by field with shifts and masks (here `opcode = (c[0] >> 24) & 0xFF`, `addr = c[0] & 0xFFFFFF`), and test the converter with a pattern whose every field differs.
+The rule: convert field by field with shifts and masks (here `opcode = (c[0] >> 24) & 0xFF`, `addr = c[0] & 0xFFFFFF`), and test the converter with a pattern whose every field differs. The same trap in an emulation setting, with the SCE-MI example, is in [E-EMU-1, The split](/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index#the-split-a-bfm-in-the-hdl-top-an-untimed-proxy-in-the-hvl-top) under "Packing order across the boundary"; reversing the C field order, as shown there, works only on a little-endian host.
 
 **Check your DPI type instincts.** The explorer below models IEEE 1800-2023 DPI. In its first panel, choose `bit [7:0]` and predict which C type arrives before you reveal it, then compare the answer with the way `cmd_t` arrived above. In its second panel, the scenario "task blocks on a socket" is the "Simulation freezes" row of the debugging table in Build Your Mental Model.
 

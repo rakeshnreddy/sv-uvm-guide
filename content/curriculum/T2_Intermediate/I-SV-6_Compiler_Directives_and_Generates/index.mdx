@@ -366,7 +366,7 @@ A guard protects you only **within one compilation unit**. Including a file with
 
 A **design element** is a module, program, interface, checker, package, primitive or configuration (§3.2). "Outside design elements" therefore means between them, usually at the top of a file.
 
-**`` `timescale `` and order dependence.** `` `timescale `` sets the unit for the design elements that follow it, so moving a file in the compile list can change the delays of a module in another file. A design element that declares its own `timeunit` and `timeprecision` is immune, because those win over any `` `timescale `` (§3.14.2.2, §3.14.2.3). It is also an error for some design elements to have a time unit and precision while others do not (§3.14.2.3). The robust habit: put `timeunit 1ns; timeprecision 1ps;` first in every module, interface, program and package you own, as Make It Work does.
+**`` `timescale `` and order dependence.** `` `timescale `` sets the unit for the design elements that follow it, so moving a file in the compile list can change the delays of a module in another file. A design element that declares its own `timeunit` and `timeprecision` is immune, because those win over any `` `timescale `` (§3.14.2.2, §3.14.2.3). It is also an error for some design elements to have a time unit and precision while others do not (§3.14.2.3). The robust habit: put `timeunit 1ns; timeprecision 1ps;` first in every module, interface, program and package you own, as Make It Work does. Time units themselves belong to [F3A: Simulation Semantics](/curriculum/T1_Foundational/F3A_Simulation_Semantics/index#time-units-and-precision), which teaches the full precedence rule, the mixed-unit error and the global precision, with a lab; F3A owns the topic. This lesson adds how the directive leaks from file to file.
 
 **`` `default_nettype none ``.** An undeclared name in a port connection or on the left of a continuous `assign` normally becomes a new 1-bit wire (§6.10). With `none`, that misspelling becomes a compile error instead. Put it at the top of your own files, and end each such file with `` `default_nettype wire ``, so that third-party files compiled next in the same unit get the default they were written for. One more catch: an input port declared without a net kind, such as `input logic a`, takes the default net type (§23.2.2.3). Tools treat that port differently under `none`, and some report an error (tool-dependent). So in files compiled under `none`, write `input wire logic a` or `input var logic a`; both are legal whatever the default is.
 
@@ -976,6 +976,8 @@ A `let` still substitutes its actual arguments into its body (§11.12), so it re
 
 ### Expert: Time-unit precedence and the mixed-unit error
 
+This section is a short reference for the directive's point of view. [F3A: Simulation Semantics](/curriculum/T1_Foundational/F3A_Simulation_Semantics/index#time-units-and-precision) owns time units: its section "Time units and precision" teaches the precedence rule and the mixed-unit error, and its section [Expert: which time unit applies](/curriculum/T1_Foundational/F3A_Simulation_Semantics/index#expert-which-time-unit-applies) shows how compilation units and `` `resetall `` decide where a `` `timescale `` reaches, with a lab. The steps below carry the standard's letters (a) to (d); F3A numbers the same steps 1 to 4.
+
 <ArchitectureDiagram
   title="Where a design element gets its time unit"
   caption="Ask the questions top to bottom and stop at the first yes (§3.14.2.3). Steps (a) to (d) apply only to an element without its own timeunit; precision follows the same rules. The compilation-unit time unit in (c) can be set only by a timeunit declaration, never by `timescale, and the default in (d) is implementation-specific."
@@ -1005,10 +1007,10 @@ A `let` still substitutes its actual arguments into its body (§11.12), so it re
 />
 
 - **Precedence (§3.14.2.3).** A design element without its own `timeunit` takes its unit from, in order: (a) the enclosing module or interface, if it is nested; (b) the last `` `timescale `` earlier in the compilation unit; (c) a `timeunit` declared in the compilation-unit scope; (d) the tool's default. Precision follows the same rules. A `timeunit` inside the element beats all four.
-- **The error.** It is an error if some design elements have a time unit and precision and others do not (§3.14.2.3). Many tools report it only as a warning, which is tool-dependent, so mixed benches often "work" with silently wrong delays.
+- **The error.** It is an error if some design elements have a time unit and precision and others do not (§3.14.2.3). How a tool reports it, as an error or only as a warning, is tool-dependent; a tool that only warns lets a mixed bench run with delays in a unit nobody chose.
 - **After `` `resetall ``** the `` `timescale `` reverts to the tool's default (§22.7).
 - **Debugging.** `$printtimescale(tb_top.u_router)` prints the unit and precision of a design element (§20.4.2), and `$timeunit` and `$timeprecision` return them (§20.4.1).
-- **Performance.** The simulation time step is the finest precision used anywhere in the design (§3.14.3). One file with a 1 fs precision can slow the whole simulation; how much is tool-dependent.
+- **Performance.** The simulation time step is the finest precision used anywhere in the design (§3.14.3), so one file with a 1 fs precision makes it 1 fs for the whole design. Whether a finer step slows the simulation is implementation-dependent; the standard says nothing about speed. F3A's "Expert: global precision and `1step`" shows what else that one file changes.
 
 ### Expert: Generate at scale: recursion, sparse arrays and defparam
 

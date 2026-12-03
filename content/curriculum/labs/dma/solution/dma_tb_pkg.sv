@@ -667,17 +667,33 @@ package dma_tb_pkg;
       super.new(name);
     endfunction
 
+    // The two endless background sequences. They are members, not locals of
+    // start_background, so that stop_background can reach them.
+    dma_mem_rsp_seq     rsp_seq;
+    dma_xfer_to_cfg_seq translate;
+
     // STEP 3: the ordering rule. Memory is loaded and the responder is running
     // before anything can start the DMA; the translation sequence then runs in the background.
     task start_background();
-      dma_mem_rsp_seq     rsp_seq   = dma_mem_rsp_seq::type_id::create("rsp_seq");
-      dma_xfer_to_cfg_seq translate = dma_xfer_to_cfg_seq::type_id::create("translate");
+      rsp_seq   = dma_mem_rsp_seq::type_id::create("rsp_seq");
+      translate = dma_xfer_to_cfg_seq::type_id::create("translate");
       dma_preload_sources(p_sequencer.mem);
       translate.up_sqr = p_sequencer.xfer_sqr;
       fork
-        rsp_seq.start(p_sequencer.mem_sqr);
-        translate.start(p_sequencer.cfg_sqr);
+        rsp_seq.start(p_sequencer.mem_sqr, this);
+        translate.start(p_sequencer.cfg_sqr, this);
       join_none
+    endtask
+
+    // STEP 3: neither background sequence ever ends by itself, so stop both on purpose
+    // when the stimulus is finished, before body() returns and the test drops its
+    // objection (kill(), IEEE 1800.2-2020 14.2.5.11). Call it only when no copy is
+    // running: the translation sequence is then waiting for the next transfer, and the
+    // memory driver is waiting for an access that will not come. Use kill(), not
+    // stop_sequences(): kill() leaves the item the driver holds valid for item_done().
+    task stop_background();
+      translate.kill();
+      rsp_seq.kill();
     endtask
   endclass
 
@@ -693,6 +709,7 @@ package dma_tb_pkg;
       dma_xfer_seq xfers = dma_xfer_seq::type_id::create("xfers");
       start_background();
       xfers.start(p_sequencer.xfer_sqr);   // returns after the last copy has finished
+      stop_background();
     endtask
   endclass
 
@@ -743,6 +760,7 @@ package dma_tb_pkg;
       access.write = 1'b0;
       access.addr  = REG_DST;
       access.start(p_sequencer.cfg_sqr);
+      stop_background();                // both drivers are idle: the last copy and the readback are done
     endtask
   endclass
 

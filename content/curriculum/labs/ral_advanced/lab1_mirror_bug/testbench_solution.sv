@@ -296,6 +296,8 @@ package codec_pkg;
       predictor.adapter = adapter;
       // FIX 1: without this connection the predictor never ran. Auto-predict
       // hid that for the test's own accesses; the firmware write exposed it.
+      // codec_agent does not promote its monitor's port, so this reaches into
+      // agent.mon: a shortcut. A reusable env connects agent.ap (I-UVM-2B).
       agent.mon.ap.connect(predictor.bus_in);
     endfunction
   endclass

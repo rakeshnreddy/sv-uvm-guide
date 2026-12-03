@@ -197,7 +197,7 @@ All operators group left to right except `?:`, `->` and `<->`, which group right
 
 The left tree is the answer: `mask == 0` is 0, which is extended to `4'b0000` before the `&`, so the condition is `4'b0000` and the branch does not run, although the bit being tested is clear. The fix is `if ((flags & mask) == 0)`. Both versions are legal code, which is why this bug survives until a test happens to need the branch.
 
-The explorer below opens on the same `flags & mask == 0` and builds the parse tree bottom-up, so you can watch which operator ends up at the root. Then pick `x << 1 + y`, `!a == b`, `a < b < c`, `a || b && c` and `s ? x : t ? y : z` from the expression list: for each, predict which operator is applied last, then check the value it reveals, and then press **Rewrite as meant** (or **Add parentheses**) to compare the result with the grouping the author intended (leave `2 ** 3 ** 2` and `-2 ** 2` for Push Further, where they are a prediction).
+The explorer below opens on the same `flags & mask == 0` and builds the parse tree bottom-up, so you can watch which operator ends up at the root. Then pick `x << 1 + y`, `!a == b`, `a < b < c`, `a || b && c` and `s ? x : t ? y : z` from the expression list: for each, predict which operator is applied last, then check the value it reveals, and then press **Add parentheses** (**Rewrite as meant** for `a < b < c`) to compare the result with the grouping the author intended (leave `2 ** 3 ** 2` and `-2 ** 2` for Push Further, where they are a prediction).
 
 <ExpressionTreeExplorer mode="precedence" />
 
@@ -1231,7 +1231,7 @@ Table 11-4 (§11.4.3) in full, for an integral `op1 ** op2`:
 | `op1 == 1` | 1 | 1 | 1 |
 | `op1 > 1` | `op1 ** op2` | 1 | 0 |
 
-The explorer below opens on `2 ** 3 ** 2`; step through the tree to see the left-to-right grouping put the second `**` at the root, then pick `-2 ** 2` from the expression list and notice that the unary minus sits below the `**`, on its left operand. **Rewrite as meant** shows `2 ** (3 ** 2)` = 512, the grouping a mathematician expects; SystemVerilog gives 64.
+The explorer below opens on `2 ** 3 ** 2`; step through the tree to see the left-to-right grouping put the second `**` at the root, then pick `-2 ** 2` from the expression list and notice that the unary minus sits below the `**`, on its left operand. On `2 ** 3 ** 2`, **Add parentheses** shows `2 ** (3 ** 2)` = 512, the grouping a mathematician expects; SystemVerilog gives 64.
 
 <ExpressionTreeExplorer mode="precedence" preset="power-chain" />
 

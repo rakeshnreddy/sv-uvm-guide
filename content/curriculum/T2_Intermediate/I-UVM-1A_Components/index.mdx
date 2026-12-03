@@ -648,6 +648,8 @@ package bus_pkg;
     endfunction
     function void connect_phase(uvm_phase phase);
       super.connect_phase(phase);
+      // Shortcut for brevity: legal, but it reaches inside the agent.
+      // A reusable env promotes through the agent's own ap (I-UVM-2B).
       agt.mon.ap.connect(scb.analysis_export);
     endfunction
   endclass
@@ -714,6 +716,8 @@ module tb_top;
   initial run_test("my_test");
 endmodule
 ```
+
+`my_env` connects `agt.mon.ap` directly, so the env names a child of the agent. That is legal, and it keeps this bench small. An agent you plan to reuse instead gives itself an `ap`, connects `mon.ap` to it, and lets the env connect only `agt.ap`. [I-UVM-2B](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index#expert-relationship-checks-are-off-by-default) explains why the shortcut is fragile.
 
 **Predict before you read the output.** Using what the explorer and the object trace showed: in what order will `print_topology` list `agt`'s three children, and what count will the report summary show for `UVM_ERROR`?
 

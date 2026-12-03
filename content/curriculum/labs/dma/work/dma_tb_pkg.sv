@@ -658,14 +658,27 @@ package dma_tb_pkg;
       super.new(name);
     endfunction
 
+    // The two endless background sequences. They are members, not locals of
+    // start_background, so that stop_background can reach them.
+    dma_mem_rsp_seq     rsp_seq;
+    dma_xfer_to_cfg_seq translate;
+
     // TODO step 3: the ordering rule. Memory is loaded and the responder is running
     // before anything can start the DMA; the translation sequence then runs in the background.
     task start_background();
-      dma_mem_rsp_seq     rsp_seq   = dma_mem_rsp_seq::type_id::create("rsp_seq");
-      dma_xfer_to_cfg_seq translate = dma_xfer_to_cfg_seq::type_id::create("translate");
+      rsp_seq   = dma_mem_rsp_seq::type_id::create("rsp_seq");
+      translate = dma_xfer_to_cfg_seq::type_id::create("translate");
       // TODO step 3: preload the sources (dma_preload_sources), point the translation sequence at
       // the upper-layer sequencer (translate.up_sqr), then start rsp_seq on the memory
-      // sequencer and translate on the register sequencer, both in the background.
+      // sequencer and translate on the register sequencer, both in the background, with
+      // this virtual sequence as their parent.
+    endtask
+
+    // TODO step 3: neither background sequence ever ends by itself. Stop both on purpose
+    // with kill() once the stimulus is finished, before body() returns and the test drops
+    // its objection. Call this only when no copy is running.
+    task stop_background();
+      // TODO step 3: kill translate, then rsp_seq.
     endtask
   endclass
 
@@ -681,6 +694,7 @@ package dma_tb_pkg;
       dma_xfer_seq xfers = dma_xfer_seq::type_id::create("xfers");
       // TODO step 3: bring up the background sequences, then run xfers on the
       // upper-layer sequencer. Its start returns after the last copy has finished.
+      // Then stop the background sequences.
     endtask
   endclass
 
@@ -702,7 +716,8 @@ package dma_tb_pkg;
       // first sends LEN 0, LEN 1 and then one 16-word copy. In a fork...join, run first on
       // the upper-layer sequencer and, in parallel, poll STATUS and LEN with
       // dma_cfg_access_seq on the register sequencer until the DMA is BUSY with LEN 16;
-      // then write DST_ALT to DST. After the join, read DST back.
+      // then write DST_ALT to DST. After the join, read DST back, then stop the
+      // background sequences.
       status = '0;
     endtask
   endclass

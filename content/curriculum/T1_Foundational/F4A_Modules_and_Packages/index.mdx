@@ -370,9 +370,9 @@ endpackage
 
 **Two practitioner traps:**
 - **A package variable is one shared global.** `int count;` in a package is a single object that every importer reads and writes, and it is initialized before any `initial` or `always` procedure starts (§26.2). That is occasionally useful and often a hidden coupling between tests.
-- **Package subroutines are static by default** (§6.21): a static function's arguments and locals are shared by every caller, so two processes calling it at once can overwrite each other. Declare package tasks and functions `automatic`, or the whole package `package automatic cnt_pkg;`.
+- **Package subroutines are static by default** (§6.21, §13.3.1, §13.4.2): a static function's arguments and locals are shared by every caller, so two processes calling it at once can overwrite each other. Declare package tasks and functions `automatic`, or the whole package `package automatic cnt_pkg;`.
 
-Here is the second trap with a task, where it is easy to see. Package tasks are static by default, so all callers share one `id` (§13.3.1):
+Subroutine lifetime is taught in full in [Two callers, one shared variable](/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions#two-callers-one-shared-variable), the F2D tasks and functions lesson: a module task, a step-by-step table and the automatic fix. That lesson owns the topic. The point here is only that a package follows the same default, and every importer shares the one copy. Here is the second trap in a package task. Package tasks are static by default, so all callers share one `id` (§13.3.1):
 
 ```systemverilog
 // snippet: a static package task; initial send(1); and initial #1 send(2); both call it

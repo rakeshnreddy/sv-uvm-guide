@@ -50,7 +50,7 @@ Terms from earlier lessons are linked; the AHB terms are used exactly as Arm IHI
 - **Beat, burst:** a burst is a sequence of transfers (beats) with related addresses, described by HBURST: SINGLE, INCR (undefined length), INCR4/8/16 and WRAP4/8/16 (§3.5).
 - **Agent, driver, sequencer, active and passive:** a UVM **agent** groups the components for one interface. Its **driver** turns sequence items into pin activity, its **sequencer** passes items from running sequences to the driver, and its monitor watches the pins. An **active** agent has all three; a **passive** agent has only the monitor ([I-UVM-2A](/curriculum/T2_Intermediate/I-UVM-2A_Component_Roles/index), [I-UVM-3A](/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index)).
 - **Monitor, analysis port:** a UVM monitor is a passive component that only watches pins; it publishes each transaction through an **analysis port**, which calls `write()` on every connected subscriber ([I-UVM-2B](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index)).
-- **Subscriber, scoreboard, reference model:** a `uvm_subscriber` is a component with one analysis export, `analysis_export`, whose `write()` receives every published item (IEEE 1800.2-2020 §13.9). A **scoreboard** checks the DUT's data against a **reference model**, code that computes what the DUT should have done ([A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index)).
+- **Subscriber, scoreboard, reference model:** a `uvm_subscriber` is a component with one analysis imp named `analysis_export` (class `uvm_analysis_imp`; [I-UVM-2B](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index) explains the name), whose `write()` receives every published item (IEEE 1800.2-2020 §13.9). A **scoreboard** checks the DUT's data against a **reference model**, code that computes what the DUT should have done ([A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index)).
 - **Concurrent assertion, antecedent, vacuous success:** an SVA property such as `a |=> b` is checked at every clock edge; `a` is the **antecedent**. When the antecedent is false, the attempt succeeds **vacuously**: it passes without checking anything (IEEE 1800-2023 §16.14.8; [I-SV-4A](/curriculum/T2_Intermediate/I-SV-4A_SVA_Fundamentals/index)).
 - **bind:** a statement that instantiates a checker module inside a design module without editing the design's source (IEEE 1800-2023 §23.11; [I-SV-4C](/curriculum/T2_Intermediate/I-SV-4C_Checkers/index)).
 - **Clocking block:** a block in an interface that samples inputs just before a clock edge and drives outputs just after it, so the TB and the DUT never race ([F4C](/curriculum/T1_Foundational/F4C_Clocking_Blocks/index)).
@@ -589,7 +589,7 @@ class ahb_slv_drv extends uvm_driver #(ahb_rsp_item);
 endclass
 ```
 
-The test configures the responder and starts it. The sequence never ends, so it must not hold an objection: start it in a `fork ... join_none` and let the test's own traffic hold the objection, or the run phase never ends ([A-UVM-7](/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index) explains the pitfall).
+The test configures the responder and starts it. The sequence never ends, so it must not hold an objection: start it in a `fork ... join_none` and let the test's own traffic hold the objection, or the run phase never ends. When the traffic is done, stop it with `kill()` before the test drops its objection; left running, uvm-core 2020.3.1 reports `UVM_WARNING [SEQPRTZMB]` at the end of the run phase and kills it itself ([A-UVM-7](/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index) explains the pitfall).
 
 ```systemverilog
 // snippet: in the test's run_phase, for a master DUT (rsp_agt is the slave-side responder agent)
@@ -597,6 +597,8 @@ ahb_rsp_seq rsp_seq = ahb_rsp_seq::type_id::create("rsp_seq");
 rsp_seq.max_wait  = 4;                    // short waits for this test
 rsp_seq.error_pct = 20;                   // error-injection test
 fork rsp_seq.start(env.rsp_agt.rsp_sqr); join_none   // no objection: it runs forever
+// ... the master's traffic runs here while the test holds its objection ...
+rsp_seq.kill();                           // before drop_objection: avoids SEQPRTZMB
 ```
 
 A master-side BFM or sequence exposes BUSY the same way: a knob such as a BUSY percentage per beat, read where the burst is built.
@@ -1635,7 +1637,7 @@ Write down your six predictions (the check or message, and the time), then open 
 | Everything passes with HREADY stuck at X | X antecedents are false; the monitor publishes nothing | `a_no_x_ctrl`, the monitor's X check, and `SCB_EMPTY` |
 | The bus hangs with HREADY low | a slave holds HREADYOUT low | the HREADY trace: find the data-phase owner |
 | `SCB_EMPTY` although transfers ran | the analysis port is not connected | connect `ap` in `connect_phase` |
-| The test never ends (a master-DUT bench with a responder) | the `forever` responder sequence raised an objection | start it in `fork ... join_none` with no objection |
+| The test never ends (a master-DUT bench with a responder) | the `forever` responder sequence raised an objection | start it in `fork ... join_none` with no objection; `kill()` it before the test drops its objection (left running, uvm-core warns `SEQPRTZMB`) |
 
 ### How to build an AHB environment of your own
 

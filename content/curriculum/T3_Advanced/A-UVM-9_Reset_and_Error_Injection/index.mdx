@@ -280,7 +280,7 @@ end
 
 ### An asynchronous reset is watched outside the clocking block
 
-This bench's DUT resets synchronously, so sampling `rst_n` through `drv_cb` and `mon_cb` sees exactly what the DUT sees, without races. A DUT with an **asynchronous** reset reacts as soon as `rst_n` falls, possibly between edges, and its clock may even stop while reset is held. A clocking block only samples at its clocking event (IEEE 1800-2023 §14.13), so it would see the reset late, or never. Watch the raw signal instead:
+This bench's DUT resets synchronously, so sampling `rst_n` through `drv_cb` and `mon_cb` sees exactly what the DUT sees, without races. A DUT with an **asynchronous** reset reacts as soon as `rst_n` falls, possibly between edges, and its clock may even stop while reset is held. A clocking block only samples at its clocking event (IEEE 1800-2023 §14.13), so it would see the reset late, or never. Sampling through the clocking block is still enough when the clock keeps running during reset and every reset is held across at least one clocking event: the monitor then sees the reset at the next edge, at most one cycle late. That is the case in [A-UVM-7](/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index), whose bench applies only a power-on reset on a free-running clock, so its monitor reads `preset_n` through `mon_cb`; [F4C](/curriculum/T1_Foundational/F4C_Clocking_Blocks/index#reset-stays-outside-the-clocking-block) states the same condition. When the clock can be gated, or a reset pulse can fall between two edges, watch the raw signal instead:
 
 ```systemverilog
 // snippet: monitor loop for a DUT with an asynchronous reset (not this bench's DUT)
@@ -717,7 +717,7 @@ A test that resets once, at one moment, proves the bench handles *that* reset. T
 | Vplan item | Cross | Cells | How to close it |
 |---|---|---|---|
 | Reset meets every transfer state | what reset cut off (nothing pending, a write pending, a read pending) × whether a request was on the bus at the reset edge | 3 × 2 = 6 | randomize the virtual sequence's `rst_edge`; add back-to-back resets |
-| Every error meets its correct response | request kind (read, write) × parity (good, bad) × DUT response (`err` 0 or 1), with the four "wrong response" cells (good parity flagged, bad parity not flagged, for reads and for writes) ignored, because those are DUT bugs the scoreboard reports | 4 | error sequences on reads and writes; the override or callback for density |
+| Every error meets its correct response | request kind (read, write) × parity (good, bad) × DUT response (`err` 0 or 1), with the four "wrong response" cells (good parity flagged, bad parity not flagged, for reads and for writes) made `illegal_bins`: the DUT contract forbids them, so a hit is a run-time error, and the scoreboard's `SCB_ERR_RSP` stays the check | 4 | error sequences on reads and writes; the override or callback for density |
 
 ```systemverilog
 // snippet: covergroups for the two vplan items (in a subscriber or in mem_sb)
@@ -734,8 +734,9 @@ covergroup err_cg with function sample(bit we, bit bad_par, logic err);
   cp_par: coverpoint bad_par { bins good = {1'b0}; bins bad = {1'b1}; }
   cp_err: coverpoint err     { bins none = {1'b0}; bins flagged = {1'b1}; }
   we_x_par_x_err: cross cp_we, cp_par, cp_err {
-    // A wrong response is a bug for the scoreboard to report, not a goal.
-    ignore_bins wrong_rsp = (binsof(cp_par.good) && binsof(cp_err.flagged)) ||
+    // A wrong response breaks the DUT contract: illegal_bins reports a hit
+    // (IEEE 1800-2023 §19.6.3), and SCB_ERR_RSP stays the real check.
+    illegal_bins wrong_rsp = (binsof(cp_par.good) && binsof(cp_err.flagged)) ||
                             (binsof(cp_par.bad)  && binsof(cp_err.none));
   }
 endgroup
@@ -759,14 +760,16 @@ The two crosses as grids. `rst_cg`'s `ctx_x_req` (6 goal cells; the cell this ru
 | `RST_WR_PENDING` | goal | goal |
 | `RST_RD_PENDING` | goal | goal, **hit at 245 ns**: the read of 4 pending, the read of 5 on the bus |
 
-`err_cg`'s `we_x_par_x_err` (8 combinations, 4 of them `ignore_bins`):
+`err_cg`'s `we_x_par_x_err` (8 combinations, 4 of them `illegal_bins`):
 
 | Request | `err` 0 (`none`) | `err` 1 (`flagged`) |
 |---|---|---|
-| read, good parity | goal | ignored: a DUT bug |
-| read, bad parity | ignored: a DUT bug | goal |
-| write, good parity | goal | ignored: a DUT bug |
-| write, bad parity | ignored: a DUT bug | goal |
+| read, good parity | goal | illegal: a DUT bug |
+| read, bad parity | illegal: a DUT bug | goal |
+| write, good parity | goal | illegal: a DUT bug |
+| write, bad parity | illegal: a DUT bug | goal |
+
+The four wrong-response cells are forbidden by the DUT contract, so they take `illegal_bins` and keep the scoreboard check as well, as [The Coverage Closure Loop](/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/closure-workflow#classify-every-hole-before-you-act) requires; `ignore_bins` would drop a hit silently (§19.6.2). Illegal cells are excluded from coverage just as ignored ones are, so the goal is still the same 4 cells.
 
 ### Debugging: symptom, cause, fix
 
@@ -785,7 +788,7 @@ The two crosses as grids. `rst_cg`'s `ctx_x_req` (6 goal cells; the cell this ru
 ### Recap
 
 - Reset is a bench-wide event. The driver releases its item with `item_done()` and waits for release; the monitor discards partial transfers and publishes reset; the scoreboard checks what completed, then flushes what reset destroyed.
-- Sample a synchronous reset through the clocking block; watch an asynchronous reset on the raw signal.
+- Sample a synchronous reset through the clocking block. An asynchronous reset may be sampled there too, but only when the clock runs throughout reset and every reset spans a clocking event; otherwise, watch it on the raw signal.
 - Prefer reset-aware `run_phase` components and a test-level restart. Phase jumping restarts only the run-time phases, kills sequences wherever they are and clears objections.
 - In the reset virtual sequence, let the driver release first, then `stop_sequences()` or `kill()`, then restart with new sequence objects; the test's objection spans it all.
 - Inject errors with an error sequence (directed), a factory override (density, randomized items only) or a driver callback (pin level), and check that they were injected. When the count is random, account against the injector's live count.
@@ -1763,7 +1766,7 @@ The error accounting is still perfect (the DUT *did* flag both errors), but the 
 
 1. **Write the reset rule into the protocol table:** which edges accept nothing, what the DUT's state becomes, and which responses an assertion aborts.
 2. **Driver:** idle the bus, wait for release; after every accept edge, check the sampled reset; on reset, `item_done()` the held item, log it, wait for release.
-3. **Monitor:** on the first reset edge, discard partial transfers and publish a reset event on a second analysis port; publish nothing during reset; for an asynchronous reset, watch the raw signal.
+3. **Monitor:** on the first reset edge, discard partial transfers and publish a reset event on a second analysis port; publish nothing during reset; for an asynchronous reset, watch the raw signal unless the clock runs throughout reset and every reset spans a clocking event.
 4. **Scoreboard:** add a `write_rst()` through `` `uvm_analysis_imp_decl(_rst) ``; check completed observations, then reset the model to the specification's values and delete pending predictions, counting them.
 5. **Reset scenario:** a virtual sequence that applies reset, lets the driver release, then `stop_sequences()` or `kill()`, releases reset and starts *new* sequence objects; the test's objection spans it.
 6. **Injection knob:** a `rand` error field with a soft default of "no error"; override that constraint *by name* in an error subclass.
@@ -2126,7 +2129,7 @@ Runnable lab for this module: planned. The flashcards below drill the reset reac
 - [I-UVM-3B: Advanced Sequencing and Layering](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/index): virtual sequences, `kill()` and sequencer control.
 - [I-SV-2A: Constrained Randomization Fundamentals](/curriculum/T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/index#soft-a-default-with-a-rank): soft defaults and `dist` weights; its [constraint blocks](/curriculum/T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/constraint-blocks#which-soft-constraint-wins) page has the full soft priority rules, `disable soft` and the soft `dist` trap.
 - [I-SV-2B: Advanced Constrained Randomization](/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/controlling-randomization#replacing-constraints-in-a-derived-class): replacing a constraint by name and `constraint_mode()`, the two fixes this lesson uses.
-- [I-SV-3B: Advanced Functional Coverage](/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/index): crosses, `ignore_bins` and the vplan.
+- [I-SV-3B: Advanced Functional Coverage](/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/index): crosses and the vplan; its [closure page](/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/closure-workflow#classify-every-hole-before-you-act) says when a cell takes `illegal_bins` and when `ignore_bins`.
 - [E-DBG-1: Advanced UVM Debug Methodologies](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index): report catchers for debug and triage.
 - [E-PWR-1: Power-Aware UVM Verification Strategy](/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index): resets caused by power events.
 - [E-SOC-1: SoC-Level Verification Strategies](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index): reset domains and system-level reset strategy.

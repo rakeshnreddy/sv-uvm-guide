@@ -85,6 +85,15 @@ describe('project briefs data', () => {
     }
   });
 
+  it('makes the M4 brief name its M3 prerequisite and the Practitioner order', () => {
+    // M4 reuses the M3 environment and scoreboard, but the Practitioner route
+    // reaches M4 (SystemVerilog deep dives) before M3 (environments).
+    const m4 = PROJECT_BRIEFS.find((brief) => brief.milestone === 'M4');
+    expect(m4?.lessons).toContain('A-UVM-6_Scoreboards_and_Reference_Models/index');
+    expect(m4?.dut.description).toContain('needs a finished M3 project');
+    expect(m4?.dut.description).toContain('after the Scoreboards, VIP and multi-agent environments step');
+  });
+
   it('names only labs in the registry, none archived', () => {
     for (const brief of PROJECT_BRIEFS) {
       for (const id of brief.labs) {

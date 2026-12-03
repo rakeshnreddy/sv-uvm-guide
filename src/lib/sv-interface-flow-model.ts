@@ -16,6 +16,10 @@
  * - Through a clocking block, input clockvars are read (sampled, §14.13),
  *   output clockvars are driven with `<=` (§14.16); writing an input or
  *   reading an output clockvar is illegal (§14.3).
+ * - Reaching the clocking block through a no-modport handle is only
+ *   guaranteed for interfaces with no modports (§25.9.2); for an interface
+ *   that has modports the verdict stays legal (many tools accept it) but the
+ *   rule text flags it as tool-dependent.
  * - An `inout` modport item needs a net: variables cannot be connected to
  *   either side of an inout port (§6.5, §23.3.3).
  *
@@ -72,9 +76,16 @@ function checkWithoutModport(decl: InterfaceDecl, path: string, op: AccessOp): {
     if (op === "drive" && item.dir === "input") {
       return { legal: false, rule: `${tail} is an input of ${head}: writing an input clockvar is illegal.`, clause: "§14.3" };
     }
+    // §25.9.2: reaching the clocking block through a virtual interface by dot
+    // notation "only works for interfaces with no modports".
+    const toolDependent = decl.modports.length > 0;
+    const caveat = toolDependent
+      ? ` Tool-dependent: §25.9.2 guarantees vif.${head} only for interfaces with no modports, and ${decl.name} has modports. Many simulators accept it; portable code uses virtual ${decl.name}.drv.`
+      : "";
+    const extra = toolDependent ? ", §25.9.2" : "";
     return op === "read"
-      ? { legal: true, rule: `Reads the value ${head} sampled just before its last clocking event (#1step).`, clause: "§14.13" }
-      : { legal: true, rule: `A synchronous drive issued at the clocking event: the value lands in Re-NBA of that same time slot (output skew #0), after the DUT's flops have sampled; they capture it at the next edge. A drive issued between edges acts as if issued at the next clocking event.`, clause: "§14.16" };
+      ? { legal: true, rule: `Reads the value ${head} sampled just before its last clocking event (#1step).${caveat}`, clause: `§14.13${extra}` }
+      : { legal: true, rule: `A synchronous drive issued at the clocking event: the value lands in Re-NBA of that same time slot (output skew #0), after the DUT's flops have sampled; they capture it at the next edge. A drive issued between edges acts as if issued at the next clocking event.${caveat}`, clause: `§14.16${extra}` };
   }
   const signal = decl.signals.find((s) => s.name === head);
   if (!signal || tail) return { legal: false, rule: `${decl.name} has no member ${path}.`, clause: "§25.9" };

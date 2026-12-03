@@ -273,7 +273,7 @@ So for any wiring mistake, ask three questions in order:
 
 ### Point-to-point: put, get, peek and `uvm_tlm_fifo`
 
-Some connections have exactly one producer and one consumer, which run at their own pace. A **predictor** (the component that calls a reference model and publishes expected items; [A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index) owns both terms) feeding a **scoreboard**, a model feeding a checker, and two threads inside one component are common examples. For these, put a **`uvm_tlm_fifo #(T)`** between them (§12.2.8.2). It is a `uvm_component` that wraps a SystemVerilog `mailbox` ([I-SV-5](/curriculum/T2_Intermediate/I-SV-5_Synchronization_and_IPC/mailboxes)), so the same blocking rules apply:
+Some connections have exactly one producer and one consumer, which run at their own pace. A **predictor** (the code, usually a component, that calls a reference model and publishes expected items; [A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index) owns both terms) feeding a **scoreboard**, a model feeding a checker, and two threads inside one component are common examples. For these, put a **`uvm_tlm_fifo #(T)`** between them (§12.2.8.2). It is a `uvm_component` that wraps a SystemVerilog `mailbox` ([I-SV-5](/curriculum/T2_Intermediate/I-SV-5_Synchronization_and_IPC/mailboxes)), so the same blocking rules apply:
 
 - `put()` blocks while the FIFO is full; `get()` and `peek()` block while it is empty.
 - `try_put()` returns 0 instead of blocking when the FIFO is full; `try_get()` and `try_peek()` return 0 when it is empty.
@@ -1361,7 +1361,7 @@ Pick the endpoint that calls `connect()`, then the one it connects to, and read 
 
 <TlmConnectionBuilderVisualizer />
 
-For a second, guided wiring exercise, try the [scoreboard connector](/exercises/scoreboard-connector).
+For a second, guided wiring exercise, try the [scoreboard connector](/exercises/scoreboard-connector). For brevity it wires `bus_env` straight to `agt.mon.ap` and to the FIFOs inside the scoreboard. UVM accepts that, but it is the shortcut that "Expert: relationship checks are off by default" above warns about: a reusable env connects only to the agent's promoted `ap` and to exports on the scoreboard, and the [mini UVM capstone lab](/practice/lab/uvm-mini-capstone) makes you build it that way.
 
 ### Kata: a two-input scoreboard with `` `uvm_analysis_imp_decl ``
 

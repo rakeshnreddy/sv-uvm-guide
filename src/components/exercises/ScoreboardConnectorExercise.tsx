@@ -94,14 +94,14 @@ export const SCOREBOARD_CONNECTOR_ASSUMPTIONS = [
   "Goals are graded by what each analysis port reaches after resolve_bindings(). UVM itself is silent about a missing analysis connection, because uvm_analysis_port has min_size 0.",
   "The 'wrong stream' verdicts (raw items into expected_fifo, predictions into actual_fifo or coverage, port-to-port merges, a predictor feeding itself) are checking-design rules of this exercise. UVM accepts those connections.",
   "One monitor observes complete transactions; the predictor computes each expected item from the observed one and writes a new object on its ap.",
-  "bus_env reaches into agt.mon and the scoreboard's FIFOs directly. A reusable agent usually promotes ap to the agent boundary.",
+  "bus_env reaches into agt.mon and the scoreboard's FIFOs directly, a shortcut kept for brevity. UVM accepts it, but a reusable env connects only to the agent's promoted ap and to exports on the scoreboard (I-UVM-2B, 'Expert: relationship checks are off by default').",
   "The driver-sequencer connection is already made in bus_agent::connect_phase.",
 ];
 
 const HINTS = [
   "The caller of connect() is the end that calls write(): an analysis port (◆). The argument is the end that implements write() (●).",
   "Names can mislead: analysis_export on a uvm_subscriber or a uvm_tlm_analysis_fifo is a uvm_analysis_imp, so it is always the argument.",
-  "One port can feed many imps: agt.mon.ap needs three connect() calls, and the predictor's own ap needs one.",
+  "One port can feed many imps: in this exercise agt.mon.ap needs three connect() calls (in a reusable env the agent's promoted ap would make them), and the predictor's own ap needs one.",
 ];
 
 const ENDPOINT_GROUPS = SCB_TOPOLOGY.components.filter((c) => SCB_TOPOLOGY.endpoints.some((e) => e.owner === c.id));
@@ -256,7 +256,10 @@ const ScoreboardConnectorExercise: React.FC = () => {
             </li>
           ))}
         </ol>
-        <p className="mt-1 text-xs text-muted-foreground">The driver and sequencer belong to the agent and are already connected.</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          The driver and sequencer belong to the agent and are already connected. For brevity, bus_env reaches straight into agt.mon and the
+          scoreboard&apos;s FIFOs; a reusable env connects only to the agent&apos;s promoted ap and to exports on the scoreboard.
+        </p>
       </div>
 
       <BlockDiagram

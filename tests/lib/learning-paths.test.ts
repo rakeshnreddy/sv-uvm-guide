@@ -28,6 +28,7 @@ import {
   type RouteLessonRef,
 } from '@/lib/learning-route-state';
 import { PRACTICE_KIND_LABELS as PRACTICE_MAP_KIND_LABELS, getPracticePage } from '@/lib/practice-links';
+import { resolveProjects } from '@/app/(learning)/projects/resolve-projects';
 import { appRouteExists, curriculumRoot, readManifest } from '../fixtures/site-routes';
 
 /** Kinds a resolved practice page reports: the practice map's own. */
@@ -199,6 +200,33 @@ describe('resolved routes', () => {
       expect(item.href).toBe(`/practice/lab/${registered!.id}`);
       expect(item.note).toBeUndefined();
     }
+  });
+
+  it('give the Expert debug-and-methodology step one lab for each of its modules, performance included', () => {
+    const step = routes.find((r) => r.id === 'expert')!.steps.find((s) => s.id === 'debug-methodology')!;
+    expect(step.practice.filter((p) => p.kind === 'lab').map((p) => p.href)).toEqual([
+      '/practice/lab/debug-waveform-trigger',
+      '/practice/lab/methodology-custom-phase',
+      '/practice/lab/uvm-performance-1',
+    ]);
+  });
+
+  it('link every project practice item to a milestone brief that exists on /projects, M7 included', () => {
+    const anchors = new Set(resolveProjects().map((p) => p.anchor));
+    const projectHrefs = LEARNING_ROUTES.flatMap((r) => r.steps.flatMap((s) => s.practice)).flatMap((p) =>
+      p.kind === 'project' ? [p.href] : [],
+    );
+    expect(projectHrefs).toEqual(expect.arrayContaining(['/projects#project-m7', '/projects#project-m8']));
+    for (const href of projectHrefs) {
+      expect(href).toMatch(/^\/projects#/);
+      expect(anchors.has(href.split('#')[1]), href).toBe(true);
+    }
+    const ral = getRoute('practitioner').steps.find((s) => s.id === 'ral')!;
+    expect(ral.milestones).toEqual(['M7']);
+    expect(ral.practice.map((p) => (p.kind === 'lab' ? p.labId : p.kind === 'lesson' ? p.module : p.href))).toEqual([
+      'ral-mirror-bug',
+      '/projects#project-m7',
+    ]);
   });
 
   it('render a lab that is not available as text marked coming soon, never as a link', () => {

@@ -47,7 +47,7 @@ This lesson applies, to AXI, what four earlier lessons taught: the five channels
 - The **ID** (AWID, ARID) names an ordering stream; the slave copies it to BID or RID ([B-AXI-3](/curriculum/T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index)).
 - **Backpressure** is a receiver holding READY LOW; it slows the sender but never changes what is sent.
 - In a UVM testbench (TB), a **monitor** is a passive component that watches pins and publishes one new transaction object per observed transaction through an **analysis port**, a zero-time broadcast to every connected subscriber ([I-UVM-2B](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index)). A **subscriber** is a component with one `write()` input for those objects (`uvm_subscriber`).
-- A **reference model** computes what the design under test (DUT) should do; a **predictor** is the component that calls it for each observed request and publishes an **expected** transaction. The monitor's output is the **actual** transaction. A **scoreboard** pairs and compares them ([A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index)).
+- A **reference model** computes what the design under test (DUT) should do; a **predictor** is the code, usually a component, that calls it for each observed request and publishes an **expected** transaction. The monitor's output is the **actual** transaction. A **scoreboard** pairs and compares them ([A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index)).
 - A **clocking block** samples signals just before a clock edge and drives them just after it, so testbench code never races the design ([F4C](/curriculum/T1_Foundational/F4C_Clocking_Blocks/index)).
 
 The channel words in one picture: a single read of two beats, with one stall on each channel it uses.
@@ -571,7 +571,7 @@ Who decides what about that SLVERR:
 | Component | Its job for responses |
 |---|---|
 | monitor | records RRESP per beat and BRESP per write; flags nothing |
-| predictor (reference model) | predicts the response: SLVERR if the test programmed an error window, DECERR for an unmapped address |
+| predictor (calls the reference model) | predicts the response: SLVERR if the test programmed an error window, DECERR for an unmapped address |
 | scoreboard | compares the actual response with the prediction, beat by beat |
 | checker | flags only protocol misuse, such as a burst cut short after an error, or EXOKAY on a normal (non-exclusive) access, which has no defined meaning (§A3.4.4, §A7.2) |
 | test | decides whether an *unpredicted* error fails the run, or is an expected error the test injected ([A-UVM-9](/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index)) |

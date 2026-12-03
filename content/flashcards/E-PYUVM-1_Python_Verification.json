@@ -41,8 +41,8 @@
   },
   {
     "id": "e-pyuvm-1-9",
-    "question": "Map `fork ... join_none`, `fork ... join` and `disable fork` to cocotb 2.1.",
-    "answer": "`cocotb.start_soon(coro)` starts a Task; `await gather(a(), b())` waits for all (2.1); `task.cancel()` stops a Task. Tasks still running when the test returns are cancelled."
+    "question": "Map `fork ... join_none`, `fork ... join`, `p.kill()` and `disable fork` to cocotb 2.1.",
+    "answer": "`cocotb.start_soon(coro)` starts a Task; `await gather(a(), b())` waits for all (2.1); `task.cancel()` stops one Task, like `p.kill()` on one handle. `disable fork` ends every descendant of the caller and has no single cocotb call: cancel each Task you kept. Tasks still running when the test returns are cancelled."
   },
   {
     "id": "e-pyuvm-1-10",

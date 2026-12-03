@@ -291,7 +291,7 @@ The picture shows the bench built in Make It Work. Every name matches the code t
 
 <ArchitectureDiagram
   title="The dual-top AXI write bench: proxies in hvl_top, BFMs and DUT in hdl_top"
-  caption="Read across the middle. The driver proxy calls write_burst() on drv_bfm (one call per burst); mon_bfm calls the void function burst_seen() on its proxy once per completed burst. Everything left of that line is class-based and untimed; everything right of it is static, clocked and compiled into the emulator. The scoreboard compares what the driver proxy sent (sent_ap) with what the monitor proxy saw (ap). uvm_test_top and env are left out for space."
+  caption="Read across the middle. The driver proxy calls write_burst() on drv_bfm (one call per burst); mon_bfm calls the void function burst_seen() on its proxy once per completed burst. Everything left of that line is class-based and untimed; everything right of it is static, clocked and compiled into the emulator. For this split check, the scoreboard compares what the driver proxy sent (sent_ap) with what the monitor proxy saw (ap); a production bench predicts from an input monitor instead (A-UVM-6). uvm_test_top and env are left out for space."
   cellWidth={120}
   cellHeight={64}
   gapX={94}
@@ -390,12 +390,14 @@ task run_phase(uvm_phase phase);
   bfm.wait_for_reset();                 // the BFM counts the clocks, not the class
   forever begin
     seq_item_port.get_next_item(req);
-    sent_ap.write(req);                 // expected stream for the scoreboard
+    sent_ap.write(req);                 // sent stream: the split self-check
     bfm.write_burst(req.to_packed());   // one call: all edges run in the emulator
     seq_item_port.item_done();
   end
 endtask
 ```
+
+Feeding the scoreboard from `sent_ap` is a deliberate shortcut for this example. The scoreboard checks that the monitor proxy and its BFM saw on the bus exactly the bursts the driver proxy sent, and that the DUT answered each one with BRESP OKAY. That proves the split. It does not check what the memory stores, and a check fed from the driver cannot catch an interface bug that the driver and the monitor share. A production bench predicts the expected stream from an input monitor and a reference model, as [A-UVM-6 Scoreboards and Reference Models](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index) teaches. The split does not change that structure: the predictor and the reference model stay on the HVL side.
 
 **The monitor pushes instead of pulling.** A monitor proxy that called a BFM task such as `bfm.wait_for_burst()` in a loop would make the host start and wait for every burst. It is better for the monitor BFM to watch the pins on its own and *push* each completed burst to its proxy (DVCon US 2011 §4.3.2). To do that, the BFM holds a handle to its proxy, a **back-pointer**: the proxy writes `bfm.proxy = this;` through its virtual interface, and the BFM calls `proxy.burst_seen(b)` at the end of each burst. The back-pointer is a class handle stored in HDL-side code, so it is part of the same vendor remote-call style as the BFM tasks (DVCon US 2011 §4.3.2): the tool treats the call through it as a call to the host and does not build hardware for it. In standard SCE-MI 2 the same push is an outbound DPI import call (SV-Connect, §5.6.3). `burst_seen` is a `void` function, so it consumes no time. Calls from the HDL side to the HVL side must be functions, never time-consuming tasks, because only the HDL side has clocks (DVCon US 2011, footnote to §4.3.2).
 
@@ -465,7 +467,7 @@ endinterface
 | Bit layout | bits 39:32 = `idNum`, bits 31:0 = `value` | first member at the lowest address | first member at the lowest address |
 | What C reads for `{ idNum = 1, value = 32'hbeefcafe }` | | `idNum` gets the low byte of `value` (`8'hfe`) on a little-endian host such as x86, and `value` reads the word that holds `idNum` (1 in its low byte; the upper 24 bits of that word are unused, and their contents are undetermined, IEEE 1800-2023 Annex H.7.7) | `value = 32'hbeefcafe`, `idNum = 1` |
 
-The naive C struct is also padded after its byte field, so even the widths do not line up. The portable fix is to reverse the field order on the C side, as the standard shows, or to pack the fields explicitly with `svPutPartselBit` and `svGetPartselBit`. A UVM-to-BFM converter in pure SystemVerilog, like the one in Make It Work, does not have this problem, because both ends use the same packed type.
+The naive C struct is also padded after its byte field, so even the widths do not line up. Reversing the field order on the C side, as the standard shows, works on a little-endian host with the usual alignment; it relies on the host's byte order and padding, which IEEE 1800-2023 Annex H.7.7 does not define. The host-independent fix is to read each field by its bit position, with shifts and masks or with `svGetPartselBit` and `svPutPartselBit` (Annex H.11.5). [E-UVM-ML-1, Expert: Data conversion, byte order and packing](/curriculum/T4_Expert/E-UVM-ML-1_Multi_Language_Verification/index#expert-data-conversion-byte-order-and-packing) owns this trap and traces it byte by byte. A UVM-to-BFM converter in pure SystemVerilog, like the one in Make It Work, does not have this problem, because both ends use the same packed type.
 
 **Pitfalls of the split.**
 - A `#` delay, clock wait or DUT-signal wait left in a proxy: the bench still works in simulation, but in co-emulation every such wait is a synchronization point.
@@ -618,7 +620,7 @@ A workable flow for a failure deep in a long run:
 | Speed-up flat even with BFMs | the monitor BFM is pulled by its proxy (a call per burst *and* a wait), or HDL-to-HVL callbacks are tasks | push with a `void` function through a back-pointer |
 | Host CPU at 100 %, emulator mostly idle | heavy HVL work per transaction: solver, logging, scoreboard (hardware time is frozen meanwhile, §4.4.4) | profile the host side ([E-PERF-1](/curriculum/T4_Expert/E-PERF-1_UVM_Performance/index)); lower verbosity; batch with pipes |
 | Emulator compile fails in a BFM | a non-synthesizable construct for this tool, or a class type the BFM uses but does not import from a package | rewrite within the tool's subset; import the proxy's package into the BFM |
-| Fields arrive garbled | packing-order mismatch between a packed struct and a C struct, or a converter that packs in the wrong order | one packed type on both ends, or reverse the C field order (§5.6.1.3.3) |
+| Fields arrive garbled | packing-order mismatch between a packed struct and a C struct, or a converter that packs in the wrong order | one packed type on both ends, or read each field by its bit position (reversing the C field order, §5.6.1.3.3, works only on a little-endian host) |
 | Hang: the run stops advancing | a BFM waiting for a READY that never comes, with no timeout in hardware; or an HVL proxy waiting on an event the BFM never triggers | add a cycle-count timeout inside the BFM and report it through the proxy |
 | Passes on the emulator, fails in simulation | 2-state coercion hides X (§5.6.1.3.1) | fix the reset or initialization bug; keep X checks in simulation |
 
@@ -671,7 +673,7 @@ function void burst_seen(axi_wr_burst_t b);`}
 
 ### Worked example: an AXI write agent split for co-emulation
 
-This is one complete file. It compiles on an IEEE 1800-2023 simulator with uvm-core 2020.3.1 and runs there as an ordinary simulation, which is how you prove the split is correct before an emulator compile. The protocol is an AXI4 write subset: fixed four-beat INCR bursts of 32-bit data, no AWSIZE, AWBURST, AWID or WSTRB, and the AW handshake before the first W beat. The DUT is a small synthesizable write-only memory that stalls the first W beat by one cycle.
+This is one complete file. It compiles on an IEEE 1800-2023 simulator with uvm-core 2020.3.1 and runs there as an ordinary simulation, which is how you prove the split is correct before an emulator compile. The protocol is an AXI4 write subset: fixed four-beat INCR bursts of 32-bit data, no AWSIZE, AWBURST, AWID or WSTRB, and the AW handshake before the first W beat. The DUT is a small synthesizable write-only memory that stalls the first W beat by one cycle. The memory is never read back, so the scoreboard here checks the split and the write responses, not the memory contents; see the note after the driver proxy in "The split".
 
 Two notes on the code style. The usual convention of a single top module named `tb_top` does not apply here: co-emulation needs two tops, `hdl_top` and `hvl_top`, and the virtual interface handles are set in `hvl_top` before `run_test()`. And the BFMs use time-consuming tasks called from the HVL side, and the monitor BFM holds a class back-pointer to its proxy, which is the vendor-extension style explained in "How the two sides talk"; tool pragmas, which differ by emulator, are left out.
 
@@ -770,7 +772,7 @@ package axi_wr_pkg;
   class axi_wr_driver extends uvm_driver #(axi_wr_item);
     `uvm_component_utils(axi_wr_driver)
     virtual axi_wr_bfm bfm;
-    uvm_analysis_port #(axi_wr_item) sent_ap;  // what was sent: expected stream
+    uvm_analysis_port #(axi_wr_item) sent_ap;  // what was sent: the split self-check
 
     function new(string name, uvm_component parent);
       super.new(name, parent);
@@ -1410,7 +1412,7 @@ Further questions to practise aloud:
       objective: 2,
       answers: [
         { text: "idNum = 1 and value = 32'hbeefcafe: DPI maps packed structs member by member", correct: false, feedback: "DPI passes a packed struct as a canonical bit vector, not member by member (SCE-MI 2.4 §5.6.1.3.3)." },
-        { text: "The fields are mixed up: idNum gets the low byte of value (8'hfe), and value reads the word that holds idNum", correct: true, feedback: "Right. In SystemVerilog the first member is the most significant, but the C struct puts its first member at the lowest address. Reverse the C field order or pack explicitly." },
+        { text: "The fields are mixed up: idNum gets the low byte of value (8'hfe), and value reads the word that holds idNum", correct: true, feedback: "Right. In SystemVerilog the first member is the most significant, but the C struct puts its first member at the lowest address. On this little-endian host, reversing the C field order fixes it; reading each field by its bit position works on any host." },
         { text: "A compile error: packed structs are not allowed across DPI", correct: false, feedback: "Packed structs are in the SCE-MI 2 subset (Table 5.3); the problem is layout, not legality." },
         { text: "Random values, because emulators are 2-state", correct: false, feedback: "Both fields here are 2-state already. 2-state coercion affects X and Z, not field order." }
       ],
@@ -1674,6 +1676,7 @@ There is no runnable lab for this module: a meaningful one needs an emulator. Th
 - [F4C Clocking Blocks](/curriculum/T1_Foundational/F4C_Clocking_Blocks/index): sampling and driving through clocking blocks, used by every BFM here.
 - [F2A Structs, Unions and Enums](/curriculum/T1_Foundational/F2A_Core_Data_Types/structs-unions-enums): packed structs, the data that crosses the boundary.
 - [I-UVM-2B TLM Connections](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index): analysis ports and imps used by the scoreboard.
+- [A-UVM-6 Scoreboards and Reference Models](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index): predicting from an input monitor, which a production bench does instead of the driver-fed check here.
 - [I-UVM-2C Configuration and Resources](/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index): handing virtual interfaces to components.
 - [B-AXI-1 AXI Channel Architecture](/curriculum/T3_Advanced/B-AXI-1_AXI_Channel_Architecture/index): the VALID/READY rules used in the example.
 - [E-DBG-1 Advanced UVM Debug Methodologies](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index): waveform and log debug that the emulator flow feeds.

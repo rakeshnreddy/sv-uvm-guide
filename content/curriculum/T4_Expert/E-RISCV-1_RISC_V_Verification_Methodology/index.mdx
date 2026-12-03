@@ -969,6 +969,8 @@ endclass
 class rv_cosim_scb extends uvm_scoreboard;
   `uvm_component_utils(rv_cosim_scb)
   // The env connects: mon.ap.connect(scb.rvfi_fifo.analysis_export);
+  // Shortcut: legal, but it reaches inside scb. A reusable
+  // scoreboard exposes a uvm_analysis_export wired to rvfi_fifo (I-UVM-2B).
   uvm_tlm_analysis_fifo #(rvfi_item) rvfi_fifo;
   chandle      cosim_handle;  // set by the env; Ibex creates it with spike_cosim_init
   int unsigned n_checked;

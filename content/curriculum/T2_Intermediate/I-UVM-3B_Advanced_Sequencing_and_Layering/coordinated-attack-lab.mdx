@@ -34,7 +34,7 @@ sources:
 4. **Configure** the bench: assign the virtual sequencer's handles in `connect_phase`, and start the virtual sequence from the test inside an objection, with a timeout so that a hang fails quickly.
 5. **Debug** a broken run from its log: say which self-check fired (ORDER, ATOMIC, COUNT or the timeout) and which line of the virtual sequence caused it.
 
-This lab combines five sub-lessons. If one of them is new to you, read it first: [Virtual Sequences and Sequencers](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences) (`p_sequencer`), [Dispatch Order](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer) (`fork…join` shapes), [Layered Sequences](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences) (translation sequences), [Sequence Arbitration](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration) (`grab()` and `lock()`) and [Interrupt Handling](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling).
+This lab combines five sub-lessons. If one of them is new to you, read it first: [Virtual Sequences and Sequencers](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences#running-work-in-parallel-the-fork-patterns) (`fork…join` shapes), [Virtual Sequencer: Handles, p_sequencer and Dispatch](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer) (`p_sequencer`), [Layered Sequences](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences) (translation sequences), [Sequence Arbitration](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration) (`grab()` and `lock()`) and [Interrupt Handling](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling).
 
 <BeforeYouStart />
 
@@ -49,7 +49,7 @@ Every term below is taught in full elsewhere; here is each one in a sentence.
 - A **sequence item** (item) holds one transaction, such as one register write. A **sequence** is an object whose `body()` task sends items with `start_item()` and `finish_item()`. A **sequencer** passes items from sequences to one **driver**, which pulls each one with `get_next_item()` and reports it finished with `item_done()`. An **agent** groups one sequencer, one driver and (usually) one monitor for one port ([I-UVM-3A](/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index), [I-UVM-2A](/curriculum/T2_Intermediate/I-UVM-2A_Component_Roles/index)).
 - `seq.start(sqr, parent)` runs a sequence on sequencer `sqr` and **returns only when the sequence's `body()` has finished**. Passing the calling sequence as `parent` (usually `this`) makes the new sequence its **child** (IEEE 1800.2-2020 §14.2.3.1).
 - `finish_item()` returns when the driver calls `item_done()` for that item. When several sequences wait on one sequencer, the sequencer chooses which goes next: that choice is **arbitration**, and the default mode grants requests in arrival order ([Sequence Arbitration](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration)).
-- A **virtual sequencer** is a sequencer with no driver that only holds handles to the agents' sequencers. A sequence declares a typed handle to it, `p_sequencer`, with the `` `uvm_declare_p_sequencer `` macro (Annex B.3.3) ([Virtual Sequences and Sequencers](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences)).
+- A **virtual sequencer** is a sequencer with no driver that only holds handles to the agents' sequencers. A sequence declares a typed handle to it, `p_sequencer`, with the `` `uvm_declare_p_sequencer `` macro (Annex B.3.3) ([Virtual Sequencer: Handles, p_sequencer and Dispatch](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer)).
 - A **translation sequence** (or **layer**) runs on a lower agent's sequencer, pulls upper-layer items from a sequencer that has no driver, and sends each one as lower-layer items ([Layered Sequences](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences)).
 - `grab()` asks a sequencer for exclusive use, ahead of every waiting request; `ungrab()` gives it back. While a sequence holds a grab, only that sequence and its children are granted (§14.2.5.6, §14.2.5.8; the exemption for children is uvm-core's `is_blocked()`, which uses `is_child()`, §15.3.2.2).
 - An **interrupt** is a signal the DUT raises to ask for attention; the **interrupt service** is the stimulus that answers it. Here the DUT's interrupt line is a `uvm_event` called `irq`: `trigger()` turns it on, `reset()` turns it off, `wait_on()` waits until it is on and `wait_off()` until it is off (§10.1.1.2; `trigger()` itself is §10.1.2.2.4).
@@ -71,9 +71,9 @@ The test must satisfy five requirements. Each one is a job for a different tool 
 |---|---|---|---|
 | R1 | No data beat before the CTRL write has completed | Sequential `start()` calls in the virtual sequence | [Virtual Sequences](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences) |
 | R2 | The test thinks in messages, not beats | A translation sequence on the data sequencer | [Layered Sequences](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences) |
-| R3 | Background polling of `STATS` runs during the traffic | `fork…join` in the virtual sequence | [Dispatch Order](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer) |
+| R3 | Background polling of `STATS` runs during the traffic | `fork…join` in the virtual sequence | [Virtual Sequences](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences#running-work-in-parallel-the-fork-patterns) |
 | R4 | When the interrupt fires, read `STATUS` and clear it, back to back, with no poll in between | An interrupt branch, and `grab()` in the service sequence | [Interrupt Handling](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling), [Sequence Arbitration](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration) |
-| R5 | The test ends when everything planned was driven, with nothing left running | `join`, an objection, and `kill()` for the endless layer | [Dispatch Order](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer) |
+| R5 | The test ends when everything planned was driven, with nothing left running | `join`, an objection, and `kill()` for the endless layer | [Virtual Sequences](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences#expert-stopping-parallel-and-background-children-cleanly), [Layered Sequences](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences#where-the-translation-sequence-lives-and-how-it-ends) |
 
 One more DUT behaviour ties the ports together. The second message goes to destination `4'hF`, which does not exist. When the DUT accepts that header it raises its interrupt and **stalls the data port** until software clears `STATUS`. So if nobody services the interrupt, the rest of the traffic never moves.
 
@@ -1297,7 +1297,7 @@ if (t.write && t.addr == CTRL)
 
 ### More practice
 
-- [Dispatch Order](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer) has the dispatch explorer: predict when the first data item is driven for sequential calls, `fork…join` and `fork…join_none`, then compare.
+- [Virtual Sequencer: Handles, p_sequencer and Dispatch](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer) has the dispatch explorer: predict when the first data item is driven for sequential calls, `fork…join` and `fork…join_none`, then compare.
 - The [sequencer arbitration exercise](/exercises/sequencer-arbitration) drills grants under each mode, lock and grab.
 - [A-UVM-8](/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index) applies the same patterns to larger multi-agent environments.
 
@@ -1325,8 +1325,8 @@ Later, after [A-UVM-8](/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/in
 
 **Related**
 - [I-UVM-3B overview](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/index): the map of the module and the tool chooser.
-- [Virtual Sequences and Sequencers](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences): `p_sequencer`, and handles from the test.
-- [Dispatch Order](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer): sequential calls, `fork…join`, `join_any` and `join_none` in a timeline.
+- [Virtual Sequences and Sequencers](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences): the `fork…join`, `join_any` and `join_none` patterns, stopping background children, and handles from the test.
+- [Virtual Sequencer: Handles, p_sequencer and Dispatch](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer): `p_sequencer` and the macro, and a timeline of sequential calls, `fork…join` and `fork…join_none`.
 - [Layered Sequences](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences): translation sequences and layered monitors.
 - [Sequence Arbitration](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration): arbitration modes, priority, `lock()` and `grab()`.
 - [Interrupt Handling](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling): interrupt monitors, queues and service sequences.

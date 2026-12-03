@@ -336,7 +336,7 @@ The right depth depends on the direction of the channel:
 |---|---|---|
 | generator → driver | bounded and small, `new(1)` or `new(2)` | Backpressure: the generator stays one or two items ahead of the driver, so it never floods memory and creates each item close to the time it is driven. |
 | monitor → scoreboard | unbounded, `new()` | The bus does not wait. A monitor suspended in `put()` stops sampling and misses transactions. |
-| generator or predictor (the component that calls the reference model to produce expected values) → scoreboard (expected items) | unbounded, `new()` | Whoever produces the expected values must not stall behind a slow checker. |
+| generator or predictor (the code, usually a component, that calls the reference model to produce expected values) → scoreboard (expected items) | unbounded, `new()` | Whoever produces the expected values must not stall behind a slow checker. |
 
 Two traps:
 
@@ -417,7 +417,7 @@ Never let a result depend on which of several equal waiters is served first. If 
 
 ### Mailbox or `uvm_tlm_fifo`?
 
-> **UVM preview.** You have not met UVM yet, so here are the five terms this section uses. **TLM** (transaction-level modeling) is UVM's set of standard method calls for passing transactions between components. A **port** is a component's outgoing connection point: the component calls `put()` or `get()` on it without knowing what is on the other end. An **export** is the matching incoming point that a port connects to, here on the FIFO. An **analysis port** broadcasts each item to any number of subscribers, and each subscriber receives it through a `write()` method, which is a function and so can never wait. [I-UVM-2B TLM Connections](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index) teaches all five properly; this section only compares the channels.
+> **UVM preview.** You have not met UVM yet, so here are the six terms this section uses. **TLM** (transaction-level modeling) is UVM's set of standard method calls for passing transactions between components. A **port** is a component's outgoing connection point: the component calls `put()` or `get()` on it without knowing what is on the other end. An **imp** is the endpoint at the other end: it implements the method the port calls and ends the chain. An **export** only forwards a call inward toward an imp. On the FIFO, `put_export` and `get_peek_export` are imps despite their names (uvm-core 2020.3.1, `uvm_tlm_fifo_base.svh`; IEEE 1800.2-2020 §12.2.8.1 calls them exports in the broad sense). An **analysis port** broadcasts each item to any number of subscribers, and each subscriber receives it through a `write()` method, which is a function and so can never wait. [I-UVM-2B TLM Connections](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index) teaches all six properly; this section only compares the channels.
 
 In UVM, components normally do not share mailbox handles. They talk through TLM ports, and the channel between a producer and a consumer is a `uvm_tlm_fifo`, a UVM component that, in the Accellera reference implementation, wraps a mailbox. [I-UVM-2B](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index) teaches the connections; this table shows how the two compare.
 

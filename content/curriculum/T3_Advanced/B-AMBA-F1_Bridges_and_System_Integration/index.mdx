@@ -771,7 +771,7 @@ A test bench whose AXI slave ties `AWREADY` high never shows this bug. Give the 
 
 ### Verifying a bridge: environment, checks and coverage
 
-A bridge environment reuses an agent from each side and adds the one thing neither has: a **predictor** that applies the bridge's translation rules. In the scoreboard below, the predictor is the `write_ahb` method of `bridge_sb`, so one class plays both the predictor and scoreboard roles that [A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index) keeps apart.
+A bridge environment reuses an agent from each side and adds the one thing neither has: a **predictor** that applies the bridge's translation rules. In the scoreboard below, the predictor is the `write_ahb` method of `bridge_sb`, so one class plays both the predictor and scoreboard roles that the bench in [A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index) keeps in separate components (that lesson describes both forms).
 
 <ArchitectureDiagram
   title="A bridge verification environment (AHB-to-AXI direction)"

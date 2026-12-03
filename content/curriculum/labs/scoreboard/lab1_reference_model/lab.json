@@ -35,7 +35,7 @@
       "version": "2",
       "completion": "self_attested",
       "title": "Step 3: In-order scoreboard on two FIFOs",
-      "instructions": "TODO 3: give `alu_scoreboard` `exp_export` and `act_export` connected to private `uvm_tlm_analysis_fifo`s, a comparer with `set_threshold(0)`, and a `run_phase` loop: `peek()` the oldest prediction, `get()` the next actual, set it aside if its tag differs, otherwise `try_get()` the prediction and compare with a checked `compare()`. Connect `prd.ap` and `out_agt.out_mon.ap` to the exports in `alu_env`.",
+      "instructions": "TODO 3: give `alu_scoreboard` `exp_export` and `act_export` connected to private `uvm_tlm_analysis_fifo`s, a comparer with `set_threshold(0)` (it gates only field macros, so this item's hand-written `do_compare` compares both fields either way; uvm-core keeps it across `compare()`'s flush, but IEEE 1800.2-2020 §16.3.6 restores 1, so I-UVM-4's `scb_comparer` is the portable form), and a `run_phase` loop: `peek()` the oldest prediction, `get()` the next actual, set it aside if its tag differs, otherwise `try_get()` the prediction and compare with a checked `compare()`. Connect `prd.ap` and `out_agt.out_mon.ap` to the exports in `alu_env`.",
       "starterCode": ""
     },
     {

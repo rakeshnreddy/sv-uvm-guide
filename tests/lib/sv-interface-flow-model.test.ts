@@ -45,8 +45,25 @@ describe("sv-interface-flow-model: the modport is part of the handle's type (§2
   it("clockvar directions hold with or without a modport (§14.3)", () => {
     for (const modport of [null, "drv"]) {
       expect(checkVifAccess(decl, { modport, assigned: true, path: "cb.valid", op: "read" })).toMatchObject({ outcome: "compile-error", clause: "§14.3" });
-      expect(checkVifAccess(decl, { modport, assigned: true, path: "cb.ready", op: "read" })).toMatchObject({ outcome: "legal", clause: "§14.13" });
+      expect(checkVifAccess(decl, { modport, assigned: true, path: "cb.ready", op: "read" })).toMatchObject({ outcome: "legal", clause: modport ? "§14.13" : "§14.13, §25.9.2" });
     }
+  });
+
+  it("with no modport, cb access on an interface that has modports is flagged tool-dependent (§25.9.2)", () => {
+    const drive = checkVifAccess(decl, { modport: null, assigned: true, path: "cb.valid", op: "drive" });
+    expect(drive).toMatchObject({ outcome: "legal", clause: "§14.16, §25.9.2" });
+    expect(drive.rule).toMatch(/Tool-dependent: §25\.9\.2/);
+    expect(drive.rule).toContain("virtual simple_bus_if.drv");
+    const read = checkVifAccess(decl, { modport: null, assigned: true, path: "cb.ready", op: "read" });
+    expect(read.rule).toMatch(/Tool-dependent: §25\.9\.2/);
+    // Through the .drv modport the clocking block is in the modport (§25.5.5): no caveat.
+    const viaDrv = checkVifAccess(decl, { modport: "drv", assigned: true, path: "cb.valid", op: "drive" });
+    expect(viaDrv.rule).not.toMatch(/25\.9\.2/);
+    // An interface with no modports gets no caveat.
+    const bare = { ...decl, modports: [] };
+    const plain = checkVifAccess(bare, { modport: null, assigned: true, path: "cb.valid", op: "drive" });
+    expect(plain).toMatchObject({ outcome: "legal", clause: "§14.16" });
+    expect(plain.rule).not.toMatch(/Tool-dependent/);
   });
 
   it("with no modport, direct writes compile, and writing a DUT-owned signal is flagged as a fight", () => {
@@ -108,7 +125,7 @@ describe("sv-interface-flow-model: declarations and code", () => {
     expect(working.symptom).toMatch(/Re-NBA just after this edge/);
     expect(working.symptom).toMatch(/capture it at the next edge/);
     const noModport = checkVifAccess(decl, { modport: null, assigned: true, path: "cb.valid", op: "drive" });
-    expect(noModport).toMatchObject({ outcome: "legal", clause: "§14.16" });
+    expect(noModport).toMatchObject({ outcome: "legal", clause: "§14.16, §25.9.2" });
     expect(noModport.rule).toMatch(/Re-NBA of that same time slot/);
     expect(noModport.rule).not.toMatch(/lands in Re-NBA at the next clocking event/);
     const viaDrv = checkVifAccess(decl, working.setup);

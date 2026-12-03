@@ -29,7 +29,7 @@ The architecture is the one in the lesson's picture, with the FIFO form of the s
 
 1. **TODO 1, the reference model.** Write `alu_model()` from the table above.
 2. **TODO 2, the predictor.** In `alu_predictor::write()`, clone the observed request, set the clone's `result` with `alu_model()`, and publish the clone on `ap`. Never modify the item you received: every subscriber of `in_mon.ap` holds the same handle.
-3. **TODO 3, the scoreboard.** Exports, private FIFOs and connections; a scoreboard-owned `uvm_comparer` with `set_threshold(0)`; then the in-order loop: `peek()` the oldest prediction, `get()` the next actual, set the actual aside if its tag is not the prediction's tag, otherwise `try_get()` the prediction and compare by value with `compare()`, checking the bit it returns. Connect the env (TODO 3d).
+3. **TODO 3, the scoreboard.** Exports, private FIFOs and connections; a scoreboard-owned `uvm_comparer` with `set_threshold(0)` (the threshold gates only field macros, so this item's hand-written `do_compare` compares both fields either way; uvm-core keeps the threshold across `compare()`'s flush, but a library that follows IEEE 1800.2-2020 §16.3.6 literally restores it to 1, see [UVM Policy Classes](/curriculum/T2_Intermediate/I-UVM-4_UVM_Policy_Classes/index#expert-where-the-threshold-lives-and-why-it-may-not-survive-compare) for the portable `scb_comparer`); then the in-order loop: `peek()` the oldest prediction, `get()` the next actual, set the actual aside if its tag is not the prediction's tag, otherwise `try_get()` the prediction and compare by value with `compare()`, checking the bit it returns. Connect the env (TODO 3d).
 4. **TODO 4, accounting and end of test.**
    - `check_phase`: `SCB/MISSING` for every prediction left, `SCB/UNEXPECTED` for every actual set aside or left in `act_fifo`, `SCB/NO_TRAFFIC` if nothing was compared.
    - `report_phase` and `pre_abort()`: exactly one line, `SCB_SUMMARY matches=<n> mismatches=<n> pending=<n>`. Never print "PASSED": the report server decides.
@@ -82,4 +82,4 @@ Questions to answer when you are done:
 
 ## Need help?
 
-Review [A-UVM-6: Scoreboards and Reference Models](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index), sections "In-order matching and comparing by value" and "End-of-test accounting and draining". `solution.sv` is the complete, runnable answer.
+Review [A-UVM-6: Scoreboards and Reference Models](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index), sections "In-order matching and comparing by value" and "End-of-test accounting and draining", and its [comparer settings table](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index#expert-configuring-compare-for-a-scoreboard) for what `show_max`, verbosity and the threshold do in this bench. `solution.sv` is the complete, runnable answer.

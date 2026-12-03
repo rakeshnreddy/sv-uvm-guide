@@ -474,7 +474,7 @@ Now try it. The visual below generates a small bench from three choices: the han
 4. **Monitor handle drives**: a `.monitor` handle used to drive.
 5. **Read cb.valid**: reading a clocking-block output.
 
-The handle-type menu also offers a plain `virtual simple_bus_if` with no modport. If you pick it and drive `cb`, the widget reports the drive as legal, as many simulators accept; §25.9.2 does not guarantee it, because `simple_bus_if` has modports (Push Further explains).
+The handle-type menu also offers a plain `virtual simple_bus_if` with no modport. If you pick it and drive `cb`, the widget reports the drive as legal, as many simulators accept, and marks it tool-dependent: §25.9.2 does not guarantee it, because `simple_bus_if` has modports (Push Further explains).
 
 <InterfaceSignalFlow />
 

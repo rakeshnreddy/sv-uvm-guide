@@ -140,10 +140,10 @@ export const placementQuestions: PlacementQuestion[] = [
   {
     id: 'methodology-config',
     prompt:
-      'A passive monitor still observes default configuration values even after your test calls `uvm_config_db#(my_cfg)::set(this, "*.env.monitor", "cfg", cfg)`. What did you likely miss?',
+      'A passive monitor at `uvm_test_top.env.agt.monitor` still observes default configuration values even after your test (`uvm_test_top`) calls `uvm_config_db#(my_cfg)::set(this, "env.agt.monitor", "cfg", cfg)`. What did you likely miss?',
     category: 'methodology',
     difficulty: 'advanced',
-    rationale: 'Components must grab config in `build_phase` via `uvm_config_db::get()` using a matching field path.',
+    rationale: 'Nothing reads a config_db entry until the component calls `uvm_config_db#(my_cfg)::get()`, normally in `build_phase`. The get() finds the entry only if the field name and type are the same and the stored scope (the setter\'s full name, a dot, then the pattern) matches the caller\'s path. See I-UVM-2C, "What a get() can see: three filters".',
     options: [
       { id: 'get_build', label: 'Calling `uvm_config_db::get()` in the monitor `build_phase`', isCorrect: true },
       { id: 'set_time', label: 'Moving the `set` call into `end_of_elaboration_phase`', isCorrect: false },

@@ -24,6 +24,13 @@ describe("ScoreboardConnectorExercise", () => {
     window.localStorage.clear();
   });
 
+  it("labels the env-level reach into agt.mon and the scoreboard's FIFOs as a shortcut, outside the collapsed assumptions", () => {
+    render(<ScoreboardConnectorExercise />);
+    expect(
+      screen.getByText(/For brevity, bus_env reaches straight into agt\.mon and the\s+scoreboard's FIFOs; a reusable env connects only to the agent's promoted ap/),
+    ).toBeVisible();
+  });
+
   it("rejects the wrong direction (fifo analysis_export.connect(ap)) with uvm-core's imp error, a why and the fix", () => {
     render(<ScoreboardConnectorExercise />);
     connect("scb.actual_fifo.analysis_export", "agt.mon.ap");

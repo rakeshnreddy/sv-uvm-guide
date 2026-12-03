@@ -22,7 +22,7 @@ import { viewOf } from "@/lib/sv-interface-model";
 import { cn } from "@/lib/utils";
 
 const ASSUMPTIONS = [
-  "Rules: virtual interfaces and null handles §25.9; modports §25.5 and §25.5.5; input ports §23.3.3.2; clockvars §14.3, §14.13, §14.16.",
+  "Rules: virtual interfaces and null handles §25.9; clocking blocks through a virtual interface §25.9.2; modports §25.5 and §25.5.5; input ports §23.3.3.2; clockvars §14.3, §14.13, §14.16.",
   "Interface signals are logic variables; clk is the interface's input port. The DUT connects through the slave modport.",
   "Errors are classified (compile time vs run time), not quoted: every tool words them differently.",
   "Compile-time checks come first: a design that does not compile never reaches the null-handle check at run time.",
@@ -185,7 +185,7 @@ function DirectionMatrix() {
       </table>
       <p className="mt-2 text-xs text-muted-foreground">
         ◀ input: flows into the user, read only. ▶ output: the user may drive it. — : not reachable through that view. No view uses <code className="font-mono">inout</code>: the signals are variables, and a
-        variable cannot sit on either side of an inout port (§6.5, §23.3.3). A handle with no modport sees every row with no direction checks.
+        variable cannot sit on either side of an inout port (§6.5, §23.3.3). A handle with no modport sees every row with no direction checks; its access to cb is tool-dependent, because the interface has modports (§25.9.2).
       </p>
     </div>
   );

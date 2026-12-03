@@ -1277,7 +1277,7 @@ extern "C" unsigned int crc32_step(unsigned int crc, unsigned int word) {
   ]}
 />
 
-- **Reference models.** A C model behind a `pure` or plain import is the predictor half of a scoreboard; [A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index) covers the scoreboard architecture around it.
+- **Reference models.** A C model behind a `pure` or plain import is the scoreboard's reference model. The predictor (its own component or a method inside the scoreboard) calls it for each observed input, for example from its `write` method, and passes the expected item on. A C model that keeps state needs a plain import, because a `pure` function has no side effects (§35.5.2). [A-UVM-6](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index) covers the predictor and the scoreboard architecture around it.
 
 ### Expert: Standard quirks and tool-dependent behaviour
 

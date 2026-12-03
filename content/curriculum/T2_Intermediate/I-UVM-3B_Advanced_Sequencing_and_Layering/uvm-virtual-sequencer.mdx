@@ -241,7 +241,7 @@ One combination needs care: with `fork…join_none` *and* the box unticked, the 
 
 ### The shapes of body(): practitioner patterns
 
-The explorer covers the three basic shapes; [the module index](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/index) traces them on a second bench. Two more shapes appear in real virtual sequences.
+The explorer covers the three basic shapes; [the module index](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/index) traces them on a second bench. Two more shapes appear in real virtual sequences. The previous lesson owns these fork patterns: [Running work in parallel: the fork patterns](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences#running-work-in-parallel-the-fork-patterns) has the full table, the waveforms and the diagram of what `wait fork` and `disable fork` reach. This section is a recap written with `p_sequencer` handles, with two variants that lesson does not show: a cooperative stop bit in place of its `bg.kill()`, and a `d.kill()` in the timer branch of the watchdog. Both ways of stopping the background are valid.
 
 **Background traffic plus an ordered foreground.** Run endless background traffic on the data agent while the foreground configures and then sends data. Start the background with `join_none`, keep the foreground sequential, and stop the background yourself before `body()` returns:
 
@@ -815,6 +815,8 @@ b_vseq.start(p_sequencer.blk_b_vsqr, this);
 The block's `soc_vseq` works unchanged because it is started on an object of the class it expects, so its `p_sequencer` cast succeeds. The trade-off: every level adds a virtual sequencer class and a layer of `connect_phase` wiring, and every virtual sequence is tied to one level's class. Teams that reuse heavily often switch the upper levels to handles set by the starting sequence, which avoids the class coupling. Multi-agent architecture at this scale is taught in [A-UVM-8](/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index).
 
 ### Expert: wait fork, disable fork and the end of the run phase
+
+This is a short recap. The full treatment, including `SEQBDYZMB`, `kill()` against `stop_sequences()` and what the driver must do after each, is in the previous lesson's [Expert: stopping parallel and background children cleanly](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences#expert-stopping-parallel-and-background-children-cleanly).
 
 - `wait fork` blocks "until all immediate child subprocesses … have terminated" (IEEE 1800-2023 §9.6.1). An endless background sequence started with `join_none` is one of them, so a bare `wait fork` hangs; stop the background first, as the pattern above does.
 - `disable fork` "terminates all descendant subprocesses (not just immediate children) of the calling process" (§9.6.3), including running `start()` calls. Always wrap `join_any` timeouts in `fork begin … end join`, and `kill()` the timed-out sequence in the timer branch before `disable fork` runs.

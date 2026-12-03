@@ -54,7 +54,7 @@ The parameter `BUG` plants a known bug for step 6. `tb_top` sets it from the def
   monitor:                    one new arb_txn {req, gnt} -> agent.ap -> scoreboard, coverage
 ```
 
-`mon_cb` samples with the default input skew, `#1step`. That gives the values just before the edge, which are the `req` and `gnt` the pointer flip-flop uses at that edge (IEEE 1800-2023 §14.4: "the default input skew is 1step and the default output skew is 0"). So one sample is exactly one arbitration decision, and the scoreboard can advance its model once per sample. `drv_cb` drives with output skew 0: the new `req` lands just after the edge (§14.16), so the DUT sees it for the whole following cycle.
+`mon_cb` samples with the default input skew, `#1step`. That gives the values just before the edge, which are the `req` and `gnt` the pointer flip-flop uses at that edge (IEEE 1800-2023 §14.3: "the default input skew is 1step and the default output skew is 0"). So one sample is exactly one arbitration decision, and the scoreboard can advance its model once per sample. `drv_cb` drives with output skew 0: the new `req` lands just after the edge (§14.16), so the DUT sees it for the whole following cycle.
 
 ## Step 1: Run the starter
 

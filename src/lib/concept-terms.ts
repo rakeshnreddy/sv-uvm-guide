@@ -49,7 +49,7 @@ export const CONCEPT_TERMS: readonly ConceptTerm[] = [
     slug: 'testbench',
     name: 'testbench',
     aliases: ['TB'],
-    description: 'The verification code around the DUT: it creates stimulus, observes the outputs and checks them. It is not part of the design and is never synthesized.',
+    description: 'The verification code around the DUT: it creates stimulus, observes the outputs and checks them. It is not part of the design. In simulation it is not synthesized; when it runs with an emulator, some or all of it is written to be synthesizable (E-EMU-1).',
     taughtIn: ['F1B_The_Verification_Mindset/index', 'F2E_First_Self_Checking_Testbench/index'],
     related: ['design-under-test', 'self-checking-testbench'],
     source: 'spine §5.1',

@@ -384,7 +384,11 @@ package alu_pkg;
       exp_fifo   = new("exp_fifo", this);
       act_fifo   = new("act_fifo", this);
       cmp = uvm_comparer::type_id::create("cmp");
-      cmp.set_threshold(0);          // compare every field, report every miscompare
+      cmp.set_threshold(0);          // field-macro items would compare every field; this item's
+                                     // hand-written do_compare compares both fields either way.
+                                     // show_max and verbosity, not the threshold, decide what prints.
+                                     // uvm-core keeps the threshold across flush(); IEEE 1800.2-2020
+                                     // 16.3.6 restores 1, so see I-UVM-4's scb_comparer for portability.
       cmp.set_verbosity(UVM_HIGH);   // SCB/MISMATCH below carries the detail
     endfunction
 

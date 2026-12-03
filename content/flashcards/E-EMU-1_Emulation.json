@@ -72,6 +72,6 @@
   {
     "id": "e-emu-1-15",
     "question": "Why does a SystemVerilog packed struct arrive with its fields swapped in a C struct of the same order?",
-    "answer": "In SystemVerilog the first member of a packed struct is the most significant, but in a C struct the first member sits at the lowest address. Reverse the C field order or pack the fields explicitly (SCE-MI 2.4 §5.6.1.3.3)."
+    "answer": "In SystemVerilog the first member of a packed struct is the most significant, but in a C struct the first member sits at the lowest address. Reversing the C field order (SCE-MI 2.4 §5.6.1.3.3) works on a little-endian host; reading each field by its bit position, with shifts and masks or svGetPartselBit, works on any host."
   }
 ]

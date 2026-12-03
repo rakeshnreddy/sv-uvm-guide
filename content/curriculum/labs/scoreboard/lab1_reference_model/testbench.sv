@@ -360,6 +360,10 @@ package alu_pkg;
     //          Construct all four with new() in build_phase and connect each
     //          export to its FIFO's analysis_export in connect_phase.
     // TODO 3b: create a uvm_comparer with set_threshold(0).
+    //          The threshold gates only field macros; this item's hand-written
+    //          do_compare compares both fields either way. uvm-core keeps the
+    //          threshold across compare()'s flush(); a library that follows
+    //          IEEE 1800.2-2020 16.3.6 literally restores 1 (see I-UVM-4 scb_comparer).
 
     time max_latency = 100ns;      // the spec's bound plus margin: a knob, not a guess
     int unsigned n_match, n_mismatch;

@@ -69,7 +69,7 @@ sources:
 | Set-up | How you turn it on | Who updates the mirror | Sees accesses the register model did not start? |
 | --- | --- | --- | --- |
 | **Implicit** (auto-predict) | `ral.default_map.set_auto_predict(1);` | The register itself, as its own `write()` or `read()` completes | No |
-| **Explicit** | a `uvm_reg_predictor` with `map` and `adapter` set, and `agent.mon.ap.connect(predictor.bus_in);` | The predictor, for every transfer the monitor publishes | Yes |
+| **Explicit** | a `uvm_reg_predictor` with `map` and `adapter` set, and `agent.mon.ap.connect(predictor.bus_in);` (`agent.ap` in a reusable env; see [Wiring](#explicit-prediction-a-predictor-on-the-bus-monitor)) | The predictor, for every transfer the monitor publishes | Yes |
 | **Passive** | an explicit predictor on a bus that the register model never drives | The predictor only | Yes: it sees *only* other initiators |
 | **Neither** (the default) | nothing | Nobody: frontdoor accesses leave the mirror alone | No |
 
@@ -131,7 +131,7 @@ The diagram traces `ral.ctrl.write(st, 'h5)` with auto-predict on. The register 
 
 | Member | Kind | What you do with it |
 | --- | --- | --- |
-| `bus_in` | analysis imp | connect the bus monitor's analysis port to it |
+| `bus_in` | analysis imp | connect the bus monitor's analysis port to it (in a reusable env, the agent's promoted `ap`) |
 | `reg_ap` | analysis port | optional: publishes a `uvm_reg_item` for every predicted access, for a register scoreboard |
 | `map` | `uvm_reg_map` handle | set it to the **root** map that decodes this bus's addresses |
 | `adapter` | `uvm_reg_adapter` handle | set it to an adapter for this bus; the predictor only calls its `bus2reg()` |
@@ -146,8 +146,10 @@ ral.default_map.set_sequencer(agent.sqr, adapter);  // frontdoor path for RAL ca
 ral.default_map.set_auto_predict(0);                // the default: nobody predicts twice
 predictor.map     = ral.default_map;                // the root map decodes the address
 predictor.adapter = adapter;                        // bus2reg() for each observed item
-agent.mon.ap.connect(predictor.bus_in);             // the line that makes it explicit
+agent.mon.ap.connect(predictor.bus_in);             // the line that makes it explicit (shortcut, see below)
 ```
+
+The example's agent does not promote its monitor's port, so the env reaches into `agent.mon`. That is legal: uvm-core skips the connection-relationship check for analysis ports. It is still a shortcut. A reusable env connects only the agent's promoted `ap`, written `agent.ap.connect(predictor.bus_in);`, as [I-UVM-2B: TLM Connections](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index#connection-rules-one-level-at-a-time) teaches. The predictor side of the wiring is the same either way.
 
 <ArchitectureDiagram
   title="Explicit prediction wiring in demo_env"
@@ -460,7 +462,7 @@ The "valid bit mask" leaves out the fields that are not compared: fields whose c
 ral.default_map.set_sequencer(agent.sqr, adapter);
 predictor.map     = ral.default_map;   // root map
 predictor.adapter = adapter;
-agent.mon.ap.connect(predictor.bus_in);
+agent.mon.ap.connect(predictor.bus_in); // shortcut; a reusable env uses agent.ap (I-UVM-2B)
 // implicit: only when the RAL is the sole initiator
 ral.default_map.set_auto_predict(1);`}
   mistake="Calling a hand-written predict() 'explicit prediction', or turning on auto-predict next to a connected predictor: every register-model access is then predicted twice, which undoes W1T writes."
@@ -821,7 +823,7 @@ package rbus_pkg;
       if (predictor != null) begin                // explicit prediction
         predictor.map     = ral.default_map;      // the root map decodes the address
         predictor.adapter = adapter;              // bus2reg() for each observed item
-        agent.mon.ap.connect(predictor.bus_in);
+        agent.mon.ap.connect(predictor.bus_in);   // shortcut; a reusable env uses agent.ap (I-UVM-2B)
       end
     endfunction
   endclass
@@ -974,7 +976,7 @@ Read the table by column. NONE never moves the mirror: even `mirror()` does not 
 1. **List the initiators on every bus** that reaches the register block: the register model, firmware, DMA engines, other agents.
 2. **Pick a set-up per bus** with the four rules in [Double prediction, and how to choose](#double-prediction-and-how-to-choose).
 3. **Build** the register model, call `lock_model()` at the end of its `build()`, and call `reset()`. Create one adapter and, for explicit or passive prediction, one `uvm_reg_predictor #(your_item)` per bus in `build_phase`.
-4. **Wire** in `connect_phase`: `set_sequencer()` on the root map (active buses only), `predictor.map` = the root map, `predictor.adapter`, and `mon.ap.connect(predictor.bus_in)`. Leave auto-predict at 0.
+4. **Wire** in `connect_phase`: `set_sequencer()` on the root map (active buses only), `predictor.map` = the root map, `predictor.adapter`, and connect the monitor's port to `predictor.bus_in`: `agent.ap.connect(predictor.bus_in)` when the agent promotes its port, as a reusable agent does ([A-UVM-7](/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index)); the Make It Work example reaches `agent.mon.ap` as a labelled shortcut. Leave auto-predict at 0.
 5. **Check the monitor**: it publishes a new object for every transfer, reads included, with the read data filled in, and it publishes no later than the driver's `item_done()`.
 6. **Decide for each hardware-driven field.** Make it volatile if the hardware can change it at times the test cannot predict (an interrupt that can fire in any cycle, a free-running counter) or if a passive checker checks it; otherwise keep it checked and read it before you check it. Add `predict()` calls only where the TB knows the exact new value.
 7. **Prove it** with a firmware-style raw write followed by `mirror(UVM_CHECK)`, as in step 2 above, and a W1T write if the block has one.
