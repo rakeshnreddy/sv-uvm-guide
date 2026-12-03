@@ -80,6 +80,8 @@ const GLASS_TOKENS = [
   "glass-sheen",
   // Figure soft fills (DESIGN.md section 13): a triplet with its alpha.
   ...["slate", "cyan", "rose", "amber", "violet", "indigo", "teal", "emerald"].map((hue) => `fig-${hue}-fill`),
+  // The info highlight band's tint: the accent family's band, not a figure role (DESIGN.md section 13).
+  "fig-info-fill",
   // Figure art direction (DESIGN.md section 14): strengths (plain numbers) and translucent colours.
   "fig-obj-top",
   "fig-obj-bottom",
@@ -94,6 +96,7 @@ const GLASS_TOKENS = [
   "fig-obj-shadow",
   "fig-well",
   "fig-stage",
+  "fig-stage-reach",
   "fig-glow",
   "fig-trace",
 ];
@@ -611,11 +614,44 @@ const TIER_MIXES = [0];
  * How the stage is drawn (.fig-panel::before and the [data-tier] blocks): the
  * current tier's field at --fig-stage times --fig-stage-tier from the top left,
  * and the neighbouring tier's field at NEAR_SHARE of that from the bottom
- * right. The two gradients end before they meet (transparent at 68% and 64%
- * of their ellipses), so each layer is checked alone at its strongest stop.
+ * right. Each gradient's ellipse is its base size times --fig-stage-reach, and
+ * its alpha falls linearly from the corner to transparent at its stop. With the
+ * light reach the two gradients overlap over much of the panel, so the model
+ * samples the panel (in box-relative coordinates, the same at every aspect
+ * ratio) and checks every point where neither layer could be stronger: the
+ * Pareto front of (current share, near share), which holds both single-layer
+ * extremes.
  */
 const STAGE_RULE = /\.fig-panel::before \{[^}]*\}/.exec(css)?.[0] ?? "";
 const NEAR_SHARE = parseFloat(/var\(--fig-stage\) \* ([\d.]+) \* var\(--fig-stage-tier, 1\)/.exec(STAGE_RULE)?.[1] ?? "NaN");
+
+type StageGradient = { rx: number; ry: number; cx: number; cy: number; stop: number };
+/** The two gradients of the stage rule, in order (current first, near second): base ellipse size, centre and end stop, as fractions of the box. */
+const STAGE_GRADIENTS: StageGradient[] = [
+  ...STAGE_RULE.matchAll(
+    /radial-gradient\(calc\(([\d.]+)% \* var\(--fig-stage-reach, 1\)\) calc\(([\d.]+)% \* var\(--fig-stage-reach, 1\)\) at ([\d.]+)% ([\d.]+)%, [\s\S]*?, transparent ([\d.]+)%\)/g,
+  ),
+].map((m) => ({ rx: +m[1] / 100, ry: +m[2] / 100, cx: +m[3] / 100, cy: +m[4] / 100, stop: +m[5] / 100 }));
+
+/** The share of a gradient's strongest stop at box point (u, v), for a given reach. */
+function stageShare(g: StageGradient, reach: number, u: number, v: number): number {
+  return Math.max(0, 1 - Math.hypot((u - g.cx) / (g.rx * reach), (v - g.cy) / (g.ry * reach)) / g.stop);
+}
+
+/** The (current, near) shares that can bind: the Pareto front over a 41 x 41 grid of the panel, plus both single-layer extremes. */
+function stageFront(reach: number): Array<[number, number]> {
+  const [current, near] = STAGE_GRADIENTS;
+  const N = 40;
+  const points: Array<[number, number]> = [[1, 0], [0, 1]];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) points.push([stageShare(current, reach, i / N, j / N), stageShare(near, reach, i / N, j / N)]);
+  const front = points.filter(([a, b]) => !points.some(([c, d]) => c >= a && d >= b && (c > a || d > b)));
+  return [...new Map(front.map((p) => [p.map((x) => x.toFixed(4)).join(), p] as const)).values()];
+}
+const STAGE_FRONTS = new Map<number, Array<[number, number]>>();
+function stageFrontFor(reach: number): Array<[number, number]> {
+  if (!STAGE_FRONTS.has(reach)) STAGE_FRONTS.set(reach, stageFront(reach));
+  return STAGE_FRONTS.get(reach)!;
+}
 const TIER_FIELDS = [1, 2, 3, 4].map((n) => {
   const rule = new RegExp(`\\[data-tier="${n}"\\] \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
   const field = (key: string) => /var\(--field-(\d)\)/.exec(new RegExp(`--${key}: ([^;]+);`).exec(rule)?.[1] ?? "")?.[1];
@@ -624,17 +660,24 @@ const TIER_FIELDS = [1, 2, 3, 4].map((n) => {
 
 /**
  * The stage of a figure panel (DESIGN.md section 14): the liquid frame with
- * each tier's current and near field over it, each at its strongest stop.
+ * each tier's near field over it and its current field over that (the first
+ * background layer paints on top), at every binding pair of shares.
  */
 function stageSurfaces(vars: Record<string, string>): Array<[string, Rgb]> {
   const stage = parseFloat(vars["fig-stage"]);
+  const front = stageFrontFor(parseFloat(vars["fig-stage-reach"]));
   return figureSurfaces(vars)
     .filter(([name]) => name.startsWith("frame"))
     .flatMap(([name, base]) =>
-      TIER_FIELDS.flatMap(({ tier, current, near, weight }) => [
-        [`stage (tier ${tier}, field-${current}) on ${name}`, over(rgbOf(vars[`field-${current}`]), stage * weight, base)] as [string, Rgb],
-        [`stage (tier ${tier}, near field-${near}) on ${name}`, over(rgbOf(vars[`field-${near}`]), stage * NEAR_SHARE * weight, base)] as [string, Rgb],
-      ]),
+      TIER_FIELDS.flatMap(({ tier, current, near, weight }) =>
+        front.map(
+          ([fc, fn]) =>
+            [
+              `stage (tier ${tier}, field-${current} at ${fc.toFixed(3)}, near field-${near} at ${fn.toFixed(3)}) on ${name}`,
+              over(rgbOf(vars[`field-${current}`]), stage * weight * fc, over(rgbOf(vars[`field-${near}`]), stage * NEAR_SHARE * weight * fn, base)),
+            ] as [string, Rgb],
+        ),
+      ),
     );
 }
 
@@ -647,8 +690,40 @@ describe("the stage model reads the stage rule", () => {
       ["3", "2", 0.7],
       ["4", "3", 1],
     ]);
-    expect(STAGE_RULE).toContain("radial-gradient(90% 120% at 0% 0%, hsl(var(--tier-current-field, var(--field-2)) / calc(var(--fig-stage) * var(--fig-stage-tier, 1))), transparent 68%)");
-    expect(STAGE_RULE).toContain("radial-gradient(70% 90% at 100% 100%, hsl(var(--tier-near-field, var(--field-3)) / calc(var(--fig-stage) * 0.7 * var(--fig-stage-tier, 1))), transparent 64%)");
+    expect(STAGE_RULE).toContain(
+      "radial-gradient(calc(90% * var(--fig-stage-reach, 1)) calc(120% * var(--fig-stage-reach, 1)) at 0% 0%, hsl(var(--tier-current-field, var(--field-2)) / calc(var(--fig-stage) * var(--fig-stage-tier, 1))), transparent 68%)",
+    );
+    expect(STAGE_RULE).toContain(
+      "radial-gradient(calc(70% * var(--fig-stage-reach, 1)) calc(90% * var(--fig-stage-reach, 1)) at 100% 100%, hsl(var(--tier-near-field, var(--field-3)) / calc(var(--fig-stage) * 0.7 * var(--fig-stage-tier, 1))), transparent 64%)",
+    );
+    expect(STAGE_GRADIENTS).toEqual([
+      { rx: 0.9, ry: 1.2, cx: 0, cy: 0, stop: 0.68 },
+      { rx: 0.7, ry: 0.9, cx: 1, cy: 1, stop: 0.64 },
+    ]);
+  });
+
+  it("reaches 1.75 in light and 1 in dark (the dark field is unchanged)", () => {
+    expect(dark.vars["fig-stage-reach"]).toBe("1");
+    expect(light.vars["fig-stage-reach"]).toBe("1.75");
+  });
+
+  it("at reach 1 the two gradients never meet, so the front is each layer alone at its strongest stop", () => {
+    expect(stageFrontFor(1)).toEqual([
+      [1, 0],
+      [0, 1],
+    ]);
+  });
+
+  it("at the light reach the gradients overlap, and the front holds both single-layer extremes and the overlap, never stronger than the top-left corner", () => {
+    const front = stageFrontFor(parseFloat(light.vars["fig-stage-reach"]));
+    expect(front).toContainEqual([1, 0]);
+    expect(front).toContainEqual([0, 1]);
+    expect(front.some(([fc, fn]) => fc > 0.2 && fn > 0.2)).toBe(true);
+    for (const [fc, fn] of front) expect(fc + NEAR_SHARE * fn).toBeLessThanOrEqual(1 + 1e-9);
+    // The centre of the panel is on the field, not bare.
+    const [current, near] = STAGE_GRADIENTS;
+    const reach = parseFloat(light.vars["fig-stage-reach"]);
+    expect(stageShare(current, reach, 0.5, 0.5) + NEAR_SHARE * stageShare(near, reach, 0.5, 0.5)).toBeGreaterThan(0.4);
   });
 });
 
@@ -862,6 +937,9 @@ describe("figure art direction (DESIGN.md section 14)", () => {
       expect(parseFloat(vars[key]), key).toBeGreaterThan(0);
       expect(parseFloat(vars[key]), key).toBeLessThanOrEqual(1);
     }
+    // The reach widens the field, never past a sane multiple of its base size.
+    expect(parseFloat(vars["fig-stage-reach"])).toBeGreaterThan(0);
+    expect(parseFloat(vars["fig-stage-reach"])).toBeLessThanOrEqual(2.5);
     // The stage field never exceeds the page field of section 11.
     for (const n of [1, 2, 3, 4]) expect(parseFloat(vars["fig-stage"])).toBeLessThanOrEqual(parseFloat(vars[`field-${n}-alpha`]));
   });
@@ -918,6 +996,21 @@ describe.each(MODES)("%s mode figure art direction contrast", (_name, { vars }) 
           expect(rgbContrast(rgbOf(vars[`fig-${hue}`]), cell), `outline at ${alpha} on ${surface}`).toBeGreaterThanOrEqual(3);
         }
       }
+    }
+  });
+
+  it("the info highlight band: sky at 13% in every mode, and its hairline (the info accent at the strength CycleWaveform draws) holds 3:1 on the screen over every figure surface and stage", () => {
+    const fill = hsla(vars["fig-info-fill"]);
+    expect(fill.triplet).toBe("199 89% 48%");
+    expect(fill.alpha).toBe(0.13);
+    const source = readFileSync(path.join(process.cwd(), "src/components/visual-system/CycleWaveform.tsx"), "utf8");
+    const strength = /info: "fill-fig-info-fill stroke-info\/(\d+)"/.exec(source)?.[1];
+    expect(strength, "the info band in CycleWaveform's highlightFill").toBeDefined();
+    const well = hsla(vars["fig-well"]);
+    for (const [surface, base] of [...figureSurfaces(vars), ...stageSurfaces(vars)]) {
+      const screen = over(rgbOf(well.triplet), well.alpha, base);
+      const hairline = over(rgbOf(vars.info), Number(strength) / 100, screen);
+      expect(rgbContrast(hairline, screen), `info band hairline on the screen over ${surface}`).toBeGreaterThanOrEqual(3);
     }
   });
 

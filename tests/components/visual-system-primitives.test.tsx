@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   BitStrip,
+  BitStripLegend,
   EXPLORED_SCOPE,
   MutationMatrix,
   OutcomeGroups,
@@ -527,7 +528,9 @@ describe("BitStrip", () => {
 
     render(<BitStrip bits={["1", "1", "0", "0"]} label="s" signBit={3} droppedFrom={2} valueText="4'sb1100" />);
     const signed = screen.getByRole("img", { name: "s: 4-bit value 4'sb1100; sign bit is bit 3; bits 3 to 2 discarded" });
-    expect(cellsOf(signed)[0]).toHaveClass("ring-violet-500", "line-through");
+    // The sign ring is neutral and drawn inside the cell, so it never covers the S below or reaches a clipping edge.
+    expect(cellsOf(signed)[0]).toHaveClass("ring-2", "ring-inset", "ring-foreground/80", "line-through");
+    expect(cellsOf(signed)[0].className).not.toMatch(/ring-offset|violet/);
     expect(cellsOf(signed)[2]).not.toHaveClass("line-through");
   });
 
@@ -595,8 +598,29 @@ describe("BitStrip", () => {
     expect(strip.textContent).toMatch(/^0/);
     expect(strip).toHaveTextContent("hi nibble [0:3]");
     expect(strip).toHaveTextContent("lo nibble [4:7]");
-    expect(cellsOf(strip)[7]).toHaveClass("ring-cyan-400");
+    // Cyan keeps its one meaning here, "just changed" (visual-language.md section 2), as a token, inside the cell.
+    expect(cellsOf(strip)[7]).toHaveClass("ring-inset", "ring-fig-cyan");
+    expect(cellsOf(strip)[7].className).not.toMatch(/ring-offset/);
     expect(strip.textContent).toContain("▲");
+    // Segments are neutral: the tone a caller passes is ignored, and no segment rule carries a hue.
+    const rules = Array.from(strip.querySelectorAll<HTMLElement>(".border-t-2"));
+    expect(rules).toHaveLength(2);
+    rules.forEach((rule) => {
+      expect(rule).toHaveClass("border-fig-generic", "text-foreground");
+      expect(rule.className).not.toMatch(/-(cyan|violet|amber|emerald|sky|slate)-/);
+    });
+    // Bit numbers and the marker glyphs meet the 11 px floor.
+    const small = Array.from(strip.querySelectorAll<HTMLElement>("span[aria-hidden]")).filter((s) => /^(\d+|[S+✕▲]+)$/.test(s.textContent ?? ""));
+    expect(small.length).toBeGreaterThan(0);
+    small.forEach((s) => expect(s).toHaveClass("text-[11px]"));
+    expect(strip.innerHTML).not.toContain("text-[9px]");
+    // The highlight bar is the info accent token.
+    expect(strip.querySelectorAll(".bg-info")).toHaveLength(2);
+  });
+
+  it("names the sign mark by its ring, not a colour, in the legend", () => {
+    render(<BitStripLegend items={["sign", "changed"]} />);
+    expect(screen.getByText(/S = sign bit/)).toHaveTextContent("Legend: S = sign bit (ring) · ▲ = just changed (cyan ring)");
   });
 
   it("reports bad segment data on the page instead of drawing it silently", () => {
@@ -656,7 +680,7 @@ describe("BitStrip", () => {
     // A sign bit outside the strip gets no ring and no "sign bit" note, only the error.
     render(<BitStrip bits={["1", "0", "0", "0"]} label="s" signBit={5} />);
     const signed = screen.getByRole("img", { name: "s: 4-bit value 4'b1000" });
-    expect(cellsOf(signed).some((c) => c.classList.contains("ring-violet-500"))).toBe(false);
+    expect(cellsOf(signed).some((c) => c.classList.contains("ring-foreground/80"))).toBe(false);
     expect(screen.getByRole("note")).toHaveTextContent("signBit 5 is outside the strip [3:0]");
   });
 

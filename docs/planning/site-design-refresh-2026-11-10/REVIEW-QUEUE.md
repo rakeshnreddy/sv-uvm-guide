@@ -1,7 +1,7 @@
 # Figure review queue
 
 - Last finished lesson · F2A Structs, Unions, and Enums, released in checkpoint 32
-- Lesson in progress · none. F2A Operators and Expressions was released on 2026-11-23 as checkpoint 33 (commit `c13a9c71`): 28 visuals, full gate 17 of 17, and the released Verification Mindset and Core Data Types lessons gated with 0 new. Next in the brief's order is the `F2B` index. Claude's further figure work waits for the diagram-kit fixes (agreed with the owner on 2026-11-22); Codex's brief is unchanged
+- Lesson in progress · none. F2A Operators and Expressions was released on 2026-11-23 as checkpoint 33 (commit `c13a9c71`): 28 visuals, full gate 17 of 17, and the released Verification Mindset and Core Data Types lessons gated with 0 new. Next in the brief's order is the `F2B` index. The diagram-kit fixes that Claude's further figure work waited for were released on 2026-12-03 as checkpoint 36; what they closed, the gate results and what stays open are under "Kit requests". Nobody has started the `F2B` index. Codex's brief is unchanged
 - Working tree · Clean. The local branch `figures/operators` went into the release as one commit and is no longer needed.
 - Lessons finished in this window · 1 (F2A Operators and Expressions)
 
@@ -190,6 +190,56 @@ across nine visuals, and one G16 row on the anatomy of two declarations (@24). T
 ## Kit requests
 
 The released lesson reports retain the kit requests. The full gate reports in the local released evidence folders include the current per-visual kit readings.
+
+**Done 2026-12-03 (kit fixes, checkpoint 36).** Six kit items, with the rules in `DESIGN.md` sections 13 and 14:
+
+- Light panels: the stage field reaches 1.75 times as far in light; dark is unchanged.
+- Timing bands: the info band is drawn with tokens, its outline at 80%; marker short labels clear the band's top
+  outline; a band's side outline leaves a gap where it crosses a bus value's text.
+- Cost chart: labels 11.5 px at every width; the selected ▼ on its own line over its bar.
+- Bit strips: neutral segments, the sign bit an inset neutral ring plus S, marks at 11 px (`visual-language.md`
+  section 2).
+- Phones: below 640 px kit diagrams keep 11 px text and scroll, with a hint line and an edge fade.
+- Block diagrams: text fits its part, edge labels leave borders and lines, container name bands rise, and a
+  `container-overlap` warning.
+
+No gate rule changed. In Operators and Expressions, the signedness decision diagram ("Is this expression signed?")
+now keeps 11 px text at 390 and scrolls with the cue; its answer column starts off-screen, which is the recorded
+cost of the phone layout.
+
+**Gates on the fixed build, 2026-12-03.** The five frozen lessons pass with 0 new findings: F1A (24 baseline; G3
+skipped as documented), F1B (18), F1C (8), F2A index (27; the first try gave one false G15 row on
+`NetResolutionSimulator` while the machine was loaded, the second passed) and F2A structs (6). Operators and
+Expressions is gated strictly against `11cc5cc6` and passes 15 of 17. G2 reports the one wording change released
+in checkpoint 35, and G16 reports ramp rows on `SignednessVisualizer` that differ from run to run. Both fail the
+same way on the code that was live before the kit fixes, so neither comes from the kit. The lesson needs a new
+base or a released baseline before its gate can pass again (tooling; no gate rule was changed here). Three
+things changed so that the gates pass. Light `--fig-cyan` went from 34% to 33.5% lightness (`DESIGN.md` section
+13), after the wider light field took an `OperatorExplorer` cell outline to 2.98:1. The acknowledged cost-bar-rtl
+value at 390 dark went up to 2.72:1 and was acknowledged again at that value. The unchanged "tape-out" label in
+`ShiftLeftTimeline` got two exception rows, because it is now measured at a different sub-pixel position. 22
+exception rows for the old cost chart were no longer used and were removed.
+
+**Open after the kit fixes.** One line each:
+
+- 28 figures still have an edge label across a container border; fixing them needs a lesson edit (the Codex lesson
+  work owns lessons). None is in a lesson released in the new look. Look first at F2D tasks-functions. List:
+  `tests/lib/diagram-kit-known-issues.json` (`label-on-border`).
+- I-UVM-3C "The second bench": older faults remain: the port labels "ap" and "item_export" overlap, and the cov
+  sublabel lines overlap. [Picture](../../../test-results/design-previews/kit-fixes/checks/blk-iuvm3c-second-bench-1440-light.png)
+- F2E "The self-checking loop": "predict" moved below the REF chip and no longer sits level with "DUT" beside it
+  (BS-1; not released in the new look). [Picture](../../../test-results/design-previews/kit-fixes/block-subtitle/pairs/f2e-selfcheck-loop-1280-light.png)
+- `StreamPackLab`: segment names sit closer to the next row than to their own bits (BIT-2). [Picture](../../../test-results/design-previews/kit-fixes/bitstrip/pairs/T5-F2Aops-streampack-390-light.png)
+- Bit strips in light: the changed ring and the sign ring look alike; only the glyph tells them apart (BIT-3). [Picture](../../../test-results/design-previews/kit-fixes/bitstrip/pairs/T4-F2Asue-union-run-1440-light.png)
+- The phone edge fade is painted in the card colour, not the panel's tinted field: a faint lighter column in light, a
+  darker one in dark. [Picture](../../../test-results/design-previews/kit-fixes/checks/cue-f1a-two-loops-390-dark-first-screen.png)
+- The CSS condition that decides whether the phone cue shows copies the `.fig-stage` side padding from `globals.css`
+  (`--kit-stage-px` in `BlockDiagram.tsx`), and no test ties the two together.
+- The `KIT_TEXT` guard test pins the `text-[Npx]` literals in source order (review note F6;
+  `tests/lib/diagram-layout.test.ts`).
+- Tooling: the figure gate reports false G10, G15 and G16 findings when the machine is loaded (see the 2026-11-23
+  update above).
+- Tooling: the capture scripts should hide the sticky "On this page" bar, which covers some captures. [Picture](../../../test-results/design-previews/kit-fixes/block-subtitle/pairs/f2a-sue-bus-pkg-390-dark.png)
 
 ## Needs a reviewer decision
 

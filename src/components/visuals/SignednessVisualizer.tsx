@@ -657,7 +657,7 @@ export default function SignednessVisualizer({ scenario: initialScenario, initia
                   ) : null}
 
                   <p className="text-xs text-muted-foreground">
-                    Legend: <span className="font-semibold text-foreground">S</span> = the operand's sign bit (violet ring) · <span className="font-semibold text-foreground">+</span> = bit
+                    Legend: <span className="font-semibold text-foreground">S</span> = the operand's sign bit (ring) · <span className="font-semibold text-foreground">+</span> = bit
                     added by extension{hasFill ? " or by a fill literal" : ""} (dashed) · <span className="font-semibold text-foreground">✕</span> = bit discarded by the store{hasNarrowCast ? " or a narrowing cast" : ""}
                     {hasShift ? (
                       <>

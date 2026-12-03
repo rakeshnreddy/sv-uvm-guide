@@ -5,12 +5,15 @@ import path from 'node:path';
 
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { ArchitectureDiagram, SequenceDiagram, TimingDiagram } from '@/components/mdx/DiagramKit';
-import { BlockDiagram, legendEntries, legendItems, nodeKindTags, roleKeyEntries, type DiagramNodeKind } from '@/components/visual-system/BlockDiagram';
+import { BlockDiagram, legendEntries, legendItems, nodeKindTags, roleKeyEntries, scrollEdges, whenPhoneOverflows, type DiagramNodeKind } from '@/components/visual-system/BlockDiagram';
 import { figureRoleOf } from '@/components/visual-system/figure-colours';
 import { StepWaveform } from '@/components/visual-system/StepWaveform';
-import { layoutGridDiagram, layoutSequence, readableMinWidth } from '@/components/visual-system/diagram-layout';
+import { layoutGridDiagram, layoutSequence, NODE_SUBLABEL_FONT, nodeTextLayout, phoneMinWidth, pointAlong, readableMinWidth, smallestSequenceText } from '@/components/visual-system/diagram-layout';
+import { textWidth } from '@/components/visual-system/text-metrics';
 import { mdxComponents } from '@/generated/mdx-component-registry';
 
 describe('MDX diagram kit', () => {
@@ -117,6 +120,149 @@ describe('MDX diagram kit', () => {
     expect(readableMinWidth(824)).toBe(742);
   });
 
+  it('ArchitectureDiagram sets a phone floor that keeps its smallest text at 11 px below 640 px', () => {
+    // Untagged parts with no edge labels: the smallest text is the 11.5 px label.
+    const wide = [0, 1, 2, 3].map((col) => ({ id: `n${col}`, label: `n${col}`, col, row: 0 }));
+    const { container, unmount } = render(<ArchitectureDiagram title="Wide" caption="c" nodes={wide} />);
+    const svg = container.querySelector('svg')!;
+    // The inline minWidth (640 px and up) is unchanged; the phone floor is a variable read by a max-sm class.
+    expect(svg).toHaveStyle({ minWidth: '742px' });
+    expect(svg.style.getPropertyValue('--kit-phone-min-w')).toBe(`${phoneMinWidth(824, 11.5)}px`);
+    expect(svg).toHaveClass('max-sm:!min-w-[var(--kit-phone-min-w)]');
+    const frame = svg.parentElement!;
+    expect(frame).toHaveAttribute('data-phone-floor');
+    expect(frame).toHaveClass('[scrollbar-width:thin]');
+    unmount();
+
+    // A tagged part with a sublabel: the 9 px tag chip sets the floor (11 / 9 of the width).
+    const tagged = [{ id: 'd', label: 'drv', kind: 'driver' as const, sublabel: 'drives pins', col: 0, row: 0 }];
+    const l = layoutGridDiagram({ nodes: tagged });
+    const { container: c2 } = render(<ArchitectureDiagram title="Tagged" caption="c" nodes={tagged} />);
+    expect(c2.querySelector('svg')!.style.getPropertyValue('--kit-phone-min-w')).toBe(`${Math.ceil((l.width * 11) / 9)}px`);
+  });
+
+  it('BlockDiagram used directly (interactives) has no phone floor, scrollbar or hint', () => {
+    const { container } = render(<BlockDiagram title="Direct" width={600} height={100} nodes={[{ id: 'a', label: 'a', kind: 'generic', x: 10, y: 10, w: 100, h: 40 }]} />);
+    const svg = container.querySelector('svg')!;
+    expect(svg.style.getPropertyValue('--kit-phone-min-w')).toBe('');
+    expect(svg.getAttribute('class')).not.toMatch(/kit-phone-min-w/);
+    expect(svg.parentElement).not.toHaveAttribute('data-phone-floor');
+    expect(container.querySelector('[data-scroll-hint]')).toBeNull();
+    // Today's DOM: the scroll div sits straight in the figure, with no cue wrapper or fades.
+    expect(svg.parentElement!.parentElement!.tagName).toBe('FIGURE');
+    expect(container.querySelector('[data-scroll-cue], [data-scroll-fade]')).toBeNull();
+  });
+
+  describe('node text fit (the kit only)', () => {
+    // F2A structs-unions-enums "One package, shared by both sides of the bus": a 140-wide part.
+    const busPkg = [
+      { id: 'pkg', label: 'bus_pkg', sublabel: 'opcode_e, cmd_t, cmd_u, cmd_rec_t', col: 0, row: 0 },
+      { id: 'drv', label: '2. predict', kind: 'model' as const, col: 1, row: 0 },
+      { id: 'ok', label: 'fits', sublabel: 'one line', kind: 'driver' as const, col: 2, row: 0 },
+    ];
+    const texts = (c: HTMLElement) => [...c.querySelectorAll('svg text')].map((t) => t.textContent);
+
+    it('wraps a sublabel wider than its part into tspans, keeping the text of every <text> unchanged', () => {
+      const { container } = render(<ArchitectureDiagram title="Pkg" caption="c" nodes={busPkg} cellWidth={140} cellHeight={52} />);
+      const sub = [...container.querySelectorAll('svg text')].find((t) => t.textContent === 'opcode_e, cmd_t, cmd_u, cmd_rec_t')!;
+      const lines = [...sub.children].filter((e) => e.localName === 'tspan');
+      expect(lines.map((t) => t.textContent)).toEqual(['opcode_e, cmd_t, ', 'cmd_u, cmd_rec_t']);
+      const layout = layoutGridDiagram({ nodes: busPkg, cellWidth: 140, cellHeight: 52 });
+      const fit = nodeTextLayout(layout.nodes[0]);
+      expect(lines.map((t) => Number(t.getAttribute('y')))).toEqual(fit.sublabel!.baselines);
+      // A line that ends with its break's space is anchored half a space right, so its words centre on the part.
+      expect(lines.map((t) => Number(t.getAttribute('x')))).toEqual(fit.sublabel!.xs);
+      expect(fit.sublabel!.xs[0] - fit.cx).toBeCloseTo((textWidth('opcode_e, cmd_t, ', NODE_SUBLABEL_FONT) - textWidth('opcode_e, cmd_t,', NODE_SUBLABEL_FONT)) / 2);
+      expect(fit.sublabel!.xs[1]).toBe(fit.cx);
+      // Every <text> carries exactly the words it carried before: label, tag, sublabel.
+      expect(texts(container)).toEqual(expect.arrayContaining(['bus_pkg', 'opcode_e, cmd_t, cmd_u, cmd_rec_t', 'REF', '2. predict', 'DRV', 'fits', 'one line']));
+      expect(layout.warnings).toEqual([]);
+    });
+
+    it('keeps a wrapped step number on its badge: the number stays with the next word, badge and digits read one string', () => {
+      const nodes = [
+        { id: 'reg', label: '1. create the registry', col: 0, row: 0 },
+        { id: 'fork', label: '2. fork the tasks now', col: 1, row: 0 },
+      ];
+      const { container } = render(<ArchitectureDiagram title="Steps" caption="c" nodes={nodes} cellWidth={120} cellHeight={60} />);
+      const layout = layoutGridDiagram({ nodes, cellWidth: 120, cellHeight: 60 });
+      for (const [i, step] of [[0, '1'], [1, '2']] as const) {
+        const fit = nodeTextLayout(layout.nodes[i]);
+        expect(fit.label.lines.length).toBeGreaterThan(1);
+        expect(fit.label.lines[0]).toMatch(new RegExp(`^${step}\\. \\S`));
+        const label = [...container.querySelectorAll('svg text')].find((t) => t.textContent === nodes[i].label)!;
+        const first = [...label.children].find((e) => e.localName === 'tspan')!;
+        // The digits are drawn in the badge's contrast colour, so the badge must be there under them.
+        expect(first.querySelector('tspan')!.textContent).toBe(step);
+        const badge = container.querySelector(`[data-step-badge="${step}"]`)!;
+        expect(badge).not.toBeNull();
+        // Badge centred on the digits of the line as the browser lays it out: the line, with the space
+        // it ends with, centred at its own x (0.6 em mono per character, 6.9 at 11.5 px).
+        const x = Number(first.getAttribute('x'));
+        const digitsCentre = x - (fit.label.lines[0].length * 6.9) / 2 + (step.length * 6.9) / 2;
+        expect(Number(badge.getAttribute('x')) + Number(badge.getAttribute('width')) / 2).toBeCloseTo(digitsCentre);
+        // The visible words (without the trailing space) centre on the part.
+        expect(x - (fit.label.lines[0].length - fit.label.lines[0].trimEnd().length) * 6.9 / 2).toBeCloseTo(fit.cx);
+      }
+      expect(texts(container)).toEqual(expect.arrayContaining(['1. create the registry', '2. fork the tasks now']));
+    });
+
+    it('moves a label whose step badge meets the tag chip below the chip band, the badge with it', () => {
+      // F2E "The self-checking loop": "2. predict" in a short REF part.
+      const nodes = [{ id: 'ref', label: '2. predict', kind: 'model' as const, col: 0, row: 0 }];
+      const { container } = render(<ArchitectureDiagram title="Loop" caption="c" nodes={nodes} cellWidth={112} cellHeight={44} />);
+      const ref = layoutGridDiagram({ nodes, cellWidth: 112, cellHeight: 44 }).nodes[0];
+      const badge = container.querySelector('[data-step-badge="2"]')!;
+      expect(Number(badge.getAttribute('y'))).toBeGreaterThanOrEqual(ref.y + 5 + 12);
+      const label = [...container.querySelectorAll('svg text')].find((t) => t.textContent === '2. predict')!;
+      expect(Number(badge.getAttribute('y'))).toBe(Number([...label.children].find((e) => e.localName === 'tspan')!.getAttribute('y')) - 15 + 3.5);
+    });
+
+    it('draws a part whose text fits exactly as before: one <text>, no tspan, the old baselines', () => {
+      const { container } = render(<ArchitectureDiagram title="Pkg" caption="c" nodes={busPkg} cellWidth={140} cellHeight={52} />);
+      const ok = layoutGridDiagram({ nodes: busPkg, cellWidth: 140, cellHeight: 52 }).nodes[2];
+      const label = [...container.querySelectorAll('svg text')].find((t) => t.textContent === 'fits')!;
+      const sub = [...container.querySelectorAll('svg text')].find((t) => t.textContent === 'one line')!;
+      expect(label.querySelector('tspan')).toBeNull();
+      expect(sub.querySelector('tspan')).toBeNull();
+      expect(Number(label.getAttribute('y'))).toBe(ok.y + ok.h / 2 - 2);
+      expect(Number(sub.getAttribute('y'))).toBe(ok.y + ok.h / 2 + 13);
+    });
+
+    it('leaves BlockDiagram used directly (interactives) untouched: no wrap, no move', () => {
+      const nodes = [{ id: 'pkg', label: 'bus_pkg', sublabel: 'opcode_e, cmd_t, cmd_u, cmd_rec_t', kind: 'model' as const, x: 16, y: 16, w: 140, h: 52 }];
+      const { container } = render(<BlockDiagram title="Direct" width={200} height={100} nodes={nodes} />);
+      const sub = [...container.querySelectorAll('svg text')].find((t) => t.textContent === 'opcode_e, cmd_t, cmd_u, cmd_rec_t')!;
+      expect(sub.querySelector('tspan')).toBeNull();
+      expect(Number(sub.getAttribute('y'))).toBe(16 + 26 + 13);
+    });
+  });
+
+  it('ArchitectureDiagram draws each edge label where the layout places it; BlockDiagram used directly keeps the middle', () => {
+    // A pill that would sit on the container's top border at the middle of its line (F1C "built on").
+    const spec = {
+      nodes: [
+        { id: 'pkg', label: 'uvm_pkg', col: 1, row: 0 },
+        { id: 'sv', label: 'SystemVerilog', col: 0, row: 1, colSpan: 2, container: true },
+        { id: 'verif', label: 'verification half', col: 1, row: 1 },
+      ],
+      edges: [{ from: 'pkg', to: 'verif', style: 'structural' as const, label: 'built on' }],
+      gapY: 56,
+    };
+    const layout = layoutGridDiagram(spec);
+    const at = layout.labelAt[0]!;
+    expect(at).not.toEqual(pointAlong(layout.routes[0], 0.5));
+    const { container, unmount } = render(<ArchitectureDiagram title="Pill" caption="c" {...spec} />);
+    const pillText = [...container.querySelectorAll('svg text')].find((t) => t.textContent === 'built on')!;
+    expect([Number(pillText.getAttribute('x')), Number(pillText.getAttribute('y')) - 3]).toEqual(at);
+    // The line is drawn exactly as before: only the pill moves.
+    expect(container.querySelector('polyline')!.getAttribute('points')).toBe(layout.routes[0].map((p) => p.join(',')).join(' '));
+    unmount();
+    const direct = render(<BlockDiagram title="Direct" width={layout.width} height={layout.height} nodes={layout.nodes} edges={layout.edges} />);
+    const directText = [...direct.container.querySelectorAll('svg text')].find((t) => t.textContent === 'built on')!;
+    expect([Number(directText.getAttribute('x')), Number(directText.getAttribute('y')) - 3]).toEqual(pointAlong(layout.routes[0], 0.5));
+  });
+
   describe('scroll frame measurement', () => {
     afterEach(() => {
       vi.unstubAllGlobals();
@@ -138,6 +284,131 @@ describe('MDX diagram kit', () => {
       scrollWidth.mockReturnValue(300);
       render(<ArchitectureDiagram title="Wide on desktop" caption="c" nodes={[0, 1, 2, 3].map((col) => ({ id: `n${col}`, label: 'n', col, row: 0 }))} />);
       expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    });
+
+    const wideNodes = [0, 1, 2, 3].map((col) => ({ id: `n${col}`, label: 'n', col, row: 0 }));
+
+    it('renders the hint and the edge fades for every phone-floor figure, and lets CSS decide when they show', () => {
+      class FakeResizeObserver {
+        observe() {}
+        disconnect() {}
+      }
+      vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360);
+      const scrollWidth = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(789);
+      const { container, unmount } = render(<ArchitectureDiagram title="Wide on a phone" caption="c" nodes={wideNodes} />);
+      const hint = container.querySelector('[data-scroll-hint]') as HTMLElement;
+      expect(hint).toHaveTextContent(/^Scroll for the rest →$/);
+      // Decorative (the region's name already says it scrolls), never printed, never shown from 640 px up.
+      expect(hint).toHaveAttribute('aria-hidden', 'true');
+      expect(hint).toHaveClass('print:hidden', 'sm:hidden');
+      // Its line (28 px, as before) is a padding that is 0 unless the frame is narrower than the drawing's phone width.
+      expect(hint.style.paddingTop).toBe(whenPhoneOverflows('1.75rem'));
+      expect(whenPhoneOverflows('1.75rem')).toBe('clamp(0px, calc((var(--kit-phone-min-w) + var(--kit-stage-px) - 100% - 1px) * 1000), 1.75rem)');
+      // The wrapper carries the drawing's phone width, the same one its svg uses.
+      const cue = container.querySelector('[data-scroll-cue]') as HTMLElement;
+      const svg = container.querySelector('svg')!;
+      expect(cue.style.getPropertyValue('--kit-phone-min-w')).toBe(svg.style.getPropertyValue('--kit-phone-min-w'));
+      // Two fades over the frame's edges: no space, no pointer events, hidden from assistive technology and print.
+      const fades = [...container.querySelectorAll('[data-scroll-fade]')] as HTMLElement[];
+      expect(fades.map((f) => f.getAttribute('data-scroll-fade'))).toEqual(['left', 'right']);
+      for (const f of fades) {
+        expect(f).toHaveAttribute('aria-hidden', 'true');
+        expect(f).toHaveClass('pointer-events-none', 'absolute', 'sm:hidden', 'print:hidden');
+        expect(f.style.maxWidth).toBe(whenPhoneOverflows('1.5rem'));
+      }
+      // At the start: the right fade shows, the left one does not.
+      expect(fades[0]).toHaveClass('opacity-0');
+      expect(fades[1]).toHaveClass('opacity-100');
+      // No animation unless the reader allows motion.
+      expect(hint.firstElementChild!.className).toMatch(/(^| )motion-safe:transition-opacity( |$)/);
+      expect(hint.firstElementChild!.className).not.toMatch(/(^| )transition/);
+      unmount();
+      // The same markup when the drawing fits: CSS gives the line and the fades no size.
+      scrollWidth.mockReturnValue(360);
+      const { container: c2, unmount: u2 } = render(<ArchitectureDiagram title="Wide on desktop" caption="c" nodes={wideNodes} />);
+      expect(c2.querySelector('[data-scroll-hint]')).toHaveTextContent('Scroll for the rest →');
+      expect(c2.querySelectorAll('[data-scroll-fade]')).toHaveLength(2);
+      u2();
+      // The sequence kit takes the same cues.
+      scrollWidth.mockReturnValue(900);
+      const { container: c3 } = render(
+        <SequenceDiagram title="Seq" caption="c" participants={[{ id: 'a', label: 'a' }, { id: 'b', label: 'b' }]} messages={[{ from: 'a', to: 'b', label: 'm' }]} />,
+      );
+      expect(c3.querySelector('[data-scroll-hint]')).toHaveTextContent('Scroll for the rest →');
+      expect(c3.querySelectorAll('[data-scroll-fade]')).toHaveLength(2);
+      expect((c3.querySelector('[data-scroll-cue]') as HTMLElement).style.getPropertyValue('--kit-phone-min-w')).toBe(c3.querySelector('svg')!.style.getPropertyValue('--kit-phone-min-w'));
+    });
+
+    it('reserves the hint line from the server render and hydrates it unchanged, measured or not (no insertion after load)', () => {
+      const server = renderToString(<ArchitectureDiagram title="Unmeasured" caption="c" nodes={wideNodes} />);
+      expect(server).toContain('data-scroll-hint');
+      expect(server).toContain('Scroll for the rest →');
+      expect(server.match(/data-scroll-fade/g)).toHaveLength(2);
+      // Hydrating that markup (the first client render, before any measurement) finds nothing to change: no hydration warning.
+      for (const observer of [undefined, class { observe() {} disconnect() {} }]) {
+        vi.stubGlobal('ResizeObserver', observer);
+        const host = document.createElement('div');
+        host.innerHTML = server;
+        document.body.appendChild(host);
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const recoverable: unknown[] = [];
+        act(() => {
+          hydrateRoot(host, <ArchitectureDiagram title="Unmeasured" caption="c" nodes={wideNodes} />, { onRecoverableError: (e) => recoverable.push(e) });
+        });
+        expect(errors).not.toHaveBeenCalled();
+        expect(recoverable).toEqual([]);
+        errors.mockRestore();
+        // The hint was in the server markup, so hydration inserted nothing.
+        expect(host.querySelectorAll('[data-scroll-hint]')).toHaveLength(1);
+        // Unmeasured, the region trusts initiallyScrolls as before (measured in jsdom, the frame is 0 wide and does not overflow).
+        if (!observer) expect(within(host).getByRole('region', { name: 'Scrollable diagram: Unmeasured' })).toBeInTheDocument();
+        host.remove();
+      }
+    });
+
+    it('fades the hint and the right fade out at the scrolled end, keeping the line, and shows the left fade once scrolled', () => {
+      class FakeResizeObserver {
+        observe() {}
+        disconnect() {}
+      }
+      vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+      vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+        cb(0);
+        return 0;
+      });
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360);
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(789);
+      const { container } = render(<ArchitectureDiagram title="Scrolled" caption="c" nodes={wideNodes} />);
+      const frame = screen.getByRole('region', { name: 'Scrollable diagram: Scrolled' });
+      const hint = container.querySelector('[data-scroll-hint]') as HTMLElement;
+      const line = hint.firstElementChild as HTMLElement;
+      const [left, right] = [...container.querySelectorAll('[data-scroll-fade]')] as HTMLElement[];
+      const scrollTo = (x: number) => act(() => {
+        frame.scrollLeft = x;
+        fireEvent.scroll(frame);
+      });
+      scrollTo(200);
+      expect([left, right, line].map((e) => e.classList.contains('opacity-100'))).toEqual([true, true, true]);
+      scrollTo(429);
+      expect(left).toHaveClass('opacity-100');
+      expect(right).toHaveClass('opacity-0');
+      expect(line).toHaveClass('opacity-0');
+      // The line keeps its reserved height: only its opacity changes.
+      expect(hint.style.paddingTop).toBe(whenPhoneOverflows('1.75rem'));
+      expect(hint).not.toHaveClass('hidden');
+      scrollTo(0);
+      expect(left).toHaveClass('opacity-0');
+      expect(right).toHaveClass('opacity-100');
+      expect(line).toHaveClass('opacity-100');
+    });
+
+    it('scrollEdges: the start within 1 px, the end within 1 px of the last scroll position, and never an end without overflow', () => {
+      expect(scrollEdges({ scrollLeft: 0, scrollWidth: 789, clientWidth: 360 })).toEqual({ atStart: true, atEnd: false });
+      expect(scrollEdges({ scrollLeft: 1, scrollWidth: 789, clientWidth: 360 })).toEqual({ atStart: true, atEnd: false });
+      expect(scrollEdges({ scrollLeft: 2, scrollWidth: 789, clientWidth: 360 })).toEqual({ atStart: false, atEnd: false });
+      expect(scrollEdges({ scrollLeft: 428, scrollWidth: 789, clientWidth: 360 })).toEqual({ atStart: false, atEnd: true });
+      expect(scrollEdges({ scrollLeft: 0, scrollWidth: 360, clientWidth: 360 })).toEqual({ atStart: true, atEnd: false });
     });
   });
 
@@ -182,6 +453,11 @@ describe('MDX diagram kit', () => {
     expect(width).toBeGreaterThan(330);
     // Same scale as the 330-unit, 320-px floor it had before; the extra width scrolls.
     expect(svg).toHaveStyle({ minWidth: `${Math.round((320 * width) / 330)}px` });
+    // Below 640 px its smallest text (the 10.5 px message) draws at 11 px.
+    expect(smallestSequenceText(participants, [{ kind: 'self' }])).toBe(10.5);
+    expect(svg.style.getPropertyValue('--kit-phone-min-w')).toBe(`${Math.max(Math.round((320 * width) / 330), Math.ceil((width * 11) / 10.5))}px`);
+    expect(svg).toHaveClass('max-sm:!min-w-[var(--kit-phone-min-w)]');
+    expect(svg.parentElement).toHaveAttribute('data-phone-floor');
   });
 
   it('TimingDiagram renders signals and flags values that do not fit the edge count', () => {

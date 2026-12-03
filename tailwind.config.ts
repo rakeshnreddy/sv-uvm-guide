@@ -157,6 +157,9 @@ const config: Config = {
           // The ramp as an object fill (text-fig-ramp-3-body on a gradient), for an ordered part that carries text.
           ...Object.fromEntries([1, 2, 3, 4, 5].map((step) => [`ramp-${step}-body`, role(`fig-ramp-${step}-body`)])),
           "generic-fill": "hsl(var(--tier-current) / 0.045)",
+          // The info highlight band's tint (fill-fig-info-fill): sky-500 at 13% in every mode, the accent family's
+          // band, not a ninth figure role (DESIGN.md section 13).
+          "info-fill": "hsl(var(--fig-info-fill))",
         },
         // Glass tokens as colours, for the rare part that needs one on its own (a divider inside a glass menu).
         glass: {

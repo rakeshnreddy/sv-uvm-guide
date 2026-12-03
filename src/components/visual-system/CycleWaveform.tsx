@@ -67,6 +67,17 @@ const LABEL_W = 76;
 const ROW_H = 34;
 const MARKER_H = 30;
 const AXIS_H = 22;
+/**
+ * The marker row. A 13 px glyph's ink ends about 0.7 px below its baseline; a 9 px short label's ink runs
+ * from about 7 px above its baseline to 2.8 px below (a "g"), and its text box from 9 px above to 2 px
+ * below. The highlight bands (and the well) start at MARKER_H - 4 with a 1 px outline centred on that edge.
+ * Without short labels the glyph keeps its place. When any marker carries a short label, the glyphs move
+ * up 2 px and the labels sit 4 px above the band edge, so a label's text box clears every band's outline
+ * (whatever its tone) and its ink clears the glyph above it.
+ */
+export const MARKER_GLYPH_BASELINE = 14;
+export const MARKER_GLYPH_BASELINE_LABELLED = 12;
+export const MARKER_SHORT_BASELINE = MARKER_H - 8;
 
 const toneStyles: Record<MarkerTone, { glyph: string; className: string }> = {
   pass: { glyph: "✓", className: "fill-fig-emerald-text" },
@@ -79,12 +90,16 @@ const toneStyles: Record<MarkerTone, { glyph: string; className: string }> = {
   drive: { glyph: "◆", className: "fill-fig-amber-text" },
 };
 
-/** Highlight bands keep their hues (captions name them: the cyan, green, red or rose and blue bands). */
+/**
+ * Highlight bands keep their hues (captions name them: the cyan, green, red or rose and blue bands).
+ * The blue (info) band is the accent family: its tint is --fig-info-fill and its hairline the info
+ * accent at 80%, which holds 3:1 against the screen behind it.
+ */
 const highlightFill: Record<NonNullable<CycleHighlight["tone"]>, string> = {
   attempt: "fill-fig-cyan-fill stroke-fig-cyan/40",
   fail: "fill-fig-rose-fill stroke-fig-rose/40",
   pass: "fill-fig-emerald-fill stroke-fig-emerald/40",
-  info: "fill-sky-500/[0.13] stroke-sky-500/40",
+  info: "fill-fig-info-fill stroke-info/80",
 };
 
 const isHigh = (v: CycleValue) => v === 1 || v === "1";
@@ -99,6 +114,31 @@ export function XHatch({ id }: { id: string }) {
       <rect width="6" height="6" className="fill-fig-rose-fill" />
       <line x1="0" y1="0" x2="0" y2="6" className="stroke-fig-rose" strokeWidth="2" />
     </pattern>
+  );
+}
+
+/** A bus value's text: JetBrains Mono at 10.5 px (BusCell's default), from the notch plus 3 px into its cell, centred on the row's middle. */
+export const BUS_TEXT_PX = 10.5;
+const BUS_TEXT_INSET = 3 + 3;
+
+/**
+ * Where a highlight band's side outline (`x0` or `x1`) crosses a bus value's
+ * text, the outline leaves a gap the height of the text (0.6 em each side of
+ * its middle, and 1 px more), 2.5 px wide, so it never runs through the
+ * letters; the band's tint and the rest of its outline are unchanged. Returns
+ * the gaps for each band, in band order (empty where none crosses text).
+ */
+export function bandOutlineGaps(
+  bands: { x0: number; x1: number }[],
+  labels: { x: number; text: string; mid: number }[],
+): { x: number; y: number; width: number; height: number }[][] {
+  const half = 0.6 * BUS_TEXT_PX + 1;
+  return bands.map(({ x0, x1 }) =>
+    [x0, x1].flatMap((ex) =>
+      labels
+        .filter((l) => ex > l.x - 1.5 && ex < l.x + l.text.length * 0.6 * BUS_TEXT_PX + 1.5)
+        .map((l) => ({ x: ex - 1.25, y: l.mid - half, width: 2.5, height: 2 * half })),
+    ),
   );
 }
 
@@ -219,6 +259,21 @@ export function CycleWaveform({
   const cyanCover: [number, number][] = highlights
     .filter((h) => (h.tone ?? "attempt") === "attempt")
     .map((h) => [edgeX(h.from) - W * 0.35, edgeX(h.to) + W * 0.35]);
+  const glyphBaseline = markers.some((m) => m.short) ? MARKER_GLYPH_BASELINE_LABELLED : MARKER_GLYPH_BASELINE;
+  // The bus values drawn as text (as in the rows below), for the gaps a band's outline leaves around them.
+  const busLabels = signals.flatMap((signal, row) => {
+    if (signal.kind !== "bus") return [];
+    const mid = MARKER_H + row * ROW_H + ROW_H / 2 - 1;
+    return (signal.values ?? []).slice(0, edges).flatMap((v, k) => {
+      const changed = k > 0 && signal.values?.[k - 1] !== v;
+      if (isUnknown(v) || isHighZ(v) || !(changed || k === 0)) return [];
+      return [{ x: segStart(k) + BUS_TEXT_INSET, text: show(v), mid }];
+    });
+  });
+  const bandGaps = bandOutlineGaps(
+    highlights.map((h) => ({ x0: edgeX(h.from) - W * 0.35, x1: edgeX(h.to) + W * 0.35 })),
+    busLabels,
+  );
 
   return (
     <figure className={cn("glass-liquid fig-panel", className)} data-figure-kit="timing">
@@ -249,18 +304,29 @@ export function CycleWaveform({
           )}
 
           {highlights.map((h, i) => (
-            <rect
-              key={`hl-${i}`}
-              x={edgeX(h.from) - W * 0.35}
-              y={MARKER_H - 4}
-              width={edgeX(h.to) - edgeX(h.from) + W * 0.7}
-              height={signals.length * ROW_H + 6}
-              rx={6}
-              className={cn("fig-band", highlightFill[h.tone ?? "attempt"])}
-              strokeWidth={1}
-            >
-              {h.label ? <title>{h.label}</title> : null}
-            </rect>
+            <React.Fragment key={`hl-${i}`}>
+              {/* Where the band's side crosses a bus value, its outline leaves a gap around the text (see bandOutlineGaps). */}
+              {bandGaps[i].length ? (
+                <mask id={`${id}-band-${i}`} maskUnits="userSpaceOnUse" x={0} y={0} width={width} height={height}>
+                  <rect width={width} height={height} fill="white" />
+                  {bandGaps[i].map((g, j) => (
+                    <rect key={j} x={g.x} y={g.y} width={g.width} height={g.height} fill="black" />
+                  ))}
+                </mask>
+              ) : null}
+              <rect
+                x={edgeX(h.from) - W * 0.35}
+                y={MARKER_H - 4}
+                width={edgeX(h.to) - edgeX(h.from) + W * 0.7}
+                height={signals.length * ROW_H + 6}
+                rx={6}
+                className={cn("fig-band", highlightFill[h.tone ?? "attempt"])}
+                strokeWidth={1}
+                mask={bandGaps[i].length ? `url(#${id}-band-${i})` : undefined}
+              >
+                {h.label ? <title>{h.label}</title> : null}
+              </rect>
+            </React.Fragment>
           ))}
 
           {/* Sampling guides at every rising edge */}
@@ -283,11 +349,11 @@ export function CycleWaveform({
             return (
               <g key={`mk-${i}`}>
                 <title>{m.label}</title>
-                <text x={edgeX(m.edge)} y={14} textAnchor="middle" className={cn("text-[13px] font-bold", style.className)}>
+                <text x={edgeX(m.edge)} y={glyphBaseline} textAnchor="middle" className={cn("text-[13px] font-bold", style.className)}>
                   {m.glyph ?? style.glyph}
                 </text>
                 {m.short ? (
-                  <text x={edgeX(m.edge)} y={26} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+                  <text x={edgeX(m.edge)} y={MARKER_SHORT_BASELINE} textAnchor="middle" className="fill-muted-foreground text-[9px]">
                     {m.short}
                   </text>
                 ) : null}

@@ -4,7 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { EDGE_STYLES, edgeLabelBox, nodeKindTags, PHONE_FIT_WIDTH, pointAlong, portPosition, routeEdges, type Point } from "./diagram-layout";
+import { EDGE_STYLES, edgeLabelBox, KIT_TEXT, nodeKindTags, nodeTextLayout, PHONE_FIT_WIDTH, phoneMinWidth, placeEdgeLabels, pointAlong, portPosition, routeEdges, smallestBlockText, type NodeTextLayout, type Point } from "./diagram-layout";
 import { assignedRoleWords, edgeToneOf, edgeTones, effectiveRole, roleHue, roleStyles, stateHue, stateStyles, tagChipWidth, type AssignedRole, type EdgeTone, type FigureRole } from "./figure-colours";
 import { FigureDepthDefs, FigureTitleBar, glowFilter, ObjectBody, ObjectGlow, ObjectRim, ObjectShadow, shadowFilter, type DepthHue } from "./figure-depth";
 
@@ -102,6 +102,30 @@ interface BlockDiagramProps {
   onSelect?: (nodeId: string) => void;
   /** Minimum rendered width before the diagram scrolls horizontally (px). */
   minWidth?: number;
+  /**
+   * Phone floor (the MDX kit sets it): below 640 px the drawing keeps its
+   * smallest text at PHONE_TEXT_FLOOR (11 px) and scrolls sideways instead,
+   * with a thin visible scrollbar, a soft fade at the edge that has more to
+   * show, and a "Scroll for the rest →" hint while it overflows (CSS decides,
+   * from the first paint; see DiagramScrollFrame). At 640 px and up nothing
+   * changes.
+   */
+  phoneFloor?: boolean;
+  /**
+   * Fit each part's text to the part (the MDX kit sets it; see nodeTextLayout):
+   * a label or sublabel wider than its part wraps after a space or "::", and a
+   * label that meets the tag chip moves below it. Every <text> keeps its words.
+   * Parts whose text fits draw exactly as without it. Off, the drawing is what
+   * interactives have always drawn.
+   */
+  fitText?: boolean;
+  /**
+   * Place each edge label where its pill is clear of container borders, parts,
+   * ports, other pills and other lines (the MDX kit sets it; see
+   * placeEdgeLabels). Off, every label sits at the middle of its line, as
+   * interactives have always drawn it.
+   */
+  placeLabels?: boolean;
   showLegend?: boolean;
   /**
    * With no full legend, still draw the role terms alone when some part takes
@@ -281,6 +305,24 @@ function StepLabelText({ label, digitsClass }: { label: string; digitsClass: str
   );
 }
 
+/**
+ * The lines of a re-placed label or sublabel (nodeTextLayout), one positioned
+ * tspan each, at the line's own x (lines.xs). The lines keep their own
+ * characters (a break's space stays at the end of the earlier line), so the
+ * <text> reads exactly as the one-line text.
+ */
+function FittedLines({ lines, first }: { lines: { lines: string[]; baselines: number[]; xs: number[] }; first?: (line: string) => React.ReactNode }) {
+  return (
+    <>
+      {lines.lines.map((line, i) => (
+        <tspan key={i} x={lines.xs[i]} y={lines.baselines[i]}>
+          {i === 0 && first ? first(line) : line}
+        </tspan>
+      ))}
+    </>
+  );
+}
+
 /** The colour and shape drawn beside a legend term (decorative: the term is the text). */
 function LegendSwatch({ entry }: { entry: LegendEntry }) {
   if (entry.type === "role") {
@@ -310,42 +352,138 @@ function LegendSwatch({ entry }: { entry: LegendEntry }) {
   );
 }
 
+/** The words under a kit drawing that scrolls sideways (DESIGN.md section 14). */
+export const SCROLL_HINT_TEXT = "Scroll for the rest →";
+
+/**
+ * How far (px, as a CSS length) the drawing overflows its phone-floor frame,
+ * minus the 1 px the measurement forgives. Inside the frame's wrapper, `100%`
+ * (a padding or a width) is the frame's width, the drawing is
+ * --kit-phone-min-w wide below 640 px, and the stage adds its side padding
+ * (--kit-stage-px), so this is above zero exactly when the frame scrolls.
+ */
+const PHONE_OVERFLOW = "(var(--kit-phone-min-w) + var(--kit-stage-px) - 100% - 1px)";
+/** A length that is 0 while the drawing fits and `max` once it overflows by more than 1 px. */
+export const whenPhoneOverflows = (max: string) => `clamp(0px, calc(${PHONE_OVERFLOW} * 1000), ${max})`;
+
+/** Where the reader is in a frame that scrolls: at its start, at its end, or between. */
+export function scrollEdges(el: { scrollLeft: number; scrollWidth: number; clientWidth: number }): { atStart: boolean; atEnd: boolean } {
+  const max = el.scrollWidth - el.clientWidth;
+  return { atStart: el.scrollLeft <= 1, atEnd: max > 1 && el.scrollLeft >= max - 1 };
+}
+
 /**
  * Horizontal scroll frame for a diagram that may be wider than the screen.
  * While its content overflows it is a named, focusable region, so keyboard
  * users can scroll it with the arrow keys. Before the first measurement (and
  * without ResizeObserver) it trusts `initiallyScrolls`.
+ *
+ * `phoneFloor` (the MDX kit; give it `phoneMinWidth`, the drawing's width
+ * below 640 px): the frame is marked `data-phone-floor`, shows a thin
+ * scrollbar in the theme's colours, and sits in a wrapper that adds, below
+ * 640 px and only while the drawing overflows, two cues:
+ * - a soft fade at the right edge while more of the drawing lies to the right
+ *   (and one at the left edge once the reader has scrolled away from the
+ *   start), so the first screen of a tall figure says it goes on;
+ * - a one-line hint under the drawing.
+ * CSS decides whether they show (the frame's width against
+ * --kit-phone-min-w), so the server render already holds the hint's line and
+ * nothing below the figure moves after load. At the scrolled end the hint and
+ * the right fade turn transparent; the hint keeps its height. The cues are
+ * hidden from assistive technology (the region's name already says
+ * "Scrollable diagram") and from print, take no pointer events, and are never
+ * shown from 640 px up. Without `phoneFloor` the frame is the bare scroll div.
  */
 export function DiagramScrollFrame({
   label,
   initiallyScrolls,
+  phoneFloor = false,
+  phoneMinWidth,
   className,
   children,
 }: {
   label: string;
   initiallyScrolls: boolean;
+  phoneFloor?: boolean;
+  phoneMinWidth?: number;
   className?: string;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(initiallyScrolls);
+  // The server and the first client render assume the start: nothing to the left, more to the right.
+  const [edges, setEdges] = useState({ atStart: true, atEnd: false });
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const update = () => setScrolls(el.scrollWidth > el.clientWidth + 1);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return (
+    if (!el) return;
+    const updateEdges = () => {
+      if (!phoneFloor) return;
+      const next = scrollEdges(el);
+      setEdges((prev) => (prev.atStart === next.atStart && prev.atEnd === next.atEnd ? prev : next));
+    };
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        updateEdges();
+      });
+    };
+    if (phoneFloor) el.addEventListener("scroll", onScroll, { passive: true });
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      const update = () => {
+        setScrolls(el.scrollWidth > el.clientWidth + 1);
+        updateEdges();
+      };
+      update();
+      observer = new ResizeObserver(update);
+      observer.observe(el);
+    }
+    return () => {
+      observer?.disconnect();
+      if (phoneFloor) el.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [phoneFloor]);
+  const scroller = (
     <div
       ref={ref}
-      className={cn("overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
+      className={cn(
+        "overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        phoneFloor && "[scrollbar-width:thin] [scrollbar-color:hsl(var(--muted-foreground))_hsl(var(--border))]",
+        className,
+      )}
       data-diagram-scroll={scrolls ? "true" : undefined}
+      data-phone-floor={phoneFloor ? "" : undefined}
       {...(scrolls ? { role: "region", tabIndex: 0, "aria-label": `Scrollable diagram: ${label}` } : {})}
     >
       {children}
+    </div>
+  );
+  if (!phoneFloor) return scroller;
+  const fade = "pointer-events-none absolute inset-y-0.5 from-card to-card/0 sm:hidden print:hidden motion-safe:transition-opacity motion-safe:duration-200";
+  return (
+    // --kit-stage-px is the stage's side padding under a title strip (.fig-stage in globals.css): 0.5rem a side, 0.25rem below 480 px.
+    <div
+      className="relative [--kit-stage-px:1rem] max-[479px]:[--kit-stage-px:0.5rem]"
+      style={phoneMinWidth ? ({ "--kit-phone-min-w": `${phoneMinWidth}px` } as React.CSSProperties) : undefined}
+      data-scroll-cue=""
+      data-scroll-start={edges.atStart ? "" : undefined}
+      data-scroll-end={edges.atEnd ? "" : undefined}
+    >
+      <div className="relative">
+        {scroller}
+        {/* 2 px in from the frame's edge, so the focus ring (an outline 2 px inside the frame) stays whole. */}
+        <span aria-hidden className={cn(fade, "left-0.5 w-6 bg-gradient-to-r", edges.atStart ? "opacity-0" : "opacity-100")} style={{ maxWidth: whenPhoneOverflows("1.5rem") }} data-scroll-fade="left" />
+        <span aria-hidden className={cn(fade, "right-0.5 w-6 bg-gradient-to-l", edges.atEnd ? "opacity-0" : "opacity-100")} style={{ maxWidth: whenPhoneOverflows("1.5rem") }} data-scroll-fade="right" />
+      </div>
+      {/* The line's height is reserved from the first paint when the drawing overflows (a padding, so 100% is the frame's width) and is 0 when it fits. */}
+      <div aria-hidden className="relative h-0 overflow-hidden sm:hidden print:hidden" style={{ paddingTop: whenPhoneOverflows("1.75rem") }} data-scroll-hint="">
+        <p className={cn("absolute inset-x-0 top-0 px-3.5 pb-2 text-xs max-[479px]:px-2.5 leading-5 text-muted-foreground motion-safe:transition-opacity motion-safe:duration-200", edges.atEnd ? "opacity-0" : "opacity-100")}>
+          {SCROLL_HINT_TEXT}
+        </p>
+      </div>
     </div>
   );
 }
@@ -373,8 +511,8 @@ function PortGlyph({ port, at }: { port: DiagramPort; at: Point }) {
 const MARKER_TONES = Object.keys(edgeTones) as EdgeTone[];
 
 /** Advance of one character of a node label (11.5 px JetBrains Mono, 0.6 em) and of an edge label (10 px). */
-const NODE_CHAR_W = 11.5 * 0.6;
-const EDGE_CHAR_W = 10 * 0.6;
+const NODE_CHAR_W = KIT_TEXT.block.label * 0.6;
+const EDGE_CHAR_W = KIT_TEXT.block.edge * 0.6;
 
 /**
  * A ✓ or ✕ on a small disc at the node's top-right corner, so ok and error
@@ -432,6 +570,9 @@ export function BlockDiagram({
   selectedId,
   onSelect,
   minWidth = 320,
+  phoneFloor = false,
+  fitText = false,
+  placeLabels = false,
   showLegend = false,
   showRoleKey = false,
   showTitle = false,
@@ -444,6 +585,7 @@ export function BlockDiagram({
   const id = useId();
   const nodeById = new Map(nodes.map((n) => [n.id, n]));
   const routes = routeEdges(nodes, ports, edges, { spreadAnchors });
+  const labelAt = placeLabels ? placeEdgeLabels(nodes, ports, edges, routes) : null;
   const legend = showLegend ? legendEntries(ports, edges, nodes) : showRoleKey ? roleKeyEntries(nodes) : [];
 
   // A container inside another container draws no fill, so nested tints (TEST, ENV, AGT) do not stack.
@@ -477,11 +619,18 @@ export function BlockDiagram({
       ? { role: "img", "aria-labelledby": `${id}-title`, "aria-describedby": description ? `${id}-desc` : undefined }
       : { role: "group", "aria-label": title };
 
+  const phoneMinW = phoneFloor ? phoneMinWidth(width, smallestBlockText(nodes, ports, edges, tokens), minWidth) : undefined;
+
   return (
     <figure className={cn("glass-liquid fig-panel", className)} data-figure-kit="block">
       {showTitle ? <FigureTitleBar title={title} /> : null}
-      <DiagramScrollFrame label={title} initiallyScrolls={minWidth > PHONE_FIT_WIDTH} className="fig-stage">
-        <svg viewBox={`0 0 ${width} ${height}`} style={{ minWidth }} className="block h-auto w-full" {...a11y}>
+      <DiagramScrollFrame label={title} initiallyScrolls={minWidth > PHONE_FIT_WIDTH} phoneFloor={phoneFloor} phoneMinWidth={phoneMinW} className="fig-stage">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          style={phoneMinW !== undefined ? ({ minWidth, "--kit-phone-min-w": `${phoneMinW}px` } as React.CSSProperties) : { minWidth }}
+          className={cn("block h-auto w-full", phoneFloor && "max-sm:!min-w-[var(--kit-phone-min-w)]")}
+          {...a11y}
+        >
           {role === "img" ? <title id={`${id}-title`}>{title}</title> : null}
           {role === "img" && description ? <desc id={`${id}-desc`}>{description}</desc> : null}
           <defs>
@@ -535,6 +684,9 @@ export function BlockDiagram({
             const selected = selectedId === node.id;
             const strong = state === "active" || state === "error";
             const hue = node.container ? null : hueOf(node);
+            // Re-placed text only (a part whose text fits keeps its old single <text>).
+            const fitted: NodeTextLayout | null = fitText && !node.container ? nodeTextLayout(node) : null;
+            const fit = fitted?.moved ? fitted : null;
             const body = (
               <>
                 <rect
@@ -549,7 +701,7 @@ export function BlockDiagram({
                 />
                 {node.container ? (
                   <>
-                    {tag ? <rect x={node.x + 6} y={node.y + 5} width={tagChipWidth(tag, 9.5)} height={14} rx={3} className={stateLook?.chip ?? look.chip} /> : null}
+                    {tag ? <rect x={node.x + 6} y={node.y + 5} width={tagChipWidth(tag, KIT_TEXT.block.containerTag)} height={14} rx={3} className={stateLook?.chip ?? look.chip} /> : null}
                     <text x={node.x + 10} y={node.y + 16} className="fill-muted-foreground text-[11px] font-semibold">
                       {tag ? (
                         <>
@@ -571,24 +723,24 @@ export function BlockDiagram({
                       </>
                     ) : null}
                     <StepLabelBadge
-                      label={node.label}
-                      cx={node.x + node.w / 2}
-                      baseline={node.y + node.h / 2 + (node.sublabel ? -2 : 4)}
+                      label={fit ? fit.label.lines[0] : node.label}
+                      cx={fit ? fit.label.xs[0] : node.x + node.w / 2}
+                      baseline={fit ? fit.label.baselines[0] : node.y + node.h / 2 + (node.sublabel ? -2 : 4)}
                       charW={NODE_CHAR_W}
                       height={15}
                       className="fill-foreground/80"
                     />
                     <text
                       x={node.x + node.w / 2}
-                      y={node.y + node.h / 2 + (node.sublabel ? -2 : 4)}
+                      y={fit ? fit.label.baselines[0] : node.y + node.h / 2 + (node.sublabel ? -2 : 4)}
                       textAnchor="middle"
                       className="fill-foreground font-mono text-[11.5px] font-semibold [font-variant-ligatures:none]"
                     >
-                      <StepLabelText label={node.label} digitsClass="fill-background" />
+                      {fit ? <FittedLines lines={fit.label} first={(line) => <StepLabelText label={line} digitsClass="fill-background" />} /> : <StepLabelText label={node.label} digitsClass="fill-background" />}
                     </text>
                     {node.sublabel ? (
-                      <text x={node.x + node.w / 2} y={node.y + node.h / 2 + 13} textAnchor="middle" className="fill-foreground/80 text-[9.5px]">
-                        {node.sublabel}
+                      <text x={node.x + node.w / 2} y={fit?.sublabel ? fit.sublabel.baselines[0] : node.y + node.h / 2 + 13} textAnchor="middle" className="fill-foreground/80 text-[9.5px]">
+                        {fit?.sublabel ? <FittedLines lines={fit.sublabel} /> : node.sublabel}
                       </text>
                     ) : null}
                   </>
@@ -662,7 +814,7 @@ export function BlockDiagram({
           {edges.map((edge, i) => {
             const pts = routes[i];
             const style = EDGE_STYLES[edge.style];
-            const mid = pointAlong(pts, 0.5);
+            const mid = labelAt?.[i] ?? pointAlong(pts, 0.5);
             const labelBox = edge.label ? edgeLabelBox(edge.label, mid) : null;
             const toneKey = edgeToneOf(edge.style, edge.state, edgeTouchesTestbench(edge, nodes, ports));
             const tone = edgeTones[toneKey];

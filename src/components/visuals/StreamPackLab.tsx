@@ -3,7 +3,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LayoutGroup, MotionConfig, motion } from "framer-motion";
 
-import { BitStrip, BitStripLegend, type BitSegment, type BitTone } from "@/components/visual-system/BitStrip";
+import { BitStrip, BitStripLegend, type BitSegment } from "@/components/visual-system/BitStrip";
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { usePrefersReducedMotion } from "@/components/visual-system/usePlayback";
@@ -169,10 +169,9 @@ function CodeBlock({ lines, label, staged = false, focal = true }: { lines: stri
   return staged ? <div className="fig-stage !p-0" data-fig-art="statement">{code}</div> : code;
 }
 
-// One neutral tone for every segment. Fields, queue entries and fills are told
-// apart by their labels and brackets, never by a protected hue (cyan is logic 1
-// in the same strip, violet design, amber Z or testbench).
-const SEGMENT_TONE: BitTone = "slate";
+// BitStrip draws every segment in one neutral rule. Fields, queue entries and
+// fills are told apart by their labels and brackets, never by a protected hue
+// (cyan is logic 1 in the same strip, violet design, amber Z or testbench).
 
 /** One line that tells the learner which number is which. */
 function BracketKey() {
@@ -186,7 +185,7 @@ function BracketKey() {
 /** Segments for a BitStrip in its default [w-1:0] numbering, from the model's runs. */
 function segmentsFor(bits: readonly TaggedBit[]): BitSegment[] {
   const w = bits.length;
-  return bitRuns(bits).map((r) => ({ hi: w - 1 - r.start, lo: w - 1 - r.end, label: segmentWords(r), tone: SEGMENT_TONE }));
+  return bitRuns(bits).map((r) => ({ hi: w - 1 - r.start, lo: w - 1 - r.end, label: segmentWords(r) }));
 }
 
 function Strip({ bits, label, marked, markLabel }: { bits: readonly TaggedBit[]; label: string; marked?: number[]; markLabel?: string }) {

@@ -32,9 +32,14 @@ import { cn } from "@/lib/utils";
  * are shown outside production and checked per lesson by
  * tests/lib/diagram-kit-content.test.ts.
  *
- * On a phone, a wide ArchitectureDiagram keeps at least MIN_RENDER_SCALE and
- * scrolls sideways inside its own (keyboard-focusable) frame instead of
- * shrinking its text to a few pixels.
+ * On a phone (below 640 px) an ArchitectureDiagram or SequenceDiagram keeps
+ * its smallest text at PHONE_TEXT_FLOOR (11 px) and scrolls sideways inside its
+ * own (keyboard-focusable) frame instead of shrinking its text, with a thin
+ * visible scrollbar, a soft fade at the edge that has more to show and a
+ * "Scroll for the rest →" hint while it overflows (decided by CSS from the
+ * first paint, so nothing below the figure moves after load). At
+ * 640 px and up a wide ArchitectureDiagram keeps at least MIN_RENDER_SCALE, as
+ * before.
  */
 
 function Caption({ children }: { children: React.ReactNode }) {
@@ -118,6 +123,9 @@ export function ArchitectureDiagram({ title, caption, nodes, ports, edges, cellW
         edges={layout.edges}
         spreadAnchors={spreadAnchors}
         minWidth={readableMinWidth(layout.width)}
+        phoneFloor
+        fitText
+        placeLabels
         showLegend={showLegend}
         showRoleKey
         showTitle
@@ -186,7 +194,7 @@ interface SequenceDiagramProps {
 export function SequenceDiagram({ title, caption, participants, messages, numbered, columnWidth, className }: SequenceDiagramProps) {
   return (
     <figure className={cn("not-prose my-6", className)} data-diagram="sequence">
-      <SequenceDiagramView title={title} participants={participants} messages={messages} numbered={numbered} columnWidth={columnWidth} showRoleKey showTitle />
+      <SequenceDiagramView title={title} participants={participants} messages={messages} numbered={numbered} columnWidth={columnWidth} showRoleKey showTitle phoneFloor />
       <Caption>{caption}</Caption>
     </figure>
   );

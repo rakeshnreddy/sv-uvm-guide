@@ -5,46 +5,59 @@ then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASK
 
 ## Start here: plan for the week of 2026-11-22 (current)
 
-**State on 2026-11-23, 01:00 Pacific: stopped, as agreed with the owner.** Released this week: checkpoint 33
-(`c13a9c71`, Operators and Expressions in the new figure look) and checkpoint 34 (`3beb6e50`, the 3 serious and
-11 contradiction findings of closure round 2, fixed in eight groups by lesson). Usage passed the 50% line on
-2026-11-22, much of it from other work on the account; the owner sets the line before anything else starts.
+**State on 2026-12-03, 14:00 Pacific: stopped at a stage boundary, under the owner's line.** The owner set the
+line at 50% of the weekly all-models limit (reset 2026-12-05, 21:00 Pacific) and the scope at three stages:
+closure round 2 part 2, the six kit fixes, and Dynamic Structures only if room remained. Usage at the stop: 40%
+all-models, 29% Fable. Released on 2026-12-03: checkpoint 35 (`173cbc34`: the other 38 findings of closure round
+2, and the Operators and Expressions prose changed to match its "Add parentheses" button, as the owner decided)
+and checkpoint 36 (the six diagram-kit fixes; `git log --grep "checkpoint 36"` names the commit). Dynamic
+Structures was not started: 10 points were left under the line, and a lesson of 28 visuals measured about 9%.
+The owner sets the line before anything else starts.
 
 Open, in the order I would take them:
-1. The other 38 confirmed findings of closure round 2 (all material, none serious). They are in
-   `docs/curriculum-quality/data/runs/closure-analysis-round2-2026-11-22.json`; the fix record for the first 14,
-   with about 15 small wording notes from the checkers, is `closure-fix-round2-part1-2026-11-23.json` beside it.
-   Group them by lesson as part 1 did (20 agents and 1.9M worker tokens for 14 findings).
-2. The six diagram-kit fixes: the design pass is done, nothing is built. Two kit-drawn figures in Operators and
-   Expressions wait for it (the signedness decision diagram is cut off at 390; the short-circuit sequence diagram
-   is unchanged).
-3. More lessons in the new figure look, only after the kit fixes, and with the leaner process.
-4. Steps 4 and 6 of the table below (closure checks and small builds; wrap-up).
-One text decision for the owner: in Operators and Expressions the button reads "Add parentheses" and the prose
-says "Rewrite as meant".
+1. More lessons in the new figure look, one lesson per release, starting with the `F2B` index (Dynamic
+   Structures, about 20 visuals by a count of the lesson file). Codex's brief lists the same lesson: read the
+   status lines of `REVIEW-QUEUE.md` first so the two never meet on a lesson.
+2. Steps 4 and 6 of the table below (closure checks and small builds; wrap-up).
+3. Gate tooling. Operators and Expressions is gated strictly against `11cc5cc6` and passes 15 of 17: G2 reports
+   the checkpoint 35 wording change, and G16 gives different rows on `SignednessVisualizer` on each run. It needs
+   a new base or a released baseline. G10, G15 and G16 give false findings while the machine is loaded.
+4. The open list under "Kit requests" in `docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md`: 28
+   figures with an edge label across a container border need lesson edits (F2D tasks-functions first); the rest
+   are small.
+5. Small wording notes from the closure checkers, in `closure-fix-round2-part1-2026-11-23.json` (about 15) and
+   `closure-fix-round2-part2-2026-12-03.json` under `docs/curriculum-quality/data/runs/`.
 
-Measured costs were far above this plan's: a drawing job about 1M tokens, not 0.3M; the review of the 28-visual
-lesson about 10M, not 0.4M; that lesson about 9% of the weekly limit; the closure analysis about 9%. Use the
-leaner process: triage first, one job per component, scripts measure and agents judge, two reviewers on shared
-captures, one full lesson gate before the review and again after the fixes, and a rerun at normal load for any
-gate that fails while the machine is short of memory (G10, G15 and G16 give false findings then).
+For the owner to weigh, with pictures in `test-results/design-previews/kit-fixes/highlights.html` (local, not in
+git): the cost chart's bars are shorter on phones; on decision figures the answer column starts off-screen at
+390 px and the reader scrolls to it; and light `--fig-cyan` is half a point darker (`DESIGN.md` section 13).
+
+Measured on 2026-12-03, in worker tokens: the six kit fixes took about 3.1M (build 1.1M, code review 0.2M, two
+visual reviewers on shared captures 0.4M, a fix round of five agents 1.1M, docs 0.2M). Closure part 2 (38
+findings in 25 groups by lesson) ran while usage went from 27% to 32%, with other work on the account in the
+same window. Gates, captures and unit tests ran as shell scripts and used no tokens, but one pass of the six
+lesson gates takes about 50 minutes when the machine's load is 15 to 20 (system daemons held it there all day),
+and more with reruns. Fable's weekly share rose from 11% to 29% that day although the main loop only planned and
+reviewed: keep its turns few and start in a new session. Earlier measures still hold: a drawing job about 1M
+tokens; the five-reviewer review of a 28-visual lesson about 10M; that lesson about 9% of the weekly limit; the
+closure analysis about 9%. Use the leaner process: triage first, one job per component, scripts measure and
+agents judge, two reviewers on shared captures, one full lesson gate before the review and again after the
+fixes, and a rerun at normal load for any gate that fails while the machine is loaded.
 
 Written on 2026-11-21, before the weekly reset. Claude does this week's work; Codex is out of usage for three to
 four days. Start in a new session: the old one is long, and every turn in it is expensive.
 
 ### State
 
-- `main`, `curriculum-quality-program` and `codex/figures-t1` are all at `acbafb07` on origin. The main tree is on
-  `curriculum-quality-program` and clean. Live: checkpoint 32 (five lessons in the new look) plus the figure gate
-  tooling.
-- Operators and Expressions: 20 of 28 visuals redrawn by Codex, saved as a patch under
-  `test-results/design-previews/codex/F2A_Core_Data_Types--operators-and-expressions/wip/` (git-ignored) with a
-  copy in the durable tools folder (`figure-art/operators-wip-2026-11-21/`). The patch applies cleanly to
-  `acbafb07`. Those 20 passed Codex's gate only; nobody independent has looked at them.
+- `main` and `curriculum-quality-program` are at checkpoint 36 on origin (2026-12-03). `codex/figures-t1` was at
+  `acbafb07` on 2026-11-21 and has not been checked since. The main tree is on `curriculum-quality-program` and
+  clean. Live: six lessons in the new look (checkpoints 32 and 33), closure round 2 (34 and 35) and the kit
+  fixes (36).
+- Operators and Expressions is live in the new look (checkpoint 33). Its gate needs a new base: see the open
+  list above.
 - The figure gate is `node scripts/figure-gates.cjs <lesson.mdx> --base <ref>` (`--only <visual>` for one
-  visual). The five released lessons pass when they show no finding outside their baseline; the Core Data Types
-  baseline is not recorded yet. The reviewer's verdict is at the top of
-  `docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md`.
+  visual). The five frozen lessons pass when they show no finding outside their recorded baseline. The
+  reviewer's verdict is at the top of `docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md`.
 - The older block below still holds for the curriculum closure work, the tools and the release notes.
 
 ### The week, in order
@@ -63,6 +76,9 @@ review of one lesson about 0.4M.
 | 4 | **Closure checks and the small builds**: whole-site 390 px and contrast sweep; e2e; bundle; `PROJECT_GUIDE` section 3 review; the M2 passive graded step; placement-quiz questions; the print next link; heights for 640 to 1023 px and the 43 px shift on "Why UVM". | step 3 | 5 % | checkpoint 36 |
 | 5 | **More lessons in the new look**, in the order of the Codex brief: `F2B` index, `F2C` index, `F2C` flow-control, as far as the budget goes. One lesson per release, only when every visual in it is done; show the owner before and after. | | 3 % each | one checkpoint each |
 | 6 | **Wrap-up**: `SESSION_HANDOFF`, a new block here, memory. A Sonnet pass that replaces local folder paths in old committed docs (run journals, audit docs, this file) without changing what any script does. | | under 1 % | docs commit |
+
+As released: step 1 was checkpoint 33; step 2 was checkpoints 34 and 35; step 3 was checkpoint 36 (2026-12-03).
+Steps 4 to 6 are not started.
 
 Rules that bite this week:
 

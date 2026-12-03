@@ -5,7 +5,7 @@ import React, { useId } from "react";
 import { cn } from "@/lib/utils";
 
 import { DiagramLegend, DiagramScrollFrame, nodeKindTags, roleKeyEntries } from "./BlockDiagram";
-import { layoutSequence, PHONE_FIT_WIDTH, SEQ_CHAR_W, SEQ_SELF_TEXT_DX, type SequenceMessage, type SequenceParticipant } from "./diagram-layout";
+import { KIT_TEXT, layoutSequence, PHONE_FIT_WIDTH, phoneMinWidth, SEQ_CHAR_W, SEQ_SELF_TEXT_DX, smallestSequenceText, type SequenceMessage, type SequenceParticipant } from "./diagram-layout";
 import { assignedRoleWords, effectiveRole, roleHue, roleStyles, tagChipWidth } from "./figure-colours";
 import { depthFill, FigureDepthDefs, FigureTitleBar, ObjectRim, ObjectShadow, railInk, shadowFilter, traceStroke } from "./figure-depth";
 
@@ -24,6 +24,8 @@ interface SequenceDiagramProps {
   showRoleKey?: boolean;
   /** Show the title in a strip at the top of the panel (DESIGN.md section 14). The MDX kit sets it. */
   showTitle?: boolean;
+  /** Phone floor (the MDX kit sets it): see BlockDiagram's `phoneFloor`. */
+  phoneFloor?: boolean;
   className?: string;
 }
 
@@ -92,12 +94,15 @@ function PrefixedLine({ prefix, line }: { prefix: string; line: string }) {
  * open head, and self-calls loop back. A numbered text version of every step
  * sits under the drawing for screen readers and for anyone who prefers text.
  */
-export function SequenceDiagram({ title, participants, messages, numbered = true, columnWidth, showRoleKey = false, showTitle = false, className }: SequenceDiagramProps) {
+export function SequenceDiagram({ title, participants, messages, numbered = true, columnWidth, showRoleKey = false, showTitle = false, phoneFloor = false, className }: SequenceDiagramProps) {
   const id = useId();
   const layout = layoutSequence({ participants, messages, columnWidth, numbered });
   const { width, height, headerHeight, lifelineX } = layout;
   // Phone floor for the lifeline columns; extra width for self-message text keeps the same scale and scrolls.
   const minWidth = Math.round((Math.min(layout.columnsWidth, Math.max(320, participants.length * 120)) * width) / layout.columnsWidth);
+  // Below 640 px the kit keeps its smallest text at 11 px and scrolls (BlockDiagram's `phoneFloor`).
+  const phoneMinW = phoneFloor ? phoneMinWidth(width, smallestSequenceText(participants, messages), minWidth) : undefined;
+  const phoneStyle = phoneMinW !== undefined ? { "--kit-phone-min-w": `${phoneMinW}px` } : {};
   // Roles given without a tag are said in words in the description, so colour is never the only cue.
   const saidRoles = participants
     .map((p) => {
@@ -114,11 +119,11 @@ export function SequenceDiagram({ title, participants, messages, numbered = true
     <div className={cn("space-y-2", className)} data-figure-kit="sequence">
       <div className="glass-liquid fig-panel">
       {showTitle ? <FigureTitleBar title={title} /> : null}
-      <DiagramScrollFrame label={title} initiallyScrolls={minWidth > PHONE_FIT_WIDTH} className="fig-stage">
+      <DiagramScrollFrame label={title} initiallyScrolls={minWidth > PHONE_FIT_WIDTH} phoneFloor={phoneFloor} phoneMinWidth={phoneMinW} className="fig-stage">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          style={{ minWidth }}
-          className="block h-auto w-full"
+          style={{ minWidth, ...phoneStyle } as React.CSSProperties}
+          className={cn("block h-auto w-full", phoneFloor && "max-sm:!min-w-[var(--kit-phone-min-w)]")}
           role="img"
           aria-labelledby={`${id}-title`}
           aria-describedby={roleDescription ? `${id}-desc` : undefined}
@@ -166,7 +171,7 @@ export function SequenceDiagram({ title, participants, messages, numbered = true
                 <ObjectRim id={id} x={x - 65} y={6} w={130} h={headerHeight - 10} rx={Math.min(look.radius, 12)} />
                 {tag ? (
                   <>
-                    <rect x={x - 61} y={9} width={tagChipWidth(tag, 8.5)} height={12} rx={3} className={look.chip} />
+                    <rect x={x - 61} y={9} width={tagChipWidth(tag, KIT_TEXT.sequence.tag)} height={12} rx={3} className={look.chip} />
                     <text x={x - 58} y={18} className={cn("font-mono text-[8.5px] font-semibold [font-variant-ligatures:none]", look.tagText)}>
                       {tag}
                     </text>

@@ -14,9 +14,14 @@ import { valueStyles } from "./visual-language";
  * - undefined: grey dotted texture and "–", never the X hatch; the default
  *   accessible value leaves these bits out of the literal, so no x, z or
  *   definite bit is announced for a bit that has no defined value
- * - S under the sign bit (violet ring), + under extension bits (dashed),
- *   ✕ under discarded bits (struck through), ▲ under changed bits (cyan ring),
- *   a bar under highlighted bits.
+ * - S under the sign bit (neutral ring inside the cell), + under extension
+ *   bits (dashed), ✕ under discarded bits (struck through), ▲ under changed
+ *   bits (cyan ring inside the cell), a bar under highlighted bits.
+ * - Segments are neutral: every field gets the same rule and is told apart by
+ *   its label and position, never by a hue (a hue in a drawing means a role,
+ *   a state or the ramp; DESIGN.md section 14).
+ * - Rings are drawn inside the cell, so they never reach the marker row below
+ *   or the strip's clipping edge.
  *
  * Every index prop is a bit number in the strip's own numbering:
  * `[w-1:0]` by default, `[0:w-1]` with `ascending`, or anchored at `msbIndex`.
@@ -28,6 +33,7 @@ const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
 export type BitValue = "0" | "1" | "x" | "z";
 
+/** @deprecated Segments are drawn neutral; a tone is accepted and ignored. */
 export type BitTone = "cyan" | "violet" | "amber" | "emerald" | "sky" | "slate";
 
 export interface BitSegment {
@@ -36,6 +42,7 @@ export interface BitSegment {
   /** Bit number of the segment's least significant end. */
   lo: number;
   label: string;
+  /** @deprecated Ignored: every segment is drawn in the same neutral rule. */
   tone?: BitTone;
 }
 
@@ -56,12 +63,12 @@ export interface BitStripProps {
    * This bit and every more significant bit were added by extension (dashed, +).
    * A bit number beyond the most significant end marks nothing (e.g. the source
    * width when nothing was added); one beyond the least significant end is a
-   * data error.
+   * data error. Never on a bit that `changed` also marks (see the limit there).
    */
   extendedFrom?: number;
-  /** Bit number of the sign bit (violet ring, S). Outside the strip it is a data error. */
+  /** Bit number of the sign bit (neutral ring, S). Outside the strip it is a data error. Never a bit that `changed` also marks (see the limit there). */
   signBit?: number;
-  /** This bit and every more significant bit are discarded (struck through, ✕). Range rules as `extendedFrom`. */
+  /** This bit and every more significant bit are discarded (struck through, ✕). Range rules as `extendedFrom`. Never on a bit that `changed` also marks (see the limit there). */
   droppedFrom?: number;
   /**
    * Named ranges such as struct members or byte lanes, drawn as labelled
@@ -74,7 +81,16 @@ export interface BitStripProps {
   highlight?: BitIndexSet;
   /** Screen-reader word for highlighted bits. Default "highlighted". */
   highlightLabel?: string;
-  /** Bits that just changed (cyan ring, ▲). */
+  /**
+   * Bits that just changed (cyan ring inside the cell, ▲).
+   *
+   * Known limit: a host must not mark a bit `changed` when `signBit`,
+   * `extendedFrom` or `droppedFrom` also marks it. Such a cell carries two
+   * marks ("S▲", "+▲", "✕▲"), which at 11 px are about 21 px wide on a 17 px
+   * column, so they run into the neighbouring cell's mark; and a sign bit draws
+   * the sign ring in place of the changed ring, leaving ▲ as the only cue. If a
+   * host ever needs both on one bit, the component first needs a second mark row.
+   */
   changed?: BitIndexSet;
   /** Bits with no defined value: dotted texture and "–", distinct from x. */
   undefinedBits?: BitIndexSet;
@@ -87,20 +103,12 @@ export interface BitStripProps {
   className?: string;
 }
 
-const toneClasses: Record<BitTone, string> = {
-  cyan: "border-cyan-500 text-cyan-800 dark:text-cyan-200",
-  violet: "border-violet-500 text-violet-800 dark:text-violet-200",
-  amber: "border-amber-500 text-amber-900 dark:text-amber-200",
-  emerald: "border-emerald-500 text-emerald-800 dark:text-emerald-200",
-  sky: "border-sky-500 text-sky-800 dark:text-sky-200",
-  slate: "border-slate-400 text-slate-700 dark:text-slate-200",
-};
-
-const toneCycle: BitTone[] = ["cyan", "violet", "amber", "emerald", "sky", "slate"];
+/** The one rule and name style every segment gets: the secondary neutral rule, the name in foreground. */
+const segmentClassName = "border-fig-generic text-foreground";
 
 /** Undefined bits: dotted border and a dot texture, never the rose X hatch. */
 export const undefinedBitClassName =
-  "border-dotted border-slate-400/80 text-slate-500 dark:text-slate-300 bg-[radial-gradient(circle,rgba(100,116,139,0.4)_1px,transparent_1.5px)] bg-[length:4px_4px]";
+  "border-dotted border-muted-foreground/80 text-muted-foreground bg-[radial-gradient(circle,hsl(var(--muted-foreground)/0.4)_1px,transparent_1.5px)] bg-[length:4px_4px]";
 
 export function bitClassName(bit: BitValue): string {
   if (bit === "x") return valueStyles.unknown.className;
@@ -310,7 +318,7 @@ export function BitStrip({
     return (
       <span key={index} className="flex w-4 flex-col items-center">
         {bitNumbers ? (
-          <span aria-hidden className="h-3 text-[9px] leading-3 tabular-nums text-muted-foreground">
+          <span aria-hidden className="h-3 text-[11px] leading-3 tabular-nums text-muted-foreground">
             {index}
           </span>
         ) : null}
@@ -320,15 +328,16 @@ export function BitStrip({
             isUndefined ? undefinedBitClassName : bitClassName(bit),
             // The dotted undefined texture wins over the extension dash; the + glyph still marks extension.
             ext && !isUndefined && "border-dashed",
-            sign && "ring-2 ring-violet-500 ring-offset-1 ring-offset-background",
-            isChanged && !sign && "ring-2 ring-cyan-400 ring-offset-1 ring-offset-background",
+            // Rings sit inside the cell (inset), so the S and ▲ row below stays clear and no edge clips them.
+            sign && "ring-2 ring-inset ring-foreground/80",
+            isChanged && !sign && "ring-2 ring-inset ring-fig-cyan",
             dropped && "line-through opacity-50",
           )}
         >
           {isUndefined ? "–" : bit}
         </span>
-        {showHighlightBar ? <span aria-hidden className={cn("mt-0.5 h-[3px] w-full rounded-full", isHighlighted ? "bg-sky-500" : "bg-transparent")} /> : null}
-        <span aria-hidden className={cn("h-3 text-[9px] leading-3 text-muted-foreground", isChanged && "text-cyan-700 dark:text-cyan-300")}>
+        {showHighlightBar ? <span aria-hidden className={cn("mt-0.5 h-[3px] w-full rounded-full", isHighlighted ? "bg-info" : "bg-transparent")} /> : null}
+        <span aria-hidden className={cn("h-3 text-[11px] leading-3 text-muted-foreground", isChanged && "text-fig-cyan-text")}>
           {glyph}
         </span>
       </span>
@@ -365,13 +374,12 @@ export function BitStrip({
     }
     body = runs.map((run) => {
       const seg = run.segment >= 0 ? (segments ?? [])[run.segment] : undefined;
-      const tone = seg ? (seg.tone ?? toneCycle[run.segment % toneCycle.length]) : undefined;
       return (
         <span key={run.start} className="inline-flex max-w-full flex-col gap-0.5">
           <span className="flex flex-wrap gap-x-1 gap-y-1">{renderNibbles(run.start, run.end)}</span>
-          {seg && tone ? (
-            <span aria-hidden className={cn("border-t-2 pt-0.5 text-center font-sans text-xs font-medium leading-3", toneClasses[tone])}>
-              {seg.label} <span className="font-mono opacity-80">[{seg.hi === seg.lo ? seg.hi : `${seg.hi}:${seg.lo}`}]</span>
+          {seg ? (
+            <span aria-hidden className={cn("border-t-2 pt-0.5 text-center font-sans text-xs font-medium leading-3", segmentClassName)}>
+              {seg.label} <span className="font-mono text-muted-foreground">[{seg.hi === seg.lo ? seg.hi : `${seg.hi}:${seg.lo}`}]</span>
             </span>
           ) : null}
         </span>
@@ -393,7 +401,7 @@ export function BitStrip({
   return (
     <div className="space-y-1">
       {strip}
-      <p role="note" className="text-xs text-rose-700 dark:text-rose-300">
+      <p role="note" className="text-xs text-fig-rose-text">
         <span aria-hidden>✕ </span>Bit strip data error: {problems.join("; ")}.
       </p>
     </div>
@@ -406,7 +414,7 @@ const legendText: Record<BitLegendItem, string> = {
   x: "x = unknown (hatched)",
   z: "z = high impedance (dashed amber)",
   undefined: "– = no defined value (dotted)",
-  sign: "S = sign bit (violet ring)",
+  sign: "S = sign bit (ring)",
   extended: "+ = added by extension (dashed)",
   dropped: "✕ = discarded (struck through)",
   changed: "▲ = just changed (cyan ring)",

@@ -62,14 +62,41 @@ What is live:
 
 1. Light mode: the stage tint is at the ceiling the contrast floors allow (0.075), so panels still read mainly
    through their border and title strip. More presence needs the colour field to reach further into the panel (a
-   change to the shared panel rule and to the contrast model in the tests).
+   change to the shared panel rule and to the contrast model in the tests). **Done 2026-12-03 (kit fixes,
+   checkpoint 36):** the field reaches 1.75 times as far in light (`--fig-stage-reach`); dark is unchanged.
 2. Phones: wide kit figures still scroll sideways inside their frame with text under 11 px (lesson 1's sequence
-   diagram and triage tree are examples). The kit needs a phone layout; this predates the art direction.
+   diagram and triage tree are examples). The kit needs a phone layout; this predates the art direction. **Done
+   2026-12-03 (kit fixes, checkpoint 36):** below 640 px kit diagrams keep 11 px text and scroll inside their frame,
+   with a "Scroll for the rest →" hint and an edge fade (`DESIGN.md` section 14, "Phones").
 3. The cost chart's axis labels are under 11 px; larger labels overlap at narrow widths, so the labels need their
-   own redesign.
+   own redesign. **Done 2026-12-03 (kit fixes, checkpoint 36):** labels are 11.5 px at every width, and the selected
+   ▼ has its own line over its bar. Bars are shorter on phones than before.
 4. Only a handful of kit figures name a focal part (`focus`). Each lesson's pass sets it from the caption.
 5. Kit label collisions that predate this work (a tag under a step badge, a container label crossed by a border).
+   **Done 2026-12-03 (kit fixes, checkpoint 36):** part text fits its part and clears the tag chip and badge, edge
+   labels leave borders and lines, and a container's name band rises over nested containers. What remains is in
+   items 7 to 13.
 6. The recap card's code line is cut off at the right edge in lesson 1 (a layout question for the shared recap card).
+
+Open after the kit fixes (2026-12-03, checkpoint 36). `REVIEW-QUEUE.md`, "Kit requests", links the picture or file
+that shows each one:
+
+7. 28 figures still have an edge label across a container border (`label-on-border`). Fixing them needs a lesson
+   edit, which belongs to the Codex lesson work. None is in a lesson released in the new look. Look first at F2D
+   tasks-functions. The list is `tests/lib/diagram-kit-known-issues.json`.
+8. I-UVM-3C "The second bench": older faults remain. The port labels "ap" and "item_export" overlap, and the cov
+   sublabel lines overlap.
+9. F2E "The self-checking loop": "predict" no longer sits level with "DUT" beside it, after R1 moved it below the REF
+   chip (review note BS-1). The lesson is not released in the new look.
+10. `StreamPackLab`: segment names sit closer to the next row than to their own bits (BIT-2). In light, the changed ring
+    and the sign ring of a bit strip look alike; only the glyph tells them apart (BIT-3).
+11. The phone edge fade is painted in the card colour, not the panel's tinted field: a faint lighter column in light, a
+    darker one in dark. The CSS condition that decides whether the cue shows copies the `.fig-stage` side padding from
+    `globals.css`, and no test ties the two together.
+12. The `KIT_TEXT` guard test pins the `text-[Npx]` literals in source order, so a reorder fails it with no change in
+    behaviour (review note F6).
+13. Tooling: the figure gate reports false G10, G15 and G16 findings when the machine is loaded, and the capture
+    scripts should hide the sticky "On this page" bar, which covers some captures.
 
 ## Decisions the owner made (2026-11-15)
 

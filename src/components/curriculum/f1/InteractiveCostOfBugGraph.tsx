@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
@@ -178,26 +178,252 @@ const CHART_W = 320;
 const CHART_H = 200;
 
 /**
+ * The chart's labels render at CHART_FONT.px CSS pixels at every width: their
+ * size in drawing units is px * CHART_W / (the box's width), held between min
+ * and max (the same rule as useSvgFontSize). Before the box is measured (and in
+ * tests) it is max, the size for the narrowest chart.
+ */
+export const CHART_FONT = { px: 11.5, min: 9, max: 15.5 } as const;
+
+/** The title "Relative cost to fix (log scale, illustrative)" is about 24 em wide; drawn on two lines when it does not fit. */
+const TITLE_EM = 24;
+const TITLE_BASELINE = 1.1;
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
  * The cost chart's box takes its natural 8:5 shape, or more height when the
  * readout beside it makes the card taller. This keeps the drawing's height in
  * step with the box, so the bars and their labels fill the card at the same
  * scale instead of leaving empty space under the chart. The box's own height
  * never depends on the drawing, so nothing on the page moves when it changes.
+ * It also returns the label size in drawing units (see CHART_FONT). The box is
+ * measured again each time the cost view mounts, so the size is never stale.
  */
-function useChartHeight(active: boolean) {
+function useChartBox(active: boolean) {
   const ref = useRef<HTMLDivElement>(null);
-  const [h, setH] = useState(CHART_H);
-  useEffect(() => {
+  const [box, setBox] = useState<{ h: number; fs: number }>({ h: CHART_H, fs: CHART_FONT.max });
+  useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!active || !el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => {
+    if (!active || !el) return;
+    const update = () => {
       const { width, height } = el.getBoundingClientRect();
-      if (width > 0 && height > 0) setH(Math.max(CHART_H, (CHART_W * height) / width));
-    });
+      if (width <= 0 || height <= 0) return;
+      const h = Math.max(CHART_H, (CHART_W * height) / width);
+      const fs = Math.min(CHART_FONT.max, Math.max(CHART_FONT.min, (CHART_FONT.px * CHART_W) / width));
+      setBox((b) => (b.h === h && b.fs === fs ? b : { h, fs }));
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
   }, [active]);
-  return [ref, h] as const;
+  return [ref, box.h, box.fs] as const;
+}
+
+/** The mark over the selected bar. */
+export const SELECTED_MARK = "▼";
+
+/** The selected bar's label, e.g. "▼ ×100": the ▼ is drawn on its own line, centred over the bar, with the value under it. */
+export const selectedValueLabel = (multiplier: number) => `${SELECTED_MARK} ${formatMultiplier(multiplier)}`;
+
+/**
+ * Where the selected label's two lines sit, in em of the label size. The
+ * value's baseline is 5 units above its bar, as for every value; the ▼'s
+ * baseline is MARK_LINE em above that. The ink tops are measured at 11.5 px
+ * (JetBrains Mono digits and ×: 0.74 em; the ▼, from a fallback font: 0.91 em
+ * above its baseline, 0.07 em below it, so about 3.4 px clear of the digits).
+ */
+export const SELECTED_LABEL_EM = { markLine: 1.1, markInkTop: 0.92, valueInkTop: 0.75, boxAscent: 1.05, boxDescent: 0.26 } as const;
+
+/**
+ * A label's width in em, an upper bound: the bold monospace digits and signs
+ * are 0.6 em each, and the ▼ (drawn from a fallback font) up to 1.3 em. At
+ * 11.5 px the browser draws "▼" 1.3 em, "×1" 1.2 em and "×10,000" 4.2 em wide.
+ */
+export function valueLabelEm(text: string) {
+  return Array.from(text).reduce((em, ch) => em + (ch === SELECTED_MARK ? 1.3 : 0.6), 0);
+}
+
+/** Room between the selected value (or its ▼) and each side of the cursor column, in CSS px. */
+export const CURSOR_PAD_PX = 4;
+
+/**
+ * Half the width of a part of the cursor column around a line of text, to the
+ * middle of its 1-unit stroke: half the text, the padding and half the stroke.
+ * `fs` is the label size in drawing units, so CSS px convert at fs / CHART_FONT.px.
+ */
+export function cursorLabelHalf(text: string, fs: number) {
+  return (valueLabelEm(text) * fs) / 2 + (CURSOR_PAD_PX * fs) / CHART_FONT.px + 0.5;
+}
+
+/** The title's widest line, in em, an upper bound (IBM Plex Sans at 11.5 px: 18.2 em on one line, 9.8 em for the wider of two). */
+const TITLE_LINE_EM = { one: 19.5, two: 10.5 } as const;
+
+/**
+ * The selected label's geometry for a stage whose value baseline is `base`:
+ * the top of the cursor's part around the ▼ (its ink plus CURSOR_PAD_PX), and
+ * the top of the part around the value.
+ */
+export function selectedLabelTops(base: number, fs: number) {
+  const pad = (CURSOR_PAD_PX * fs) / CHART_FONT.px;
+  const e = SELECTED_LABEL_EM;
+  return { markTop: base - (e.markLine + e.markInkTop) * fs - pad, valueTop: base - e.valueInkTop * fs - pad, markBaseline: base - e.markLine * fs };
+}
+
+/**
+ * The cost chart's margins, in drawing units, for a label size `fs`. The title
+ * sits above the plot (one or two lines), the tallest bar's value fits under
+ * it, the stage names fit under the axis, and the right margin leaves room for
+ * the cursor column's part around the selected last value ("×10,000"),
+ * centred on its bar, stroke included. Where a stage's column lies under the
+ * title, the top margin also keeps that stage's ▼ (on the line above its
+ * value) under the title; the drawing is at least CHART_H tall, the shortest
+ * case.
+ */
+export function costChartLayout(W: number, fs: number, stages: number) {
+  const left = 8;
+  const titleLines = TITLE_EM * fs > W - 2 * left ? 2 : 1;
+  // First baseline at TITLE_BASELINE em keeps the title's line box (about 1.03 em above the baseline) inside the drawing; lines are 1.2 em apart.
+  const titleBaseline = fs * TITLE_BASELINE;
+  const titleBottom = titleBaseline + fs * 1.2 * (titleLines - 1) + fs * 0.25 + 2;
+  const bottom = Math.round(fs * 1.3 + 6);
+  const n = Math.min(stages, COST_STAGES.length);
+  const half = cursorLabelHalf(formatMultiplier(COST_STAGES[n - 1].multiplier), fs);
+  // The last bar's centre is left + (stages - 0.5) / stages of the plot width; the column's half-width, plus its outer half stroke and 0.5 to spare, must end inside W.
+  const share = (stages - 0.5) / stages;
+  const right = Math.max(left, (half + 1 - (1 - share) * (W - left)) / share);
+  const slot = (W - left - right) / stages;
+  const titleRight = left + (titleLines === 1 ? TITLE_LINE_EM.one : TITLE_LINE_EM.two) * fs;
+  let top = Math.round(titleBottom + 6 + fs * 0.9 + 5);
+  // A stage's column starts 2 units inside its slot; where that is left of the title's end (4 units to spare), its ▼ must stay under the title.
+  for (let i = 0; i < n; i++) {
+    if (left + i * slot + 2 - 0.5 >= titleRight + 4) continue;
+    const fromTop = (1 - costBarFraction(COST_STAGES[i])) * (CHART_H - top - bottom);
+    const { markTop } = selectedLabelTops(top + fromTop - 5, fs);
+    if (markTop < titleBottom + 3) top = Math.ceil(top + titleBottom + 3 - markTop);
+  }
+  return { left, right, top, bottom, slot, titleLines, titleBaseline, titleBottom, titleRight };
+}
+
+/**
+ * The cursor column of the selected stage, like the cursor on a waveform
+ * viewer: from the top, a part around the ▼ (`markTop` down to `valueTop`,
+ * `markHalf` wide each side), a part around the value (`valueTop` down to just
+ * above the bar, `neck`; the value plus CURSOR_PAD_PX each side, `labelHalf`,
+ * and never narrower than the body) and the body (the stage's slot less 2
+ * units each side, as before) down to `bottom`. All are centred on the bar.
+ * The body never reaches the neighbouring stages' names or bars, and the part
+ * around the value is no wider than the value needs, so it stops short of the
+ * next bar. The part around the value starts no higher than `flagTop`: the
+ * next stage's value sits one step higher and, where the chart is short, just
+ * over this one.
+ */
+export function cursorColumn({
+  cx,
+  slot,
+  markTop,
+  markHalf,
+  valueTop,
+  flagTop,
+  neck,
+  bottom,
+  labelHalf,
+}: {
+  cx: number;
+  slot: number;
+  markTop: number;
+  markHalf: number;
+  valueTop: number;
+  flagTop?: number;
+  neck: number;
+  bottom: number;
+  labelHalf: number;
+}) {
+  const colHalf = slot / 2 - 2;
+  const flagHalf = Math.max(colHalf, labelHalf);
+  const shoulder = Math.min(neck - 4, Math.max(valueTop, flagTop ?? valueTop));
+  // The parts from the top down, each [its top, its half-width]; a part as wide as the one under it (within 0.5) joins it, as the wider.
+  const parts: [number, number][] = [];
+  for (const [y, h] of [[markTop, Math.min(markHalf, colHalf)], [shoulder, flagHalf], [neck, colHalf]] as [number, number][]) {
+    const last = parts[parts.length - 1];
+    if (last && Math.abs(last[1] - h) < 0.5) last[1] = Math.max(last[1], h);
+    else parts.push([y, h]);
+  }
+  const widest = Math.max(...parts.map((p) => p[1]));
+  const box = { x: cx - widest, width: 2 * widest, colX: cx - colHalf, colWidth: 2 * colHalf, top: markTop, flagHalf, markHalf: parts[0][1], shoulder };
+  if (parts.length === 1) return { ...box, path: null };
+  const n = (v: number) => Math.round(v * 100) / 100;
+  const r = 6;
+  // The radius of the corners where part k meets the part above it.
+  const radius = (k: number) => {
+    const above = parts[k - 1], here = parts[k];
+    const nextY = k + 1 < parts.length ? parts[k + 1][0] : bottom;
+    return Math.min(4, Math.abs(here[1] - above[1]) / 2, (here[0] - above[0]) / 2, (nextY - here[0]) / 2);
+  };
+  const d: string[] = [`M${n(cx - parts[0][1] + r)},${n(markTop)}`, `H${n(cx + parts[0][1] - r)}`, `A${r},${r} 0 0 1 ${n(cx + parts[0][1])},${n(markTop + r)}`];
+  // Right side, down.
+  for (let k = 1; k < parts.length; k++) {
+    const [y, b] = parts[k], a = parts[k - 1][1], rk = radius(k);
+    d.push(`V${n(y - rk)}`);
+    if (b > a) d.push(`A${n(rk)},${n(rk)} 0 0 0 ${n(cx + a + rk)},${n(y)}`, `H${n(cx + b - rk)}`, `A${n(rk)},${n(rk)} 0 0 1 ${n(cx + b)},${n(y + rk)}`);
+    else d.push(`A${n(rk)},${n(rk)} 0 0 1 ${n(cx + a - rk)},${n(y)}`, `H${n(cx + b + rk)}`, `A${n(rk)},${n(rk)} 0 0 0 ${n(cx + b)},${n(y + rk)}`);
+  }
+  const hb = parts[parts.length - 1][1];
+  d.push(`V${n(bottom - r)}`, `A${r},${r} 0 0 1 ${n(cx + hb - r)},${n(bottom)}`, `H${n(cx - hb + r)}`, `A${r},${r} 0 0 1 ${n(cx - hb)},${n(bottom - r)}`);
+  // Left side, up.
+  for (let k = parts.length - 1; k >= 1; k--) {
+    const [y, b] = parts[k], a = parts[k - 1][1], rk = radius(k);
+    d.push(`V${n(y + rk)}`);
+    if (b > a) d.push(`A${n(rk)},${n(rk)} 0 0 1 ${n(cx - b + rk)},${n(y)}`, `H${n(cx - a - rk)}`, `A${n(rk)},${n(rk)} 0 0 0 ${n(cx - a)},${n(y - rk)}`);
+    else d.push(`A${n(rk)},${n(rk)} 0 0 0 ${n(cx - b - rk)},${n(y)}`, `H${n(cx - a + rk)}`, `A${n(rk)},${n(rk)} 0 0 1 ${n(cx - a)},${n(y - rk)}`);
+  }
+  d.push(`V${n(markTop + r)}`, `A${r},${r} 0 0 1 ${n(cx - parts[0][1] + r)},${n(markTop)}`, "Z");
+  return { ...box, path: d.join(" ") };
+}
+
+/**
+ * The cost chart's geometry, in drawing units, for a drawing W by H, labels of
+ * size `fs` and the stage at `index` selected: the margins, the bars, where
+ * the selected ▼ sits and the cursor column around the selected stage.
+ */
+export function costChartGeometry(W: number, H: number, fs: number, index: number) {
+  const layout = costChartLayout(W, fs, COST_STAGES.length);
+  const { left, top, bottom, slot } = layout;
+  const plot = H - top - bottom;
+  const barHeight = (s: (typeof COST_STAGES)[number]) => costBarFraction(s) * plot;
+  const barX = (i: number) => left + i * slot + slot * 0.18;
+  const barW = slot * 0.64;
+  const stage = COST_STAGES[index];
+  const selectedTop = H - bottom - barHeight(stage);
+  // The cursor column holds the selected bar, its value and the ▼ above it, and its stage name below.
+  const selectedX = barX(index) + barW / 2;
+  const { markTop, valueTop, markBaseline } = selectedLabelTops(selectedTop - 5, fs);
+  const next = index + 1 < COST_STAGES.length ? COST_STAGES[index + 1] : null;
+  // The next stage's value: its baseline is 5 units above its bar, its text box SELECTED_LABEL_EM.boxAscent em above and boxDescent em below that.
+  const nextBase = next ? H - bottom - barHeight(next) - 5 : 0;
+  const nextBoxLeft = next ? selectedX + slot - (valueLabelEm(formatMultiplier(next.multiplier)) * fs) / 2 : Infinity;
+  const nextBesideMark = next !== null && nextBase + SELECTED_LABEL_EM.boxDescent * fs > markTop && nextBase - SELECTED_LABEL_EM.boxAscent * fs < valueTop;
+  const cursor = cursorColumn({
+    cx: selectedX,
+    slot,
+    markTop,
+    // The part around the ▼ is as wide as the body, or, where the next stage's value is beside it and the body would reach that value (1 unit clear), just the ▼ and its padding.
+    markHalf: nextBesideMark && selectedX + slot / 2 - 2 + 0.5 > nextBoxLeft - 1 ? cursorLabelHalf(SELECTED_MARK, fs) : slot / 2 - 2,
+    valueTop,
+    // The part around the value starts below the next stage's value, 1 unit clear.
+    flagTop: next ? nextBase + SELECTED_LABEL_EM.boxDescent * fs + 1 : undefined,
+    neck: selectedTop - 1,
+    bottom: H - 3,
+    labelHalf: cursorLabelHalf(formatMultiplier(stage.multiplier), fs),
+  });
+  return { ...layout, plot, barHeight, barX, barW, selectedTop, selectedX, markBaseline, cursor };
+}
+
+/** The items in order, with the one at `index` moved to the end (drawn last, so on top). */
+export function paintSelectedLast<T>(index: number, items: T[]): T[] {
+  return [...items.slice(0, index), ...items.slice(index + 1), items[index]];
 }
 
 /**
@@ -267,19 +493,10 @@ function CostExplorer() {
 
   // Bar chart geometry (log scale: one step per order of magnitude).
   const W = CHART_W;
-  // The drawing is CHART_W by CHART_H at its natural shape; beside a taller readout it is drawn taller to fill its card (see useChartHeight).
-  const [plotRef, H] = useChartHeight(view === "cost");
-  const top = 26;
-  const bottom = 26;
-  const left = 8;
-  const slot = (W - left * 2) / COST_STAGES.length;
-  const plot = H - top - bottom;
-  const barHeight = (s: (typeof COST_STAGES)[number]) => costBarFraction(s) * plot;
-  const barX = (i: number) => left + i * slot + slot * 0.18;
-  const barW = slot * 0.64;
-  const selectedTop = H - bottom - barHeight(stage);
-  // The cursor column holds the selected bar, its value above and its stage name below; it stops short of the chart's title.
-  const cursorTop = Math.max(15, selectedTop - 20);
+  // The drawing is CHART_W by CHART_H at its natural shape; beside a taller readout it is drawn taller to fill its card (see useChartBox).
+  const [plotRef, H, fs] = useChartBox(view === "cost");
+  // Labels render at CHART_FONT.px at every width; the margins follow from their size.
+  const { left, right, bottom, titleLines, titleBaseline, barHeight, barX, barW, selectedTop, markBaseline, cursor } = costChartGeometry(W, H, fs, index);
 
   const chartLabel = `Relative cost to fix a bug, log scale, illustrative: ${COST_STAGES.map((s) => `${s.label} ${formatMultiplier(s.multiplier)}`).join(", ")}. Selected: ${stage.label}.`;
 
@@ -355,7 +572,7 @@ function CostExplorer() {
                       <line
                         key={s.id}
                         x1={barX(i) + barW}
-                        x2={W - left}
+                        x2={W - right}
                         y1={H - bottom - barHeight(s)}
                         y2={H - bottom - barHeight(s)}
                         className="stroke-fig-generic"
@@ -365,23 +582,35 @@ function CostExplorer() {
                       />
                     ))}
                   </g>
-                  {/* The selected stage: a cursor column, as in a waveform viewer, and a glow under its bar. */}
-                  <rect
-                    aria-hidden
-                    data-testid="cost-cursor"
-                    x={left + index * slot + 2}
-                    y={cursorTop}
-                    width={slot - 4}
-                    height={H - 3 - cursorTop}
-                    rx={6}
-                    className="fig-fx fill-fig-cyan-fill stroke-fig-cyan"
-                    strokeOpacity={0.55}
-                    strokeWidth={1}
-                  />
+                  {/* The selected stage: a cursor column, as in a waveform viewer (its top widened around a value wider than the slot), and a glow under its bar. */}
+                  {cursor.path ? (
+                    <path
+                      aria-hidden
+                      data-testid="cost-cursor"
+                      d={cursor.path}
+                      className="fig-fx fill-fig-cyan-fill stroke-fig-cyan"
+                      strokeOpacity={0.55}
+                      strokeWidth={1}
+                    />
+                  ) : (
+                    <rect
+                      aria-hidden
+                      data-testid="cost-cursor"
+                      x={cursor.colX}
+                      y={cursor.top}
+                      width={cursor.colWidth}
+                      height={H - 3 - cursor.top}
+                      rx={6}
+                      className="fig-fx fill-fig-cyan-fill stroke-fig-cyan"
+                      strokeOpacity={0.55}
+                      strokeWidth={1}
+                    />
+                  )}
                   <g aria-hidden className="fig-fx fig-fx-blur fig-glow" filter={`url(#${fx}-glow)`}>
                     <rect x={barX(index) - 2} y={selectedTop - 2} width={barW + 4} height={barHeight(stage) + 2} rx={5} className={RAMP_FILL[rampStep(index)]} stroke="none" />
                   </g>
-                  {COST_STAGES.map((s, i) => {
+                  {/* The selected stage is drawn last, so where its value is wider than the gap (×1,000 on a narrow chart) it lies over the next bar instead of under it. */}
+                  {paintSelectedLast(index, COST_STAGES.map((s, i) => {
                     const h = barHeight(s);
                     const x = barX(i);
                     const w = barW;
@@ -414,19 +643,40 @@ function CostExplorer() {
                           strokeWidth={1}
                           className="fig-fx pointer-events-none"
                         />
-                        <text x={x + w / 2} y={y - 5} textAnchor="middle" className={cn("font-mono text-[10px]", active ? "fill-foreground font-bold" : "fill-muted-foreground")}>
-                          {active ? "▼ " : ""}
-                          {formatMultiplier(s.multiplier)}
+                        <text x={x + w / 2} y={y - 5} textAnchor="middle" fontSize={fs} className={cn("font-mono", active ? "fill-foreground font-bold" : "fill-muted-foreground")}>
+                          {active ? (
+                            // The ▼ on its own line, centred over the bar (each tspan with its own x is centred on its own), and the value under it.
+                            <>
+                              <tspan x={x + w / 2} y={markBaseline}>
+                                {SELECTED_MARK}
+                              </tspan>
+                              <tspan x={x + w / 2} y={y - 5}>
+                                {formatMultiplier(s.multiplier)}
+                              </tspan>
+                            </>
+                          ) : (
+                            formatMultiplier(s.multiplier)
+                          )}
                         </text>
-                        <text x={x + w / 2} y={H - bottom + 14} textAnchor="middle" className={cn("text-[10px]", active ? "fill-foreground font-semibold" : "fill-muted-foreground")}>
+                        <text x={x + w / 2} y={H - bottom + fs + 3} textAnchor="middle" fontSize={fs} className={cn(active ? "fill-foreground font-semibold" : "fill-muted-foreground")}>
                           {SHORT_LABELS[s.id]}
                         </text>
                       </g>
                     );
-                  })}
-                  <line x1={left} x2={W - left} y1={H - bottom} y2={H - bottom} className="stroke-fig-generic" strokeOpacity={0.8} strokeWidth={1} />
-                  <text x={left} y={12} className="fill-muted-foreground text-[10px]">
-                    Relative cost to fix (log scale, illustrative)
+                  }))}
+                  <line x1={left} x2={W - right} y1={H - bottom} y2={H - bottom} className="stroke-fig-generic" strokeOpacity={0.8} strokeWidth={1} />
+                  {/* The title: one line when it fits, else two; the space between the lines keeps its text the same either way. */}
+                  <text x={left} y={titleBaseline} fontSize={fs} className="fill-muted-foreground" data-testid="cost-chart-title">
+                    {titleLines === 1 ? (
+                      "Relative cost to fix (log scale, illustrative)"
+                    ) : (
+                      <>
+                        <tspan x={left}>Relative cost to fix</tspan>{" "}
+                        <tspan x={left} dy={fs * 1.2}>
+                          (log scale, illustrative)
+                        </tspan>
+                      </>
+                    )}
                   </text>
                 </svg>
               </div>

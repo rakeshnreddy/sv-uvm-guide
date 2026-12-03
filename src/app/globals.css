@@ -103,6 +103,7 @@
     --fig-emerald: 158 64% 48%; /* match, ok */
     --fig-emerald-text: 156 72% 70%;
     --fig-emerald-fill: 158 64% 52% / 0.15;
+    --fig-info-fill: 199 89% 48% / 0.13; /* the info highlight band: sky-500 at 13%, the accent family's band tint, not a figure role (DESIGN.md section 13) */
     /* Figure art direction (DESIGN.md section 14). -body: the deep hue an object is filled with
        (its gradient runs from --fig-obj-top to --fig-obj-bottom alpha over the card), so labels,
        tags and the outline keep their floors on it. */
@@ -122,6 +123,7 @@
     --fig-obj-shadow: 224 50% 2% / 0.62; /* the soft shadow under an object */
     --fig-well: 224 50% 2% / 0.12; /* containers and waveform screens sit lower */
     --fig-stage: 0.26; /* the tier field inside a figure panel, at its strongest stop */
+    --fig-stage-reach: 1; /* how far the two stage gradients reach: their ellipses at this multiple of the base size (DESIGN.md section 14) */
     --fig-glow: 0.5; /* the glow of the focal or active part */
     --fig-trace: 0.24; /* the band under a line that carries data */
     --fig-level-fill: 0.2; /* the fill under a high one-bit level, at the level */
@@ -203,7 +205,7 @@
     --fig-slate: 215 19% 42%;
     --fig-slate-text: 215 25% 30%;
     --fig-slate-fill: 215 16% 47% / 0.1;
-    --fig-cyan: 192 91% 34%;
+    --fig-cyan: 192 91% 33.5%;
     --fig-cyan-text: 194 85% 26%;
     --fig-cyan-fill: 188 86% 53% / 0.15;
     --fig-rose: 347 77% 47%;
@@ -224,6 +226,7 @@
     --fig-emerald: 161 94% 28%;
     --fig-emerald-text: 163 88% 23%;
     --fig-emerald-fill: 160 84% 39% / 0.13;
+    --fig-info-fill: 199 89% 48% / 0.13;
     /* Figure art direction (DESIGN.md section 14). */
     --fig-slate-body: 215 16% 47%;
     --fig-cyan-body: 188 86% 53%;
@@ -241,6 +244,7 @@
     --fig-obj-shadow: 222 40% 28% / 0.32;
     --fig-well: 220 30% 40% / 0.014;
     --fig-stage: 0.075;
+    --fig-stage-reach: 1.75;
     --fig-glow: 0.45;
     --fig-trace: 0.16;
     --fig-level-fill: 0.08;
@@ -321,7 +325,7 @@
       --fig-slate: 215 19% 42%;
       --fig-slate-text: 215 25% 30%;
       --fig-slate-fill: 215 16% 47% / 0.1;
-      --fig-cyan: 192 91% 34%;
+      --fig-cyan: 192 91% 33.5%;
       --fig-cyan-text: 194 85% 26%;
       --fig-cyan-fill: 188 86% 53% / 0.15;
       --fig-rose: 347 77% 47%;
@@ -342,6 +346,7 @@
       --fig-emerald: 161 94% 28%;
       --fig-emerald-text: 163 88% 23%;
       --fig-emerald-fill: 160 84% 39% / 0.13;
+      --fig-info-fill: 199 89% 48% / 0.13;
       /* Figure art direction (DESIGN.md section 14). */
       --fig-slate-body: 215 16% 47%;
       --fig-cyan-body: 188 86% 53%;
@@ -359,6 +364,7 @@
       --fig-obj-shadow: 222 40% 28% / 0.32;
       --fig-well: 220 30% 40% / 0.014;
       --fig-stage: 0.075;
+      --fig-stage-reach: 1.75;
       --fig-glow: 0.45;
       --fig-trace: 0.16;
       --fig-level-fill: 0.08;
@@ -1318,8 +1324,8 @@ article[data-lesson-article] > :is(p, ul, ol, dl, blockquote, h3, h4, h5, h6) {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(90% 120% at 0% 0%, hsl(var(--tier-current-field, var(--field-2)) / calc(var(--fig-stage) * var(--fig-stage-tier, 1))), transparent 68%),
-    radial-gradient(70% 90% at 100% 100%, hsl(var(--tier-near-field, var(--field-3)) / calc(var(--fig-stage) * 0.7 * var(--fig-stage-tier, 1))), transparent 64%);
+  background-image: radial-gradient(calc(90% * var(--fig-stage-reach, 1)) calc(120% * var(--fig-stage-reach, 1)) at 0% 0%, hsl(var(--tier-current-field, var(--field-2)) / calc(var(--fig-stage) * var(--fig-stage-tier, 1))), transparent 68%),
+    radial-gradient(calc(70% * var(--fig-stage-reach, 1)) calc(90% * var(--fig-stage-reach, 1)) at 100% 100%, hsl(var(--tier-near-field, var(--field-3)) / calc(var(--fig-stage) * 0.7 * var(--fig-stage-tier, 1))), transparent 64%);
 }
 
 /* Inside another liquid panel (an interactive's frame) the figure keeps its depth but not a field of its own. */
@@ -1611,7 +1617,7 @@ figure[data-diagram="timing"] > .fig-panel {
     --fig-slate: 215 19% 42%;
     --fig-slate-text: 215 25% 30%;
     --fig-slate-fill: 215 16% 47% / 0.1;
-    --fig-cyan: 192 91% 34%;
+    --fig-cyan: 192 91% 33.5%;
     --fig-cyan-text: 194 85% 26%;
     --fig-cyan-fill: 188 86% 53% / 0.15;
     --fig-rose: 347 77% 47%;
@@ -1632,6 +1638,7 @@ figure[data-diagram="timing"] > .fig-panel {
     --fig-emerald: 161 94% 28%;
     --fig-emerald-text: 163 88% 23%;
     --fig-emerald-fill: 160 84% 39% / 0.13;
+    --fig-info-fill: 199 89% 48% / 0.13;
     /* Figure art direction (DESIGN.md section 14). */
     --fig-slate-body: 215 16% 47%;
     --fig-cyan-body: 188 86% 53%;
@@ -1649,6 +1656,7 @@ figure[data-diagram="timing"] > .fig-panel {
     --fig-obj-shadow: 222 40% 28% / 0.32;
     --fig-well: 220 30% 40% / 0.014;
     --fig-stage: 0.075;
+    --fig-stage-reach: 1.75;
     --fig-glow: 0.45;
     --fig-trace: 0.16;
     --fig-level-fill: 0.08;

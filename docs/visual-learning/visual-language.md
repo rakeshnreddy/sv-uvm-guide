@@ -45,7 +45,8 @@ Each encoding pairs colour with a **non-colour cue**. Meaning must survive greys
 | Unknown X | rose | **diagonal hatch** + "X" + aria "unknown (X)" | same |
 | High-Z | amber | **dashed border** + "Z" | `ValueChip` |
 | Multi-bit value | indigo | bus shape with value label at each change | `StepWaveform` |
-| Value just changed | cyan ring | **▲** glyph + aria "just changed" | `ValueChip` |
+| Value just changed | cyan ring | **▲** glyph + aria "just changed" | `ValueChip`, `BitStrip` |
+| Sign bit | neutral ring inside the cell (foreground at 80%) | **S** under the cell | `BitStrip` |
 | Design (DUT) code / component | violet | **square corners** + `DUT` tag | `CodeTrace`, diagrams |
 | Testbench code / component | amber | **rounded pill** + `TB` tag | same |
 | Read-only scheduler region | slate | **dashed outline** | `RegionLadder` |
@@ -61,6 +62,8 @@ Each encoding pairs colour with a **non-colour cue**. Meaning must survive greys
 | Scheduler choice (nondeterminism) | amber | "Scheduler choice" badge + the option list | `TraceNarration` |
 | Prediction | amber | "PREDICT" chip | `PredictionPrompt` |
 | Recap | cyan→violet wash | "RECAP" chip | `VisualRecap` |
+
+**Bit strips** (`BitStrip`, 2026-12-03, kit fixes, checkpoint 36). Segments (the fields of a struct or a stream) are neutral: one neutral rule, the name in the foreground colour and the range in the muted colour. They are told apart by name, range and position, never by hue, because a hue in a figure means a role or a state. The `tone` prop is deprecated and ignored. The sign bit is an inset neutral ring plus **S**; "just changed" keeps its cyan ring plus **▲**. Bit numbers and marks are 11 px. Known limit: one bit cannot carry two marks (changed together with sign, extension or dropped). The two glyphs run into the next cell's mark, and on a sign bit the sign ring replaces the changed ring. A host must not ask for it; a second mark row is needed first.
 
 **Lines** (`lineConventions`):
 - **Structure / containment:** thin solid line, no arrowhead.
@@ -155,10 +158,18 @@ Use the kit when a concept needs an accurate picture but not an interactive mode
 | `label-overlap` | Two label chips overlap. | As above. |
 | `label-on-node` | A label chip covers a node it does not connect, or a container's name. | Re-route with `via` or move the node. |
 | `container-same-span` | Two containers span the same cells, so they share one rectangle and their names overprint. | Drop one (a badge or sublabel can carry it), or make the outer one larger. |
+| `node-text-overflow` | A part's label or sublabel does not fit inside the part even after wrapping, or cannot clear its tag chip. | Shorter text, a wider `cellWidth`, or a `colSpan`. |
+| `edge-through-node` | A line runs through a part it does not connect, so it reads as if it did. | Add a `via` point, or move a node. |
+| `label-on-border` | An edge label sits on a container's border and no place along its own line is clear. | Widen `gapX`/`gapY`, move an edge end, or add `via`. |
+| `label-on-line` | An edge label sits on another edge's line and no place along its own line is clear. | As above. |
+| `container-label-overflow` | A container's name is wider than the container. | Shorten it, or make the container span more columns. |
+| `container-overlap` | A container's border runs through a part it does not hold, or two containers cross and neither holds the other. | Move the part out of the container's cells, or give the rows more room (`gapY`). |
+
+Since 2026-12-03 (kit fixes, checkpoint 36) the MDX kit also moves text to avoid these where it can: a label or sublabel wraps inside its part (after a space or `::`, keeping every word) and clears the tag chip and the status badge; an edge label moves along its own line off a border or another line; a container's name band grows for the containers nested in its top row, and pushes the rows below down rather than reach into a part above. The warnings report what it could not fix. The rules are in DESIGN.md section 13, "Text fit and placement".
 
 Warnings show under the diagram as a "Diagram layout warning" in development and tests, not in production. `tests/lib/diagram-kit-content.test.ts` runs every `<ArchitectureDiagram>` and `<SequenceDiagram>` in `content/curriculum/**/*.mdx` through the layout and fails on any data error or warning that is not in `tests/lib/diagram-kit-known-issues.json` (the findings that existed when the checks were added; remove an entry when you fix its diagram). `DIAGRAM_KIT_REPORT=1 npx vitest run tests/lib/diagram-kit-content.test.ts` prints every current finding with its file and line.
 
-**Phone width.** A diagram up to 400 units wide shrinks to fit a phone as before (`min(width, 360)` px). A wider one never draws below 0.9 scale (`MIN_RENDER_SCALE`; node labels stay at 10.4 px, edge labels at 9 px) and scrolls sideways inside its own frame. While it overflows, the frame is a focusable region ("Scrollable diagram: <title>") so the arrow keys scroll it. The page itself never scrolls sideways. Narrower grids (`cellWidth={120} gapX={48}`) still read best on a phone.
+**Phone width.** A diagram up to 400 units wide shrinks to fit a phone as before (`min(width, 360)` px). A wider one never draws below 0.9 scale (`MIN_RENDER_SCALE`; node labels stay at 10.4 px, edge labels at 9 px) and scrolls sideways inside its own frame. Since 2026-12-03 (kit fixes, checkpoint 36), below 640 px an `<ArchitectureDiagram>` or `<SequenceDiagram>` keeps its smallest text at 11 px instead, and scrolls with a thin scrollbar. A "Scroll for the rest →" line under the drawing and a soft fade on the edge with more to show mark it from the first paint; at the scrolled end the line and the right fade turn transparent and the line keeps its height. At 640 px and wider nothing changes. While it overflows, the frame is a focusable region ("Scrollable diagram: <title>") so the arrow keys scroll it. The page itself never scrolls sideways. Narrower grids (`cellWidth={120} gapX={48}`) still read best on a phone, and a figure whose answers sit in its right column shows them only after a scroll.
 
 **Accessibility.** An `<ArchitectureDiagram>` is `role="img"`, named by its `title` (`<title>`) and described by a generated `<desc>` that lists the components, what each container holds, and every connection with its label. A `<SequenceDiagram>` is `role="img"` with a "Steps as text" list.
 
