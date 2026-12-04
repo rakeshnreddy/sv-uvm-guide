@@ -48,8 +48,9 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
     return <SimplifiedUvmDiagram />;
   }
 
+  // my-8 matches the lazy placeholder's margin, so the page does not move when the diagram swaps in (it ends I-SV-9).
   return (
-    <div className="space-y-8">
+    <div className="my-8 space-y-8">
       <section className="rounded-3xl border border-border/60 bg-card/80 p-6 shadow-lg shadow-primary/10">
         <header className="mb-6">
           <p className="text-label text-foreground">Explore the verification stack</p>
