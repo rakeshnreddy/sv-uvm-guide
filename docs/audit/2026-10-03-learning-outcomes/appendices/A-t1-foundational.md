@@ -2,7 +2,7 @@
 
 # T1 Foundational: Deep Educational and Technical Audit
 
-Audit date 2026-10-03. Repo `/Users/Rakesh/Projects/sv-uvm-guide` at main @ 488f7f43. Read-only: no repository file was edited.
+Audit date 2026-10-03. Repo `<repo>` at main @ 488f7f43. Read-only: no repository file was edited.
 Scope: all 16 `.mdx` files under `content/curriculum/T1_Foundational` (13 modules, including sub-lessons `F2C/flow-control.mdx`, `F2D/tasks-functions.mdx`, `F2D/ipc.mdx`). I also checked the interactives, flashcards, quiz data, interview banks and lab these lessons depend on. F2A through F4C get the deep treatment; F1A through F1C get a lighter one.
 
 ## 0. Method and what was verified

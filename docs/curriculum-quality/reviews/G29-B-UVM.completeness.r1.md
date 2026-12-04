@@ -11,7 +11,7 @@ Inputs read:
 - The whole bank (30 questions, read in full) and `git diff HEAD -- content/interview-questions/uvm.json` (+843/−47).
 - `src/app/(learning)/interview-prep/page.tsx` and `interview-banks.ts` (rendering), `tests/app/interview-prep-banks.test.ts` (pinned id).
 
-Sources checked: IEEE 1800.2-2020 text (`sources/uvm_lrm.txt`, searched with Python); uvm-core 2020.3.1 at `/Users/Rakesh/Downloads/1800.2-2020.3.1/src/` (labelled as the implementation below).
+Sources checked: IEEE 1800.2-2020 text (`sources/uvm_lrm.txt`, searched with Python); uvm-core 2020.3.1 at `<uvm-core>/src/` (labelled as the implementation below).
 
 ## Verdict
 

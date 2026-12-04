@@ -39,7 +39,7 @@ New lab `multi-agent-vseq` v1, "Multi-Agent Environment with Virtual Sequences",
   `uvm_config_db`; Annex F.7.3.3 `set_timeout`; Annex G.2.1 `+UVM_TESTNAME`.
 - IEEE 1800-2023 (t1_lrm_clean.txt): §3.14.2.3; §4.7; §9.3.2; §14.4; §14.13; §14.16 and §14.16.2 (the last synchronous
   drive maturing in one Re-NBA region is the value driven; glitch otherwise); §16.5.1; §16.9.3.
-- uvm-core 2020.3.1 sources (`/Users/Rakesh/Downloads/1800.2-2020.3.1`): with `UVM_NO_DPI`, `uvm_root.svh` reads
+- uvm-core 2020.3.1 sources (`<uvm-core>`): with `UVM_NO_DPI`, `uvm_root.svh` reads
   `UVM_TESTNAME` directly and warns `NO_DPI_USED`. No external URLs, dates or history are cited.
 - Terminology §5.1: "shadow register" and "time step" avoided in prose and comments ("predictor's copy", "time slot").
 

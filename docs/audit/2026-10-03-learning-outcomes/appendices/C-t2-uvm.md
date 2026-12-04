@@ -2,7 +2,7 @@
 
 # T2 UVM audit (I-UVM-1A … I-UVM-6): education and technical accuracy
 
-Repo: /Users/Rakesh/Projects/sv-uvm-guide @ 488f7f43. This was a read-only audit. Scope: `content/curriculum/T2_Intermediate/I-UVM-*` (19 MDX files, 2,319 lines), the interactives and flashcards they reference, and the labs they link to (uvm-mini-capstone, scoreboard-decoupling, config-debug). I read the labs only far enough to judge the transition from lessons to labs.
+Repo: <repo> @ 488f7f43. This was a read-only audit. Scope: `content/curriculum/T2_Intermediate/I-UVM-*` (19 MDX files, 2,319 lines), the interactives and flashcards they reference, and the labs they link to (uvm-mini-capstone, scoreboard-decoupling, config-debug). I read the labs only far enough to judge the transition from lessons to labs.
 
 Paths are relative to `content/curriculum/T2_Intermediate/` unless they start with `src/` or `content/`.
 

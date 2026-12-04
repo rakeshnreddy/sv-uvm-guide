@@ -4,7 +4,7 @@ Copy the block below into a new agent session. It is written for the current rep
 
 ```text
 You are taking over the sv-uvm-guide project at:
-/Users/Rakesh/Projects/sv-uvm-guide
+<repo>
 
 Your immediate task is to understand the project, its implemented behavior,
 product intent, active work, and analysis findings. Do not mistake historical
@@ -161,7 +161,7 @@ Never point migration rehearsal at an existing production database.
 
 Default Node is 20.12.2/npm 10.5.0; install warned that some dependencies need a
 later Node patch. Bundled Node 24.19.0 exists at:
-/Users/Rakesh/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node
+<codex-runtime>/dependencies/node/bin/node
 Read supported engines before choosing a runtime. Do not print .env values.
 .env.example lacks DATABASE_URL even though Prisma requires it.
 

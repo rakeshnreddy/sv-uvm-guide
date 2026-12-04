@@ -5,7 +5,7 @@ Use this as the single source for restarting periodic QA work.
 ## How to restart
 In a new Codex session, send exactly:
 
-`Read and execute /Users/Rakesh/Projects/sv-uvm-guide/qa-watchtower/RESTART_QA.md`
+`Read and execute <repo>/qa-watchtower/RESTART_QA.md`
 
 ## Current Checkpoint (Update Before Run)
 - Last Checked Commit: `d1056eabf7ab67ec352a2449256d74034aeff857`

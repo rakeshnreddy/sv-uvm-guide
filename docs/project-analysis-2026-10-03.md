@@ -247,7 +247,7 @@ Changes should preserve lesson metadata, canonical links, existing imports, and 
 - Built a fresh `.next` production artifact and installed Chromium for Playwright.
 - Kept existing environment files and secrets unchanged; inspected configuration presence without printing values.
 
-The default shell uses Node **20.12.2** / npm **10.5.0**. Install reported dependency engine warnings requiring later Node 20 patch levels for some transitive packages. Core checks below passed under the default runtime after setup. The Codex bundled Node **24.19.0** is also available at `/Users/Rakesh/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node`. Align future work with supported dependency engines; no runtime or dependency upgrade was committed here.
+The default shell uses Node **20.12.2** / npm **10.5.0**. Install reported dependency engine warnings requiring later Node 20 patch levels for some transitive packages. Core checks below passed under the default runtime after setup. The Codex bundled Node **24.19.0** is also available at `<codex-runtime>/dependencies/node/bin/node`. Align future work with supported dependency engines; no runtime or dependency upgrade was committed here.
 
 ### Results
 

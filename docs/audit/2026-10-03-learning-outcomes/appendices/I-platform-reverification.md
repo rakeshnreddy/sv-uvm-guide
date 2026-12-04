@@ -2,7 +2,7 @@
 
 # Platform and learning-support integration audit (re-verification)
 
-- Repo: `/Users/Rakesh/Projects/sv-uvm-guide`, `main @ 488f7f43d2523840efebb0c4d1f87e9087807c2d` (verified with `git rev-parse HEAD`).
+- Repo: `<repo>`, `main @ 488f7f43d2523840efebb0c4d1f87e9087807c2d` (verified with `git rev-parse HEAD`).
 - Date: 2026-10-03. Read-only audit. No repository file was edited. Scratch scripts and logs live in `scratchpad/audit/` (listed at the end).
 - Working-tree caveat: while this audit ran, another session created untracked files (`src/lib/sv-scheduler-model.ts`, `src/lib/sv-scheduler-scenarios.ts`, `tests/lib/sv-scheduler-model.test.ts`, `src/components/visual-system/*`). They are not part of the commit. All counts below are for the committed tree unless stated otherwise.
 - Method: every count was recomputed from source with shell/node commands, shown inline. For the two most important defects (quiz answer keys and the interview playground) I rendered the real components in jsdom with the exact data shapes the MDX passes (`probe/pg-entry.tsx`).

@@ -2,7 +2,7 @@
 
 # Lab Platform & Lab Content Audit — practical testbench-building competence
 
-Repo: `/Users/Rakesh/Projects/sv-uvm-guide` @ `488f7f43` (read-only audit, 2026-10-03).
+Repo: `<repo>` @ `488f7f43` (read-only audit, 2026-10-03).
 Scope: all 29 `content/curriculum/labs/**/lab.json` manifests and every asset; `src/generated/lab-registry.ts`, `src/lib/lab-registry.ts`, `src/lib/lab-graders.ts`, `src/lib/lab-assets.ts`, `src/server/labs.ts`, `src/app/api/labs/run`, `src/app/api/me/labs/**`, `src/app/api/simulate/**`, `src/server/simulation/*`, `simulation-runner/*`, `scripts/compile-sv-solutions.mjs`, `scripts/generate-lab-registry.mjs`, `scripts/validate-content-manifests.mjs`, `tests/qa/labsPlatformAudit.spec.ts`, `src/app/(learning)/practice/**`, `src/components/practice/PracticeHub.tsx`, `src/components/ui/CodeExecutionEnvironment.tsx`, `src/components/mdx/LabLink.tsx`.
 
 **Method / limits.** No SystemVerilog simulator exists on the audit machine (`verilator`, `iverilog`, `docker`, `vcs`, `xrun`, `vsim` all absent). I did not install one, so no lab was executed. Semantic claims come from reading the code by hand against IEEE 1800 and IEEE 1800.2 behavior; confidence is stated for each one. I checked CI evidence read-only: GitHub run `29693855900` (the PR #391 merge that is now `main`) logged `Compiled 23 SystemVerilog reference files with …verilator-docker.sh` (Verilator v5.050, `--lint-only`). In other words, every reference file **lints**. That says nothing about whether they elaborate, run, or behave as their READMEs claim.

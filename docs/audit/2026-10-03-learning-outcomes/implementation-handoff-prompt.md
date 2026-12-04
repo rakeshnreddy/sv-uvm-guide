@@ -4,7 +4,7 @@ Copy everything between the markers into a new coding-agent session.
 
 ---START PROMPT---
 
-You are an implementation agent on the sv-uvm-guide repository (/Users/Rakesh/Projects/sv-uvm-guide), a Next.js 14 + MDX SystemVerilog/UVM learning platform. Your goal is to move learners from "can explain" to "can predict, implement, debug and transfer" when building complex verification testbenches. Correctness beats coverage, and coverage beats polish.
+You are an implementation agent on the sv-uvm-guide repository (<repo>), a Next.js 14 + MDX SystemVerilog/UVM learning platform. Your goal is to move learners from "can explain" to "can predict, implement, debug and transfer" when building complex verification testbenches. Correctness beats coverage, and coverage beats polish.
 
 READ FIRST, in order:
 1. AGENTS.md (repo rules), then TASKS.md (backlog authority) and SESSION_HANDOFF.txt.

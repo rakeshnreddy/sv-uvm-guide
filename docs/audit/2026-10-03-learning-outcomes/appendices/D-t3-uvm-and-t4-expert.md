@@ -2,7 +2,7 @@
 
 # Audit: T3 UVM modules (A-UVM-4A..8) and T4 Expert modules
 
-Repo: /Users/Rakesh/Projects/sv-uvm-guide @ main 488f7f43. Read-only audit, 2026-10-03.
+Repo: <repo> @ main 488f7f43. Read-only audit, 2026-10-03.
 Scope: deep pass on the 6 T3 UVM modules, moderate pass on E-CUST-1, E-DBG-1, E-INT-1, E-PERF-1 and E-SOC-1, lighter pass on the other 7 T4 modules. I also read the labs these modules link, plus the flashcard registry, the interactive registrations and the components the modules use.
 
 Method: I read every MDX file line by line, read the linked lab README, lab.json and solution files, and grepped the whole curriculum to check whether key concepts appear anywhere else (results in section 0.3). I did not compile or simulate any code. "Compile error" findings come from reading against SV and UVM rules, and the confidence is stated on each one.

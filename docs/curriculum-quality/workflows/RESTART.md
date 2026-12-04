@@ -313,7 +313,7 @@ predates checkpoints 13 to 15.
   reachable from the cloud (developer.arm.com is blocked), so AMBA work must stay local.
 - Verilator: apt has 5.020, which rejects covergroups and uvm-core. Build v5.052 from source (about 15 minutes on
   4 CPUs); with it, `compile-sv.mjs` matches the repo baseline (297 units, 260 compile, 37 known).
-- The workflow scripts hard-code the Mac paths; the cloud session symlinked `/Users/Rakesh/...` and
+- The workflow scripts hard-code the Mac paths; the cloud session symlinked `<home>/...` and
   `~/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources` to the container copies instead of editing them.
 - A 4-CPU container runs only 2 agents at a time per workflow, so large batches belong on the Mac.
 - Pushing needs the Claude GitHub App with write access to the repo; it failed with 403 until the owner reconnected it.
@@ -448,7 +448,7 @@ the component worktree with `git worktree add <path> origin/components/finish-he
 **Primary sources** (private, never committed) are in `~/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/`:
 the IEEE 1800-2023 and 1800.2-2020 texts, AMBA AHB/APB/AXI/AXIS, Accellera PSS 3.0 and 2.0 (`accellera_pss30.*`,
 `accellera_pss20.txt`) and Arm CHI E.b (`arm_chi_eb.*`). The uvm-core 2020.3.1 tree is in
-`/Users/Rakesh/Downloads/1800.2-2020.3.1`, and Verilator 5.052 in `~/.local/verilator`.
+`<uvm-core>`, and Verilator 5.052 in `~/.local/verilator`.
 
 **Weekly pause threshold:** the owner sets it at each resume. For the week of 2026-11-01 it was "work till 50% before
 winding down". The pause procedure is below.
@@ -523,7 +523,7 @@ Finish or discard these before integrating; see "Lead follow-ups".
 
 ## Source texts (never commit them; they are copyrighted)
 
-They live in `/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/`:
+They live in `<claude-project>/sources/`:
 - `t1_lrm_clean.txt`: IEEE 1800-2023
 - `uvm_lrm.txt`: IEEE 1800.2-2020
 - `ahb5.txt`: Arm IHI0033C
@@ -696,14 +696,14 @@ and the working tree was clean.
   autoconf, automake, flex, help2man and verilator.
 - 2026-10-25: Verilator 5.052 is installed in `~/.local/verilator` (`/opt/homebrew/bin/verilator` links to it). It was
   built from source with GNU flex 2.6.4 (a Homebrew keg). Its `src/flexfix` macOS rewrite of `int` to `size_t` was turned
-  off, because the GNU FlexLexer.h declares `int`. uvm-core 2020.3.1 is at `/Users/Rakesh/Downloads/1800.2-2020.3.1`
+  off, because the GNU FlexLexer.h declares `int`. uvm-core 2020.3.1 is at `<uvm-core>`
   (use it as UVM_HOME). `npm run test:sv` (f7d139fa) compiles 309 units: 241 lesson units and 68 lab units
   (`content/curriculum/labs/compile-units.json`). 237 compile; the 72 that fail (8 of them mixed time scales, IEEE 1800-2023 3.14.2.3) are listed under "known" in
   `scripts/sv-compile.config.json`. CI pulls verilator v5.052 too.
   - Two CI fixes are also in: the whole-curriculum tests yield between lessons (04a6269b), and validate:content accepts
     `url` on lesson sources.
   - **Next, after the 6b sweep integrates and before 6a: the compile fix pass.**
-    1. Run `UVM_HOME=/Users/Rakesh/Downloads/1800.2-2020.3.1 node scripts/compile-sv.mjs --report <scratch>/sv-report.json`.
+    1. Run `UVM_HOME=<uvm-core> node scripts/compile-sv.mjs --report <scratch>/sv-report.json`.
     2. Then `node docs/curriculum-quality/workflows/compile-fix-args.mjs <scratch>/sv-report.json > <scratch>/args.json`.
     3. Run `docs/curriculum-quality/workflows/compile-fix.js` with the Workflow tool's `scriptPath` and those args.
     4. Update the "known" list from its report: remove fixed units, and replace each to-verify reason with the verdict.

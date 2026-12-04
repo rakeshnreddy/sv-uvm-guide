@@ -32,7 +32,7 @@ IEEE 1800-2023 (`t1_lrm_clean.txt`):
 
 No AMBA source is used (the memory port is the lab's own request/grant protocol, not an Arm one). No external URLs or dates are cited.
 
-## Verilator results (Verilator 5.052 2026-09-05, uvm-core 2020.3.1 at /Users/Rakesh/Downloads/1800.2-2020.3.1)
+## Verilator results (Verilator 5.052 2026-09-05, uvm-core 2020.3.1 at <uvm-core>)
 
 Lint (no errors in any):
 
