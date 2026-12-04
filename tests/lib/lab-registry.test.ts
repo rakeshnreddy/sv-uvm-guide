@@ -64,8 +64,20 @@ describe('lab-registry utilities', () => {
       const lab = getLabById('uvm-mini-capstone');
       expect(lab).toBeDefined();
       expect(lab?.status).toBe('available');
-      expect(lab?.graderId).toBeUndefined();
-      expect(lab?.steps).toHaveLength(4);
+      // Steps 1 to 4 are self-checked; step 5, the passive reuse that milestone M2 needs, is graded.
+      expect(lab?.graderId).toBe('uvm-capstone-v1');
+      expect(lab?.steps).toHaveLength(5);
+      expect(lab?.steps.map((step) => step.completion)).toEqual([
+        'self_attested',
+        'self_attested',
+        'self_attested',
+        'self_attested',
+        'graded',
+      ]);
+      expect(lab?.assets.filter((asset) => asset.editable).map((asset) => asset.path)).toEqual([
+        'testbench.sv',
+        'passive_testbench.sv',
+      ]);
 
       const assetPath = path.join(repoRoot, lab!.assetLocation);
       const metadataPath = path.join(assetPath, 'lab.json');
@@ -75,6 +87,8 @@ describe('lab-registry utilities', () => {
       expect(fs.existsSync(metadataPath)).toBe(true);
       expect(fs.existsSync(starterPath)).toBe(true);
       expect(fs.existsSync(solutionPath)).toBe(true);
+      expect(fs.existsSync(path.join(assetPath, 'passive_testbench.sv'))).toBe(true);
+      expect(fs.existsSync(path.join(assetPath, 'passive_solution.sv'))).toBe(true);
 
       const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
       expect(metadata.id).toBe(lab?.id);

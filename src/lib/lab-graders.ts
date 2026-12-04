@@ -671,6 +671,269 @@ const clockingGrader: LabGrader = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// uvm-mini-capstone (milestone M2): the same FIFO agent, reused passively
+// ---------------------------------------------------------------------------
+
+/** The body of `class <name> ... ;` up to its `endclass`, if declared (`typedef class` forward declarations are skipped). */
+function findClass(code: string, name: string): string | null {
+  const declarations = code.replace(/\btypedef\s+class\s+\w+\s*;/g, " ");
+  const match = new RegExp(`\\bclass\\s+${escapeRegExp(name)}\\b[^;]*;([\\s\\S]*?)\\bendclass\\b`).exec(declarations);
+  return match ? match[1] : null;
+}
+
+/** The text inside the parentheses that open at `open` (nesting counted), and the index just past the closing one. */
+function balancedParens(text: string, open: number): { inner: string; end: number } | null {
+  let depth = 0;
+  for (let index = open; index < text.length; index += 1) {
+    if (text[index] === "(") depth += 1;
+    else if (text[index] === ")") {
+      depth -= 1;
+      if (depth === 0) return { inner: text.slice(open + 1, index), end: index + 1 };
+    }
+  }
+  return null;
+}
+
+type AgentMode = "active" | "passive" | "implicit";
+
+/**
+ * What an `if` condition says about the agent's mode: "active" for
+ * `get_is_active() == UVM_ACTIVE` (or `!= UVM_PASSIVE`), "passive" for the
+ * opposite, "implicit" for a test of the mode that names neither value, and
+ * null when the condition does not test the mode at all.
+ */
+function modeTest(condition: string): AgentMode | null {
+  if (!/is_active/.test(condition)) return null;
+  if (/===?\s*UVM_ACTIVE\b|\bUVM_ACTIVE\s*===?|!==?\s*UVM_PASSIVE\b|\bUVM_PASSIVE\s*!==?/.test(condition)) return "active";
+  if (/===?\s*UVM_PASSIVE\b|\bUVM_PASSIVE\s*===?|!==?\s*UVM_ACTIVE\b|\bUVM_ACTIVE\s*!==?/.test(condition)) return "passive";
+  return "implicit";
+}
+
+interface ModeRegion {
+  mode: AgentMode;
+  start: number;
+  end: number;
+}
+
+/**
+ * The stretches of `body` that run in one mode only: the branches of every
+ * `if` that tests get_is_active() (its else branch runs in the other mode),
+ * and the rest of a routine after `if (... == UVM_PASSIVE) return;`.
+ */
+function modeRegions(body: string): ModeRegion[] {
+  const regions: ModeRegion[] = [];
+  const ifs = /\bif\s*\(/g;
+  for (let match = ifs.exec(body); match; match = ifs.exec(body)) {
+    const condition = balancedParens(body, match.index + match[0].length - 1);
+    if (!condition) continue;
+    const mode = modeTest(condition.inner);
+    if (!mode) continue;
+    const thenText = takeStatement(body.slice(condition.end));
+    const thenEnd = condition.end + thenText.length;
+    regions.push({ mode, start: condition.end, end: thenEnd });
+    const elseKeyword = /^\s*else\b/.exec(body.slice(thenEnd));
+    if (elseKeyword) {
+      const elseStart = thenEnd + elseKeyword[0].length;
+      const opposite: AgentMode = mode === "active" ? "passive" : mode === "passive" ? "active" : "implicit";
+      regions.push({ mode: opposite, start: elseStart, end: elseStart + takeStatement(body.slice(elseStart)).length });
+    } else if (mode === "passive" && /^\s*(?:begin\s*)?return\s*;/.test(thenText)) {
+      const routineEnd = body.slice(thenEnd).search(/\bend(?:function|task)\b/);
+      regions.push({ mode: "active", start: thenEnd, end: routineEnd < 0 ? body.length : thenEnd + routineEnd });
+    }
+  }
+  return regions;
+}
+
+/** The mode in which the code at `index` runs: that of the innermost mode test around it, or "always". */
+function modeAt(regions: readonly ModeRegion[], index: number): AgentMode | "always" {
+  const around = regions.filter((region) => region.start <= index && index < region.end);
+  if (around.length === 0) return "always";
+  return around.reduce((inner, region) => (region.start >= inner.start ? region : inner)).mode;
+}
+
+/** The mode of every match of `pattern` (a global RegExp) in `body`. */
+function modesOf(body: string, regions: readonly ModeRegion[], pattern: RegExp): Array<AgentMode | "always"> {
+  return [...body.matchAll(pattern)].map((match) => modeAt(regions, match.index ?? 0));
+}
+
+const CREATES_DRIVER = /\bfifo_driver\s*::\s*type_id\s*::\s*create\s*\(|\bdriver\s*=\s*new\s*\(/g;
+const CREATES_SEQUENCER =
+  /\bfifo_sequencer\s*::\s*type_id\s*::\s*create\s*\(|\buvm_sequencer\s*#\s*\(\s*fifo_txn\s*\)\s*::\s*type_id\s*::\s*create\s*\(|\bsequencer\s*=\s*new\s*\(/g;
+const CREATES_MONITOR = /\bfifo_monitor\s*::\s*type_id\s*::\s*create\s*\(|\bmonitor\s*=\s*new\s*\(/g;
+const CONNECTS_SEQ_ITEM = /\bseq_item_port\s*\.\s*connect\s*\(/g;
+const PROMOTES_MONITOR_AP = /\bmonitor\s*\.\s*ap\s*\.\s*connect\s*\(/g;
+
+const IMPLICIT_MODE_HINT =
+  "Compare the mode with a named value: if (get_is_active() == UVM_ACTIVE). IEEE 1800.2-2020 F.2.1.7 names UVM_ACTIVE and UVM_PASSIVE but gives no numbers, so if (get_is_active()) relies on one library's encoding.";
+
+/**
+ * The agent half of step 5: fifo_agent, as the learner wrote it in
+ * testbench.sv, must build its monitor in both modes and its driver and
+ * sequencer only when active. Null when it does.
+ */
+function checkAgentModes(code: string): GraderResult | null {
+  const agent = findClass(code, "fifo_agent");
+  if (!agent) return fail("AGENT_NOT_FOUND", "Keep class fifo_agent in testbench.sv: the passive bench reuses it unchanged.");
+  const build = findSubroutine(agent, "function", "build_phase");
+  if (!build) return fail("AGENT_BUILD_NOT_FOUND", "fifo_agent needs its build_phase: the monitor always, the sequencer and driver only when active.");
+  const superCall = build.body.search(/\bsuper\s*\.\s*build_phase\s*\(/);
+  const firstModeTest = build.body.search(/is_active/);
+  if (superCall < 0 || (firstModeTest >= 0 && firstModeTest < superCall)) {
+    return fail(
+      "NO_SUPER_BUILD",
+      "Call super.build_phase(phase) first in fifo_agent's build_phase. In the reference implementation, uvm_agent's own build_phase is where the is_active setting from uvm_config_db is read. Without it, get_is_active() returns UVM_ACTIVE, and the passive agent builds a driver and a sequencer anyway.",
+    );
+  }
+
+  const regions = modeRegions(agent);
+  const drivers = modesOf(agent, regions, CREATES_DRIVER);
+  const sequencers = modesOf(agent, regions, CREATES_SEQUENCER);
+  const monitors = modesOf(agent, regions, CREATES_MONITOR);
+  const connects = modesOf(agent, regions, CONNECTS_SEQ_ITEM);
+  const promotions = modesOf(agent, regions, PROMOTES_MONITOR_AP);
+  if ([...drivers, ...sequencers, ...monitors, ...connects, ...promotions].includes("implicit")) {
+    return fail("IMPLICIT_ACTIVE_TEST", IMPLICIT_MODE_HINT);
+  }
+
+  if (monitors.length === 0) return fail("MONITOR_NOT_BUILT", "fifo_agent must create its monitor: monitor = fifo_monitor::type_id::create(\"monitor\", this);");
+  if (!monitors.some((mode) => mode === "always" || mode === "passive")) {
+    return fail("MONITOR_ONLY_WHEN_ACTIVE", "Create the monitor outside the get_is_active() guard. A passive agent is its monitor: it must be built in both modes.");
+  }
+  for (const [part, modes] of [["driver", drivers], ["sequencer", sequencers]] as const) {
+    const prefix = part === "driver" ? "DRIVER" : "SEQUENCER";
+    if (modes.length === 0) {
+      return fail(`${prefix}_NOT_BUILT`, `fifo_agent must still create its ${part} when active, inside if (get_is_active() == UVM_ACTIVE): the same class serves the active bench and the passive one.`);
+    }
+    if (modes.some((mode) => mode !== "active")) {
+      return fail(
+        `${prefix}_BUILT_WHEN_PASSIVE`,
+        `fifo_agent creates its ${part} outside if (get_is_active() == UVM_ACTIVE), so a passive agent builds one too. A passive agent builds only its monitor: a driver there would fight the RTL that already drives the bus.`,
+      );
+    }
+  }
+  if (connects.length === 0) {
+    return fail("NO_SEQ_ITEM_CONNECT", "When active, connect driver.seq_item_port to sequencer.seq_item_export in connect_phase, or the driver never gets an item.");
+  }
+  if (connects.some((mode) => mode !== "active")) {
+    return fail(
+      "CONNECT_NOT_GUARDED",
+      "Guard driver.seq_item_port.connect(...) with if (get_is_active() == UVM_ACTIVE) as well. In a passive agent driver is null, so the connect dereferences a null handle and the run stops in connect_phase.",
+    );
+  }
+  if (promotions.length === 0) return fail("AP_NOT_PROMOTED", "Promote the monitor's port in connect_phase: monitor.ap.connect(ap); the env connects only to the agent's ap.");
+  if (!promotions.some((mode) => mode === "always" || mode === "passive")) {
+    return fail("AP_ONLY_WHEN_ACTIVE", "Connect monitor.ap to ap outside the get_is_active() guard. Otherwise a passive agent's ap carries nothing, and the scoreboard reports SCB_NO_TRAFFIC.");
+  }
+  return null;
+}
+
+/** fifo_if's push, pop and din must be nets, so that the RTL of the passive bench can drive them. Null when they are. */
+function checkBusNets(code: string): GraderResult | null {
+  const iface = /\binterface\s+fifo_if\b[\s\S]*?\bendinterface\b/.exec(code)?.[0];
+  if (!iface) return null;
+  const declarations = iface.replace(/\bclocking\b[\s\S]*?\bendclocking\b/g, " ");
+  const variable = ["push", "pop", "din"].find((name) =>
+    new RegExp(`;\\s*(?:var\\s+)?(?:logic|bit|reg)\\b[^;]*\\b${name}\\b`).test(declarations),
+  );
+  if (!variable) return null;
+  return fail(
+    "BUS_VARIABLES_NOT_NETS",
+    `In fifo_if, declare push, pop and din as nets (wire), as the starter now does; ${variable} is a variable. In the passive bench an RTL block drives them through ports while driver_cb still lists them as outputs. A variable can be written by one port or by procedural code, not both (IEEE 1800-2023 6.5), and a clocking block drive is procedural. A net can have several drivers, and a clocking block output to a net stays at z until it is driven (14.16).`,
+  );
+}
+
+/** A uvm_config_db path as a RegExp: `*` matches any text and `?` one character. Null for a /regular expression/ path. */
+function globToRegExp(glob: string): RegExp | null {
+  if (/^\/.*\/$/.test(glob)) return null;
+  return new RegExp(`^${glob.split("").map((char) => (char === "*" ? ".*" : char === "?" ? "." : escapeRegExp(char))).join("")}$`);
+}
+
+/** The passive bench half of step 5, read from passive_testbench.sv. Null when it is all there. */
+function checkPassiveBench(code: string, withStrings: string): GraderResult | null {
+  const copied = /\bclass\s+(\w+)\s+extends\s+uvm_(?:agent|driver|monitor|sequencer)\b/.exec(code);
+  if (copied) {
+    return fail(
+      "AGENT_COPIED",
+      `passive_testbench.sv declares its own ${copied[1]}. Reuse fifo_agent from testbench.sv, unchanged: M2 is one agent class, active in one bench and passive in another, changed only through its configuration.`,
+    );
+  }
+  const env = findClass(code, "fifo_passive_env");
+  const envText = findClass(withStrings, "fifo_passive_env");
+  if (!env || !envText) return fail("ENV_NOT_FOUND", "Keep class fifo_passive_env in passive_testbench.sv.");
+  if (!/\bfifo_agent\s*::\s*type_id\s*::\s*create\s*\(/.test(env)) {
+    return fail("AGENT_NOT_REUSED", "fifo_passive_env must create the same agent class: agent = fifo_agent::type_id::create(\"agent\", this);");
+  }
+  if (!/\.\s*ap\s*\.\s*connect\s*\(\s*\w+\s*\.\s*observed_export\s*\)/.test(env)) {
+    return fail("AP_NOT_CONNECTED", "Connect agent.ap to scoreboard.observed_export in fifo_passive_env's connect_phase, so the scoreboard checks what the passive monitor sees.");
+  }
+
+  const test = findClass(code, "fifo_passive_test");
+  const testText = findClass(withStrings, "fifo_passive_test");
+  if (!test || !testText) return fail("TEST_NOT_FOUND", "Keep class fifo_passive_test in passive_testbench.sv.");
+  const setting = /::\s*set\s*\(\s*([^,]*?)\s*,\s*"([^"]*)"\s*,\s*"is_active"\s*,\s*UVM_PASSIVE\s*\)/.exec(testText);
+  if (!setting) {
+    return fail(
+      "NOT_PASSIVE",
+      "In fifo_passive_test's build_phase, make the agent passive: uvm_config_db#(uvm_active_passive_enum)::set(this, \"env.agent\", \"is_active\", UVM_PASSIVE); It is the only setting that changes from the active bench.",
+    );
+  }
+  const envName = /\bfifo_passive_env\s*::\s*type_id\s*::\s*create\s*\(\s*"([^"]*)"/.exec(testText)?.[1];
+  const agentName = /\bfifo_agent\s*::\s*type_id\s*::\s*create\s*\(\s*"([^"]*)"/.exec(envText)?.[1];
+  const context = setting[1];
+  const pattern = globToRegExp(setting[2]);
+  if (envName !== undefined && agentName !== undefined && pattern && /^(?:this|null)$/.test(context)) {
+    const target = context === "this" ? `${envName}.${agentName}` : `uvm_test_top.${envName}.${agentName}`;
+    if (!pattern.test(target)) {
+      return fail(
+        "PASSIVE_PATH_MISMATCH",
+        `The is_active setting targets "${setting[2]}" from ${context}, but the agent is ${context === "this" ? `"${target}" below the test` : `"${target}"`}. A setting that names no component is simply never read, so the agent stays active and builds its driver (IEEE 1800.2-2020 C.4.2.2.1).`,
+      );
+    }
+  }
+
+  if (/\.\s*start\s*\(/.test(code)) {
+    return fail("STARTS_SEQUENCE", "Start no sequence in the passive bench: a passive agent has no sequencer, so env.agent.sequencer is null. The RTL is the stimulus; the test only watches it.");
+  }
+  if (/\bdriver_cb\b/.test(code)) {
+    return fail("DRIVES_DRIVER_CB", "Nothing in the passive bench drives through driver_cb: the RTL traffic generator drives push, pop and din.");
+  }
+  if (!/\bprint_topology\s*\(/.test(test)) {
+    return fail("NO_TOPOLOGY", "Print the topology at the end of elaboration, uvm_root::get().print_topology(), and check that the agent shows a monitor and no sequencer or driver.");
+  }
+  const run = findSubroutine(test, "task", "run_phase");
+  if (!run || !/\braise_objection\s*\(/.test(run.body) || !/\bdrop_objection\s*\(/.test(run.body)) {
+    return fail("NO_OBJECTION", "In run_phase, raise an objection, wait until the RTL's traffic is over (the bus idle again after the first request), then drop it. Without one the run ends at time 0 and nothing is checked.");
+  }
+  return null;
+}
+
+const PASSIVE_BENCH_PATH = /(?:^|\/)passive_testbench\.sv$/;
+
+/**
+ * uvm-mini-capstone (v2, "Mini UVM FIFO Environment Capstone", milestone M2):
+ * step 5 reuses the learner's fifo_agent as a passive agent in a second
+ * bench. Static structural checks of testbench.sv's agent and of
+ * passive_testbench.sv, with comments ignored. They do not compile or
+ * simulate anything; the README's simulator run is the real check.
+ */
+const capstoneGrader: LabGrader = {
+  id: "uvm-capstone-v1",
+  version: "1",
+  requiresSandbox: false,
+  async grade(submission) {
+    if (submission.stepId !== "5") return fail("UNKNOWN_STEP", `Step ${submission.stepId} is not graded automatically.`);
+    const passive = submission.files.find((file) => PASSIVE_BENCH_PATH.test(file.path));
+    const agentSource = stripComments(submission.files.filter((file) => file !== passive).map((file) => file.content).join("\n"));
+    const agentCode = codeOnly(agentSource);
+    const agentProblem = checkAgentModes(agentCode) ?? checkBusNets(agentCode);
+    if (agentProblem) return agentProblem;
+    if (!passive) return fail("PASSIVE_BENCH_NOT_FOUND", "Submit passive_testbench.sv, the second bench, with testbench.sv.");
+    const passiveText = stripComments(passive.content);
+    return checkPassiveBench(codeOnly(passiveText), passiveText) ?? passed("Passive reuse shape passed: the agent builds only its monitor when passive.");
+  },
+};
+
 class LabGraderRegistry {
   private readonly graders = new Map<string, LabGrader>();
 
@@ -693,3 +956,4 @@ graderRegistry.register(basicsGrader);
 graderRegistry.register(basicsTaskGrader);
 graderRegistry.register(selfCheckGrader);
 graderRegistry.register(clockingGrader);
+graderRegistry.register(capstoneGrader);

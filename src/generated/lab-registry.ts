@@ -2501,11 +2501,12 @@ export const GENERATED_LAB_MANIFESTS = [
     "id": "uvm-mini-capstone",
     "version": "2",
     "title": "Mini UVM FIFO Environment Capstone",
-    "description": "Build a complete single-agent UVM environment for a FIFO: sequences, driver and monitor through clocking blocks, an active agent, an analysis-FIFO scoreboard with check_phase accounting, a coverage subscriber and a factory override, then prove it catches an injected bug.",
-    "outcome": "Build a complete single-agent UVM environment for a FIFO that catches an injected bug.",
+    "description": "Build a complete single-agent UVM environment for a FIFO: sequences, driver and monitor through clocking blocks, an active agent, an analysis-FIFO scoreboard with check_phase accounting, a coverage subscriber and a factory override, then prove it catches an injected bug. Finally reuse the same agent, unchanged and passive, in a second bench where RTL drives the FIFO.",
+    "outcome": "Build a single-agent UVM FIFO environment that catches an injected bug, then reuse its agent passively.",
     "owningModule": "I-UVM-3C",
     "routeSlug": "uvm-mini-capstone",
     "status": "available",
+    "graderId": "uvm-capstone-v1",
     "labPrerequisites": [
       "scoreboard-decoupling"
     ],
@@ -2542,6 +2543,14 @@ export const GENERATED_LAB_MANIFESTS = [
         "title": "Step 4: Prove the Bug, Then the Clean Run",
         "instructions": "Run `testbench.sv` once with `+define+INJECT_FIFO_BUG`: expect exactly one `SCB_MISMATCH` (expected 0xa5, observed 0x5a), `SCB_SUMMARY matches=6 mismatches=1 pending=0` and no `MISSED_BUG`. Then run without the define: expect `SCB_SUMMARY matches=7 mismatches=0 pending=0`, coverage of 100.00%, `UVM_ERROR : 0` and `UVM_FATAL : 0`.",
         "starterCode": ""
+      },
+      {
+        "id": "5",
+        "version": "1",
+        "completion": "graded",
+        "title": "Step 5: Reuse the Agent Passively",
+        "instructions": "`passive_testbench.sv` is the second bench for milestone M2. It includes `testbench.sv`, so it reuses your `fifo_agent` and `fifo_scoreboard` unchanged; its RTL traffic generator and `tb_passive_top` are complete. In `fifo_passive_env`, create the agent and the scoreboard and connect `agent.ap` to `scoreboard.observed_export`. In `fifo_passive_test`, set `is_active` to `UVM_PASSIVE` for `env.agent` through `uvm_config_db`, get the interface, print the topology at the end of elaboration, and in `run_phase` start no sequence: object from the first request until the bus is idle again. The check reads the structure of both files: in passive mode your agent must build its monitor and no driver or sequencer. Then compile only `passive_testbench.sv`, with `tb_passive_top` as the top module: expect no `sequencer` or `driver` in the topology and `SCB_SUMMARY matches=4 mismatches=0 pending=0`.",
+        "starterCode": ""
       }
     ],
     "assets": [
@@ -2562,6 +2571,18 @@ export const GENERATED_LAB_MANIFESTS = [
         "role": "starter",
         "language": "systemverilog",
         "editable": true
+      },
+      {
+        "path": "passive_testbench.sv",
+        "role": "starter",
+        "language": "systemverilog",
+        "editable": true
+      },
+      {
+        "path": "passive_solution.sv",
+        "role": "solution",
+        "language": "systemverilog",
+        "editable": false
       }
     ],
     "assetLocation": "content/curriculum/labs/uvm_capstone/lab1_fifo_env"

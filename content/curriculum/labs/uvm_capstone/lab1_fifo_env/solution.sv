@@ -9,6 +9,8 @@
 //   +define+INJECT_FIFO_BUG -> exactly 1 SCB_MISMATCH (expected 0xa5,
 //                              observed 0x5a), SCB_SUMMARY matches=6
 //                              mismatches=1 pending=0, no MISSED_BUG
+// Step 5's passive bench, passive_solution.sv, includes this file and
+// reuses its agent and scoreboard unchanged.
 // =============================================================
 
 // Compilation-unit time unit (IEEE 1800-2023 3.14.2.2-3.14.2.3): every
@@ -93,13 +95,17 @@ module packet_fifo #(
 endmodule
 
 // -------------------------------------------------------------
-// Interface. Only the driver writes push, pop and din, through
-// driver_cb; the DUT drives the rest.
+// Interface. In tb_top only the driver writes push, pop and din,
+// through driver_cb; in the passive bench (passive_solution.sv) an RTL
+// block drives them instead. The DUT drives the rest.
 // -------------------------------------------------------------
 interface fifo_if(input logic clk, input logic rst_n);
-  logic push;
-  logic pop;
-  logic [7:0] din;
+  // Nets, so either source can drive them: a clocking block output to a
+  // net is a driver that stays at z until a synchronous drive (IEEE
+  // 1800-2023 14.16), and a net can have several drivers (6.5).
+  wire        push;
+  wire        pop;
+  wire  [7:0] din;
   logic [7:0] dout;
   logic full;
   logic empty;

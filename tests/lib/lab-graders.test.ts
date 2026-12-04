@@ -4,6 +4,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { graderRegistry, type GraderResult, type LabSubmission } from "@/lib/lab-graders";
+import { checkGradedSubmission, toLabPolicyInput } from "@/lib/lab-progress-policy";
+import { getLabById } from "@/lib/lab-registry";
 
 const grader = graderRegistry.get("sv-basics-v2")!;
 
@@ -261,5 +263,140 @@ describe("sv-clocking-v1 grader (constructs-1)", () => {
     expect(codeOf(await tbWith("verdict", "join_any", "join"))).toBe("JOIN_WAITS_FOR_WATCHDOG");
     expect(codeOf(await tbWith("verdict", "if (pass_cnt == 0 && fail_cnt == 0) begin", "if (1'b0) begin"))).toBe("VACUOUS_PASS");
     await expect(tbWith("verdict", "if (pass_cnt == 0 && fail_cnt == 0) begin", "if (pass_cnt + fail_cnt == 0) begin")).resolves.toMatchObject({ success: true });
+  });
+});
+
+describe("uvm-capstone-v1 grader (uvm-mini-capstone, step 5: the passive reuse)", () => {
+  const capstone = graderRegistry.get("uvm-capstone-v1")!;
+  const labDir = path.join(process.cwd(), "content", "curriculum", "labs", "uvm_capstone", "lab1_fifo_env");
+  const read = (relative: string) => fs.readFileSync(path.join(labDir, relative), "utf8");
+  const STARTER_TB = read("testbench.sv");
+  const STARTER_PASSIVE = read("passive_testbench.sv");
+  // The learner submits the two editable starters; the references stand in for them here.
+  const SOLUTION_TB = read("solution.sv");
+  const SOLUTION_PASSIVE = read("passive_solution.sv");
+
+  function grade(tb: string, passive: string | null, stepId = "5"): Promise<GraderResult> {
+    const files = [{ path: "testbench.sv", content: tb }];
+    if (passive !== null) files.push({ path: "passive_testbench.sv", content: passive });
+    const submission: LabSubmission = { labId: "uvm-mini-capstone", labVersion: "2", stepId, stepVersion: "1", files };
+    return capstone.grade(submission);
+  }
+
+  /** One exact piece of text replaced; fails loudly if the text is not there. */
+  function swap(source: string, from: string, to: string): string {
+    expect(source).toContain(from);
+    return source.replace(from, to);
+  }
+  const agentWith = (from: string, to: string) => grade(swap(SOLUTION_TB, from, to), SOLUTION_PASSIVE);
+  const benchWith = (from: string, to: string) => grade(SOLUTION_TB, swap(SOLUTION_PASSIVE, from, to));
+  const codeOf = (result: GraderResult) => result.diagnostics[0]?.code;
+
+  const GUARD = "    if (get_is_active() == UVM_ACTIVE) begin\n      sequencer = fifo_sequencer::type_id::create(\"sequencer\", this);\n      driver = fifo_driver::type_id::create(\"driver\", this);\n    end";
+  const CREATES = "      sequencer = fifo_sequencer::type_id::create(\"sequencer\", this);\n      driver = fifo_driver::type_id::create(\"driver\", this);\n";
+  const CONNECTS = "    monitor.ap.connect(ap);\n    if (get_is_active() == UVM_ACTIVE)\n      driver.seq_item_port.connect(sequencer.seq_item_export);";
+  const PASSIVE_SET = "uvm_config_db#(uvm_active_passive_enum)::set(this, \"env.agent\", \"is_active\", UVM_PASSIVE);";
+
+  it("accepts the reference solution, grades structure only, and grades step 5 alone", async () => {
+    expect(capstone.requiresSandbox).toBe(false);
+    await expect(grade(SOLUTION_TB, SOLUTION_PASSIVE)).resolves.toMatchObject({ success: true });
+    for (const step of ["1", "2", "3", "4"]) {
+      expect((await grade(SOLUTION_TB, SOLUTION_PASSIVE, step)).hint, step).toContain("not graded");
+    }
+  });
+
+  it("grades through the lab's own manifest: step 5 is graded, and the two starters are the files it reads", async () => {
+    const lab = getLabById("uvm-mini-capstone")!;
+    const step = lab.steps.find((candidate) => candidate.id === "5")!;
+    const submission: LabSubmission = {
+      labId: lab.id,
+      labVersion: lab.version,
+      stepId: step.id,
+      stepVersion: step.version,
+      files: [
+        { path: "testbench.sv", content: SOLUTION_TB },
+        { path: "passive_testbench.sv", content: SOLUTION_PASSIVE },
+      ],
+    };
+    const check = checkGradedSubmission(toLabPolicyInput(lab), submission, graderRegistry);
+    expect(check).toMatchObject({ ok: true, grader: { id: "uvm-capstone-v1" } });
+    if (check.ok) await expect(check.grader.grade(submission)).resolves.toMatchObject({ success: true });
+  });
+
+  it("rejects the untouched starters, and the passive starter beside a finished agent", async () => {
+    expect((await grade(STARTER_TB, STARTER_PASSIVE)).success).toBe(false);
+    expect(codeOf(await grade(STARTER_TB, SOLUTION_PASSIVE))).toBe("MONITOR_NOT_BUILT");
+    expect(codeOf(await grade(SOLUTION_TB, STARTER_PASSIVE))).toBe("AGENT_NOT_REUSED");
+    expect(codeOf(await grade(SOLUTION_TB, null))).toBe("PASSIVE_BENCH_NOT_FOUND");
+  });
+
+  it("fails when the agent builds a driver or a sequencer in passive mode", async () => {
+    const driverOutside = await agentWith(GUARD, GUARD.replace("      driver = fifo_driver::type_id::create(\"driver\", this);\n", "") + "\n    driver = fifo_driver::type_id::create(\"driver\", this);");
+    expect(driverOutside).toMatchObject({ success: false, diagnostics: [{ code: "DRIVER_BUILT_WHEN_PASSIVE" }] });
+    expect(driverOutside.hint).toContain("passive agent builds one too");
+    const sequencerOutside = GUARD.replace("      sequencer = fifo_sequencer::type_id::create(\"sequencer\", this);\n", "") + "\n    sequencer = fifo_sequencer::type_id::create(\"sequencer\", this);";
+    expect(codeOf(await agentWith(GUARD, sequencerOutside))).toBe("SEQUENCER_BUILT_WHEN_PASSIVE");
+    expect(codeOf(await agentWith(GUARD, `    begin\n${CREATES}    end`))).toBe("DRIVER_BUILT_WHEN_PASSIVE");
+    // A guard hidden in a comment guards nothing.
+    expect(codeOf(await agentWith(GUARD, `    // if (get_is_active() == UVM_ACTIVE)\n    begin\n${CREATES}    end`))).toBe("DRIVER_BUILT_WHEN_PASSIVE");
+    // A driver created in the constructor exists in both modes.
+    const inConstructor = "  uvm_analysis_port #(fifo_txn) ap;   // monitor.ap, promoted to the boundary\n\n  function new(string name, uvm_component parent);\n    super.new(name, parent);";
+    expect(codeOf(await agentWith(inConstructor, `${inConstructor}\n    driver = fifo_driver::type_id::create("driver", this);`))).toBe("DRIVER_BUILT_WHEN_PASSIVE");
+    // The active agent still needs both.
+    expect(codeOf(await agentWith(GUARD, "    if (get_is_active() == UVM_ACTIVE) begin\n      sequencer = fifo_sequencer::type_id::create(\"sequencer\", this);\n    end"))).toBe("DRIVER_NOT_BUILT");
+  });
+
+  it("accepts the other correct ways to guard on the mode", async () => {
+    await expect(agentWith(GUARD, GUARD.replace("== UVM_ACTIVE", "!= UVM_PASSIVE"))).resolves.toMatchObject({ success: true });
+    await expect(agentWith(GUARD, `    if (get_is_active() == UVM_PASSIVE) return;\n${CREATES}`)).resolves.toMatchObject({ success: true });
+    const ifElse = `    if (get_is_active() == UVM_PASSIVE)\n      $display("passive: monitor only");\n    else begin\n${CREATES}    end`;
+    await expect(agentWith(GUARD, ifElse)).resolves.toMatchObject({ success: true });
+    const implicit = await agentWith(GUARD, GUARD.replace("get_is_active() == UVM_ACTIVE", "get_is_active()"));
+    expect(codeOf(implicit)).toBe("IMPLICIT_ACTIVE_TEST");
+    expect(implicit.hint).toContain("F.2.1.7");
+  });
+
+  it("fails when the mode is read too early, or the connect, the monitor or its port depend on it wrongly", async () => {
+    const noSuper = await agentWith("    super.build_phase(phase);\n    ap = new(\"ap\", this);\n    monitor = fifo_monitor", "    ap = new(\"ap\", this);\n    monitor = fifo_monitor");
+    expect(codeOf(noSuper)).toBe("NO_SUPER_BUILD");
+    expect(noSuper.hint).toContain("UVM_ACTIVE");
+    const superLate = swap(SOLUTION_TB, "    super.build_phase(phase);\n    ap = new(\"ap\", this);\n    monitor = fifo_monitor", "    ap = new(\"ap\", this);\n    monitor = fifo_monitor");
+    expect(codeOf(await grade(swap(superLate, GUARD, `${GUARD}\n    super.build_phase(phase);`), SOLUTION_PASSIVE))).toBe("NO_SUPER_BUILD");
+    expect(codeOf(await agentWith(CONNECTS, "    monitor.ap.connect(ap);\n    driver.seq_item_port.connect(sequencer.seq_item_export);"))).toBe("CONNECT_NOT_GUARDED");
+    const monitorWhenActive = "    monitor = fifo_monitor::type_id::create(\"monitor\", this);\n\n    if (get_is_active() == UVM_ACTIVE) begin\n";
+    expect(codeOf(await agentWith(monitorWhenActive, "\n    if (get_is_active() == UVM_ACTIVE) begin\n      monitor = fifo_monitor::type_id::create(\"monitor\", this);\n"))).toBe("MONITOR_ONLY_WHEN_ACTIVE");
+    const apWhenActive = "    if (get_is_active() == UVM_ACTIVE) begin\n      monitor.ap.connect(ap);\n      driver.seq_item_port.connect(sequencer.seq_item_export);\n    end";
+    expect(codeOf(await agentWith(CONNECTS, apWhenActive))).toBe("AP_ONLY_WHEN_ACTIVE");
+  });
+
+  it("fails when push, pop or din is a variable in fifo_if", async () => {
+    const result = await agentWith("  wire        push;", "  logic       push;");
+    expect(codeOf(result)).toBe("BUS_VARIABLES_NOT_NETS");
+    expect(result.hint).toContain("6.5");
+  });
+
+  it("passive bench: the agent must be set passive, on the path of the agent the test builds", async () => {
+    expect(codeOf(await benchWith(PASSIVE_SET, PASSIVE_SET.replace("UVM_PASSIVE", "UVM_ACTIVE")))).toBe("NOT_PASSIVE");
+    expect(codeOf(await benchWith(PASSIVE_SET, `// ${PASSIVE_SET}`))).toBe("NOT_PASSIVE");
+    const wrongPath = await benchWith(PASSIVE_SET, PASSIVE_SET.replace("\"env.agent\"", "\"env.agt\""));
+    expect(codeOf(wrongPath)).toBe("PASSIVE_PATH_MISMATCH");
+    expect(wrongPath.hint).toContain("env.agent");
+    expect(codeOf(await benchWith(PASSIVE_SET, PASSIVE_SET.replace("this, \"env.agent\"", "null, \"env.agent\"")))).toBe("PASSIVE_PATH_MISMATCH");
+    await expect(benchWith(PASSIVE_SET, PASSIVE_SET.replace("this, \"env.agent\"", "null, \"uvm_test_top.env.agent\""))).resolves.toMatchObject({ success: true });
+    await expect(benchWith(PASSIVE_SET, PASSIVE_SET.replace("\"env.agent\"", "\"env.*\""))).resolves.toMatchObject({ success: true });
+    await expect(benchWith(PASSIVE_SET, "uvm_config_int::set(this, \"env.agent\", \"is_active\", UVM_PASSIVE);")).resolves.toMatchObject({ success: true });
+  });
+
+  it("passive bench: reuse, do not copy; start no sequence; drive nothing through driver_cb; print the topology; object", async () => {
+    const copied = `${SOLUTION_PASSIVE}\nclass my_agent extends uvm_agent;\n  \`uvm_component_utils(my_agent)\n  function new(string name, uvm_component parent);\n    super.new(name, parent);\n  endfunction\nendclass\n`;
+    expect(codeOf(await grade(SOLUTION_TB, copied))).toBe("AGENT_COPIED");
+    expect(codeOf(await benchWith("    agent.ap.connect(scoreboard.observed_export);", ""))).toBe("AP_NOT_CONNECTED");
+    const raise = "    phase.raise_objection(this, \"watching the RTL traffic\");";
+    const started = await benchWith(raise, `${raise}\n    begin\n      fifo_base_seq seq = fifo_base_seq::type_id::create("seq");\n      seq.start(env.agent.sequencer);\n    end`);
+    expect(codeOf(started)).toBe("STARTS_SEQUENCE");
+    expect(started.hint).toContain("no sequencer");
+    expect(codeOf(await benchWith("  initial begin\n    clk = 1'b0;", "  initial fifo_vif.driver_cb.push <= 1'b0;\n\n  initial begin\n    clk = 1'b0;"))).toBe("DRIVES_DRIVER_CB");
+    expect(codeOf(await benchWith("    uvm_root::get().print_topology();", ""))).toBe("NO_TOPOLOGY");
+    expect(codeOf(await benchWith(raise, ""))).toBe("NO_OBJECTION");
   });
 });

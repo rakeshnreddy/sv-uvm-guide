@@ -392,6 +392,16 @@
         "files": ["testbench.sv"],
         "defines": ["INJECT_FIFO_BUG=1"],
         "uvm": true
+      },
+      {
+        "name": "passive-solution",
+        "files": ["passive_solution.sv"],
+        "uvm": true
+      },
+      {
+        "name": "passive-starter",
+        "files": ["passive_testbench.sv"],
+        "uvm": true
       }
     ],
     "uvm_debug/lab1_waveform_trigger": [

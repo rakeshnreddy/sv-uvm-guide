@@ -6,7 +6,8 @@
 // meaningful once the TODOs are done. Run once with
 // +define+INJECT_FIFO_BUG to prove the scoreboard catches the ordering
 // bug, then without the define for the clean run. README.md lists the
-// expected log signatures.
+// expected log signatures. Step 5 reuses this file's agent, passive, in
+// passive_testbench.sv.
 // =============================================================
 
 // Compilation-unit time unit (IEEE 1800-2023 3.14.2.2-3.14.2.3): every
@@ -95,9 +96,13 @@ endmodule
 // and the monitor must sample only through monitor_cb.
 // -------------------------------------------------------------
 interface fifo_if(input logic clk, input logic rst_n);
-  logic push;
-  logic pop;
-  logic [7:0] din;
+  // push, pop and din are nets, so that in step 5 an RTL block can drive
+  // them instead of the driver: a clocking block output to a net is a
+  // driver that stays at z until a synchronous drive (IEEE 1800-2023
+  // 14.16), and a net can have several drivers (6.5). The DUT drives the rest.
+  wire        push;
+  wire        pop;
+  wire  [7:0] din;
   logic [7:0] dout;
   logic full;
   logic empty;

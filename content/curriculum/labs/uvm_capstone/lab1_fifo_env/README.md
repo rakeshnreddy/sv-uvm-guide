@@ -2,7 +2,7 @@
 
 ## Scenario
 
-You are handed a small packet FIFO DUT and asked to build its first complete UVM environment. The lab is small enough to finish in one sitting, and it has every part a block-level environment needs: a sequence item, sequences, a sequencer, a driver, a monitor, an active agent, an analysis-FIFO scoreboard with end-of-test accounting, a coverage subscriber, an environment, and a test that swaps the stimulus through a factory override.
+You are handed a small packet FIFO DUT and asked to build its first complete UVM environment. The lab is small enough to finish in one sitting, and it has every part a block-level environment needs: a sequence item, sequences, a sequencer, a driver, a monitor, an active agent, an analysis-FIFO scoreboard with end-of-test accounting, a coverage subscriber, an environment, and a test that swaps the stimulus through a factory override. In the last step you reuse the same agent, passive, in a second bench where an RTL block drives the FIFO.
 
 The DUT has an optional injected bug. When `INJECT_FIFO_BUG` is defined, popping `8'hA5` while another word is queued returns the next word instead of the front one. A complete environment catches this from the log alone, without a waveform.
 
@@ -14,12 +14,14 @@ This lab is the hands-on part of the lesson "Your First Complete UVM Testbench" 
 2. Feed the monitor's stream, promoted to the agent's `ap`, into the scoreboard's `observed_export` and the coverage subscriber, then write the reference-queue checks, the `check_phase` accounting and the `SCB_SUMMARY` line.
 3. Use a factory override so that the test creates `fifo_base_seq` but runs `fifo_capstone_seq`, and end the test with an objection and a drain time, not a fixed delay.
 4. Prove the scoreboard catches the injected FIFO ordering bug, and that the fixed DUT gives a clean run with full coverage.
+5. Reuse the same agent class, unchanged, as a passive agent in a second bench: only its monitor is built, and the scoreboard still checks every pop that the RTL makes.
 
 ## Files
 
-- `testbench.sv`: the starter, with TODOs. This is the file you edit and run.
+- `testbench.sv`: the starter, with TODOs. This is the file you edit and run for steps 1 to 4.
+- `passive_testbench.sv`: the step 5 starter, with TODOs: the second bench. It includes `testbench.sv`, so it uses your agent and scoreboard exactly as they are.
 - `lab.json`: the lab metadata and steps.
-- The reference solution is unlocked separately on the lab page. Compare with it only after your own run gives the expected signatures.
+- The reference solutions, `solution.sv` and `passive_solution.sv`, are unlocked separately on the lab page. Compare with them only after your own runs give the expected signatures.
 
 ## Before you start: the monitor's clocking block
 
@@ -55,9 +57,15 @@ Simulator switches vary by vendor. You need:
 
 # Clean run: must report zero mismatches and coverage closure.
 <simulator_uvm_command> testbench.sv
+
+# Step 5, the passive bench: compile only this file (it includes
+# testbench.sv) and choose tb_passive_top as the top module.
+<simulator_uvm_command> passive_testbench.sv
 ```
 
 The top module is `tb_top`; the test is `fifo_capstone_test` (it is also the `run_test()` default, so `+UVM_TESTNAME=fifo_capstone_test` is optional).
+
+For step 5 the top module is `tb_passive_top` and the test is `fifo_passive_test`. Because `passive_testbench.sv` includes `testbench.sv`, `tb_top` is compiled too: name `tb_passive_top` as the top with your simulator's top-module option, or both benches elaborate and run at once. The file includes `testbench.sv` instead of being compiled next to it because the classes are declared outside a package, in the compilation unit, and whether two files on one command line share one compilation unit is up to the tool (IEEE 1800-2023 §3.12.1).
 
 ## Expected log signatures
 
@@ -86,6 +94,25 @@ Exactly one mismatch: the pop of `A5` returns `5A`, the bug advances the read po
 
 With the sequence in this lab, the 14 operations are executed at 65 ns, 85 ns, and so on every 20 ns until 325 ns (each operation takes one edge to drive and one edge to execute), and the 10 ns drain ends the run at 335 ns.
 
+Passive run (step 5, `passive_testbench.sv`, top `tb_passive_top`). The topology is abridged here: the real listing is a table, and it also shows the scoreboard's ports and FIFO.
+
+```text
+UVM_INFO ... [UVMTOP] UVM testbench topology:
+  uvm_test_top          fifo_passive_test
+    env                 fifo_passive_env
+      agent             fifo_agent
+        ap              uvm_analysis_port
+        monitor         fifo_monitor
+          ap            uvm_analysis_port
+      scoreboard        fifo_scoreboard
+        ...
+UVM_INFO ... [SCB_SUMMARY] SCB_SUMMARY matches=4 mismatches=0 pending=0
+UVM_ERROR :    0
+UVM_FATAL :    0
+```
+
+The agent has its monitor and its `ap`, and no `sequencer` or `driver`; no `NOT_PASSIVE` error appears. Reset ends at 35 ns, so the generator's four pushes (`C0` to `C3`) are accepted at 45, 55, 65 and 75 ns and its four pops at 85, 95, 105 and 115 ns, each pop matched. The test drops its objection at 125 ns, the first edge at which `monitor_cb` samples an idle bus, and the run ends there.
+
 ## Acceptance criteria
 
 - The agent is active and contains a sequencer, driver and monitor; the monitor's port is promoted to the agent's `ap`, and the env connects only to `agent.ap` and `scoreboard.observed_export`.
@@ -93,7 +120,8 @@ With the sequence in this lab, the 14 operations are executed at 65 ns, 85 ns, a
 - The monitor samples only through `monitor_cb` and publishes a new `fifo_txn` per requested operation.
 - The scoreboard checks through its analysis FIFO, reports `SCB_PENDING` for leftovers and `SCB_NO_TRAFFIC` for a run that checked nothing, and prints one `SCB_SUMMARY` line. It never needs to know how many operations the sequence sends.
 - The test creates `fifo_base_seq` through the factory and the log shows `fifo_capstone_seq`.
-- Both runs give the signatures above.
+- The bug run and the clean run give the signatures above.
+- In the passive bench, the agent is the same `fifo_agent` class, set to `UVM_PASSIVE` through `uvm_config_db` on the path of the agent the test builds. The topology shows its monitor and no sequencer or driver, the test starts no sequence, and the run gives the passive signature above.
 
 ## Debug prompts
 
@@ -119,7 +147,7 @@ Try each one before you open the answer.
 
    <details><summary>Answer</summary>
 
-   The agent builds only the monitor: no sequencer, no driver, so `get_is_active()` guards both the build and the connect. In this lab nothing would drive the FIFO and the test's `start()` would have no sequencer to run on. A passive agent is for a bus that something else drives; the lesson's second bench shows one.
+   The agent builds only the monitor: no sequencer, no driver, so `get_is_active()` guards both the build and the connect. In the active bench nothing would drive the FIFO and the test's `start()` would have no sequencer to run on. A passive agent is for a bus that something else drives: step 5 builds one, and the lesson's second bench shows another.
 
    </details>
 
@@ -147,11 +175,32 @@ Try each one before you open the answer.
 
    </details>
 
-## Stretch: reuse the agent passively
+7. In the passive run, the topology still shows a `driver` under `agent`. What do you check, in order?
 
-Steps 1 to 4 finish the lab, but they exercise only the active agent. Milestone M2 ("Reusable UVM agent, active and passive") also needs this part, so do it if you are using this lab as your M2 gate. The milestone asks for one agent class reused active in one environment and passive in a second. The lab's solution does not include this second bench; the worked reference is the lesson's second bench in [I-UVM-3C](/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index), "Reusing the agent passively (the M2 seed)". Following that bench, write a small RTL block that pushes four words and pops them, a second top module, and a test that sets `is_active` to `UVM_PASSIVE` for `env.agent` and prints the topology at the end of elaboration. Check that the topology has no `sequencer` or `driver`, and that the scoreboard reports `matches=4`.
+   <details><summary>Answer</summary>
+
+   First, that the setting reaches the agent: the scope of `uvm_config_db::set` is the context's full name, a dot and the path you give (IEEE 1800.2-2020 C.4.2.2.1), so from the test `"env.agent"` must name the env and agent instances the test builds. A setting that names no component is simply never read, and a default run does not report it. Second, that the agent's `build_phase` calls `super.build_phase(phase)` before it calls `get_is_active()`: in the reference implementation, `uvm_agent`'s `build_phase` is where the setting is read, and without it `get_is_active()` returns `UVM_ACTIVE` (§13.4.2.2). Third, that the driver and the sequencer are created only inside `if (get_is_active() == UVM_ACTIVE)`.
+
+   </details>
+
+## Step 5: Reuse the agent passively
+
+Steps 1 to 4 exercise only the active agent. Milestone M2 ("Reusable UVM agent, active and passive") asks for one agent class reused active in one environment and passive in a second, changed only through its configuration. This step is that second bench, and it is the lab's graded step. The worked model is the lesson's second bench in [I-UVM-3C](/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index), "Reusing the agent passively (the M2 seed)".
+
+`passive_testbench.sv` includes `testbench.sv`, so it uses your `fifo_agent`, `fifo_monitor` and `fifo_scoreboard` exactly as they are: do not copy or change them. Two parts are complete. `fifo_traffic_gen` is a small RTL block, a stand-in for the logic that would drive the FIFO in a larger design: after reset it pushes `C0`, `C1`, `C2` and `C3` on four edges in a row, then pops them on the next four. `tb_passive_top` is the second top module: the generator drives `push`, `pop` and `din`, nothing drives through `driver_cb`, and the interface is set for the agent and for the test. You fill in:
+
+1. `fifo_passive_env`: create the agent and the scoreboard through the factory, named `agent` and `scoreboard`, and connect `agent.ap` to `scoreboard.observed_export`. Leave out the coverage subscriber: this traffic is not the capstone's coverage plan, and `COV_LOW` would fail the run.
+2. `fifo_passive_test`, `build_phase`: set `is_active` to `UVM_PASSIVE` for `env.agent` with `uvm_config_db#(uvm_active_passive_enum)::set`, and get the interface into `vif`. The `is_active` setting is the only one that changes from the active bench.
+3. `fifo_passive_test`, `end_of_elaboration_phase`: print the topology with `uvm_root::get().print_topology()`, and report a `NOT_PASSIVE` error if `env.agent.driver` or `env.agent.sequencer` is not null.
+4. `fifo_passive_test`, `run_phase`: start no sequence, because a passive agent has no sequencer. Raise an objection, wait for the first edge at which `monitor_cb` samples `push` or `pop` as 1, then for the first edge at which both are 0, and drop the objection.
+
+Then run it (see "Run instructions"). Check that the topology has no `sequencer` or `driver`, and that the scoreboard reports `matches=4`.
+
+**Why `push`, `pop` and `din` are nets.** In this bench the generator drives them through ports, while `driver_cb` still lists them as outputs. A variable can be written by one port or by procedural code, not by both (IEEE 1800-2023 §6.5), and a clocking block drive is procedural. A net can have several drivers, and a clocking block output to a net is a driver that stays at `z` until something drives the clockvar (§14.16). So `fifo_if` declares the three as `wire`. If your copy of `fifo_if` still declares them as `logic`, change them to `wire`.
+
+**What the check reads.** The step's check reads the structure of `testbench.sv` and `passive_testbench.sv`, with comments ignored; it does not compile or simulate anything, so your simulator run is still the real test. It fails when your agent would build a driver or a sequencer in passive mode: a driver or sequencer created outside `if (get_is_active() == UVM_ACTIVE)`, no `super.build_phase(phase)` before `get_is_active()`, or a `seq_item_port` connection outside the guard. It also fails when the monitor or the `monitor.ap` connection exists only in active mode, when `push`, `pop` or `din` is a variable, and when the passive bench copies the agent, sets `UVM_PASSIVE` on a path that is not the agent it builds, starts a sequence, drives through `driver_cb`, prints no topology or raises no objection.
 
 ## References
 
-- IEEE 1800.2-2020: §13.4 `uvm_agent` (§13.4.2.2 `get_is_active`), §13.5 monitor, §13.6 scoreboard, §13.7 driver, §13.9 subscriber; §12.2.8.3 `uvm_tlm_analysis_fifo` (§12.2.8.2.3 `used`, §12.2.8.2.4 `is_empty`); §10.5.1 objections (§10.5.1.3.7 `set_drain_time`); §8.2.4.2.5 `set_type_override`; Annex C.4.2 `uvm_config_db`; Annex F.7.3.3 `set_timeout`.
-- IEEE 1800-2023: §3.14.2.3 time-unit precedence; §14.4 input and output skews, §14.13 input sampling, §14.16 synchronous drives; §19.5 coverpoints (default bins do not count toward coverage), §19.11 coverage computation.
+- IEEE 1800.2-2020: §13.4 `uvm_agent` (§13.4.2.2 `get_is_active`), §13.5 monitor, §13.6 scoreboard, §13.7 driver, §13.9 subscriber; §12.2.8.3 `uvm_tlm_analysis_fifo` (§12.2.8.2.3 `used`, §12.2.8.2.4 `is_empty`); §10.5.1 objections (§10.5.1.3.7 `set_drain_time`); §8.2.4.2.5 `set_type_override`; Annex C.4.2 `uvm_config_db` (§C.4.2.2.1 `set` and its scope); Annex F.2.1.7 `uvm_active_passive_enum`; Annex F.7.3.3 `set_timeout`; Annex F.7.4.2 `print_topology`.
+- IEEE 1800-2023: §3.12.1 compilation units; §3.14.2.3 time-unit precedence; §6.5 nets and variables; §9.4.2.3 conditional event controls (`iff`); §14.4 input and output skews, §14.13 input sampling, §14.16 synchronous drives; §19.5 coverpoints (default bins do not count toward coverage), §19.11 coverage computation.
