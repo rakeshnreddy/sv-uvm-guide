@@ -816,7 +816,7 @@ Make each change, predict the log before you look, then restore the original.
 
 **1.** This is row C. `data` no longer waits for `ctrl`, so the data driver finishes 0x40 at 4 ns and 0x44 at 8 ns while CTRL.enable is still 0: two `UVM_ERROR [ORDER]` lines, "write to 0x40 before CTRL.enable" and "write to 0x44 before CTRL.enable". CTRL completes at 10 ns, 0x48 is accepted at 12 ns, and `thr` writes at 22 and 32 ns. Both counts are 3, so the summary shows `UVM_ERROR :    2`.
 
-**2.** This is row D. `body()` returns at 10 ns, right after CTRL, and the test drops its objection. The run phase ends and UVM kills the two forked threads before either driver finishes another item, so the last `DRV` line is the 10 ns one. uvm-core 2020.3.1 then prints `UVM_WARNING [SEQPRTZMB]` once for `vseq.data` and once for `vseq.thr`: the thread that called `start()` was killed without killing the sequence. In `check_phase`, both counts fail: "cfg_agt drove 1 of 3 items" and "data_agt drove 0 of 3 items". Without the count check, this run would have passed.
+**2.** This is row D. `body()` returns at 10 ns, right after CTRL, and the test drops its objection. The run phase ends and UVM kills the two forked threads before either driver finishes another item, so the last `DRV` line is the 10 ns one. Reading the uvm-core 2020.3.1 source (not confirmed by a simulator run), it should then print `UVM_WARNING [SEQPRTZMB]` once for `vseq.data` and once for `vseq.thr`: the thread that called `start()` was killed without killing the sequence. In `check_phase`, both counts fail: "cfg_agt drove 1 of 3 items" and "data_agt drove 0 of 3 items". Without the count check, this run would have passed.
 
 <SequenceDiagram
   title="Change 2 as a chain of events"
@@ -834,7 +834,7 @@ Make each change, predict the log before you look, then restore the original.
     { kind: "return", from: "vseq", to: "test", label: "body() and start() return at 10 ns" },
     { from: "test", to: "phase", label: "drop_objection(this)" },
     { kind: "async", from: "phase", to: "kids", tone: "error", label: "phase ends: running threads killed" },
-    { kind: "note", from: "kids", to: "phase", tone: "error", label: "UVM_WARNING [SEQPRTZMB] for vseq.data and vseq.thr" },
+    { kind: "note", from: "kids", to: "phase", tone: "error", label: "uvm-core 2020.3.1, per its source: UVM_WARNING [SEQPRTZMB] for vseq.data and vseq.thr" },
     { kind: "divider", label: "check_phase" },
     { kind: "note", from: "test", to: "kids", tone: "error", label: "COUNT: cfg_agt drove 1 of 3 items; data_agt drove 0 of 3 items" }
   ]}
