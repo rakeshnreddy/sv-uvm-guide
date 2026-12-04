@@ -109,10 +109,10 @@ live site, a watchdog on swap and disk.
 
 ## 4. What remains, in order
 
-1. **Finish and release Dynamic Structures (F2B index)** from branch `figures/dynamic-structures`. 26 of 31
-   visuals are drawn and committed. Still drawing: ArrayMethodExplorer, ArraySelectExplorer, the scoreboard tracker,
-   PacketSorterGame. Then a full gate, two reviewers on shared captures, fixes, a gate again, and a release as its
-   own checkpoint.
+1. **Finish and release Dynamic Structures (F2B index)** from branch `figures/dynamic-structures` (pushed, not
+   released). Drawing is done: 27 of 31 visuals redrawn on Opus (4.3M tokens), the other 4 are kit-drawn. Still to
+   do: the full gate, two reviewers on shared captures, fixes, a gate again, and a release as checkpoint 38 (about
+   3M worker tokens). You stopped the week here, at 85% all-models, to wait for the reset.
 2. **F2C index, then F2C flow-control**, in the new look, one lesson per release.
 3. **A released baseline for Operators and Expressions**, so G14 can pass.
 4. **Kit requests** in `REVIEW-QUEUE.md`: 28 figures with an edge label across a container border need lesson

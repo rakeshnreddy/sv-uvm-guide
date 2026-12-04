@@ -12,13 +12,33 @@ fixes, `PROJECT_GUIDE` section 3 and the path clean-up. What it delivered, what 
 reverse and the proposed `TASKS.md` edits are in `docs/curriculum-quality/closure-report-2026-12-04.md`.
 
 **Usage rule.** This week's line was raised to 90%; Fable reached 80% at 04:50 and is not used again this week.
-The week resets on 2026-12-06 at 05:00 UTC. Next week's line is 50% unless the owner says otherwise: ask first.
+The owner stopped the week's work at about 13:00 on 2026-12-04 at 85% all-models and 92% Fable, to wait for the
+reset on 2026-12-06 at 05:00 UTC (2026-12-05 21:00 Pacific). Next week's line is 50% unless the owner says
+otherwise: ask first. After the reset Fable may take design and review stages again (measure one small Fable agent
+first; Fable workers cost 5 to 6 Fable points per 1M tokens).
 
 **Open work, in order:**
-1. **Finish and release Dynamic Structures (`F2B` index)** from branch `figures/dynamic-structures`. 26 of 31
-   visuals are drawn and committed. Still drawing: ArrayMethodExplorer, ArraySelectExplorer, the scoreboard tracker,
-   PacketSorterGame. The `$+1` label and the four "Container lab" region names from the sweep belong to this lesson.
-   Then a full gate, two reviewers on shared captures, fixes, a gate again, and release as its own checkpoint.
+1. **Finish and release Dynamic Structures (`F2B` index)** from branch `figures/dynamic-structures` (pushed to
+   origin, head `44a5ce1c`, rebased onto `c9218bbd`; not released). **Drawing is done**: 27 of 31 visuals redrawn
+   and committed (four lesson-file chains; components DynamicStructureVisualizer, QueueOperationLab,
+   SystemVerilog3DVisualizer queue scene, ArrayMethodExplorer, ArraySelectExplorer, ScoreboardMatchingVisualizer,
+   ScenarioSorter for PacketSorterGame). Visuals 2, 10, 11 and 25 are kit figures, kit-drawn (3 kit requests in the
+   report). The `$+1` label and distinct names for the four "Container lab" regions are done; G2 fails on visuals 3,
+   8, 16 and 24 only because of those deliberate new region names (reviewer to confirm). The merged report is
+   `docs/planning/site-design-refresh-2026-11-10/reports/F2B_Dynamic_Structures.md`, with the jobs' fragments
+   and their "Needs a reviewer decision" items. Drawing cost 4.3M Opus tokens.
+   **Next, in order:** (a) the full gate on F2B and the 10 lessons that embed its changed components (F1B, F1C and
+   F2A index are released: 0 new allowed), and shared after-captures paired with the before-captures. Both were
+   started by script on 2026-12-04 at 12:55 against the worktree's dev server; if
+   `test-results/design-previews/codex/F2B_Dynamic_Structures/gates-1/summary.txt` ends with "ALL GATES DONE" and
+   `.../after-1/` holds `compare--*` sheets, use them; otherwise rerun from the worktree root:
+   `node scripts/figure-gates.cjs <lesson> --base 7195ee2b --url http://127.0.0.1:3210` for each lesson, and
+   `node test-results/design-previews/codex/F2B_Dynamic_Structures/tools/capture.cjs --url http://127.0.0.1:3210
+   --route /curriculum/T1_Foundational/F2B_Dynamic_Structures/index --states all --out <evid>/after-1 --compare
+   <evid>/before`. (b) Two independent reviewers reading those shared captures (visuals 1 to 16; visuals 17 to 31
+   plus the whole page), the template is `figures-operators-to-live-lean3.js` in the a6aa2887 session's workflow
+   scripts. (c) Fixes grouped by component, one checker, the full gate again, before/after for the owner, release
+   as checkpoint 38. Planned about 3M worker tokens.
 2. **`F2C` index, then `F2C` flow-control**, one lesson per release. A lesson needs about 8 points of room.
 3. **A released baseline for Operators and Expressions** (its G14 fails only for lack of one).
 4. **Kit requests** in `REVIEW-QUEUE.md`: 28 figures with an edge label across a container border, F2D
