@@ -138,7 +138,12 @@ Rules as numbered in section 3 of `CODEX-TASK-2-2026-11-20.md`.
 
 ## Shared checks
 
-Pending (end of job: `scripts/check-mdx.mjs`, one `tsc`).
+- `node scripts/check-mdx.mjs --render content/curriculum/T1_Foundational/F2B_Dynamic_Structures/index.mdx`: 0 errors, 0 warnings; the render smoke test passed (2 tests).
+- `npx tsc --noEmit`, once, at the end: exit 0, no errors (it also saw the other jobs' files as they were then).
+- Every visual of the lesson sits on the line the report names (`drawing@20`, `architecture@160`, `DynamicStructureVisualizer@208`, `drawing@288`, `drawing@360`, `drawing@412`, and every later id through `ScoreboardMatchingVisualizer@2062`), checked by reading each line after the last edit. `git diff 7195ee2b` of the lesson changes only the four figures, the `focus="queue"` line and the four one-line `data-fig-focus` attributes of the edit list; the file has the same number of lines as at `7195ee2b`.
+- No interactive and no shared file was touched, so no height was measured and no other lesson was re-gated.
+- The edit list's declarations are in: `focus="queue"` (visual 2), and `data-fig-focus` on visuals 9 (`outdated-ref`), 15 (`bound`), 17 (`written-entry`) and 27 (`pending`); visual 4's `fresh-array` is now on the redrawn focal row, once in each composition.
+- Gate runs for the four visuals: one `--only` run per attempt, each PASS (logs not kept in the repository). Gate output JSON: `test-results/design-previews/codex/F2B_Dynamic_Structures/F2B_Dynamic_Structures.only-{1,4,5,6}.json`, overwritten by each run.
 
 ## Kit requests
 
@@ -146,4 +151,6 @@ None: these four figures are hand-drawn and use no kit component.
 
 ## Needs a reviewer decision
 
-None so far.
+1. **Default values are drawn neutral, not indigo.** The report's table says an element that holds a value is indigo. Visual 1's contract ("the four `new[4]` cells and the pad cell are drawn alike; the three copied cells are drawn differently") needs a difference between what `new[N](a)` carried over and what the type's default filled in, so this job draws a value the program put there as an indigo cell and a default that nothing wrote (the `0`s of `new[4]`, the pad of `new[4](a)`, the `0`s of `rows[0] = new[4]`) as a neutral glass cell. The x cells of visual 4 are also defaults, but X has its own protected meaning (rose, hatch). If the reviewer wants every element indigo, visual 1 needs another cue for "carried over", and visual 5's row 0 would turn indigo.
+2. **Visual 5 has no hue at all.** No part of it has a protected meaning (slots, frames, default zeros, null handles), so it is all neutral glass and is told apart by object against hollow frame. It has depth and two wells, but a reviewer may judge it too quiet; the only candidate for a hue would be the zeros, which leads back to point 1.
+3. **Line numbers were held by writing each figure to a fixed number of source lines** (see "Line numbers"), so the four figures pack several elements on one source line. The lines are long but each holds one row of the drawing.
