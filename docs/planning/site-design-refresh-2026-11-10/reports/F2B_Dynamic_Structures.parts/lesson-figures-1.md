@@ -7,7 +7,7 @@ Job `lesson-figures-1` on branch `figures/dynamic-structures`. File edited: `con
 | # | Gate id | Name | Status | Attempts | Gate (final line) |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `drawing@20` | Tray, conveyor, filing cabinet | done | 1 | PASS — every required gate passed |
-| 4 | `drawing@288` | Element strips for buffer[] and lens[] | pending | | |
+| 4 | `drawing@288` | Element strips for buffer[] and lens[] | done | 2 | PASS — every required gate passed |
 | 5 | `drawing@360` | Ragged rows and class-handle slots | pending | | |
 | 6 | `drawing@412` | Queue anatomy: two constant-time ends | pending | | |
 
@@ -59,6 +59,31 @@ Caption contract after the redraw:
 
 Gate: `node scripts/figure-gates.cjs content/curriculum/T1_Foundational/F2B_Dynamic_Structures/index.mdx --base 7195ee2b --url http://127.0.0.1:3210 --only 'drawing@20'`, attempt 1: PASS on G2, G5 (136 texts, min 5.70:1; 116 marks, min 4.85:1), G6 (0 under 11 px), G7, G11 to G17. Captures: `test-results/design-previews/codex/F2B_Dynamic_Structures/draw/lesson-figures-1/v1-final/` (sheet, compare sheets, eight crops). Looked at 390 and 1440 in both themes at full size and at the 768 and 1280 crops on the sheet: every word present, no overlap, text larger than before at every width.
 
+## Visual 4 · Element strips for buffer[] and lens[] · `drawing@288`
+
+One idea: plain `new[N]` gives a fresh array and loses the old contents; only `new[N](buffer)` copies first, and assigning a whole array resizes the target. Focal part: the `new[3]` row, declared with `data-fig-focus="fresh-array"` on a `<g>` around its three x cells, once in each composition.
+
+What changed: six strips in the order of the `%p` lines, the four `buffer` strips in one well and the two `lens` strips in a second. Written values are indigo element cells; every x cell is a rose object, dashed, hatched, with its `x` on a small card knockout so the letter no longer sits on the stripes. The two padded x cells rest at 40%; the three `new[3]` cells are the focal part: full rose body, 2.5 dashed outline, shadow 6 below and a rose glow. `'{}` is a hollow dashed neutral frame. The notes stay where they were (right of each strip); `✕ fresh: old gone` is rose. The hatch has its own id in each composition (`f2b-strips-hatch`, `f2b-strips-s-hatch`).
+
+Caption contract after the redraw:
+
+| Sentence (source) | What makes it true now |
+| --- | --- |
+| "Predict: which lines print x, and what does the new[3] line print? Then open." (summary, line 275) | The `new[3]` row is the one lit part: three x cells raised and glowing. |
+| "six element strips mirroring the %p lines" (description) | Six rows top to bottom in the order of the `%p` block above the figure. |
+| "new[4] + writes: 0, 10, 20, 30" (description) | Four indigo cells. |
+| "new[6](buffer): 0, 10, 20, 30, x, x (padded with unknown x)" (description) | Four indigo cells, two x cells at rest, `padded`. |
+| "new[2](buffer): 0, 10 (truncated)" (description) | Two indigo cells, `truncated`. |
+| "new[3]: x, x, x (fresh array, old data gone)" (description) | Three focal x cells, `✕ fresh: old gone` in rose. |
+| "lens = {lens, 5}: 3, 1, 4, 5 (assignment resized it)" (description) | Four indigo cells, `resized (§7.6)`. |
+| "lens.delete(): empty frame, size 0" (description) | A hollow dashed frame holding `'{}`, then `size 0`. |
+| "Plain `new[3]` allocates three fresh 4-state slots (`x`, hatched and dashed)" (caption) | Every x cell carries the rose hatch inside a dashed rose outline; no other cell is hatched. |
+| "and discards the earlier contents" (caption) | The `new[3]` row holds no indigo cell. |
+| "only `new[N](buffer)` copies first (§7.5.1)" (caption) | The `new[6](buffer)` and `new[2](buffer)` rows keep `0, 10, …` as indigo cells. |
+| "whole-array assignment such as `lens = {lens, 5}` resizes the target to the source (§7.6)" (caption) | The `lens={lens,5}` strip has four cells. |
+
+Gate (`--only 'drawing@288'`): attempt 1 passed every gate; at full size the `x` letters were small and close to the hatch, so the knockout and the letter size were changed (attempt 2, also PASS: G5 124 texts, min 5.90:1; 112 marks, min 4.31:1; G17 16 views, 0 findings). Captures: `test-results/design-previews/codex/F2B_Dynamic_Structures/draw/lesson-figures-1/v4-final/` (attempt 1 in `v4-a1/`). Looked at 390 and 1440 in both themes at full size: every word present; the `x` letters are larger than before and on a clean ground.
+
 ## Self-review checklist
 
 Rules as numbered in section 3 of `CODEX-TASK-2-2026-11-20.md`.
@@ -66,7 +91,7 @@ Rules as numbered in section 3 of `CODEX-TASK-2-2026-11-20.md`.
 | Visual | 1 Neighbours | 2 Font | 3 Legend | 4 Caption | 5 Depth | 6 Legibility | 7 Kit | 8 Colour | 9 States | 10 Rim | 11 Order | 12 Words |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 · Tray, conveyor, filing cabinet | new viewBoxes (600 × 375, 336 × 390); looked at 390, 768, 1280, 1440 in both themes; G11 and G12 pass | two compositions; text 12 to 14.5 units in the column, 11.5 to 12.5 on a phone; G6: 0 under 11 px at 390 | ok: no legend; ✕ and ✓ notes carry their colour beside the part | contract above, every sentence true | panels and containers are wells; cells, drawers and the post are lit objects (card base, gradient body, rim, shadow) | before 10.5 units capped at 420 px (≈10.3 px at 390); now ≥ 11.6 px at 390 and ≥ 12.4 px at 1280; G5 min text 5.70:1 | ok: hand-drawn | cyan (copied), amber (stop), violet (keys) removed; indigo values, neutral defaults, keys, belt and stop, rose lost item | ok: no states | ok: no glow (no focal part) | ok: no ramp | no title strip; all 34 strings in order (G2: 0 differences) |
-| 4 · Element strips for buffer[] and lens[] | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+| 4 · Element strips for buffer[] and lens[] | new viewBoxes (600 × 276, 336 × 234); looked at 390, 768, 1280, 1440 in both themes; G11 and G12 pass | two compositions; G6: 0 under 11 px at 390 | ok: no legend; the ✕ note is rose beside the rose row | contract above, every sentence true; "hatched and dashed" kept on every x cell | buffer and lens strips sit in two wells; cells are lit objects; the focal row is raised (shadow 6) | before 10.5 units capped at 420 px and the `x` on the hatch; now larger, `x` on a knockout; G5 min text 5.90:1 | ok: hand-drawn | cyan (values) changed to indigo (multi-bit value); x stays rose with its hatch; `'{}` frame neutral | ok: no states | glow under the focal row only; its dashed outline measured ≥ 3:1 (G17: 0 findings) | ok: no ramp | no title strip; all 32 strings in order (G2: 0 differences) |
 | 5 · Ragged rows and class-handle slots | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
 | 6 · Queue anatomy: two constant-time ends | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
 
