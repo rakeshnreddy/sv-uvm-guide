@@ -49,8 +49,16 @@ What was checked:
   text), 10 environment failures (a slow dev server) and 0 real site bugs.
 - **The six new-look lessons**, gated at `50cd0f96`: G11 to G17 show 0 new in all six. G7 flags literal colour
   classes on lines the contrast fixes touched; these are shade changes only, judged not a regression. G14 fails on
-  Operators and Expressions only because it has no released baseline yet. F1A G5 shows 10 low readings that look
-  the same on the live released code, so they came before checkpoint 37; they are being checked.
+  Operators and Expressions only because it has no released baseline yet. F1A G5 showed 10 low readings that look
+  the same on the live released code. They are readings the gate had already accepted at F1A's release (descenders
+  crossing a chip border, a bar measured against its own glow, a deliberately dim cell outline); the gate stopped
+  matching those exceptions once the run used a newer base. Fixed in the gate (`32ec02ea`): F1A G5 now passes with
+  0 below floor. No component changed.
+
+- **Checked on the live site after the release** (scripts, no agent tokens): a re-sweep of 13 sample routes, at least
+  one per fixed cause, found 0 contrast and 0 placeholder findings (two "overlap" groups remain on F2D index: text
+  crossing a deliberate strike-through line, for review only). Tablet heights at 768 px: all 731 lazy interactives
+  in all 112 lessons are within 4 px (CLS about 0.0001 per page); only F1B's two known margin mismatches move.
 
 ### Planned against measured (worker tokens)
 
@@ -109,8 +117,7 @@ live site, a watchdog on swap and disk.
 3. **A released baseline for Operators and Expressions**, so G14 can pass.
 4. **Kit requests** in `REVIEW-QUEUE.md`: 28 figures with an edge label across a container border need lesson
    edits, F2D tasks-functions first.
-5. **F1A G5 readings**, if the current check does not close them.
-6. The proposals below, once you approve them.
+5. The proposals below, once you approve them.
 
 ## 5. Proposed TASKS.md changes
 
@@ -150,8 +157,8 @@ Each line is one edit for you to approve. Nothing here is applied.
     from a component margin. Fix at the next F1B unfreeze."
 15. **New row `LAB-M2-STREAM-AGENT`** (P3, todo): "The stream-agent version of the LAB-M2 passive step was not
     built. Build it or drop it."
-16. **New row `F1A-G5`** (P2, todo, only if still open): "10 low contrast readings on F1A (ShiftLeftTimeline,
-    InteractiveCostOfBugGraph, BoundaryProbe) that predate checkpoint 37. Find which checkpoint or gate change
-    brought them, and fix."
+16. **New row `GATE-G7-SHADE-ONLY`** (P3, todo): "G7 flags every literal colour class on a changed line, so a
+    contrast-only shade change in a released lesson's component fails it (five of the six lessons at checkpoint 37).
+    Let G7 accept a change that only darkens or lightens the same hue, or record those lines as exceptions."
 17. **"Current Site State"** -> refresh the counts: 112 lessons, the lab count, the test counts from the
     checkpoint 37 CI run, and six lessons in the new figure look.

@@ -23,8 +23,8 @@ The week resets on 2026-12-06 at 05:00 UTC. Next week's line is 50% unless the o
 3. **A released baseline for Operators and Expressions** (its G14 fails only for lack of one).
 4. **Kit requests** in `REVIEW-QUEUE.md`: 28 figures with an edge label across a container border, F2D
    tasks-functions first.
-5. F1A G5 (10 low readings that predate checkpoint 37) if still open; then the closure report's proposals once the
-   owner approves them.
+5. The closure report's proposals once the owner approves them. (F1A G5 is closed: the gate's exception matching
+   was fixed in `32ec02ea`, and F1A G5 passes with 0 below floor.)
 
 **Resuming the F2B branch.** The branch is `figures/dynamic-structures`. Its worktree lived in a session scratchpad
 and may be gone. Check with `git worktree list`; if it is missing, run `git worktree prune`, then
