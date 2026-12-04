@@ -56,7 +56,8 @@ test.describe('Tier 1 F2 micro-lessons', () => {
   test('F2B dynamic structures explorer responds to interactions', async ({ page }) => {
     await page.goto('/curriculum/T1_Foundational/F2B_Dynamic_Structures/');
 
-    const lab = page.getByRole('region', { name: 'Container lab' });
+    // The lesson has four container labs; each region is named by what it shows.
+    const lab = page.getByRole('region', { name: 'Container lab: dynamic array, queue, associative array' });
     await expect(lab).toBeVisible();
     const structure = lab.getByRole('radiogroup', { name: 'Structure' });
     const operations = lab.getByRole('group', { name: 'Operations' });
