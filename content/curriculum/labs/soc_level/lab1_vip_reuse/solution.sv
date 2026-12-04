@@ -309,6 +309,7 @@ package soc_spi_pkg;
       scb       = spi_reg_scb::type_id::create("scb", this);
     endfunction
     function void connect_phase(uvm_phase phase);
+      // Deliberate shortcut: this reaches into the agent's monitor. The layered way promotes monitor.ap to an ap on the agent and connects the env to that.
       spi_agent.monitor.ap.connect(scb.analysis_export);
     endfunction
   endclass
@@ -355,6 +356,7 @@ package soc_spi_pkg;
       mbx_dec = mbx_decoder::type_id::create("mbx_dec", this);
     endfunction
     function void connect_phase(uvm_phase phase);
+      // Deliberate shortcut: this reaches through the block env and its agent. The layered way has the agent promote monitor.ap and the block env re-export it, and connects to the block env's port.
       spi_env.spi_agent.monitor.ap.connect(mbx_dec.analysis_export);
     endfunction
     // Evidence that the passive monitor is really connected to the busy bus.

@@ -1434,7 +1434,7 @@ Cards follow today's **nav order** (#1–#69). Neighbours in *Tier / position* a
 - **Prerequisites:** I-UVM-2A, I-UVM-2C, I-UVM-3A, A-UVM-6, F4C, I-SV-4A.
 - **Feeds milestone:** M2 (gate: reusable active and passive agent).
 - **Hands-on that should exist:**
-  - **LAB-M2** (not built): a valid/ready stream agent reused active and passive, checked with a `print_topology` signature.
+  - **LAB-M2** is step 5 of `uvm-mini-capstone` (graded by `uvm-capstone-v1`): the learner's FIFO agent, reused unchanged as a passive agent in a second bench driven by RTL traffic, with `print_topology` showing a monitor and no sequencer or driver. A valid/ready stream agent version is not built.
   - `soc-vip-reuse` (E-SOC-1) is the SoC application.
   - a kata: make an `$error` interface assertion UVM-visible.
 - **Assessment focus:** misconceptions:
@@ -2779,4 +2779,4 @@ The 2026-10-18 additions are the clauses that the wave-6 author logs (`reviews/L
 | `soc-vip-reuse` | available | E-SOC-1 | E-SOC-1 | Lab prerequisite `uvm-mini-capstone` (no longer `simple-dut-1`) |
 | `soc-strategy-capstone` | available | E-SOC-1 | E-SOC-1 | Document capstone; M8 code capstone is `dma-1` |
 
-Milestone labs that do not exist yet: LAB-M2, LAB-M3 mutants, LAB-M6 extension, LAB-M7 (Build-a-RAL), LAB-M8. LAB-M1 is `constructs-1` and LAB-M5 is `multi-agent-vseq`, both built in phase 6a. See [`improvement-plan.md`](../audit/2026-10-03-learning-outcomes/improvement-plan.md).
+Milestone labs that do not exist yet: LAB-M3 mutants, LAB-M6 extension, LAB-M7 (Build-a-RAL), LAB-M8. LAB-M1 is `constructs-1` and LAB-M5 is `multi-agent-vseq`, both built in phase 6a. LAB-M2 is step 5 of `uvm-mini-capstone`, the graded passive reuse of the learner's FIFO agent. See [`improvement-plan.md`](../audit/2026-10-03-learning-outcomes/improvement-plan.md).

@@ -491,7 +491,7 @@ function gradeClockingBlocks(code: string): GraderResult {
   }
   const skews = statementsOf(cb.body).find((item) => /^default\b/.test(item)) ?? "";
   if (!/\binput\s*#\s*1step\b/.test(skews) || !/\boutput\s*#\s*0\b(?!\s*\.)/.test(skews)) {
-    return fail("CB_SKEWS", "Write the skews out in cb: default input #1step output #0; Inputs are then sampled in the Preponed region and drives land in Re-NBA of the edge's own time slot (1800-2023 14.4, 14.13, 14.16).");
+    return fail("CB_SKEWS", "Write the skews out in cb: default input #1step output #0; Inputs are then sampled in the Preponed region and drives land in Re-NBA of the edge's own time slot (1800-2023 14.3, 14.13, 14.16).");
   }
   const cbSignals = clockingSignals(cb.body);
   if ([...cbSignals.output, ...cbSignals.inout].includes("rst_n")) return fail("CB_DRIVES_RESET", RESET_HINT);
@@ -704,9 +704,13 @@ type AgentMode = "active" | "passive" | "implicit";
  * null when the condition does not test the mode at all.
  */
 function modeTest(condition: string): AgentMode | null {
+  // A test that the driver or the sequencer exists holds only in an active
+  // agent: the agent half of step 5 checks that they are built only then.
+  if (/^\s*(?:(?:driver|sequencer)\s*(?:!==?\s*null)?|null\s*!==?\s*(?:driver|sequencer))\s*$/.test(condition)) return "active";
   if (!/is_active/.test(condition)) return null;
-  if (/===?\s*UVM_ACTIVE\b|\bUVM_ACTIVE\s*===?|!==?\s*UVM_PASSIVE\b|\bUVM_PASSIVE\s*!==?/.test(condition)) return "active";
-  if (/===?\s*UVM_PASSIVE\b|\bUVM_PASSIVE\s*===?|!==?\s*UVM_ACTIVE\b|\bUVM_ACTIVE\s*!==?/.test(condition)) return "passive";
+  // (?<![!=]) keeps "==" and "===" from matching inside "!=" or "!==".
+  if (/(?<![!=])===?\s*UVM_ACTIVE\b|\bUVM_ACTIVE\s*===?|!==?\s*UVM_PASSIVE\b|\bUVM_PASSIVE\s*!==?/.test(condition)) return "active";
+  if (/(?<![!=])===?\s*UVM_PASSIVE\b|\bUVM_PASSIVE\s*===?|!==?\s*UVM_ACTIVE\b|\bUVM_ACTIVE\s*!==?/.test(condition)) return "passive";
   return "implicit";
 }
 
@@ -895,7 +899,8 @@ function checkPassiveBench(code: string, withStrings: string): GraderResult | nu
   if (/\.\s*start\s*\(/.test(code)) {
     return fail("STARTS_SEQUENCE", "Start no sequence in the passive bench: a passive agent has no sequencer, so env.agent.sequencer is null. The RTL is the stimulus; the test only watches it.");
   }
-  if (/\bdriver_cb\b/.test(code)) {
+  // Only an assignment to a driver_cb signal drives; waiting on @(vif.driver_cb) does not.
+  if (/\bdriver_cb\s*\.\s*\w+(?:\s*\[[^\]]*\])*\s*<?=(?!=)/.test(code)) {
     return fail("DRIVES_DRIVER_CB", "Nothing in the passive bench drives through driver_cb: the RTL traffic generator drives push, pop and din.");
   }
   if (!/\bprint_topology\s*\(/.test(test)) {

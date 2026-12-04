@@ -516,6 +516,7 @@ package dma_tb_pkg;
     endfunction
 
     function void connect_phase(uvm_phase phase);
+      // Deliberate shortcut: the env reaches into each agent's monitor. The layered way promotes mon.ap to an ap on each agent and connects the scoreboard to that.
       cfg_agt.mon.ap.connect(sb.cfg_export);
       mem_agt.mon.ap.connect(sb.mem_export);
       vsqr.cfg_sqr  = cfg_agt.sqr;

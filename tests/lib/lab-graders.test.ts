@@ -354,6 +354,18 @@ describe("uvm-capstone-v1 grader (uvm-mini-capstone, step 5: the passive reuse)"
     const implicit = await agentWith(GUARD, GUARD.replace("get_is_active() == UVM_ACTIVE", "get_is_active()"));
     expect(codeOf(implicit)).toBe("IMPLICIT_ACTIVE_TEST");
     expect(implicit.hint).toContain("F.2.1.7");
+    // "!== UVM_ACTIVE" is a passive test, not an active one hidden around "==".
+    const notActive = `    if (get_is_active() !== UVM_ACTIVE)\n      $display("passive: monitor only");\n    else begin\n${CREATES}    end`;
+    await expect(agentWith(GUARD, notActive)).resolves.toMatchObject({ success: true });
+    expect(codeOf(await agentWith(GUARD, `    if (get_is_active() !== UVM_ACTIVE) begin\n${CREATES}    end`))).toBe("DRIVER_BUILT_WHEN_PASSIVE");
+  });
+
+  it("accepts a connect guarded by the driver handle, which is null in a passive agent", async () => {
+    const nullGuard = "    monitor.ap.connect(ap);\n    if (driver != null)\n      driver.seq_item_port.connect(sequencer.seq_item_export);";
+    await expect(agentWith(CONNECTS, nullGuard)).resolves.toMatchObject({ success: true });
+    // A guard on something else still leaves the connect unguarded.
+    const otherGuard = "    monitor.ap.connect(ap);\n    if (monitor != null)\n      driver.seq_item_port.connect(sequencer.seq_item_export);";
+    expect(codeOf(await agentWith(CONNECTS, otherGuard))).toBe("CONNECT_NOT_GUARDED");
   });
 
   it("fails when the mode is read too early, or the connect, the monitor or its port depend on it wrongly", async () => {
@@ -396,6 +408,9 @@ describe("uvm-capstone-v1 grader (uvm-mini-capstone, step 5: the passive reuse)"
     expect(codeOf(started)).toBe("STARTS_SEQUENCE");
     expect(started.hint).toContain("no sequencer");
     expect(codeOf(await benchWith("  initial begin\n    clk = 1'b0;", "  initial fifo_vif.driver_cb.push <= 1'b0;\n\n  initial begin\n    clk = 1'b0;"))).toBe("DRIVES_DRIVER_CB");
+    expect(codeOf(await benchWith("  initial begin\n    clk = 1'b0;", "  initial fifo_vif.driver_cb.din[0] = 1'b0;\n\n  initial begin\n    clk = 1'b0;"))).toBe("DRIVES_DRIVER_CB");
+    // Waiting on driver_cb's clocking event drives nothing.
+    await expect(benchWith(raise, `${raise}\n    @(vif.driver_cb);`)).resolves.toMatchObject({ success: true });
     expect(codeOf(await benchWith("    uvm_root::get().print_topology();", ""))).toBe("NO_TOPOLOGY");
     expect(codeOf(await benchWith(raise, ""))).toBe("NO_OBJECTION");
   });
