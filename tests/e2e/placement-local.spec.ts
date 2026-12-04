@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { placementQuestions } from '@/components/assessment/placementQuizData';
 import { PLACEMENT_QUIZ_HREF } from '@/lib/learning-paths';
 
 /**
@@ -15,10 +16,11 @@ async function waitForShell(page: Page) {
 
 async function finishQuiz(page: Page) {
   await page.getByRole('button', { name: 'Start the quiz' }).click();
-  for (let i = 0; i < 10; i += 1) {
+  const count = placementQuestions.length;
+  for (let i = 0; i < count; i += 1) {
     await page.getByRole('radio').first().check();
     await page.getByRole('button', { name: 'Check answer' }).click();
-    await page.getByRole('button', { name: i === 9 ? 'See your result' : 'Next question' }).click();
+    await page.getByRole('button', { name: i === count - 1 ? 'See your result' : 'Next question' }).click();
   }
   await expect(page.getByRole('heading', { level: 2, name: /^Start in Tier \d/ })).toBeFocused();
 }

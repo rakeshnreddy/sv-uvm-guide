@@ -225,7 +225,7 @@ function PlacementSection({
       ) : (
         <div className="mt-3">
           <p className={muted}>
-            You haven&apos;t taken the placement quiz in this browser. Its ten questions cover SystemVerilog, UVM
+            You haven&apos;t taken the placement quiz in this browser. Its fourteen questions cover SystemVerilog, UVM
             and debug and coverage habits; AMBA and the expert topics are not part of it.
           </p>
           <Link href="/quiz/placement" className={cn(textLink, tapTarget, 'mt-1 text-sm')}>

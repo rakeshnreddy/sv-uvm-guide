@@ -323,7 +323,7 @@ export const LEARNING_ROUTES: readonly LearningRoute[] = [
         title: 'Check your level',
         kind: 'review',
         summary:
-          'Take the placement quiz, then skim the scheduling, race and clocking-block lessons that trip up working engineers. The quiz does not test these topics, so skim them even if you scored well.',
+          'Take the placement quiz, then skim the scheduling, race and clocking-block lessons that trip up working engineers. The quiz asks only one question on races and one on clocking blocks, so skim them even if you scored well.',
         modules: [],
         review: [
           'F3A_Simulation_Semantics',

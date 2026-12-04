@@ -42,7 +42,8 @@ export interface PlacementResults {
   recommendedTier: PlacementTierRecommendation;
 }
 
-export const PLACEMENT_ASSESSMENT_VERSION = 'placement-v3';
+/** v4 added the race, clocking-block, assertion-implication and virtual-sequence questions; the scoring rules did not change. */
+export const PLACEMENT_ASSESSMENT_VERSION = 'placement-v4';
 export const PLACEMENT_SCORING_VERSION = 'placement-scoring-v3';
 
 export interface PlacementTierRecommendation {
@@ -96,6 +97,37 @@ export const placementQuestions: PlacementQuestion[] = [
     ],
   },
   {
+    id: 'foundations-race',
+    prompt:
+      'A two-stage pipeline is written as two `always @(posedge clk)` blocks: one runs `b = a;` and the other runs `c = b;`. `c` should get the value `b` had before the edge, but on some simulators it gets the new value. Why, and what is the fix?',
+    category: 'foundations',
+    difficulty: 'intermediate',
+    rationale:
+      'At the edge both blocks wake in the Active region, and the standard lets the simulator run them in any order (IEEE 1800-2023 §4.4.2.2, §4.7), so `c = b;` can read `b` before or after `b = a;` writes it. A nonblocking assignment reads its right side at once and schedules the update in the NBA region (§4.9.4), so every block reads the old values first. `#0` only moves the read into the Inactive region (§4.4.2.3), so `c` always gets the new `b`, and `always_ff` adds rules that tools check but does not change the order (§9.2.2.4). See F3C, "What a race is".',
+    options: [
+      {
+        id: 'nonblocking',
+        label: 'Both blocks wake in the Active region in no defined order. Write `b <= a;` and `c <= b;`: each right side is read at once and the updates wait for the NBA region',
+        isCorrect: true,
+      },
+      {
+        id: 'source_order',
+        label: 'Simulators run `always` blocks in source order, so move the block that reads `b` above the block that writes it',
+        isCorrect: false,
+      },
+      {
+        id: 'zero_delay',
+        label: 'The read can run before the write in the same region. Put `#0` before `c = b;` so the read always waits until `b` has been written',
+        isCorrect: false,
+      },
+      {
+        id: 'always_ff',
+        label: 'Plain `always` blocks have no defined order, but `always_ff` blocks run in data-flow order, so declare both blocks `always_ff`',
+        isCorrect: false,
+      },
+    ],
+  },
+  {
     id: 'foundations-interface',
     prompt:
       'You are connecting a synthesizable interface between a driver and monitor. How do you expose the correct directions to each component without duplicating declarations?',
@@ -107,6 +139,37 @@ export const placementQuestions: PlacementQuestion[] = [
       { id: 'typedef', label: 'Wrap the interface signals in a typedef struct', isCorrect: false },
       { id: 'virtual', label: 'Use a virtual interface but pass it without modports', isCorrect: false },
       { id: 'alias', label: 'Create alias wires inside every component', isCorrect: false },
+    ],
+  },
+  {
+    id: 'foundations-clocking',
+    prompt:
+      'A testbench reaches the DUT through `clocking cb @(posedge clk); input #1step dout; output #2ns din; endclocking`. What do the two skews mean?',
+    category: 'foundations',
+    difficulty: 'advanced',
+    rationale:
+      'Input skews count back from the clock and output skews count forward (IEEE 1800-2023 §14.3, §14.4). A `#1step` input gives the value from just before the edge, the same as sampling in the Preponed region (§4.4.2.1), so it never sees the DUT\'s updates at that edge; only an explicit `#0` input samples after them, in the Observed region (§14.13). A step is the global time precision, not one time unit (§3.14.3). An output with a 2 ns skew changes its signal 2 ns after the clock edge (§14.4, §14.16). See F4C, "Sampling: the photo" and "Driving: the delivery".',
+    options: [
+      {
+        id: 'skews',
+        label: '`cb.dout` returns the value `dout` had just before the edge, as if sampled in the Preponed region; `cb.din <= v` at the edge changes `din` 2 ns after the edge',
+        isCorrect: true,
+      },
+      {
+        id: 'after_nba',
+        label: '`cb.dout` returns the value after the DUT\'s nonblocking updates at the edge; `cb.din <= v` changes `din` 2 ns before the next edge, as a setup margin',
+        isCorrect: false,
+      },
+      {
+        id: 'one_unit',
+        label: '`cb.dout` is sampled one time unit before the edge, so a change in that last unit is missed; `cb.din <= v` changes `din` at the edge and holds it for 2 ns',
+        isCorrect: false,
+      },
+      {
+        id: 'both_after',
+        label: 'Both skews count forward from the edge: `cb.dout` is sampled one step after the edge, and `cb.din <= v` changes `din` 2 ns after it',
+        isCorrect: false,
+      },
     ],
   },
   {
@@ -165,6 +228,37 @@ export const placementQuestions: PlacementQuestion[] = [
     ],
   },
   {
+    id: 'methodology-virtual-sequence',
+    prompt:
+      'A test must program the DUT through its APB agent, then send traffic through its AXI agent. Each agent has its own sequencer and driver. How does a virtual sequence coordinate them?',
+    category: 'methodology',
+    difficulty: 'advanced',
+    rationale:
+      'A virtual sequence starts other sequences and sends no items of its own. Each child runs on the sequencer passed to its `start()` (IEEE 1800.2-2020 §14.2.3.1), so its items go through that agent\'s sequencer and driver, and the order across agents comes from the statements in `body()`. A virtual sequencer only holds the handles, which a sequence running on it reaches through `p_sequencer` (Annex B.3.3); it has no connection to the drivers and decides no order. A child started with `start(null, this)` gets its parent\'s sequencer in the reference implementation, never another agent\'s. See I-UVM-3B, "A virtual sequence starts sequences; it sends no items".',
+    options: [
+      {
+        id: 'start_children',
+        label: 'Its `body()` starts an APB sequence on the APB sequencer, then an AXI sequence on the AXI sequencer, through handles in a virtual sequencer or set by the test',
+        isCorrect: true,
+      },
+      {
+        id: 'forward_items',
+        label: 'It sends both kinds of item to a virtual sequencer, which forwards each item to the matching agent\'s driver over a TLM connection',
+        isCorrect: false,
+      },
+      {
+        id: 'vsqr_arbitrates',
+        label: 'It runs on a virtual sequencer, whose arbitration grants the APB agent first and the AXI agent once programming is done',
+        isCorrect: false,
+      },
+      {
+        id: 'null_inherit',
+        label: 'It starts each child with `start(null, this)`, and UVM finds the agent sequencer whose item type matches the child',
+        isCorrect: false,
+      },
+    ],
+  },
+  {
     id: 'debug-coverage',
     prompt:
       'Functional coverage shows a gap on cross bins that only trigger when errors occur. How do you close coverage without faking successes?',
@@ -176,6 +270,37 @@ export const placementQuestions: PlacementQuestion[] = [
       { id: 'ignore_bins', label: 'Mark the cross bins as `ignore_bins`', isCorrect: false },
       { id: 'force_coverage', label: 'Use `$set_coverage_db_name` to merge with older runs', isCorrect: false },
       { id: 'weight_zero', label: 'Set the bin weight to zero and call coverage done', isCorrect: false },
+    ],
+  },
+  {
+    id: 'debug-assertion-vacuity',
+    prompt:
+      'In a regression where `req` never goes high, `assert property (@(posedge clk) req |=> gnt);` reports no failures. Which statement is right?',
+    category: 'debug',
+    difficulty: 'intermediate',
+    rationale:
+      '`|=>` starts the check at the clock tick after the left side matches, so `req |=> gnt` is the same check as `req |-> ##1 gnt`; `|->` starts it at the same tick (IEEE 1800-2023 §16.12.7). When the left side does not match, the implication succeeds without looking at `gnt` (§16.12.7). That is a vacuous success, and the standard does not count it as a pass or a failure of the assertion (§16.14.8). Cover the trigger, for example `cover property (@(posedge clk) req);`, to show the check ran (§16.14.3). See I-SV-4A, "Properties and implication" and "Vacuity: green does not mean checked".',
+    options: [
+      {
+        id: 'vacuous',
+        label: '`gnt` must be high one clock tick after each `req`. With no `req`, every attempt succeeded vacuously, so the run checked nothing about `gnt`',
+        isCorrect: true,
+      },
+      {
+        id: 'same_tick',
+        label: '`gnt` must be high in the same clock tick as each `req`. With no `req`, every attempt succeeded vacuously, so the run checked nothing about `gnt`',
+        isCorrect: false,
+      },
+      {
+        id: 'would_fail',
+        label: '`gnt` must be high one clock tick after each `req`. An attempt with `req` low counts as a failure, so `req` must have gone high after all',
+        isCorrect: false,
+      },
+      {
+        id: 'reversed',
+        label: '`gnt` must be high in the same clock tick as each `req`. No failures shows that `gnt` never rose without a `req` before it',
+        isCorrect: false,
+      },
     ],
   },
   {
@@ -234,7 +359,7 @@ const tierThresholds: PlacementTierRecommendation[] = [
     summary:
       'Your SystemVerilog and UVM fundamentals are solid. Next come complete environments: scoreboards, VIP, callbacks, multi-agent topologies, register models and the AMBA protocols.',
     focus:
-      'The quiz does not test scheduling regions, races or clocking blocks, so skim those Tier 1 lessons first. Then skim the Tier 2 deep dives you have not met at work: A-UVM-8 builds on the virtual sequences in I-UVM-3B, and A-UVM-6 on the comparer policy in I-UVM-4. Starting here skips milestone M4, the coverage closure loop of the SystemVerilog deep dives.',
+      'The quiz asks only one question on scheduling races and one on clocking blocks, so skim those Tier 1 lessons first, even if you got both right. Then skim the Tier 2 deep dives you have not met at work: A-UVM-8 builds on the virtual sequences in I-UVM-3B, and A-UVM-6 on the comparer policy in I-UVM-4. Starting here skips milestone M4, the coverage closure loop of the SystemVerilog deep dives.',
     route: {
       tier: 3,
       routeId: 'practitioner',
@@ -266,7 +391,8 @@ export const placementTierRecommendations: readonly PlacementTierRecommendation[
 const categoryFocus: Record<PlacementCategory, PlacementCategoryFocus> = {
   foundations: {
     title: 'SystemVerilog foundations',
-    summary: 'Reinforce data types, procedural blocks, interfaces and constraints so RTL corner cases stay controlled.',
+    summary:
+      'Reinforce data types, procedural blocks, scheduling and races, interfaces, clocking blocks and constraints so RTL corner cases stay controlled.',
     resources: [
       { label: 'F2A: Core Data Types', href: '/curriculum/T1_Foundational/F2A_Core_Data_Types/index' },
       {
@@ -274,8 +400,16 @@ const categoryFocus: Record<PlacementCategory, PlacementCategoryFocus> = {
         href: '/curriculum/T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index',
       },
       {
+        label: 'F3C: Delta Cycles and Race Conditions',
+        href: '/curriculum/T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index',
+      },
+      {
         label: 'F4B: Bundling Signals with Interfaces and Modports',
         href: '/curriculum/T1_Foundational/F4B_Interfaces_and_Modports/index',
+      },
+      {
+        label: 'F4C: Synchronizing with Clocking and Program Blocks',
+        href: '/curriculum/T1_Foundational/F4C_Clocking_Blocks/index',
       },
       {
         label: 'I-SV-2A: Constrained Randomization Fundamentals',
@@ -286,7 +420,8 @@ const categoryFocus: Record<PlacementCategory, PlacementCategoryFocus> = {
   },
   methodology: {
     title: 'Verification methodology',
-    summary: 'Deepen your UVM fluency across agent roles, configuration and the sequencer-driver handshake.',
+    summary:
+      'Deepen your UVM fluency across agent roles, configuration, the sequencer-driver handshake and virtual sequences.',
     resources: [
       {
         label: 'I-UVM-2A: Component Roles and the Testbench Hierarchy',
@@ -297,17 +432,23 @@ const categoryFocus: Record<PlacementCategory, PlacementCategoryFocus> = {
         href: '/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index',
       },
       { label: 'I-UVM-3A: Basic UVM Sequences and Items', href: '/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index' },
+      {
+        label: 'I-UVM-3B: Virtual Sequences and Sequencers',
+        href: '/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences',
+      },
       { label: 'Sequencer arbitration sandbox', href: '/exercises/sequencer-arbitration' },
     ],
   },
   debug: {
     title: 'Debug and coverage habits',
-    summary: 'Sharpen coverage closure, end-of-test control and failure triage so regressions converge faster.',
+    summary:
+      'Sharpen coverage closure, assertions that really check, end-of-test control and failure triage so regressions converge faster.',
     resources: [
       {
         label: 'I-SV-3B: The Coverage Closure Loop',
         href: '/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/closure-workflow',
       },
+      { label: 'I-SV-4A: SVA Fundamentals', href: '/curriculum/T2_Intermediate/I-SV-4A_SVA_Fundamentals/index' },
       { label: 'I-UVM-1C: UVM Phasing and Synchronization', href: '/curriculum/T2_Intermediate/I-UVM-1C_UVM_Phasing/index' },
       {
         label: 'E-DBG-1: Advanced UVM Debug Methodologies',

@@ -63,7 +63,7 @@ export const TRACKS: readonly TrackDefinition[] = Object.freeze([
     name: 'Assertions and coverage',
     scope: 'Functional coverage (I-SV-3A, I-SV-3B), SVA (I-SV-4A, I-SV-4B) and checkers (I-SV-4C).',
     placementArea: 'debug',
-    placementNote: 'That area covers coverage and debug habits, not assertions.',
+    placementNote: 'That area has one assertion question; the others are on coverage and debug habits.',
   },
   {
     id: 'amba',

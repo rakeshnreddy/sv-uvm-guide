@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { placementQuestions } from '@/components/assessment/placementQuizData';
 import { EXPERT_INDEX_HREF, PLACEMENT_QUIZ_HREF } from '@/lib/learning-paths';
 
 /**
@@ -160,10 +161,11 @@ test.describe('placement quiz', () => {
   test('ends with a starting lesson that loads', async ({ page }) => {
     await page.goto(PLACEMENT_QUIZ_HREF);
     await page.getByRole('button', { name: 'Start the quiz' }).click();
-    for (let i = 0; i < 10; i += 1) {
+    const count = placementQuestions.length;
+    for (let i = 0; i < count; i += 1) {
       await page.getByRole('radio').first().check();
       await page.getByRole('button', { name: 'Check answer' }).click();
-      await page.getByRole('button', { name: i === 9 ? 'See your result' : 'Next question' }).click();
+      await page.getByRole('button', { name: i === count - 1 ? 'See your result' : 'Next question' }).click();
     }
     const start = page.getByRole('link', { name: /^Start at / });
     const href = await start.getAttribute('href');

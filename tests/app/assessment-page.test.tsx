@@ -271,7 +271,7 @@ describe('buildAssessmentSummary', () => {
     expect(byId.get('assertions-coverage')?.placement).toEqual({
       area: 'debug',
       percent: 1,
-      note: 'That area covers coverage and debug habits, not assertions.',
+      note: 'That area has one assertion question; the others are on coverage and debug habits.',
     });
     expect(byId.get('amba')?.placement).toBeNull();
     expect(byId.get('expert')?.placement).toBeNull();

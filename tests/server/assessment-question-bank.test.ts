@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { adaptiveQuestionBank } from "@/components/assessment/AdaptiveTestEngine";
-import { placementQuestions } from "@/components/assessment/placementQuizData";
+import {
+  PLACEMENT_ASSESSMENT_VERSION,
+  PLACEMENT_SCORING_VERSION,
+  placementQuestions,
+} from "@/components/assessment/placementQuizData";
 import {
   AssessmentSubmissionError,
   assessmentQuestionBanks,
@@ -24,6 +28,17 @@ describe("versioned server assessment bank", () => {
       id: question.id,
       correctOptionId: question.options.find((option) => option.isCorrect)?.id,
     })));
+  });
+
+  it("accepts the placement versions and option IDs that the placement quiz sends", () => {
+    const bank = assessmentQuestionBanks.placement;
+    expect({ assessmentVersion: bank.assessmentVersion, scoringVersion: bank.scoringVersion }).toEqual({
+      assessmentVersion: PLACEMENT_ASSESSMENT_VERSION,
+      scoringVersion: PLACEMENT_SCORING_VERSION,
+    });
+    expect(bank.questions.map((question) => ({ id: question.id, optionIds: [...question.optionIds] }))).toEqual(
+      placementQuestions.map((question) => ({ id: question.id, optionIds: question.options.map((option) => option.id) })),
+    );
   });
 
   it("calculates correctness exclusively from canonical option IDs", () => {

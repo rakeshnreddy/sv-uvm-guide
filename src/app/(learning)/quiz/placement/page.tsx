@@ -16,24 +16,42 @@ import { CURRICULUM_HREF, EXPERT_INDEX_HREF, PLACEMENT_QUIZ_HREF, START_HERE_HRE
 export const metadata: Metadata = {
   title: siteLabel(PLACEMENT_QUIZ_HREF),
   description:
-    'Ten questions on SystemVerilog, UVM and debug habits that recommend a starting lesson on the Junior, Practitioner or Expert route.',
+    'Fourteen questions on SystemVerilog, UVM and debug habits that recommend a starting lesson on the Junior, Practitioner or Expert route.',
 };
 
 const quizSections = [
   {
     title: 'SystemVerilog foundations',
-    description: 'Data types, procedural blocks, interfaces and modports, and constraints.',
-    sample: ['Four-state data types', 'Combinational blocks without latches', 'Interfaces and modports', 'Weighted constraints'],
+    description:
+      'Data types, procedural blocks, scheduling races, interfaces and modports, clocking blocks, and constraints.',
+    sample: [
+      'Four-state data types',
+      'Combinational blocks without latches',
+      'Races between clocked blocks',
+      'Interfaces and modports',
+      'Clocking block skews',
+      'Weighted constraints',
+    ],
   },
   {
     title: 'Verification methodology',
-    description: 'UVM agents, configuration and the sequencer-driver handshake.',
-    sample: ['Active and passive agents', 'The configuration database', 'Sequencer-driver handshake'],
+    description: 'UVM agents, configuration, the sequencer-driver handshake and virtual sequences.',
+    sample: [
+      'Active and passive agents',
+      'The configuration database',
+      'Sequencer-driver handshake',
+      'Virtual sequences across two agents',
+    ],
   },
   {
     title: 'Debug and coverage habits',
-    description: 'Coverage closure, end-of-test control and failure triage.',
-    sample: ['Closing coverage on error paths', 'Who owns the objection', 'Reproducing a failure from its seed'],
+    description: 'Coverage closure, assertions that pass without checking, end-of-test control and failure triage.',
+    sample: [
+      'Closing coverage on error paths',
+      'Assertion implication and vacuous passes',
+      'Who owns the objection',
+      'Reproducing a failure from its seed',
+    ],
   },
 ];
 
@@ -58,7 +76,7 @@ export default function PlacementQuizPage() {
         title={siteLabel(PLACEMENT_QUIZ_HREF)}
         lead={
           <>
-            Answer ten questions to find where to start: a lesson on one of the three{' '}
+            Answer fourteen questions to find where to start: a lesson on one of the three{' '}
             <Link href={START_HERE_HREF} className={inlineLink}>
               learning routes
             </Link>

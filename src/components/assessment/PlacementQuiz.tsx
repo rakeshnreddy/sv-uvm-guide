@@ -301,7 +301,7 @@ export const PlacementQuiz: React.FC<PlacementQuizProps> = ({ plans }) => {
     return (
       <section aria-labelledby="placement-start-heading" className={panel}>
         <h2 id="placement-start-heading" className="text-h2 text-foreground">
-          Ten questions, about six minutes
+          Fourteen questions, about ten minutes
         </h2>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
           The questions span SystemVerilog foundations, UVM methodology and debug habits. Each answer shows why it is
