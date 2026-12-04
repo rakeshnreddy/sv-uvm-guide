@@ -3,7 +3,43 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: plan for the week of 2026-11-22 (current)
+## Start here: state on 2026-12-04 (current)
+
+**Checkpoint 37 is live** (`8cef617a` on `main` and `curriculum-quality-program`, CI green, Workers build
+success). It holds the closing checks and small builds: the whole-site sweep (184 routes), the M2 passive lab step,
+four placement questions, the printed Next line, the 640 to 1023 px height band, the "Why UVM" 43 px fix, contrast
+fixes, `PROJECT_GUIDE` section 3 and the path clean-up. What it delivered, what it cost, the decisions you may
+reverse and the proposed `TASKS.md` edits are in `docs/curriculum-quality/closure-report-2026-12-04.md`.
+
+**Usage rule.** This week's line was raised to 90%; Fable reached 80% at 04:50 and is not used again this week.
+The week resets on 2026-12-06 at 05:00 UTC. Next week's line is 50% unless the owner says otherwise: ask first.
+
+**Open work, in order:**
+1. **Finish and release Dynamic Structures (`F2B` index)** from branch `figures/dynamic-structures`. 26 of 31
+   visuals are drawn and committed. Still drawing: ArrayMethodExplorer, ArraySelectExplorer, the scoreboard tracker,
+   PacketSorterGame. The `$+1` label and the four "Container lab" region names from the sweep belong to this lesson.
+   Then a full gate, two reviewers on shared captures, fixes, a gate again, and release as its own checkpoint.
+2. **`F2C` index, then `F2C` flow-control**, one lesson per release. A lesson needs about 8 points of room.
+3. **A released baseline for Operators and Expressions** (its G14 fails only for lack of one).
+4. **Kit requests** in `REVIEW-QUEUE.md`: 28 figures with an edge label across a container border, F2D
+   tasks-functions first.
+5. F1A G5 (10 low readings that predate checkpoint 37) if still open; then the closure report's proposals once the
+   owner approves them.
+
+**Resuming the F2B branch.** The branch is `figures/dynamic-structures`. Its worktree lived in a session scratchpad
+and may be gone. Check with `git worktree list`; if it is missing, run `git worktree prune`, then
+`git worktree add <scratchpad>/f2b figures/dynamic-structures`. Rebase it onto `curriculum-quality-program` before
+the gate, because checkpoint 37 changed shared tokens and the kit.
+
+**Rules that bind:**
+- Models: Opus workers, Sonnet for mechanical steps; every agent names its model. Fable orchestrates only when the
+  week's Fable share allows it, and never this week.
+- One dev server at a time (16 GB machine). Sweeps and height measurements run against the live site, with Next
+  prefetch blocked, one browser at a time; at most two browser agents.
+- A watchdog on swap and disk runs during any browser or build work (incident on 2026-12-04).
+- Two jobs never edit the same lesson file at once. `TASKS.md` changes only on the owner's instruction.
+
+## Start here: plan for the week of 2026-11-22 (superseded by the block above)
 
 **State on 2026-12-03, 14:00 Pacific: stopped at a stage boundary, under the owner's line.** The owner set the
 line at 50% of the weekly all-models limit (reset 2026-12-05, 21:00 Pacific) and the scope at three stages:

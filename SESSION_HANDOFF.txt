@@ -1,9 +1,44 @@
 SESSION HANDOFF — SV-UVM Curriculum Enhancement
 =================================================
-Last Updated: 2026-10-03 (visual rebuild)
+Last Updated: 2026-12-04 (curriculum quality programme, checkpoint 37)
 
 This is the SINGLE ENTRY POINT for any coding agent resuming this workstream.
 Read this file first, then the linked files, then execute.
+
+─────────────────────────────────────────────────
+00. CURRICULUM QUALITY PROGRAMME — 2026-12-04 (newest)
+─────────────────────────────────────────────────
+
+Live: checkpoint 37, commit 8cef617a on main and
+curriculum-quality-program (CI run 47382482417 green, Workers build
+success). 37 checkpoints since 2026-10-03.
+
+READ FIRST: docs/curriculum-quality/workflows/RESTART.md, block
+"Start here: state on 2026-12-04". Then
+docs/curriculum-quality/closure-report-2026-12-04.md (what was
+delivered, cost, decisions to reverse, proposed TASKS.md edits).
+
+WHAT CHECKPOINT 37 CHANGED:
+  - Whole-site sweep of 184 live routes: 0 overflow, 0 clipped,
+    0 page errors; contrast: 9 real causes, 8 fixed, 1 to the F2B
+    redesign.
+  - M2 lab grades a passive step; placement quiz v4 (4 questions);
+    printed Next line follows the route; 640-1023 px height band;
+    "Why UVM" 43 px shift fixed; PROJECT_GUIDE section 3; local
+    paths replaced in old docs.
+
+VALIDATION: CI release (10) and account (2) e2e specs pass. The 29
+non-CI specs were not rerun (partial run: 7 stale, 10 environment,
+0 site bugs). Six new-look lessons gated: G11-G17 0 new.
+
+IN PROGRESS: Dynamic Structures (F2B index) on branch
+figures/dynamic-structures, 26 of 31 visuals. Not released. Its
+worktree was in a session scratchpad; recreate it from the branch.
+
+NEXT: release F2B; then F2C index and flow-control; Operators and
+Expressions baseline; kit requests. Ask the owner for the week's
+usage line first (default 50% after the 2026-12-06 reset). One dev
+server; sweeps against live; watchdog on swap and disk.
 
 ─────────────────────────────────────────────────
 0. VISUAL COMPONENT REBUILD — 2026-10-03 (newest)
