@@ -176,3 +176,12 @@ Each line is one edit for you to approve. Nothing here is applied.
 (about 3.9M for the closing stages, 4.3M for Dynamic Structures drawing, the rest prep and checks); the larger part
 of the meters' rise came from orchestration turns and work outside this session (see RESTART.md, "This week's
 costs against plan").
+
+**Final state, for reading after this session is archived.** Live: `main` = `curriculum-quality-program` = origin
+(checkpoint 37 plus docs). Parked: Dynamic Structures on `figures/dynamic-structures` (`44a5ce1c`), drawn, not
+reviewed. Nothing runs on the machine. All sessions of this project are archived; next week starts in one fresh
+session with this prompt:
+
+> Continue the sv-uvm-guide figure work from the 'Start here' block of docs/curriculum-quality/workflows/RESTART.md.
+> Line: 50% of the weekly all-models limit; main loop on Opus; Fable only for bounded judgement stages. Start with
+> stage A of that block.

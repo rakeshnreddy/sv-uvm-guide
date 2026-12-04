@@ -5,10 +5,7 @@ then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASK
 
 ## Start here: the stop on 2026-12-04, for the week that starts at the reset (current)
 
-**Resume prompt for a new session** (start it after the reset on 2026-12-06 05:00 UTC, which is 2026-12-05 21:00
-Pacific): "Continue the sv-uvm-guide figure work from the 'Start here' block of
-docs/curriculum-quality/workflows/RESTART.md. Line: 50% of the weekly all-models limit; main loop on Opus; Fable
-only for bounded judgement stages. Start with stage A of that block."
+The resume prompt for a new session is at the end of this block.
 
 **Live.** `main` = `curriculum-quality-program` = origin, at the commit that adds this block (on top of `d1635508`).
 - Checkpoint 36, `7195ee2b`: the six diagram-kit fixes.
@@ -92,6 +89,38 @@ review, Opus drawing); F2C flow-control (about 6 points); a released baseline fo
 0.3M, mostly a gate run); the kit requests in `REVIEW-QUEUE.md` (28 figures with an edge label across a container
 border, F2D tasks-functions first; about 1 to 2M); the closure report's proposals once the owner approves them.
 Do not start a lesson with less than about 8 points of room under the line.
+
+**Across sessions (so a session that has seen none of the earlier conversations has everything).**
+- **Sessions.** Four sessions worked on this project, and all are archived after this week: the original thread
+  (October to 2026-11-21: checkpoints up to 32, the art direction, the Codex briefs); "Week of 2026-11-22: resume the
+  plan" (checkpoints 33 to 36); "Week of 2026-11-29: closure findings and kit fixes" (a duplicate that did no work);
+  and the closing session of 2026-12-04 (checkpoint 37 and the Dynamic Structures drawing). What they knew is in this
+  file, `docs/curriculum-quality/closure-report-2026-12-04.md`, `docs/planning/site-design-refresh-2026-11-10/`
+  (`REVIEW-QUEUE.md`, `FIGURES-PLAN.md`, `DESIGN.md` sections 13 and 14, `CODEX-TASK-2026-11-19.md`,
+  `CODEX-TASK-2-2026-11-20.md`) and the memory notes. A missing detail can be searched in the archived transcripts.
+- **One working session per week**, started fresh from this block; at the end of the week it writes everything down
+  here and archives itself. Never run work in two sessions at once.
+- **Codex** has been out of usage since 2026-11-21. If it returns it follows section 8 of
+  `CODEX-TASK-2-2026-11-20.md` (Tier 1 from the end upward, `F4C` first), reads the status lines at the top of
+  `REVIEW-QUEUE.md` (F2B is Claude's; Codex must not take it), and its work always gets an independent review of the
+  rendered pages before release.
+- **The owner's standing words from this week:** "make informed intelligent decisions do not get stuck for my
+  input"; "make sure to use both fable and non fable usage effectively". The 90% line was for the week of 2026-11-29
+  only.
+- **Next week's settings** (the owner confirmed the line and the order at the stop): proceed under a 50%
+  all-models line and state it in the first report so the owner can change it; main loop on Opus; Fable for bounded
+  judgement stages only (a lesson's design direction and its final independent review), one stage at a time with the
+  meter read after each, at most about 20 Fable points in the week.
+- **Waiting on the owner, none of it blocking:** a view on the three kit trade-offs shown in
+  `test-results/design-previews/kit-fixes/highlights.html` (git-ignored, on this Mac): shorter cost-chart bars on
+  phones, the answer column of decision figures off-screen at 390 px, light cyan slightly darker; and the owner-only
+  items: the Workers Paid plan, a check on a real phone and tablet, the clock-pulse mark beside the site name, lighter
+  inline code chips, deleting the old branches. (The 17 `TASKS.md` edits were approved and applied in `928d89cc`.)
+
+**Resume prompt for a new session** (start it after the reset on 2026-12-06 05:00 UTC, which is 2026-12-05 21:00
+Pacific): "Continue the sv-uvm-guide figure work from the 'Start here' block of
+docs/curriculum-quality/workflows/RESTART.md. Line: 50% of the weekly all-models limit; main loop on Opus; Fable
+only for bounded judgement stages. Start with stage A of that block."
 
 ## Earlier on 2026-12-04 (superseded by the block above)
 
