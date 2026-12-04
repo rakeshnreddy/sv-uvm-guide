@@ -564,7 +564,7 @@ function ContainerLab({ initialKind = "dynamic" }: { initialKind?: Kind }) {
 
   return (
     <VisualFrame
-      label="Container lab"
+      label="Container lab: dynamic array, queue, associative array"
       eyebrow="Experiment"
       title="Container lab: dynamic array, queue, associative array"
       summary="Run operations as buttons. Each one writes the SystemVerilog line it executes, updates the strip, and flags warnings. Tricky operations ask for your prediction first."
@@ -1436,7 +1436,8 @@ function PresetLab({ initialPreset }: { initialPreset: DynamicStructurePreset })
   const presetLabel = PRESETS.find((p) => p.value === preset)?.label;
   return (
     <VisualFrame
-      label="Container lab"
+      // One region name per experiment, so the lesson's four container labs can be told apart.
+      label={presetLabel ? `Container lab: ${presetLabel.toLowerCase()}` : "Container lab"}
       eyebrow="Predict, then check"
       title={presetLabel ?? "Container lab"}
       summary={PRESET_SUMMARY[preset]}

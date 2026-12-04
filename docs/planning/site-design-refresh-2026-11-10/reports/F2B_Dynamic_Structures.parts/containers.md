@@ -5,7 +5,7 @@ Job `containers` on branch `figures/dynamic-structures`. Files edited:
 - `src/components/curriculum/f2/DynamicStructureVisualizer.tsx` (the shared strips, the free lab and the three presets)
 - `src/components/curriculum/f2/QueueOperationLab.tsx`
 - `src/components/curriculum/f2/SystemVerilog3DVisualizer.tsx`
-- `tests/e2e/f2-lessons.spec.ts` (line 56 became lines 59 to 60: the region name, handoff item 2)
+- `tests/e2e/f2-lessons.spec.ts` (the F2B test that starts on line 56: its `Container lab` region locator, now the free lab's full name; handoff item 2)
 
 No lesson file, no kit file, no reserved height and no test expectation was changed.
 
@@ -193,7 +193,7 @@ None. The three component test files were not edited; all 75 tests pass.
 
 ## Needs a reviewer decision
 
-1. **G2 against handoff item 2.** The four container labs now have distinct region names (`Container lab: dynamic array, queue, associative array`, `…: queue slices and writes`, `…: reads, defaults, allocation`, `…: delete while walking`; the preset labs follow the selected experiment). G2 compares every aria attribute of an interactive with the base, so visuals 3, 8, 16 and 24 FAIL G2 on exactly that attribute and nothing else (proved above). The rename and its e2e update are a separate commit, so it can be dropped or kept. Keeping it needs a reviewer to accept the G2 difference; dropping it brings back the strict-mode failure of `tests/e2e/f2-lessons.spec.ts`.
+1. **G2 against handoff item 2.** The four container labs now have distinct region names (`Container lab: dynamic array, queue, associative array`, `…: queue slices and writes`, `…: reads, defaults, allocation`, `…: delete while walking`; the preset labs follow the selected experiment). G2 compares every aria attribute of an interactive with the base, so visuals 3, 8, 16 and 24 FAIL G2 on exactly that attribute and nothing else (proved above). The rename and its e2e update are a separate commit (the one after the redesign commit), so it can be dropped or kept. Keeping it needs a reviewer to accept the G2 difference; dropping it brings back the strict-mode failure of `tests/e2e/f2-lessons.spec.ts`.
 2. **Handoff item 1, the `·` dots.** Kept at `/75`, not `/60`: `/60` fails G5 (2.67 to 2.69:1 against the 3:1 floor for a glyph).
 3. **Defaults vs written values.** `lesson-figures-1` draws a type's default that nothing wrote (the `0`s of `new[N]`) as neutral glass and a written value as indigo. The interactives draw every element indigo: the model's state holds values only, not where they came from. If the lesson should keep that distinction in the labs too, the model would have to carry it.
 4. **Out of scope, left as they were:** the packed/unpacked 3D block (categorical `fixedColors` and a pink highlight) and the mem-block scene; the operation buttons' tones (write cyan, danger and illegal rose: buttons, not the figure); the amber prediction boxes, the checkbox accent and the "Apply and continue" button.
