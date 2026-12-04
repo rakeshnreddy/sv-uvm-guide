@@ -47,6 +47,26 @@ describe("ArrayMethodExplorer", () => {
     expect(screen.getByText("§7.12.2")).toBeInTheDocument();
   });
 
+  it("figure: one focal part per state, the array before the reveal and the result after it", () => {
+    const { container } = render(<ArrayMethodExplorer />);
+    const focal = () => Array.from(container.querySelectorAll("[data-fig-focus]")).map((e) => e.getAttribute("data-fig-focus"));
+    expect(focal()).toEqual(["data"]);
+    fireEvent.click(screen.getByRole("button", { name: /reveal without predicting/i }));
+    expect(focal()).toEqual(["result"]);
+    // A new configuration resets the prediction, and the array is the picture again.
+    fireEvent.click(screen.getByRole("radio", { name: "product()" }));
+    expect(focal()).toEqual(["data"]);
+  });
+
+  it("§7.12.3: sum() with (item > 20) selects the three items that exceed 20 and still returns 1", () => {
+    render(<ArrayMethodExplorer />);
+    fireEvent.click(screen.getByRole("radio", { name: "with (item > 20)" }));
+    fireEvent.click(screen.getByRole("button", { name: /reveal without predicting/i }));
+    expect(screen.getByTestId("array-method-result").textContent).toBe("1");
+    expect(screen.getAllByText(/selected by the method/)).toHaveLength(3);
+    expect(screen.getByRole("group", { name: /^selected:/ })).toBeInTheDocument();
+  });
+
   it("keyboard: arrow keys move through methods and reset the prediction", () => {
     render(<ArrayMethodExplorer />);
     fireEvent.click(screen.getByRole("button", { name: /reveal without predicting/i }));

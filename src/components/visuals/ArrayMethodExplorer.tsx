@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { CodeTrace } from "@/components/visual-system/CodeTrace";
 import { PredictionPrompt } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
-import { ValueChip } from "@/components/visual-system/ValueChip";
+import { classifyValue, valueStyles } from "@/components/visual-system/visual-language";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
 import {
   ARRAY_METHODS,
@@ -45,18 +45,101 @@ const ASSUMPTIONS = [
   "Integer elements only; struct elements and iterator/index arguments are not modelled.",
 ];
 
-function DataStrip({ array, highlight, label }: { array: MethodArray; highlight: number[]; label: string }) {
+/*
+ * Figure paint (DESIGN.md sections 13 and 14). Before the reveal the picture is the array: its elements are
+ * multi-bit values, so lit indigo objects in a recessed well. After the reveal the focal part is the result: the
+ * value is the lit, raised, glowing indigo plate and the return type sits beside it on neutral glass (a type name
+ * has no protected colour). Cyan rings the elements the method selected (a state), rose marks the silent overflow
+ * and the compile error, and the ✓ line of a result that fits is emerald (ok). Everything else rests at 40%.
+ */
+const RIM = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const RAISED = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+const INDIGO_FULL =
+  "border-fig-indigo text-fig-indigo-text bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]";
+/** A part at rest keeps its hue at 40% (DESIGN.md section 14, rule 1). */
+const INDIGO_REST =
+  "border-fig-indigo text-fig-indigo-text bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const ROSE_FULL =
+  "border-fig-rose text-fig-rose-text bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+/** Neutral glass for a part with no protected meaning (the return type). */
+const QUIET_GLASS =
+  "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** The focal result: raised (7 px), with a soft glow in its own hue. */
+const FOCAL_INDIGO =
+  "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-indigo)/var(--fig-glow))]";
+const FOCAL_ROSE =
+  "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-rose)/var(--fig-glow))]";
+/** A recessed well on the panel: the screen the array sits on. */
+const WELL = "border border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+/** The same well inside the tinted prediction box: an opaque card floor, so the amber does not show through. */
+const WELL_ON_CARD = "border border-fig-generic bg-card shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+
+type CellPaint = "lit" | "rest" | "selected";
+
+/**
+ * One element. It draws the kit's ValueChip box (same padding, font, text and aria-label) as a multi-bit value:
+ * the kit chip would draw an element that holds 0 or 1 as a slate or cyan logic bit.
+ */
+function ElementCell({ name, value, paint }: { name: string; value: number; paint: CellPaint }) {
+  const kind = classifyValue(value);
+  const shown = String(value);
   return (
-    <div role="group" aria-label={`${label}: ${array.values.map((v, i) => `${array.kind === "assoc" ? `"${array.keys[i]}"` : `[${i}]`} ${v}`).join(", ")}`} className="flex min-w-0 flex-wrap items-center gap-1.5">
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-sm tabular-nums",
+        paint === "rest" ? INDIGO_REST : INDIGO_FULL,
+        paint === "selected" ? cn(RAISED, "ring-2 ring-fig-cyan ring-offset-1 ring-offset-card") : RIM,
+      )}
+      aria-label={`${name} = ${shown}${kind === "unknown" || kind === "highz" ? `, ${valueStyles[kind].cue}` : ""}`}
+    >
+      <span className="text-xs">{name}</span>
+      <span className="font-semibold">{shown}</span>
+    </span>
+  );
+}
+
+function DataStrip({
+  array,
+  highlight,
+  label,
+  paint = "lit",
+  focus,
+}: {
+  array: MethodArray;
+  highlight: number[];
+  label: string;
+  /** How the elements that the method did not select are drawn. */
+  paint?: Exclude<CellPaint, "selected">;
+  /** Declares this strip the focal part of the current state (data-fig-focus). */
+  focus?: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={`${label}: ${array.values.map((v, i) => `${array.kind === "assoc" ? `"${array.keys[i]}"` : `[${i}]`} ${v}`).join(", ")}`}
+      data-fig-focus={focus}
+      className="flex min-w-0 flex-wrap items-center gap-1.5"
+    >
       <span className="mr-1 text-label text-muted-foreground">{label}</span>
       {array.values.map((v, i) => (
-        <span key={i} className={cn("rounded-md", highlight.includes(i) && "outline outline-2 outline-offset-1 outline-cyan-500")}>
-          <ValueChip name={array.kind === "assoc" ? `"${array.keys[i]}"` : `[${i}]`} value={v} />
+        <span key={i} className="rounded-md">
+          <ElementCell name={array.kind === "assoc" ? `"${array.keys[i]}"` : `[${i}]`} value={v} paint={highlight.includes(i) ? "selected" : paint} />
           {highlight.includes(i) ? <span className="sr-only"> (selected by the method)</span> : null}
         </span>
       ))}
     </div>
   );
+}
+
+/** Mounted only inside the revealed content of the prediction: tells the explorer that the result is on screen. */
+function RevealSignal({ onReveal }: { onReveal: () => void }) {
+  const fired = useRef(false);
+  useEffect(() => {
+    if (fired.current) return;
+    fired.current = true;
+    onReveal();
+  }, [onReveal]);
+  return null;
 }
 
 export default function ArrayMethodExplorer() {
@@ -74,6 +157,10 @@ export default function ArrayMethodExplorer() {
   const outcome = useMemo(() => evaluateMethod(array, method, withId, seed), [array, method, withId, seed]);
   const prediction = useMemo(() => predictMethod(array, method, withId, seed), [array, method, withId, seed]);
   const resetKey = `${kind}|${elemType}|${values.join(",")}|${method}|${withId}|${seed}`;
+  /** The resetKey whose result is on screen. Before the reveal the array is the focal part; after it, the result. */
+  const [revealedKey, setRevealedKey] = useState<string | null>(null);
+  const revealed = revealedKey === resetKey;
+  const onReveal = React.useCallback(() => setRevealedKey(resetKey), [resetKey]);
 
   const chooseType = (t: MethodElemTypeId) => {
     const preset = methodDataPreset(t);
@@ -123,6 +210,7 @@ export default function ArrayMethodExplorer() {
       summary="Pick an array, a method and a with clause. Predict the result before you see it: most bugs here are a wrong return type or a sum that silently wraps."
       fidelity="model"
       assumptions={ASSUMPTIONS}
+      className="fig-panel"
     >
       <div className="space-y-4" data-testid="array-method-explorer">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -159,7 +247,7 @@ export default function ArrayMethodExplorer() {
           <button type="button" onClick={applyDraft} className="min-h-10 rounded-lg border border-border/70 px-3 text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Use these values
           </button>
-          {draftError ? <p className="w-full text-xs text-amber-800 dark:text-amber-200">⚠ {draftError}</p> : null}
+          {draftError ? <p className="w-full text-xs text-warning">⚠ {draftError}</p> : null}
         </div>
 
         <SegmentedControl label="Method family" options={familyOptions} value={family} onChange={chooseFamily} />
@@ -180,37 +268,49 @@ export default function ArrayMethodExplorer() {
           ]}
           activeKey="call"
         />
-        <DataStrip array={array} highlight={[]} label="data" />
+        {/* The well's padding and border hang into the gaps around it (negative margins in a flow root), so the
+            explorer keeps its reserved height. */}
+        <div className="flow-root">
+          <div className={cn("-my-[7px] rounded-lg px-2 py-1.5", WELL)} data-fig-art="">
+            <DataStrip array={array} highlight={[]} label="data" paint={revealed ? "rest" : "lit"} focus={revealed ? undefined : "data"} />
+          </div>
+        </div>
 
         <PredictionPrompt
           resetKey={resetKey}
           question={<span className="[font-variant-ligatures:none]">{prediction.question.replace(/`/g, "")}</span>}
           options={prediction.options}
         >
-          <div className="space-y-3 rounded-xl border border-border bg-card p-3 text-sm" aria-live="polite">
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="text-label text-muted-foreground">Returns</span>
-              <code className="rounded-md border border-indigo-400/60 bg-indigo-500/10 px-2 py-0.5 font-mono text-xs text-indigo-800 [font-variant-ligatures:none] dark:text-indigo-100">
-                {outcome.returnType}
-              </code>
-            </p>
-            {outcome.kind === "error" ? (
-              <p className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-rose-500/70 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-800 dark:text-rose-200">
-                <span aria-hidden>✕</span> {outcome.error?.text} <span className="opacity-75">{outcome.error?.clause}</span>
+          <div className={cn("space-y-3 rounded-xl p-3 text-sm", WELL_ON_CARD)} aria-live="polite" data-fig-art="">
+            <RevealSignal onReveal={onReveal} />
+            <div className="space-y-2.5" data-fig-focus="result">
+              <p className="flex flex-wrap items-center gap-2">
+                <span className="text-label text-muted-foreground">Returns</span>
+                <code className={cn("rounded-md border px-2 py-0.5 font-mono text-sm text-foreground [font-variant-ligatures:none]", QUIET_GLASS, RIM)}>
+                  {outcome.returnType}
+                </code>
               </p>
-            ) : (
-              <p className="font-mono text-base text-foreground [font-variant-ligatures:none]" data-testid="array-method-result">
-                {formatMethodResult(outcome)}
-              </p>
-            )}
-            {scalar ? (
-              <p className={cn("text-xs", scalar.overflow ? "text-rose-800 dark:text-rose-200" : "text-muted-foreground")}>
-                {scalar.overflow ? "✕ Overflow, silently: " : "✓ "}exact value {scalar.exact}, result type {scalar.typeText} ({scalar.width} bit{scalar.width === 1 ? "" : "s"}
-                {scalar.signed ? ", signed" : ", unsigned"}){scalar.overflow ? ` → ${scalar.value}. No warning is issued.` : "."}
-              </p>
-            ) : null}
+              {outcome.kind === "error" ? (
+                <p className={cn("w-fit max-w-full rounded-xl border-2 px-3 py-1.5 text-sm", ROSE_FULL, FOCAL_ROSE)}>
+                  <span aria-hidden>✕</span> {outcome.error?.text} <span>{outcome.error?.clause}</span>
+                </p>
+              ) : (
+                <p
+                  className={cn("w-fit max-w-full rounded-lg border-2 px-3 py-1 font-mono text-lg font-semibold [font-variant-ligatures:none] [overflow-wrap:anywhere]", INDIGO_FULL, FOCAL_INDIGO)}
+                  data-testid="array-method-result"
+                >
+                  {formatMethodResult(outcome)}
+                </p>
+              )}
+              {scalar ? (
+                <p className={cn("text-xs", scalar.overflow ? cn("w-fit max-w-full rounded-lg border border-fig-rose bg-fig-rose-fill px-2.5 py-1 text-fig-rose-text", RIM) : "text-fig-emerald-text")}>
+                  {scalar.overflow ? "✕ Overflow, silently: " : "✓ "}exact value {scalar.exact}, result type {scalar.typeText} ({scalar.width} bit{scalar.width === 1 ? "" : "s"}
+                  {scalar.signed ? ", signed" : ", unsigned"}){scalar.overflow ? ` → ${scalar.value}. No warning is issued.` : "."}
+                </p>
+              ) : null}
+            </div>
             {outcome.kind === "void" ? <DataStrip array={{ ...array, values: outcome.after }} highlight={[]} label="data after" /> : null}
-            {outcome.kind === "queue" || outcome.kind === "scalar" ? <DataStrip array={array} highlight={outcome.highlight} label="selected" /> : null}
+            {outcome.kind === "queue" || outcome.kind === "scalar" ? <DataStrip array={array} highlight={outcome.highlight} label="selected" paint="rest" /> : null}
             <p className="text-foreground">
               <strong>Why: </strong>
               {outcome.why} <span className="text-xs text-muted-foreground">({outcome.clause})</span>
@@ -230,7 +330,7 @@ export default function ArrayMethodExplorer() {
                     setValues(outcome.after);
                     setDraft(outcome.after.join(", "));
                   }}
-                  className="min-h-10 rounded-lg border border-cyan-500/50 px-3 text-xs hover:bg-cyan-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-h-10 rounded-lg border border-border/70 px-3 text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Keep this order in data
                 </button>
