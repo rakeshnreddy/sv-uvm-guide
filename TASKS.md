@@ -1,6 +1,6 @@
 # TASKS.md — Active Backlog and Site State
 
-Last Updated: 2026-10-03
+Last Updated: 2026-12-04
 Purpose: Single source of truth for active pending work. Session state lives in `SESSION_HANDOFF.txt`. Detailed progress for the active workstream is tracked in `docs/planning/lesson-analysis-tracker.md`. The full implementation spec for the T1 upgrade is at `docs/planning/foundational-upgrade-spec.md`.
 
 Learning-outcome audit + visual slice (2026-10-03): [audit index](docs/audit/2026-10-03-learning-outcomes/README.md) · [improvement plan](docs/audit/2026-10-03-learning-outcomes/improvement-plan.md) · [handoff prompt](docs/audit/2026-10-03-learning-outcomes/implementation-handoff-prompt.md) · [visual language](docs/visual-learning/visual-language.md).
@@ -13,9 +13,23 @@ Context audit (2026-10-03): [Project analysis](docs/project-analysis-2026-10-03.
 
 | Order | ID | Priority | Status | Description | Next Action |
 |---:|---|---|---|---|---|
-| 1 | CURRICULUM-QUALITY-PROGRAM | P0 | in_progress | Analyze every lesson (105 files, 69 modules) against intent cards and the rubric in [docs/curriculum-quality/README.md](docs/curriculum-quality/README.md), then rewrite or update each one with a managed agent swarm (analyst → adversarial verifier → author → accuracy and pedagogy reviewers). Absorbs DEEP-ANALYSIS-SWEEP and the content parts of T1-FOUNDATIONAL-UPGRADE and TRUST-1/3/5/6. | 2026-10-03: brief written; spine (intent cards) and group analysis running. Next: [plan.md](docs/curriculum-quality/plan.md), then implementation waves. |
+| 1 | CURRICULUM-QUALITY-PROGRAM | P0 | in_progress | Analyze every lesson (105 files, 69 modules) against intent cards and the rubric in [docs/curriculum-quality/README.md](docs/curriculum-quality/README.md), then rewrite or update each one with a managed agent swarm (analyst → adversarial verifier → author → accuracy and pedagogy reviewers). Absorbs DEEP-ANALYSIS-SWEEP and the content parts of T1-FOUNDATIONAL-UPGRADE and TRUST-1/3/5/6. | 2026-12-04: closure checks done and released (checkpoint 37, `8cef617a`). Open: figure work lesson by lesson (see RESTART.md) and the follow-up rows below. |
 | 2 | T1-FOUNDATIONAL-UPGRADE | P0 | in_progress | Execute the Foundational Curriculum Implementation Spec: Add LRM citations, normalize code styles, migrate to foundational_systemverilog.json, add 6 new visualizers, and standard katas for all 13 T1 modules. | 2026-10-03: F3C delivered as the visual-first reference lesson (spec's `RaceConditionDebugger` + 4 companion visuals on a tested scheduler model, 2 katas); scheduling content corrected in F2C/F3A/F3B/F4C. **Before continuing, fix the spec's clause numbers and region model** (audit appendix A §6). Visual rebuild (branch `visual-curriculum-rebuild`) also delivered NetResolutionSimulator (VIS-SV-1), ClockingBlockSkewVisualizer (VIS-SV-5) and model-backed visuals for every other T1 module. Next: foundational bank via the existing bank schema, katas for the other 12 modules. |
 | 3 | DEEP-ANALYSIS-SWEEP | P1 | superseded | Fresh-eyes 7-dimension analysis of all 69 curriculum modules — analyze → implement → validate → close, one module at a time | Superseded by CURRICULUM-QUALITY-PROGRAM (same goal, run as a managed swarm). |
+| 4 | CLOSURE-CHECKS | P0 | complete | Whole-site 390 px and contrast sweep (184 routes), e2e, bundle, PROJECT_GUIDE section 3, M2 passive step, placement questions, print Next line, tablet heights. Checkpoint 37. | — |
+| 5 | FIGURES-NEW-LOOK | P1 | in_progress | Every visual designed on purpose, one lesson per release. Six lessons live; F2B index on branch `figures/dynamic-structures`; then F2C index and F2C flow-control. Plan in `docs/planning/site-design-refresh-2026-11-10/FIGURES-PLAN.md`. | — |
+| 6 | E2E-NON-CI | P1 | todo | 29 Playwright specs not in CI. Fix the 7 stale tests (old selectors and text) and move a stable subset into CI, or retire them. This also updates the `OPS-1` notes in `AGENTS.md` later, if you agree. | — |
+| 7 | OPERATORS-BASELINE | P1 | todo | Record a released figure-gate baseline for Operators and Expressions so G14 passes. | — |
+| 8 | KIT-OVERLAP-CI | P2 | todo | Run `containerOverlapWarnings` over every MDX BlockDiagram spec in CI. It would have caught the I-SV-2B container overlap. | — |
+| 9 | KIT-REQUESTS | P2 | todo | 28 figures with an edge label across a container border need lesson edits, F2D tasks-functions first. List in REVIEW-QUEUE.md under Kit requests. | — |
+| 10 | PROJECT-GUIDE-4-11 | P2 | todo | PROJECT_GUIDE sections 4 to 11 are stale: they still describe Firebase and old spec names. Rewrite them to match the site. | — |
+| 11 | LOCAL-PATHS-SCRIPTS | P3 | todo | 33 doc and data files still hold local folder paths because scripts read them. Change the scripts to accept placeholders, then replace the paths. | — |
+| 12 | FLASHCARDS-REMOVED-MODULES | P3 | todo | Flashcard files `A-UVM-1_Advanced_Sequencing.json`, `A-UVM-2_The_UVM_Factory.json` and `A-UVM-3_Advanced_UVM_Techniques.json` are named after removed modules. Rename, merge or remove them. Also check the `PLAT-1` count in "Current Site State". | — |
+| 13 | F2D-FOLDER-NAME | P3 | todo | The folder `F2D_Reusable_Code_and_Parallelism` is titled 'F2D: System Tasks and File I/O'. Decide which is right; a rename needs redirects. | — |
+| 14 | DMA-1-LAB-VERSION | P3 | todo | Decide whether the dma-1 lab step change needs a version bump, which reopens finished learners. | — |
+| 15 | F1B-TABLET-21PX | P3 | todo | F1B (frozen) has a -21 px tablet height mismatch on two embeds, from a component margin. Fix at the next F1B unfreeze. | — |
+| 16 | LAB-M2-STREAM-AGENT | P3 | todo | The stream-agent version of the LAB-M2 passive step was not built. Build it or drop it. | — |
+| 17 | GATE-G7-SHADE-ONLY | P3 | todo | G7 flags every literal colour class on a changed line, so a contrast-only shade change in a released lesson's component fails it (five of the six lessons at checkpoint 37). Let G7 accept a change that only darkens or lightens the same hue, or record those lines as exceptions. | — |
 
 ## Recently Completed Workstreams
 
@@ -28,12 +42,12 @@ Context audit (2026-10-03): [Project analysis](docs/project-analysis-2026-10-03.
 
 ## Current Site State
 
-- **Curriculum:** 69 MDX module entry points across T1 Foundational, T2 Intermediate, T3 Advanced, and T4 Expert.
+- **Curriculum:** 112 lessons across T1 Foundational, T2 Intermediate, T3 Advanced, and T4 Expert (checkpoint 37, `8cef617a`). Six lessons are live in the new figure look.
 - **Visualizers:** model-backed lesson visuals across `src/components/{visuals,visualizers,curriculum,animations,diagrams,exercises,practice}`, registered in `src/components/mdx/lazy-mdx-interactives.ts`; behaviour lives in tested pure models under `src/lib/*-model.ts` (see [rebuild-plan.md](docs/visual-learning/rebuild-plan.md)).
-- **Practice labs:** 29 manifest-backed labs generated into `src/generated/lab-registry.ts`.
+- **Practice labs:** 30 manifest-backed labs generated into `src/generated/lab-registry.ts`.
 - **Flashcards:** 64 JSON files under `content/flashcards/`; 54 deck keys registered in `src/lib/flashcard-decks.ts` (F3C added 2026-10-03). 31 MDX references still point to unregistered deck IDs (task PLAT-1).
 - **Interview banks:** 6 JSON banks under `content/interview-questions/`.
-- **Quality gates:** Vitest (128 files, 841 tests incl. 5 optional skips, as of 2026-10-03), 12 focused Playwright release flows, strict lab/content audits, PostgreSQL migration rehearsal, SV reference compilation, production build, bundle budgets, and isolated simulation-runner image construction in CI.
+- **Quality gates:** Vitest (446 files, 10521 unit tests passing, from the checkpoint 37 release), 12 focused Playwright release flows, strict lab/content audits, PostgreSQL migration rehearsal, SV reference compilation, production build, bundle budgets, and isolated simulation-runner image construction in CI.
 
 Latest local validation (2026-10-03): generation, clean type-check, lint, strict labs, content/redirect checks, production build, bundle guard, and 62 authored internal HTTP paths passed. Ordinary `npm test` has one local missing-secret test failure caused by Prisma reloading `.env`; `NODE_OPTIONS='--require @prisma/client' npm test` passed all 120 files (790 passed, 5 skipped). The optional strict link audit has stale route matching. Authenticated E2E, migration rehearsal, Docker execution, and SV compilation were not rerun locally; see the analysis for prerequisites and evidence.
 
