@@ -1,9 +1,25 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import matter from "gray-matter";
+import remarkMdx from "remark-mdx";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
 import { describe, expect, it } from "vitest";
 
-import { estimateQuestionCardHeights, lazyMdxInteractivePlaceholder } from "@/components/mdx/lazy-mdx-interactives";
+import {
+  PLACEHOLDER_HEIGHT_PROP,
+  PLACEHOLDER_MID_HEIGHT_PROP,
+  PLACEHOLDER_MOBILE_HEIGHT_PROP,
+  PLACEHOLDER_TABLET_HEIGHT_PROP,
+  TABLET_BAND,
+  estimateQuestionCardHeights,
+  interactiveComponentProps,
+  lazyMdxInteractiveMeta,
+  lazyMdxInteractiveNames,
+  lazyMdxInteractivePlaceholder,
+  type LazyMdxInteractiveName,
+} from "@/components/mdx/lazy-mdx-interactives";
 
 const option = (length: number) => ({ text: "x".repeat(length), correct: false });
 
@@ -22,7 +38,8 @@ describe("placeholder heights re-measured on 2026-11-11", () => {
         "In the 2022 Wilson Research Group study, what share of their own time did design engineers (not the verification team) spend on verification?",
       options: ["About 5%: verification is a final step that the DV team does.", "About 20%.", "About half.", "Nearly all of it."].map((text) => ({ text, correct: false })),
     };
-    expect(estimateQuestionCardHeights(f1a)).toEqual({ height: 565, midHeight: 565, mobileHeight: 650 });
+    // 565 px at 768 as well (measured on live on 2026-12-04).
+    expect(estimateQuestionCardHeights(f1a)).toEqual({ height: 565, midHeight: 565, tabletHeight: 565, mobileHeight: 650 });
     const short = estimateQuestionCardHeights({ question: "Why?", options: [option(40), option(40), option(40), option(40)] })!;
     const long = estimateQuestionCardHeights({ question: "Why?", options: [option(200), option(200), option(200), option(200)] })!;
     expect(short.height).toBeGreaterThan(500);
@@ -255,6 +272,264 @@ describe("the question card estimate runs in every browser the site supports", (
       for (const value of [estimate.height, estimate.midHeight, estimate.mobileHeight]) {
         expect(Number.isInteger(value)).toBe(true);
         expect(value).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* Every lesson embed, read from the MDX                                     */
+/* ------------------------------------------------------------------------- */
+
+type MdxNode = {
+  type: string;
+  name?: string | null;
+  value?: unknown;
+  attributes?: MdxNode[];
+  children?: MdxNode[];
+  position?: { start: { line: number } };
+};
+
+interface LazyEmbed {
+  where: string;
+  name: LazyMdxInteractiveName;
+  props: Record<string, unknown>;
+  /** Props whose value is not literal data (JSX, a variable): the registry never keys on them. */
+  opaque: string[];
+}
+
+const CURRICULUM = path.join(process.cwd(), "content", "curriculum");
+const LAZY_NAMES = new Set<string>(lazyMdxInteractiveNames);
+/** Stands in for a prop the test cannot evaluate; no variant predicate compares against it. */
+const OPAQUE = Symbol("opaque prop");
+
+function mdxFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...mdxFiles(full));
+    else if (entry.name.endsWith(".mdx")) out.push(full);
+  }
+  return out.sort();
+}
+
+function lazyEmbeds(): LazyEmbed[] {
+  const parser = unified().use(remarkParse).use(remarkMdx);
+  const out: LazyEmbed[] = [];
+  for (const file of mdxFiles(CURRICULUM)) {
+    const raw = readFileSync(file, "utf8");
+    const body = matter(raw).content;
+    const offset = raw.slice(0, raw.length - body.length).split("\n").length - 1;
+    const rel = path.relative(process.cwd(), file);
+    const visit = (node: MdxNode) => {
+      if ((node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") && node.name && LAZY_NAMES.has(node.name)) {
+        const embed: LazyEmbed = { where: `${rel}:${(node.position?.start.line ?? 0) + offset}`, name: node.name as LazyMdxInteractiveName, props: {}, opaque: [] };
+        for (const attr of node.attributes ?? []) {
+          if (attr.type !== "mdxJsxAttribute") {
+            embed.opaque.push("{...spread}");
+            continue;
+          }
+          const key = String(attr.name);
+          const value = attr.value as string | null | undefined | { value: string };
+          if (value === null || value === undefined) embed.props[key] = true;
+          else if (typeof value === "string") embed.props[key] = value;
+          else {
+            try {
+              embed.props[key] = new Function(`"use strict"; return (${value.value});`)();
+            } catch {
+              embed.props[key] = OPAQUE;
+              embed.opaque.push(key);
+            }
+          }
+        }
+        out.push(embed);
+      }
+      for (const child of node.children ?? []) visit(child);
+    };
+    visit(parser.parse(body) as unknown as MdxNode);
+  }
+  return out;
+}
+
+describe("the height table against every lesson embed", () => {
+  const embeds = lazyEmbeds();
+
+  it("finds the lesson embeds (the walk itself works)", () => {
+    expect(embeds.length).toBeGreaterThan(500);
+    expect(new Set(embeds.map((embed) => embed.where.split(":")[0])).size).toBeGreaterThan(80);
+  });
+
+  it("makes every variant the first match for at least one real embed, so none is dead or shadowed", () => {
+    const unused: string[] = [];
+    for (const [name, meta] of Object.entries(lazyMdxInteractiveMeta)) {
+      if (!meta?.variants?.length) continue;
+      const firstMatches = new Set<number>();
+      for (const embed of embeds.filter((candidate) => candidate.name === name)) {
+        const index = meta.variants.findIndex((variant) => variant.when(embed.props));
+        if (index >= 0) firstMatches.add(index);
+      }
+      meta.variants.forEach((variant, index) => {
+        if (!firstMatches.has(index)) unused.push(`${name} variant ${index} (height ${variant.height})`);
+      });
+    }
+    expect(unused).toEqual([]);
+  });
+
+  it("keys no variant on a prop an embed passes as non-literal data", () => {
+    // A predicate that read such a prop would see the stand-in, not the real value.
+    const keyed = embeds.filter((embed) => embed.opaque.length && lazyMdxInteractiveMeta[embed.name]?.variants?.length);
+    for (const embed of keyed) {
+      const meta = lazyMdxInteractiveMeta[embed.name]!;
+      const withoutOpaque = Object.fromEntries(Object.entries(embed.props).filter(([key]) => !embed.opaque.includes(key)));
+      const index = (props: Record<string, unknown>) => meta.variants!.findIndex((variant) => variant.when(props));
+      expect(index(embed.props), embed.where).toBe(index(withoutOpaque));
+    }
+  });
+
+  it("states an instance's own heights only as positive whole pixels", () => {
+    const bad: string[] = [];
+    for (const embed of embeds) {
+      for (const key of [PLACEHOLDER_HEIGHT_PROP, PLACEHOLDER_MID_HEIGHT_PROP, PLACEHOLDER_TABLET_HEIGHT_PROP, PLACEHOLDER_MOBILE_HEIGHT_PROP]) {
+        if (!(key in embed.props)) continue;
+        const value = embed.props[key];
+        if (typeof value !== "number" || !Number.isInteger(value) || value <= 0) bad.push(`${embed.where} ${key}=${String(value)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("reserves a positive whole height in every band for every embed", () => {
+    for (const embed of embeds) {
+      const { height, midHeight, tabletHeight, mobileHeight } = lazyMdxInteractivePlaceholder(embed.name, embed.props);
+      for (const value of [height, midHeight, tabletHeight, mobileHeight]) {
+        expect(Number.isInteger(value) && value > 0, `${embed.where} ${embed.name}`).toBe(true);
+      }
+    }
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* The question card estimate under awkward input                           */
+/* ------------------------------------------------------------------------- */
+
+describe("the question card estimate never returns an unusable height", () => {
+  const card = (question: unknown, options: unknown, title?: unknown) => estimateQuestionCardHeights({ question, options, title });
+  const expectUsable = (estimate: ReturnType<typeof estimateQuestionCardHeights>, label: string) => {
+    expect(estimate, label).toBeDefined();
+    for (const value of [estimate!.height, estimate!.midHeight, estimate!.tabletHeight, estimate!.mobileHeight]) {
+      expect(Number.isFinite(value) && Number.isInteger(value) && value > 0, `${label}: ${value}`).toBe(true);
+    }
+  };
+
+  it("returns undefined without a question or without options, so the measured value applies", () => {
+    expect(card(undefined, [{ text: "a" }])).toBeUndefined();
+    expect(card("", [{ text: "a" }])).toBeUndefined();
+    expect(card(42, [{ text: "a" }])).toBeUndefined();
+    expect(card("Why?", undefined)).toBeUndefined();
+    expect(card("Why?", [])).toBeUndefined();
+    expect(card("Why?", "not a list")).toBeUndefined();
+    expect(lazyMdxInteractivePlaceholder("InterviewQuestionPlayground", { question: "Why?", options: [] })).toMatchObject({
+      height: 594,
+      midHeight: 551,
+      mobileHeight: 812,
+    });
+  });
+
+  it("stays finite, positive and whole for empty, blank, long, non-Latin and control-character text", () => {
+    const texts = [
+      "",
+      " ",
+      "   \t  ",
+      "x",
+      "x".repeat(5000),
+      `${"supercalifragilistic".repeat(250)} end`,
+      "-".repeat(300),
+      "a-".repeat(400),
+      "--- --- ---",
+      "混合テキストと한국어",
+      "🙂🙂🙂 emoji only 🙂",
+      "\u0000\u0001\u0007 control \u001f",
+      "tab\tand\nnewline\r\n",
+      "§7.10 µs × 3 — … ",
+      "word ".repeat(1000),
+    ];
+    for (const text of texts) {
+      expectUsable(card(text || "?", [{ text }, { text: "ok" }]), JSON.stringify(text.slice(0, 20)));
+      expectUsable(card("Why?", [{ text }], text), `title ${JSON.stringify(text.slice(0, 20))}`);
+    }
+  });
+
+  it("treats non-string, missing and sparse options as empty text", () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const sparse = [{ text: "a" }, , { text: "c" }];
+    for (const options of [[null], [undefined], [42], ["plain string"], [{}], [{ text: 7 }], [{ text: null }], sparse, [{ text: ["a"] }]]) {
+      expectUsable(card("Why?", options), JSON.stringify(options));
+    }
+    expectUsable(card("Why?", [{ text: "a" }], 42), "numeric title");
+    expectUsable(card("Why?", [{ text: "a" }], "   "), "blank title");
+  });
+
+  it("grows with each option and never shrinks as text gets longer", () => {
+    const many = card("Why?", Array.from({ length: 200 }, (_, index) => ({ text: `option ${index}` })));
+    expectUsable(many, "200 options");
+    let previous = card("Why?", [{ text: "a" }])!;
+    for (let count = 2; count <= 12; count += 1) {
+      const next = card("Why?", Array.from({ length: count }, () => ({ text: "a" })))!;
+      expect(next.height).toBeGreaterThan(previous.height);
+      expect(next.mobileHeight).toBeGreaterThan(previous.mobileHeight);
+      previous = next;
+    }
+    let shorter = card("Why?", [{ text: "" }])!;
+    for (let length = 10; length <= 600; length += 10) {
+      const longer = card("Why?", [{ text: "lorem ipsum ".repeat(length / 10) }])!;
+      expect(longer.height).toBeGreaterThanOrEqual(shorter.height);
+      expect(longer.midHeight).toBeGreaterThanOrEqual(shorter.midHeight);
+      expect(longer.tabletHeight).toBeGreaterThanOrEqual(shorter.tabletHeight);
+      expect(longer.mobileHeight).toBeGreaterThanOrEqual(shorter.mobileHeight);
+      shorter = longer;
+    }
+  });
+
+  it("gives the same answer for the same input (pure, no font measuring)", () => {
+    const input = { question: "What does the factory replace?", options: [{ text: "new()" }, { text: "Nothing" }], title: "Factory" };
+    expect(estimateQuestionCardHeights(input)).toEqual(estimateQuestionCardHeights(structuredClone(input)));
+  });
+});
+
+describe("the 640 to 1023 px band (measured at 768 px on live on 2026-12-04)", () => {
+  it("covers Tailwind's sm up to lg", () => {
+    expect(TABLET_BAND).toEqual({ min: 640, max: 1023 });
+  });
+
+  it("gives an opening its tablet value, where the interactives' lg: layouts are still off", () => {
+    expect(lazyMdxInteractivePlaceholder("TimeSlotTraceVisualizer", { scenario: "tb-nba-drive" })).toMatchObject({ height: 1144, tabletHeight: 1732 });
+    expect(lazyMdxInteractivePlaceholder("TimeSlotTraceVisualizer", { scenario: "f3a-one-edge" })).toMatchObject({ height: 901, tabletHeight: 901 });
+    expect(lazyMdxInteractivePlaceholder("UvmPolicyVisualizer")).toMatchObject({ height: 1382, tabletHeight: 1885 });
+    expect(lazyMdxInteractivePlaceholder("TimeSlotRegionMap")).toMatchObject({ height: 686, tabletHeight: 637 });
+    expect(lazyMdxInteractivePlaceholder("ObjectHandleVisualizer", { scenario: "aliasing", scenarios: ["aliasing"] }).tabletHeight).toBe(1096);
+  });
+
+  it("falls back to the wider height where nothing was measured, and to an instance's own height", () => {
+    expect(lazyMdxInteractivePlaceholder("SystemVerilogDataTypesAnimation").tabletHeight).toBe(800);
+    expect(lazyMdxInteractivePlaceholder("ScenarioSorter").tabletHeight).toBe(lazyMdxInteractiveMeta.ScenarioSorter!.height);
+    expect(lazyMdxInteractivePlaceholder("UvmPolicyVisualizer", { placeholderHeight: 1400 }).tabletHeight).toBe(1400);
+    expect(lazyMdxInteractivePlaceholder("UvmPolicyVisualizer", { placeholderHeight: 1400, placeholderTabletHeight: "1900" })).toMatchObject({
+      height: 1400,
+      tabletHeight: 1900,
+      midHeight: 1400,
+    });
+    expect(lazyMdxInteractivePlaceholder("UvmPolicyVisualizer", { placeholderTabletHeight: -3 }).tabletHeight).toBe(1885);
+  });
+
+  it("keeps the tablet height prop away from the interactive", () => {
+    expect(interactiveComponentProps({ mode: "x", placeholderTabletHeight: 900 })).toEqual({ mode: "x" });
+  });
+
+  it("stores only positive whole tablet heights", () => {
+    for (const [name, meta] of Object.entries(lazyMdxInteractiveMeta)) {
+      for (const value of [meta?.tabletHeight, ...(meta?.variants ?? []).map((variant) => variant.tabletHeight)]) {
+        if (value === undefined) continue;
+        expect(Number.isInteger(value) && value > 0, name).toBe(true);
       }
     }
   });

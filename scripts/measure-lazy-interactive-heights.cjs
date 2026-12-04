@@ -58,8 +58,10 @@
  * Bands: desktop 1440x900; mid 1100x900 (inside MID_BAND 1024-1279, the width
  * the registry's midHeight comment says it was measured at); phone 390x844 at
  * device scale 3. Optional (not run by default): tablet 768x1024, checked
- * against `height`, which also holds from 640 to 1023 px although it was
- * measured with the 1440 px column; ask for it with --bands ...,tablet. The phone band does not emulate touch by default, because the
+ * against `tabletHeight` (the 640 to 1023 px band, TABLET_BAND), and its two
+ * ends tablet640 and tablet1023; ask for them with --bands ...,tablet. Where
+ * the placeholder does not apply tabletHeight yet, the reserved height seen in
+ * the browser is `height`, and `rendered` is the value to record. The phone band does not emulate touch by default, because the
  * registry's phone heights were measured without it; --phone-touch adds
  * isMobile and touch (some interactives lay out differently on a coarse pointer).
  *
@@ -68,7 +70,10 @@
  *     [--base http://localhost:3000] [--out heights.json] \
  *     [--lessons <slug|mdx path>,...] [--tiers T1,T2,...] \
  *     [--bands desktop,mid,phone] [--tolerance 4] [--concurrency 3] \
- *     [--scroll-step 400] [--scroll-interval 300] [--phone-touch]
+ *     [--scroll-step 400] [--scroll-interval 300] [--phone-touch] [--block-prefetch]
+ * --base can be the live site (it runs the released code; component names are
+ * minified there, so the props are found by the shape of the slot's props).
+ * --block-prefetch refuses Next's prefetches of other routes.
  * A lesson slug is its path under content/curriculum without .mdx, e.g.
  * T1_Foundational/F2A_Core_Data_Types/index. Default: every lesson.
  * Exit status: 0 when every instance is within the tolerance, 1 when any is
@@ -85,13 +90,16 @@ const CONTENT = path.join(ROOT, "content", "curriculum");
 const REGISTRY = path.join(ROOT, "src", "components", "mdx", "lazy-mdx-interactives.ts");
 
 const USAGE =
-  "usage: node scripts/measure-lazy-interactive-heights.cjs [--base URL] [--out FILE.json] [--lessons a,b | --tiers T1,T2] [--bands desktop,mid,phone] [--tolerance PX] [--concurrency N] [--scroll-step PX] [--scroll-interval MS] [--phone-touch]";
+  "usage: node scripts/measure-lazy-interactive-heights.cjs [--base URL] [--out FILE.json] [--lessons a,b | --tiers T1,T2] [--bands desktop,mid,phone] [--tolerance PX] [--concurrency N] [--scroll-step PX] [--scroll-interval MS] [--phone-touch] [--block-prefetch]";
 
 const BANDS = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false, key: "height" },
   mid: { viewport: { width: 1100, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false, key: "midHeight" },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: false, hasTouch: false, key: "mobileHeight" },
-  tablet: { viewport: { width: 768, height: 1024 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false, key: "height" },
+  tablet: { viewport: { width: 768, height: 1024 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false, key: "tabletHeight" },
+  // The two ends of the 640 to 1023 px band (lesson column 592 and 975 px), for checking how far one value holds.
+  tablet640: { viewport: { width: 640, height: 900 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false, key: "tabletHeight" },
+  tablet1023: { viewport: { width: 1023, height: 900 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false, key: "tabletHeight" },
 };
 const DEFAULT_BANDS = ["desktop", "mid", "phone"];
 
@@ -112,6 +120,7 @@ function parseArgs(argv) {
       case "--scroll-step": opts.scrollStep = Number(value()); break;
       case "--scroll-interval": opts.scrollInterval = Number(value()); break;
       case "--phone-touch": BANDS.phone.isMobile = true; BANDS.phone.hasTouch = true; break;
+      case "--block-prefetch": opts.blockPrefetch = true; break;
       case "-h": case "--help": console.log(USAGE); process.exit(0); break;
       default: console.error(`unknown option ${arg}\n${USAGE}`); process.exit(2);
     }
@@ -181,7 +190,13 @@ function reservedSource(registry, name, props, band) {
   const meta = registry.lazyMdxInteractiveMeta[name] || {};
   const own = positivePixels(props[registry.PLACEHOLDER_HEIGHT_PROP]);
   const ownBand =
-    band === "mid" ? positivePixels(props[registry.PLACEHOLDER_MID_HEIGHT_PROP]) : band === "phone" ? positivePixels(props[registry.PLACEHOLDER_MOBILE_HEIGHT_PROP]) : undefined;
+    band === "mid"
+      ? positivePixels(props[registry.PLACEHOLDER_MID_HEIGHT_PROP])
+      : band === "phone"
+        ? positivePixels(props[registry.PLACEHOLDER_MOBILE_HEIGHT_PROP])
+        : band.startsWith("tablet")
+          ? positivePixels(props[registry.PLACEHOLDER_TABLET_HEIGHT_PROP])
+          : undefined;
   if (own !== undefined || ownBand !== undefined) return { source: "prop" };
   const variantIndex = meta.variants ? meta.variants.findIndex((v) => { try { return v.when(props); } catch { return false; } }) : -1;
   if (variantIndex >= 0) return { source: "variant", variant: variantIndex };
@@ -200,6 +215,34 @@ function stableStringify(value) {
 
 /** Installed on the hub page before the client-side navigation. */
 function installRecorders() {
+  /*
+   * The boxes laid out just before and just after a slot. A neighbouring slot
+   * is display: contents (no box of its own), so its children's union counts;
+   * an element with no box at all (display: none, such as the print-only next
+   * lesson line) is skipped; and a slot that is its parent's last or first
+   * box takes its parent's neighbour, because its margin can collapse through
+   * the parent and still move what follows (I-SV-9 ends on an interactive).
+   */
+  window.__lmiNeighbours = (slot) => {
+    const box = (el) => {
+      if (getComputedStyle(el).display !== "contents") {
+        const r = el.getBoundingClientRect();
+        return r.width === 0 && r.height === 0 && !el.getClientRects().length ? null : r;
+      }
+      const rects = [...el.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height > 0);
+      return rects.length ? { top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)) } : null;
+    };
+    const find = (start, step) => {
+      for (let el = start; el && el !== document.body; el = el.parentElement) {
+        for (let sib = el[step]; sib; sib = sib[step]) {
+          const b = box(sib);
+          if (b) return b;
+        }
+      }
+      return null;
+    };
+    return { prev: find(slot, "previousElementSibling"), next: find(slot, "nextElementSibling") };
+  };
   window.__lmi = { placeholders: [], shifts: [], pushAt: null, countFrom: null };
   const rec = window.__lmi;
   const seen = new WeakSet();
@@ -213,13 +256,7 @@ function installRecorders() {
     // The neighbours are laid out by the next frame; read the gap then, if the placeholder still shows.
     requestAnimationFrame(() => {
       if (!slot.querySelector("[data-interactive-placeholder]")) return;
-      // A neighbouring slot is display: contents (no box of its own), so take its children's union.
-      const box = (el) => {
-        if (getComputedStyle(el).display !== "contents") return el.getBoundingClientRect();
-        const rects = [...el.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height > 0);
-        return rects.length ? { top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)) } : null;
-      };
-      const prev = slot.previousElementSibling && box(slot.previousElementSibling), next = slot.nextElementSibling && box(slot.nextElementSibling);
+      const { prev, next } = window.__lmiNeighbours(slot);
       // A negative gap means a neighbour is not laid out yet (it renders later); leave the footprint unknown.
       if (prev && next && next.top - prev.bottom >= 0) entry.footprint = Math.round((next.top - prev.bottom) * 100) / 100;
     });
@@ -266,7 +303,12 @@ function readSlots() {
       const type = fiber.type;
       const fname = typeof type === "function" ? type.displayName || type.name : null;
       const mp = fiber.memoizedProps || {};
-      if (!slotProps && fname === "InteractiveSlot") slotProps = { height: mp.height, midHeight: mp.midHeight, mobileHeight: mp.mobileHeight, title: mp.title };
+      // A production build minifies component names, so the slot is also recognised by its props' shape.
+      const isSlot = fname === "InteractiveSlot" || (typeof type === "function" && mp.name === name && "componentProps" in mp && "cache" in mp);
+      if (!slotProps && isSlot) {
+        slotProps = { height: mp.height, midHeight: mp.midHeight, mobileHeight: mp.mobileHeight, tabletHeight: mp.tabletHeight, title: mp.title };
+        continue;
+      }
       if (fname === "LazyMdxInteractive" || (slotProps && mp.name === name && !("componentProps" in mp) && typeof type === "function")) {
         const { name: _n, ...rest } = mp;
         props = clean(rest);
@@ -293,13 +335,7 @@ function slotState(index) {
     top = Math.min(top, r.top);
     bottom = Math.max(bottom, r.bottom);
   }
-  // A neighbouring slot is display: contents (no box of its own), so take its children's union.
-  const box = (el) => {
-    if (getComputedStyle(el).display !== "contents") return el.getBoundingClientRect();
-    const rects = [...el.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height > 0);
-    return rects.length ? { top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)) } : null;
-  };
-  const prev = slot.previousElementSibling && box(slot.previousElementSibling), next = slot.nextElementSibling && box(slot.nextElementSibling);
+  const { prev, next } = window.__lmiNeighbours(slot);
   return {
     height: Number.isFinite(top) ? Math.round((bottom - top) * 100) / 100 : 0,
     footprint: prev && next ? Math.round((next.top - prev.bottom) * 100) / 100 : null,
@@ -316,6 +352,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function measurePage(browser, opts, lesson, band) {
   const cfg = BANDS[band];
   const context = await browser.newContext({ viewport: cfg.viewport, deviceScaleFactor: cfg.deviceScaleFactor, isMobile: cfg.isMobile, hasTouch: cfg.hasTouch, colorScheme: "light", reducedMotion: "no-preference" });
+  const target = `/curriculum/${lesson}`;
+  // Prefetches of other routes (the hub links every lesson) only add load, so they can be refused. The lesson's own
+  // prefetch is let through: a refused one makes the router fall back to a full page load, which shows no placeholder.
+  if (opts.blockPrefetch) {
+    await context.route("**/*", (route) => {
+      const request = route.request();
+      const headers = request.headers();
+      const prefetch = headers["next-router-prefetch"] || headers.purpose === "prefetch";
+      return prefetch && new URL(request.url()).pathname !== target ? route.abort() : route.continue();
+    });
+  }
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
@@ -323,7 +370,6 @@ async function measurePage(browser, opts, lesson, band) {
     await page.goto(`${opts.base}/curriculum`, { waitUntil: "networkidle", timeout: 120000 });
     await page.waitForFunction(() => window.next && window.next.router, null, { timeout: 60000 });
     await page.evaluate(installRecorders);
-    const target = `/curriculum/${lesson}`;
     await page.evaluate((t) => { window.__lmi.pushAt = performance.now(); window.next.router.push(t); }, target);
     await page.waitForFunction((t) => location.pathname === t && document.querySelector("[data-lesson-article]"), target, { timeout: 120000 });
     await page.evaluate(() => document.fonts.ready.then(() => true));
