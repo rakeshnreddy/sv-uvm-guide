@@ -8,7 +8,7 @@ Job `lesson-figures-1` on branch `figures/dynamic-structures`. File edited: `con
 | --- | --- | --- | --- | --- | --- |
 | 1 | `drawing@20` | Tray, conveyor, filing cabinet | done | 1 | PASS — every required gate passed |
 | 4 | `drawing@288` | Element strips for buffer[] and lens[] | done | 2 | PASS — every required gate passed |
-| 5 | `drawing@360` | Ragged rows and class-handle slots | pending | | |
+| 5 | `drawing@360` | Ragged rows and class-handle slots | done | 2 | PASS — every required gate passed |
 | 6 | `drawing@412` | Queue anatomy: two constant-time ends | pending | | |
 
 ## Line numbers
@@ -84,6 +84,27 @@ Caption contract after the redraw:
 
 Gate (`--only 'drawing@288'`): attempt 1 passed every gate; at full size the `x` letters were small and close to the hatch, so the knockout and the letter size were changed (attempt 2, also PASS: G5 124 texts, min 5.90:1; 112 marks, min 4.31:1; G17 16 views, 0 findings). Captures: `test-results/design-previews/codex/F2B_Dynamic_Structures/draw/lesson-figures-1/v4-final/` (attempt 1 in `v4-a1/`). Looked at 390 and 1440 in both themes at full size: every word present; the `x` letters are larger than before and on a clean ground.
 
+## Visual 5 · Ragged rows and class-handle slots · `drawing@360`
+
+One idea: sizing the outer dimension leaves every row unsized until it is sized on its own, and `new[N]` on class handles makes null handles, not objects. No focal part (two points of equal weight); the report's `drawing@360 — no focal part:` line is what the gate reads, and it matches again because the visual is back on line 360.
+
+What changed: the outer array is drawn as what it is, three slots `rows[0]`, `rows[1]`, `rows[2]` (neutral glass plates) in a narrow well, each with a short leader to its row. Two columns under the two statements, split by a dotted rule: under `rows = new[3];` every row is a hollow dashed frame `unsized`; under `rows[0] = new[4];` row 0 holds four neutral default cells and rows 1 and 2 stay hollow dashed frames `empty, unsized`. Below, in a second well, the three handle slots are neutral glass plates reading `null`, each with a short stub that ends in a bar (a handle that points at nothing). Cyan (row 0) and amber (the null handles) are gone: a null handle is not Z, and these zeros are defaults nothing wrote, drawn like the defaults of visual 1. On a phone the first statement is set right-aligned against the rule so the two statements do not read as one line.
+
+Caption contract after the redraw:
+
+| Sentence (source) | What makes it true now |
+| --- | --- |
+| "`rows = new[3];` creates three empty rows, then `rows[0] = new[4];` sizes row 0 (§7.5.1)" (prose, line 358) | Left column: three hollow dashed frames; right column: row 0 is four cells. |
+| "If the elements are class handles, `new[N]` creates N `null` handles, not N objects." (prose) | Three handle slots reading `null`, each stub ending in a bar; no object is drawn. |
+| "rows = new[3] creates three empty, unsized subarrays" (description) | Three hollow frames with no fill, reading `unsized`. |
+| "rows[0] = new[4] gives row 0 four 0 cells while rows 1 and 2 remain empty and unsized" (description) | Right column: four `0` cells in row 0; `empty, unsized` hollow frames in rows 1 and 2. |
+| "Below, new[3] on a class-handle array allocates three null handles, with no objects." (description) | The handle well sits below the rows well; `3 handles, no objects` beside the slots. |
+| "Sizing the outer dimension leaves dynamic subarrays unsized until you size each row on its own (§7.5.1)" (caption) | The two columns, before and after `rows[0] = new[4];`, with only row 0 changed. |
+| "sizing an array of class handles allocates handles initialized to `null`, not objects" (caption) | The `null` slots. |
+| Report note: an unsized row stays a hollow frame with nothing in it, no fill | All five unsized frames are `fill="none"` with a dashed outline and no shadow. |
+
+Gate (`--only 'drawing@360'`): attempt 1 passed every gate; at 390 the slot plates were tight around `rows[0]` and the two statements ran together, so the plates were widened and the first statement moved against the rule (attempt 2, also PASS: G5 80 texts, min 7.50:1; 84 marks, min 6.16:1). One capture of attempt 1 (390, light) failed with "Execution context was destroyed" (the page reloaded under it); it was retaken alone and passed. Captures: `test-results/design-previews/codex/F2B_Dynamic_Structures/draw/lesson-figures-1/v5-final/`. Looked at 390 and 1440 in both themes at full size: every word present, no overlap.
+
 ## Self-review checklist
 
 Rules as numbered in section 3 of `CODEX-TASK-2-2026-11-20.md`.
@@ -92,7 +113,7 @@ Rules as numbered in section 3 of `CODEX-TASK-2-2026-11-20.md`.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 · Tray, conveyor, filing cabinet | new viewBoxes (600 × 375, 336 × 390); looked at 390, 768, 1280, 1440 in both themes; G11 and G12 pass | two compositions; text 12 to 14.5 units in the column, 11.5 to 12.5 on a phone; G6: 0 under 11 px at 390 | ok: no legend; ✕ and ✓ notes carry their colour beside the part | contract above, every sentence true | panels and containers are wells; cells, drawers and the post are lit objects (card base, gradient body, rim, shadow) | before 10.5 units capped at 420 px (≈10.3 px at 390); now ≥ 11.6 px at 390 and ≥ 12.4 px at 1280; G5 min text 5.70:1 | ok: hand-drawn | cyan (copied), amber (stop), violet (keys) removed; indigo values, neutral defaults, keys, belt and stop, rose lost item | ok: no states | ok: no glow (no focal part) | ok: no ramp | no title strip; all 34 strings in order (G2: 0 differences) |
 | 4 · Element strips for buffer[] and lens[] | new viewBoxes (600 × 276, 336 × 234); looked at 390, 768, 1280, 1440 in both themes; G11 and G12 pass | two compositions; G6: 0 under 11 px at 390 | ok: no legend; the ✕ note is rose beside the rose row | contract above, every sentence true; "hatched and dashed" kept on every x cell | buffer and lens strips sit in two wells; cells are lit objects; the focal row is raised (shadow 6) | before 10.5 units capped at 420 px and the `x` on the hatch; now larger, `x` on a knockout; G5 min text 5.90:1 | ok: hand-drawn | cyan (values) changed to indigo (multi-bit value); x stays rose with its hatch; `'{}` frame neutral | ok: no states | glow under the focal row only; its dashed outline measured ≥ 3:1 (G17: 0 findings) | ok: no ramp | no title strip; all 32 strings in order (G2: 0 differences) |
-| 5 · Ragged rows and class-handle slots | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+| 5 · Ragged rows and class-handle slots | new viewBoxes (600 × 234, 336 × 217); looked at 390, 768, 1280, 1440 in both themes; G11 and G12 pass | two compositions; G6: 0 under 11 px at 390 | ok: no legend, no hue | contract above, every sentence true; unsized rows stay hollow | two wells; the outer array is a well of slots; cells, slots and handles are lit objects; the unsized frames stay flat on purpose | before 10.5 units capped at 420 px; now larger at every width; G5 min text 7.50:1 | ok: hand-drawn | cyan (row 0) and amber (null handles) removed: no part here has a protected meaning, so all neutral; told apart by solid object against hollow dashed frame | ok: no states | ok: no glow (no focal part) | ok: no ramp | no title strip; all 20 strings in order (G2: 0 differences) |
 | 6 · Queue anatomy: two constant-time ends | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
 
 ## Shared checks
