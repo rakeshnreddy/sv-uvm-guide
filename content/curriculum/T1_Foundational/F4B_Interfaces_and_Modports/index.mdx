@@ -309,7 +309,7 @@ endmodule
   ]}
   placeholderHeight={641}
   placeholderMidHeight={661}
-  placeholderMobileHeight={681}
+  placeholderMobileHeight={681} placeholderTabletHeight={661}
 />
 
 **Modport Explorer.** Pick each view below and read the arrows from that module's side: ◀ means the signal flows *into* the module (`input`), ▶ means the module drives it (`output`). Then, before you reveal anything, **predict** what the tool does with `bus.ready <= 1'b1;` inside the module that uses the `master` view: does it compile, fail before simulation starts, or fail when the line runs?

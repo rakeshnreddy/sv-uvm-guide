@@ -1,10 +1,12 @@
 import React from "react";
+import { renderToString } from "react-dom/server";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   INTERACTIVE_FAILED_TEXT,
   INTERACTIVE_LOADING_TEXT,
+  INTERACTIVE_MIN_HEIGHT_CLASS,
   INTERACTIVE_STATE_CLASS,
   InteractiveBoundary,
   InteractivePlaceholder,
@@ -138,6 +140,32 @@ describe("InteractivePlaceholder", () => {
     expect(box).toHaveClass("lg:max-xl:min-h-[var(--interactive-height-md)]");
   });
 
+  it("reserves the 640 to 1023 px height in its own band, set after the 640 px-up rule", () => {
+    render(<InteractivePlaceholder title="Timescale lab" height={730} tabletHeight={910} midHeight={860} mobileHeight={900} />);
+    const box = document.querySelector<HTMLElement>("[data-interactive-placeholder]")!;
+    expect(box.style.getPropertyValue("--interactive-height-tablet")).toBe("910px");
+    expect(box).toHaveClass("sm:max-lg:min-h-[var(--interactive-height-tablet)]");
+    // The other bands keep their own values.
+    expect(box.style.getPropertyValue("--interactive-height")).toBe("730px");
+    expect(box.style.getPropertyValue("--interactive-height-md")).toBe("860px");
+    expect(box.style.getPropertyValue("--interactive-height-sm")).toBe("900px");
+    // Same specificity, so the tablet rule must come after sm: in the class list Tailwind sorts by variant.
+    const classes = INTERACTIVE_MIN_HEIGHT_CLASS.split(" ");
+    expect(classes.indexOf("sm:max-lg:min-h-[var(--interactive-height-tablet)]")).toBeGreaterThan(classes.indexOf("sm:min-h-[var(--interactive-height)]"));
+  });
+
+  it("falls back to the 640 px-up height in the tablet band when no tablet height is given", () => {
+    render(<InteractivePlaceholder title="Fork join visualizer" height={500} midHeight={540} mobileHeight={820} />);
+    const box = document.querySelector<HTMLElement>("[data-interactive-placeholder]")!;
+    expect(box.style.getPropertyValue("--interactive-height-tablet")).toBe("500px");
+  });
+
+  it("renders the same tablet variable on the server", () => {
+    const html = renderToString(<InteractivePlaceholder title="Timescale lab" height={730} tabletHeight={910} />);
+    expect(html).toContain("--interactive-height-tablet:910px");
+    expect(renderToString(<InteractivePlaceholder title="Timescale lab" height={730} />)).toContain("--interactive-height-tablet:730px");
+  });
+
   it("draws the same liquid glass frame as VisualFrame, in loading and in error", () => {
     render(<InteractivePlaceholder title="Timescale lab" height={730} />);
     expect(document.querySelector("[data-interactive-placeholder]")).toHaveClass("glass-liquid", "p-3", "sm:p-4", "md:p-6");
@@ -151,6 +179,17 @@ describe("InteractiveSlot passes the mid-band height to its placeholder", () => 
     render(<InteractiveSlot name="Slow" title="Slow" height={400} midHeight={520} mobileHeight={600} cache={cache} componentProps={{}} />);
     const box = document.querySelector<HTMLElement>("[data-interactive-placeholder]")!;
     expect(box.style.getPropertyValue("--interactive-height-md")).toBe("520px");
+  });
+
+  it("and the tablet-band height, or `height` when it has none", () => {
+    const cache = createLazyComponentCache({ Slow: () => new Promise<InteractiveModule>(() => {}) });
+    const { unmount } = render(
+      <InteractiveSlot name="Slow" title="Slow" height={400} tabletHeight={470} cache={cache} componentProps={{}} />,
+    );
+    expect(document.querySelector<HTMLElement>("[data-interactive-placeholder]")!.style.getPropertyValue("--interactive-height-tablet")).toBe("470px");
+    unmount();
+    render(<InteractiveSlot name="Slow" title="Slow" height={400} cache={cache} componentProps={{}} />);
+    expect(document.querySelector<HTMLElement>("[data-interactive-placeholder]")!.style.getPropertyValue("--interactive-height-tablet")).toBe("400px");
   });
 });
 
@@ -291,5 +330,13 @@ describe("the 1024 to 1279 px placeholder height", () => {
     const props = lazyMdxSlotProps("ObjectHandleVisualizer", { mode: "bug" });
     expect(props).toMatchObject({ name: "ObjectHandleVisualizer", height: 723, midHeight: 723, mobileHeight: 875 });
     expect(props.componentProps).toEqual({ mode: "bug" });
+  });
+
+  it("hands the slot the tablet height: measured, then the instance's own, then its own wider height", () => {
+    expect(lazyMdxSlotProps("UvmPolicyVisualizer", {})).toMatchObject({ height: 1382, tabletHeight: 1885 });
+    const own = lazyMdxSlotProps("AxiDeadlockSimulator", { placeholderHeight: 787, placeholderMobileHeight: 1292, placeholderTabletHeight: 857 });
+    expect(own).toMatchObject({ height: 787, tabletHeight: 857, mobileHeight: 1292 });
+    expect(own.componentProps).toEqual({});
+    expect(lazyMdxSlotProps("AxiDeadlockSimulator", { placeholderHeight: 787 }).tabletHeight).toBe(787);
   });
 });

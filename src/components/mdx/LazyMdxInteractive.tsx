@@ -147,19 +147,21 @@ const loaders = {
 export const lazyMdxComponentCache = createLazyComponentCache<LazyMdxInteractiveName>(loaders);
 
 /**
- * The slot's props, with the third reserved height for 1024 to 1279 px
- * (`midHeight`, see MID_BAND in lazy-mdx-interactives.ts), which the
- * placeholder applies as its min-height in that band.
+ * The slot's props, with the reserved heights for 1024 to 1279 px
+ * (`midHeight`, see MID_BAND in lazy-mdx-interactives.ts) and for 640 to
+ * 1023 px (`tabletHeight`, see TABLET_BAND), which the placeholder applies as
+ * its min-height in those bands.
  */
-export type LazyMdxSlotProps = InteractiveSlotProps<LazyMdxInteractiveName> & { midHeight: number };
+export type LazyMdxSlotProps = InteractiveSlotProps<LazyMdxInteractiveName> & { midHeight: number; tabletHeight: number };
 
 export function lazyMdxSlotProps(name: LazyMdxInteractiveName, props: MdxInteractiveProps): LazyMdxSlotProps {
-  const { title, height, midHeight, mobileHeight } = lazyMdxInteractivePlaceholder(name, props);
+  const { title, height, midHeight, tabletHeight, mobileHeight } = lazyMdxInteractivePlaceholder(name, props);
   return {
     name,
     title,
     height,
     midHeight,
+    tabletHeight,
     mobileHeight,
     cache: lazyMdxComponentCache,
     componentProps: interactiveComponentProps(props),
@@ -170,8 +172,8 @@ export function lazyMdxSlotProps(name: LazyMdxInteractiveName, props: MdxInterac
  * An MDX interactive by name: loaded on demand, inside an error boundary with
  * Retry, and held in place by its server HTML or a placeholder of its expected
  * height while its code loads (see InteractiveSlot). An instance can state its
- * own placeholder heights with `placeholderHeight`, `placeholderMidHeight` and
- * `placeholderMobileHeight`; those props are not passed on to the interactive.
+ * own placeholder heights with `placeholderHeight`, `placeholderMidHeight`,
+ * `placeholderTabletHeight` and `placeholderMobileHeight`; those props are not passed on to the interactive.
  */
 export function LazyMdxInteractive({ name, ...props }: MdxInteractiveProps & { name: LazyMdxInteractiveName }) {
   return <InteractiveSlot {...lazyMdxSlotProps(name, props)} />;

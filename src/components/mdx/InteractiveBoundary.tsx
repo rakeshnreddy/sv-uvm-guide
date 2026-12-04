@@ -27,12 +27,21 @@ export interface InteractivePlaceholderProps {
    * columns leave the article narrowest; defaults to `height`.
    */
   midHeight?: number;
+  /**
+   * Expected height in px from 640 to 1023 px (TABLET_BAND), where the
+   * interactives' lg: layouts are still off; defaults to `height`.
+   */
+  tabletHeight?: number;
   className?: string;
 }
 
-/** The placeholder's min-height: phone height, then the 640 px-up height, then the 1024 to 1279 px band. */
+/**
+ * The placeholder's min-height: phone height, then the 640 px-up height, then
+ * the 640 to 1023 px band (emitted after the sm: rule, inside it), then the
+ * 1024 to 1279 px band.
+ */
 export const INTERACTIVE_MIN_HEIGHT_CLASS =
-  "min-h-[var(--interactive-height-sm)] sm:min-h-[var(--interactive-height)] lg:max-xl:min-h-[var(--interactive-height-md)]";
+  "min-h-[var(--interactive-height-sm)] sm:min-h-[var(--interactive-height)] sm:max-lg:min-h-[var(--interactive-height-tablet)] lg:max-xl:min-h-[var(--interactive-height-md)]";
 
 /**
  * Stands in for an interactive while its code loads (on a client-side
@@ -41,11 +50,12 @@ export const INTERACTIVE_MIN_HEIGHT_CLASS =
  * It is `aria-busy`, not a live region: a lesson with five interactives would
  * otherwise announce "Loading interactive" five times while the learner reads.
  */
-export function InteractivePlaceholder({ title, height, mobileHeight, midHeight, className }: InteractivePlaceholderProps) {
+export function InteractivePlaceholder({ title, height, mobileHeight, midHeight, tabletHeight, className }: InteractivePlaceholderProps) {
   const style = {
     "--interactive-height": `${height}px`,
     "--interactive-height-sm": `${mobileHeight ?? height}px`,
     "--interactive-height-md": `${midHeight ?? height}px`,
+    "--interactive-height-tablet": `${tabletHeight ?? height}px`,
   } as React.CSSProperties;
   return (
     <div

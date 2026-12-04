@@ -194,9 +194,9 @@ export const MID_BAND = { min: 1024, max: 1279 } as const;
  * `height` at 1023), summed |error| 47k px at 640 and 74k at 1023 against 70k
  * and 50k for `height`. Holding 4 px across the band needs narrower bands or a
  * height that follows the column width.
- * Not yet applied: the placeholder still reserves `height` in this band until
- * LazyMdxInteractive passes `tabletHeight` through InteractiveSlot and
- * InteractiveBoundary gives it a sm:max-lg: min-height.
+ * LazyMdxInteractive passes `tabletHeight` through InteractiveSlot to the
+ * placeholder, which applies it as a sm:max-lg: min-height
+ * (`--interactive-height-tablet`, falling back to `height`).
  */
 export const TABLET_BAND = { min: 640, max: 1023 } as const;
 
@@ -341,9 +341,9 @@ export function estimateQuestionCardHeights(props: Readonly<Record<string, unkno
  * test-results/closure-heights/): each opening's value is its rendered height
  * there, and every instance of an opening rendered at the same height. With
  * `height` alone only 274 of the 731 were within 4 px at 768; with these
- * values 713 are. The other 18 need a `placeholderTabletHeight` in their lesson:
- * 13 state their own heights there without a tablet one, and 5 question cards
- * are one line out on the estimate. Where nothing was measured the
+ * values 713 are. The other 18 state a `placeholderTabletHeight` in their
+ * lesson (their rendered height at 768): 13 state their own heights there, and
+ * 5 question cards are one line out on the estimate. Where nothing was measured the
  * value falls back to `height`.
  * Re-measure when one of them changes its layout.
  */

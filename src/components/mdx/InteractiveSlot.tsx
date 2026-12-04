@@ -50,6 +50,8 @@ export interface InteractiveSlotProps<Name extends string> {
   mobileHeight?: number;
   /** Expected height in px from 1024 to 1279 px (the narrow three-column band); defaults to `height`. */
   midHeight?: number;
+  /** Expected height in px from 640 to 1023 px (the tablet band); defaults to `height`. */
+  tabletHeight?: number;
   cache: LazyComponentCache<Name>;
   componentProps: InteractiveProps;
 }
@@ -67,6 +69,7 @@ export function InteractiveSlot<Name extends string>({
   height,
   mobileHeight,
   midHeight,
+  tabletHeight,
   cache,
   componentProps,
 }: InteractiveSlotProps<Name>) {
@@ -85,7 +88,13 @@ export function InteractiveSlot<Name extends string>({
     snapshot && attempt === 0 ? (
       <ServerMarkup html={snapshot} />
     ) : (
-      <InteractivePlaceholder title={title} height={height} mobileHeight={mobileHeight} midHeight={midHeight} />
+      <InteractivePlaceholder
+        title={title}
+        height={height}
+        mobileHeight={mobileHeight}
+        midHeight={midHeight}
+        tabletHeight={tabletHeight}
+      />
     );
 
   return (

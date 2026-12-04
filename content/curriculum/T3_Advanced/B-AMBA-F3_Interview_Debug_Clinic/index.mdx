@@ -391,7 +391,7 @@ Trick questions usually hide one of three things: an off-by-one encoding, a phas
 
 **Try rule 1 in the deadlock experiment.** This model checks a write against a wait-for graph. It opens on the *Classic W/AW deadlock* preset: the master's `WVALID` waits for `AWREADY`, and the slave's `AWREADY` waits for `WVALID`. **Predict** the outcome before you reveal it. Then pick *Latent violation* (the same master against a slave whose `AWREADY` waits only for `AWVALID`) and predict again.
 
-<AxiDeadlockSimulator placeholderHeight={787} placeholderMobileHeight={1292} />
+<AxiDeadlockSimulator placeholderHeight={787} placeholderMobileHeight={1292} placeholderTabletHeight={857} />
 
 <details>
 <summary>Show the deadlock debrief</summary>
