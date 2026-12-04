@@ -195,3 +195,17 @@ it("accepts only exact released-baseline findings and limits cleared rows to the
   expect(releaseStatus(gates, [existing], [existing, other]).cleared).toEqual([other]);
   expect(gates.G11.status).toBe("PASS");
 });
+
+it("keeps an exception recorded at the released baseline's base when a run uses a newer base", async () => {
+  const { matchException } = await import("../../scripts/figure-gates/released.cjs");
+  const exception = {
+    gate: "G5", lesson: "F1A", base: "released", figure: "ShiftLeftTimeline",
+    width: 1440, theme: "dark", element: "passed tape-out", value: 1.45,
+  };
+  const finding = { figure: "ShiftLeftTimeline", label: "passed tape-out", width: 1440, theme: "dark", line: 886 };
+  const query = { gate: "G5", lesson: "F1A", finding, value: 1.449 };
+  expect(matchException([exception], { ...query, bases: ["newer"] })).toBeNull();
+  expect(matchException([exception], { ...query, bases: ["newer", "released"] })).toBe(exception);
+  expect(matchException([exception], { ...query, bases: ["newer", "released"], value: 1.2 })).toBeNull();
+  expect(matchException([exception], { ...query, bases: ["released"], finding: { ...finding, theme: "light" } })).toBeNull();
+});

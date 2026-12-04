@@ -31,6 +31,27 @@ function releasedFindings(gates, crops = new Map()) {
   return [...findings.values()];
 }
 
+// The exception that acknowledges a finding: the same gate, lesson, visual,
+// element, view and value, recorded at one of `bases` (the run's base, and for
+// a released lesson the base its released baseline was recorded at).
+function matchException(exceptions, { gate, lesson, bases, finding, value }) {
+  return exceptions.find(
+    (e) =>
+      e.gate === gate &&
+      e.lesson === lesson &&
+      bases.includes(e.base) &&
+      e.element === (finding.label ?? finding.token) &&
+      e.figure === finding.figure &&
+      e.file === finding.file &&
+      (e.line === finding.line || (e.line == null && (gate === "G5" || gate === "G6"))) &&
+      e.width === finding.width &&
+      e.theme === finding.theme &&
+      (typeof value === "number"
+        ? Math.abs(e.value - value) < 0.025
+        : e.value === value),
+  ) || null;
+}
+
 function releaseStatus(gates, findings, baseline, visual) {
   const byKey = new Map(baseline.map(finding => [key(finding), finding]));
   const seen = new Set(findings.map(key));
@@ -60,4 +81,4 @@ function writeReleasedBaseline(file, { lesson, base, head, gates, findings, deci
   return true;
 }
 
-module.exports = { releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline };
+module.exports = { matchException, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline };

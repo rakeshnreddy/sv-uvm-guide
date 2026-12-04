@@ -17,7 +17,7 @@ const { inspectBrowser } = require("./figure-gates/browser.cjs");
 const { allWidths, auditGates, auditResults, requireServer, selectVisuals } =
   require("./figure-gates/audit.cjs");
 const { git, files, repoAt, run } = require("./figure-gates/repository.cjs");
-const { releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline } = require("./figure-gates/released.cjs");
+const { matchException, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline } = require("./figure-gates/released.cjs");
 
 const plan = "docs/planning/site-design-refresh-2026-11-10";
 const fixedTests = [
@@ -490,22 +490,13 @@ async function main() {
     decisions = [],
     existingPalette = [];
   const exceptions = require("./figure-gates.exceptions.json");
+  // An exception recorded at the released baseline's base still describes the
+  // released code when a later run of that lesson compares with a newer base.
+  const exceptionBases = [base];
+  if (released && fs.existsSync(releaseFile))
+    exceptionBases.push(JSON.parse(fs.readFileSync(releaseFile, "utf8")).base);
   function acknowledge(gate, finding, value) {
-    const entry = exceptions.find(
-      (e) =>
-        e.gate === gate &&
-        e.lesson === slug &&
-        e.base === base &&
-        e.element === (finding.label ?? finding.token) &&
-        e.figure === finding.figure &&
-        e.file === finding.file &&
-        (e.line === finding.line || (e.line == null && (gate === "G5" || gate === "G6"))) &&
-        e.width === finding.width &&
-        e.theme === finding.theme &&
-        (typeof value === "number"
-          ? Math.abs(e.value - value) < 0.025
-          : e.value === value),
-    );
+    const entry = matchException(exceptions, { gate, lesson: slug, bases: exceptionBases, finding, value });
     if (entry) known.push({ ...entry, measured: value });
     return Boolean(entry);
   }
