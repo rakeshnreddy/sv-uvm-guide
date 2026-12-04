@@ -27,7 +27,7 @@ export const valueStyles: Record<FourStateKind, { className: string; cue: string
   },
   unknown: {
     className:
-      "border-rose-500/80 text-rose-700 dark:text-rose-200 bg-[repeating-linear-gradient(135deg,rgba(244,63,94,0.18)_0_4px,transparent_4px_8px)]",
+      "border-rose-500/80 text-rose-800 dark:text-rose-200 bg-[repeating-linear-gradient(135deg,rgba(244,63,94,0.18)_0_4px,transparent_4px_8px)]",
     cue: "unknown (X)",
   },
   highz: {

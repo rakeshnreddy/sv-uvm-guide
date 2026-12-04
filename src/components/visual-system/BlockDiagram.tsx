@@ -488,6 +488,20 @@ export function DiagramScrollFrame({
   );
 }
 
+/**
+ * Baseline of a port's label; every label is written inside the port's own box.
+ * On a container's left or right side a line usually reaches the port from
+ * inside (mon.ap to agt.ap), along the label's row, so the label is lifted
+ * above that wire (baseline 6 above the port). A part's lines arrive from
+ * outside, so its side labels stay level with the port, clear of the part's
+ * own label and sublabel. Top and bottom labels sit below or above the glyph.
+ */
+export function portLabelBaseline(side: DiagramPort["side"], at: Point, onContainer = false): number {
+  if (side === "top") return at[1] + 16;
+  if (side === "bottom") return at[1] - 9;
+  return onContainer ? at[1] - 6 : at[1] + 3;
+}
+
 function PortGlyph({ port, at }: { port: DiagramPort; at: Point }) {
   const [x, y] = at;
   const cls = cn(
@@ -850,7 +864,7 @@ export function BlockDiagram({
             if (!node) return null;
             const at = portPosition(port, node);
             const labelX = port.side === "left" ? at[0] + 9 : port.side === "right" ? at[0] - 9 : at[0];
-            const labelY = port.side === "top" ? at[1] + 16 : port.side === "bottom" ? at[1] - 9 : at[1] + 3;
+            const labelY = portLabelBaseline(port.side, at, Boolean(node.container));
             const anchor = port.side === "left" ? "start" : port.side === "right" ? "end" : "middle";
             return (
               <g key={port.id}>
