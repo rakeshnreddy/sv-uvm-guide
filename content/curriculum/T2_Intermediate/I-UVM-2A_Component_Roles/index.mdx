@@ -396,7 +396,7 @@ A **monitor** watches one interface and turns signal activity into transactions.
 <figcaption className="mt-2 text-sm text-muted-foreground">{"Read left to right; the loop repeats at every rising edge. The code below is the same three steps; the reset check, which skips samples taken while rst_n is not 1, is left out of the picture."}</figcaption>
 </figure>
 
-1. **Sample** the bus once per clock edge through `mon_cb`, a clocking block with only inputs. With the default input skew, `#1step`, every signal is read as it was just before the edge, the same values the DUT's flops capture at that edge (IEEE 1800-2023 §14.4, §14.13).
+1. **Sample** the bus once per clock edge through `mon_cb`, a clocking block with only inputs. With the default input skew, `#1step`, every signal is read as it was just before the edge, the same values the DUT's flops capture at that edge (IEEE 1800-2023 §14.3 for the default skew, §14.4 for what a skew means, §14.13).
 2. **Build a new item** whenever the samples show a complete transfer: here, `valid` and `ready` both 1.
 3. **Publish** the item with `ap.write(t)`. This is a labelled preview of analysis ports: `write` is a function, so it returns in zero time, and every connected component receives the same handle ([I-UVM-2B](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index)).
 
@@ -1189,7 +1189,7 @@ Timing rules follow from where the read happens. A setting made after the agent'
 ### Expert: monitor sampling skew
 
 A monitor's clocking block decides *which* value of each signal it sees at an edge. (A **time slot** is all the activity at one simulation time; the standard divides it into ordered regions, among them Preponed, Active, NBA and Observed, as [F3B](/curriculum/T1_Foundational/F3B_Scheduling_Regions/index) teaches.)
-- `#1step` (the default input skew) samples the value the signal had at the end of the previous time slot, just before the edge (IEEE 1800-2023 §14.4).
+- `#1step` (the default input skew) samples the value the signal had at the end of the previous time slot, just before the edge (IEEE 1800-2023 §14.3 sets 1step as the default; §14.4 defines input skews).
 - An explicit `#0` input skew samples in the Observed region of the edge's time slot, after the design's nonblocking assignments for that edge have updated (§14.4, §14.13).
 
 <TimingDiagram
@@ -1584,7 +1584,7 @@ The log ends with `SCB_SUMMARY matches=4 mismatches=0 pending=0` and `UVM_ERROR 
   - §12.2.10.1 `uvm_analysis_port`, §12.2.10.2 `uvm_analysis_imp`, Annex B.5.22 (`` `uvm_analysis_imp_decl ``); §5.5.2.9 `get_connected_to`, §5.5.2.10 `get_provided_to`;
   - Annex C.4.2 `uvm_config_db`; Annex F.2.1.7 `uvm_active_passive_enum`; Annex F.7.3.3 `set_timeout`; Annex F.7.4.2 `print_topology`; Annex G.2.8 `+uvm_set_config_int` and `+uvm_set_config_string`.
 - uvm-core 2020.3.1 implementation details: `src/comps/uvm_agent.svh` (how `is_active` is read), `src/macros/uvm_resource_defines.svh` (`` `uvm_resource_enum_read ``), `src/comps/uvm_driver.svh` (`DRVCONNECT`), `src/base/uvm_root.svh` (`print_topology`, `set_enable_print_topology`), `src/base/uvm_phase_hopper.svh` (the timeout watchdog and its `PH_TIMEOUT` wording), `src/macros/uvm_global_defines.svh` (`` `UVM_DEFAULT_TIMEOUT `` = 9200 s), `src/base/uvm_port_base.svh` (`debug_connected_to`), `src/seq/uvm_sequence_base.svh` (the `[SEQ]` fatal for a missing sequencer).
-- IEEE 1800-2023: §3.14.2.3 (an error when some design elements have a time unit and precision specified and others do not); §5.8 (time literals are scaled to the current time unit); §6.8 (initializing a variable in its declaration); §8.20 (an override keeps the argument names); §9.4.2, §9.4.3 (event expressions on class properties; the wait statement); §14.3 (clocking blocks); §14.4 (input and output skews); §14.13 (input sampling); §14.16 and §14.16.2 (synchronous drives, and clocking outputs on variables versus nets); §19.4 (covergroups in classes); §23.3.3.2 (a variable on an output port implies a continuous assignment); §25.9 (virtual interfaces).
+- IEEE 1800-2023: §3.14.2.3 (an error when some design elements have a time unit and precision specified and others do not); §5.8 (time literals are scaled to the current time unit); §6.8 (initializing a variable in its declaration); §8.20 (an override keeps the argument names); §9.4.2, §9.4.3 (event expressions on class properties; the wait statement); §14.3 (clocking blocks and their default skews); §14.4 (input and output skews); §14.13 (input sampling); §14.16 and §14.16.2 (synchronous drives, and clocking outputs on variables versus nets); §19.4 (covergroups in classes); §23.3.3.2 (a variable on an output port implies a continuous assignment); §25.9 (virtual interfaces).
 
 **Prerequisites:** [I-UVM-1B: The UVM Factory](/curriculum/T2_Intermediate/I-UVM-1B_The_UVM_Factory/index) for `type_id::create`; [I-UVM-1C: UVM Phasing](/curriculum/T2_Intermediate/I-UVM-1C_UVM_Phasing/index) for build, connect and run, and objections; [F4C: Clocking Blocks](/curriculum/T1_Foundational/F4C_Clocking_Blocks/index) for `drv_cb`, `mon_cb` and skews.
 
