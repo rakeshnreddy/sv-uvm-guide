@@ -27,7 +27,7 @@ const stateColor: Record<Bit4, string> = {
   '0': 'bg-slate-600',
   '1': 'bg-cyan-700',
   'x': 'bg-rose-600',
-  'z': 'bg-amber-600',
+  'z': 'bg-amber-700',
 };
 
 const TwoStateValues: Bit4[] = ['0', '1'];

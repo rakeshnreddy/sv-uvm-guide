@@ -1014,7 +1014,7 @@ function SorterGame({ deck, cardIds, binIds, title, prefix }: { deck: ScenarioDe
             data-testid={`${prefix}-next`}
             disabled={!complete}
             onClick={next}
-            className="min-h-10 rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white hover:bg-cyan-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+            className="min-h-10 rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isLast ? copy.finish : copy.next}
           </button>

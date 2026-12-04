@@ -134,7 +134,7 @@ const toOptions = (options: readonly ChoiceOption[], font: "mono" | "prose" = "m
 const codeLines = (text: string, owner?: CodeTraceLine["owner"]): CodeTraceLine[] => text.split("\n").map((t, i) => ({ text: t, key: `l${i}`, owner }));
 
 const primaryButton =
-  "inline-flex min-h-10 items-center rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+  "inline-flex min-h-10 items-center rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 const secondaryButton =
   "inline-flex min-h-10 items-center rounded-lg border border-border/70 bg-background px-3 text-sm text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 const toggleButton = (on: boolean) =>
