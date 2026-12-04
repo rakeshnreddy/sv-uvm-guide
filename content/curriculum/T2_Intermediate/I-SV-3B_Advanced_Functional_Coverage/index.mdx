@@ -312,7 +312,7 @@ if (cov.cg.get_inst_coverage() >= cov.cg.option.goal)
   break;                            // stop stimulus,
                                     // not the checks`}
   mistake="Treating 100% coverage as proof of correctness, ending the test from the collector with $finish, and closing holes by excluding them or by adding seeds without knowing the hit probability."
-  inTestbench="tb_top drives, checks and then samples each transaction, reads coverage per plan row, steers or stops the stimulus, and reports only after every check has run. In UVM (later), a monitor feeds a coverage subscriber and a scoreboard, and the test lets the scoreboard drain before the report."
+  inTestbench="tb_top drives, checks and then samples each transaction, reads coverage per plan row, steers or stops the stimulus, and reports only after every check has run. In UVM (later), a monitor feeds a coverage subscriber and a scoreboard, and a drain time, or a scoreboard objection raised in phase_ready_to_end, keeps the run phase open until the scoreboard has compared every item still in flight; only then does the report print."
 >
   <svg viewBox="0 0 300 150" role="img" aria-label="Two overlapping circles. The left circle is covered, the right circle is checked. Only the overlap, covered and checked, closes a plan row." style={{ width: "100%", maxWidth: 320 }}>
     <circle cx="110" cy="75" r="62" fill="rgba(6,182,212,0.14)" stroke="rgb(6,182,212)" strokeWidth="2" />
