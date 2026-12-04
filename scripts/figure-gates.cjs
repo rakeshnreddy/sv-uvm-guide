@@ -12,6 +12,8 @@ const {
   compareWords,
   loadEmbeds,
   literalColours,
+  classifyLineColours,
+  changedLineMap,
 } = require("./figure-gates/source.cjs");
 const { inspectBrowser } = require("./figure-gates/browser.cjs");
 const { allWidths, auditGates, auditResults, requireServer, selectVisuals } =
@@ -188,14 +190,10 @@ async function heights(names, url, art) {
   );
 }
 function changedLines(base, file) {
-  if (!git("ls-tree", base, "--", file).trim()) return () => true;
-  const ranges = [
-    ...git("diff", "--no-ext-diff", "--unified=0", base, "--", file).matchAll(
-      /^@@ .*? \+(\d+)(?:,(\d+))? @@/gm,
-    ),
-  ].map(([, start, length]) => [Number(start), Number(length ?? 1)]);
-  return (line) =>
-    ranges.some(([start, length]) => line >= start && line < start + length);
+  if (!git("ls-tree", base, "--", file).trim()) return null;
+  return changedLineMap(
+    git("diff", "--no-ext-diff", "--unified=0", base, "--", file),
+  );
 }
 
 function samples(matrix, acknowledge, kitNotes, isolated = false) {
@@ -488,7 +486,8 @@ async function main() {
   const known = [],
     kitNotes = [],
     decisions = [],
-    existingPalette = [];
+    existingPalette = [],
+    shadeOnly = [];
   const exceptions = require("./figure-gates.exceptions.json");
   // An exception recorded at the released baseline's base still describes the
   // released code when a later run of that lesson compares with a newer base.
@@ -523,20 +522,59 @@ async function main() {
     (f) => f.startsWith("src/components/") && fs.existsSync(f),
   );
   for (const file of components) {
-    const changed = changedLines(base, file);
+    const changedMap = changedLines(base, file);
     const shared = /^src\/components\/(visual-system\/|mdx\/DiagramKit\.)/.test(
       file,
     );
-    for (const m of literalColours(fs.readFileSync(file, "utf8"))) {
-      const finding = { file, ...m };
-      if (shared) kitNotes.push({ ...finding, gate: "G7", value: m.token });
-      else if (!changed(m.line)) existingPalette.push(finding);
-      else if (!acknowledge("G7", finding, m.token)) literal.push(finding);
+    const currentSource = fs.readFileSync(file, "utf8");
+    const currentLines = currentSource.split(/\r?\n/);
+    const baseLines = changedMap
+      ? git("show", base + ":" + file).split(/\r?\n/)
+      : [];
+    const hitsByLine = new Map();
+    for (const m of literalColours(currentSource)) {
+      if (!hitsByLine.has(m.line)) hitsByLine.set(m.line, []);
+      hitsByLine.get(m.line).push(m);
+    }
+    for (const [line, hits] of hitsByLine) {
+      if (shared) {
+        for (const m of hits)
+          kitNotes.push({ file, ...m, gate: "G7", value: m.token });
+        continue;
+      }
+      if (changedMap && !changedMap.has(line)) {
+        for (const m of hits) existingPalette.push({ file, ...m });
+        continue;
+      }
+      for (const m of hits) {
+        if (!m.token.includes("\n")) continue;
+        const finding = { file, ...m };
+        if (!acknowledge("G7", finding, m.token)) literal.push(finding);
+      }
+      const baseLineNum = changedMap ? changedMap.get(line) : null;
+      const beforeLine = baseLineNum ? (baseLines[baseLineNum - 1] ?? "") : "";
+      const afterLine = currentLines[line - 1] ?? "";
+      const classified = classifyLineColours(beforeLine, afterLine);
+      for (const item of classified.unchanged)
+        existingPalette.push({ file, token: item.token, line });
+      for (const item of classified.shadeOnly)
+        shadeOnly.push({
+          file,
+          line,
+          token: item.token,
+          before: item.before,
+          after: item.after,
+        });
+      for (const item of classified.failed) {
+        const finding = { file, token: item.token, line };
+        if (!acknowledge("G7", finding, item.token)) literal.push(finding);
+      }
     }
   }
   G.G7 = result(
     !literal.length,
-    `${literal.length} new literal paints in lesson visuals and ${components.length} changed component files`,
+    `${literal.length} new literal paints in lesson visuals and ${components.length} changed component files` +
+      (shadeOnly.length ? ` (${shadeOnly.length} shade-only)` : ""),
     literal,
   );
   const jobs = {
@@ -769,6 +807,10 @@ async function main() {
     console.log(
       `NOTE G7 existing palette classes: ${existingPalette.length} on untouched lines (see JSON)`,
     );
+  for (const note of shadeOnly)
+    console.log(
+      `NOTE G7 shade-only ${note.file} @${note.line}: ${note.before} -> ${note.after}`,
+    );
   if (f1aReference && gates.G14?.status === "FAIL")
     console.log("SKIPPED G14 pixels — F1A is the approved reference without a before capture");
   for (const [id, g] of Object.entries(gates))
@@ -792,6 +834,7 @@ async function main() {
     known,
     kitNotes,
     existingPalette,
+    shadeOnly,
     summary,
   });
   console.log(summary + "; " + report);

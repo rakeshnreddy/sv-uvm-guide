@@ -56,18 +56,154 @@ function strings(node) {
   });
   return words.filter((s) => s.trim());
 }
-function literalColours(source) {
+const SVG_ID_RE =
+  /url\(\s*['"]?#[\w:.-]+['"]?\s*\)|(?:\bhref|\bid)\s*=\s*["']#?[\w:.-]+["']/gi;
+const LITERAL_COLOUR_RE =
+  /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})(?![\w-])|\b(?:rgb|hsl)a?\(\s*[-+.\d]|\b(?:bg|text|fill|stroke|border(?:-[trblxyse])?|from|via|to|ring(?:-offset)?|divide|outline|decoration|shadow|accent|caret|placeholder|gradient|underline-offset)-(?:slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)\b|\b(?:bg|text|fill|stroke|border(?:-[trblxyse])?|ring|from|via|to|shadow)-(?:black|white)\b/gi;
+const PALETTE_SHADE_RE =
+  /^(bg|text|fill|stroke|border(?:-[trblxyse])?|from|via|to|ring(?:-offset)?|divide|outline|decoration|shadow|accent|caret|placeholder|gradient|underline-offset)-(slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(50|[1-9]00|950)$/;
+const PALETTE_BW_RE =
+  /^(bg|text|fill|stroke|border(?:-[trblxyse])?|ring|from|via|to|shadow)-(black|white)$/;
+const VARIANT_PREFIX_RE =
+  /(?:^|[\s"'`(),;])(!?(?:(?:[^\s"'`{}(),;:[\]]+|\[[^\s"'`{}[\]]*\])+:)*!?)$/;
+const OPACITY_SUFFIX_RE =
+  /^(\/(?:\d+(?:\.\d+)?|\[[^\s"'`{}[\]#]+\]))?(?=$|[\s"'`{}(),;])/;
+
+function maskSvgIds(source) {
   // Only literal paint. SVG fragment references such as url(#abc) are IDs.
-  const withoutIds = source.replace(
-    /url\(\s*['"]?#[\w:.-]+['"]?\s*\)|(?:\bhref|\bid)\s*=\s*["']#?[\w:.-]+["']/gi,
-    (s) => " ".repeat(s.length),
-  );
-  const colour =
-    /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})(?![\w-])|\b(?:rgb|hsl)a?\(\s*[-+.\d]|\b(?:bg|text|fill|stroke|border(?:-[trblxyse])?|from|via|to|ring(?:-offset)?|divide|outline|decoration|shadow|accent|caret|placeholder|gradient|underline-offset)-(?:slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)\b|\b(?:bg|text|fill|stroke|border(?:-[trblxyse])?|ring|from|via|to|shadow)-(?:black|white)\b/gi;
-  return Array.from(withoutIds.matchAll(colour), (m) => ({
+  return source.replace(SVG_ID_RE, (s) => s.replace(/[^\r\n]/g, " "));
+}
+
+function literalColours(source) {
+  const withoutIds = maskSvgIds(source);
+  return Array.from(withoutIds.matchAll(LITERAL_COLOUR_RE), (m) => ({
     token: m[0],
     line: source.slice(0, m.index).split("\n").length,
   }));
+}
+
+function parseTailwindColourAt(text, index, token) {
+  const shadeMatch = PALETTE_SHADE_RE.exec(token);
+  const bwMatch = shadeMatch ? null : PALETTE_BW_RE.exec(token);
+  if (!shadeMatch && !bwMatch) return null;
+  const prefixMatch = VARIANT_PREFIX_RE.exec(text.slice(0, index));
+  if (!prefixMatch) return null;
+  const suffixMatch = OPACITY_SUFFIX_RE.exec(text.slice(index + token.length));
+  if (!suffixMatch) return null;
+  const variants = prefixMatch[1];
+  const opacity = suffixMatch[1] || "";
+  const full = variants + token + opacity;
+  if (shadeMatch) {
+    return {
+      kind: "shade",
+      key: `${variants}${shadeMatch[1]}-${shadeMatch[2]}`,
+      full,
+    };
+  }
+  return {
+    kind: "bw",
+    key: null,
+    full,
+  };
+}
+
+function scanLineColours(line) {
+  const withoutIds = maskSvgIds(String(line || ""));
+  return Array.from(withoutIds.matchAll(LITERAL_COLOUR_RE), (m) => ({
+    token: m[0],
+    parsed: parseTailwindColourAt(withoutIds, m.index, m[0]),
+  }));
+}
+
+function classifyLineColours(beforeLine = "", afterLine = "") {
+  const beforeTokens = scanLineColours(beforeLine)
+    .map((item) => item.parsed)
+    .filter((parsed) => parsed !== null);
+  const afterItems = scanLineColours(afterLine);
+  const used = new Array(beforeTokens.length).fill(false);
+  const matched = new Array(afterItems.length).fill(null);
+
+  // Pass 1: consume exact unchanged Tailwind palette tokens first so an
+  // unchanged sibling token (e.g., dark:text-sky-400) does not steal a shade match.
+  for (let i = 0; i < afterItems.length; i++) {
+    const parsed = afterItems[i].parsed;
+    if (!parsed) continue;
+    const matchIndex = beforeTokens.findIndex(
+      (b, idx) => !used[idx] && b.full === parsed.full,
+    );
+    if (matchIndex !== -1) {
+      used[matchIndex] = true;
+      matched[i] = {
+        kind: "unchanged",
+        before: beforeTokens[matchIndex].full,
+        after: parsed.full,
+      };
+    }
+  }
+
+  // Pass 2: match remaining numeric-shade tokens against unused base tokens
+  // with the same variant + utility prefix and hue name.
+  for (let i = 0; i < afterItems.length; i++) {
+    if (matched[i]) continue;
+    const parsed = afterItems[i].parsed;
+    if (!parsed || parsed.kind !== "shade") continue;
+    const matchIndex = beforeTokens.findIndex(
+      (b, idx) => !used[idx] && b.kind === "shade" && b.key === parsed.key,
+    );
+    if (matchIndex !== -1) {
+      used[matchIndex] = true;
+      matched[i] = {
+        kind: "shadeOnly",
+        before: beforeTokens[matchIndex].full,
+        after: parsed.full,
+      };
+    }
+  }
+
+  const shadeOnly = [];
+  const unchanged = [];
+  const failed = [];
+  for (let i = 0; i < afterItems.length; i++) {
+    const item = afterItems[i];
+    const hit = matched[i];
+    if (hit?.kind === "unchanged") {
+      unchanged.push({
+        token: item.token,
+        before: hit.before,
+        after: hit.after,
+      });
+    } else if (hit?.kind === "shadeOnly") {
+      shadeOnly.push({
+        token: item.token,
+        before: hit.before,
+        after: hit.after,
+      });
+    } else {
+      failed.push({ token: item.token });
+    }
+  }
+  return { shadeOnly, unchanged, failed };
+}
+
+function shadeOnlyChange(beforeLine = "", afterLine = "") {
+  const { shadeOnly, failed } = classifyLineColours(beforeLine, afterLine);
+  return shadeOnly.length > 0 && failed.length === 0;
+}
+
+function changedLineMap(diff = "") {
+  const map = new Map();
+  for (const [, oldStart, oldCount, newStart, newCount] of String(
+    diff,
+  ).matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)) {
+    const oStart = Number(oldStart);
+    const oCount = oldCount === undefined ? 1 : Number(oldCount);
+    const nStart = Number(newStart);
+    const nCount = newCount === undefined ? 1 : Number(newCount);
+    for (let i = 0; i < nCount; i++) {
+      map.set(nStart + i, i < oCount ? oStart + i : null);
+    }
+  }
+  return map;
 }
 function accessible(node, suffix = "") {
   const entries = [];
@@ -351,6 +487,9 @@ module.exports = {
   inspectSource,
   compareWords,
   literalColours,
+  classifyLineColours,
+  shadeOnlyChange,
+  changedLineMap,
   loadEmbeds,
   norm,
 };
