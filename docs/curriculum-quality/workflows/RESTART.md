@@ -118,9 +118,9 @@ Do not start a lesson with less than about 8 points of room under the line.
   inline code chips, deleting the old branches. (The 17 `TASKS.md` edits were approved and applied in `928d89cc`.)
 
 **Resume prompt for a new session** (start it after the reset on 2026-12-06 05:00 UTC, which is 2026-12-05 21:00
-Pacific): "Continue the sv-uvm-guide figure work from the 'Start here' block of
-docs/curriculum-quality/workflows/RESTART.md. Line: 50% of the weekly all-models limit; main loop on Opus; Fable
-only for bounded judgement stages. Start with stage A of that block."
+Pacific, with Opus picked in the model menu): the one unified prompt is
+`docs/curriculum-quality/workflows/RESUME-PROMPT.md`. Paste everything below its line. It replaces every earlier
+resume prompt, including the short one that stood here; the session that ends a week updates its dated facts.
 
 ## Earlier on 2026-12-04 (superseded by the block above)
 
