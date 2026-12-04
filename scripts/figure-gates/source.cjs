@@ -228,7 +228,7 @@ async function inspectSource(source, loaders = new Map()) {
         if (
           (kind === "kit" && a.name === "focus") ||
           (kind === "interactive" &&
-            /^placeholder(?:Mid|Mobile)?Height$/.test(a.name))
+            /^placeholder(?:Mid|Mobile|Tablet)?Height$/.test(a.name))
         ) {
           const jsx = require("@babel/parser").parseExpression(raw, {
             plugins: ["jsx"],
