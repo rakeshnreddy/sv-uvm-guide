@@ -24,31 +24,82 @@ This guide consolidates the strategic, instructional, and visual references used
 - **Quality bar:** Responsive on all breakpoints, keyboard accessible, linted/tested, telemetry-ready where relevant.
 
 ## 3. Curriculum Outline
+The order, tracks, prerequisites and milestones of every module come from `content/curriculum/curriculum.manifest.json`. `npm run generate:curriculum` reads it, rejects a folder or lesson the manifest does not list, and writes `src/lib/curriculum-data.tsx`, then the search index (`src/generated/search-index.json`). Old module paths redirect to their new homes through `content/curriculum/redirects.json`.
+
+Today the curriculum has 4 tiers, 74 modules and 112 lessons. Each module is a folder of lessons (`index.mdx` plus any extra lessons). Modules are **core** unless marked *elective*.
+
 | Tier | Module | Focus |
 | ---- | ------ | ----- |
-| **Tier 1 – Foundational** | F1 Why Verification? | Verification purpose and landscape. |
-|  | F2 Data Types | SystemVerilog scalar and aggregate types. |
-|  | F3 Procedural Constructs | Flow control, tasks/functions, process control. |
-|  | F4 RTL & Testbench Constructs | Interfaces, packages, clocking/program blocks. |
-| **Tier 2 – Intermediate** | I-SV-1 OOP for Verification | Classes, inheritance, polymorphism. |
+| **Tier 1 – Foundational** (14 modules, 19 lessons) | F1A The Cost of Bugs | Verification purpose and landscape: why a bug costs more at every stage it survives. |
+|  | F1B The Verification Mindset | Planning a block's verification; directed, constrained-random and formal methods; coverage. |
+|  | F1C Why SystemVerilog? | How Verilog, SystemVerilog and UVM relate; which language features solve which verification problems. |
+|  | F2A Core Data Types | SystemVerilog scalar and aggregate types; structs, unions and enums; operators and expressions. |
+|  | F2B Dynamic Data Structures | Dynamic arrays, queues and associative arrays for testbench data. |
+|  | F2C Procedural Code and Flow Control | Procedural blocks and flow control. |
+|  | F2D System Tasks and File I/O | System tasks and file I/O; tasks/functions; process control and interprocess communication. |
+|  | F2E Your First Self-Checking Testbench | A directed testbench that checks its own results. |
+|  | F3A Simulation Semantics | How a simulator advances time and runs processes. |
+|  | F3B Scheduling Regions | The event regions of a time slot. |
+|  | F3C Delta Cycles and Race Conditions | Delta cycles, races and how to avoid them. |
+|  | F4A Modules and Packages | Structuring designs with modules and packages. |
+|  | F4B Interfaces and Modports | Bundling signals with interfaces and modports. |
+|  | F4C Clocking and Program Blocks | Clocking/program blocks and race-free sampling and driving. |
+| **Tier 2 – Intermediate** (26 modules, 53 lessons) | I-SV-1 OOP for Verification | Classes, inheritance, polymorphism; constructors, copying, parameterized and abstract classes. |
+|  | I-SV-2A Constrained Randomization Fundamentals | Random variables, constraint blocks, `soft` and `solve…before`. |
+|  | I-SV-2B Advanced Constrained Randomization | Conditional and array constraints, randomization control, seeds and stability, solver debug. |
+|  | I-SV-3A Functional Coverage Fundamentals | Covergroups, coverpoints, bins, options and sampling. |
+|  | I-SV-3B Advanced Functional Coverage | Linking coverage to the plan, coverage APIs, the closure loop. |
 |  | I-SV-4A SVA Fundamentals | Assertions, assumptions, immediate vs. concurrent, properties. |
 |  | I-SV-4B Advanced Temporal Logic | Sequences, local variables, implication, multiclock assertions. |
 |  | I-SV-4C Checkers & Bind | IEEE Clause 17 checkers and attaching SVA via the bind directive. |
 |  | I-SV-5 Synchronization & IPC | Semaphores, mailboxes, events, and deadlock debugging. |
-|  | I-UVM-1 Core Concepts | UVM component taxonomy, factory overview. |
-|  | I-UVM-2 Base Class Library | Agents, drivers, sequencers, monitors. |
-|  | I-UVM-3 Component Communication | TLM ports, analysis FIFOs, objections. |
-|  | I-UVM-4 Factory & Overrides | `::type_id::create`, configuration DB, overrides. |
-|  | I-UVM-5 Phasing & Sync | Phase flow, objections, synchronization primitives. |
-| **Tier 3 – Advanced** | A-UVM-1 Advanced Sequencing | Virtual sequencers, arbitration, layered stimulus. |
-|  | A-UVM-2 Factory Deep Dive | Policy classes, factory diagnostics, best practices. |
+|  | I-SV-6 Compiler Directives & Generates | Macros, conditional builds and generate constructs. |
+|  | I-SV-7 DPI & Foreign Language Interfaces | Calling C reference models through DPI-C: type mapping, memory ownership, building the shared library. |
+|  | I-SV-9 Why UVM? | From a layered SystemVerilog testbench to UVM. |
+|  | I-UVM-1A Objects and Components | UVM component taxonomy; objects vs. components. |
+|  | I-UVM-1B The UVM Factory | `::type_id::create`, type and instance overrides, factory diagnostics. |
+|  | I-UVM-1C Phasing and Synchronization | Phase flow, objections, synchronization. |
+|  | I-UVM-1D Reporting and Run Control | Reporting, run control and the pass/fail verdict. |
+|  | I-UVM-2A Component Roles | Agents, drivers, sequencers, monitors in the testbench hierarchy. |
+|  | I-UVM-2B TLM Connections | TLM ports, analysis ports and FIFOs. |
+|  | I-UVM-2C Configuration and Resources | Configuration DB and resources. |
+|  | I-UVM-3A Sequences and Items | Basic sequences and sequence items. |
+|  | I-UVM-3C Your First Complete UVM Testbench | Putting the pieces together into one runnable environment. |
+|  | I-UVM-3B Advanced Sequencing and Layering | Sequencer-driver handshake, arbitration, sequence libraries, layering, virtual sequencers, interrupts (9 lessons). |
+|  | I-UVM-4 Policy Classes | What print, compare, copy and pack do; field-macro flags, `do_*` hooks and policy knobs. |
+|  | I-UVM-5 Container Classes | `uvm_pool`/`uvm_queue` vs. native containers; shared events and barriers. |
+|  | I-UVM-6 Recording Classes | Recording transactions into a transaction database next to the waveforms. |
+|  | I-SV-8 Power Intent and UPF *(elective)* | Power intent and UPF fundamentals. |
+| **Tier 3 – Advanced** (22 modules, 25 lessons) | A-UVM-6 Scoreboards and Reference Models | Reference-model scoreboards and end-of-test accounting. |
+|  | A-UVM-7 VIP Construction | Building reusable verification IP. |
 |  | A-UVM-5 UVM Callbacks | Registration, lifecycle, add/delete ordering, factory comparison. |
-|  | A-UVM-4 Register Layer (RAL) | Register models, backdoor/frontdoor access, mirroring. |
-| **Tier 4 – Expert** | E-CUST-1 Methodology Customization | Scaling teams, guidelines, custom phases. |
-|  | E-DBG-1 Advanced Debug | Transaction tracing, waveform strategy, failure triage. |
-|  | E-INT-1 UVM + Formal | Hybrid flows, assumptions/assertions alignment. |
+|  | A-UVM-8 Multi-Agent Topologies | Several agents in one environment, coordinated by virtual sequences. |
+|  | A-UVM-9 Reset and Error Injection | Reset handling mid-test and error injection. |
+|  | A-UVM-4A RAL Fundamentals | Register models, backdoor/frontdoor access, mirroring. |
+|  | A-UVM-4B Advanced RAL Techniques | Explicit vs. implicit prediction, frontdoor vs. backdoor, built-in register sequences. |
+|  | B-AMBA-1, B-AMBA-2 AMBA Families and Intuition | Comparing APB, AHB-Lite, AXI4, AXI4-Lite, AXI4-Stream, ACE and CHI; analogies for AHB and AXI. |
+|  | B-APB-1 APB Protocol & Verification | APB transfers and how to verify them. |
+|  | B-AHB-1 to B-AHB-3 AHB | Design and timing, pitfalls, verification methodology. |
+|  | B-AXI-1 to B-AXI-6 AXI | Channels and handshake, burst math, ordering and IDs, expert features, interconnect deadlocks, verification and performance. |
+|  | B-AMBA-F1 to B-AMBA-F3 AMBA Finishers | AHB↔AXI bridges, ACE/CHI coherency, an interview and debug clinic. |
+| **Tier 4 – Expert** (12 modules, 15 lessons) | E-DBG-1 Advanced Debug | Transaction tracing, waveform strategy, failure triage, hang triage. |
+|  | E-CUST-1 Methodology Customization | Scaling teams, guidelines, custom phases. |
 |  | E-PERF-1 Performance | Optimization tactics, parallel regressions. |
-|  | E-SOC-1 SoC Verification | Multi-IP integration, coherency, system scenarios. |
+|  | E-INT-1 UVM + Formal | Hybrid flows, assumptions/assertions alignment. |
+|  | E-PSS-1 Portable Stimulus Standard | One PSS 3.0 scenario model turned by a tool into a UVM virtual sequence and a C test. |
+|  | E-PWR-1 Power-Aware Verification | Power-aware UVM verification strategy. |
+|  | E-SOC-1 SoC Verification | Multi-IP integration, environment reuse, firmware and testbench, system scenarios, sign-off. |
+|  | E-EMU-1 Emulation-Aware Verification *(elective)* | Splitting an agent into an HDL-side BFM and an HVL-side proxy so the bench runs on an emulator. |
+|  | E-PYUVM-1 Python-Based Verification *(elective)* | cocotb tests and pyuvm environments in Python. |
+|  | E-UVM-ML-1 Multi-Language Verification *(elective)* | Connecting C++ or SystemC models to UVM: DPI, TLM-2 bridges, co-simulation. |
+|  | E-RISCV-1 RISC-V Verification *(elective)* | Random instruction programs, ISA coverage, trace and lock-step compare against an ISS, formal checks. |
+|  | E-AI-1 AI-Driven Verification *(elective)* | Machine-learning and LLM techniques for stimulus, closure and triage; reviewing AI-generated code. |
+
+Around the lessons:
+- **Milestones M0–M8:** nine testbench milestones, from a self-checking directed testbench (M0) to a subsystem or SoC capstone (M8). Each module lists the milestones it feeds in the manifest; names and the lab that practises each live in `src/lib/learning-paths.ts`. The `/projects` page gives one project brief per milestone.
+- **Learning routes:** three routes over the same modules (Junior, Practitioner, Expert), defined in `src/lib/learning-paths.ts` and shown on `/curriculum`. The placement quiz (`/quiz/placement`) suggests where to start.
+- **Labs:** 30 labs under `content/curriculum/labs/`, each described by a `lab.json` manifest and opened at `/practice/lab/[labId]`. All 30 are available; three have steps checked in the browser, the rest are self-checked.
+- **Other practice:** interactive models and exercises under `/practice` and `/exercises`, flashcards, the expert index (`/curriculum/expert-index`) and interview prep (`/interview-prep`).
 
 ## 4. Learning Blueprint & Recommended Resources
 - **SystemVerilog fundamentals:**
