@@ -266,4 +266,21 @@ describe("ArraySelectExplorer: query mode", () => {
     fireEvent.click(screen.getByRole("button", { name: /Check my predictions/ }));
     expect(screen.getByTestId("query-answer-$size")).toHaveTextContent("not a number, 'x or error");
   });
+
+  it("declares the column of the chosen dimension as the one focal part, and none beyond the last", () => {
+    render(<ArraySelectExplorer mode="query" />);
+    const layout = screen.getByRole("group", { name: /int f \[7:0\]: dimensions as nested columns/ });
+    const focal = () => Array.from(layout.querySelectorAll("[data-fig-focus]"), (e) => e.querySelector("p")?.textContent);
+    expect(layout).toHaveAttribute("data-fig-art");
+    expect(focal()).toEqual(["dim 1: [7:0] unpacked"]);
+    fireEvent.click(radio("Dimension number", "dimension 2"));
+    expect(focal()).toEqual(["dim 2: [31:0] packed"]);
+    fireEvent.click(radio("Dimension number", "3 (beyond the last)"));
+    expect(focal()).toEqual([]);
+    // Dimension 2 of exp_by_id is drawn as its own column; it stays the one focal part.
+    fireEvent.click(radio("Array", "bit [31:0] exp_by_id [int][$]"));
+    fireEvent.click(radio("Dimension number", "dimension 2"));
+    const exp = screen.getByRole("group", { name: /exp_by_id \[int\]\[\$\]: dimensions as nested columns/ });
+    expect(Array.from(exp.querySelectorAll("[data-fig-focus]"), (e) => e.querySelector("p")?.textContent)).toEqual(["dim 2: [$] queue"]);
+  });
 });
