@@ -9,7 +9,7 @@ Job `lesson-figures-1` on branch `figures/dynamic-structures`. File edited: `con
 | 1 | `drawing@20` | Tray, conveyor, filing cabinet | done | 1 | PASS — every required gate passed |
 | 4 | `drawing@288` | Element strips for buffer[] and lens[] | done | 2 | PASS — every required gate passed |
 | 5 | `drawing@360` | Ragged rows and class-handle slots | done | 2 | PASS — every required gate passed |
-| 6 | `drawing@412` | Queue anatomy: two constant-time ends | pending | | |
+| 6 | `drawing@412` | Queue anatomy: two constant-time ends | done | 2 | PASS — every required gate passed |
 
 ## Line numbers
 
@@ -105,6 +105,26 @@ Caption contract after the redraw:
 
 Gate (`--only 'drawing@360'`): attempt 1 passed every gate; at 390 the slot plates were tight around `rows[0]` and the two statements ran together, so the plates were widened and the first statement moved against the rule (attempt 2, also PASS: G5 80 texts, min 7.50:1; 84 marks, min 6.16:1). One capture of attempt 1 (390, light) failed with "Execution context was destroyed" (the page reloaded under it); it was retaken alone and passed. Captures: `test-results/design-previews/codex/F2B_Dynamic_Structures/draw/lesson-figures-1/v5-final/`. Looked at 390 and 1440 in both themes at full size: every word present, no overlap.
 
+## Visual 6 · Queue anatomy: two constant-time ends · `drawing@412`
+
+One idea: a queue has two constant-time ends, the front at index 0 and the back at `$`; the middle carries no such promise. No focal part (two ends of equal standing, set against the middle); the report's `drawing@412 — no focal part:` line is what the gate reads, and it matches again because the visual is back on line 412.
+
+What changed: the four elements are indigo cells in a queue body (a well); each end of the body has a port plate, and each end has two labelled arrows, one in (`push_front`, `push_back`) and one out (`pop_front`, `pop_back`). The two ends are mirror images, so neither leads: front block on the left, right-aligned against its port, back block on the right. `✓ O(1)` is emerald text at each end; nothing else takes emerald. Under the strip, the indices in mono; between `b` and `c` a dashed neutral tick, and under it the middle note. Cyan (cells) and amber (the tick) are gone.
+
+Caption contract after the redraw:
+
+| Sentence (source) | What makes it true now |
+| --- | --- |
+| "Index `0` is the front and `$` stands for the last index." (prose, line 410; caption) | `front (0)` stands at the left end, `back ($)` at the right; the indices `0`, `1`, `2`, `$ (3)` sit under the cells. |
+| "constant-time insertion and removal at either end" (prose) | An in-arrow and an out-arrow at each end, each next to its method name, and `✓ O(1)` under each end block. |
+| "four elements a, b, c, d at indices 0, 1, 2 and $" (description) | Four cells `a` to `d`, indices under them. |
+| "Left end is the front (index 0): push_front and pop_front, constant time. Right end is the back (index $): push_back and pop_back, constant time." (description) | The two mirrored end blocks with their arrows and `✓ O(1)`. |
+| "Middle insert(i) moves the tail and carries no constant-time promise." (description) | The dashed tick between `b` and `c` and `middle insert(i) / delete(i): shifts tail`, in neutral, with no ✓. |
+| "End operations and indexed element access are constant-time; middle `insert(i)` and `delete(i)` move the tail and carry no constant-time promise (§7.10)." (caption) | Same as the two rows above. |
+| Report, "Holds today": front left, back right, the tick under the middle | Kept. |
+
+Gate (`--only 'drawing@412'`): attempt 1 passed every gate; at 390 the arrows touched `push_front` and `push_back` and the middle tick read as a colon, so the arrows were shortened with wider gaps and the tick lengthened (attempt 2, also PASS: G5 72 texts, min 5.68:1; 68 marks, min 6.11:1). Captures: `test-results/design-previews/codex/F2B_Dynamic_Structures/draw/lesson-figures-1/v6-final/` (attempt 1 in `v6-a1/`). Looked at 390 and 1440 in both themes at full size: every word present, no overlap.
+
 ## Self-review checklist
 
 Rules as numbered in section 3 of `CODEX-TASK-2-2026-11-20.md`.
@@ -114,7 +134,7 @@ Rules as numbered in section 3 of `CODEX-TASK-2-2026-11-20.md`.
 | 1 · Tray, conveyor, filing cabinet | new viewBoxes (600 × 375, 336 × 390); looked at 390, 768, 1280, 1440 in both themes; G11 and G12 pass | two compositions; text 12 to 14.5 units in the column, 11.5 to 12.5 on a phone; G6: 0 under 11 px at 390 | ok: no legend; ✕ and ✓ notes carry their colour beside the part | contract above, every sentence true | panels and containers are wells; cells, drawers and the post are lit objects (card base, gradient body, rim, shadow) | before 10.5 units capped at 420 px (≈10.3 px at 390); now ≥ 11.6 px at 390 and ≥ 12.4 px at 1280; G5 min text 5.70:1 | ok: hand-drawn | cyan (copied), amber (stop), violet (keys) removed; indigo values, neutral defaults, keys, belt and stop, rose lost item | ok: no states | ok: no glow (no focal part) | ok: no ramp | no title strip; all 34 strings in order (G2: 0 differences) |
 | 4 · Element strips for buffer[] and lens[] | new viewBoxes (600 × 276, 336 × 234); looked at 390, 768, 1280, 1440 in both themes; G11 and G12 pass | two compositions; G6: 0 under 11 px at 390 | ok: no legend; the ✕ note is rose beside the rose row | contract above, every sentence true; "hatched and dashed" kept on every x cell | buffer and lens strips sit in two wells; cells are lit objects; the focal row is raised (shadow 6) | before 10.5 units capped at 420 px and the `x` on the hatch; now larger, `x` on a knockout; G5 min text 5.90:1 | ok: hand-drawn | cyan (values) changed to indigo (multi-bit value); x stays rose with its hatch; `'{}` frame neutral | ok: no states | glow under the focal row only; its dashed outline measured ≥ 3:1 (G17: 0 findings) | ok: no ramp | no title strip; all 32 strings in order (G2: 0 differences) |
 | 5 · Ragged rows and class-handle slots | new viewBoxes (600 × 234, 336 × 217); looked at 390, 768, 1280, 1440 in both themes; G11 and G12 pass | two compositions; G6: 0 under 11 px at 390 | ok: no legend, no hue | contract above, every sentence true; unsized rows stay hollow | two wells; the outer array is a well of slots; cells, slots and handles are lit objects; the unsized frames stay flat on purpose | before 10.5 units capped at 420 px; now larger at every width; G5 min text 7.50:1 | ok: hand-drawn | cyan (row 0) and amber (null handles) removed: no part here has a protected meaning, so all neutral; told apart by solid object against hollow dashed frame | ok: no states | ok: no glow (no focal part) | ok: no ramp | no title strip; all 20 strings in order (G2: 0 differences) |
-| 6 · Queue anatomy: two constant-time ends | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+| 6 · Queue anatomy: two constant-time ends | new viewBoxes (600 × 170, 336 × 135); looked at 390, 768, 1280, 1440 in both themes; G11 and G12 pass | two compositions; G6: 0 under 11 px at 390 | ok: no legend; `✓ O(1)` is its own label | contract above, every sentence true | the queue body is a well, the cells and the two port plates are lit objects | before 10.5 units capped at 420 px; now larger at every width; G5 min text 5.68:1 | ok: hand-drawn | cyan cells changed to indigo (multi-bit values); amber tick changed to neutral; emerald only on the ✓ text | ok: no states | ok: no glow (no focal part) | ok: no ramp | no title strip; all 18 strings in order (G2: 0 differences) |
 
 ## Shared checks
 
