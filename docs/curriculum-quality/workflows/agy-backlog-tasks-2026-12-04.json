@@ -1,0 +1,1666 @@
+[
+  {
+    "id": "KIT-OVERLAP-CI",
+    "backlog_row": 8,
+    "commit_subject": "Test every MDX and component BlockDiagram spec for container overlap",
+    "what": "TASKS.md row 8: run `containerOverlapWarnings` (src/components/visual-system/diagram-layout.ts) over every BlockDiagram spec in CI; it would have caught the I-SV-2B container overlap. Facts found before this brief: every MDX <ArchitectureDiagram> is already laid out by tests/lib/diagram-kit-content.test.ts through layoutGridDiagram, whose warnings include `container-overlap`, and `npm test` (vitest, all files) runs in CI (.github/workflows/quality-gates.yml, `npm run test:ci`). But that sweep hides findings listed in tests/lib/diagram-kit-known-issues.json, and React components that pass node specs straight to <BlockDiagram> are never checked. Do two things, in tests only: (1) in a NEW test file tests/lib/block-diagram-overlap.test.ts, assert that no MDX ArchitectureDiagram in content/curriculum has a `container-overlap` warning at all (no known-issues exemption for this code); reuse the MDX reading approach of diagram-kit-content.test.ts (you may export its helpers into a small shared module under tests/lib/ if that is cleaner, keeping diagram-kit-content.test.ts behaviour identical). (2) Run containerOverlapWarnings over the node specs of the components listed below wherever they are reachable WITHOUT editing src/: exported constants, or pure model functions in src/lib that build the nodes. For each component you cannot reach, add one line in a comment at the top of the new test naming it and why. Do not edit any file under src/.",
+    "read_first": [
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "tests/lib/diagram-layout.test.ts",
+      "tests/lib/selfcheck-bench-model.test.ts",
+      ".github/workflows/quality-gates.yml",
+      "src/components/curriculum/f1/CounterBenchLab.tsx",
+      "src/components/curriculum/interactives/TLMPortConnector.tsx",
+      "src/components/diagrams/AnimatedUvmTestbenchDiagram.tsx",
+      "src/components/diagrams/UvmVirtualSequencerDiagram.tsx",
+      "src/components/exercises/ScoreboardConnectorExercise.tsx",
+      "src/components/visualizers/PssIntentMapVisualizer.tsx",
+      "src/components/visualizers/TlmConnectionBuilderVisualizer.tsx",
+      "src/components/visuals/AnalysisBroadcastVisualizer.tsx",
+      "src/components/visuals/CallbackTimingVisualizer.tsx",
+      "src/components/visuals/FileReadCursorVisualizer.tsx",
+      "src/components/visuals/MultiAgentCoordinationVisualizer.tsx",
+      "src/components/visuals/RALPredictorVisualizer.tsx",
+      "src/components/visuals/ScoreboardMatchingVisualizer.tsx",
+      "src/components/visuals/SelfCheckBenchLab.tsx",
+      "src/components/visuals/VIPReuseVisualizer.tsx"
+    ],
+    "allowed": [
+      "tests/lib/block-diagram-overlap.test.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "tests/lib/diagram-kit-mdx.ts"
+    ],
+    "forbidden": [
+      "src/",
+      "tests/lib/diagram-kit-known-issues.json",
+      "package.json"
+    ],
+    "done_means": [
+      "tests/lib/block-diagram-overlap.test.ts exists and passes; it fails if any MDX ArchitectureDiagram or any covered component spec has a container-overlap warning",
+      "diagram-kit-content.test.ts still passes with the same behaviour",
+      "the uncovered components are named in the test's header comment with a reason",
+      "no file under src/ changed"
+    ],
+    "checks": [
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/block-diagram-overlap.test.ts",
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "eslint",
+        "paths": "changed"
+      },
+      {
+        "kind": "tsc"
+      }
+    ]
+  },
+  {
+    "id": "GATE-G7-SHADE-ONLY",
+    "backlog_row": 17,
+    "commit_subject": "Let figure gate G7 accept shade-only colour changes on a changed line",
+    "what": "TASKS.md row 17: gate G7 in scripts/figure-gates.cjs flags every literal colour class (found by `literalColours` in scripts/figure-gates/source.cjs) on a changed line of a changed component, so a contrast-only shade change in a released lesson's component (for example text-sky-600 to text-sky-700) fails it. Make G7 accept a change that only darkens or lightens the SAME hue: when a changed line's literal colour token has the same prefix (text-, bg-, border-, fill-, stroke-, ring-, from-, to-, via-, and any variant prefixes such as dark: or hover:) and the same hue name as a token on the corresponding line of the base version, and differs only in the numeric shade (and optional /opacity), record it as a shade-only note in the report instead of a G7 failure. Any other new literal colour still fails. Put the comparison in a pure, exported function in scripts/figure-gates/source.cjs (for example `shadeOnlyChange(beforeLine, afterLine)` or one that classifies tokens), call it from G7 in scripts/figure-gates.cjs using the base version of the file (the script already computes `changedLines(base, file)`; read the base text with `git show base:file` the way the script does elsewhere), and add unit tests in tests/scripts/figure-gates.test.ts covering: same hue darker, same hue lighter, opacity suffix, dark: variant, a hue change (still fails), a new token with no counterpart (still fails), and arbitrary values like text-[#123456] (still fail). Do not change any other gate and do not edit scripts/figure-gates.exceptions.json.",
+    "read_first": [
+      "scripts/figure-gates.cjs",
+      "scripts/figure-gates/source.cjs",
+      "tests/scripts/figure-gates.test.ts"
+    ],
+    "allowed": [
+      "scripts/figure-gates.cjs",
+      "scripts/figure-gates/source.cjs",
+      "tests/scripts/figure-gates.test.ts"
+    ],
+    "forbidden": [
+      "scripts/figure-gates.exceptions.json"
+    ],
+    "done_means": [
+      "a pure exported helper decides shade-only changes and is unit-tested for the seven cases listed",
+      "G7 reports shade-only changes as notes, not failures; every other new literal colour still fails",
+      "no other gate's behaviour changes"
+    ],
+    "checks": [
+      {
+        "kind": "node-check",
+        "files": [
+          "scripts/figure-gates.cjs",
+          "scripts/figure-gates/source.cjs"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/scripts/figure-gates.test.ts"
+        ]
+      },
+      {
+        "kind": "eslint",
+        "paths": [
+          "tests/scripts/figure-gates.test.ts"
+        ]
+      },
+      {
+        "kind": "tsc"
+      }
+    ]
+  },
+  {
+    "id": "LOCAL-PATHS-SCRIPTS-1",
+    "backlog_row": 11,
+    "commit_subject": "Derive local folders in workflow scripts instead of hard-coding them",
+    "what": "TASKS.md row 11, part 1 of 2 (scripts). These scripts hard-code absolute folders on the owner's machine (the repository checkout, the Claude project folder with the primary sources, scratch folders under /private/tmp, the UVM library under Downloads). Replace every such literal with a value computed at run time, keeping behaviour identical on the owner's machine: the repository root from the script's own location (Node: path.resolve(__dirname or import.meta.url, '../../..') as appropriate; Python: Path(__file__).resolve().parents[N]; shell: `git rev-parse --show-toplevel`), the home folder from os.homedir() / Path.home() / $HOME, the Claude project folder as <home>/.claude/projects/<repo path with / replaced by ->, and other folders from an environment variable or argument with a clear error when unset. Some .js files here are Claude Workflow scripts that are not run by node directly: keep their exported shape and their `${ROOT}`-style template use; where a script cannot know its location, take the folder from its args object and fall back to an environment variable. docs/curriculum-quality/workflows/gemini-lesson.py reads `const CONTEXT = `...`` out of visual-enrichment.js and replaces ${ROOT} and ${SRC} in it: keep that working. Change nothing else in these files.",
+    "read_first": [
+      "docs/curriculum-quality/workflows/checkpoint-release.sh",
+      "docs/curriculum-quality/workflows/compile-fix.js",
+      "docs/curriculum-quality/workflows/curriculum-implementation.js",
+      "docs/curriculum-quality/workflows/final-sweep-v2.js",
+      "docs/curriculum-quality/workflows/integrate-commit.sh",
+      "docs/curriculum-quality/workflows/integrate.sh",
+      "docs/curriculum-quality/workflows/interview-banks.js",
+      "docs/curriculum-quality/workflows/make-6a-run.py",
+      "docs/curriculum-quality/workflows/make-finish-held.py",
+      "docs/curriculum-quality/workflows/phase6-closure-sweep.js",
+      "docs/curriculum-quality/workflows/phase6a-extras.js",
+      "docs/curriculum-quality/workflows/plan_verdicts.py",
+      "docs/curriculum-quality/workflows/visual-components.js",
+      "docs/curriculum-quality/workflows/visual-enrichment.js",
+      "docs/no-login/no-login-implement.js",
+      "docs/proposals/jev-experiments/exp1_compile_errors.py",
+      "docs/proposals/jev-experiments/exp2_rerank.mts",
+      "docs/curriculum-quality/workflows/gemini-lesson.py"
+    ],
+    "allowed": [
+      "docs/curriculum-quality/workflows/checkpoint-release.sh",
+      "docs/curriculum-quality/workflows/compile-fix.js",
+      "docs/curriculum-quality/workflows/curriculum-implementation.js",
+      "docs/curriculum-quality/workflows/final-sweep-v2.js",
+      "docs/curriculum-quality/workflows/integrate-commit.sh",
+      "docs/curriculum-quality/workflows/integrate.sh",
+      "docs/curriculum-quality/workflows/interview-banks.js",
+      "docs/curriculum-quality/workflows/make-6a-run.py",
+      "docs/curriculum-quality/workflows/make-finish-held.py",
+      "docs/curriculum-quality/workflows/phase6-closure-sweep.js",
+      "docs/curriculum-quality/workflows/phase6a-extras.js",
+      "docs/curriculum-quality/workflows/plan_verdicts.py",
+      "docs/curriculum-quality/workflows/visual-components.js",
+      "docs/curriculum-quality/workflows/visual-enrichment.js",
+      "docs/no-login/no-login-implement.js",
+      "docs/proposals/jev-experiments/exp1_compile_errors.py",
+      "docs/proposals/jev-experiments/exp2_rerank.mts"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no absolute local folder (/Users/<name>/, /private/tmp/claude-, -Users-<name>-Projects) remains in these files",
+      "each script computes the same folders as before on the owner's machine",
+      "every file still parses"
+    ],
+    "checks": [
+      {
+        "kind": "no-local-paths",
+        "files": [
+          "docs/curriculum-quality/workflows/checkpoint-release.sh",
+          "docs/curriculum-quality/workflows/compile-fix.js",
+          "docs/curriculum-quality/workflows/curriculum-implementation.js",
+          "docs/curriculum-quality/workflows/final-sweep-v2.js",
+          "docs/curriculum-quality/workflows/integrate-commit.sh",
+          "docs/curriculum-quality/workflows/integrate.sh",
+          "docs/curriculum-quality/workflows/interview-banks.js",
+          "docs/curriculum-quality/workflows/make-6a-run.py",
+          "docs/curriculum-quality/workflows/make-finish-held.py",
+          "docs/curriculum-quality/workflows/phase6-closure-sweep.js",
+          "docs/curriculum-quality/workflows/phase6a-extras.js",
+          "docs/curriculum-quality/workflows/plan_verdicts.py",
+          "docs/curriculum-quality/workflows/visual-components.js",
+          "docs/curriculum-quality/workflows/visual-enrichment.js",
+          "docs/no-login/no-login-implement.js",
+          "docs/proposals/jev-experiments/exp1_compile_errors.py",
+          "docs/proposals/jev-experiments/exp2_rerank.mts"
+        ]
+      },
+      {
+        "kind": "node-check",
+        "files": [
+          "docs/curriculum-quality/workflows/compile-fix.js",
+          "docs/curriculum-quality/workflows/curriculum-implementation.js",
+          "docs/curriculum-quality/workflows/final-sweep-v2.js",
+          "docs/curriculum-quality/workflows/interview-banks.js",
+          "docs/curriculum-quality/workflows/phase6-closure-sweep.js",
+          "docs/curriculum-quality/workflows/phase6a-extras.js",
+          "docs/curriculum-quality/workflows/visual-components.js",
+          "docs/curriculum-quality/workflows/visual-enrichment.js",
+          "docs/no-login/no-login-implement.js"
+        ]
+      },
+      {
+        "kind": "py-parse",
+        "files": [
+          "docs/curriculum-quality/workflows/make-6a-run.py",
+          "docs/curriculum-quality/workflows/make-finish-held.py",
+          "docs/curriculum-quality/workflows/plan_verdicts.py",
+          "docs/proposals/jev-experiments/exp1_compile_errors.py"
+        ]
+      },
+      {
+        "kind": "bash-n",
+        "files": [
+          "docs/curriculum-quality/workflows/checkpoint-release.sh",
+          "docs/curriculum-quality/workflows/integrate-commit.sh",
+          "docs/curriculum-quality/workflows/integrate.sh"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "LOCAL-PATHS-SCRIPTS-2",
+    "backlog_row": 11,
+    "commit_subject": "Replace local folders in doc and data files with placeholders",
+    "what": "TASKS.md row 11, part 2 of 2 (docs and data). These doc and data files hold absolute folders on the owner's machine. Replace each with a placeholder: `<repo>` for the repository checkout, `<claude-project>` for <home>/.claude/projects/<repo path with / replaced by ->, `<sources>` for <claude-project>/sources, `<scratch>` for any /private/tmp/claude-... folder, and `<home>` for any other home-folder path. Add one short sentence near the top of docs/curriculum-quality/README.md that defines these placeholders (it is a contributor doc, not a lesson). For the two args files read by scripts (docs/curriculum-quality/workflows/author-args-w5-w6.json and next-run-review-args.json): find the scripts that read them (grep the workflows folder); if a reader needs a real folder, make the reader substitute the placeholders at load time, and add that reader file to your change (allowed: the workflow .js/.py files in docs/curriculum-quality/workflows/). The data/runs files are historical records: change only the path text, nothing else, and keep them valid JSON with the same formatting style.",
+    "read_first": [
+      "docs/curriculum-quality/README.md",
+      "docs/curriculum-quality/data/components-batch2-open-findings-2026-11-01.json",
+      "docs/curriculum-quality/data/runs/6a-wf_9b5142ac-3cc.json",
+      "docs/curriculum-quality/data/runs/closure-analysis-round1-2026-11-15.json",
+      "docs/curriculum-quality/data/runs/components-build-wf_0c35c338-496.json",
+      "docs/curriculum-quality/data/runs/components-build-wf_346e6972-439.json",
+      "docs/curriculum-quality/data/runs/components-build-wf_5448b977-5a4.json",
+      "docs/curriculum-quality/data/runs/components-build-wf_566f9c01-169.json",
+      "docs/curriculum-quality/data/runs/components-finish-wf_60aac9d4-d77.json",
+      "docs/curriculum-quality/data/runs/components-group-a-2026-11-15.json",
+      "docs/curriculum-quality/data/runs/components-group-b-2026-11-15.json",
+      "docs/curriculum-quality/data/runs/components-group-c-2026-11-15.json",
+      "docs/curriculum-quality/data/runs/extras-wf_93a61217-ede.json",
+      "docs/curriculum-quality/workflows/author-args-w5-w6.json",
+      "docs/curriculum-quality/workflows/next-run-review-args.json",
+      "docs/no-login/area-maps.json"
+    ],
+    "allowed": [
+      "docs/curriculum-quality/README.md",
+      "docs/curriculum-quality/data/components-batch2-open-findings-2026-11-01.json",
+      "docs/curriculum-quality/data/runs/6a-wf_9b5142ac-3cc.json",
+      "docs/curriculum-quality/data/runs/closure-analysis-round1-2026-11-15.json",
+      "docs/curriculum-quality/data/runs/components-build-wf_0c35c338-496.json",
+      "docs/curriculum-quality/data/runs/components-build-wf_346e6972-439.json",
+      "docs/curriculum-quality/data/runs/components-build-wf_5448b977-5a4.json",
+      "docs/curriculum-quality/data/runs/components-build-wf_566f9c01-169.json",
+      "docs/curriculum-quality/data/runs/components-finish-wf_60aac9d4-d77.json",
+      "docs/curriculum-quality/data/runs/components-group-a-2026-11-15.json",
+      "docs/curriculum-quality/data/runs/components-group-b-2026-11-15.json",
+      "docs/curriculum-quality/data/runs/components-group-c-2026-11-15.json",
+      "docs/curriculum-quality/data/runs/extras-wf_93a61217-ede.json",
+      "docs/curriculum-quality/workflows/author-args-w5-w6.json",
+      "docs/curriculum-quality/workflows/next-run-review-args.json",
+      "docs/no-login/area-maps.json",
+      "docs/curriculum-quality/workflows/*.js",
+      "docs/curriculum-quality/workflows/*.py"
+    ],
+    "forbidden": [
+      "docs/curriculum-quality/workflows/agy-backlog.py"
+    ],
+    "done_means": [
+      "no absolute local folder remains in these files",
+      "README.md defines the placeholders once",
+      "every JSON file still parses and differs only in path text",
+      "any script reading the args files substitutes the placeholders"
+    ],
+    "checks": [
+      {
+        "kind": "no-local-paths",
+        "files": [
+          "docs/curriculum-quality/README.md",
+          "docs/curriculum-quality/data/components-batch2-open-findings-2026-11-01.json",
+          "docs/curriculum-quality/data/runs/6a-wf_9b5142ac-3cc.json",
+          "docs/curriculum-quality/data/runs/closure-analysis-round1-2026-11-15.json",
+          "docs/curriculum-quality/data/runs/components-build-wf_0c35c338-496.json",
+          "docs/curriculum-quality/data/runs/components-build-wf_346e6972-439.json",
+          "docs/curriculum-quality/data/runs/components-build-wf_5448b977-5a4.json",
+          "docs/curriculum-quality/data/runs/components-build-wf_566f9c01-169.json",
+          "docs/curriculum-quality/data/runs/components-finish-wf_60aac9d4-d77.json",
+          "docs/curriculum-quality/data/runs/components-group-a-2026-11-15.json",
+          "docs/curriculum-quality/data/runs/components-group-b-2026-11-15.json",
+          "docs/curriculum-quality/data/runs/components-group-c-2026-11-15.json",
+          "docs/curriculum-quality/data/runs/extras-wf_93a61217-ede.json",
+          "docs/curriculum-quality/workflows/author-args-w5-w6.json",
+          "docs/curriculum-quality/workflows/next-run-review-args.json",
+          "docs/no-login/area-maps.json"
+        ]
+      },
+      {
+        "kind": "json-valid",
+        "files": [
+          "docs/curriculum-quality/data/components-batch2-open-findings-2026-11-01.json",
+          "docs/curriculum-quality/data/runs/6a-wf_9b5142ac-3cc.json",
+          "docs/curriculum-quality/data/runs/closure-analysis-round1-2026-11-15.json",
+          "docs/curriculum-quality/data/runs/components-build-wf_0c35c338-496.json",
+          "docs/curriculum-quality/data/runs/components-build-wf_346e6972-439.json",
+          "docs/curriculum-quality/data/runs/components-build-wf_5448b977-5a4.json",
+          "docs/curriculum-quality/data/runs/components-build-wf_566f9c01-169.json",
+          "docs/curriculum-quality/data/runs/components-finish-wf_60aac9d4-d77.json",
+          "docs/curriculum-quality/data/runs/components-group-a-2026-11-15.json",
+          "docs/curriculum-quality/data/runs/components-group-b-2026-11-15.json",
+          "docs/curriculum-quality/data/runs/components-group-c-2026-11-15.json",
+          "docs/curriculum-quality/data/runs/extras-wf_93a61217-ede.json",
+          "docs/curriculum-quality/workflows/author-args-w5-w6.json",
+          "docs/curriculum-quality/workflows/next-run-review-args.json",
+          "docs/no-login/area-maps.json"
+        ]
+      },
+      {
+        "kind": "node-check",
+        "files": "changed"
+      },
+      {
+        "kind": "py-parse",
+        "files": "changed"
+      },
+      {
+        "kind": "doc-refs",
+        "files": [
+          "docs/curriculum-quality/README.md"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PROJECT-GUIDE-4-11",
+    "backlog_row": 10,
+    "commit_subject": "Rewrite PROJECT_GUIDE sections 4 to 11 to match the site",
+    "what": "TASKS.md row 10: PROJECT_GUIDE.md (repository root) sections 4 to 11 are stale (Firebase-era data rules, old palette and fonts, old test paths, old workflow files, old changelog). Rewrite sections 4 to 11 so every statement matches the repository today; leave the title, the intro paragraph and sections 1 to 3 byte for byte unchanged. Verify each claim against the code before writing it: package.json scripts, prisma/schema.prisma, src/lib (note: the site runs in no-login mode, learner data is stored in the browser, and some community pages still import firebase; say only what the code shows), .github/workflows/quality-gates.yml, AGENTS.md, docs/pr-checklist.md, the design docs docs/planning/site-design-refresh-2026-11-10/DESIGN.md (read only) and docs/visual-learning/visual-language.md for the visual rules, docs/curriculum-quality/README.md for the authoring rubric, tests/ and tests/e2e/ for the suites. Keep it short (each section a few bullets), link to the detailed docs instead of copying them, and use only relative paths that exist. Section 11 (Changelog) gets one new top entry dated 2026-12-04 saying sections 4 to 11 were rewritten; keep the old entries.",
+    "read_first": [
+      "PROJECT_GUIDE.md",
+      "AGENTS.md",
+      "package.json",
+      "docs/pr-checklist.md",
+      "docs/planning/site-design-refresh-2026-11-10/DESIGN.md",
+      "docs/visual-learning/visual-language.md",
+      "docs/curriculum-quality/README.md",
+      ".github/workflows/quality-gates.yml",
+      "prisma/schema.prisma"
+    ],
+    "allowed": [
+      "PROJECT_GUIDE.md"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "sections 4 to 11 describe the current site, each claim checked against a file",
+      "title, intro and sections 1 to 3 unchanged",
+      "every backticked path and relative link resolves"
+    ],
+    "checks": [
+      {
+        "kind": "unchanged-range",
+        "file": "PROJECT_GUIDE.md",
+        "start": null,
+        "end": "## 4. Learning Blueprint & Recommended Resources"
+      },
+      {
+        "kind": "doc-refs",
+        "files": [
+          "PROJECT_GUIDE.md"
+        ]
+      },
+      {
+        "kind": "no-local-paths",
+        "files": [
+          "PROJECT_GUIDE.md"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FLASHCARDS-REMOVED-MODULES",
+    "backlog_row": 12,
+    "commit_subject": "Fold the flashcard decks named after removed A-UVM-1/2/3 modules into current decks",
+    "what": "TASKS.md row 12: content/flashcards/A-UVM-1_Advanced_Sequencing.json, A-UVM-2_The_UVM_Factory.json and A-UVM-3_Advanced_UVM_Techniques.json are named after modules that no longer exist (see the A-UVM-1/2/3 redirects in content/curriculum/redirects.json for where those lessons went). Decide per deck, from its cards' content, which current module it belongs to, then rename it to that module's naming or merge its cards into that module's deck, or remove cards that duplicate an existing card. Learners' progress is keyed by card id, so NEVER change a card id (auvm1-1 ... auvm3-10), and keep every old deck id resolvable by adding it to `deckAliases` in src/lib/flashcard-decks.ts (keep that file's documented literal shape). Update tests/lib/flashcard-registry.test.ts (the 'A-UVM-1/2/3 cards keep their stable ids' test must still prove the ids) and any other test that names the old files. Also count the MDX `flashcards:` front-matter references that point to unregistered deck ids (TASKS.md 'Current Site State' says 31, task PLAT-1); do NOT edit TASKS.md: put the count you find and how you counted in notes_for_reviewer.",
+    "read_first": [
+      "src/lib/flashcard-decks.ts",
+      "src/lib/flashcard-deck-loaders.ts",
+      "tests/lib/flashcard-registry.test.ts",
+      "content/curriculum/redirects.json",
+      "content/flashcards/A-UVM-1_Advanced_Sequencing.json",
+      "content/flashcards/A-UVM-2_The_UVM_Factory.json",
+      "content/flashcards/A-UVM-3_Advanced_UVM_Techniques.json"
+    ],
+    "allowed": [
+      "content/flashcards/",
+      "src/lib/flashcard-decks.ts",
+      "src/lib/flashcard-deck-loaders.ts",
+      "tests/lib/flashcard-registry.test.ts",
+      "tests/lib/notifications.test.ts",
+      "tests/amba-flashcards.spec.ts",
+      "tests/expert-flashcards.spec.ts",
+      "src/generated/search-index.json",
+      "src/lib/curriculum-data.tsx"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no flashcard file is named after a removed module",
+      "every card id is unchanged and every old deck id still resolves through deckAliases",
+      "registry tests pass and cover the change",
+      "the PLAT-1 count is reported in notes_for_reviewer, TASKS.md untouched"
+    ],
+    "checks": [
+      {
+        "kind": "json-valid",
+        "files": "changed"
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/flashcard-registry.test.ts",
+          "tests/amba-flashcards.spec.ts",
+          "tests/expert-flashcards.spec.ts",
+          "tests/lib/notifications.test.ts"
+        ]
+      },
+      {
+        "kind": "eslint",
+        "paths": "changed"
+      },
+      {
+        "kind": "tsc"
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-01",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions",
+    "what": "TASKS.md row 9, lesson 1 of 24: content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx has 6 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx | label-on-border | edge \"copy in\" (caller \u2192 act1) / containers \"tb\", \"task_box\"\n  - content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx | label-on-border | edge \"copy in\" (caller2 \u2192 act2) / containers \"tb\", \"task_box\"\n  - content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx | label-on-border | edge \"copy in\" (vin \u2192 fa) / containers \"tb\", \"sub\"\n  - content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx | label-on-border | edge \"copy in\" (vio \u2192 fc) / containers \"tb\", \"sub\"\n  - content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx | label-on-border | edge \"copy out\" (fb \u2192 vout) / containers \"tb\", \"sub\"\n  - content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx | label-on-border | edge \"copy out\" (fc \u2192 vio) / containers \"tb\", \"sub\"",
+    "read_first": [
+      "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-02",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc",
+    "what": "TASKS.md row 9, lesson 2 of 24: content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx | label-on-border | edge \"notify\" (sv_ev \u2192 uvm_ev) / containers \"c_sv\", \"c_uvm\"",
+    "read_first": [
+      "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-03",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T2_Intermediate/I-SV-1_OOP/parameterized-classes",
+    "what": "TASKS.md row 9, lesson 3 of 24: content/curriculum/T2_Intermediate/I-SV-1_OOP/parameterized-classes.mdx has 2 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T2_Intermediate/I-SV-1_OOP/parameterized-classes.mdx | label-on-border | edge \"two types\" (i1 \u2192 i2) / containers \"inca\", \"incb\"\n  - content/curriculum/T2_Intermediate/I-SV-1_OOP/parameterized-classes.mdx | label-on-border | edge \"two types\" (m1 \u2192 m2) / containers \"mod1\", \"mod2\"",
+    "read_first": [
+      "content/curriculum/T2_Intermediate/I-SV-1_OOP/parameterized-classes.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T2_Intermediate/I-SV-1_OOP/parameterized-classes.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T2_Intermediate/I-SV-1_OOP/parameterized-classes.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T2_Intermediate/I-SV-1_OOP/parameterized-classes.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T2_Intermediate/I-SV-1_OOP/parameterized-classes.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-04",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug",
+    "what": "TASKS.md row 9, lesson 4 of 24: content/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug.mdx | label-on-border | edge \"active\" (nb \u2192 slv) / container \"obj\"",
+    "read_first": [
+      "content/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-05",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking",
+    "what": "TASKS.md row 9, lesson 5 of 24: content/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking.mdx has 2 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking.mdx | label-on-border | edge \"dst_clk\" (dpulse \u2192 chk) / container \"dstdom\"\n  - content/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking.mdx | label-on-border | edge \"src_clk\" (pulse \u2192 chk) / container \"srcdom\"",
+    "read_first": [
+      "content/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-06",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T2_Intermediate/I-SV-7_DPI_and_Foreign_Language_Interfaces/index",
+    "what": "TASKS.md row 9, lesson 6 of 24: content/curriculum/T2_Intermediate/I-SV-7_DPI_and_Foreign_Language_Interfaces/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T2_Intermediate/I-SV-7_DPI_and_Foreign_Language_Interfaces/index.mdx | label-on-border | edge \"returned as chandle\" (c_obj \u2192 sv_h) / containers \"sv\", \"c\"",
+    "read_first": [
+      "content/curriculum/T2_Intermediate/I-SV-7_DPI_and_Foreign_Language_Interfaces/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T2_Intermediate/I-SV-7_DPI_and_Foreign_Language_Interfaces/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T2_Intermediate/I-SV-7_DPI_and_Foreign_Language_Interfaces/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T2_Intermediate/I-SV-7_DPI_and_Foreign_Language_Interfaces/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T2_Intermediate/I-SV-7_DPI_and_Foreign_Language_Interfaces/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-07",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T2_Intermediate/I-SV-9_Why_UVM/index",
+    "what": "TASKS.md row 9, lesson 7 of 24: content/curriculum/T2_Intermediate/I-SV-9_Why_UVM/index.mdx has 2 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T2_Intermediate/I-SV-9_Why_UVM/index.mdx | label-on-border | edge \"drv_cb\" (drv \u2192 bus) / container \"test\"\n  - content/curriculum/T2_Intermediate/I-SV-9_Why_UVM/index.mdx | label-on-border | edge \"drv_cb\" (drv \u2192 bus) / containers \"test\", \"env\"",
+    "read_first": [
+      "content/curriculum/T2_Intermediate/I-SV-9_Why_UVM/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T2_Intermediate/I-SV-9_Why_UVM/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T2_Intermediate/I-SV-9_Why_UVM/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T2_Intermediate/I-SV-9_Why_UVM/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T2_Intermediate/I-SV-9_Why_UVM/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-08",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index",
+    "what": "TASKS.md row 9, lesson 8 of 24: content/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index.mdx | label-on-border | edge \"2 \u00b7 get(this, \"\", \"vif\", vif)\" (entry \u2192 drv) / containers \"top\", \"env\"",
+    "read_first": [
+      "content/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-09",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T2_Intermediate/I-UVM-3A_Fundamentals/index",
+    "what": "TASKS.md row 9, lesson 9 of 24: content/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index.mdx | label-on-border | edge \"get_next_item / item_done\" (drv.port \u2192 sqr.export) / container \"agt\"",
+    "read_first": [
+      "content/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T2_Intermediate/I-UVM-3A_Fundamentals/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-10",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index",
+    "what": "TASKS.md row 9, lesson 10 of 24: content/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index.mdx has 2 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index.mdx | label-on-border | edge \"config_db\" (cfg \u2192 agt) / container \"env\"\n  - content/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index.mdx | label-on-border | edge \"vif.mon_cb\" (mif \u2192 mon) / container \"test\"",
+    "read_first": [
+      "content/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-11",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences",
+    "what": "TASKS.md row 9, lesson 11 of 24: content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences.mdx | label-on-border | edge \"pins\" (drv \u2192 dut) / container \"test\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-12",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index",
+    "what": "TASKS.md row 9, lesson 12 of 24: content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index.mdx has 2 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index.mdx | label-on-border | edge \"write(t)\" (cpu_mon.ap \u2192 cpu_pred.bus_in) / container \"cpu_agent\"\n  - content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index.mdx | label-on-border | edge \"write(t)\" (dbg_mon.ap \u2192 dbg_pred.bus_in) / container \"dbg_agent\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-13",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/A-UVM-5_UVM_Callbacks/index",
+    "what": "TASKS.md row 9, lesson 13 of 24: content/curriculum/T3_Advanced/A-UVM-5_UVM_Callbacks/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/A-UVM-5_UVM_Callbacks/index.mdx | label-on-border | edge \"uvm_do_callbacks\" (drv \u2192 store) / container \"vip\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/A-UVM-5_UVM_Callbacks/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/A-UVM-5_UVM_Callbacks/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/A-UVM-5_UVM_Callbacks/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/A-UVM-5_UVM_Callbacks/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/A-UVM-5_UVM_Callbacks/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-14",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/A-UVM-7_VIP_Construction/index",
+    "what": "TASKS.md row 9, lesson 14 of 24: content/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index.mdx | label-on-border | edge \"vendor_item\" (vmon \u2192 scb) / container \"vip\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/A-UVM-7_VIP_Construction/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-15",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index",
+    "what": "TASKS.md row 9, lesson 15 of 24: content/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index.mdx | label-on-border | edge \"bus\" (aout \u2192 bin) / containers \"a\", \"b\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/A-UVM-8_Multi_Agent_Topologies/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-16",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index",
+    "what": "TASKS.md row 9, lesson 16 of 24: content/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index.mdx has 2 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index.mdx | label-on-border | edge \"get_next_item / item_done\" (drv.port \u2192 sqr.imp) / container \"agt\"\n  - content/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index.mdx | label-on-border | edge \"vif.drv_cb\" (mif \u2192 drv) / container \"test\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-17",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/B-AMBA-F2_Future_Protocols_ACE_CHI/index",
+    "what": "TASKS.md row 9, lesson 17 of 24: content/curriculum/T3_Advanced/B-AMBA-F2_Future_Protocols_ACE_CHI/index.mdx has 2 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/B-AMBA-F2_Future_Protocols_ACE_CHI/index.mdx | label-on-border | edge \"REQ RSP DAT SNP\" (rnf0 \u2192 hnf) / container \"icn\"\n  - content/curriculum/T3_Advanced/B-AMBA-F2_Future_Protocols_ACE_CHI/index.mdx | label-on-border | edge \"REQ RSP DAT SNP\" (rnf1 \u2192 hnf) / container \"icn\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/B-AMBA-F2_Future_Protocols_ACE_CHI/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/B-AMBA-F2_Future_Protocols_ACE_CHI/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/B-AMBA-F2_Future_Protocols_ACE_CHI/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/B-AMBA-F2_Future_Protocols_ACE_CHI/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/B-AMBA-F2_Future_Protocols_ACE_CHI/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-18",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
+    "what": "TASKS.md row 9, lesson 18 of 24: content/curriculum/T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index.mdx has 3 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index.mdx | label-on-border | edge \"set_sequencer(agt.sqr, adapter)\" (regs \u2192 sqr) / container \"env\"\n  - content/curriculum/T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index.mdx | label-on-border | edge \"vif.drv_cb\" (drv \u2192 bus) / container \"test\"\n  - content/curriculum/T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index.mdx | label-on-border | edge \"vif.mon_cb\" (bus \u2192 mon) / container \"test\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-19",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index",
+    "what": "TASKS.md row 9, lesson 19 of 24: content/curriculum/T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index.mdx | label-on-border | edge \"any order\" (r0 \u2192 w0) / containers \"rd\", \"wr\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-20",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/B-AXI-4_AXI_Expert_Features_Cache_Atomics/index",
+    "what": "TASKS.md row 9, lesson 20 of 24: content/curriculum/T3_Advanced/B-AXI-4_AXI_Expert_Features_Cache_Atomics/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/B-AXI-4_AXI_Expert_Features_Cache_Atomics/index.mdx | label-on-border | edge \"request\" (mst \u2192 arb) / container \"ic\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/B-AXI-4_AXI_Expert_Features_Cache_Atomics/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/B-AXI-4_AXI_Expert_Features_Cache_Atomics/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/B-AXI-4_AXI_Expert_Features_Cache_Atomics/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/B-AXI-4_AXI_Expert_Features_Cache_Atomics/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/B-AXI-4_AXI_Expert_Features_Cache_Atomics/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-21",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T3_Advanced/B-AXI-6_AXI_Verification_Performance/index",
+    "what": "TASKS.md row 9, lesson 21 of 24: content/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index.mdx | label-on-border | edge \"AR, RREADY\" (drv \u2192 vif) / container \"env\"",
+    "read_first": [
+      "content/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-22",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T4_Expert/E-CUST-1_UVM_Methodology_Customization/index",
+    "what": "TASKS.md row 9, lesson 22 of 24: content/curriculum/T4_Expert/E-CUST-1_UVM_Methodology_Customization/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T4_Expert/E-CUST-1_UVM_Methodology_Customization/index.mdx | label-on-border | edge \"forks\" (rc-node \u2192 rc-exec) / container \"rc-sched\"",
+    "read_first": [
+      "content/curriculum/T4_Expert/E-CUST-1_UVM_Methodology_Customization/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T4_Expert/E-CUST-1_UVM_Methodology_Customization/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T4_Expert/E-CUST-1_UVM_Methodology_Customization/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T4_Expert/E-CUST-1_UVM_Methodology_Customization/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T4_Expert/E-CUST-1_UVM_Methodology_Customization/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-23",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T4_Expert/E-EMU-1_Emulation_Aware_Verification/index",
+    "what": "TASKS.md row 9, lesson 23 of 24: content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx has 2 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx | label-on-border | edge \"burst_seen\" (mon_bfm \u2192 mon) / container \"hvl\"\n  - content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx | label-on-border | edge \"write_burst\" (drv \u2192 drv_bfm) / containers \"hvl\", \"agt\", \"hdl\"",
+    "read_first": [
+      "content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "KIT-REQUESTS-24",
+    "backlog_row": 9,
+    "commit_subject": "Move edge labels off container borders in T4_Expert/E-PWR-1_Power_Aware_Verification/index",
+    "what": "TASKS.md row 9, lesson 24 of 24: content/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index.mdx has 1 diagram-kit finding(s) of code `label-on-border`: an edge label drawn across a container's border. They are listed in tests/lib/diagram-kit-known-issues.json (entries below). Fix each by changing only the layout data of that <ArchitectureDiagram>: node `col`/`row`/`colSpan`/`rowSpan`, container sizes, port sides, edge routing options, `gapX`/`gapY`/`cellWidth`/`cellHeight` (read the props the kit accepts in src/components/mdx/DiagramKit.tsx and src/components/visual-system/diagram-layout.ts, and how edgeLabelWarnings decides `label-on-border`). Do not change any label, title, caption, sublabel or other text, do not remove nodes or edges, and touch nothing outside the diagram blocks. Then delete exactly these entries from tests/lib/diagram-kit-known-issues.json (the test fails if a removed entry's finding is still there, and the driver sends you its message):\n  - content/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index.mdx | label-on-border | edge \"restore\" (ret \u2192 ctx) / containers \"pd_top\", \"pd_cpu\"",
+    "read_first": [
+      "content/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index.mdx",
+      "src/components/mdx/DiagramKit.tsx",
+      "src/components/visual-system/diagram-layout.ts",
+      "tests/lib/diagram-kit-content.test.ts",
+      "docs/visual-learning/visual-language.md"
+    ],
+    "allowed": [
+      "content/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index.mdx",
+      "tests/lib/diagram-kit-known-issues.json"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "no `label-on-border` entry for this file remains in the known-issues list and the kit test passes",
+      "no new diagram-kit finding anywhere",
+      "the lesson's text outside the diagram blocks is byte for byte unchanged, and no diagram text changed",
+      "check-mdx --render passes and regeneration produces no change"
+    ],
+    "checks": [
+      {
+        "kind": "known-issues-cleared",
+        "file": "content/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index.mdx"
+      },
+      {
+        "kind": "prose-unchanged",
+        "file": "content/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index.mdx"
+      },
+      {
+        "kind": "check-mdx",
+        "files": [
+          "content/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index.mdx"
+        ]
+      },
+      {
+        "kind": "vitest",
+        "paths": [
+          "tests/lib/diagram-kit-content.test.ts",
+          "tests/lib/diagram-layout.test.ts"
+        ]
+      },
+      {
+        "kind": "generate"
+      }
+    ]
+  },
+  {
+    "id": "LAB-M2-STREAM-AGENT",
+    "backlog_row": 16,
+    "commit_subject": "Propose build-or-drop options for the stream-agent M2 passive step",
+    "what": "TASKS.md row 16: 'The stream-agent version of the LAB-M2 passive step was not built. Build it or drop it.' Milestone M2's lab is uvm-mini-capstone (content/curriculum/labs/uvm_capstone/lab1_fifo_env/: README.md, lab.json, testbench.sv, solution.sv, passive_testbench.sv, passive_solution.sv), graded by the uvm-capstone-v1 grader in src/lib/lab-graders.ts (commit 15abd4aa added the passive step). The repository does not say what the 'stream-agent version' is, and choosing between build and drop is the owner's call, so do NOT change the lab, the grader or any test. Write docs/proposals/lab-m2-stream-agent.md: what the current passive step does (with file references), the most likely meaning of a stream-agent version (search the repository: closure reports in docs/curriculum-quality/, RESTART.md, SESSION_HANDOFF.txt, the M2 milestone text in src/lib), what building it would take (files, grader changes, reference solution, compile units in content/curriculum/labs/compile-units.json, tests, lab version bump question), what dropping it means, and a recommendation with reasons. Plain prose, short sections, relative links only.",
+    "read_first": [
+      "content/curriculum/labs/uvm_capstone/lab1_fifo_env/README.md",
+      "content/curriculum/labs/uvm_capstone/lab1_fifo_env/lab.json",
+      "src/lib/lab-graders.ts",
+      "docs/curriculum-quality/closure-report-2026-12-04.md"
+    ],
+    "allowed": [
+      "docs/proposals/lab-m2-stream-agent.md"
+    ],
+    "forbidden": [],
+    "done_means": [
+      "docs/proposals/lab-m2-stream-agent.md exists with current state, meaning, build cost, drop cost and a recommendation",
+      "no lab, grader or test file changed",
+      "every relative link and backticked path in it resolves"
+    ],
+    "checks": [
+      {
+        "kind": "doc-refs",
+        "files": [
+          "docs/proposals/lab-m2-stream-agent.md"
+        ]
+      },
+      {
+        "kind": "no-local-paths",
+        "files": [
+          "docs/proposals/lab-m2-stream-agent.md"
+        ]
+      }
+    ]
+  }
+]

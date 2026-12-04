@@ -61,6 +61,16 @@ this project: every earlier session is archived, and what they knew is written d
       tasks-functions first (1 to 2M tokens).
    e. Then the next Tier 1 lessons in the order of section 4 of CODEX-TASK-2-2026-11-20.md, as far as the line
       allows.
+   f. Review the Antigravity branch antigravity/backlog-2026-12-04. On 2026-12-04 I had the Antigravity CLI work
+      on seven backlog items (KIT-OVERLAP-CI, GATE-G7-SHADE-ONLY, LOCAL-PATHS-SCRIPTS, PROJECT-GUIDE-4-11,
+      FLASHCARDS-REMOVED-MODULES, KIT-REQUESTS, LAB-M2-STREAM-AGENT) as 31 small tasks, one commit each: Gemini 4
+      Neon planned and reviewed, Gemini 4 Carbon edited, and the driver
+      docs/curriculum-quality/workflows/agy-backlog.py ran the checks. Its state (summary.md, status.json, logs,
+      transcripts) is in the folder tools/agy-backlog under the Claude project directory. Review every commit
+      independently before merging it; merge the clean ones through a normal release, drop or redo the rest, and
+      list for me which TASKS.md rows that closes. This needs no browser, so it can run beside stage A. If the
+      driver is still running, leave it unless it competes for memory; a file named STOP in that state folder
+      stops it, and running the driver again resumes it.
    A lesson is released in the new look only when every visual in it is redesigned and independently reviewed on
    the rendered page. A gate pass alone is not a review. Figure work changes no words and no behaviour of a
    lesson.
@@ -85,7 +95,8 @@ this project: every earlier session is archived, and what they knew is written d
    - Codex may return on codex/figures-t1. It works Tier 1 from the end upward (section 8 of its brief) and must
      not take F2B or F2C. Its work always gets an independent review before release.
    - Verify SystemVerilog, UVM and AMBA claims against the primary sources and never commit the source texts. No
-     local folder paths, secrets or my email in committed files. Claude only, no Gemini.
+     local folder paths, secrets or my email in committed files. Gemini works only in the Antigravity lane of
+     step 4f, on its own branch; nothing it writes reaches main without Claude's review.
    - Before every release check that .gitignore exists and node_modules is not staged.
 
 7. When you reach the line or finish: stop at a stage boundary, stop every server and browser you started, leave
