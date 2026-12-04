@@ -692,7 +692,7 @@ function StructMode({ preset: presetId }: { preset?: string }) {
             const done = i < applied;
             const current = i === applied;
             return (
-              <li key={s.code} data-statement={i} tabIndex={-1} className={cn("rounded-lg border p-3", statementItemFocus, feedbackFocusRing, done ? "border-emerald-500/40 bg-emerald-500/[0.04]" : current ? "border-amber-500/40" : "border-dashed border-border/60 opacity-60")}>
+              <li key={s.code} data-statement={i} tabIndex={-1} className={cn("rounded-lg border p-3", statementItemFocus, feedbackFocusRing, done ? "border-emerald-500/40 bg-emerald-500/[0.04]" : current ? "border-amber-500/40" : "border-dashed border-border/60 opacity-85")}>
                 <p className="flex flex-wrap items-center gap-2 text-sm">
                   <span aria-hidden className="text-xs text-muted-foreground">
                     {i + 1}.
@@ -1209,7 +1209,7 @@ function UnionMode({ preset: presetId }: { preset?: string }) {
             const done = i < run.applied;
             const current = i === run.applied;
             return (
-              <li key={s.code} data-statement={i} tabIndex={-1} className={cn("rounded-lg border p-3", statementItemFocus, feedbackFocusRing, done ? "border-emerald-500/40 bg-emerald-500/[0.04]" : current ? "border-amber-500/40" : "border-dashed border-border/60 opacity-60")}>
+              <li key={s.code} data-statement={i} tabIndex={-1} className={cn("rounded-lg border p-3", statementItemFocus, feedbackFocusRing, done ? "border-emerald-500/40 bg-emerald-500/[0.04]" : current ? "border-amber-500/40" : "border-dashed border-border/60 opacity-85")}>
                 <p className="flex flex-wrap items-center gap-2 text-sm">
                   <span aria-hidden className="text-xs text-muted-foreground">
                     {i + 1}.

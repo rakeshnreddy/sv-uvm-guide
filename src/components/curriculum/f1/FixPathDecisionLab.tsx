@@ -719,7 +719,7 @@ function RankingTask({
         <button
           type="button"
           onClick={() => setMarks(grade(order as StageId[]))}
-          className="inline-flex h-10 items-center rounded-lg bg-cyan-600 px-4 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-10 items-center rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Check this order
         </button>

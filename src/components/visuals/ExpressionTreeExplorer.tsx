@@ -377,7 +377,7 @@ function PrecedenceView({ initial }: { initial?: string }) {
               autoComplete="off"
               className="h-10 min-w-0 flex-1 rounded-lg border border-border/70 bg-background px-3 font-mono text-sm [font-variant-ligatures:none]"
             />
-            <button type="submit" className="h-10 rounded-lg bg-cyan-600 px-4 text-sm font-semibold text-white hover:bg-cyan-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button type="submit" className="h-10 rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               Use this expression
             </button>
           </div>

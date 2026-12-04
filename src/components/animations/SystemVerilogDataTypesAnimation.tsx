@@ -25,7 +25,7 @@ import { assignToIntegral, bitwiseBit, defaultVariableValue, type Bit4 } from '@
 
 const stateColor: Record<Bit4, string> = {
   '0': 'bg-slate-600',
-  '1': 'bg-cyan-600',
+  '1': 'bg-cyan-700',
   'x': 'bg-rose-600',
   'z': 'bg-amber-600',
 };

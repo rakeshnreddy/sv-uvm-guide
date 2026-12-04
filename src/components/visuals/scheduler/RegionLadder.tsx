@@ -155,7 +155,7 @@ export function RegionLadder({ currentRegion, sourceRegion, counts = {}, selecte
               strokeDasharray={fam.dash}
             />
             {isCurrent ? (
-              <text x={X0 + 8} y={y + 16} className="fill-cyan-500 text-[11px] font-bold">
+              <text x={X0 + 8} y={y + 16} className="fill-cyan-700 dark:fill-cyan-500 text-[11px] font-bold">
                 ▶
               </text>
             ) : null}

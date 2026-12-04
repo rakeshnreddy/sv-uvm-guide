@@ -166,7 +166,7 @@
     --primary-foreground: 0 0% 100%;
     --ring: 200 88% 31%;
     --success: 152 65% 28%;
-    --warning: 32 90% 32%;
+    --warning: 32 90% 30%;
     --info: 200 88% 31%;
     --reference: 262 55% 46%;
     --prose-body: 222 24% 15%;
@@ -286,7 +286,7 @@
       --primary-foreground: 0 0% 100%;
       --ring: 200 88% 31%;
       --success: 152 65% 28%;
-      --warning: 32 90% 32%;
+      --warning: 32 90% 30%;
       --info: 200 88% 31%;
       --reference: 262 55% 46%;
       --prose-body: 222 24% 15%;
@@ -461,6 +461,14 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
+  }
+
+  /* Readable form hints in both modes. Preflight sets gray-400 with these same
+     selectors; this comes later in the base layer, so it wins, and a
+     placeholder:text-* utility on a control still wins over both. */
+  input::placeholder,
+  textarea::placeholder {
+    color: hsl(var(--muted-foreground));
   }
 
   /* The sans face is loaded at 600, not 700 (DESIGN.md section 4). */
@@ -1578,7 +1586,7 @@ figure[data-diagram="timing"] > .fig-panel {
     --primary-foreground: 0 0% 100%;
     --ring: 200 88% 31%;
     --success: 152 65% 28%;
-    --warning: 32 90% 32%;
+    --warning: 32 90% 30%;
     --info: 200 88% 31%;
     --reference: 262 55% 46%;
     --prose-body: 222 24% 15%;
