@@ -3,7 +3,97 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: state on 2026-12-04 (current)
+## Start here: the stop on 2026-12-04, for the week that starts at the reset (current)
+
+**Resume prompt for a new session** (start it after the reset on 2026-12-06 05:00 UTC, which is 2026-12-05 21:00
+Pacific): "Continue the sv-uvm-guide figure work from the 'Start here' block of
+docs/curriculum-quality/workflows/RESTART.md. Line: 50% of the weekly all-models limit; main loop on Opus; Fable
+only for bounded judgement stages. Start with stage A of that block."
+
+**Live.** `main` = `curriculum-quality-program` = origin, at the commit that adds this block (on top of `d1635508`).
+- Checkpoint 36, `7195ee2b`: the six diagram-kit fixes.
+- Checkpoint 37, `8cef617a` (CI 47382482417 green, Workers build success): the closing checks and small builds:
+  whole-site sweep tool `scripts/site-sweep*` (184 live routes: 0 overflow, 0 clipped, 0 page errors; 71 contrast
+  groups, 9 real causes, 8 fixed), M2 passive lab step, four placement questions (placement v4), the printed Next
+  line on the chosen route, the 640 to 1023 px height band, the "Why UVM" 43 px fix, contrast fixes,
+  `PROJECT_GUIDE` section 3, the path clean-up.
+- On top, docs only and the gate fix: `c9218bbd` (CI 47407791115 green), `d1635508`.
+- Checked on live after release: 13 sample routes show 0 contrast findings; tablet heights 731 of 731 within 4 px.
+- Owner report: `docs/curriculum-quality/closure-report-2026-12-04.md` (decisions to reverse, 17 proposed
+  `TASKS.md` edits awaiting the owner).
+
+**Parked: Dynamic Structures (`F2B` index)** on branch `figures/dynamic-structures`, pushed to origin at
+`44a5ce1c` (rebased onto `c9218bbd`; clean; not reviewed, not released). Its worktree was in a session scratchpad and
+will be gone: recreate it with `git worktree prune` and `git worktree add <scratchpad>/wt-f2b
+figures/dynamic-structures`, link `node_modules` and `test-results/design-previews` to the main tree as before, and
+run its dev server on port 3210 (the only dev server).
+- Per visual: 27 of 31 redrawn and committed by the drawing jobs: hand-drawn figures 1, 4, 5, 6, 9, 13, 15, 17, 19,
+  20, 21, 23, 27, 28, 29; components 3, 7, 8, 12, 14, 16, 24 (DynamicStructureVisualizer, QueueOperationLab,
+  SystemVerilog3DVisualizer queue scene), 18 (ArrayMethodExplorer), 22 (ArraySelectExplorer), 26 and 31
+  (ScoreboardMatchingVisualizer), 30 (PacketSorterGame via ScenarioSorter). Kit-drawn, no job: 2, 10, 11, 25 (kit
+  requests in the report). Each drawer passed its own `--only` gates; G2 fails on 3, 8, 16 and 24 only because the
+  four "Container lab" regions now have distinct names (deliberate; the reviewer confirms). Status line per visual
+  and the "Needs a reviewer decision" items: `docs/planning/site-design-refresh-2026-11-10/reports/F2B_Dynamic_Structures.md`.
+- Left: the full gate, shared after-captures, independent review, fixes, the gate again, release as checkpoint 38.
+  The full gate and captures were started on 2026-12-04 and stopped at the owner's wrap-up; their partial output in
+  `test-results/design-previews/codex/F2B_Dynamic_Structures/{gates-1,after-1}` is incomplete: rerun.
+- Measured so far: drawing 4.3M Opus tokens; plan (Fable) and before-captures (Opus) were not measured separately.
+
+**This week's costs against plan.** Closing stages: about 3.9M worker tokens against about 7M planned (sweep tooling
+0.19M, stages 2/4/5/6 1.58M, triage 0.31M, fixes and heights 1.45M, leftovers 0.35M, wrap-up 0.23M). The meters
+moved far more than the workers explain: all-models went from 48% to 87% and Fable from 43% to 94% on 2026-12-04.
+From 04:55 to 13:45 all-models rose 18 points while workers used about 10M Opus tokens (about 4 points): the rest is
+orchestration turns with a 120K to 370K context (this session and the session that started it) and the owner's other
+projects. Fable rose 80% to 94% after 05:00 with no Fable agent of this session running. Lesson: main-loop turns,
+not workers, were the largest cost; keep orchestrating sessions few, short-lived and on Opus.
+
+**Rules that bit this week.**
+- 16 GB machine: two dev servers, an e2e crawl and three browser agents filled swap and then the disk (03:30). Now:
+  one dev server; whole-site sweeps and height checks against the live site with Next prefetch blocked; at most two
+  browser jobs; Vitest `--maxWorkers 2`; a watchdog on swap (12 GB) and free disk (3 GB) during browser or build work.
+- Fable workers burn the Fable meter about five times faster than the same tokens on Opus; read the meter after each
+  Fable stage.
+- A unit test matched MDX embeds by exact text and stopped a release when an embed gained an attribute; the gate's
+  exception matching broke when its base moved (fixed in `32ec02ea`).
+
+**Owner's answers at the stop (2026-12-04, about 14:00 Pacific):** apply all 17 proposed `TASKS.md` edits (done
+in the commit after this block's); next week's line is **50%**; keep every choice released in checkpoint 37 as it is
+(no reversals); next week starts with the review and release of Dynamic Structures (stages A to C below), then
+`F2C` index if room remains.
+
+**Next week (decided; the owner confirmed the line and the order):** one fresh session from this block; line 50% of the weekly
+all-models limit; main loop on Opus; Fable only for bounded judgement stages (a lesson's design direction and its
+final independent review), one stage at a time with the meter read after each, at most about 20 Fable points for the
+week; one dev server, two browser jobs at most; every agent names its model; `TASKS.md` only on the owner's word.
+
+**The first three stages, ready to launch:**
+- **A. F2B gate and shared captures (scripts, no tokens; about 2 hours of machine time).** Inputs: the branch
+  above, its worktree and dev server on 3210, base `7195ee2b` (its gate bases are committed on the branch). From the
+  worktree root: for F2B and the ten lessons that embed its changed components (F1B, F1C, F2A index, F2D ipc, F2D
+  tasks-functions, F2E, A-UVM-6, B-AMBA-F3, B-AXI-6, E-RISCV-1), run `node scripts/figure-gates.cjs <lesson.mdx>
+  --base 7195ee2b --url http://127.0.0.1:3210` one at a time; then `node <evid>/tools/capture.cjs --url
+  http://127.0.0.1:3210 --route /curriculum/T1_Foundational/F2B_Dynamic_Structures/index --states all --out
+  <evid>/after-1 --compare <evid>/before`. Done means: every gate log ends; the released lessons F1B, F1C and F2A
+  index show 0 new outside their released baselines (G7 shade-only flags are judged, see the closure report);
+  `compare--*` sheets exist for all 31 visuals.
+- **B. F2B independent review (planned 0.5M Opus + one Fable reviewer, about 3 Fable points).** Two reviewers who
+  did not draw, reading the shared captures and gate logs, not each driving a browser: Fable takes the design and
+  truth review of all 31 visuals; Opus takes robustness (widths, themes, states, heights) and the whole page
+  (completeness, consistency, no visual left behind). Template: `figures-operators-to-live-lean3.js` (REVIEW_HOW
+  and the schemas). Done means: a verdict per visual and a findings list with evidence paths.
+- **C. F2B fixes and release as checkpoint 38 (planned 2M Opus).** One fixer per component group (containers,
+  ArrayMethodExplorer, ArraySelectExplorer, scoreboard, ScenarioSorter, the lesson-file figures), one Opus checker,
+  the full gate again (stage A's commands), heights within 4 px, before/after for the owner
+  (`<tools>/figure-release-gates/before-after.cjs`), then rebase and release with `checkpoint-release.sh`. Done
+  means: no open fault, released lessons 0 new, CI green, deploy checked, `REVIEW-QUEUE.md` updated.
+
+**Open work after that, in order, with planned cost:** F2C index (about 6 points: Fable design direction and final
+review, Opus drawing); F2C flow-control (about 6 points); a released baseline for Operators and Expressions (about
+0.3M, mostly a gate run); the kit requests in `REVIEW-QUEUE.md` (28 figures with an edge label across a container
+border, F2D tasks-functions first; about 1 to 2M); the closure report's proposals once the owner approves them.
+Do not start a lesson with less than about 8 points of room under the line.
+
+## Earlier on 2026-12-04 (superseded by the block above)
 
 **Checkpoint 37 is live** (`8cef617a` on `main` and `curriculum-quality-program`, CI green, Workers build
 success). It holds the closing checks and small builds: the whole-site sweep (184 routes), the M2 passive lab step,

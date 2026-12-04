@@ -2,7 +2,7 @@
 
 - Last finished lesson · F2A Operators and Expressions, released on 2026-11-23 in checkpoint 33 (`c13a9c71`)
 - Last release · checkpoint 37 (`8cef617a`, 2026-12-04): closing checks and small builds, not a lesson. It changed shared tokens, the diagram kit (container port labels) and placeholder heights; the six new-look lessons gated with G11 to G17 at 0 new. Checkpoint 36 (2026-12-03) was the six diagram-kit fixes; what stays open is under "Kit requests"
-- Lesson in progress · F2B index (Claude, branch figures/dynamic-structures). 26 of 31 visuals drawn and committed; not released. Codex: do not take this lesson. Codex's brief is unchanged
+- Lesson in progress · F2B index (Claude, branch figures/dynamic-structures, pushed at `44a5ce1c`). Parked at the 2026-12-04 stop: 27 of 31 visuals redrawn and committed, 4 kit-drawn; not reviewed, not released. Next week: gate, independent review, fixes, release as checkpoint 38 (RESTART.md, stages A to C). Codex: do not take this lesson. Codex's brief is unchanged
 - Working tree · The main tree is on `curriculum-quality-program`. The F2B work lives only on its branch; its worktree may be gone and is recreated from the branch
 - Lessons finished in this window · 1 (F2A Operators and Expressions)
 

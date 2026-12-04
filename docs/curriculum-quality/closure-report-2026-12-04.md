@@ -162,3 +162,17 @@ Each line is one edit for you to approve. Nothing here is applied.
     Let G7 accept a change that only darkens or lightens the same hue, or record those lines as exceptions."
 17. **"Current Site State"** -> refresh the counts: 112 lessons, the lab count, the test counts from the
     checkpoint 37 CI run, and six lessons in the new figure look.
+
+## 6. Your answers at the stop (2026-12-04, about 14:00 Pacific)
+
+- **`TASKS.md`:** apply all 17 edits above. Applied in the commit that follows this report's update.
+- **Next week's line:** 50% of the weekly all-models limit, from the reset on 2026-12-05 at 21:00 Pacific.
+- **Choices released in checkpoint 37:** keep them all; nothing is reversed.
+- **First work next week:** review and release Dynamic Structures as checkpoint 38, then `F2C` index if room
+  remains. The ready-to-launch stages and a resume prompt are in the top "Start here" block of
+  `docs/curriculum-quality/workflows/RESTART.md`.
+
+**Usage at the stop:** 87% all-models, 94% Fable. The workers this session started used about 14M tokens in all
+(about 3.9M for the closing stages, 4.3M for Dynamic Structures drawing, the rest prep and checks); the larger part
+of the meters' rise came from orchestration turns and work outside this session (see RESTART.md, "This week's
+costs against plan").
