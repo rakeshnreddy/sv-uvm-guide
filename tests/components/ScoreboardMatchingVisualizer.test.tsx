@@ -343,3 +343,27 @@ describe("ScoreboardMatchingVisualizer variant=plain-sv compare (F2B Kata)", () 
     expect(screen.queryByRole("region", { name: "Checker A state" })).not.toBeInTheDocument();
   });
 });
+
+describe("ScoreboardMatchingVisualizer variant=plain-sv figure declarations (F2B redesign)", () => {
+  it("alone, the panel Inside exp_by_id is the one focal part, on the stage that is the drawing", () => {
+    const { container } = render(<ScoreboardMatchingVisualizer variant="plain-sv" traffic="f2b-lesson" />);
+    const art = container.querySelectorAll("[data-fig-art]");
+    expect(art).toHaveLength(1);
+    const focal = container.querySelectorAll("[data-fig-focus]");
+    expect(focal).toHaveLength(1);
+    expect(focal[0]).toBe(screen.getByRole("region", { name: "exp_by_id state" }));
+    expect(art[0].contains(focal[0])).toBe(true);
+    // It stays declared while the keys come and go.
+    runToPrompt();
+    expect(container.querySelectorAll("[data-fig-focus]")).toHaveLength(1);
+  });
+
+  it("the Kata's two checkers are equals: one stage, both panels on it, no focal part", () => {
+    const { container } = render(<ScoreboardMatchingVisualizer variant="plain-sv" traffic="f2b-lesson" compare={["in-order", "per-id"]} />);
+    const art = container.querySelectorAll("[data-fig-art]");
+    expect(art).toHaveLength(1);
+    expect(art[0].contains(screen.getByRole("region", { name: "Checker A state" }))).toBe(true);
+    expect(art[0].contains(screen.getByRole("region", { name: "Checker B state" }))).toBe(true);
+    expect(container.querySelectorAll("[data-fig-focus]")).toHaveLength(0);
+  });
+});

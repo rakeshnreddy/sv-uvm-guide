@@ -701,6 +701,38 @@ const plainTextButton =
   "inline-flex min-h-10 items-center text-sm text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const monoText = "font-mono [font-variant-ligatures:none]";
 
+/*
+ * Figure paint for the plain-SV tracker (DESIGN.md sections 13 and 14). The drawing is the checker panels, set on a
+ * recessed stage. exp_by_id is drawn as a cabinet: each key is a neutral drawer joined to its queue, a recessed track
+ * whose items are expected values (teal, dashed, lit). A checked response is an actual value (sky, solid); a match is
+ * emerald with its ✓; a mismatch or an unexpected response is a rose plate with its ✕, and so is a key still pending
+ * at final (with its ▲). A deleted key has no body: a hollow dashed frame, struck through. In the single-checker view
+ * the panel "Inside exp_by_id" is the focal part: raised, with the heavier outline. In the Kata's comparison the two
+ * checker panels are equals. The call list reads as progress: run calls are glass, the next call is the lit cyan
+ * one (the call the code panel marks active), calls still to come are flat.
+ */
+const sbRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part and the next call sit higher: shadow offset 7 instead of 3 (DESIGN.md section 14, rule 3). */
+const sbRaised = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no protected meaning (a key, a counter, a checker panel). */
+const sbQuiet = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** An expected value waiting in a queue: teal, dashed, a lit body (visual-language.md, "Expected"). */
+const sbExpected =
+  "border-dashed border-fig-teal text-fig-teal-text bg-[linear-gradient(180deg,hsl(var(--fig-teal-body)/var(--fig-obj-top)),hsl(var(--fig-teal-body)/var(--fig-obj-bottom)))]";
+/** An actual value, a response the checker has seen: sky, solid (visual-language.md, "Actual"). */
+const sbActual = "border-solid border-info bg-fig-info-fill text-foreground";
+/** An error state: a mismatch, an unexpected response, a key still pending at final. */
+const sbError = "border border-fig-rose bg-fig-rose-fill text-fig-rose-text";
+/** A queue's track: recessed into the panel, so the items stand on it. */
+const sbTrack = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_5px_hsl(var(--fig-obj-shadow))]";
+/**
+ * The stage the checker panels stand on: a well with a hairline edge, so the focal panel's own 2 px outline, 6 px
+ * inside it, never reads as a second ring around the panel (a focus ring is drawn that way).
+ */
+const sbStage = "fig-stage border border-border bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+const sbNextCall =
+  "border-fig-cyan-text bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+
 interface PlainSvAnswer {
   verdict?: string;
   key?: string;
@@ -710,21 +742,46 @@ interface PlainSvAnswer {
 
 function ExpChip({ value, front }: { value: number; front: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs", monoText, comparisonStyles.expected.className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs", monoText, sbExpected, sbRim)}>
       <span className="sr-only">expected </span>
       {svShort(value)}
-      {front ? <span className="text-xs text-muted-foreground">front</span> : null}
+      {front ? <span className="text-xs text-foreground/80">front</span> : null}
     </span>
   );
 }
 
+/** A queue, drawn as the track of its drawer: the front item stands at the left end, next to the key. */
 function QueueStrip({ items, label }: { items: number[]; label: string }) {
   return (
-    <span className="flex flex-wrap items-center gap-1" aria-label={`${label}: ${items.length ? items.map(svShort).join(", ") : "empty"}`}>
-      {items.length === 0 ? <span className="text-xs text-muted-foreground">empty</span> : null}
+    <span
+      className={cn("inline-flex min-w-0 flex-wrap items-center gap-1 rounded-r-md border border-l-0 px-1 py-[2px]", sbTrack)}
+      aria-label={`${label}: ${items.length ? items.map(svShort).join(", ") : "empty"}`}
+    >
+      {items.length === 0 ? <span className="px-0.5 text-xs text-muted-foreground">empty</span> : null}
       {items.map((v, i) => (
         <ExpChip key={`${label}-${i}`} value={v} front={i === 0} />
       ))}
+    </span>
+  );
+}
+
+/** A key (or exp_q) and its queue as one drawer: the name is the drawer's front, the queue its track. */
+function Drawer({ name, items, label }: { name: string; items: number[]; label: string }) {
+  return (
+    <span className="inline-flex min-w-0 max-w-full items-stretch">
+      <span className={cn("inline-flex min-w-[3.5rem] shrink-0 items-center rounded-l-md border border-fig-generic px-1.5 py-0.5 text-xs text-foreground", monoText, sbQuiet, sbRim)}>{name}</span>
+      <QueueStrip items={items} label={label} />
+    </span>
+  );
+}
+
+function PendingAtFinal({ children }: { children: React.ReactNode }) {
+  return (
+    <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-medium", sbError, sbRim)}>
+      <span aria-hidden className="mr-0.5">
+        ▲
+      </span>
+      {children}
     </span>
   );
 }
@@ -741,18 +798,18 @@ function ConsumedList({ results, checker }: { results: { label: string; r: Plain
           const style = ok ? comparisonStyles.match : comparisonStyles.mismatch;
           return (
             <li key={label} className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className={cn("rounded border px-1.5 py-0.5", monoText, comparisonStyles.actual.className)}>
+              <span className={cn("rounded border px-1.5 py-0.5", monoText, sbActual, sbRim)}>
                 <span className="sr-only">actual </span>
                 id {r.id} {svShort(r.actual)}
               </span>
-              <span className={cn("font-medium", style.className)}>
+              <span className={cn("font-medium", ok ? "text-fig-emerald-text" : cn("rounded-md px-1.5 py-0.5", sbError, sbRim))}>
                 <span aria-hidden className="mr-0.5">
                   {style.glyph}
                 </span>
                 {r.outcome === "match" ? "match" : r.outcome === "mismatch" ? `MISMATCH, expected ${svShort(r.expected!)}` : "UNEXPECTED"}
               </span>
               {r.note ? (
-                <span className="rounded border border-border bg-muted px-1.5 py-0.5 text-foreground">
+                <span className={cn("rounded border border-border px-1.5 py-0.5 text-foreground", sbQuiet)}>
                   <span aria-hidden className="mr-0.5">
                     !
                   </span>
@@ -772,7 +829,7 @@ function CounterRow({ names, counts, hidden }: { names: [string, string, string]
   return (
     <p className="flex flex-wrap gap-1.5 text-xs">
       {names.map((n, i) => (
-        <span key={n} className={cn("rounded border border-border bg-muted px-1.5 py-0.5 tabular-nums text-foreground", monoText)}>
+        <span key={n} className={cn("rounded border border-border px-1.5 py-0.5 tabular-nums text-foreground", monoText, sbQuiet, sbRim)}>
           {n} = {hidden ? "?" : values[i]}
         </span>
       ))}
@@ -796,8 +853,14 @@ function PerIdPanel({
   finished: boolean;
   hideCounters: boolean;
 }) {
+  // Alone, this panel is the focal part (the lesson: "watch exp_by_id change"): raised, with a 2 px outline that gives
+  // back 1 px of padding, so its outer size does not change. Beside checker A it is one of two equals.
   return (
-    <section aria-label={both ? "Checker B state" : "exp_by_id state"} className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-3">
+    <section
+      aria-label={both ? "Checker B state" : "exp_by_id state"}
+      data-fig-focus={both ? undefined : "exp_by_id"}
+      className={cn("min-w-0 space-y-3 rounded-xl border-fig-generic", sbQuiet, both ? cn("border p-3", sbRim) : cn("border-2 p-[11px]", sbRaised))}
+    >
       <div>
         <p className="text-sm font-semibold text-foreground">{both ? plainSvCheckerInfo["per-id"].title : "Inside exp_by_id"}</p>
         <p className="text-xs text-muted-foreground">
@@ -808,16 +871,8 @@ function PerIdPanel({
         {snapshot.byId.length === 0 ? <li className="text-xs text-muted-foreground">No keys: the array holds no entries.</li> : null}
         {snapshot.byId.map((row) => (
           <li key={row.id} className="flex flex-wrap items-center gap-1.5">
-            <span className={cn("min-w-[3.5rem] rounded border border-border bg-muted px-1.5 py-0.5 text-xs text-foreground", monoText)}>key {row.id}</span>
-            <QueueStrip items={row.items} label={`exp_by_id[${row.id}]`} />
-            {finished ? (
-              <span className="text-xs font-medium text-danger">
-                <span aria-hidden className="mr-0.5">
-                  ▲
-                </span>
-                pending at final: $error PENDING
-              </span>
-            ) : null}
+            <Drawer name={`key ${row.id}`} items={row.items} label={`exp_by_id[${row.id}]`} />
+            {finished ? <PendingAtFinal>pending at final: $error PENDING</PendingAtFinal> : null}
           </li>
         ))}
       </ul>
@@ -826,7 +881,7 @@ function PerIdPanel({
         {deleted.length === 0 ? <p className="text-xs text-muted-foreground">None yet.</p> : null}
         <ul className="mt-1 flex flex-wrap gap-1.5">
           {deleted.map((d) => (
-            <li key={`${d.id}-${d.label}`} className="rounded border border-dashed border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+            <li key={`${d.id}-${d.label}`} className="rounded-md border border-dashed border-fig-generic px-1.5 py-0.5 text-xs text-muted-foreground">
               <span className={cn("line-through", monoText)}>key {d.id}</span> deleted after <span className={monoText}>{d.label}</span>
             </li>
           ))}
@@ -840,7 +895,7 @@ function PerIdPanel({
 
 function InOrderPanel({ snapshot, results, finished, hideCounters }: { snapshot: PlainSvSnapshot; results: { label: string; r: PlainSvCheckResult }[]; finished: boolean; hideCounters: boolean }) {
   return (
-    <section aria-label="Checker A state" className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-3">
+    <section aria-label="Checker A state" className={cn("min-w-0 space-y-3 rounded-xl border border-fig-generic p-3", sbQuiet, sbRim)}>
       <div>
         <p className="text-sm font-semibold text-foreground">{plainSvCheckerInfo["in-order"].title}</p>
         <p className="text-xs text-muted-foreground">
@@ -848,16 +903,8 @@ function InOrderPanel({ snapshot, results, finished, hideCounters }: { snapshot:
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className={cn("min-w-[3.5rem] rounded border border-border bg-muted px-1.5 py-0.5 text-xs text-foreground", monoText)}>exp_q</span>
-        <QueueStrip items={snapshot.inOrder} label="exp_q" />
-        {finished && snapshot.inOrder.length ? (
-          <span className="text-xs font-medium text-danger">
-            <span aria-hidden className="mr-0.5">
-              ▲
-            </span>
-            pending at final
-          </span>
-        ) : null}
+        <Drawer name="exp_q" items={snapshot.inOrder} label="exp_q" />
+        {finished && snapshot.inOrder.length ? <PendingAtFinal>pending at final</PendingAtFinal> : null}
       </div>
       <ConsumedList results={results} checker="in-order" />
       {/* Checker A has no pending variable: its code reads exp_q.size() live (§7.10.2), so the third value is the queue's
@@ -1194,6 +1241,7 @@ function PlainSvTracker({ checkers, ignored }: { checkers: PlainSvChecker[]; ign
       }
       fidelity="model"
       assumptions={PLAIN_SV_ASSUMPTIONS}
+      className="fig-panel"
     >
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-0">
@@ -1230,11 +1278,15 @@ function PlainSvTracker({ checkers, ignored }: { checkers: PlainSvChecker[]; ign
               className={cn(
                 "rounded-md border px-2 py-1 text-xs",
                 monoText,
-                state === "current" ? "border-border border-l-2 border-l-primary bg-muted text-foreground" : state === "done" ? "border-border bg-card text-foreground" : "border-border/60 text-muted-foreground",
+                state === "current"
+                  ? cn("border-l-2 text-foreground", sbNextCall, sbRaised)
+                  : state === "done"
+                    ? cn("border-border text-foreground", sbQuiet, sbRim)
+                    : "border-border/60 text-muted-foreground",
               )}
             >
               {state === "done" && s.gated ? (
-                <span aria-hidden className={cn("mr-1", errored ? comparisonStyles.mismatch.className : comparisonStyles.match.className)}>
+                <span aria-hidden className={cn("mr-1", errored ? "text-fig-rose-text" : "text-fig-emerald-text")}>
                   {errored ? comparisonStyles.mismatch.glyph : comparisonStyles.match.glyph}
                 </span>
               ) : null}
@@ -1296,9 +1348,15 @@ function PlainSvTracker({ checkers, ignored }: { checkers: PlainSvChecker[]; ign
         </div>
       ) : null}
 
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-        {both ? <InOrderPanel snapshot={snapshot} results={results} finished={finished} hideCounters={hideCounters} /> : null}
-        <PerIdPanel snapshot={snapshot} both={both} deleted={deleted} results={results} finished={finished} hideCounters={hideCounters} />
+      {/* The stage: its border and padding hang into the gaps and the frame's padding (negative margins in a flow
+          root), so the panels keep their width and the tracker keeps its reserved height. */}
+      <div className="flow-root">
+        <div className={cn("-m-[7px] rounded-2xl !p-[6px]", sbStage)} data-fig-art="">
+          <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+            {both ? <InOrderPanel snapshot={snapshot} results={results} finished={finished} hideCounters={hideCounters} /> : null}
+            <PerIdPanel snapshot={snapshot} both={both} deleted={deleted} results={results} finished={finished} hideCounters={hideCounters} />
+          </div>
+        </div>
       </div>
 
       <CodeTrace
