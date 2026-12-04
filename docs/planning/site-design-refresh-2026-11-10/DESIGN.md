@@ -29,7 +29,7 @@ Two modes, one brand. Values are HSL triplets for the existing `hsl(var(--x))` p
 | `--primary`, `--ring` | `197 85% 59%` | `200 88% 31%` (darkened from 33% on 2026-11-11 so accent text holds 4.5:1 over the strongest part of the light colour field) | the one accent: primary action fill, links, current-item marker, focus |
 | `--primary-foreground` | `222 40% 8%` | `0 0% 100%` | text on the accent |
 | `--success` | `152 50% 58%` | `152 65% 28%` | pass, done, progress |
-| `--warning` | `38 90% 62%` | `32 90% 32%` | caution |
+| `--warning` | `38 90% 62%` | `32 90% 30%` | caution |
 | `--danger-text` | `0 91% 71%` | `0 72% 45%` | error text |
 | `--destructive` / `--destructive-foreground` | `0 62% 45%` / white | `0 72% 45%` / white | destructive fills |
 | `--info` | same as primary | same as primary | notes |
