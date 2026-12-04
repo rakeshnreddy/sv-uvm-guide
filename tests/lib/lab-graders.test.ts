@@ -368,6 +368,12 @@ describe("uvm-capstone-v1 grader (uvm-mini-capstone, step 5: the passive reuse)"
     expect(codeOf(await agentWith(CONNECTS, otherGuard))).toBe("CONNECT_NOT_GUARDED");
   });
 
+  it("does not take a handle test as a mode guard for creation: both handles are null during build", async () => {
+    for (const condition of ["driver != null", "sequencer != null", "driver", "null != sequencer"]) {
+      expect(codeOf(await agentWith(GUARD, `    if (${condition}) begin\n${CREATES}    end`)), condition).toMatch(/_BUILT_WHEN_PASSIVE$/);
+    }
+  });
+
   it("fails when the mode is read too early, or the connect, the monitor or its port depend on it wrongly", async () => {
     const noSuper = await agentWith("    super.build_phase(phase);\n    ap = new(\"ap\", this);\n    monitor = fifo_monitor", "    ap = new(\"ap\", this);\n    monitor = fifo_monitor");
     expect(codeOf(noSuper)).toBe("NO_SUPER_BUILD");

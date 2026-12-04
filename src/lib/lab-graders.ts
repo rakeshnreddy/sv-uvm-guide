@@ -703,10 +703,12 @@ type AgentMode = "active" | "passive" | "implicit";
  * opposite, "implicit" for a test of the mode that names neither value, and
  * null when the condition does not test the mode at all.
  */
-function modeTest(condition: string): AgentMode | null {
-  // A test that the driver or the sequencer exists holds only in an active
-  // agent: the agent half of step 5 checks that they are built only then.
-  if (/^\s*(?:(?:driver|sequencer)\s*(?:!==?\s*null)?|null\s*!==?\s*(?:driver|sequencer))\s*$/.test(condition)) return "active";
+function modeTest(condition: string, handleGuards: boolean): AgentMode | null {
+  // After build_phase, a test that the driver or the sequencer exists holds
+  // only in an active agent: the agent half of step 5 checks that they are
+  // built only then. During build both handles are still null, so the test
+  // says nothing about the mode there and counts only when `handleGuards`.
+  if (handleGuards && /^\s*(?:(?:driver|sequencer)\s*(?:!==?\s*null)?|null\s*!==?\s*(?:driver|sequencer))\s*$/.test(condition)) return "active";
   if (!/is_active/.test(condition)) return null;
   // (?<![!=]) keeps "==" and "===" from matching inside "!=" or "!==".
   if (/(?<![!=])===?\s*UVM_ACTIVE\b|\bUVM_ACTIVE\s*===?|!==?\s*UVM_PASSIVE\b|\bUVM_PASSIVE\s*!==?/.test(condition)) return "active";
@@ -723,15 +725,17 @@ interface ModeRegion {
 /**
  * The stretches of `body` that run in one mode only: the branches of every
  * `if` that tests get_is_active() (its else branch runs in the other mode),
- * and the rest of a routine after `if (... == UVM_PASSIVE) return;`.
+ * and the rest of a routine after `if (... == UVM_PASSIVE) return;`. With
+ * `handleGuards`, an `if` on the driver or sequencer handle counts as an
+ * active test too; use that only for code that runs after build_phase.
  */
-function modeRegions(body: string): ModeRegion[] {
+function modeRegions(body: string, handleGuards = false): ModeRegion[] {
   const regions: ModeRegion[] = [];
   const ifs = /\bif\s*\(/g;
   for (let match = ifs.exec(body); match; match = ifs.exec(body)) {
     const condition = balancedParens(body, match.index + match[0].length - 1);
     if (!condition) continue;
-    const mode = modeTest(condition.inner);
+    const mode = modeTest(condition.inner, handleGuards);
     if (!mode) continue;
     const thenText = takeStatement(body.slice(condition.end));
     const thenEnd = condition.end + thenText.length;
@@ -794,7 +798,9 @@ function checkAgentModes(code: string): GraderResult | null {
   const drivers = modesOf(agent, regions, CREATES_DRIVER);
   const sequencers = modesOf(agent, regions, CREATES_SEQUENCER);
   const monitors = modesOf(agent, regions, CREATES_MONITOR);
-  const connects = modesOf(agent, regions, CONNECTS_SEQ_ITEM);
+  // The seq_item connect runs in connect_phase, after build, where a null
+  // driver or sequencer handle does mean a passive agent.
+  const connects = modesOf(agent, modeRegions(agent, true), CONNECTS_SEQ_ITEM);
   const promotions = modesOf(agent, regions, PROMOTES_MONITOR_AP);
   if ([...drivers, ...sequencers, ...monitors, ...connects, ...promotions].includes("implicit")) {
     return fail("IMPLICIT_ACTIVE_TEST", IMPLICIT_MODE_HINT);
