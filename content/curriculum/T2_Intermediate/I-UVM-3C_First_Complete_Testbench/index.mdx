@@ -1912,7 +1912,7 @@ Each excerpt below comes from this bench with one line changed. Name the failure
 
 ### Lab: the FIFO environment capstone
 
-Build the same architecture yourself, from TODOs, for a small FIFO with a planted ordering bug: an active agent, a factory override of the sequence, an analysis-FIFO scoreboard with accounting, a coverage subscriber, a run that must catch the bug and a run that must be clean. The solution is unlocked separately. Its four steps exercise only the active agent. For milestone M2, also do the lab's last part, "Reuse the agent passively", which repeats this page's second bench for the FIFO: the same agent, passive in a second environment.
+Build the same architecture yourself, from TODOs, for a small FIFO with a planted ordering bug: an active agent, a factory override of the sequence, an analysis-FIFO scoreboard with accounting, a coverage subscriber, a run that must catch the bug and a run that must be clean. The solution is unlocked separately. Its first four steps exercise only the active agent. Step 5, "Reuse the agent passively", is graded and repeats this page's second bench for the FIFO: the same agent, unchanged and passive in a second environment, where RTL drives the FIFO and the scoreboard must still match every transfer. For milestone M2, do step 5 as well.
 
 <LabLink labId="uvm-mini-capstone" />
 

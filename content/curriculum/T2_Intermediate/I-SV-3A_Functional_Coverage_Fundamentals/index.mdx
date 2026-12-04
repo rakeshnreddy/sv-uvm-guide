@@ -327,13 +327,13 @@ Three rules explain most surprises:
   <text x="152.5" y="124" fontSize="10" textAnchor="middle" fill="currentColor">{"2"}</text>
   <text x="210.5" y="104" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">{"q[1]"}</text>
   <rect x="179" y="110" width="21" height="20" rx="0" fill="rgba(100,116,139,0.14)" stroke="rgb(100,116,139)" strokeDasharray="4 3" />
-  <text x="189.5" y="124" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.6">{"3"}</text>
+  <text x="189.5" y="124" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"3"}</text>
   <path d="M 181 128 L 198 112" fill="none" stroke="rgb(100,116,139)" strokeWidth="1.5" />
   <rect x="200" y="110" width="21" height="20" rx="0" fill="rgba(100,116,139,0.14)" stroke="rgb(100,116,139)" strokeDasharray="4 3" />
-  <text x="210.5" y="124" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.6">{"4"}</text>
+  <text x="210.5" y="124" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"4"}</text>
   <path d="M 202 128 L 219 112" fill="none" stroke="rgb(100,116,139)" strokeWidth="1.5" />
   <rect x="221" y="110" width="21" height="20" rx="0" fill="rgba(100,116,139,0.14)" stroke="rgb(100,116,139)" strokeDasharray="4 3" />
-  <text x="231.5" y="124" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.6">{"5"}</text>
+  <text x="231.5" y="124" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"5"}</text>
   <path d="M 223 128 L 240 112" fill="none" stroke="rgb(100,116,139)" strokeWidth="1.5" />
   <text x="300.0" y="104" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">{"q[2]"}</text>
   <rect x="258" y="110" width="21" height="20" rx="0" fill="rgba(6,182,212,0.14)" stroke="rgb(8,145,178)" />
@@ -588,17 +588,17 @@ A transition is between *samples*, so the sampling rate changes its meaning. For
   <rect x="44" y="120" width="40" height="18" rx="9" fill="rgba(6,182,212,0.14)" stroke="rgb(8,145,178)" />
   <text x="64.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor">{"IDLE"}</text>
   <rect x="88" y="120" width="40" height="18" rx="9" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-  <text x="108.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.6">{"–"}</text>
+  <text x="108.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"–"}</text>
   <rect x="132" y="120" width="40" height="18" rx="9" fill="rgba(6,182,212,0.14)" stroke="rgb(8,145,178)" />
   <text x="152.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor">{"BUSY"}</text>
   <rect x="176" y="120" width="40" height="18" rx="9" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-  <text x="196.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.6">{"–"}</text>
+  <text x="196.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"–"}</text>
   <rect x="220" y="120" width="40" height="18" rx="9" fill="rgba(6,182,212,0.14)" stroke="rgb(8,145,178)" />
   <text x="240.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor">{"IDLE"}</text>
   <rect x="264" y="120" width="40" height="18" rx="9" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-  <text x="284.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.6">{"–"}</text>
+  <text x="284.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"–"}</text>
   <rect x="308" y="120" width="40" height="18" rx="9" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-  <text x="328.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.6">{"–"}</text>
+  <text x="328.0" y="133" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"–"}</text>
   <text x="4" y="154" fontSize="10" fill="currentColor" fillOpacity="0.85">{"samples IDLE, BUSY, IDLE: no two in a row are IDLE"}</text>
 </svg>
 <figcaption className="mt-2 text-sm text-muted-foreground">The x-axis is clock cycles 1 to 7; filled pills are samples and dashed pills are clocks with no sample. Sampled every clock, <code>(IDLE =&gt; IDLE)</code> is hit on every idle clock that follows an idle clock. Sampled once per state change (here the first state and each change), two consecutive samples always differ, so the bin can never be hit. <code>BUSY</code> is an illustrative second state.</figcaption>
