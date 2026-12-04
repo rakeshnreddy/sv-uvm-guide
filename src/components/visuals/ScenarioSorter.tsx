@@ -69,12 +69,26 @@ const objectClass = {
   slate: "bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
   rose: "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
 } as const;
+/**
+ * An option before the answer: neutral glass (no role, so no hue), with the rim and the soft shadow of
+ * a part at rest, so the three options stand as raised plates in the well, not as outlines.
+ */
+const restPlate =
+  "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/**
+ * After the reveal the learner's own pick sits higher than every other option (DESIGN.md section 14,
+ * rule 3: shadow offset 7 instead of 3) and keeps its rim. It replaces the object shadow, which
+ * tailwind-merge would otherwise drop for a flat shadow-sm, leaving the pick lower than the best option.
+ */
+const raisedShadow = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
 const verdictGlyph: Record<Verdict, string> = { correct: "✓", partial: "◐", wrong: "✕" };
 const verdictSr: Record<Verdict, string> = { correct: "Correct: ", partial: "Partly correct: ", wrong: "Incorrect: " };
 
 const choiceButton =
   "min-h-10 rounded-lg border px-3 py-2 text-left text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
 const monoText = "font-mono [font-variant-ligatures:none]";
+/** A state badge on an option ("✕ your choice"): it wraps to the next line whole, never split between its words. */
+const badgeClass = "ml-2 inline-block whitespace-nowrap font-sans text-xs";
 const codePanel = "overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-[12.5px] leading-5 text-code-foreground [font-variant-ligatures:none]";
 const smallCaps = "text-label text-muted-foreground";
 
@@ -105,23 +119,23 @@ function ChoiceButton({
       className={cn(
         choiceButton,
         option.mono && monoText,
-        !locked && "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))] hover:bg-muted",
+        !locked && cn(restPlate, "hover:bg-muted"),
         locked && !revealed && (chosen ? cn("border-fig-cyan", objectClass.cyan) : "border-border/50 opacity-70"),
         revealed && option.verdict === "correct" && cn("border-fig-emerald", objectClass.emerald),
         revealed && option.verdict === "partial" && cn("border-dashed border-fig-slate", objectClass.slate),
         revealed && chosen && option.verdict === "wrong" && cn("border-fig-rose", objectClass.rose),
         revealed && !chosen && option.verdict === "wrong" && "border-border/50 opacity-70",
-        // The learner's own pick stays recognisable among several ✓ or ◐ options.
-        revealed && chosen && "border-2 shadow-sm",
+        // The learner's own pick stays recognisable among several ✓ or ◐ options: a heavier outline, raised above the rest.
+        revealed && chosen && cn("border-2", raisedShadow),
       )}
     >
       {option.label}
-      {locked && !revealed && chosen ? <span className="ml-2 font-sans text-xs text-fig-cyan-text">{copy.pickBadge}</span> : null}
-      {revealed && option.verdict === "correct" ? <span className="ml-2 font-sans text-xs text-fig-emerald-text">{copy.bestBadge}</span> : null}
-      {revealed && option.verdict === "partial" ? <span className="ml-2 font-sans text-xs text-fig-slate-text">{copy.partialBadge}</span> : null}
-      {revealed && chosen && option.verdict === "wrong" ? <span className="ml-2 font-sans text-xs text-fig-rose-text">{copy.chosenBadge}</span> : null}
+      {locked && !revealed && chosen ? <span className={cn(badgeClass, "text-fig-cyan-text")}>{copy.pickBadge}</span> : null}
+      {revealed && option.verdict === "correct" ? <span className={cn(badgeClass, "text-fig-emerald-text")}>{copy.bestBadge}</span> : null}
+      {revealed && option.verdict === "partial" ? <span className={cn(badgeClass, "text-fig-slate-text")}>{copy.partialBadge}</span> : null}
+      {revealed && chosen && option.verdict === "wrong" ? <span className={cn(badgeClass, "text-fig-rose-text")}>{copy.chosenBadge}</span> : null}
       {revealed && chosen && option.verdict !== "wrong" ? (
-        <span className="ml-2 font-sans text-xs font-semibold text-foreground" data-testid={`${testId}-pick`}>
+        <span className={cn(badgeClass, "font-semibold text-foreground")} data-testid={`${testId}-pick`}>
           {copy.pickBadge}
         </span>
       ) : null}
@@ -771,7 +785,8 @@ function SorterGame({ deck, cardIds, binIds, title, prefix }: { deck: ScenarioDe
 
   if (finished) {
     return (
-      <VisualFrame label={deck.label} eyebrow={copy.eyebrow} title={`${heading}: results`} fidelity={deck.fidelity} assumptions={deck.assumptions}>
+      // The same figure panel as the drill, so its tier field stays when the results replace the cards.
+      <VisualFrame className="fig-panel" label={deck.label} eyebrow={copy.eyebrow} title={`${heading}: results`} fidelity={deck.fidelity} assumptions={deck.assumptions}>
         {/* No live region here: focus moves to the score, which is read on arrival. */}
         <div className="space-y-4" data-testid={`${prefix}-sorter-summary`}>
           <p ref={scoreRef} tabIndex={-1} className="text-base font-semibold text-foreground focus:outline-none" data-testid={`${prefix}-score`}>

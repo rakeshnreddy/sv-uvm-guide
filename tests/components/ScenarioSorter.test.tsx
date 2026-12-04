@@ -343,6 +343,38 @@ describe("ScenarioSorter: deck-specific reveals", () => {
     expect(screen.getByRole("group", { name: "Bins" })).not.toHaveClass("grid-cols-2");
   });
 
+  it("an option's state badge wraps whole, never split between its words", () => {
+    render(<ScenarioSorter deck="containers" cards={["sparse"]} />);
+    fireEvent.click(option("associative-array"));
+    const badges = [...option("associative-array").querySelectorAll("span")];
+    expect(badges.map((b) => b.textContent)).toEqual(["✓ best choice", "• your pick"]);
+    for (const b of badges) expect(b).toHaveClass("inline-block", "whitespace-nowrap");
+  });
+
+  it("after the reveal the learner's pick sits higher than the best option and keeps its rim", () => {
+    render(<ScenarioSorter deck="containers" cards={["in-order"]} />);
+    const rest = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+    const raised = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+    // Before the answer every option is a plate at rest, none raised.
+    for (const id of ["dynamic-array", "queue", "associative-array"]) {
+      expect(option(id)).toHaveClass(rest);
+      expect(option(id)).not.toHaveClass(raised);
+    }
+    fireEvent.click(option("dynamic-array"));
+    expect(option("dynamic-array")).toHaveClass("border-2", raised, "border-fig-rose");
+    expect(option("dynamic-array")).not.toHaveClass("shadow-sm");
+    expect(option("queue")).toHaveClass(rest, "border-fig-emerald");
+    expect(option("associative-array")).not.toHaveClass(rest);
+  });
+
+  it("the results keep the drill's figure panel", () => {
+    render(<ScenarioSorter deck="containers" cards={["in-order"]} />);
+    expect(screen.getByRole("region", { name: /./ })).toHaveClass("fig-panel");
+    fireEvent.click(option("queue"));
+    fireEvent.click(screen.getByTestId("sorter-next"));
+    expect(screen.getByTestId("sorter-sorter-summary").closest("section")).toHaveClass("fig-panel");
+  });
+
   it("each sv-features picture names what it draws; only the constraint and coverage pictures say Packet example", () => {
     const heading = (cardId: string, pick: string) => {
       const { unmount } = render(<ScenarioSorter deck="sv-features" cards={[cardId]} />);
