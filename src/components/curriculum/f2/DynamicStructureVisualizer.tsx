@@ -7,7 +7,7 @@ import { PlaybackControls } from "@/components/visual-system/PlaybackControls";
 import { PredictionPrompt } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { usePlayback } from "@/components/visual-system/usePlayback";
-import { ValueChip } from "@/components/visual-system/ValueChip";
+import { classifyValue, valueStyles } from "@/components/visual-system/visual-language";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
 import {
   ACCESS_STATEMENTS,
@@ -57,25 +57,50 @@ import { cn } from "@/lib/utils";
 /* Shared views: also used by QueueOperationLab and SystemVerilog3DVisualizer. */
 /* -------------------------------------------------------------------------- */
 
+/*
+ * Figure paint (DESIGN.md sections 13 and 14). The strip is the picture: each element is a lit object in the
+ * multi-bit indigo, an x element is the rose hatch, the element this step wrote carries the cyan ring and ▲,
+ * a discarded item is rose with ✕. The bound marker, the free slots and the iterator ▶ carry no protected
+ * meaning, so they are neutral. Strips sit in recessed wells; the one focal part of a state sits higher.
+ */
+const RIM = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const RAISED = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+const INDIGO_FULL =
+  "border-fig-indigo text-fig-indigo-text bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]";
+/** A part at rest keeps its hue at 40% (DESIGN.md section 14, rule 1). */
+const INDIGO_REST =
+  "border-fig-indigo text-fig-indigo-text bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const X_HATCH = "border-fig-rose text-fig-rose-text bg-fig-rose-fill bg-[repeating-linear-gradient(135deg,hsl(var(--fig-rose)/0.18)_0_4px,transparent_4px_8px)]";
+/** The focal element of a strip: a heavier outline (padding keeps the box size), raised, with a soft indigo glow. */
+const FOCAL_CELL =
+  "border-2 px-[7px] py-px shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_12px_-2px_hsl(var(--fig-indigo)/var(--fig-glow))]";
+/** Neutral glass for parts with no role (index shifts). */
+export const QUIET_GLASS =
+  "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A recessed well on the panel: the screen a strip sits on. Callers set the padding with !p-* (fig-stage sets its own). */
+export const FIG_WELL = "fig-stage border border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+/** The same well inside a tinted box (a prediction prompt): an opaque card floor, so the tint does not show through. */
+export const FIG_WELL_ON_CARD = "fig-stage border border-fig-generic bg-card shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+
 const diagnosticStyle: Record<ArrayDiagnostic["level"], { glyph: string; tag: string; className: string }> = {
   warning: {
     glyph: "⚠",
     tag: "Warning (required)",
-    className: "border-amber-500/70 bg-amber-500/15 text-amber-900 dark:text-amber-100",
+    className: "border-warning/70 bg-warning-subtle text-warning",
   },
   "may-warn": {
     glyph: "⚠",
     tag: "May warn (tool-dependent)",
-    className: "border-dashed border-amber-500/70 bg-amber-500/[0.07] text-amber-900 dark:text-amber-100",
+    className: "border-dashed border-warning/70 bg-warning/[0.06] text-warning",
   },
   error: {
     glyph: "✕",
     tag: "Error",
-    className: "border-rose-500/70 bg-rose-500/10 text-rose-800 dark:text-rose-200",
+    className: "border-fig-rose bg-fig-rose-fill text-fig-rose-text",
   },
 };
 
-/** Amber ⚠ chips for warnings, rose ✕ chips for compile errors; each cites its clause. */
+/** ⚠ chips in the site's warning colour for warnings, rose ✕ chips for compile errors; each cites its clause. */
 export function DiagnosticChips({ diagnostics, className }: { diagnostics: ArrayDiagnostic[]; className?: string }) {
   if (diagnostics.length === 0) return null;
   return (
@@ -83,11 +108,11 @@ export function DiagnosticChips({ diagnostics, className }: { diagnostics: Array
       {diagnostics.map((d) => {
         const style = diagnosticStyle[d.level];
         return (
-          <li key={`${d.level}-${d.text}`} className={cn("inline-flex flex-wrap items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs", style.className)}>
+          <li key={`${d.level}-${d.text}`} className={cn("inline-flex flex-wrap items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs", style.className)}>
             <span aria-hidden>{style.glyph}</span>
             <span className="font-semibold">{style.tag}:</span>
             <span className="font-mono [font-variant-ligatures:none]">{d.text}</span>
-            <span className="opacity-75">{d.clause}</span>
+            <span>{d.clause}</span>
           </li>
         );
       })}
@@ -97,6 +122,54 @@ export function DiagnosticChips({ diagnostics, className }: { diagnostics: Array
 
 const chipValue = (v: SvElem) => (v === "X" ? "X" : v);
 
+/**
+ * One element of a container. It replaces the kit's ValueChip in the strips (same box, same text, same
+ * aria-label and ▲), because a container element is a multi-bit value whatever it holds: the kit draws 0 as a
+ * slate bit and 1 as a cyan bit. Only x keeps its own look, the rose hatch.
+ */
+export function ElementCell({
+  name,
+  value,
+  changed = false,
+  rest = false,
+  focal = false,
+  hollow = false,
+}: {
+  name?: string;
+  value: number | string;
+  changed?: boolean;
+  /** Draw at 40% (a part that is not the focal part of its figure). */
+  rest?: boolean;
+  /** The focal element: heavier outline, raised, glowing. */
+  focal?: boolean;
+  /** An empty container (a queue of size 0): outline only, dashed, no body. */
+  hollow?: boolean;
+}) {
+  const kind = classifyValue(value);
+  const shown = String(value);
+  const paint = kind === "unknown" ? X_HATCH : hollow ? "border-dashed border-fig-indigo text-fig-indigo-text" : rest && !focal ? INDIGO_REST : INDIGO_FULL;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-sm tabular-nums transition-shadow duration-200 motion-reduce:transition-none",
+        paint,
+        !hollow && (changed ? RAISED : RIM),
+        focal && FOCAL_CELL,
+        changed && "ring-2 ring-fig-cyan ring-offset-1 ring-offset-card",
+      )}
+      aria-label={`${name ? `${name} = ` : ""}${shown}${kind === "unknown" || kind === "highz" ? `, ${valueStyles[kind].cue}` : ""}${changed ? ", just changed" : ""}`}
+    >
+      {name ? <span className="text-xs">{name}</span> : null}
+      <span className="font-semibold">{shown}</span>
+      {changed ? (
+        <span aria-hidden className="text-xs text-fig-cyan-text">
+          ▲
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 interface ElementStripProps {
   name: string;
   values: SvElem[];
@@ -105,39 +178,44 @@ interface ElementStripProps {
   bound?: number | null;
   discarded?: SvElem[];
   className?: string;
+  /** Declares this strip the focal part of its figure (data-fig-focus). */
+  focus?: boolean;
+  /** Draw the elements at rest (40%): the strip is context, not the figure's point. */
+  rest?: boolean;
 }
 
 /** Elements left to right by index. X is hatched; ▲ marks elements this step wrote. */
-export function ElementStrip({ name, values, changed = [], bound = null, discarded = [], className }: ElementStripProps) {
+export function ElementStrip({ name, values, changed = [], bound = null, discarded = [], className, focus = false, rest = false }: ElementStripProps) {
   const free = bound === null ? 0 : Math.max(0, bound + 1 - values.length);
   const summary = values.length === 0 ? "empty" : values.map((v, i) => `[${i}] ${formatElem(v)}`).join(", ");
   return (
     <div
       role="group"
       aria-label={`${name}: ${summary}${bound !== null ? `; bound $:${bound}, room for ${free} more` : ""}${discarded.length ? `; discarded ${discarded.map(formatElem).join(", ")}` : ""}`}
+      data-fig-focus={focus ? "strip" : undefined}
       className={cn("flex min-w-0 flex-wrap items-center gap-1.5", className)}
     >
       <span className="mr-1 font-mono text-xs font-semibold text-muted-foreground [font-variant-ligatures:none]">{name}</span>
       {values.length === 0 && free === 0 ? <span className="text-xs italic text-muted-foreground">empty · size() = 0</span> : null}
       {values.map((v, i) => (
-        <ValueChip key={i} name={`[${i}]`} value={chipValue(v)} changed={changed.includes(i)} />
+        <ElementCell key={i} name={`[${i}]`} value={chipValue(v)} changed={changed.includes(i)} rest={rest} />
       ))}
       {Array.from({ length: free }, (_, i) => (
         <span
           key={`free-${i}`}
           aria-hidden
-          className="inline-flex h-7 min-w-10 items-center justify-center rounded-md border border-dashed border-border px-1.5 font-mono text-xs text-muted-foreground/70"
+          className="inline-flex h-7 min-w-10 items-center justify-center rounded-md border border-dashed border-fig-generic px-1.5 font-mono text-xs text-muted-foreground"
         >
           [{values.length + i}]
         </span>
       ))}
       {bound !== null ? (
-        <span aria-hidden className="inline-flex h-7 items-center gap-1 border-l-2 border-amber-500 pl-1.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-200">
+        <span aria-hidden className="inline-flex h-7 items-center gap-1 border-l-2 border-fig-generic pl-1.5 font-mono text-xs font-semibold text-foreground">
           $:{bound}
         </span>
       ) : null}
       {discarded.length > 0 ? (
-        <span aria-hidden className="ml-1 inline-flex flex-wrap items-center gap-1 rounded-md border border-rose-500/50 bg-rose-500/10 px-1.5 py-0.5 text-xs text-rose-800 dark:text-rose-200">
+        <span aria-hidden className={cn("ml-1 inline-flex flex-wrap items-center gap-1 rounded-md border border-fig-rose bg-fig-rose-fill px-1.5 py-0.5 text-xs text-fig-rose-text", RIM)}>
           ✕ discarded
           {discarded.map((v, i) => (
             <span key={i} className="font-mono line-through">
@@ -151,13 +229,14 @@ export function ElementStrip({ name, values, changed = [], bound = null, discard
 }
 
 /** Associative array entries in index order, with the `key` iterator marked ▶. */
-export function AssocStrip({ state, changedKeys = [] }: { state: AssocArrayState; changedKeys?: AssocKey[] }) {
+export function AssocStrip({ state, changedKeys = [], focus = false, rest = false }: { state: AssocArrayState; changedKeys?: AssocKey[]; focus?: boolean; rest?: boolean }) {
   const iterOnEntry = state.entries.some((e) => e.key === state.iter);
   return (
     <div className="min-w-0 space-y-2">
       <div
         role="group"
         aria-label={`${state.name} in index order: ${state.entries.length === 0 ? "empty" : state.entries.map((e) => `${formatAssocKey(e.key)} = ${formatElem(e.value)}`).join(", ")}`}
+        data-fig-focus={focus ? "strip" : undefined}
         className="flex min-w-0 flex-wrap items-center gap-1.5"
       >
         <span className="mr-1 font-mono text-xs font-semibold text-muted-foreground [font-variant-ligatures:none]">{state.name}</span>
@@ -165,12 +244,12 @@ export function AssocStrip({ state, changedKeys = [] }: { state: AssocArrayState
         {state.entries.map((e) => (
           <span key={String(e.key)} className="inline-flex items-center gap-1">
             {e.key === state.iter ? (
-              <span className="text-xs text-cyan-700 dark:text-cyan-300">
+              <span className="text-xs text-foreground">
                 <span aria-hidden>▶</span>
                 <span className="sr-only">key points here:</span>
               </span>
             ) : null}
-            <ValueChip name={formatAssocKey(e.key)} value={chipValue(e.value)} changed={changedKeys.includes(e.key)} />
+            <ElementCell name={formatAssocKey(e.key)} value={chipValue(e.value)} changed={changedKeys.includes(e.key)} rest={rest} />
           </span>
         ))}
         {state.entries.length > 1 ? <span aria-hidden className="text-xs text-muted-foreground">index order →</span> : null}
@@ -189,8 +268,8 @@ export function AssocStrip({ state, changedKeys = [] }: { state: AssocArrayState
 }
 
 /** The current contents of any container, highlighting what `result` changed. */
-export function ContainerStateView({ state, result }: { state: ContainerState; result?: ArrayOpResult | null }) {
-  if (state.kind === "assoc") return <AssocStrip state={state} changedKeys={result?.changedKeys} />;
+export function ContainerStateView({ state, result, focus = false }: { state: ContainerState; result?: ArrayOpResult | null; focus?: boolean }) {
+  if (state.kind === "assoc") return <AssocStrip state={state} changedKeys={result?.changedKeys} focus={focus} />;
   return (
     <ElementStrip
       name={state.name}
@@ -198,6 +277,7 @@ export function ContainerStateView({ state, result }: { state: ContainerState; r
       changed={result?.changedIndices}
       bound={state.kind === "queue" ? state.bound : null}
       discarded={result?.discarded}
+      focus={focus}
     />
   );
 }
@@ -356,7 +436,7 @@ export function OpResultPanel({ result, elemType }: { result: ArrayOpResult; ele
           {typeof r.value === "string" && r.value !== "X" ? (
             <span className="font-mono text-foreground">{r.label} = {formatAssocKey(r.value)}</span>
           ) : (
-            <ValueChip name={r.label} value={r.value === "X" ? "X" : (r.value as number)} />
+            <ElementCell name={r.label} value={r.value === "X" ? "X" : (r.value as number)} />
           )}
           {r.value === "X" ? <span className="font-mono text-xs">({formatElemLiteral("X", elemType)})</span> : null}
         </p>
@@ -432,6 +512,10 @@ function ContainerLab({ initialKind = "dynamic" }: { initialKind?: Kind }) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [predictFirst, setPredictFirst] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
+  /** The pending result whose strip is on screen (after its reveal): that strip is then the focal part. */
+  const [shownPending, setShownPending] = useState<number | null>(null);
+  const onPendingShown = React.useCallback((id: number) => setShownPending(id), []);
+  const pendingStripShown = pending !== null && shownPending === pending.id;
 
   const start = useMemo(() => initialState(kind, config), [kind, config]);
   const current = history.length > 0 ? history[history.length - 1].after : start;
@@ -486,6 +570,7 @@ function ContainerLab({ initialKind = "dynamic" }: { initialKind?: Kind }) {
       summary="Run operations as buttons. Each one writes the SystemVerilog line it executes, updates the strip, and flags warnings. Tricky operations ask for your prediction first."
       fidelity="model"
       assumptions={LAB_ASSUMPTIONS}
+      className="fig-panel"
     >
       <div data-testid="container-lab" className="space-y-4">
         <SegmentedControl label="Structure" options={kindOptions} value={kind} onChange={(k) => resetWith(k, config)} />
@@ -537,12 +622,12 @@ function ContainerLab({ initialKind = "dynamic" }: { initialKind?: Kind }) {
           <div className="min-w-0" data-testid="container-code">
             <CodeTrace label="Code you have run" lines={codeLines} activeKey={last ? `op-${history.length - 1}` : undefined} />
           </div>
-          <div className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-3" data-testid="container-state">
+          <div className={cn("min-w-0 space-y-3 rounded-xl !p-3", FIG_WELL)} data-testid="container-state" data-fig-art="">
             <p className="text-label text-muted-foreground">
               {current.kind === "assoc" ? `Entries · num() = ${current.entries.length}` : `Elements · size() = ${current.values.length}`}
               {current.kind === "queue" && current.bound !== null ? ` of at most ${queueCapacity(current)}` : ""}
             </p>
-            <ContainerStateView state={current} result={last} />
+            <ContainerStateView state={current} result={last} focus={!pendingStripShown} />
             {current.kind === "dynamic" ? (
               <p className="text-xs text-muted-foreground">No capacity, no push or pop: the size changes only through new[], delete() or assigning another array.</p>
             ) : null}
@@ -557,8 +642,9 @@ function ContainerLab({ initialKind = "dynamic" }: { initialKind?: Kind }) {
             question={<InlineCode text={pending.prediction.question} />}
             options={pending.prediction.options}
           >
-            <div className="space-y-3 rounded-xl border border-border bg-card p-3">
-              <ContainerStateView state={pending.result.after} result={pending.result} />
+            <div className={cn("space-y-3 rounded-xl !p-3", FIG_WELL_ON_CARD)} data-fig-art="">
+              <RevealSignal onReveal={() => onPendingShown(pending.id)} />
+              <ContainerStateView state={pending.result.after} result={pending.result} focus={pendingStripShown} />
               <OpResultPanel result={pending.result} elemType={elemType} />
               <button
                 type="button"
@@ -838,17 +924,17 @@ function AccessSemanticsPanel() {
         <div className="min-w-0">
           <CodeTrace label="Statement under test" lines={codeLines} activeKey="stmt" />
         </div>
-        <div className="min-w-0 space-y-2 rounded-xl border border-border bg-card p-3">
+        <div className={cn("min-w-0 space-y-2 rounded-xl !p-3", FIG_WELL)} data-fig-art="">
           <p className="text-label text-muted-foreground">Before · num() = {state.entries.length}</p>
-          <AssocStrip state={state} />
+          <AssocStrip state={state} rest />
         </div>
       </div>
 
       <MultiPrediction questions={questions} resetKey={resetKey}>
-        <div className="space-y-3 rounded-xl border border-border bg-card p-3" data-testid="access-result">
+        <div className={cn("space-y-3 rounded-xl !p-3", FIG_WELL_ON_CARD)} data-testid="access-result" data-fig-art="">
           <p className="text-label text-muted-foreground">After · num() = {result.after.entries.length}</p>
-          <AssocStrip state={result.after} changedKeys={result.changedKeys} />
-          <p className={cn("text-sm", allocated ? "text-cyan-800 dark:text-cyan-200" : "text-muted-foreground")}>
+          <AssocStrip state={result.after} changedKeys={result.changedKeys} focus />
+          <p className={cn("text-sm", allocated ? "text-fig-cyan-text" : "text-muted-foreground")}>
             <strong className="text-foreground">{allocated ? "An entry appeared. " : removed ? "An entry was removed. " : "No entry appeared. "}</strong>
             <span className="text-xs">({result.clause})</span>
           </p>
@@ -928,7 +1014,7 @@ function TrackHandle({ name, value, onChange, trackRef, track }: HandleProps) {
   return (
     <div className="grid min-w-0" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {pos === null ? (
-        <span className="col-span-full font-mono text-xs text-rose-700 [font-variant-ligatures:none] dark:text-rose-300">{name} = kx (&apos;x): off the track</span>
+        <span className="col-span-full font-mono text-xs text-fig-rose-text [font-variant-ligatures:none]">{name} = kx (&apos;x): off the track</span>
       ) : (
         <div
           role="slider"
@@ -966,9 +1052,11 @@ function TrackHandle({ name, value, onChange, trackRef, track }: HandleProps) {
           style={{ gridColumnStart: startCol, gridColumnEnd: off === null ? undefined : `span ${span}` }}
           className={cn(
             "flex h-11 min-w-0 cursor-grab touch-none items-center justify-center rounded-md border-2 font-mono text-xs font-bold [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing sm:h-8",
+            // The handles are the cursors of the track (cyan, the selected position) and its focal part: lit, raised, glowing.
+            // A handle pinned to an edge is not at its index, so it is drawn hollow and dashed.
             off === null
-              ? "border-cyan-600 bg-cyan-500/20 text-cyan-900 dark:text-cyan-100"
-              : "border-dashed border-rose-600 bg-rose-500/10 text-rose-800 dark:text-rose-200",
+              ? "border-fig-cyan text-fig-cyan-text bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_12px_-2px_hsl(var(--fig-cyan)/var(--fig-glow))]"
+              : "border-dashed border-fig-cyan bg-card text-fig-cyan-text",
           )}
         >
           {off === "below" ? `◀ ${name} = ${pos}` : off === "above" ? `${name} = ${pos} ▶` : name}
@@ -1041,18 +1129,20 @@ function SlicePanel() {
         onChange={setMode}
       />
 
-      <div className="space-y-1 rounded-xl border border-border bg-card p-2 sm:p-3">
+      <div className={cn("space-y-1 rounded-xl !p-2 sm:!p-3", FIG_WELL)} data-fig-art="">
         <p className="text-label text-muted-foreground">
           q = {formatElemList(q.values)} · $ = {q.values.length - 1}
         </p>
-        {mode === "slice" ? (
-          <>
-            <TrackHandle name="a" value={from} onChange={setFrom} trackRef={trackRef} track={track} />
-            <TrackHandle name="b" value={to} onChange={setTo} trackRef={trackRef} track={track} />
-          </>
-        ) : (
-          <TrackHandle name="i" value={wIndex} onChange={setWIndex} trackRef={trackRef} track={track} />
-        )}
+        <div className="space-y-1" data-fig-focus="handles">
+          {mode === "slice" ? (
+            <>
+              <TrackHandle name="a" value={from} onChange={setFrom} trackRef={trackRef} track={track} />
+              <TrackHandle name="b" value={to} onChange={setTo} trackRef={trackRef} track={track} />
+            </>
+          ) : (
+            <TrackHandle name="i" value={wIndex} onChange={setWIndex} trackRef={trackRef} track={track} />
+          )}
+        </div>
         <div ref={trackRef} aria-hidden className="grid min-w-0 gap-px" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}>
           {columns.map((i) => {
             const inside = i >= 0 && i < q.values.length;
@@ -1061,7 +1151,11 @@ function SlicePanel() {
                 <span
                   className={cn(
                     "flex h-8 w-full items-center justify-center rounded-sm font-mono text-xs tabular-nums",
-                    inside ? "border border-cyan-500/50 bg-cyan-500/10 text-foreground" : "border border-dashed border-border text-muted-foreground/60",
+                    // Elements of q are multi-bit values, at rest: the handles above are the figure's point. Cells outside
+                    // 0..$ are dashed and empty: `$+1` in the secondary colour, the `·` placeholders at 75% (3:1 for a glyph).
+                    inside
+                      ? ["border", INDIGO_REST, RIM]
+                      : ["border border-dashed border-fig-generic", i === q.values.length ? "text-muted-foreground" : "text-muted-foreground/75"],
                   )}
                 >
                   {inside ? formatElem(q.values[i]) : i === q.values.length ? "$+1" : "·"}
@@ -1106,7 +1200,7 @@ function SlicePanel() {
 
       {prediction ? (
         <PredictionPrompt resetKey={result.code} question={<InlineCode text={prediction.question} />} options={prediction.options}>
-          <div className="space-y-3 rounded-xl border border-border bg-card p-3" data-testid="slice-result">
+          <div className={cn("space-y-3 rounded-xl !p-3", FIG_WELL_ON_CARD)} data-testid="slice-result" data-fig-art="">
             {mode === "slice" ? (
               <>
                 <p className="text-xs text-muted-foreground">
@@ -1138,23 +1232,38 @@ interface WalkFrame {
   state: AssocArrayState;
 }
 
-function WalkStrip({ state, changedKeys = [], emptyIds }: { state: AssocArrayState; changedKeys?: AssocKey[]; emptyIds?: AssocKey[] }) {
+/**
+ * The exp_by_id strip. With `focus`, the key that id is on is the focal part (▶, a heavier outline, raised);
+ * when id is on no key, the strip itself is. A key whose queue is empty is drawn hollow and dashed.
+ */
+function WalkStrip({ state, changedKeys = [], emptyIds, focus = false }: { state: AssocArrayState; changedKeys?: AssocKey[]; emptyIds?: AssocKey[]; focus?: boolean }) {
   const idIsKey = state.entries.some((e) => e.key === state.iter);
   return (
     <div className="space-y-2">
       <div
         role="group"
         aria-label={`exp_by_id keys: ${state.entries.length === 0 ? "none" : state.entries.map((e) => `${formatAssocKey(e.key)} (size ${formatElem(e.value)})`).join(", ")}`}
+        data-fig-focus={focus && !idIsKey ? "strip" : undefined}
         className="flex min-w-0 flex-wrap items-center gap-1.5"
       >
         <span className="mr-1 font-mono text-xs font-semibold text-muted-foreground [font-variant-ligatures:none]">exp_by_id</span>
         {state.entries.length === 0 ? <span className="text-xs italic text-muted-foreground">no keys</span> : null}
-        {state.entries.map((e) => (
-          <span key={String(e.key)} className="inline-flex items-center gap-1">
-            {e.key === state.iter ? <span aria-hidden className="text-xs text-cyan-700 dark:text-cyan-300">▶</span> : null}
-            <ValueChip name={`[${formatAssocKey(e.key)}] size`} value={chipValue(e.value)} changed={changedKeys.includes(e.key)} />
-          </span>
-        ))}
+        {state.entries.map((e) => {
+          const onId = e.key === state.iter;
+          return (
+            <span key={String(e.key)} className="inline-flex items-center gap-1" data-fig-focus={focus && onId ? "id-key" : undefined}>
+              {onId ? <span aria-hidden className="text-xs text-foreground">▶</span> : null}
+              <ElementCell
+                name={`[${formatAssocKey(e.key)}] size`}
+                value={chipValue(e.value)}
+                changed={changedKeys.includes(e.key)}
+                rest={!focus || (idIsKey && !onId)}
+                focal={focus && onId}
+                hollow={e.value === 0}
+              />
+            </span>
+          );
+        })}
       </div>
       <p className="font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">
         id = {formatAssocKey(state.iter)}
@@ -1167,11 +1276,16 @@ function WalkStrip({ state, changedKeys = [], emptyIds }: { state: AssocArraySta
 
 function FrameResult({ frame }: { frame: WalkFrame }) {
   const step = frame.step;
-  if (!step) return <WalkStrip state={frame.state} />;
+  if (!step) return <WalkStrip state={frame.state} focus />;
   if (step.undefinedOutcome) {
+    // The state is the point here: an error panel, dashed rose, raised and glowing. The last defined state inside it rests.
     return (
-      <div className="space-y-2 rounded-xl border-2 border-dashed border-rose-500/60 bg-rose-500/[0.06] p-3" data-testid="undefined-panel">
-        <p className="text-sm font-semibold text-rose-800 dark:text-rose-200">Undefined ({step.clause})</p>
+      <div
+        className="space-y-2 rounded-xl border-2 border-dashed border-fig-rose bg-fig-rose-fill p-3 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-4px_hsl(var(--fig-rose)/var(--fig-glow))]"
+        data-testid="undefined-panel"
+        data-fig-focus="undefined-panel"
+      >
+        <p className="text-sm font-semibold text-fig-rose-text">Undefined ({step.clause})</p>
         <p className="text-sm text-foreground">{step.why}</p>
         <p className="text-xs text-muted-foreground">Last defined state, before the next iteration:</p>
         <WalkStrip state={step.before} />
@@ -1180,7 +1294,7 @@ function FrameResult({ frame }: { frame: WalkFrame }) {
   }
   return (
     <div className="space-y-2">
-      <WalkStrip state={step.after} changedKeys={step.changedKeys} emptyIds={step.emptyIds} />
+      <WalkStrip state={step.after} changedKeys={step.changedKeys} emptyIds={step.emptyIds} focus />
       {step.found !== undefined ? <p className="font-mono text-xs text-foreground [font-variant-ligatures:none]">found = {step.found}</p> : null}
       <p className="text-sm text-foreground">
         <strong>Why: </strong>
@@ -1259,11 +1373,11 @@ function DeleteWalkPanel() {
         <div className="min-w-0">
           <CodeTrace label="Cleanup code" lines={codeLines} activeKey={step?.line} />
         </div>
-        <div className="min-w-0 space-y-2 rounded-xl border border-border bg-card p-3">
+        <div className={cn("min-w-0 space-y-2 rounded-xl !p-3", FIG_WELL)} data-fig-art="">
           <p className="text-label text-muted-foreground">
             {step ? <span className="font-mono normal-case tracking-normal [font-variant-ligatures:none]">{step.code}</span> : "Start"}
           </p>
-          {step?.prediction && awaiting ? <WalkStrip state={step.before} /> : null}
+          {step?.prediction && awaiting ? <WalkStrip state={step.before} focus /> : null}
           {step?.prediction ? (
             answered[keyFor(shown)] ? (
               <>
@@ -1319,14 +1433,16 @@ const PRESET_SUMMARY: Record<DynamicStructurePreset, string> = {
 
 function PresetLab({ initialPreset }: { initialPreset: DynamicStructurePreset }) {
   const [preset, setPreset] = useState<DynamicStructurePreset>(initialPreset);
+  const presetLabel = PRESETS.find((p) => p.value === preset)?.label;
   return (
     <VisualFrame
       label="Container lab"
       eyebrow="Predict, then check"
-      title={PRESETS.find((p) => p.value === preset)?.label ?? "Container lab"}
+      title={presetLabel ?? "Container lab"}
       summary={PRESET_SUMMARY[preset]}
       fidelity="model"
       assumptions={PRESET_ASSUMPTIONS[preset]}
+      className="fig-panel"
     >
       <div className="space-y-4" data-testid="container-preset">
         <SegmentedControl label="Experiment" options={PRESETS} value={preset} onChange={setPreset} />
