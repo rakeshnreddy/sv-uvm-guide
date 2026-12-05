@@ -371,7 +371,7 @@ SystemVerilog and C allocate memory separately, and each side frees only what it
   title="Who owns each piece of memory across a DPI call"
   caption="Each row is one rule. Row 1: copy what you need before the call returns. Rows 2 and 3: C allocates and frees its own objects; SystemVerilog only holds the chandle and asks C to free it. Row 4: a string returned to SystemVerilog must stay valid, because SystemVerilog never frees it."
   cellWidth={170}
-  gapX={140}
+  gapX={160}
   nodes={[
     { id: "sv", label: "SystemVerilog-owned", col: 0, row: 0, rowSpan: 4, container: true },
     { id: "sv_in", label: "input string name", sublabel: "valid during the call only", col: 0, row: 0 },
