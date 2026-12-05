@@ -892,7 +892,7 @@ The queue holds three handles, but only two registry objects exist: `w[0]` and `
   caption={<>Each row shows two uses of the spelling <code>fifo#(int)</code>; each dashed box is one declaring scope. Top row: the generic class is in a package, one declaring scope for both uses, so both name one type, and a handle of one can be assigned to the other (§8.25). Middle row: the generic class is declared in a module that is instantiated twice, so there are two scopes: each instance has its own generic class and its own <code>fifo#(int)</code> (§8.25). Bottom row: one class file <code>`include</code>d into two packages, <code>pkg_a</code> and <code>pkg_b</code>, gives two scopes and two unrelated classes with the same name (§6.22.1 rule d, §26.2). In the bottom two rows the two are different types: an assignment between their handles does not compile, and <code>$cast</code> fails.</>}
   legend={false}
   cellWidth={130}
-  gapX={80}
+  gapX={96}
   nodes={[
     { id: "pkg", label: "package fifo_pkg: one generic class", kind: "generic", col: 0, row: 0, colSpan: 2, container: true },
     { id: "p1", label: "fifo_pkg::fifo#(int)", sublabel: "imported by m1", kind: "generic", col: 0, row: 0 },
