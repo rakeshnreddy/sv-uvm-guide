@@ -116,7 +116,7 @@ The same words on one picture, drawn for the frame class that Make It Work debug
   title="Anatomy of one randomize() call on the frame class"
   caption="The frame class of Make It Work at the moment a test calls f.randomize() with { kind == LONG; }. Inside the object: the random variables the solver may change; the four named constraint blocks c_len, c_payload, c_long and c_buffer, drawn as one box, each with its own constraint_mode() switch (§18.9); and the state variables, which the solver reads as constants (§18.5.8). pre_calls and post_calls are not rand, but no constraint reads them, so the solver ignores them; frame has no state variable until rand_mode(0) turns a random variable into one (§18.8). Top right: the inline constraint, which belongs to this call only. The solver reads the active constraints and the state variables, and assigns the random variables; it takes every active constraint together (§18.3; three exceptions come later on this page) and either finds one legal combination, assigns it and returns 1, or finds none and returns 0 with the old values kept (§18.6.3). For this call there is none; the next section shows what that leaves behind."
   cellWidth={128}
-  gapX={60}
+  gapX={76}
   gapY={56}
   nodes={[
     { id: "obj", label: "object f (class frame)", kind: "generic", col: 0, row: 0, rowSpan: 3, container: true },
