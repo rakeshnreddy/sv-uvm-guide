@@ -942,7 +942,7 @@ UVM wraps these primitives in components:
   title="Mapping SystemVerilog IPC primitives to UVM library constructs"
   caption="Each plain line pairs a primitive with the UVM construct that takes over its job; nothing flows along it. mailbox #(T) is wrapped by uvm_tlm_fifo (default size 1) and uvm_tlm_analysis_fifo (unbounded, size 0); sequencer arbitration does the turn-taking; uvm_event (a uvm_object) carries notifications, and objections decide when the test ends (IEEE 1800.2 §10.1, §10.5)."
   cellWidth={140}
-  gapX={64}
+  gapX={76}
   gapY={28}
   legend={false}
   nodes={[
