@@ -79,7 +79,7 @@ Every callback involves three pieces of code, written by two different people:
   title="The three parts of a callback and who writes each one"
   caption="The driver's author writes my_driver and drv_cb. The test writer writes crc_err_cb, a subclass of drv_cb, and err_test. err_test never calls the driver: add() writes into the callback store (uvm_callbacks #(T,CB) with T=my_driver and CB=drv_cb), and agt0.drv's queue in that store now holds err_cb. At the hook, my_driver's own uvm_do_callbacks walks that queue and calls err_cb.pre_send(this, req); the store never calls anything."
   cellWidth={200}
-  gapX={120}
+  gapX={144}
   nodes={[
     { id: "vip", label: "driver's author (VIP)", kind: "generic", col: 0, row: 0, rowSpan: 2, container: true },
     { id: "drv", label: "my_driver", sublabel: "uvm_register_cb + hook site", kind: "driver", col: 0, row: 0 },
