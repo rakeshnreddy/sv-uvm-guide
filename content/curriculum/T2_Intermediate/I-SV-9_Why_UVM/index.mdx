@@ -52,7 +52,7 @@ The key property is **one job per class**: the driver knows the pins but not wha
 <ArchitectureDiagram
   title="The layered class-based FIFO testbench from Make It Work"
   cellWidth={140}
-  gapX={82}
+  gapX={100}
   caption={"Follow one write: gen creates a fifo_txn and puts it into gen2drv; drv takes it and drives bus.drv_cb; dut stores the data; mon sees it through bus.mon_cb, creates a new fifo_txn and puts one into mon2sb and a copy into mon2cov; sb updates its reference queue and cov samples it. Every name matches the code in Make It Work. test is the fifo_test object; it passes the vif, DEPTH and the knob n (from +N=) down through constructors."}
   nodes={[
     { id: "top", label: "tb_top", kind: "generic", col: 0, row: 0, colSpan: 4, rowSpan: 4, container: true },
@@ -123,7 +123,7 @@ Nothing in the Make It Work bench is wrong. It is race-free, self-checking and p
 <ArchitectureDiagram
   title="Where the six limits live in the layered bench"
   cellWidth={120}
-  gapX={60}
+  gapX={100}
   caption={"Badges give the limit numbers from the list below. 1: env's constructor names every concrete class (gen = new(…), drv = new(…), mon = new(…)). 2: the vif, depth and n reach each layer only as constructor arguments, from tb_top through test (new(vif, depth)) and env (new(vif, depth, n)). 3: env.run starts every thread and decides the end by counting. 4: mon owns one mailbox per consumer. 5: gen is built inside env. 6: test prints PASS/FAIL from sb's counters, while u_sva (fifo_sva, bound into dut, so it is the instance dut.u_sva) reports with $error, which that verdict never sees."}
   nodes={[
     { id: "top", label: "tb_top", kind: "generic", col: 0, row: 0, colSpan: 4, rowSpan: 4, container: true },
@@ -393,7 +393,7 @@ Put the two benches next to each other. On the left, the hand-built bench after 
 <ArchitectureDiagram
   title="Hand-built bench: classes edited by three change requests"
   cellWidth={140}
-  gapX={82}
+  gapX={100}
   caption={"(a) err_drv for one test: edit fifo_env (the new line names fifo_drv) and fifo_test (pass a knob). (b) Passive reuse at SoC level: edit fifo_env so gen and drv are not built, and fifo_test to say so, or copy the env. (c) A protocol checker: edit fifo_mon (a third mailbox) and fifo_env (build and wire it). Same instance names as the first picture."}
   nodes={[
     { id: "top", label: "tb_top", kind: "generic", col: 0, row: 0, colSpan: 4, rowSpan: 4, container: true },
