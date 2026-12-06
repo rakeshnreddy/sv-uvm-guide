@@ -9,6 +9,17 @@ Every task has a profile (set in the task file):
   lean   no planning call: Carbon high reads, decides and edits in one call from a short brief; the driver's
          checks; at most --lean-fix-rounds fix rounds; one Neon medium review on the diff; only a blocking
          problem gets one more fix.
+  judge  for reading judgements (added 2026-12-06 for the kit focal parts): like lean, but the editing model is
+         --judge-executor (default claude-opus-5-5-high, from Antigravity's separate Claude pool) and the reviewer
+         --judge-reviewer (default gemini-4-neon-high), so a different model family reviews. The executor also
+         returns one line per kit figure (`figures`: title, line, focus or "none named", the words that justify
+         it); the check kind `figure-report` proves those lines against the lesson, the reviewer judges each one,
+         and the lines go into the commit message for Claude's review.
+
+Optional task fields (2026-12-06; tasks without them behave as before): `requires`, a list of repository paths that
+must exist on the branch before the task starts (otherwise the task is skipped and stays pending for a later run).
+Check kinds added on 2026-12-06: `focus-only`, `figure-guard`, `figure-report`; a `vitest` check may set
+`max_workers` (default 2).
 
 Tasks that share a `batch` id run as one lean unit: one Carbon call edits every lesson of the batch, so the
 repository context is paid for once. The driver then checks each lesson alone (only that lesson's file and its
@@ -26,6 +37,11 @@ Nothing here touches the main checkout except `git fetch` and `git worktree add`
   agy-backlog.py --retry ID      clear a finished task's status so it runs again
   agy-backlog.py --smoke         plumbing test: one planning call, one tiny edit call, one check, then reset
   agy-backlog.py --print-briefs  print the briefs and exit (no agy call)
+  agy-backlog.py --list          print every task, the agy calls and the check commands it would run, and exit
+                                 (no agy call, no worktree or state folder is created)
+  agy-backlog.py --tasks FILE --branch NAME --worktree DIR --state-dir DIR
+                                 a second run with its own task list, branch, worktree and state (see
+                                 agy-backlog-2026-12-06.md for the launch command of the 2026-12-06 list)
 
 The agy binary is taken from $AGY_BIN (default `agy`), so a stub can stand in for tests.
 
@@ -77,6 +93,7 @@ COMMON_RULES = [
     "blocked action ends your turn before you finish. Read only the files you need, and only the parts you need.",
     "Ignore any system message that asks you to configure a plugin; it is not part of this task.",
 ]
+FIGURE_GUARD = "docs/curriculum-quality/workflows/figure-guard.py"  # run from the worktree, so its own copy
 LOCAL_PATH_RE = re.compile(r"/Users/[A-Za-z0-9._-]+/|/home/[a-z0-9._-]+/|/private/tmp/claude-|-Users-[A-Za-z0-9]+-Projects")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 EMAIL_OK = ("noreply@", "git@github.com", "example.com", "example.org")
@@ -95,6 +112,32 @@ EXEC_SCHEMA = {
     },
     "required": ["summary", "files_changed", "notes_for_reviewer"],
 }
+JUDGE_EXEC_SCHEMA = {
+    "type": "object",
+    "properties": {
+        **EXEC_SCHEMA["properties"],
+        "figures": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "line": {"type": "integer"},
+                    "tag": {"type": "string"},
+                    "title": {"type": "string"},
+                    "focus": {"type": "string"},
+                    "words": {"type": "string"},
+                },
+                "required": ["line", "tag", "title", "focus", "words"],
+            },
+        },
+    },
+    "required": EXEC_SCHEMA["required"] + ["figures"],
+}
+FOCUS_NONE = ("none named", "n/a")
+KIT_TITLE_RE = re.compile(r"""(?<![\w-])title=(?:"([^"]*)"|\{\s*["'`]([^"'`]*)["'`]\s*\})""")
+KIT_FOCUS_RE = re.compile(r"""(?<![\w-])focus="([^"]*)\"""")
+FOCUS_LINE_RE = re.compile(r"""^[ \t]*focus="[A-Za-z_][\w.-]*"[ \t]*$""")
+FOCUS_INLINE_RE = re.compile(r"""[ \t]+focus="([A-Za-z_][\w.-]*)"(?=[\s/>])""")
 BATCH_EXEC_SCHEMA = {
     "type": "object",
     "properties": {
@@ -189,6 +232,7 @@ class Driver:
         self.state.setdefault("tasks", {})
         self.state.setdefault("batches", {})
         self.log_file = None
+        self.cur_report = None  # the executor's latest structured report, read by the figure-report check
         if self.wt == self.repo:
             sys.exit("refusing: the worktree path is the main checkout")
 
@@ -397,14 +441,11 @@ class Driver:
         n = len(list(tdir.glob("*.out.json"))) + 1
         stem = tdir / f"{n:02d}-{tag}"
         Path(f"{stem}.prompt.txt").write_text(prompt)
-        cmd = [AGY, "--print", prompt, "--model", model, "--mode", mode, "--output-format", "json",
-               "--print-timeout", "0"]
-        if conversation:
-            cmd += ["--conversation", conversation]
+        schema_path = None
         if schema:
             schema_path = Path(f"{stem}.schema.json")
             schema_path.write_text(json.dumps(schema))
-            cmd += ["--json-schema", str(schema_path)]
+        cmd = agy_command(prompt, model, mode, conversation, schema_path)
         self.log(f"{unit_id}: agy {tag} ({model}, {mode}{', continuing' if conversation else ''}; "
                  f"weekly {usage['weekly']['remaining']}%, five-hour {usage['five_hour']['remaining']}%)")
         start = time.time()
@@ -533,7 +574,8 @@ class Driver:
     def describe_check(c):
         kind = c["kind"]
         if kind == "vitest":
-            return "NODE_OPTIONS='--require @prisma/client' npx vitest --run --maxWorkers 2 " + " ".join(c["paths"])
+            return (f"NODE_OPTIONS='--require @prisma/client' npx vitest --run --maxWorkers {c.get('max_workers', 2)} "
+                    + " ".join(c["paths"]))
         if kind == "tsc":
             return "npx tsc --noEmit -p ."
         if kind == "eslint":
@@ -548,6 +590,15 @@ class Driver:
             return f"{c['file']}: text outside diagram-kit blocks unchanged, and no label/title/caption string changed"
         if kind == "known-issues-cleared":
             return f"tests/lib/diagram-kit-known-issues.json has no label-on-border entry for {c['file']}"
+        if kind == "figure-guard":
+            return (f"python3 {FIGURE_GUARD} --strict --base <the task's base commit> " + " ".join(c["files"])
+                    + " (only roles and focus may differ from the base)")
+        if kind == "focus-only":
+            return (f"{c['file']}: the only change from the base is added focus=\"<node id>\" attributes; every focus "
+                    "the base had is kept")
+        if kind == "figure-report":
+            return (f"{c['file']}: your `figures` list has one line per kit figure (matched by title), each focus you "
+                    "set is in that line, and its words appear verbatim in the lesson")
         files = c.get("files")
         return f"{kind} " + (" ".join(files) if isinstance(files, list) else "<changed files>")
 
@@ -591,7 +642,7 @@ class Driver:
             absent = [p for p in c["paths"] if not (self.wt / p).exists()]
             if absent:  # vitest quietly skips a missing path, so a test the task must add would never fail
                 return False, "test files missing: " + ", ".join(absent)
-            code, out = self.sh(["npx", "vitest", "--run", "--maxWorkers", "2", *c["paths"]],
+            code, out = self.sh(["npx", "vitest", "--run", "--maxWorkers", str(c.get("max_workers", 2)), *c["paths"]],
                                 env={"NODE_OPTIONS": "--require @prisma/client", **c.get("env", {})})
             return code == 0, out
         if kind == "tsc":
@@ -690,6 +741,18 @@ class Driver:
                 already = set(self.missing_refs(p, old)) if code == 0 else set()  # only new broken refs fail
                 missing += [m for m in self.missing_refs(p, p.read_text()) if m not in already]
             return not missing, "\n".join(missing[:60]) or "ok"
+        if kind == "figure-guard":
+            code, out = self.sh([sys.executable, FIGURE_GUARD, "--strict", "--base", base, *c["files"]])
+            return code == 0, out
+        if kind == "focus-only":
+            before = self.git_show(base, c["file"])
+            after = self.read_wt(c["file"])
+            if before is None or after is None:
+                return False, f"{c['file']} is missing at the base or in the worktree"
+            return focus_only_change(before, after)
+        if kind == "figure-report":
+            return figure_report_problems(self.git_show(base, c["file"]) or "", self.read_wt(c["file"]) or "",
+                                          (self.cur_report or {}).get("figures"))
         return False, f"unknown check kind {kind}"
 
     def missing_refs(self, p, text):
@@ -730,6 +793,7 @@ class Driver:
         base = self.git("rev-parse", "HEAD").strip()
         st["base"] = base
         brief = self.brief(task)
+        executor, schema, fix_ask = self.args.executor, EXEC_SCHEMA, FIX_ASK
 
         if profile == "full":
             plan = self.agy(tid, "plan", brief + PLAN_ASK, self.args.planner, "plan")
@@ -739,33 +803,49 @@ class Driver:
             execute = self.agy(tid, "execute", brief + "\nPLAN FROM THE PLANNER (check it against the files as you go)\n"
                                + plan_text[:30000] + EXEC_ASK, self.args.executor, "accept-edits", schema=EXEC_SCHEMA)
             fix_rounds, reviewer = self.args.fix_rounds, self.args.reviewer
+        elif profile == "judge":
+            executor, schema, fix_ask = self.args.judge_executor, JUDGE_EXEC_SCHEMA, JUDGE_FIX_ASK
+            execute = self.agy(tid, "execute", brief + JUDGE_ASK, executor, "accept-edits", schema=schema)
+            fix_rounds, reviewer = self.args.judge_fix_rounds, self.args.judge_reviewer
         else:
             execute = self.agy(tid, "execute", brief + LEAN_ASK, self.args.executor, "accept-edits",
                                schema=EXEC_SCHEMA)
             fix_rounds, reviewer = self.args.lean_fix_rounds, self.args.lean_reviewer
         conv = execute["conversation"]
-        if execute["status"] != "SUCCESS" and not self.changed_files():
+        # judge: a lesson where no figure names a focal part is a valid outcome with no edit, so a call that
+        # returned its report is not a failure even when nothing changed
+        if execute["status"] != "SUCCESS" and not self.changed_files() and not (profile == "judge"
+                                                                                  and execute["structured"]):
             return self.finish(task, "failed", f"executor call ended {execute['status']}: {execute['response'][:400]}")
         exec_report = execute["structured"] or {}
 
+        self.cur_report = exec_report
         results = self.run_checks(task, base)
         rounds = 0
         while not all(ok for _, ok, _ in results) and rounds < fix_rounds:
             rounds += 1
             fix = self.agy(tid, f"fix{rounds}", f"Fix round {rounds} of {fix_rounds}. The driver's checks failed. "
-                           "Fix the cause inside the allowed paths only.\n\n" + self.failure_text(results) + FIX_ASK,
-                           self.args.executor, "accept-edits", conversation=conv, schema=EXEC_SCHEMA)
+                           "Fix the cause inside the allowed paths only.\n\n" + self.failure_text(results) + fix_ask,
+                           executor, "accept-edits", conversation=conv, schema=schema)
             exec_report = fix["structured"] or exec_report
+            self.cur_report = exec_report
             results = self.run_checks(task, base)
         st["checks"] = {name: ("pass" if ok else "fail") for name, ok, _ in results}
         if not all(ok for _, ok, _ in results):
             return self.finish(task, "failed", "checks still failing after fix rounds:\n" + self.failure_text(results, 1500))
         changed = self.changed_files()
+        figure_lines = figure_report_text(exec_report.get("figures")) if profile == "judge" else ""
+        if figure_lines:
+            st["figures"] = exec_report.get("figures")
         if not changed:
-            return self.finish(task, "no-change", (exec_report.get("notes_for_reviewer") or "")[:1500])
+            return self.finish(task, "no-change", ((exec_report.get("notes_for_reviewer") or "")[:1500]
+                                                   + (("\nFigures:\n" + figure_lines) if figure_lines else "")))
 
-        verdict = self.review(tid, REVIEW_ASK_ONE.format(brief=brief, diff=self.full_diff(changed)), reviewer,
-                              st, [tid])
+        if profile == "judge":
+            review_prompt = REVIEW_ASK_JUDGE.format(brief=brief, figures=figure_lines, diff=self.full_diff(changed))
+        else:
+            review_prompt = REVIEW_ASK_ONE.format(brief=brief, diff=self.full_diff(changed))
+        verdict = self.review(tid, review_prompt, reviewer, st, [tid])
         blocking = [p for p in verdict["problems"] if p["blocking"]]
         others = [p for p in verdict["problems"] if not p["blocking"]]
         status = "done"
@@ -775,14 +855,20 @@ class Driver:
         elif blocking:
             fix = self.agy(tid, "review-fix", "A reviewer read your diff and found these blocking problems. Fix each "
                            "one inside the allowed paths, or say in notes_for_reviewer why it is wrong.\n- "
-                           + "\n- ".join(p["problem"] for p in blocking) + FIX_ASK, self.args.executor,
-                           "accept-edits", conversation=conv, schema=EXEC_SCHEMA)
+                           + "\n- ".join(p["problem"] for p in blocking) + fix_ask, executor,
+                           "accept-edits", conversation=conv, schema=schema)
             exec_report = fix["structured"] or exec_report
+            self.cur_report = exec_report
             results = self.run_checks(task, base)
             st["checks"] = {name: ("pass" if ok else "fail") for name, ok, _ in results}
             if not all(ok for _, ok, _ in results):
                 return self.finish(task, "failed", "checks failed after the review fix:\n" + self.failure_text(results, 1500))
             changed = self.changed_files()
+            if profile == "judge":
+                figure_lines = figure_report_text(exec_report.get("figures")) or figure_lines
+                if not changed:  # the fix took every focus back out
+                    return self.finish(task, "no-change", "the review fix removed every focus. Review: "
+                                       + "; ".join(p["problem"] for p in blocking)[:1200])
             st["review"] = "blocking problems -> fixed (not re-reviewed)"
             status = "done-review-flagged"
         else:
@@ -790,7 +876,9 @@ class Driver:
         review_notes = "; ".join(("BLOCKING: " if p["blocking"] else "") + p["problem"] for p in verdict["problems"])
         review_notes = (review_notes + " " + verdict.get("notes_for_reviewer", "")).strip()[:1500]
         notes = ((exec_report.get("notes_for_reviewer") or "") + (" | Review: " + review_notes if review_notes else "")).strip(" |")
-        return self.commit(task, changed, exec_report, status, notes)
+        return self.commit(task, changed, exec_report, status, notes,
+                           extra=("Figures (executor's report; check each against the lesson):\n" + figure_lines)
+                           if figure_lines else "")
 
     def review(self, unit_id, prompt, model, record, task_ids):
         """A strict JSON verdict. No verdict after one continuation gives verdict 'none' (no fix call is spent)."""
@@ -808,16 +896,18 @@ class Driver:
             problems.append({"task": task, "problem": str(p["problem"])[:800], "blocking": bool(p.get("blocking"))})
         return {"verdict": v["verdict"], "problems": problems, "notes_for_reviewer": str(v.get("notes_for_reviewer", ""))}
 
-    def commit_message(self, task, summary, how):
+    def commit_message(self, task, summary, how, extra="", co_author=CO_AUTHOR):
         tid = task["id"]
         st = self.state["tasks"][tid]
         body = (f"{summary.strip()[:1500]}\n\n" if summary.strip() else "") + (
             f"Backlog row #{task['backlog_row']} ({tid}). {how}, checked by the agy-backlog driver "
             f"({', '.join(['hygiene'] + [c['kind'] for c in task['checks']])}), Neon review: {st['review']}. "
             "Not yet reviewed by Claude.")
-        return f"{tid}: {task['commit_subject']}\n\n{body}\n\n{CO_AUTHOR}\n"
+        if extra:
+            body += "\n\n" + extra.strip()
+        return f"{tid}: {task['commit_subject']}\n\n{body}\n\n{co_author}\n"
 
-    def commit(self, task, changed, exec_report, status, notes):
+    def commit(self, task, changed, exec_report, status, notes, extra=""):
         tid = task["id"]
         outside = [f for f in changed if not self.in_scope(task, f)]
         if outside:
@@ -834,7 +924,13 @@ class Driver:
             return self.finish(task, "needs-review", f"staged files outside the allowed paths: {stray}; diff in {patch}")
         how = ("Planned by Gemini 4 Neon, written by Gemini 4 Carbon" if self.profile(task) == "full"
                else "Written by Gemini 4 Carbon (lean profile: no separate planning call)")
-        self.git("commit", "-q", "--no-verify", "-m", self.commit_message(task, exec_report.get("summary") or "", how))
+        co_author = CO_AUTHOR
+        if self.profile(task) == "judge":
+            how = (f"Written by {self.args.judge_executor} through Antigravity (judge profile), reviewed by "
+                   f"{self.args.judge_reviewer}")
+            co_author = co_author_for(self.args.judge_executor)
+        self.git("commit", "-q", "--no-verify", "-m", self.commit_message(task, exec_report.get("summary") or "", how,
+                                                                          extra, co_author))
         self.state["tasks"][tid]["commit"] = self.git("rev-parse", "--short", "HEAD").strip()
         notes += self.push()
         return self.finish(task, status, notes)
@@ -1104,15 +1200,21 @@ class Driver:
         return units
 
     def run(self):
-        done_this_run, skipped = 0, []
+        done_this_run, skipped, waiting = 0, [], []
         only = set(filter(None, (self.args.only or "").split(",")))
         self.state["stopped"] = ""
         self.save()
-        margins = {"full": self.args.margin_full, "lean": self.args.margin_lean, "batch": self.args.margin_batch}
+        margins = {"full": self.args.margin_full, "lean": self.args.margin_lean, "batch": self.args.margin_batch,
+                   "judge": self.args.margin_judge}
         for kind, uid, members in self.units(only):
             if self.args.limit and done_this_run >= self.args.limit:
                 break
             self.stop_requested()
+            absent = [p for m in members for p in m.get("requires", []) if not (self.wt / p).exists()]
+            if absent:
+                waiting.append(uid)
+                self.log(f"{uid}: skipped; not on the branch yet: {', '.join(absent)} (stays pending)")
+                continue
             usage = self.gate_usage()
             weekly = usage["weekly"]["remaining"]
             if weekly - margins[kind] < self.args.weekly_stop:
@@ -1125,6 +1227,8 @@ class Driver:
                     self.run_batch(uid, members)
                 else:
                     self.run_task(members[0])
+                if kind == "judge":
+                    self.judge_breaker(members[0])
             except StopRun:
                 for m in members:
                     st = self.state["tasks"].get(m["id"], {})
@@ -1142,7 +1246,24 @@ class Driver:
             done_this_run += 1
         if skipped:
             self.state["stopped"] = f"{now()}: not enough weekly quota above the line for {', '.join(skipped)}"
-        self.log(f"run finished: {done_this_run} unit(s) processed" + (f", {len(skipped)} skipped" if skipped else ""))
+        self.log(f"run finished: {done_this_run} unit(s) processed" + (f", {len(skipped)} skipped" if skipped else "")
+                 + (f", {len(waiting)} waiting for files not on the branch ({', '.join(waiting)})" if waiting else ""))
+
+    def judge_breaker(self, task):
+        """The judge executor runs on a separate pool that `agy usage` gating does not watch. Two judge tasks in a
+        row whose executor call failed outright stop the run (both go back to pending), so an empty pool does not
+        mark the rest of the list failed."""
+        st = self.state["tasks"].get(task["id"], {})
+        if st.get("status") == "failed" and st.get("notes", "").startswith("executor call ended"):
+            self.judge_failures = getattr(self, "judge_failures", []) + [task["id"]]
+        else:
+            self.judge_failures = []
+        if len(self.judge_failures) >= 2:
+            for tid in self.judge_failures:
+                self.state["tasks"][tid].update({"status": "pending", "notes": "executor call failed; reruns"})
+            self.save()
+            raise StopRun(f"the judge executor {self.args.judge_executor} failed on {', '.join(self.judge_failures)} "
+                          "in a row (its pool may be empty)")
 
     def print_briefs(self):
         for kind, uid, members in self.units(set()):
@@ -1154,8 +1275,64 @@ class Driver:
                 entries = {m["id"]: [e for e in head if any(e.startswith(f + " | " + spec["entry_code"])
                                                             for f in self.own_files(m, spec))] for m in members}
                 print(f"[{kind}] {uid}\n" + self.batch_brief(uid, members, entries) + BATCH_EXEC_ASK)
+            elif kind == "judge":
+                print(f"[{kind}] {uid}\n" + self.brief(members[0]) + JUDGE_ASK)
             else:
                 print(f"[{kind}] {uid}\n" + self.brief(members[0]) + (LEAN_ASK if kind == "lean" else PLAN_ASK))
+
+    def list_units(self):
+        """Every task (done ones included, with their status), the agy calls and the check commands, without calling
+        agy or touching the worktree or the state folder. <...> marks a value known only at run time."""
+        a = self.args
+        roles = {
+            "full": [("plan", a.planner, "plan", PLAN_ASK, None), ("execute", a.executor, "accept-edits", EXEC_ASK,
+                                                                     "exec"),
+                     ("fix (up to %d, same conversation)" % a.fix_rounds, a.executor, "accept-edits", FIX_ASK, "exec"),
+                     ("review", a.reviewer, "plan", "", "review")],
+            "lean": [("execute", a.executor, "accept-edits", LEAN_ASK, "exec"),
+                     ("fix (up to %d, same conversation)" % a.lean_fix_rounds, a.executor, "accept-edits", FIX_ASK,
+                      "exec"), ("review", a.lean_reviewer, "plan", "", "review")],
+            "batch": [("execute (one call for the batch)", a.executor, "accept-edits", BATCH_EXEC_ASK, "batch"),
+                      ("fix (up to %d, same conversation)" % a.lean_fix_rounds, a.executor, "accept-edits",
+                       BATCH_FIX_ASK, "batch"), ("review (one for the batch)", a.lean_reviewer, "plan", "", "review")],
+            "judge": [("execute", a.judge_executor, "accept-edits", JUDGE_ASK, "judge"),
+                      ("fix (up to %d, same conversation)" % a.judge_fix_rounds, a.judge_executor, "accept-edits",
+                       JUDGE_FIX_ASK, "judge"), ("review", a.judge_reviewer, "plan", "", "review")],
+        }
+        margins = {"full": a.margin_full, "lean": a.margin_lean, "batch": a.margin_batch, "judge": a.margin_judge}
+        print(f"tasks {a.tasks}\nbranch {a.branch} from {a.base}, worktree {self.wt}, state {self.state_dir}\n"
+              f"weekly stop {a.weekly_stop}%")
+        seen = set()
+        counts = {}
+        for t in self.tasks:
+            bid = t.get("batch")
+            if bid and bid in seen:
+                continue
+            kind = "batch" if bid else self.profile(t)
+            members = [m for m in self.tasks if m.get("batch") == bid] if bid else [t]
+            seen.add(bid)
+            counts[kind] = counts.get(kind, 0) + len(members)
+            uid = bid or t["id"]
+            print("=" * 100)
+            print(f"[{kind}] {uid}: margin {margins[kind]} weekly points above the line")
+            for m in members:
+                status = self.state["tasks"].get(m["id"], {}).get("status", "pending")
+                print(f"  task {m['id']} ({status}): {m['commit_subject']}")
+                if m.get("requires"):
+                    print(f"    requires on the branch: {', '.join(m['requires'])}")
+                print(f"    allowed: {', '.join(m['allowed'])}")
+            for tag, model, mode, ask, schema in roles[kind]:
+                conv = "<conversation>" if tag.startswith("fix") else None
+                what = f"brief + {len(ask)} characters of role text" if ask else "review text, brief and diff"
+                cmd = agy_command(f"<{tag.split(' ')[0]} prompt: {what}>",
+                                  model, mode, conv, f"<{schema} schema>" if schema else None)
+                print(f"  agy {tag}: " + " ".join(cmd))
+            print("  checks (per task" + (", each lesson alone" if kind == "batch" else "") + "):")
+            print("    hygiene (driver: allowed paths; no local paths, emails, `any` or tabs in added lines)")
+            for c in members[0]["checks"]:
+                print("    " + self.describe_check(c).replace("<the task's base commit>", "<base commit>"))
+        print("=" * 100)
+        print("tasks by profile: " + ", ".join(f"{k} {v}" for k, v in counts.items()) + f"; {len(self.tasks)} in all")
 
     def smoke(self):
         task = next(t for t in self.tasks if self.state["tasks"].get(t["id"], {}).get("status") not in DONE)
@@ -1227,6 +1404,149 @@ REVIEW_ASK_BATCH = ("You are a strict reviewer. Below are a batch brief and the 
                     "title, caption or prose change, no removed node or edge), that the layout still reads sensibly "
                     "(flow direction, grouping inside containers), and that exactly that lesson's known-issues entries "
                     "were removed. " + REVIEW_RULES + "\n\nBRIEF\n{brief}\n\nDIFF\n{diff}\n")
+JUDGE_ASK = ("\nYOUR ROLE: reader and editor in one. This is a reading judgement, not a layout or wording task. Read the "
+             "lesson, figure by figure, then make the edits with your file tools; do not write out a separate plan. "
+             "You have no shell: the driver runs the checks when you finish and sends you any failures. A lesson "
+             "where no figure names its focal part is a correct result with no edit; never add a focus to have "
+             "something to show. When you are done, write in your final message ONE LINE PER KIT FIGURE of the "
+             "lesson (every <ArchitectureDiagram>, <SequenceDiagram> and <TimingDiagram>, in file order): the "
+             "figure's line number and title, the focus you set (or \"none named\", or \"n/a\" for a sequence or "
+             "timing diagram, which take no focus, or the focus it already had), and the exact words of the caption, "
+             "<desc> or introducing sentence that name that part as the point of the figure (for \"none named\", a "
+             "few words on why: a flow, several equal parts, a part named only as an example). Then return the JSON: "
+             "summary (what you changed, imperative, one to three sentences), files_changed, notes_for_reviewer, and "
+             "figures, the same lines as items (line, tag, title exactly as in the file, focus, words). The words of "
+             "a focus you set must be copied verbatim from the lesson: the driver checks that they are in it.\n")
+JUDGE_FIX_ASK = ("\nReturn the same JSON as before (summary, files_changed, notes_for_reviewer, figures with one item "
+                 "per kit figure).\n")
+REVIEW_ASK_JUDGE = ("You are a strict reviewer of a reading judgement, from a different model family than the editor. "
+                    "Below are a task brief, the editor's report (one line per kit figure: the focus it set or "
+                    "\"none named\", and the words it gives as the reason) and the diff. Open the lesson file and "
+                    "check EVERY line of the report against the lesson text around that figure (its caption, its "
+                    "<desc>, the sentence that introduces it). A focus is right only when those words name that one "
+                    "part as the point of the figure. It is wrong (blocking: true, name the figure and say to remove "
+                    "the focus) when the part is a hub or a sink the words do not name, one of several equal parts, a "
+                    "step in a flow the figure is about, or a part the words mention only as an example, or when the "
+                    "quoted words are not about that figure. A figure the editor marked \"none named\" whose words "
+                    "clearly name one part is a missed focus: report it with blocking: false and the words. Check also "
+                    "that the focus id is the node the words name (not a neighbour with a similar label). "
+                    + REVIEW_RULES + "\n\nBRIEF\n{brief}\n\nEDITOR'S FIGURE LINES\n{figures}\n\nDIFF\n{diff}\n")
+
+
+def co_author_for(model):
+    """The commit trailer for the model that wrote a change: claude-opus-5-5-high gives Claude Opus 5.5."""
+    m = re.match(r"claude-(opus|sonnet|haiku)-(\d+)-(\d+)", model)
+    if m:
+        return f"Co-Authored-By: Claude {m.group(1).title()} {m.group(2)}.{m.group(3)} (Antigravity) <noreply@anthropic.com>"
+    return CO_AUTHOR
+
+
+def agy_command(prompt, model, mode, conversation=None, schema_path=None):
+    """The agy command line for one call (the driver runs it; --list prints it)."""
+    cmd = [AGY, "--print", prompt, "--model", model, "--mode", mode, "--output-format", "json", "--print-timeout", "0"]
+    if conversation:
+        cmd += ["--conversation", conversation]
+    if schema_path:
+        cmd += ["--json-schema", str(schema_path)]
+    return cmd
+
+
+def strip_focus(text):
+    """(text with every focus="<id>" attribute removed, [(line index in the stripped text, id)]). A focus written on
+    a line of its own drops that line; one written inline is cut out of its line."""
+    kept, found = [], []
+    for line in text.split("\n"):
+        if FOCUS_LINE_RE.match(line):
+            found.append((len(kept), KIT_FOCUS_RE.search(line).group(1)))
+            continue
+        for m in FOCUS_INLINE_RE.finditer(line):
+            found.append((len(kept), m.group(1)))
+        kept.append(FOCUS_INLINE_RE.sub("", line))
+    return "\n".join(kept), found
+
+
+def focus_only_change(before, after):
+    """(ok, message): the file differs from the base only by added focus attributes, and keeps every focus the base
+    had at the same place. Which tag a focus sits on, and whether it names a single part of that figure, is the
+    figure guard's check."""
+    b_text, b_focus = strip_focus(before)
+    a_text, a_focus = strip_focus(after)
+    msgs = []
+    if b_text != a_text:
+        bl, al = b_text.split("\n"), a_text.split("\n")
+        first = next((i for i in range(min(len(bl), len(al))) if bl[i] != al[i]), min(len(bl), len(al)))
+        msgs.append(f"something other than a focus attribute changed (first difference near line {first + 1} of the "
+                    f"file without focus lines): base {bl[first][:160] if first < len(bl) else '(end)'!r}, now "
+                    f"{al[first][:160] if first < len(al) else '(end)'!r}. Restore it exactly.")
+    lost = [f for f in b_focus if f not in a_focus]
+    if lost:
+        msgs.append("a focus the base had was removed or changed: " + ", ".join(f'focus="{v}"' for _, v in lost))
+    added = [f for f in a_focus if f not in b_focus]
+    return not msgs, "\n".join(msgs) or f"ok ({len(added)} focus attribute(s) added)"
+
+
+def kit_figures(text):
+    """[(line, tag, title, focus or None)] for every diagram-kit block in a lesson."""
+    out = []
+    for m in KIT_BLOCK_RE.finditer(text):
+        block = text[m.start():block_end(text, m.end(), m.group(1))]
+        t = KIT_TITLE_RE.search(block)
+        f = KIT_FOCUS_RE.search(block)
+        out.append((text.count("\n", 0, m.start()) + 1, m.group(1), (t.group(1) or t.group(2)) if t else "",
+                    f.group(1) if f else None))
+    return out
+
+
+def norm_words(s):
+    """Text as a reader sees it, for a verbatim comparison: inline tags with no attributes (<code>, </em>, <br />),
+    braces, backticks, markdown emphasis and quotes removed, whitespace collapsed, lower case."""
+    s = re.sub(r"</?[a-z][a-z0-9]*\s*/?>", " ", s)
+    s = re.sub(r"[{}`*_\"'\u201c\u201d\u2018\u2019]", "", s)
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def figure_report_problems(before, after, figures):
+    """(ok, message): the executor's `figures` list covers every kit figure of the lesson (matched by title), agrees
+    with the focus each figure now has, and quotes, for each focus it set, words that are in the lesson."""
+    if not isinstance(figures, list):
+        return False, "no `figures` list in your JSON answer; give one item per kit figure (line, tag, title, focus, words)"
+    now = kit_figures(after)
+    had = {(tag, title): focus for _, tag, title, focus in kit_figures(before)}
+    lesson = norm_words(after)
+    msgs, unused = [], [f for f in figures if isinstance(f, dict)]
+    for line, tag, title, focus in now:
+        item = next((f for f in unused if norm_words(str(f.get("title", ""))) == norm_words(title)), None)
+        if item is None:
+            msgs.append(f'no line in `figures` for the {tag} at line {line}, title "{title}"')
+            continue
+        unused.remove(item)
+        said = str(item.get("focus", "")).strip()
+        named = said.lower() not in FOCUS_NONE and said != ""
+        if focus and not named:
+            msgs.append(f'"{title}" has focus="{focus}" in the file, but its line says "{said}"')
+        elif named and focus != said:
+            msgs.append(f'"{title}": its line says focus "{said}", but the file has '
+                        + (f'focus="{focus}"' if focus else "no focus"))
+        elif focus and focus != had.get((tag, title)):
+            words = norm_words(str(item.get("words", "")))
+            if len(words) < 3 or words not in lesson:
+                msgs.append(f'"{title}": the words given for focus="{focus}" are not in the lesson verbatim: '
+                            f'{str(item.get("words", ""))[:200]!r}. Quote the caption, desc or introducing sentence exactly.')
+    for f in unused:
+        msgs.append(f"a line in `figures` matches no kit figure of the lesson: {json.dumps(f)[:200]}")
+    return not msgs, "\n".join(msgs) or f"ok ({len(now)} figure line(s))"
+
+
+def figure_report_text(figures):
+    """The executor's figure lines, one per figure, for the reviewer and the commit message."""
+    if not isinstance(figures, list):
+        return ""
+    rows = []
+    for f in figures:
+        if isinstance(f, dict):
+            rows.append(f'- line {f.get("line", "?")} {f.get("tag", "")} "{f.get("title", "")}": '
+                        f'focus {f.get("focus", "")}: "{str(f.get("words", "")).strip()}"')
+    return "\n".join(rows)
 
 
 def trailing_json(text, required):
@@ -1314,12 +1634,22 @@ def main():
     parser.add_argument("--retry", help="comma-separated task ids whose status is cleared before the run")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--print-briefs", action="store_true")
+    parser.add_argument("--list", action="store_true", help="print the tasks, agy calls and checks, and exit (no agy call)")
+    parser.add_argument("--judge-executor", default="claude-opus-5-5-high",
+                        help="editing model for the judge profile (Antigravity's Claude pool)")
+    parser.add_argument("--judge-reviewer", default="gemini-4-neon-high", help="reviewer for the judge profile")
+    parser.add_argument("--judge-fix-rounds", type=int, default=2, help="fix rounds for the judge profile")
+    parser.add_argument("--margin-judge", type=float, default=3,
+                        help="weekly Gemini points above the line needed to start a judge task (only its review is Gemini)")
     args = parser.parse_args()
     repo = Path(args.repo).resolve()
     args.worktree = args.worktree or str(repo.parent / f"{repo.name}-agy")
     args.state_dir = args.state_dir or str(Path.home() / ".claude" / "projects" / str(repo).replace("/", "-")
                                            / "tools" / "agy-backlog")
     driver = Driver(args)
+    if args.list:
+        driver.list_units()
+        return
     if args.print_briefs:
         driver.print_briefs()
         return
