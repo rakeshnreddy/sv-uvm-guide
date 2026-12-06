@@ -616,14 +616,33 @@ cb.din <= 8'hA5;     // DUT flops see it next edge`}
   mistake="Waiting on @(posedge clk) and then reading cb.dout: that read races the clocking block's own update. Second place: an input skew longer than the DUT output's settling time, which silently samples last cycle's value."
   inTestbench="A typical UVM driver waits on @(vif.cb) and drives vif.cb.sig; its monitor waits on @(vif.mon_cb) and reads an input-only clocking block. If your team drives with <= after @(posedge clk) instead, still read DUT outputs through a clocking block."
 >
-  <svg viewBox="0 0 320 110" role="img" aria-label="Timeline around one clock edge: the input photo is taken just before the edge, and the drive lands just after it, in the Re-NBA region." style={{ width: "100%", maxWidth: 360 }}>
-    <line x1="10" y1="70" x2="310" y2="70" stroke="currentColor" strokeOpacity="0.5" />
-    <polyline points="10,85 150,85 150,55 300,55" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <text x="152" y="102" fontSize="11" fill="currentColor">edge</text>
-    <text x="128" y="36" fontSize="16" className="fill-violet-600 dark:fill-violet-300">▼</text>
-    <text x="60" y="18" fontSize="11" fill="currentColor">photo (input skew)</text>
-    <text x="170" y="36" fontSize="14" className="fill-amber-600 dark:fill-amber-300">◆</text>
-    <text x="176" y="18" fontSize="11" fill="currentColor">drive lands (Re-NBA)</text>
+  <svg viewBox="0 0 320 110" role="img" aria-label="Timeline around one clock edge: the input photo is taken just before the edge, and the drive lands just after it, in the Re-NBA region." data-recap-picture="wide" style={{ display: "block", width: "100%", maxWidth: 360, marginLeft: "clamp(0px, (100% - 440px) * 9999, (100% - 360px) / 2)" }}>
+  <defs>
+    <linearGradient id="f4c-recap-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f4c-recap-amber" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f4c-recap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f4c-recap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="150"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f4c-recap-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="150"><feGaussianBlur stdDeviation="4.5" /></filter>
+  </defs>
+  <rect x="4" y="44" width="312" height="48" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f4c-recap-shadow)" aria-hidden="true"><rect x="31" y="7" width="120" height="20" rx="5" className="fig-shadow" stroke="none" /><rect x="161" y="7" width="140" height="20" rx="5" className="fig-shadow" stroke="none" /></g>
+  <rect x="30" y="4" width="120" height="20" rx="5" className="fill-card" stroke="none" />
+  <rect x="30" y="4" width="120" height="20" rx="5" fill="url(#f4c-recap-violet)" stroke="none" className="fig-fx" />
+  <rect x="30" y="4" width="120" height="20" rx="5" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+  <rect x="31.3" y="5.3" width="117.4" height="17.4" rx="3.8" fill="none" stroke="url(#f4c-recap-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="160" y="4" width="140" height="20" rx="5" className="fill-card" stroke="none" />
+  <rect x="160" y="4" width="140" height="20" rx="5" fill="url(#f4c-recap-amber)" stroke="none" className="fig-fx" />
+  <rect x="160" y="4" width="140" height="20" rx="5" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+  <rect x="161.3" y="5.3" width="137.4" height="17.4" rx="3.8" fill="none" stroke="url(#f4c-recap-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="10" y1="70" x2="310" y2="70" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" />
+  <line x1="135" y1="41" x2="135" y2="83" className="stroke-fig-violet" strokeWidth="1.5" strokeDasharray="3 2.5" />
+  <line x1="177" y1="41" x2="177" y2="53" className="stroke-fig-amber" strokeWidth="1.5" strokeDasharray="3 2.5" />
+  <polyline points="10,85 150,85 150,55 300,55" fill="none" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.75" strokeLinejoin="round" />
+  <text x="150" y="104" fontSize="11.5" fill="currentColor" textAnchor="middle">edge</text>
+  <text x="129" y="40" fontSize="16" className="fill-fig-violet-text">▼</text>
+  <text x="144" y="18.2" fontSize="11.5" fill="currentColor" textAnchor="end">photo (input skew)</text>
+  <text x="171" y="39" fontSize="14" className="fill-fig-amber-text">◆</text>
+  <text x="166" y="18.2" fontSize="11.5" fill="currentColor">drive lands (Re-NBA)</text>
   </svg>
 </VisualRecap>
 
