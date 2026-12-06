@@ -271,3 +271,159 @@ None.
   look at the coupling embed with `c_order` on, especially in the light theme, where the ramp bodies are pale by
   design and the steps read mostly from the outline and the top edge.
 - Before any reveal the figure has no focal part (see above).
+
+## VIPReuseVisualizer
+
+Commit `bc9e3f7`. File: `src/components/visuals/VIPReuseVisualizer.tsx`.
+
+### Proved in
+
+| Lesson | Embed | Gate, last line |
+|---|---|---|
+| `I-SV-9_Why_UVM/index.mdx` | line 379, default props | `PASS — every required gate passed` |
+| `I-UVM-2A_Component_Roles/index.mdx` | line 1251, default props | `PASS — every required gate passed` |
+| `A-UVM-7_VIP_Construction/index.mdx` | line 292, default props | `PASS — every required gate passed` |
+| `E-SOC-1_SoC-Level_Verification_Strategies/index.mdx` | line 229, default props | `PASS — every required gate passed` |
+
+All four are unmodified runs. No `REVIEW G14` line; G2 finds 0 word differences. Every run has `KIT NOTE` lines
+for the kit-drawn block diagram only, the same as before the change: G6 (its text is 6.75 to 8.6 px), G5 (edge
+label outlines, the port glyph and the scroll frame's border under 3:1) and G12 (edge labels touching parts).
+
+### Idea and focal part
+
+No embed has a caption. The four lessons say one thing: a passive agent builds only the monitor and coverage, and
+the driver and sequencer handles stay `null` ("Passive means never built, not built-but-idle"). The focal part
+follows the state, one at a time:
+
+- Before the reveal: none (only the prediction card shows; naming a part would give the answer away).
+- SoC level, passive (the revealed state): the monitor, from "the monitor still turns its traffic into items for
+  checks and coverage".
+- Block level, active: the driver, from "the agent drives the SPI block".
+- A broken build (bus contention, or the null access in `connect_phase`): the verdict box, which states the
+  failure. The kit ignores a focal mark on a part in an error state, so the drawing declares none there.
+
+### What changed and why
+
+- The frame is the standard panel. The block diagram is drawn by the kit, which already paints testbench parts
+  amber, the design violet, item paths indigo and contention rose; only its focal part is set, by state.
+- "Components after build_phase": a part that exists is a small lit amber object (testbench); a part that does not
+  exist is an empty dashed neutral slot. The `null` entries were rose text. A handle that is `null` because the
+  agent is passive is the expected result ("Never constructed: the handle stays null."), not an error, so it must
+  not be rose; the error a null handle can cause is carried by the verdict box.
+- Verdict box: a right build is an emerald object at rest; a broken build is a rose object at full strength with a
+  2 px outline and the deeper shadow. Both were flat palette tints.
+- Break checkboxes take the cyan token instead of the literal palette class.
+- Not changed: every word, value and control; the prediction card, the level switch and the code view (kit).
+
+### Heights
+
+After equals before and the reserved height in all 16 measurements (4 embeds, 4 bands), 0 px difference:
+540 / 540 / 520 / 756 (desktop / mid / tablet / phone). All 224 AFTER captures have the same height as BEFORE,
+and so do the seven operated states the capture tool does not reach (both breaks, at 390 and 1440, both themes).
+
+### Test expectations changed
+
+None. `tests/components/visuals/VIPReuseVisualizer.test.tsx`: 3 of 3 pass. `eslint` clean.
+
+### Lesson-file edits requested
+
+None.
+
+### Kit requests
+
+- `src/components/visual-system/BlockDiagram.tsx`: a text floor for a diagram inside an interactive that does not
+  add the "Scroll for the rest" hint line (which `phoneFloor` does, changing words and height).
+- `BlockDiagram.tsx`: accept a focal mark on a part in an error state, so a figure whose idea is the error can
+  declare the erroring part.
+- `BlockDiagram.tsx` and `diagram-layout.ts`: edge labels sit on their own line and touch neighbouring parts on
+  short edges ("item" between monitor and coverage).
+- `PredictionPrompt.tsx`: literal palette amber, emerald and rose (same request as above).
+
+### Unresolved
+
+- **The diagram is still too small, as before.** It sits in half of a two-column row, narrower than its 480 px
+  floor at every width, so its text renders at 6.75 to 8.6 px and the design block is off-screen until the reader
+  scrolls the drawing. Legibility did not go down, but it did not go up either. A fix was tried and withdrawn:
+  giving the diagram the full row above the parts list and the verdict (in `Body`, `<AgentDiagram>` moved out of
+  the grid to sit before it). At 768 and 1440 the whole drawing then shows at a readable size with no sideways
+  scroll; the default (unrevealed) height and every phone height stay exactly as before; the revealed height at
+  desktop grows by 358 px. The gate rejects it in G2 ("interactive VIPReuseVisualizer figure text or aria
+  changed", revealed state, both themes): the base records the kit scroll region's
+  `aria-label="Scrollable diagram: …"` at 1440, and that region is gone once the drawing fits. No word changes.
+  This needs a reviewer's decision (accept that aria difference, or change the kit), so the committed component
+  keeps the two-column layout.
+- In the contention state two things are strong: the kit's raised rose driver, block and drive line, and the
+  focal verdict box. A reviewer may prefer the drawing to carry the focus, which needs the second kit request.
+
+## DebuggingSimulator
+
+Commit `b0509fe`. Files: `src/components/ui/DebuggingSimulator.tsx`, `tests/components/DebuggingSimulator.test.tsx`.
+
+### Proved in
+
+| Lesson | Embed | Gate, last line |
+|---|---|---|
+| `I-UVM-1C_UVM_Phasing/index.mdx` | line 1134, `scenario="all"` | `PASS — every required gate passed` (**tall-window run**; the unmodified run was stopped after 900 s with `Browser measurement incomplete: browserContext.close: Target page, context or browser has been closed`) |
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling.mdx` | line 525, `scenario="hang"` | `PASS — every required gate passed` |
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration.mdx` | line 1105, `scenario="hang"` | `PASS — every required gate passed` |
+| `I-UVM-3C_First_Complete_Testbench/index.mdx` | line 1911, `scenario="all"` | `PASS — every required gate passed` |
+| `E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab.mdx` | line 420, `scenario="all"` | `PASS — every required gate passed` |
+
+Four are unmodified runs. No `REVIEW G14` and no `KIT NOTE` line; G2 finds 0 word differences.
+
+### Idea and focal part
+
+All five embeds share the frame's own title, "Hang triage: who is holding the run open?": read the evidence, name
+the component that owns the problem, pick a fix and let the model rerun it. The lessons name the symptom line
+("predict the hang family from the symptom line alone"). Exactly one focal part in every state:
+
+1. Before the owner is found: the symptom line in the log (the `PH_TIMEOUT` fatal in the three hangs; the report
+   summary in "The test passes in 0 ns", whose symptom says "the report summary shows 0 errors").
+2. Once the right owner is chosen: the owner's code, where the kit marks the faulty line.
+3. Once a fix is chosen: the model's verdict on that fix.
+
+### What changed and why
+
+- The frame is the standard panel. The log stays a code screen, dark in both themes, now in a recessed well.
+- The focal symptom line gets a rose band and a 3 px rose rule (an error line). In the 0 ns test the summary line
+  is not an error, so its band is neutral.
+- Probes: closed is neutral glass; opened is a lit cyan object (active); each read-out sits in a well.
+- Suspects: neutral glass at rest; the right owner is a lit emerald object, a wrong suspect a lit rose one.
+- Fixes: neutral glass at rest; the chosen fix is lit cyan. The owner's code takes a cyan outline and the deeper
+  shadow while it is focal.
+- Verdict: raised, 2 px outline. A fix that works is emerald. **A wrong fix was amber and is rose**: its words are
+  "Hang: PH_TIMEOUT fatal …" or "… it only looks clean", both failures, and amber is kept for testbench,
+  prediction and Z.
+- The fold count on a repeated log line ("×99 (repeats until t = 990)") was amber and takes its line's colour.
+- Not changed: every word, value and control; the log line colours (on the always-dark screen); the scenario
+  switch, hints and code lines (kit).
+
+### Heights
+
+After equals before and the reserved height in all 20 measurements (5 embeds, 4 bands), 0 px difference:
+741 / 785 / 785 / 1035 (desktop / mid / tablet / phone) for `scenario="all"` in I-UVM-1C, I-UVM-3C and hang-lab;
+741 / 741 / 741 / 987 for `scenario="hang"`. All 440 AFTER captures and 188 operated states (every scenario, the
+trace, every probe, hint, suspect and fix, at 390 and 1440, both themes) have the same height as BEFORE. The
+instance that was already more than 4 px off on `I-UVM-1C_UVM_Phasing/index` (tablet) is another component.
+
+### Test expectations changed
+
+None. One test was added ("declares one focal part, moved by the state"). 8 of 8 pass. `eslint` clean.
+
+### Lesson-file edits requested
+
+None.
+
+### Kit requests
+
+- `src/components/visual-system/CodeTrace.tsx`: a "fault" tone for the marked line (rose with a ✕ cue instead of
+  the cyan "executing now") and a way to put the focal mark on that line, not on a wrapper around the panel.
+- `src/components/visual-system/SegmentedControl.tsx`: the selected option uses literal palette cyan; it needs the
+  lit-object body and rim to match the probes and fixes beside it.
+
+### Unresolved
+
+- The wrong-fix verdict is rose instead of amber (reason above); a reviewer should confirm.
+- The capture tool stops at the "found" state. The fix states were captured with a separate script before and
+  after; to see them a reviewer chooses a fix on the page.
+- In the light theme the well around the log reads faintly (the well token is very light there by design).
