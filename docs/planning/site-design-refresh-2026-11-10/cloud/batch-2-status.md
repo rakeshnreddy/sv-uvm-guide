@@ -6,8 +6,12 @@ Lesson: "Procedural Code and Flow Control" (the F2C index page). Plan and result
 - Branch: `figures/f2c-index-draw`, cut from `figures/f2c-index` at `f233a78a` (the integration branch plus the plan).
 - Base commit for every gate run: `f233a78af1bb070923b69e646a94f66696a4cb00`.
 - State: in progress. Setup and preflight passed (dependencies, Prisma client, Chromium, dev server on 3210, one
-  capture of `TimingControlExplorer`). Gate bases are captured for this lesson and the 15 other lessons that
-  embed one of its components; BEFORE captures and before-edit gates are being taken; nothing is edited yet.
+  capture of `TimingControlExplorer`). Taken before any edit: gate bases for this lesson and the 15 other lessons
+  that embed one of its components; BEFORE captures of all 26 visuals (every state, 390, 768, 1280 and 1440, both
+  themes: 1,616 captures); BEFORE captures of the planned components in five other lessons; `--only` gate runs
+  of the 28 embeds in other lessons (so a failure that was there before is not blamed on the redraw); heights of
+  this route (every embed renders exactly at its reserved height in all three bands) and of the 15 other routes.
+  The plan's three focal declarations are committed (`7bf13022`). Drawing jobs are running.
 - Browser note: the project's Playwright (1.58.2) asks for Chromium revision 1208; the cloud machine has revision
   1243 (Chromium 158) pre-installed and no download is allowed, so 1208 is an alias of 1243 there. Captures and
   gate measurements in this batch come from that browser.
@@ -16,10 +20,18 @@ Lesson: "Procedural Code and Flow Control" (the F2C index page). Plan and result
   (outside the repository; no script was edited) that grows the viewport to fit the element for the duration of
   the screenshot and restores it afterwards. Measurements outside a screenshot run at the scripts' own viewport.
 
+- Restart note: the cloud machine was restarted three times during setup (files survive, processes do not). The
+  wrappers used by every job start the dev server again when it is not running.
+- Gate note: on that browser a page sometimes stops receiving animation frames, and the gate (which waits on
+  `requestAnimationFrame` in `scripts/figure-gates/browser.cjs`, `scrollLesson` and `settle`) then waits for ever
+  with an idle browser; about one run in six did. Running the dark and the light pass one after the other did
+  not cure it. The wrapper stops a run whose browser makes no call for 120 s and starts it again; no result is
+  taken from a stopped run. No gate script was edited.
+
 | Job | State |
 |---|---|
-| `process-views` | not started |
-| `timing-control-explorer` | not started |
+| `process-views` | in progress |
+| `timing-control-explorer` | in progress |
 | `fsm-edge-stepper` | not started |
 | `event-region-game` | not started |
-| `lesson-figures-1` | not started |
+| `lesson-figures-1` | in progress |
