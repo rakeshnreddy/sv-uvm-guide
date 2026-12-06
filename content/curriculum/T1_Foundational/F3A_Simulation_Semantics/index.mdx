@@ -362,60 +362,183 @@ Both waiters begin waiting at t = 20 ns, after `ready` rose at 10 ns. The `wait 
 IEEE 1800-2023 defines simulation through a reference algorithm (§4.5). A simulator may work differently inside, as long as everything you can observe is consistent with that algorithm (§4.3). Fold the regions of a time slot into one box ([F3B](/curriculum/T1_Foundational/F3B_Scheduling_Regions/index) opens it) and the algorithm is a loop:
 
 <figure className="my-6">
-<svg viewBox="0 0 360 360" role="img" aria-labelledby="f3a-loop-title f3a-loop-desc" style={{ width: "100%", maxWidth: 440 }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>The scheduler loop, simplified from IEEE 1800-2023 §4.5</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 360" role="img" aria-labelledby="f3a-loop-title f3a-loop-desc" className="mx-auto hidden h-auto w-full max-w-[480px] sm:block">
   <title id="f3a-loop-title">The scheduler loop, simplified from IEEE 1800-2023 §4.5</title>
   <desc id="f3a-loop-desc">Start at time 0 by initializing nets and variables and scheduling every process to start. If no event is scheduled at any time, the run ends. Otherwise jump to the earliest time that has events: this is the only step where time advances. Take any one event of that time slot. An update event changes a value and wakes the processes waiting on it. An evaluation event runs a process until it waits, and it may add events. If the time slot still has events, take the next one at the same time. If it is empty, go back and look for the next time that has events.</desc>
   <defs>
+    <linearGradient id="f3a-loop-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-loop-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-loop-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-loop-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="400"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-loop-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="400"><feGaussianBlur stdDeviation="4.5" /></filter>
     <marker id="f3a-loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 Z" fill="currentColor" />
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
     </marker>
   </defs>
-  <rect x="32" y="8" width="234" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.55" />
-  <text x="149" y="23" fontSize="10.5" textAnchor="middle" fill="currentColor">t = 0: initialize nets and variables;</text>
-  <text x="149" y="37" fontSize="10.5" textAnchor="middle" fill="currentColor">schedule every process to start</text>
-  <line x1="149" y1="46" x2="149" y2="62" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <rect x="32" y="64" width="234" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.55" />
-  <text x="149" y="79" fontSize="10.5" textAnchor="middle" fill="currentColor">Is any event scheduled,</text>
-  <text x="149" y="93" fontSize="10.5" textAnchor="middle" fill="currentColor">now or at a later time?</text>
-  <line x1="266" y1="83" x2="280" y2="83" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <text x="273" y="77" fontSize="10" textAnchor="middle" fill="currentColor">no</text>
-  <rect x="282" y="64" width="72" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-  <text x="318" y="79" fontSize="10.5" textAnchor="middle" fill="currentColor">Run ends</text>
-  <text x="318" y="93" fontSize="10" textAnchor="middle" fill="currentColor">(§9.6.1)</text>
-  <line x1="149" y1="102" x2="149" y2="118" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <text x="155" y="114" fontSize="10" fill="currentColor">yes</text>
-  <rect x="32" y="120" width="234" height="38" rx="8" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" strokeWidth="2" />
-  <text x="149" y="135" fontSize="10.5" textAnchor="middle" fill="currentColor">Jump to the earliest time</text>
-  <text x="149" y="149" fontSize="10.5" textAnchor="middle" fill="currentColor">that has events</text>
-  <text x="272" y="135" fontSize="10" fontWeight="600" fill="currentColor">◀ time moves</text>
-  <text x="284" y="148" fontSize="10" fontWeight="600" fill="currentColor">only here</text>
-  <line x1="149" y1="158" x2="149" y2="174" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <rect x="32" y="176" width="234" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.55" />
-  <text x="149" y="191" fontSize="10.5" textAnchor="middle" fill="currentColor">Take any one event</text>
-  <text x="149" y="205" fontSize="10.5" textAnchor="middle" fill="currentColor">from this time slot</text>
-  <line x1="89" y1="214" x2="89" y2="230" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <line x1="209" y1="214" x2="209" y2="230" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <rect x="32" y="232" width="114" height="60" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.55" />
-  <text x="89" y="247" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">◆ Update event</text>
-  <text x="89" y="260" fontSize="10" textAnchor="middle" fill="currentColor">change the value;</text>
-  <text x="89" y="273" fontSize="10" textAnchor="middle" fill="currentColor">wake processes</text>
-  <text x="89" y="286" fontSize="10" textAnchor="middle" fill="currentColor">waiting on it</text>
-  <rect x="152" y="232" width="114" height="60" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.55" />
-  <text x="209" y="247" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">▶ Evaluation event</text>
-  <text x="209" y="260" fontSize="10" textAnchor="middle" fill="currentColor">run the process</text>
-  <text x="209" y="273" fontSize="10" textAnchor="middle" fill="currentColor">until it waits;</text>
-  <text x="209" y="286" fontSize="10" textAnchor="middle" fill="currentColor">it may add events</text>
-  <line x1="89" y1="292" x2="89" y2="308" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <line x1="209" y1="292" x2="209" y2="308" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <rect x="32" y="310" width="234" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.55" />
-  <text x="149" y="325" fontSize="10.5" textAnchor="middle" fill="currentColor">More events in</text>
-  <text x="149" y="339" fontSize="10.5" textAnchor="middle" fill="currentColor">this time slot?</text>
-  <polyline points="266,329 280,329 280,195 268,195" fill="none" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <text x="285" y="258" fontSize="10" fill="currentColor">yes:</text>
-  <text x="285" y="271" fontSize="10" fill="currentColor">same t</text>
-  <polyline points="32,329 16,329 16,83 30,83" fill="none" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#f3a-loop-arrow)" />
-  <text x="11" y="206" fontSize="10" textAnchor="middle" fill="currentColor" transform="rotate(-90 11 206)">no: the slot is empty</text>
+  <rect x="24" y="168" width="306" height="188" rx="10" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3a-loop-glow)" aria-hidden="true"><rect x="31" y="119" width="236" height="40" rx="9" className="fill-fig-cyan" stroke="none" /></g>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-loop-shadow)" aria-hidden="true"><rect x="33" y="11" width="234" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="33" y="67" width="234" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="283" y="67" width="72" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="33" y="127" width="234" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="33" y="179" width="234" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="33" y="235" width="114" height="60" rx="8" className="fig-shadow" stroke="none" /><rect x="153" y="235" width="114" height="60" rx="8" className="fig-shadow" stroke="none" /><rect x="33" y="313" width="234" height="38" rx="8" className="fig-shadow" stroke="none" /></g>
+  <rect x="32" y="8" width="234" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="32" y="8" width="234" height="38" rx="8" fill="url(#f3a-loop-quiet)" stroke="none" className="fig-fx" />
+  <rect x="32" y="8" width="234" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="33.3" y="9.3" width="231.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-loop-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="149" y="23.01" fontSize="10.5" textAnchor="middle" fill="currentColor">{"t = 0: initialize nets and variables;"}</text>
+  <text x="149" y="36.975" fontSize="10.5" textAnchor="middle" fill="currentColor">{"schedule every process to start"}</text>
+  <line x1="149" y1="46" x2="149" y2="62" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <rect x="32" y="64" width="234" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="32" y="64" width="234" height="38" rx="8" fill="url(#f3a-loop-quiet)" stroke="none" className="fig-fx" />
+  <rect x="32" y="64" width="234" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="33.3" y="65.3" width="231.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-loop-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="149" y="79.01" fontSize="10.5" textAnchor="middle" fill="currentColor">{"Is any event scheduled,"}</text>
+  <text x="149" y="92.975" fontSize="10.5" textAnchor="middle" fill="currentColor">{"now or at a later time?"}</text>
+  <line x1="266" y1="83" x2="280" y2="83" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <text x="274" y="77" fontSize="10" textAnchor="middle" fill="currentColor">{"no"}</text>
+  <rect x="282" y="64" width="72" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="282" y="64" width="72" height="38" rx="8" fill="url(#f3a-loop-quiet)" stroke="none" className="fig-fx" />
+  <rect x="282" y="64" width="72" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="283.3" y="65.3" width="69.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-loop-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="318" y="79.01" fontSize="10.5" textAnchor="middle" fill="currentColor">{"Run ends"}</text>
+  <text x="318" y="92.975" fontSize="10" textAnchor="middle" fill="currentColor">{"(§9.6.1)"}</text>
+  <line x1="149" y1="102" x2="149" y2="118" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <text x="155" y="114" fontSize="10" fill="currentColor">{"yes"}</text>
+  <rect x="32" y="120" width="234" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="32" y="120" width="234" height="38" rx="8" fill="url(#f3a-loop-cyan)" stroke="none" className="fig-fx" />
+  <rect x="32" y="120" width="234" height="38" rx="8" fill="none" className="stroke-fig-cyan" strokeWidth="2.5" data-fig-focus="time-moves" />
+  <rect x="33.3" y="121.3" width="231.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-loop-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="149" y="135.01" fontSize="10.5" textAnchor="middle" fill="currentColor">{"Jump to the earliest time"}</text>
+  <text x="149" y="148.975" fontSize="10.5" textAnchor="middle" fill="currentColor">{"that has events"}</text>
+  <text x="272" y="135.01" fontSize="10" fontWeight="600" fill="currentColor">{"◀ time moves"}</text>
+  <text x="284" y="148.975" fontSize="10" fontWeight="600" fill="currentColor">{"only here"}</text>
+  <line x1="149" y1="158" x2="149" y2="174" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <rect x="32" y="176" width="234" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="32" y="176" width="234" height="38" rx="8" fill="url(#f3a-loop-quiet)" stroke="none" className="fig-fx" />
+  <rect x="32" y="176" width="234" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="33.3" y="177.3" width="231.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-loop-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="149" y="191.01" fontSize="10.5" textAnchor="middle" fill="currentColor">{"Take any one event"}</text>
+  <text x="149" y="204.975" fontSize="10.5" textAnchor="middle" fill="currentColor">{"from this time slot"}</text>
+  <line x1="89" y1="214" x2="89" y2="230" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <line x1="209" y1="214" x2="209" y2="230" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <rect x="32" y="232" width="114" height="60" rx="8" className="fill-card" stroke="none" />
+  <rect x="32" y="232" width="114" height="60" rx="8" fill="url(#f3a-loop-quiet)" stroke="none" className="fig-fx" />
+  <rect x="32" y="232" width="114" height="60" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="33.3" y="233.3" width="111.4" height="57.4" rx="6.8" fill="none" stroke="url(#f3a-loop-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="89" y="247" fontSize="10" textAnchor="middle" fontWeight="700" fill="currentColor">{"◆ Update event"}</text>
+  <text x="89" y="260" fontSize="10" textAnchor="middle" fill="currentColor">{"change the value;"}</text>
+  <text x="89" y="273" fontSize="10" textAnchor="middle" fill="currentColor">{"wake processes"}</text>
+  <text x="89" y="286" fontSize="10" textAnchor="middle" fill="currentColor">{"waiting on it"}</text>
+  <rect x="152" y="232" width="114" height="60" rx="8" className="fill-card" stroke="none" />
+  <rect x="152" y="232" width="114" height="60" rx="8" fill="url(#f3a-loop-quiet)" stroke="none" className="fig-fx" />
+  <rect x="152" y="232" width="114" height="60" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="153.3" y="233.3" width="111.4" height="57.4" rx="6.8" fill="none" stroke="url(#f3a-loop-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="209" y="247" fontSize="10" textAnchor="middle" fontWeight="700" fill="currentColor">{"▶ Evaluation event"}</text>
+  <text x="209" y="260" fontSize="10" textAnchor="middle" fill="currentColor">{"run the process"}</text>
+  <text x="209" y="273" fontSize="10" textAnchor="middle" fill="currentColor">{"until it waits;"}</text>
+  <text x="209" y="286" fontSize="10" textAnchor="middle" fill="currentColor">{"it may add events"}</text>
+  <line x1="89" y1="292" x2="89" y2="308" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <line x1="209" y1="292" x2="209" y2="308" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <rect x="32" y="310" width="234" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="32" y="310" width="234" height="38" rx="8" fill="url(#f3a-loop-quiet)" stroke="none" className="fig-fx" />
+  <rect x="32" y="310" width="234" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="33.3" y="311.3" width="231.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-loop-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="149" y="325.01" fontSize="10.5" textAnchor="middle" fill="currentColor">{"More events in"}</text>
+  <text x="149" y="338.975" fontSize="10.5" textAnchor="middle" fill="currentColor">{"this time slot?"}</text>
+  <path d="M266,329.0 H284 V195.0 H268" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <text x="289" y="258" fontSize="10" fill="currentColor">{"yes:"}</text>
+  <text x="289" y="270" fontSize="10" fill="currentColor">{"same t"}</text>
+  <path d="M32,329.0 H16 V83.0 H30" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-arrow)" />
+  <text x="11" y="216" fontSize="10" textAnchor="middle" fill="currentColor" transform="rotate(-90 11 216)">{"no: the slot is empty"}</text>
 </svg>
+<svg viewBox="0 0 332 398" role="img" aria-labelledby="f3a-loop-title-s f3a-loop-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3a-loop-title-s">The scheduler loop, simplified from IEEE 1800-2023 §4.5</title>
+  <desc id="f3a-loop-desc-s">Start at time 0 by initializing nets and variables and scheduling every process to start. If no event is scheduled at any time, the run ends. Otherwise jump to the earliest time that has events: this is the only step where time advances. Take any one event of that time slot. An update event changes a value and wakes the processes waiting on it. An evaluation event runs a process until it waits, and it may add events. If the time slot still has events, take the next one at the same time. If it is empty, go back and look for the next time that has events.</desc>
+  <defs>
+    <linearGradient id="f3a-loop-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-loop-s-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-loop-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-loop-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="438"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-loop-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="438"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-loop-s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
+    </marker>
+  </defs>
+  <rect x="20" y="184" width="308" height="212" rx="10" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3a-loop-s-glow)" aria-hidden="true"><rect x="25" y="127" width="222" height="44" rx="9" className="fill-fig-cyan" stroke="none" /></g>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-loop-s-shadow)" aria-hidden="true"><rect x="27" y="7" width="220" height="42" rx="8" className="fig-shadow" stroke="none" /><rect x="27" y="69" width="220" height="42" rx="8" className="fig-shadow" stroke="none" /><rect x="265" y="69" width="64" height="42" rx="8" className="fig-shadow" stroke="none" /><rect x="27" y="135" width="220" height="42" rx="8" className="fig-shadow" stroke="none" /><rect x="27" y="195" width="220" height="42" rx="8" className="fig-shadow" stroke="none" /><rect x="27" y="257" width="107" height="70" rx="8" className="fig-shadow" stroke="none" /><rect x="140" y="257" width="107" height="70" rx="8" className="fig-shadow" stroke="none" /><rect x="27" y="349" width="220" height="42" rx="8" className="fig-shadow" stroke="none" /></g>
+  <rect x="26" y="4" width="220" height="42" rx="8" className="fill-card" stroke="none" />
+  <rect x="26" y="4" width="220" height="42" rx="8" fill="url(#f3a-loop-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="26" y="4" width="220" height="42" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="27.3" y="5.3" width="217.4" height="39.4" rx="6.8" fill="none" stroke="url(#f3a-loop-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="136" y="20.63" fontSize="11.5" textAnchor="middle" fill="currentColor">{"t = 0: initialize nets and variables;"}</text>
+  <text x="136" y="35.925" fontSize="11.5" textAnchor="middle" fill="currentColor">{"schedule every process to start"}</text>
+  <line x1="136" y1="46" x2="136" y2="64" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <rect x="26" y="66" width="220" height="42" rx="8" className="fill-card" stroke="none" />
+  <rect x="26" y="66" width="220" height="42" rx="8" fill="url(#f3a-loop-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="26" y="66" width="220" height="42" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="27.3" y="67.3" width="217.4" height="39.4" rx="6.8" fill="none" stroke="url(#f3a-loop-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="136" y="82.63" fontSize="11.5" textAnchor="middle" fill="currentColor">{"Is any event scheduled,"}</text>
+  <text x="136" y="97.925" fontSize="11.5" textAnchor="middle" fill="currentColor">{"now or at a later time?"}</text>
+  <line x1="246" y1="87" x2="262" y2="87" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <text x="255" y="81" fontSize="11.5" textAnchor="middle" fill="currentColor">{"no"}</text>
+  <rect x="264" y="66" width="64" height="42" rx="8" className="fill-card" stroke="none" />
+  <rect x="264" y="66" width="64" height="42" rx="8" fill="url(#f3a-loop-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="264" y="66" width="64" height="42" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="265.3" y="67.3" width="61.4" height="39.4" rx="6.8" fill="none" stroke="url(#f3a-loop-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="296" y="82.63" fontSize="11.5" textAnchor="middle" fill="currentColor">{"Run ends"}</text>
+  <text x="296" y="97.925" fontSize="11.5" textAnchor="middle" fill="currentColor">{"(§9.6.1)"}</text>
+  <line x1="136" y1="108" x2="136" y2="126" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <text x="142" y="120" fontSize="11.5" fill="currentColor">{"yes"}</text>
+  <rect x="26" y="128" width="220" height="42" rx="8" className="fill-card" stroke="none" />
+  <rect x="26" y="128" width="220" height="42" rx="8" fill="url(#f3a-loop-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="26" y="128" width="220" height="42" rx="8" fill="none" className="stroke-fig-cyan" strokeWidth="2.5" data-fig-focus="time-moves" />
+  <rect x="27.3" y="129.3" width="217.4" height="39.4" rx="6.8" fill="none" stroke="url(#f3a-loop-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="136" y="144.63" fontSize="11.5" textAnchor="middle" fill="currentColor">{"Jump to the earliest time"}</text>
+  <text x="136" y="159.925" fontSize="11.5" textAnchor="middle" fill="currentColor">{"that has events"}</text>
+  <text x="252" y="144.63" fontSize="11.5" fontWeight="600" fill="currentColor">{"◀ time moves"}</text>
+  <text x="264" y="159.925" fontSize="11.5" fontWeight="600" fill="currentColor">{"only here"}</text>
+  <line x1="136" y1="170" x2="136" y2="190" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <rect x="26" y="192" width="220" height="42" rx="8" className="fill-card" stroke="none" />
+  <rect x="26" y="192" width="220" height="42" rx="8" fill="url(#f3a-loop-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="26" y="192" width="220" height="42" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="27.3" y="193.3" width="217.4" height="39.4" rx="6.8" fill="none" stroke="url(#f3a-loop-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="136" y="208.63" fontSize="11.5" textAnchor="middle" fill="currentColor">{"Take any one event"}</text>
+  <text x="136" y="223.925" fontSize="11.5" textAnchor="middle" fill="currentColor">{"from this time slot"}</text>
+  <line x1="79.5" y1="234" x2="79.5" y2="252" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <line x1="192.5" y1="234" x2="192.5" y2="252" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <rect x="26" y="254" width="107" height="70" rx="8" className="fill-card" stroke="none" />
+  <rect x="26" y="254" width="107" height="70" rx="8" fill="url(#f3a-loop-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="26" y="254" width="107" height="70" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="27.3" y="255.3" width="104.4" height="67.4" rx="6.8" fill="none" stroke="url(#f3a-loop-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="79.5" y="269" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"◆ Update event"}</text>
+  <text x="79.5" y="283" fontSize="11" textAnchor="middle" fill="currentColor">{"change the value;"}</text>
+  <text x="79.5" y="297" fontSize="11" textAnchor="middle" fill="currentColor">{"wake processes"}</text>
+  <text x="79.5" y="311" fontSize="11" textAnchor="middle" fill="currentColor">{"waiting on it"}</text>
+  <rect x="139" y="254" width="107" height="70" rx="8" className="fill-card" stroke="none" />
+  <rect x="139" y="254" width="107" height="70" rx="8" fill="url(#f3a-loop-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="139" y="254" width="107" height="70" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="140.3" y="255.3" width="104.4" height="67.4" rx="6.8" fill="none" stroke="url(#f3a-loop-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="192.5" y="269" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"▶ Evaluation event"}</text>
+  <text x="192.5" y="283" fontSize="11" textAnchor="middle" fill="currentColor">{"run the process"}</text>
+  <text x="192.5" y="297" fontSize="11" textAnchor="middle" fill="currentColor">{"until it waits;"}</text>
+  <text x="192.5" y="311" fontSize="11" textAnchor="middle" fill="currentColor">{"it may add events"}</text>
+  <line x1="79.5" y1="324" x2="79.5" y2="344" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <line x1="192.5" y1="324" x2="192.5" y2="344" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <rect x="26" y="346" width="220" height="42" rx="8" className="fill-card" stroke="none" />
+  <rect x="26" y="346" width="220" height="42" rx="8" fill="url(#f3a-loop-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="26" y="346" width="220" height="42" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="27.3" y="347.3" width="217.4" height="39.4" rx="6.8" fill="none" stroke="url(#f3a-loop-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="136" y="362.63" fontSize="11.5" textAnchor="middle" fill="currentColor">{"More events in"}</text>
+  <text x="136" y="377.925" fontSize="11.5" textAnchor="middle" fill="currentColor">{"this time slot?"}</text>
+  <path d="M246,367.0 H258 V213.0 H248" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <text x="263" y="284" fontSize="11.5" fill="currentColor">{"yes:"}</text>
+  <text x="263" y="297.5" fontSize="11.5" fill="currentColor">{"same t"}</text>
+  <path d="M26,367.0 H16 V87.0 H24" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-loop-s-arrow)" />
+  <text x="11" y="237" fontSize="11.5" textAnchor="middle" fill="currentColor" transform="rotate(-90 11 237)">{"no: the slot is empty"}</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">The scheduler loop, simplified from IEEE 1800-2023 §4.5. Each arrow leads to the next step. Time advances only at the box marked ◀. Everything inside the inner loop (yes: same t) happens at one simulation time.</figcaption>
 </figure>
 
