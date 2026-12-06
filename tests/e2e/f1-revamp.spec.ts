@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { clickUntil } from './utils/navigation';
 
 test.describe('F1 Revamp', () => {
 
@@ -16,8 +17,9 @@ test.describe('F1 Revamp', () => {
         const carousel = page.getByRole('region', { name: /Hall of Shame/ });
         await expect(carousel).toBeVisible();
         await expect(carousel.getByRole('heading', { name: /Intel Pentium FDIV bug \(1994\)/i })).toBeVisible();
-        await carousel.getByRole('button', { name: 'Next incident' }).click();
-        await expect(carousel.getByRole('heading', { name: /Ariane 5 Flight 501/ })).toBeVisible();
+        // The carousel is a client island: a click before it hydrates is lost, so clickUntil repeats it.
+        const ariane = carousel.getByRole('heading', { name: /Ariane 5 Flight 501/ });
+        await clickUntil(carousel.getByRole('button', { name: 'Next incident' }), () => ariane.isVisible(), () => expect(ariane).toBeVisible({ timeout: 5000 }));
     });
 
     test('F1B: The Verification Mindset loads and renders visuals', async ({ page }) => {
@@ -42,8 +44,12 @@ test.describe('F1 Revamp', () => {
         await expect(visualizer).toBeVisible();
 
         // Interact
-        await visualizer.getByRole('button', { name: 'Object Oriented Programming' }).click();
-        await expect(visualizer).toContainText('Full OOP support: Classes, Inheritance');
+        const oop = 'Full OOP support: Classes, Inheritance';
+        await clickUntil(
+            visualizer.getByRole('button', { name: 'Object Oriented Programming' }),
+            async () => ((await visualizer.textContent()) ?? '').includes(oop),
+            () => expect(visualizer).toContainText(oop, { timeout: 5000 }),
+        );
     });
 
 });

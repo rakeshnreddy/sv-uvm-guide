@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { followLink } from './utils/navigation';
 
 import { findPrevNextTopics, toPrettyCurriculumSlug } from '../../src/lib/curriculum-data';
 import { getLessonContext } from '../../src/lib/curriculum/lesson-context';
@@ -73,8 +74,7 @@ test.describe('canonical lesson URLs (G30-PAGE-03, G30-LINK-V03, G30-LINK-V11)',
     await expect(page.locator('#t1')).toBeAttached();
     await page.goto(F1A);
     const next = page.getByRole('navigation', { name: 'Previous and next lesson' }).getByRole('link', { name: /^Next lesson/ });
-    await next.click();
-    await expect(page).toHaveURL(F1B);
+    await followLink(page, next, new RegExp(`${F1B}$`));
   });
 });
 

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { clickUntil } from './utils/navigation';
 
 test.describe('F2 Revamp', () => {
   test('F2C hub surfaces Quick Take and chapter linking', async ({ page }) => {
@@ -21,8 +22,9 @@ test.describe('F2 Revamp', () => {
     await expect(explorer.getByTestId('property-family')).toHaveText('Variable');
 
     const typePicker = explorer.getByRole('radiogroup', { name: 'Data type' });
-    await typePicker.getByRole('radio', { name: 'wire [3:0]' }).click();
-    await expect(explorer.getByTestId('property-family')).toHaveText('Net');
+    // The explorer is a client island: clickUntil repeats a click that lands before it hydrates.
+    const family = explorer.getByTestId('property-family');
+    await clickUntil(typePicker.getByRole('radio', { name: 'wire [3:0]' }), async () => (await family.textContent()) === 'Net', () => expect(family).toHaveText('Net', { timeout: 5000 }));
 
     // A net keeps all four values, so a single driver's x and z appear unchanged.
     await explorer.getByRole('button', { name: "Drive 4'b1x0z" }).click();
