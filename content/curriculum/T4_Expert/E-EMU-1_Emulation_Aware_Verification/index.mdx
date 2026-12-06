@@ -294,7 +294,7 @@ The picture shows the bench built in Make It Work. Every name matches the code t
   caption="Read across the middle. The driver proxy calls write_burst() on drv_bfm (one call per burst); mon_bfm calls the void function burst_seen() on its proxy once per completed burst. Everything left of that line is class-based and untimed; everything right of it is static, clocked and compiled into the emulator. For this split check, the scoreboard compares what the driver proxy sent (sent_ap) with what the monitor proxy saw (ap); a production bench predicts from an input monitor instead (A-UVM-6). uvm_test_top and env are left out for space."
   cellWidth={120}
   cellHeight={64}
-  gapX={94}
+  gapX={130}
   spreadAnchors
   nodes={[
     { id: "hvl", label: "hvl_top (host)", kind: "generic", role: "testbench", col: 0, row: 0, colSpan: 2, rowSpan: 3, container: true },
