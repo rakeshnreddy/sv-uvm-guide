@@ -688,13 +688,8 @@ function Timeline({ result, revealed }: { result: IntraResult; revealed: boolean
         <defs>
           <FigureDepthDefs id={fx} hues={["indigo", "tier"]} width={W} height={152} />
         </defs>
-        {/* The screen the rows sit on, with hairlines between the rows */}
+        {/* The screen the rows sit on. No rules between the rows: the labels above and below each row fill those gaps. */}
         <rect x={X0 - 6} y={2} width={X1 - X0 + 12} height={126} rx={6} className="fig-well" stroke="none" />
-        <g aria-hidden className="fig-fx">
-          {[(yClk + ySig) / 2 + 2, (ySig + yProc) / 2 + 2, (yProc + yA) / 2 + 2].map((y) => (
-            <line key={y} x1={4} x2={X1 + 4} y1={y} y2={y} className="stroke-fig-generic" strokeOpacity={0.2} strokeWidth={1} />
-          ))}
-        </g>
         {/* Axis */}
         <line x1={X0} x2={X1} y1={134} y2={134} className="stroke-fig-generic" />
         {ticks.map((t) => (
