@@ -43,6 +43,7 @@ import {
   type TraceStep,
   type VarDecl,
 } from "@/lib/sv-process-model";
+import { useSvgFontSize } from "@/hooks/useSvgFontSize";
 import { cn } from "@/lib/utils";
 
 import {
@@ -464,6 +465,9 @@ function resultLines(preset: TimeZeroPreset, run: SimResult, decls: Map<string, 
  */
 function ValueTimeline({ result, names, decls }: { result: SimResult; names: string[]; decls: Map<string, VarDecl> }) {
   const patternId = `x-hatch-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const svgRef = useRef<SVGSVGElement>(null);
+  // Rule 2: the labels keep about 12 px whatever width the card gives the 300-unit drawing (it never draws under 280 px).
+  const fontSize = useSvgFontSize(svgRef, 300, { px: 12, min: 6, max: 12 });
   const layout = useMemo(() => timelineLayout(result, names, decls), [result, names, decls]);
   const rowH = 26;
   const top = 6;
@@ -472,7 +476,7 @@ function ValueTimeline({ result, names, decls }: { result: SimResult; names: str
   return (
     <figure className="min-w-0 rounded-lg bg-[hsl(var(--fig-well))]">
       <div className="fig-stage !p-0 overflow-x-auto">
-        <svg viewBox={`0 0 300 ${height}`} role="img" aria-label={`Over simulation time: ${label}.`} className="w-full min-w-[280px] text-foreground">
+        <svg ref={svgRef} viewBox={`0 0 300 ${height}`} role="img" aria-label={`Over simulation time: ${label}.`} className="w-full min-w-[280px] text-foreground">
           <defs>
             <pattern id={patternId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect width="6" height="6" className="fill-fig-rose-fill" />
@@ -488,7 +492,7 @@ function ValueTimeline({ result, names, decls }: { result: SimResult; names: str
             const y = top + r * rowH;
             return (
               <g key={row.name}>
-                <text x={4} y={y + rowH / 2} fontSize={12} fill="currentColor" dominantBaseline="middle" className="font-mono">
+                <text x={4} y={y + rowH / 2} fontSize={fontSize} fill="currentColor" dominantBaseline="middle" className="font-mono">
                   {row.name}
                 </text>
                 {row.segments.map((seg, k) => (
@@ -504,7 +508,7 @@ function ValueTimeline({ result, names, decls }: { result: SimResult; names: str
                       strokeWidth={1}
                     />
                     {seg.labelFits ? (
-                      <text x={seg.from + 4} y={y + rowH / 2} fontSize={12} fill="currentColor" dominantBaseline="middle" className="font-mono">
+                      <text x={seg.from + 4} y={y + rowH / 2} fontSize={fontSize} fill="currentColor" dominantBaseline="middle" className="font-mono">
                         {seg.label}
                       </text>
                     ) : null}
@@ -515,7 +519,7 @@ function ValueTimeline({ result, names, decls }: { result: SimResult; names: str
           })}
           <line x1={layout.endX} x2={layout.endX} y1={top} y2={top + names.length * rowH} className="stroke-fig-generic" strokeWidth={1.6} strokeDasharray="3 3" />
           {layout.ticks.map((t) => (
-            <text key={t.time} x={t.x} y={height - 3} fontSize={12} textAnchor="middle" fill="currentColor">
+            <text key={t.time} x={t.x} y={height - 3} fontSize={fontSize} textAnchor="middle" fill="currentColor">
               {t.time}
             </text>
           ))}
@@ -549,7 +553,8 @@ function StepNarration({ step, outcome, initializerRule }: { step: TraceStep; ou
     <div aria-live="polite" className="rounded-xl border border-border/70 bg-background/50 p-4">
       <div className="flex flex-wrap items-center gap-2 text-[11px]">
         <span className={cn("rounded px-1.5 py-0.5 font-bold uppercase tracking-wider", kindChipClass(badges.tone === "kill"))}>{badges.kind}</span>
-        <RegionRungBadge region={step.region}>{badges.where}</RegionRungBadge>
+        {/* Before time 0 and at the model's horizon the step is in no region: no rung. */}
+        <RegionRungBadge region={step.preStart || badges.tone === "horizon" ? undefined : step.region}>{badges.where}</RegionRungBadge>
         {badges.choice ? (
           <span className={cn("rounded px-1.5 py-0.5", choiceChipClass)} title="The standard leaves this order open">
             {badges.choice}

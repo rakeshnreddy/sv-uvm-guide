@@ -112,8 +112,8 @@ const regionRung: Partial<Record<StepRegion, number>> = { active: 0, nba: 1, pos
  * badge visibly changes rung as the learner steps. Other steps (time advance, end)
  * are neutral and have no rung.
  */
-export function RegionRungBadge({ region, children }: { region: StepRegion; children: React.ReactNode }) {
-  const rung = regionRung[region];
+export function RegionRungBadge({ region, children }: { region?: StepRegion; children: React.ReactNode }) {
+  const rung = region === undefined ? undefined : regionRung[region];
   const readOnly = region === "postponed";
   return (
     <span
