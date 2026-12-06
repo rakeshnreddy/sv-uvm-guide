@@ -10,7 +10,19 @@ import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { ValueChip } from "@/components/visual-system/ValueChip";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
 import { usePlayback } from "@/components/visual-system/usePlayback";
-import { PROCESS_MODEL_ASSUMPTIONS, ProcessLanes, ProcessLog, ProcessTraceView, ThreadTable, linesFor } from "@/components/visuals/ForkJoinVisualizer";
+import {
+  PROCESS_MODEL_ASSUMPTIONS,
+  ProcessLanes,
+  ProcessLog,
+  ProcessTraceView,
+  RegionRungBadge,
+  ThreadTable,
+  choiceChipClass,
+  codeChipClass,
+  htmlObject,
+  kindChipClass,
+  linesFor,
+} from "@/components/visuals/ForkJoinVisualizer";
 import {
   alignedOutcomeRuns,
   divergenceFromBase,
@@ -157,7 +169,7 @@ function SingleRunLab({ scenarioId }: { scenarioId: ProceduralScenarioId }) {
             <strong>What to notice: </strong>
             {preset.notice}
           </p>
-          <ProcessTraceView prepared={prepared} result={result} resetKey={resetKey} watch={scenario.vars?.map((d) => d.name)} />
+          <ProcessTraceView prepared={prepared} result={result} resetKey={resetKey} watch={scenario.vars?.map((d) => d.name)} focal />
         </div>
       </PredictionPrompt>
     </>
@@ -297,7 +309,10 @@ function TimeZeroRun({
             type="button"
             onClick={() => setShowGroups((open) => !open)}
             aria-expanded={showGroups}
-            className="inline-flex min-h-10 items-center rounded-lg border border-amber-500/60 bg-amber-500/10 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+            className={cn(
+              "inline-flex min-h-10 items-center rounded-lg border border-fig-amber px-4 text-sm font-semibold text-foreground transition-colors hover:bg-fig-amber-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+              htmlObject.amber,
+            )}
           >
             {showGroups ? "Hide the orders" : RUN_ORDERS_LABEL}
           </button>
@@ -333,9 +348,7 @@ function Verdict({ exploration }: { exploration: ProcessExploration }) {
     <p
       className={cn(
         "rounded-lg border px-3 py-2 text-sm font-medium",
-        exploration.deterministic
-          ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-          : "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200",
+        exploration.deterministic ? cn("border-fig-emerald text-fig-emerald-text", htmlObject.emerald) : cn("border-fig-rose text-fig-rose-text", htmlObject.rose),
       )}
     >
       <span aria-hidden>{exploration.deterministic ? "✓ " : "⚠ "}</span>
@@ -535,21 +548,14 @@ function StepNarration({ step, outcome, initializerRule }: { step: TraceStep; ou
   return (
     <div aria-live="polite" className="rounded-xl border border-border/70 bg-background/50 p-4">
       <div className="flex flex-wrap items-center gap-2 text-[11px]">
-        <span
-          className={cn(
-            "rounded px-1.5 py-0.5 font-bold uppercase tracking-wider",
-            badges.tone === "kill" ? "bg-rose-500/15 text-rose-800 dark:text-rose-200" : "bg-cyan-500/15 text-cyan-800 dark:text-cyan-200",
-          )}
-        >
-          {badges.kind}
-        </span>
-        <span className="rounded border border-border/70 px-1.5 py-0.5 text-muted-foreground">{badges.where}</span>
+        <span className={cn("rounded px-1.5 py-0.5 font-bold uppercase tracking-wider", kindChipClass(badges.tone === "kill"))}>{badges.kind}</span>
+        <RegionRungBadge region={step.region}>{badges.where}</RegionRungBadge>
         {badges.choice ? (
-          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-800 dark:text-amber-200" title="The standard leaves this order open">
+          <span className={cn("rounded px-1.5 py-0.5", choiceChipClass)} title="The standard leaves this order open">
             {badges.choice}
           </span>
         ) : null}
-        {badges.assumption ? <span className="rounded border border-dashed border-amber-500/70 px-1.5 py-0.5 text-amber-800 dark:text-amber-200">Model assumption</span> : null}
+        {badges.assumption ? <span className="rounded border border-dashed border-fig-generic px-1.5 py-0.5 text-foreground">Model assumption</span> : null}
         <span className="ml-auto font-mono text-muted-foreground">t = {step.time} ns</span>
       </div>
       <p className="mt-3 text-[15px] font-medium leading-snug text-foreground [font-variant-ligatures:none]">{step.what}</p>
@@ -589,10 +595,7 @@ function TimeZeroTrace({
         {here.map((p) => (
           <span
             key={p.pid}
-            className={cn(
-              "rounded-full border px-1.5 font-sans text-[10px] leading-4",
-              p.state === "running" ? "border-cyan-300 bg-cyan-400/20 text-cyan-100" : "border-slate-500 text-slate-300",
-            )}
+            className={cn("rounded-full border px-1.5 font-sans text-[11px] leading-4", codeChipClass(p.state === "running"))}
           >
             <span aria-hidden>{stateGlyph[p.state]} </span>
             {p.label}
@@ -641,7 +644,7 @@ function TimeZeroTrace({
           </div>
         </div>
       </div>
-      <ProcessLanes result={result} index={index} />
+      <ProcessLanes result={result} index={index} focal />
       <ProcessLog step={step} />
     </div>
   );

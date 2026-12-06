@@ -2,6 +2,8 @@
 
 import React, { useId } from "react";
 
+import { FigureDepthDefs, ObjectBody, ObjectGlow, ObjectRim, ObjectShadow, glowFilter, shadowFilter } from "@/components/visual-system/figure-depth";
+
 import {
   describeTree,
   TREE_STATE_TEXT,
@@ -29,17 +31,18 @@ export const VERDICT_TEXT: Record<NodeVerdict, string> = {
 };
 
 /*
- * Node states sit on a neutral card surface and are told apart by glyph and
- * text, not by signal colours (DESIGN.md section 3: cyan, slate, rose and amber
- * keep their value meanings). Contract roles carry the two end states.
+ * A process is a neutral glass plate told apart by its name; its state carries
+ * the colour (visual-language.md): running is executing now (cyan ▶), finished a
+ * match (emerald ✓), killed an error (rose ✕, and the plate itself turns rose).
+ * Ready, blocked and not started have no protected meaning: neutral, by glyph.
  */
 const STATE_GLYPH: Record<ThreadState, { glyph: string; className: string }> = {
   pending: { glyph: "◌", className: "fill-muted-foreground" },
   ready: { glyph: "●", className: "fill-muted-foreground" },
-  running: { glyph: "▶", className: "fill-primary" },
+  running: { glyph: "▶", className: "fill-fig-cyan-text" },
   blocked: { glyph: "⏸", className: "fill-foreground" },
-  done: { glyph: "✓", className: "fill-success" },
-  killed: { glyph: "✕", className: "fill-danger" },
+  done: { glyph: "✓", className: "fill-fig-emerald-text" },
+  killed: { glyph: "✕", className: "fill-fig-rose-text" },
 };
 
 /*
@@ -65,6 +68,8 @@ interface ProcessTreeViewProps {
   time: number;
   /** The process the current step is about (gets the accent marker). */
   currentPid?: number;
+  /** The node declared as the figure's focal part (`data-fig-focus`): raised, heavier outline, soft glow. */
+  focusPid?: number;
   /** The process about to run (or that ran) the statement being predicted. */
   callerPid?: number;
   /** Text-outline note for the caller, e.g. "the caller, runs disable fork;". The drawing shows "◆ caller". */
@@ -91,6 +96,7 @@ export default function ProcessTreeView({
   tree,
   time,
   currentPid,
+  focusPid,
   callerPid,
   callerNote = "calls it",
   selectable,
@@ -102,6 +108,7 @@ export default function ProcessTreeView({
   className,
 }: ProcessTreeViewProps) {
   const outlineId = useId();
+  const id = `tree-${outlineId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const rows = treeRows(tree);
   const maxDepth = Math.max(0, ...rows.map((r) => r.node.depth));
   const width = PAD + maxDepth * INDENT + BOX_W + 8 + MARK_W;
@@ -115,7 +122,7 @@ export default function ProcessTreeView({
   };
 
   return (
-    <figure className={cn("rounded-xl border border-border bg-card p-3", className)}>
+    <figure className={cn("fig-stage !p-3 rounded-xl border border-fig-generic bg-[hsl(var(--fig-well))]", className)}>
       <p className="mb-2 text-label text-muted-foreground">Process tree at t = {time} ns</p>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">No process exists yet.</p>
@@ -125,17 +132,42 @@ export default function ProcessTreeView({
           role="img"
           aria-label={describeTree(tree, time)}
           aria-describedby={outlineId}
-          className="mx-auto block w-full text-foreground"
+          className="mx-auto block w-full overflow-visible text-foreground"
           style={{ maxWidth: width * MAX_SCALE }}
         >
+          <defs>
+            <FigureDepthDefs id={id} hues={["tier", "rose"]} width={width} height={height} />
+          </defs>
+          {/* Shadows in one blurred pass: every plate sits on the well; the caller and the focal node sit higher. */}
+          <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
+            {rows.map(({ node, row }) => (
+              <ObjectShadow
+                key={node.pid}
+                x={xOf(node.depth)}
+                y={yOf(row)}
+                w={BOX_W}
+                h={BOX_H}
+                rx={8}
+                rise={callerPid === node.pid || focusPid === node.pid ? 7 : 3}
+              />
+            ))}
+          </g>
+          {focusPid !== undefined
+            ? rows
+                .filter(({ node }) => node.pid === focusPid)
+                .map(({ node, row }) => (
+                  <g key="glow" aria-hidden className="fig-fx fig-fx-blur" filter={glowFilter(id)}>
+                    <ObjectGlow hue="tier" x={xOf(node.depth)} y={yOf(row)} w={BOX_W} h={BOX_H} rx={8} soft />
+                  </g>
+                ))
+            : null}
           {rows.map(({ node, row, parentRow }) =>
             parentRow === null ? null : (
               <path
                 key={`edge-${node.pid}`}
                 d={`M ${xOf(node.depth - 1) + 12} ${yOf(parentRow) + BOX_H} V ${yOf(row) + BOX_H / 2} H ${xOf(node.depth)}`}
                 fill="none"
-                className="stroke-muted-foreground"
-                strokeOpacity={0.6}
+                className="stroke-fig-generic"
                 strokeWidth={1.5}
               />
             ),
@@ -149,6 +181,8 @@ export default function ProcessTreeView({
             const mark = markText(node.pid);
             const isCaller = callerPid === node.pid;
             const ended = node.state === "done" || node.state === "killed";
+            const killed = node.state === "killed";
+            const isFocus = focusPid === node.pid;
             return (
               <g
                 key={node.pid}
@@ -156,16 +190,20 @@ export default function ProcessTreeView({
                 onClick={pickable ? () => onToggle?.(node.pid) : undefined}
                 className={pickable ? "cursor-pointer" : undefined}
               >
+                <ObjectBody id={id} hue={killed ? "rose" : "tier"} x={x} y={y} w={BOX_W} h={BOX_H} rx={8} />
                 <rect
                   x={x}
                   y={y}
                   width={BOX_W}
                   height={BOX_H}
                   rx={8}
-                  className={cn("fill-card", picked ? "stroke-primary" : isCaller ? "stroke-foreground" : "stroke-border")}
-                  strokeWidth={picked || isCaller ? 2.5 : 1.5}
+                  fill="none"
+                  className={picked ? "stroke-primary" : isCaller || isFocus ? "stroke-foreground" : killed ? "stroke-fig-rose" : "stroke-fig-generic"}
+                  strokeWidth={picked || isCaller || isFocus ? 2.5 : 1.5}
+                  data-fig-focus={isFocus ? "tree-node" : undefined}
                 />
-                {currentPid === node.pid ? <rect x={x} y={y + 6} width={3} height={BOX_H - 12} rx={1.5} className="fill-primary" /> : null}
+                <ObjectRim id={id} x={x} y={y} w={BOX_W} h={BOX_H} rx={8} />
+                {currentPid === node.pid ? <rect x={x + 3} y={y + 6} width={4} height={BOX_H - 12} rx={2} className="fig-solid fill-fig-cyan" /> : null}
                 {pickable ? (
                   <text x={x + 10} y={y + 21} fontSize={13} className={picked ? "fill-primary" : "fill-muted-foreground"}>
                     {picked ? "☑" : "☐"}
@@ -191,7 +229,7 @@ export default function ProcessTreeView({
                   {state.glyph}
                 </text>
                 {mark ? (
-                  <text x={x + BOX_W + 8} y={y + 21} fontSize={12} fontWeight={600} className={marks?.[node.pid] === "killed" ? "fill-danger" : "fill-foreground"}>
+                  <text x={x + BOX_W + 8} y={y + 21} fontSize={12} fontWeight={600} className={marks?.[node.pid] === "killed" ? "fill-fig-rose-text" : "fill-foreground"}>
                     {mark}
                   </text>
                 ) : isCaller ? (

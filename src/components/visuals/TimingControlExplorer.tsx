@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
+import { FigureDepthDefs, ObjectBody, ObjectRim, ObjectShadow, depthFill, shadowFilter } from "@/components/visual-system/figure-depth";
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
@@ -63,6 +64,7 @@ import {
   type WaiterId,
   type WakeOutcome,
 } from "@/lib/sv-intra-assignment-model";
+import { useSvgFontSize } from "@/hooks/useSvgFontSize";
 import { cn } from "@/lib/utils";
 
 export const TIMING_ASSUMPTIONS = [
@@ -81,6 +83,20 @@ export const TIMING_ASSUMPTIONS = [
 const code = (text: React.ReactNode) => <code className="rounded bg-muted px-1 font-mono text-[0.95em] [font-variant-ligatures:none]">{text}</code>;
 
 const sectionLabel = "text-label text-muted-foreground";
+
+/*
+ * Figure look (DESIGN.md section 14): parts are lit objects (a body in their hue, a lit rim, a shadow); a part with no
+ * role is neutral glass; the focal part sits higher (shadow offset 7 instead of 3). Tokens only.
+ */
+const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const cyanBody = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+const objectRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal cell: raised (shadow offset 7) with a soft cyan glow around it. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_hsl(var(--fig-cyan)/0.35)]";
+/** A well: the recessed screen a drawing sits on. */
+const well = "bg-[hsl(var(--fig-well))]";
+/** The "active" state (a control that wakes): cyan, outlined in its text colour in light so the edge keeps 3:1 on its body. */
+const activeOutline = "border-fig-cyan-text dark:border-fig-cyan";
 
 function LiveLine({ text }: { text: string }) {
   return (
@@ -114,7 +130,7 @@ function FocusOnMount({ label, children }: { label: string; children: React.Reac
 
 function Note({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <p role="note" aria-label={label} className="rounded-lg border border-cyan-500/40 bg-cyan-500/[0.06] px-3 py-2 text-sm text-foreground">
+    <p role="note" aria-label={label} className={cn("rounded-lg border border-fig-generic px-3 py-2 text-sm text-foreground", quietBody, objectRim)}>
       {children}
     </p>
   );
@@ -165,6 +181,7 @@ const primaryButton =
 /* Table 9-2                                                           */
 /* ------------------------------------------------------------------ */
 
+/** Cells are neutral, told apart by ↑, ↓, – and the word; the cell of this change is the one lit cell (the focal part). */
 function edgeGlyph(e: "posedge" | "negedge" | null) {
   const [glyph, word] = e === "posedge" ? ["↑", "posedge"] : e === "negedge" ? ["↓", "negedge"] : ["–", "no edge"];
   return (
@@ -179,8 +196,8 @@ function edgeGlyph(e: "posedge" | "negedge" | null) {
 
 function EdgeTable({ from, to }: { from: Bit4; to: Bit4 }) {
   return (
-    <div className="overflow-x-auto">
-      <table aria-label="Table 9-2: edge by value before (rows) and after (columns)" className="w-full table-fixed border-collapse text-center text-xs leading-tight">
+    <div className="overflow-x-auto" data-fig-art="">
+      <table aria-label="Table 9-2: edge by value before (rows) and after (columns)" className={cn("w-full table-fixed border-collapse rounded-lg text-center text-xs leading-tight", well)}>
         <caption className="mb-1 text-left text-xs text-muted-foreground">Table 9-2 (IEEE 1800-2023 §9.4.2): rows are the LSB before, columns the LSB after.</caption>
         <thead>
           <tr>
@@ -207,12 +224,11 @@ function EdgeTable({ from, to }: { from: Bit4; to: Bit4 }) {
                   <td
                     key={col}
                     aria-current={current ? "true" : undefined}
+                    data-fig-focus={current ? "table-9-2-cell" : undefined}
                     className={cn(
                       "border border-border/60 p-1",
-                      e === "posedge" && "text-cyan-800 dark:text-cyan-200",
-                      e === "negedge" && "text-violet-800 dark:text-violet-200",
-                      e === null && "text-muted-foreground",
-                      current && "bg-amber-500/20 font-semibold ring-2 ring-inset ring-amber-500",
+                      e === null ? "text-muted-foreground" : "text-foreground",
+                      current ? ["relative z-[1] border-2 font-semibold text-foreground", activeOutline, cyanBody, focalRim] : quietBody,
                     )}
                   >
                     {edgeGlyph(e)}
@@ -328,7 +344,7 @@ function EventPrediction({ drill, resetKey, onReveal }: { drill: EventDrill; res
   const presetNote = EVENT_PRESETS.find((p) => JSON.stringify(p.drill) === JSON.stringify(drill));
 
   return (
-    <div className="rounded-xl border border-amber-500/40 bg-amber-500/[0.06] p-4">
+    <div className="rounded-xl border border-fig-amber bg-[hsl(var(--fig-amber)/0.06)] p-4">
       <fieldset disabled={revealed}>
         <legend className="mb-3 text-sm font-semibold text-foreground">
           <span className="mr-2 rounded bg-warning-subtle px-1.5 py-0.5 text-label text-warning">Predict</span>
@@ -342,9 +358,11 @@ function EventPrediction({ drill, resetKey, onReveal }: { drill: EventDrill; res
               <label
                 key={id}
                 className={cn(
-                  "flex cursor-pointer items-start gap-2 rounded-lg border border-border/70 bg-background/50 p-3 text-sm",
+                  "flex cursor-pointer items-start gap-2 rounded-lg border border-border/70 bg-card p-3 text-sm",
+                  quietBody,
+                  objectRim,
                   revealed && "cursor-default",
-                  revealed && v.fires && "border-emerald-500/70 bg-emerald-500/10",
+                  revealed && v.fires && [activeOutline, cyanBody],
                 )}
               >
                 <input
@@ -382,7 +400,7 @@ function EventPrediction({ drill, resetKey, onReveal }: { drill: EventDrill; res
         <div className="mt-4">
           <FocusOnMount label="Event control outcome">
             {score ? (
-              <p className={score.correct === score.total ? "text-sm text-emerald-700 dark:text-emerald-300" : "text-sm text-rose-700 dark:text-rose-300"}>
+              <p className={score.correct === score.total ? "text-sm text-fig-emerald-text" : "text-sm text-fig-rose-text"}>
                 <strong>{score.correct === score.total ? "Correct. " : "Not quite. "}</strong>
                 {score.correct} of {score.total} controls predicted right.
               </p>
@@ -391,10 +409,10 @@ function EventPrediction({ drill, resetKey, onReveal }: { drill: EventDrill; res
               {verdicts.map((v) => {
                 const ok = score?.perControl[v.id];
                 return (
-                  <li key={v.id} className="rounded-lg border border-border/60 bg-background/60 p-2">
+                  <li key={v.id} className={cn("rounded-lg border border-border/60 bg-card p-2", quietBody, objectRim)}>
                     <span className="font-semibold">
-                      {v.fires ? "● wakes" : "○ does not wake"}
-                      {ok === undefined ? null : ok ? " · your tick ✓" : " · your tick ✕"}
+                      <span className={v.fires ? "text-fig-cyan-text" : undefined}>{v.fires ? "● wakes" : "○ does not wake"}</span>
+                      {ok === undefined ? null : <span className={ok ? "text-fig-emerald-text" : "text-fig-rose-text"}>{ok ? " · your tick ✓" : " · your tick ✕"}</span>}
                     </span>{" "}
                     <span className="text-foreground">{v.reason}</span>
                   </li>
@@ -436,6 +454,7 @@ function EventsLab({ start }: { start?: string }) {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Timing control explorer: which value changes are events"
       eyebrow="Edge detector drill"
       title="Which event controls wake?"
@@ -452,7 +471,7 @@ function EventsLab({ start }: { start?: string }) {
           options={[...EVENT_PRESETS.map((p) => ({ value: p.id, label: p.title })), { value: CUSTOM_PRESET, label: "Your own (edit the values)" }]}
         />
       </div>
-      <div className="rounded-lg border border-border/70 bg-background/50 p-3">
+      <div data-fig-art="" className={cn("fig-stage !p-3 rounded-lg border border-fig-generic", well)}>
         <p className={sectionLabel}>The change</p>
         <DrillValues drill={drill} />
       </div>
@@ -645,92 +664,138 @@ function Timeline({ result, revealed }: { result: IntraResult; revealed: boolean
   const yProc = 80;
   const yA = 112;
   const ticks = Array.from({ length: AXIS_END + 1 }, (_, t) => t);
+  const svgRef = useRef<SVGSVGElement>(null);
+  // Text keeps its rendered size whatever width the timeline is drawn at (it sits in a two-column grid whose
+  // cells run from 280 to 560 px). The floors are the sizes the drawing had, so no text gets smaller on a wide cell.
+  const laneSize = useSvgFontSize(svgRef, W, { px: 12.5, min: 11, max: 13 });
+  const markSize = useSvgFontSize(svgRef, W, { px: 12, min: 10, max: 12.5 });
+  const fx = useId().replace(/:/g, "");
+  // The process row is the focal part: a raised lane, drawn before and after the reveal; the reveal draws the process in it.
+  const lane = { x: X0 - 2, y: yProc - 6, w: X1 - X0 + 4, h: 12, rx: 6 };
+  const segments = signal
+    ? STIMULUS[signal].map((e, i, all) => {
+        const end = i + 1 < all.length ? all[i + 1].time : AXIS_END;
+        return { e, x: xOf(e.time) + 1, w: xOf(end) - xOf(e.time) - 2, mid: (xOf(e.time) + xOf(end)) / 2 };
+      })
+    : [];
+  const seg = { y: ySig - 9, h: 18, rx: 3 };
+  const late = (t: number) => t > AXIS_END / 2;
+  const nextX = xOf(result.nextStatementAt);
 
   return (
     <figure className="space-y-1">
-      <svg viewBox={`0 0 ${W} 152`} role="img" aria-label={label} className="h-auto w-full max-w-[560px] text-foreground">
+      <svg ref={svgRef} viewBox={`0 0 ${W} 152`} role="img" aria-label={label} className="h-auto w-full max-w-[560px] text-foreground">
+        <defs>
+          <FigureDepthDefs id={fx} hues={["indigo", "tier"]} width={W} height={152} />
+        </defs>
+        {/* The screen the rows sit on, with hairlines between the rows */}
+        <rect x={X0 - 6} y={2} width={X1 - X0 + 12} height={126} rx={6} className="fig-well" stroke="none" />
+        <g aria-hidden className="fig-fx">
+          {[(yClk + ySig) / 2 + 2, (ySig + yProc) / 2 + 2, (yProc + yA) / 2 + 2].map((y) => (
+            <line key={y} x1={4} x2={X1 + 4} y1={y} y2={y} className="stroke-fig-generic" strokeOpacity={0.2} strokeWidth={1} />
+          ))}
+        </g>
         {/* Axis */}
-        <line x1={X0} x2={X1} y1={134} y2={134} stroke="currentColor" strokeOpacity={0.5} />
+        <line x1={X0} x2={X1} y1={134} y2={134} className="stroke-fig-generic" />
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={xOf(t)} x2={xOf(t)} y1={131} y2={137} stroke="currentColor" strokeOpacity={0.5} />
+            <line x1={xOf(t)} x2={xOf(t)} y1={131} y2={137} className="stroke-fig-generic" />
             {t % 2 === 0 || t === 5 ? (
-              <text x={xOf(t)} y={149} fontSize={10} textAnchor="middle" fill="currentColor" fillOpacity={0.75}>
+              <text x={xOf(t)} y={149} fontSize={markSize} textAnchor="middle" className="fill-muted-foreground">
                 {t}
               </text>
             ) : null}
           </g>
         ))}
+        {/* Shadows under the objects: the value segments rest (3), the process lane is raised (7) */}
+        <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(fx)}>
+          {segments.map((s) => (
+            <ObjectShadow key={s.e.time} x={s.x} y={seg.y} w={s.w} h={seg.h} rx={seg.rx} />
+          ))}
+          <ObjectShadow {...lane} rise={7} />
+        </g>
         {/* Lane labels */}
         {showClock ? (
-          <text x={4} y={yClk + 3} fontSize={11} fill="currentColor">
+          <text x={4} y={yClk + 4} fontSize={laneSize} fill="currentColor">
             clk ↑
           </text>
         ) : null}
         {signal ? (
-          <text x={4} y={ySig + 3} fontSize={11} fill="currentColor">
+          <text x={4} y={ySig + 4} fontSize={laneSize} fill="currentColor">
             {signal}
           </text>
         ) : null}
-        <text x={4} y={yProc + 3} fontSize={11} fill="currentColor">
+        <text x={4} y={yProc + 4} fontSize={laneSize} fill="currentColor">
           process
         </text>
-        <text x={4} y={yA + 3} fontSize={11} fill="currentColor">
+        <text x={4} y={yA + 4} fontSize={laneSize} fill="currentColor">
           a
         </text>
-        {/* Clock edges */}
+        {/* Clock edges: a clock is neutral */}
         {showClock
           ? edges.map((t, i) => (
               <g key={t}>
-                <line x1={xOf(t)} x2={xOf(t)} y1={yClk - 8} y2={yClk + 8} className="stroke-slate-500" strokeWidth={1.5} />
-                <text x={xOf(t) + 2} y={yClk - 2} fontSize={10} fill="currentColor" fillOpacity={0.7}>
+                <line x1={xOf(t)} x2={xOf(t)} y1={yClk - 8} y2={yClk + 8} className="stroke-fig-generic" strokeWidth={1.5} />
+                <text x={xOf(t) + 2} y={yClk - 2} fontSize={markSize} className="fill-muted-foreground">
                   {i + 1}
                 </text>
               </g>
             ))
           : null}
-        {/* Signal value segments */}
-        {signal
-          ? STIMULUS[signal].map((e, i, all) => {
-              const end = i + 1 < all.length ? all[i + 1].time : AXIS_END;
-              return (
-                <g key={e.time}>
-                  <rect x={xOf(e.time) + 1} y={ySig - 9} width={xOf(end) - xOf(e.time) - 2} height={18} rx={3} className="fill-indigo-500/10 stroke-indigo-500/60" />
-                  <text x={(xOf(e.time) + xOf(end)) / 2} y={ySig + 3} fontSize={11} textAnchor="middle" fill="currentColor">
-                    {e.value}
-                  </text>
-                </g>
-              );
-            })
-          : null}
-        {revealed ? (
-          <g data-testid="timeline-reveal">
-            {/* Process lane: solid while running, dashed while blocked */}
-            {result.blocks ? (
-              <>
-                <line x1={xOf(0)} x2={xOf(result.nextStatementAt)} y1={yProc} y2={yProc} className="stroke-amber-500" strokeWidth={3} strokeDasharray="4 3" />
-                <text x={(xOf(0) + xOf(result.nextStatementAt)) / 2} y={yProc - 6} fontSize={10} textAnchor="middle" fill="currentColor">
+        {/* Signal value segments: multi-bit values, indigo objects at rest */}
+        {segments.map((s) => (
+          <g key={s.e.time}>
+            <ObjectBody id={fx} hue="indigo" level="rest" x={s.x} y={seg.y} w={s.w} h={seg.h} rx={seg.rx} />
+            <rect x={s.x} y={seg.y} width={s.w} height={seg.h} rx={seg.rx} fill="none" className="stroke-fig-indigo" strokeWidth={1.25} />
+            <ObjectRim id={fx} x={s.x} y={seg.y} w={s.w} h={seg.h} rx={seg.rx} />
+            <text x={s.mid} y={ySig + 4} fontSize={laneSize} textAnchor="middle" className="fill-fig-indigo-text font-medium">
+              {s.e.value}
+            </text>
+          </g>
+        ))}
+        {/* The process row, the focal part: solid while running, dashed while blocked */}
+        <g data-fig-focus="process-row">
+          <rect x={lane.x} y={lane.y} width={lane.w} height={lane.h} rx={lane.rx} fill={depthFill(fx, "tier")} className="stroke-fig-generic" strokeWidth={1.5} />
+          <ObjectRim id={fx} {...lane} />
+          {revealed ? (
+            result.blocks ? (
+              <g data-testid="timeline-process">
+                <line x1={xOf(0)} x2={nextX} y1={yProc} y2={yProc} className="stroke-foreground" strokeWidth={3} strokeDasharray="4 3" />
+                <text x={(xOf(0) + nextX) / 2} y={yProc - 9} fontSize={markSize} textAnchor="middle" fill="currentColor">
                   blocked
                 </text>
-                <line x1={xOf(result.nextStatementAt)} x2={X1} y1={yProc} y2={yProc} className="stroke-cyan-500" strokeWidth={3} />
-              </>
+                <line aria-hidden x1={nextX} x2={X1} y1={yProc} y2={yProc} className="fig-fx fig-trace stroke-fig-cyan" strokeWidth={8} />
+                <line x1={nextX} x2={X1} y1={yProc} y2={yProc} className="stroke-fig-cyan" strokeWidth={3} />
+              </g>
             ) : (
-              <>
-                <line x1={xOf(0)} x2={X1} y1={yProc} y2={yProc} className="stroke-cyan-500" strokeWidth={3} />
-                <text x={xOf(0) + 4} y={yProc - 6} fontSize={10} fill="currentColor">
+              <g data-testid="timeline-process">
+                <line aria-hidden x1={xOf(0)} x2={X1} y1={yProc} y2={yProc} className="fig-fx fig-trace stroke-fig-cyan" strokeWidth={8} />
+                <line x1={xOf(0)} x2={X1} y1={yProc} y2={yProc} className="stroke-fig-cyan" strokeWidth={3} />
+                <text x={xOf(0) + 4} y={yProc - 9} fontSize={markSize} fill="currentColor">
                   runs on, no wait
                 </text>
-              </>
-            )}
-            <path d={`M${xOf(result.nextStatementAt)},${yProc + 4} l-4,7 h8 z`} className="fill-cyan-600 dark:fill-cyan-300" />
-            <text x={xOf(result.nextStatementAt) + 6} y={yProc + 12} fontSize={10} fill="currentColor">
+              </g>
+            )
+          ) : null}
+        </g>
+        {revealed ? (
+          <g data-testid="timeline-reveal">
+            {/* Next statement, read and write marks: neutral, told apart by shape (triangle, circle, diamond) */}
+            <path d={`M${nextX},${yProc + 8} l-4.5,7.5 h9 z`} className="fig-solid fill-foreground" stroke="none" />
+            <text
+              x={late(result.nextStatementAt) ? nextX - 7 : nextX + 7}
+              y={yProc + 17}
+              fontSize={markSize}
+              textAnchor={late(result.nextStatementAt) ? "end" : "start"}
+              fill="currentColor"
+            >
               next statement
             </text>
             {/* Read marker */}
             {result.readAt !== null && signal ? (
               <>
-                <circle cx={xOf(result.readAt)} cy={ySig} r={4} className="fill-amber-400 stroke-amber-700" />
-                <text x={xOf(result.readAt) + 6} y={ySig - 11} fontSize={10} fill="currentColor">
+                <circle cx={xOf(result.readAt)} cy={ySig} r={4.5} className="fig-solid fill-foreground" stroke="none" />
+                <text x={xOf(result.readAt) + 6} y={ySig - 12} fontSize={markSize} fill="currentColor">
                   read {result.valueRead}
                 </text>
               </>
@@ -741,15 +806,15 @@ function Timeline({ result, revealed }: { result: IntraResult; revealed: boolean
                 const x = xOf(m.time);
                 return (
                   <g key={m.time} data-testid="write-marker">
-                    <path d={`M${x},${yA - 6} l6,6 l-6,6 l-6,-6 z`} className="fill-emerald-500/70 stroke-emerald-700" />
-                    <text x={x + 8} y={yA + 4} fontSize={10} fill="currentColor">
+                    <path d={`M${x},${yA - 6.5} l6.5,6.5 l-6.5,6.5 l-6.5,-6.5 z`} className="fig-solid fill-foreground" stroke="none" />
+                    <text x={late(m.time) ? x - 9 : x + 9} y={yA + 4} fontSize={markSize} textAnchor={late(m.time) ? "end" : "start"} fill="currentColor">
                       {m.label}
                     </text>
                   </g>
                 );
               })
             ) : (
-              <text x={X1} y={yA + 3} fontSize={10} textAnchor="end" fill="currentColor">
+              <text x={X1} y={yA + 4} fontSize={markSize} textAnchor="end" fill="currentColor">
                 {`a = ${lastWrite.value} at ${timeText(lastWrite.time)} →`}
               </text>
             )}
@@ -792,6 +857,7 @@ function IntraLab({ start }: { start?: string }) {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Timing control explorer: when an assignment reads and writes"
       eyebrow="Intra-assignment timing"
       title="When is b read, when is a written, and when does the process move on?"
