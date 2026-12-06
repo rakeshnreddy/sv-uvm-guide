@@ -46,6 +46,25 @@ const passiveOptions: PredictionOption[] = [
   },
 ];
 
+// Figure look (DESIGN.md section 14): lit objects in their role's hue, one focal part per state.
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part sits higher: shadow offset 7 instead of 3. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A part at rest takes 40% of its hue's body alphas. */
+const amberRest = "bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const emeraldRest = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+
+/** Whether the build in this configuration goes wrong (bus contention or a null access in connect_phase). */
+const isBroken = (result: AgentBuildResult) => !result.connect.ok || result.busDriver === "contention";
+
+/**
+ * The focal part of the drawing, by state: in passive mode the monitor (the part that still watches while the
+ * driver and sequencer are never created), in active mode the driver (the part that drives the pins). In a broken
+ * configuration the drawing names none: the parts in error are marked by the kit, and the verdict is the focal part.
+ */
+const focalPart = (result: AgentBuildResult) => (isBroken(result) ? null : result.isActive === "UVM_ACTIVE" ? "drv" : "mon");
+
 function AgentDiagram({ result }: { result: AgentBuildResult }) {
   const soc = result.config.level === "soc";
   const exists = (p: string) => result.parts.find((x) => x.part === p)?.exists ?? false;
@@ -79,6 +98,7 @@ function AgentDiagram({ result }: { result: AgentBuildResult }) {
         ports={ports}
         edges={edges}
         showLegend
+        focusId={focalPart(result)}
       />
       {missing.length ? (
         <p className="text-xs text-muted-foreground">
@@ -99,6 +119,7 @@ export default function VIPReuseVisualizer() {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="VIP reuse: active and passive agent"
       eyebrow="Experiment"
       title="One agent, two personalities"
@@ -123,7 +144,20 @@ export default function VIPReuseVisualizer() {
               <ul className="space-y-1 text-sm" aria-label="Components after build_phase">
                 {result.parts.map((p) => (
                   <li key={p.part} className="flex flex-wrap gap-x-2">
-                    <span className={cn("min-w-[6.5rem] font-mono", p.exists ? "text-foreground" : "text-rose-700 dark:text-rose-300")}>
+                    {/*
+                      A part that exists is a lit testbench object (amber, at rest). A part that does not exist is an
+                      empty dashed slot: no object, no hue. Null here is the expected result of passive mode, not an
+                      error, so it is not drawn in rose. The chip's 4 px side padding is taken back by a negative
+                      margin and a wider minimum, so the text and the line wrap exactly as before.
+                    */}
+                    <span
+                      className={cn(
+                        "-ml-1 min-w-[calc(6.5rem+0.25rem)] rounded-md px-1 font-mono",
+                        p.exists
+                          ? ["text-foreground shadow-[inset_0_0_0_1px_hsl(var(--fig-amber)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]", amberRest]
+                          : "text-muted-foreground outline-dashed outline-1 -outline-offset-1 outline-fig-generic",
+                      )}
+                    >
                       <span aria-hidden className="mr-1">
                         {p.exists ? "✓" : "∅"}
                       </span>
@@ -138,9 +172,13 @@ export default function VIPReuseVisualizer() {
           </div>
           <div
             aria-live="polite"
+            data-fig-focus={isBroken(result) ? "verdict" : undefined}
             className={cn(
-              "rounded-xl border p-3 text-sm",
-              !result.connect.ok || result.busDriver === "contention" ? "border-rose-500/50 bg-rose-500/10" : "border-emerald-500/50 bg-emerald-500/10",
+              "rounded-xl text-sm",
+              // A broken build is the part in error, so it is the focal part: rose at full strength, a 2 px outline
+              // (its padding 1 px less, so the box keeps its size) and the deeper shadow. A right build is an emerald
+              // object at rest.
+              isBroken(result) ? ["border-2 border-fig-rose bg-clip-padding p-[11px]", roseFull, focalRim] : ["border border-fig-emerald p-3", emeraldRest, rim],
             )}
           >
             <p className="font-semibold text-foreground">{result.summary}</p>
@@ -175,7 +213,7 @@ export default function VIPReuseVisualizer() {
                     type="checkbox"
                     checked={!config.callsSuperBuild}
                     onChange={(e) => setConfig((c) => ({ ...c, callsSuperBuild: !e.target.checked }))}
-                    className="size-5 shrink-0 accent-cyan-500"
+                    className="size-5 shrink-0 accent-fig-cyan"
                   />
                   Forget super.build_phase(phase)
                 </label>
@@ -184,7 +222,7 @@ export default function VIPReuseVisualizer() {
                     type="checkbox"
                     checked={!config.guardedConnect}
                     onChange={(e) => setConfig((c) => ({ ...c, guardedConnect: !e.target.checked }))}
-                    className="size-5 shrink-0 accent-cyan-500"
+                    className="size-5 shrink-0 accent-fig-cyan"
                   />
                   Drop the is_active guard in connect_phase
                 </label>
