@@ -813,35 +813,104 @@ An asynchronous reset must be able to change between clock edges, at the moment 
 <details>
 <summary>Predict: <code>cb.rst_n &lt;= 1'b0;</code> executes at 12 ns. When does the DUT reset, and how many extra clock edges does it run through first? Open to compare with a direct write.</summary>
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 340 176" role="img" aria-label="Timeline from 0 to 30 ns with rising clock edges at 5, 15 and 25 ns. Written directly, rst_n falls at 12 ns and the DUT resets at 12 ns. Driven through a clocking block at 12 ns, rst_n stays high until the 15 ns edge and falls in the Re-NBA region of that time slot, after the flops' normal capture at 15 ns." style={{ width: "100%", maxWidth: 420 }}>
-    <title>Asserting an asynchronous reset directly versus through a clocking block</title>
-    <line x1="85" y1="14" x2="85" y2="48" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-    <line x1="85" y1="66" x2="85" y2="92" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-    <line x1="85" y1="108" x2="85" y2="130" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-    <line x1="175" y1="14" x2="175" y2="48" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-    <line x1="175" y1="66" x2="175" y2="92" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-    <line x1="175" y1="108" x2="175" y2="130" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-    <line x1="265" y1="14" x2="265" y2="48" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-    <line x1="265" y1="66" x2="265" y2="92" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-    <line x1="265" y1="108" x2="265" y2="130" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-    <line x1="148" y1="50" x2="148" y2="128" stroke="currentColor" strokeOpacity="0.5" />
-    <text x="4" y="36" fontSize="11" fill="currentColor">clk</text>
-    <polyline points="40,40 85,40 85,24 130,24 130,40 175,40 175,24 220,24 220,40 265,40 265,24 310,24 310,40" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <text x="4" y="80" fontSize="11" fill="currentColor">direct</text>
-    <polyline points="40,66 148,66 148,82 310,82" fill="none" stroke="currentColor" strokeWidth="2" />
-    <text x="154" y="62" fontSize="10" fill="currentColor">{"12 ns: falls, DUT resets now"}</text>
-    <text x="4" y="122" fontSize="11" fill="currentColor">via cb</text>
-    <polyline points="40,108 148,108" fill="none" stroke="currentColor" strokeWidth="2" />
-    <polyline points="148,108 175,108" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
-    <polyline points="175,108 175,124 310,124" fill="none" stroke="currentColor" strokeWidth="2" />
-    <text x="181" y="104" fontSize="10" fill="currentColor">{"15 ns: falls in Re-NBA"}</text>
-    <text x="40" y="142" fontSize="10" fill="currentColor">{"issued at 12 ns, waits for the edge"}</text>
-    <text x="85" y="166" fontSize="10" fill="currentColor" textAnchor="middle">5</text>
-    <text x="148" y="166" fontSize="10" fill="currentColor" textAnchor="middle">12</text>
-    <text x="175" y="166" fontSize="10" fill="currentColor" textAnchor="middle">15</text>
-    <text x="265" y="166" fontSize="10" fill="currentColor" textAnchor="middle">25 ns</text>
-  </svg>
+<figure className="not-prose my-6">
+<div className="glass-liquid fig-panel not-prose">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Asserting an asynchronous reset directly versus through a clocking block</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 340 176" role="img" aria-label="Timeline from 0 to 30 ns with rising clock edges at 5, 15 and 25 ns. Written directly, rst_n falls at 12 ns and the DUT resets at 12 ns. Driven through a clocking block at 12 ns, rst_n stays high until the 15 ns edge and falls in the Re-NBA region of that time slot, after the flops' normal capture at 15 ns." className="mx-auto hidden h-auto w-full max-w-[500px] sm:block">
+  <title>Asserting an asynchronous reset directly versus through a clocking block</title>
+  <defs>
+    <linearGradient id="f4c-rst-level" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+    <filter id="f4c-rst-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="216"><feGaussianBlur stdDeviation="3.5" /></filter>
+    <filter id="f4c-rst-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="216"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <linearGradient id="f4c-rst-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+  </defs>
+  <rect x="2" y="8" width="336" height="140" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="2.5" y="8.5" width="36" height="139" rx="7.5" fill="currentColor" fillOpacity="0.035" stroke="none" className="fig-fx" />
+  <line x1="4" y1="47" x2="336" y2="47" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <line x1="4" y1="90" x2="336" y2="90" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <line x1="85" y1="11" x2="85" y2="20" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="85" y1="44" x2="85" y2="50" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="85" y1="86" x2="85" y2="92" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="175" y1="11" x2="175" y2="20" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="175" y1="44" x2="175" y2="50" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="175" y1="86" x2="175" y2="92" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="265" y1="11" x2="265" y2="20" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="265" y1="44" x2="265" y2="50" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="265" y1="86" x2="265" y2="92" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <path d="M148,50 V63 M148,85 V105" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="4" y="36" fontSize="11" fill="currentColor">clk</text>
+  <polyline points="40,40 85,40 85,24 130,24 130,40 175,40 175,24 220,24 220,40 265,40 265,24 310,24 310,40 310,40" fill="none" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeLinejoin="round" />
+  <text x="4" y="80" fontSize="11" fill="currentColor">direct</text>
+  <rect x="40" y="66" width="108" height="16" fill="url(#f4c-rst-level)" stroke="none" className="fig-fx" />
+  <line x1="40" y1="66" x2="148" y2="66" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <line x1="40" y1="66" x2="148" y2="66" className="stroke-fig-cyan" strokeWidth="2" strokeLinecap="round" />
+  <line x1="148" y1="66" x2="148" y2="82" className="stroke-fig-slate" strokeWidth="2" strokeLinecap="round" />
+  <line x1="148" y1="82" x2="310" y2="82" className="stroke-fig-slate" strokeWidth="2" strokeLinecap="round" />
+  <text x="154" y="62" fontSize="10" fill="currentColor">{"12 ns: falls, DUT resets now"}</text>
+  <text x="4" y="122" fontSize="11" fill="currentColor">via cb</text>
+  <rect x="40" y="108" width="108" height="16" fill="url(#f4c-rst-level)" stroke="none" className="fig-fx" />
+  <rect x="148" y="108" width="27" height="16" fill="url(#f4c-rst-level)" stroke="none" className="fig-fx" />
+  <line x1="40" y1="108" x2="148" y2="108" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <line x1="40" y1="108" x2="148" y2="108" className="stroke-fig-cyan" strokeWidth="2" strokeLinecap="round" />
+  <line x1="148" y1="108" x2="175" y2="108" className="stroke-fig-cyan" strokeWidth="3.25" strokeDasharray="5 3" strokeLinecap="butt" data-fig-focus="pending-drive" />
+  <line x1="175" y1="108" x2="175" y2="124" className="stroke-fig-slate" strokeWidth="2" strokeLinecap="round" />
+  <line x1="175" y1="124" x2="310" y2="124" className="stroke-fig-slate" strokeWidth="2" strokeLinecap="round" />
+  <text x="181" y="104" fontSize="10" fill="currentColor">{"15 ns: falls in Re-NBA"}</text>
+  <text x="40" y="142" fontSize="10" fill="currentColor">{"issued at 12 ns, waits for the edge"}</text>
+  <text x="85" y="166" fontSize="10" fill="currentColor" fillOpacity="0.8" textAnchor="middle">5</text>
+  <text x="148" y="166" fontSize="10" fill="currentColor" fillOpacity="0.8" textAnchor="middle">12</text>
+  <text x="175" y="166" fontSize="10" fill="currentColor" fillOpacity="0.8" textAnchor="middle">15</text>
+  <text x="265" y="166" fontSize="10" fill="currentColor" fillOpacity="0.8" textAnchor="middle">25 ns</text>
+</svg>
+<svg viewBox="0 0 332 174" role="img" aria-label="Timeline from 0 to 30 ns with rising clock edges at 5, 15 and 25 ns. Written directly, rst_n falls at 12 ns and the DUT resets at 12 ns. Driven through a clocking block at 12 ns, rst_n stays high until the 15 ns edge and falls in the Re-NBA region of that time slot, after the flops' normal capture at 15 ns." className="mx-auto block h-auto w-full sm:hidden">
+  <title>Asserting an asynchronous reset directly versus through a clocking block</title>
+  <defs>
+    <linearGradient id="f4c-rst-s-level" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+    <filter id="f4c-rst-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="214"><feGaussianBlur stdDeviation="3.5" /></filter>
+    <filter id="f4c-rst-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="214"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <linearGradient id="f4c-rst-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+  </defs>
+  <rect x="2" y="6" width="328" height="146" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="2.5" y="6.5" width="44" height="145" rx="7.5" fill="currentColor" fillOpacity="0.035" stroke="none" className="fig-fx" />
+  <line x1="4" y1="40" x2="328" y2="40" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <line x1="4" y1="86" x2="328" y2="86" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <line x1="95" y1="9" x2="95" y2="12" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="95" y1="36" x2="95" y2="39" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="95" y1="82" x2="95" y2="87" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="185" y1="9" x2="185" y2="12" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="185" y1="36" x2="185" y2="39" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="185" y1="82" x2="185" y2="87" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="275" y1="9" x2="275" y2="12" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="275" y1="36" x2="275" y2="39" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <line x1="275" y1="82" x2="275" y2="87" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
+  <path d="M158,56 V59 M158,81 V107 M158,129 V132" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="4" y="29" fontSize="12" fill="currentColor">clk</text>
+  <polyline points="50,32 95,32 95,16 140,16 140,32 185,32 185,16 230,16 230,32 275,32 275,16 320,16 320,32 320,32" fill="none" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeLinejoin="round" />
+  <text x="4" y="75" fontSize="12" fill="currentColor">direct</text>
+  <rect x="50" y="62" width="108" height="16" fill="url(#f4c-rst-s-level)" stroke="none" className="fig-fx" />
+  <line x1="50" y1="62" x2="158" y2="62" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <line x1="50" y1="62" x2="158" y2="62" className="stroke-fig-cyan" strokeWidth="2" strokeLinecap="round" />
+  <line x1="158" y1="62" x2="158" y2="78" className="stroke-fig-slate" strokeWidth="2" strokeLinecap="round" />
+  <line x1="158" y1="78" x2="320" y2="78" className="stroke-fig-slate" strokeWidth="2" strokeLinecap="round" />
+  <text x="326" y="52" fontSize="11.5" fill="currentColor" textAnchor="end">{"12 ns: falls, DUT resets now"}</text>
+  <text x="4" y="123" fontSize="12" fill="currentColor">via cb</text>
+  <rect x="50" y="110" width="108" height="16" fill="url(#f4c-rst-s-level)" stroke="none" className="fig-fx" />
+  <rect x="158" y="110" width="27" height="16" fill="url(#f4c-rst-s-level)" stroke="none" className="fig-fx" />
+  <line x1="50" y1="110" x2="158" y2="110" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <line x1="50" y1="110" x2="158" y2="110" className="stroke-fig-cyan" strokeWidth="2" strokeLinecap="round" />
+  <line x1="158" y1="110" x2="185" y2="110" className="stroke-fig-cyan" strokeWidth="3.25" strokeDasharray="5 3" strokeLinecap="butt" data-fig-focus="pending-drive" />
+  <line x1="185" y1="110" x2="185" y2="126" className="stroke-fig-slate" strokeWidth="2" strokeLinecap="round" />
+  <line x1="185" y1="126" x2="320" y2="126" className="stroke-fig-slate" strokeWidth="2" strokeLinecap="round" />
+  <text x="326" y="100" fontSize="11.5" fill="currentColor" textAnchor="end">{"15 ns: falls in Re-NBA"}</text>
+  <text x="50" y="145" fontSize="11.5" fill="currentColor">{"issued at 12 ns, waits for the edge"}</text>
+  <text x="95" y="166" fontSize="11.5" fill="currentColor" fillOpacity="0.8" textAnchor="middle">5</text>
+  <text x="158" y="166" fontSize="11.5" fill="currentColor" fillOpacity="0.8" textAnchor="middle">12</text>
+  <text x="185" y="166" fontSize="11.5" fill="currentColor" fillOpacity="0.8" textAnchor="middle">15</text>
+  <text x="275" y="166" fontSize="11.5" fill="currentColor" fillOpacity="0.8" textAnchor="middle">25 ns</text>
+</svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">
     Solid lines are the value of rst_n; the dashed stretch is a drive that has been issued but has not landed yet. The lower row is a counterfactual: it assumes rst_n were listed as an output of cb. The M1 bench does not do that.
   </figcaption>
