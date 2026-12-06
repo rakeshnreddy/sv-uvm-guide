@@ -58,7 +58,8 @@ test.describe('Phase 9 Visualizations', () => {
     test('MailboxSemaphoreGame in F3D renders and switches modes', async ({ page }) => {
         await page.goto('/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc');
 
-        const game = page.getByRole('region', { name: 'Mailbox and semaphore lab' });
+        // The lesson has more than one copy of the lab; the first is the full one with the Lab picker.
+        const game = page.getByRole('region', { name: 'Mailbox and semaphore lab' }).first();
         await expect(game).toBeVisible();
 
         // Switch the lab to mailbox mode.

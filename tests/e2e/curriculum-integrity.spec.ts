@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { abortPrefetches } from './utils/navigation';
+
+test.beforeEach(async ({ page }) => abortPrefetches(page));
 
 test.describe('Curriculum Links Integrity', () => {
   test('all links on the main curriculum page should be navigable', async ({ page }) => {
@@ -7,8 +10,8 @@ test.describe('Curriculum Links Integrity', () => {
 
     await page.goto('/curriculum');
 
-    // Wait for the main content to be visible
-    await page.waitForSelector('div.grid');
+    // Wait for the overview's module list (the page no longer has a top-level card grid).
+    await page.getByRole('region', { name: 'Modules by tier' }).waitFor();
 
     const links = await page.locator('a[href^="/curriculum/"]').evaluateAll((links: HTMLAnchorElement[]) =>
       links.map(link => link.href)
@@ -46,6 +49,10 @@ test.describe('Curriculum Links Integrity', () => {
       expect(headingText, `h1 at ${targetPath} should not be empty`).toBeTruthy();
 
       if (hash) {
+        // Load the link as a new document, as a learner arriving from another page does. A second
+        // page.goto to the same path plus a fragment is a same-document navigation, and Next's router
+        // drops the fragment from the URL a moment later.
+        await page.goto('about:blank');
         await page.goto(link, { waitUntil: 'domcontentloaded' });
         const currentHash = await page.evaluate(() => window.location.hash);
         expect(currentHash, `Hash navigation should set window.location.hash for ${link}`).toBe(`#${hash}`);

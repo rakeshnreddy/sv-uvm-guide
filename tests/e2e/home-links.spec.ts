@@ -1,5 +1,7 @@
 import { test } from '@playwright/test';
-import { assertNavigation } from './utils/navigation';
+import { abortPrefetches, assertNavigation } from './utils/navigation';
+
+test.beforeEach(async ({ page }) => abortPrefetches(page));
 
 // Ensure that each internal link on the home page is reachable
 // and supports navigating back to the starting page.
