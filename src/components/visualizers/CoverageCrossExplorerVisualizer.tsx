@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
 import { HintLadder } from "@/components/visual-system/HintLadder";
@@ -38,6 +38,7 @@ import {
   type StimulusPresetId,
   type StimulusSpec,
 } from "@/lib/coverage-model";
+import { useSvgFontSize } from "@/hooks/useSvgFontSize";
 import { cn } from "@/lib/utils";
 
 
@@ -229,9 +230,33 @@ function RevealSignal({ onReveal }: { onReveal: () => void }) {
   return null;
 }
 
+// Figure look (DESIGN.md section 14): quiet glass around the grid, lit objects inside it, one focal part.
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part sits higher: shadow offset 7 instead of 3. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A part with no role: neutral glass, no hue. */
+const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const quiet = cn("border-fig-generic", quietBody, "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]");
+/** Lit object bodies: full strength, and a part at rest at 40% of the body alphas. */
+const emeraldFull = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
+const emeraldRest = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+const roseRest = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const cyanFull = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+/** A well: containers sit lower than the parts in them. */
+const well = "bg-[hsl(var(--fig-well))]";
+
+/**
+ * An excluded cell. ignore_bins has no protected meaning (it only leaves the denominator): neutral, hatched, with a
+ * stronger solid outline than a counted bin. illegal_bins means a run-time error: a rose object (at rest until it is hit).
+ */
 const markStyles: Record<CellMark, { glyph: string; label: string; className: string }> = {
-  ignore: { glyph: "⊘", label: "ignore_bins", className: "border-slate-400/60 bg-slate-500/10 text-slate-600 dark:text-slate-300 bg-[repeating-linear-gradient(135deg,rgba(100,116,139,0.14)_0_4px,transparent_4px_8px)]" },
-  illegal: { glyph: "✕", label: "illegal_bins", className: "border-rose-500/70 bg-rose-500/10 text-rose-700 dark:text-rose-300" },
+  ignore: {
+    glyph: "⊘",
+    label: "ignore_bins",
+    className: "border-foreground/70 text-muted-foreground bg-[repeating-linear-gradient(135deg,hsl(var(--foreground)/0.12)_0_4px,transparent_4px_8px)] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]",
+  },
+  illegal: { glyph: "✕", label: "illegal_bins", className: cn("border-fig-rose text-fig-rose-text", roseRest, rim) },
 };
 
 function binCaption(bin: ResolvedBin, enumLabels?: string[]) {
@@ -261,9 +286,11 @@ interface GridProps {
   justHit: string[];
   action: CellMark;
   onToggleCells: (keys: string[]) => void;
+  /** The cross bin the forecast names as the rarest ("Rarest bin: …", "the rarest bin … sets the pace"): the focal part once revealed. */
+  focalLabel?: string;
 }
 
-function CrossGrid({ model, marks, snapshot, justHit, action, onToggleCells }: GridProps) {
+function CrossGrid({ model, marks, snapshot, justHit, action, onToggleCells, focalLabel }: GridProps) {
   const cross = model.crosses[0];
   const [rowsCp, colsCp] = cross.coverpoints;
   const rows = cross.axes[0];
@@ -271,11 +298,15 @@ function CrossGrid({ model, marks, snapshot, justHit, action, onToggleCells }: G
   const product = (r: ResolvedBin, c: ResolvedBin) => cross.products.find((p) => p.key === `${r.key}|${c.key}`);
   const crossCounts = snapshot?.items.find((i) => i.type === "cross");
   const actionName = markStyles[action].label;
-  const headerBtn =
-    "flex min-h-10 w-full flex-col items-center justify-center rounded-md border border-dashed border-border/70 px-1 py-1 text-xs leading-tight text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+  const headerBtn = cn(
+    "flex min-h-10 w-full flex-col items-center justify-center rounded-md border px-1 py-1 text-xs leading-tight text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+    quiet,
+  );
 
   return (
-    <div className="overflow-x-auto">
+    // The grid is the drawing: a recessed well that reaches 8 px past the cells on each side and 4 px above and below,
+    // with the margins taking the same room back, so nothing reflows.
+    <div data-fig-art="" className={cn("fig-stage -mx-2 !mt-2 overflow-x-auto rounded-lg !px-2 !py-1 [margin-bottom:-0.25rem!important]", well)}>
       <div
         className="grid min-w-[320px] gap-1.5"
         style={{ gridTemplateColumns: `minmax(3.5rem, 6rem) repeat(${cols.length}, minmax(0, 1fr))` }}
@@ -311,6 +342,7 @@ function CrossGrid({ model, marks, snapshot, justHit, action, onToggleCells }: G
               const autoBin = crossCounts?.bins.find((b) => b.name === p.label && b.kind === "auto");
               const covered = Boolean(autoBin?.covered);
               const isNew = justHit.includes(p.key);
+              const focal = !mark && snapshot !== null && p.label === focalLabel;
               let glyph: string;
               let text: string;
               let state: string;
@@ -332,33 +364,52 @@ function CrossGrid({ model, marks, snapshot, justHit, action, onToggleCells }: G
                 state = "hole, 0 hits";
               }
               return (
-                <button
-                  key={c.key}
-                  type="button"
-                  data-testid={`cross-cell-${r.name}-${c.name}`}
-                  aria-label={`${p.label}: ${state}${isNew ? ", just hit" : ""}. Activate to toggle ${actionName}.`}
-                  aria-pressed={mark === action}
-                  onClick={() => onToggleCells([p.key])}
-                  className={cn(
-                    "flex min-h-12 min-w-0 flex-col items-center justify-center rounded-lg border px-1 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                    mark
-                      ? markStyles[mark].className
-                      : !snapshot
-                        ? "border-border/70 bg-background/60 text-muted-foreground hover:bg-muted"
-                        : covered
-                          ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
-                          : "border-dashed border-amber-500/70 bg-amber-500/5 text-amber-800 dark:text-amber-200",
-                    isNew && "ring-2 ring-cyan-400",
-                  )}
-                >
-                  <span aria-hidden className="text-sm font-semibold leading-none">
-                    {isNew ? "▲ " : ""}
-                    {glyph}
-                  </span>
-                  <span aria-hidden className="mt-0.5 font-mono text-xs leading-none tabular-nums">
-                    {text}
-                  </span>
-                </button>
+                // Each cell sits in a wrapper of the same grid area, so the focal outline can be drawn over it.
+                <div key={c.key} className="relative grid min-w-0">
+                  <button
+                    type="button"
+                    data-testid={`cross-cell-${r.name}-${c.name}`}
+                    aria-label={`${p.label}: ${state}${isNew ? ", just hit" : ""}. Activate to toggle ${actionName}.`}
+                    aria-pressed={mark === action}
+                    onClick={() => onToggleCells([p.key])}
+                    className={cn(
+                      "flex min-h-12 min-w-0 flex-col items-center justify-center rounded-lg border px-1 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                      mark
+                        ? cn(markStyles[mark].className, mark === "illegal" && snapshot && hits > 0 && ["border-2", roseFull, focalRim])
+                        : !snapshot
+                          ? cn(quiet, "text-muted-foreground hover:bg-muted")
+                          : covered
+                            ? focal
+                              ? cn("border-fig-emerald text-fig-emerald-text", emeraldFull)
+                              : cn("border-fig-emerald text-fig-emerald-text", emeraldRest, rim)
+                            : focal
+                              ? cn("border-dashed border-fig-generic font-semibold text-foreground", quietBody)
+                              : cn("border-dashed border-fig-generic text-foreground", quietBody),
+                      isNew && "ring-2 ring-fig-cyan ring-offset-1 ring-offset-[hsl(var(--background))]",
+                    )}
+                  >
+                    <span aria-hidden className="text-sm font-semibold leading-none">
+                      {isNew ? "▲ " : ""}
+                      {glyph}
+                    </span>
+                    <span aria-hidden className="mt-0.5 font-mono text-xs leading-none tabular-nums">
+                      {text}
+                    </span>
+                  </button>
+                  {focal ? (
+                    // The focal part: the rarest bin, raised, with a 2 px outline in its state (emerald once covered,
+                    // dashed while it is a hole). Drawn over the cell; it takes no clicks.
+                    <span
+                      aria-hidden
+                      data-fig-focus="rarest-bin"
+                      className={cn(
+                        "pointer-events-none absolute inset-0 rounded-lg border-[2.5px]",
+                        covered ? "border-fig-emerald" : "border-dashed border-fig-generic",
+                        focalRim,
+                      )}
+                    />
+                  ) : null}
+                </div>
               );
             })}
           </React.Fragment>
@@ -371,9 +422,18 @@ function CrossGrid({ model, marks, snapshot, justHit, action, onToggleCells }: G
 function CoverageCurve({ curve, cursor, errorSamples, closedAt }: { curve: number[]; cursor: number; errorSamples: number[]; closedAt: number | null }) {
   const W = 320;
   const H = 120;
+  const svgRef = useRef<SVGSVGElement>(null);
+  // Labels render at about 11.5 px at every width, and never smaller than before (9 viewBox units on a wide chart).
+  const fs = useSvgFontSize(svgRef, W, { min: 9, max: 12.5 });
+  // The margins follow the label size, so "100%" and the sample labels stay inside the chart.
+  const left = Math.max(30, Math.ceil(fs * 2.6) + 6);
+  const top = Math.max(10, Math.ceil(fs) + 3);
+  const labelBase = H - 3;
+  const markBase = labelBase - fs - 1;
+  const bottom = markBase - fs - 1;
   const n = Math.max(1, curve.length);
-  const x = (i: number) => 28 + (i / n) * (W - 36);
-  const y = (p: number) => 10 + (1 - p / 100) * (H - 34);
+  const x = (i: number) => left + (i / n) * (W - 8 - left);
+  const y = (p: number) => top + (1 - p / 100) * (bottom - top);
   const stride = Math.max(1, Math.ceil(curve.length / 300));
   const pts = [`${x(0)},${y(0)}`];
   for (let i = 0; i < curve.length; i += stride) pts.push(`${x(i + 1)},${y(curve[i])}`);
@@ -381,27 +441,30 @@ function CoverageCurve({ curve, cursor, errorSamples, closedAt }: { curve: numbe
   const at = (count: number) => (count <= 0 ? 0 : curve[Math.min(count, curve.length) - 1] ?? 0);
   const label = `Coverage of cg_bus against samples. ${curve.length} samples run; ${closedAt ? `100% at sample ${closedAt}` : `ends at ${fmtPct(at(curve.length))}`}. Cursor at sample ${cursor} (${fmtPct(at(cursor))}).`;
   return (
-    <figure className="rounded-xl border border-border bg-card p-2">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="block h-auto w-full max-w-[520px]">
-        <line x1={28} x2={W - 8} y1={y(100)} y2={y(100)} className="stroke-emerald-500/50" strokeDasharray="4 3" />
-        <text x={24} y={y(100) + 3} textAnchor="end" className="fill-muted-foreground text-[9px]">
+    // The curve sits on a screen (a well); the coverage line is a lit trace, the goal line emerald (100% is the pass mark),
+    // the cursor amber (as the caption says) and each illegal-bin error a rose ✕.
+    <figure className={cn("rounded-xl border border-fig-generic p-2", well)}>
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="block h-auto w-full max-w-[520px]">
+        <line x1={left} x2={W - 8} y1={y(100)} y2={y(100)} className="stroke-fig-emerald" strokeDasharray="4 3" />
+        <text x={left - 4} y={y(100) + fs / 3} textAnchor="end" className="fill-muted-foreground" fontSize={fs}>
           100%
         </text>
-        <text x={24} y={y(0) + 3} textAnchor="end" className="fill-muted-foreground text-[9px]">
+        <text x={left - 4} y={y(0) + fs / 3} textAnchor="end" className="fill-muted-foreground" fontSize={fs}>
           0%
         </text>
-        <line x1={28} x2={W - 8} y1={y(0)} y2={y(0)} className="stroke-border" />
-        <polyline points={pts.join(" ")} fill="none" className="stroke-cyan-500" strokeWidth={2} />
+        <line x1={left} x2={W - 8} y1={y(0)} y2={y(0)} className="stroke-fig-generic" />
+        <polyline points={pts.join(" ")} fill="none" className="fig-fx stroke-fig-indigo [stroke-opacity:var(--fig-trace)]" strokeWidth={6} strokeLinejoin="round" />
+        <polyline points={pts.join(" ")} fill="none" className="stroke-fig-indigo" strokeWidth={2} strokeLinejoin="round" />
         {errorSamples.map((s) => (
-          <text key={s} x={x(s)} y={y(0) + 12} textAnchor="middle" className="fill-rose-600 text-[10px] font-bold dark:fill-rose-400">
+          <text key={s} x={x(s)} y={markBase} textAnchor="middle" className="fill-fig-rose-text font-bold" fontSize={fs}>
             ✕
           </text>
         ))}
-        <line x1={x(cursor)} x2={x(cursor)} y1={6} y2={y(0)} className="stroke-amber-500" strokeWidth={1.5} />
-        <text x={28} y={H - 4} className="fill-muted-foreground text-[9px]">
+        <line x1={x(cursor)} x2={x(cursor)} y1={6} y2={y(0)} className="stroke-fig-amber" strokeWidth={1.5} />
+        <text x={left} y={labelBase} className="fill-muted-foreground" fontSize={fs}>
           sample 0
         </text>
-        <text x={W - 8} y={H - 4} textAnchor="end" className="fill-muted-foreground text-[9px]">
+        <text x={W - 8} y={labelBase} textAnchor="end" className="fill-muted-foreground" fontSize={fs}>
           sample {curve.length}
         </text>
       </svg>
@@ -420,7 +483,7 @@ function CoverageMath({ snapshot, model }: { snapshot: CoverageSnapshot; model: 
   const ignored = cross.products.filter((p) => p.status === "ignored").length;
   const illegal = cross.products.filter((p) => p.status === "illegal").length;
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm" aria-live="polite">
+    <div className={cn("space-y-2 rounded-xl border p-3 text-sm", quiet)} aria-live="polite">
       <p className="text-label text-muted-foreground">Coverage math (§19.11)</p>
       <ul className="space-y-1 font-mono text-[12px] [font-variant-ligatures:none]">
         {snapshot.items.map((it) => (
@@ -495,7 +558,11 @@ const specReview: Record<SpecVariant, Record<FixId, { ok: boolean; text: string 
   },
 };
 
-function ClosureChallenge({ showEyebrow = true }: { showEyebrow?: boolean }) {
+/**
+ * `focal`: the challenge is the whole figure (mode="closure"), so its hole, the cell named in the first sentence
+ * ("the cross cell <high,burst> has probability 0"; the title: "A hole that random seeds cannot close"), is the focal part.
+ */
+function ClosureChallenge({ showEyebrow = true, focal = false }: { showEyebrow?: boolean; focal?: boolean }) {
   const [variant, setVariant] = useState<SpecVariant>("forbidden");
   const [fixId, setFixId] = useState<FixId | null>(null);
   const baseSpec = useMemo(() => buildExplorerSpec({ addr: "ranges", op: "named", marks: {} }), []);
@@ -518,11 +585,20 @@ function ClosureChallenge({ showEyebrow = true }: { showEyebrow?: boolean }) {
   }, [fixId, baseSpec, baseStim, variant]);
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-3">
+    <div className={cn("space-y-3 rounded-xl border p-3", quiet)}>
       {showEyebrow ? <p className="text-label text-muted-foreground">Debug it · closure challenge</p> : null}
       <p className="text-sm text-foreground">
         A regression is stuck at <strong>{fmtPct(stuck.final.percent)}</strong>. The constrained stimulus never sends BURST to addresses 48..63, so the cross cell{" "}
-        <code className="font-mono [font-variant-ligatures:none]">{stuck.forecast.unreachable.map((t) => t.name).join(", ")}</code> has probability 0. Which fix is right depends on the spec.
+        <code
+          data-fig-focus={focal ? "hole" : undefined}
+          className={cn(
+            "font-mono [font-variant-ligatures:none]",
+            // A hole is drawn as in the grid: a dashed outline. The 2 px border and 1 px padding are taken back by the
+            // negative margin, so the line keeps its width and wraps as before.
+            focal && ["-mx-[3px] rounded border-2 border-dashed border-fig-generic px-px [box-decoration-break:clone]", quietBody, focalRim],
+          )}
+        >
+          {stuck.forecast.unreachable.map((t) => t.name).join(", ")}</code> has probability 0. Which fix is right depends on the spec.
       </p>
       <SegmentedControl
         label="Which spec applies?"
@@ -536,21 +612,30 @@ function ClosureChallenge({ showEyebrow = true }: { showEyebrow?: boolean }) {
       <p className="text-sm text-muted-foreground">{specVariants[variant]}</p>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-foreground">Choose a fix. The model reruns the same seed and checks two things: does coverage close, and does the fix match the spec?</legend>
-        <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
+        <div
+          data-fig-art=""
+          className={cn("fig-stage -mx-2 grid gap-2 rounded-lg !px-2 !py-1 [margin-block:-0.25rem] grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]", well)}
+        >
           {fixes.map((f) => (
-            <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
-              <input type="radio" name="coverage-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+            <label
+              key={f.id}
+              className={cn(
+                "flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm",
+                fixId === f.id ? cn("border-fig-cyan text-foreground", cyanFull, rim) : "border-fig-generic",
+              )}
+            >
+              <input type="radio" name="coverage-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="mt-px size-5 shrink-0 accent-[hsl(var(--fig-cyan))]" />
               <span className="min-w-0 break-words font-mono text-[12px] [font-variant-ligatures:none]">{f.label}</span>
             </label>
           ))}
         </div>
       </fieldset>
       {outcome ? (
-        <div aria-live="polite" className="space-y-1 rounded-lg border border-border/70 p-3 text-sm">
-          <p className={outcome.closedAt ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+        <div aria-live="polite" className={cn("space-y-1 rounded-lg border p-3 text-sm", quiet)}>
+          <p className={outcome.closedAt ? "text-fig-emerald-text" : "text-fig-rose-text"}>
             {outcome.closedAt ? `✓ Coverage closes: 100% at sample ${outcome.closedAt}.` : `✕ Still stuck at ${fmtPct(outcome.percent)} after ${outcome.budget.toLocaleString("en-US")} samples.`}
           </p>
-          <p className={outcome.review.ok ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+          <p className={outcome.review.ok ? "text-fig-emerald-text" : "text-fig-rose-text"}>
             {outcome.review.ok ? "✓ Matches the spec." : "✕ Does not match the spec."} {outcome.review.text}
           </p>
         </div>
@@ -631,6 +716,7 @@ export const CoverageCrossExplorerVisualizer: React.FC<CoverageCrossExplorerProp
   if (mode === "closure") {
     return (
       <VisualFrame
+        className="fig-panel"
         label="Coverage closure challenge"
         eyebrow="Debug it"
         title="A hole that random seeds cannot close"
@@ -638,7 +724,7 @@ export const CoverageCrossExplorerVisualizer: React.FC<CoverageCrossExplorerProp
         fidelity="model"
         assumptions={COVERAGE_ASSUMPTIONS}
       >
-        <ClosureChallenge showEyebrow={false} />
+        <ClosureChallenge showEyebrow={false} focal />
       </VisualFrame>
     );
   }
@@ -650,6 +736,8 @@ export const CoverageCrossExplorerVisualizer: React.FC<CoverageCrossExplorerProp
       })
     : [];
   const errorsSoFar = step.snapshot.errors;
+  // The bin the forecast names as the rarest (the same choice as its "Rarest bin" line and the prediction feedback).
+  const rarest = [...forecast.gating].sort((a, b) => a.p - b.p)[0];
 
   return (
     <VisualFrame
@@ -659,7 +747,7 @@ export const CoverageCrossExplorerVisualizer: React.FC<CoverageCrossExplorerProp
       summary="Pick the bins and the stimulus, exclude cells, predict how long closure takes, then replay a seeded run."
       fidelity="model"
       assumptions={COVERAGE_ASSUMPTIONS}
-      className="space-y-5"
+      className="fig-panel space-y-5"
     >
       <div data-testid="coverage-cross-explorer" className="space-y-3">
         <div className="space-y-1">
@@ -724,6 +812,7 @@ export const CoverageCrossExplorerVisualizer: React.FC<CoverageCrossExplorerProp
           justHit={revealed && step.record ? step.record.products : []}
           action={action}
           onToggleCells={toggleCells}
+          focalLabel={revealed ? rarest?.name : undefined}
         />
         <p className="text-xs text-muted-foreground">
           ○ counted bin (hole until hit) · ✓ covered, with hit count · ▲ hit on this step · ⊘ ignore_bins: not counted · ✕ illegal_bins: run-time error when hit
@@ -792,8 +881,8 @@ export const CoverageCrossExplorerVisualizer: React.FC<CoverageCrossExplorerProp
             </button>
           </div>
           <PlaybackControls playback={playback} stepCount={run.steps.length} stepNoun="Coverage event" describeStep={(i) => run.steps[i]?.what ?? ""} />
-          <div aria-live="polite" className="rounded-lg border border-border/70 bg-background/50 p-3 text-sm">
-            <p className={cn("font-medium", step.kind === "error" ? "text-rose-700 dark:text-rose-300" : "text-foreground")}>{step.what}</p>
+          <div aria-live="polite" className={cn("rounded-lg border p-3 text-sm", quiet)}>
+            <p className={cn("font-medium", step.kind === "error" ? "text-fig-rose-text" : "text-foreground")}>{step.what}</p>
             <p className="mt-1 text-muted-foreground">
               <strong className="text-foreground">Why: </strong>
               {step.why}
@@ -802,10 +891,10 @@ export const CoverageCrossExplorerVisualizer: React.FC<CoverageCrossExplorerProp
           <CoverageCurve curve={run.curve} cursor={step.samples} errorSamples={run.errorSamples} closedAt={run.closedAt} />
           <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
             <CoverageMath snapshot={step.snapshot} model={model} />
-            <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm">
+            <div className={cn("space-y-2 rounded-xl border p-3 text-sm", quiet)}>
               <p className="text-label text-muted-foreground">Holes at this step</p>
               {holes.length === 0 ? (
-                <p className="text-emerald-700 dark:text-emerald-300">✓ None: every counted bin is covered.</p>
+                <p className="text-fig-emerald-text">✓ None: every counted bin is covered.</p>
               ) : (
                 <ul className="space-y-1">
                   {holes.slice(0, 6).map((h) => (
@@ -820,7 +909,7 @@ export const CoverageCrossExplorerVisualizer: React.FC<CoverageCrossExplorerProp
               {errorsSoFar.length > 0 ? (
                 <div>
                   <p className="text-label text-danger">✕ Run-time errors: {errorsSoFar.length}</p>
-                  <ul className="mt-1 space-y-1 font-mono text-xs text-rose-700 [font-variant-ligatures:none] dark:text-rose-300">
+                  <ul className="mt-1 space-y-1 font-mono text-xs text-fig-rose-text [font-variant-ligatures:none]">
                     {errorsSoFar.slice(0, 3).map((e) => (
                       <li key={`${e.sample}-${e.bin}`}>
                         ✕ Error (sample {e.sample + 1}): {e.message}
