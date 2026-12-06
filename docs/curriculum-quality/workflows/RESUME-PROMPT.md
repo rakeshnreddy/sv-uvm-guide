@@ -7,6 +7,20 @@ itself; the structure stays.
 
 Current for the week that starts at the reset on 2026-12-06 05:00 UTC (2026-12-05 21:00 Pacific).
 
+Facts checked on 2026-12-06 at the start of the week (the working session "Week of 2026-12-06" holds them):
+- Usage at the start: 7% all-models, 13% Fable (other projects on the account and the session that started this
+  one). The line is 50% all-models.
+- `figures/dynamic-structures` was rebased onto `9a2b0ddb` and pushed at `d6ea47c6` (was `44a5ce1c`); its worktree
+  is `wt-f2b` in the week's session scratchpad, dev server on 3210 (`.claude/launch.json`, entry `figures-f2b`).
+- The Antigravity driver was restarted on 2026-12-06 at 05:21 Pacific on the 13 tasks left (KIT-REQUESTS-17 to 24,
+  PROJECT-GUIDE-4-11, LOCAL-PATHS-SCRIPTS-1 and -2, FLASHCARDS-REMOVED-MODULES, LAB-M2-STREAM-AGENT), same 50%
+  Gemini stop. Its first run left 18 commits (KIT-OVERLAP-CI flagged, GATE-G7-SHADE-ONLY, KIT-REQUESTS-01 to 16).
+  Its branch is cut from `b8d35510`, behind the integration branch by docs commits only.
+- Housekeeping done at the start: the stale `kit/fixes` worktree removed (its work is in checkpoint 36; the branch
+  stays until the owner deletes old branches); the old dev-server entries removed from `.claude/launch.json`. The
+  `sv-uvm-guide-deploy` worktree beside the main folder is unused by any script but holds an ignored `.dev.vars`, so
+  it stays until the owner decides.
+
 ---
 
 Resume the sv-uvm-guide work for the week that starts at the usage reset. You are the only working session for
@@ -19,7 +33,7 @@ this project: every earlier session is archived, and what they knew is written d
    git merge --ff-only origin/curriculum-quality-program
    Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 37 is in it:
    git merge-base --is-ancestor 8cef617a HEAD && echo ok
-   Confirm the parked branch: git ls-remote --heads origin figures/dynamic-structures   (expect 44a5ce1c)
+   Confirm the parked branch: git ls-remote --heads origin figures/dynamic-structures   (expect d6ea47c6 or later)
    Check the machine before anything heavy: df -h / and sysctl vm.swapusage, and that no dev server is running.
 
 2. Read, in this order:
