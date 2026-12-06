@@ -1,0 +1,8 @@
+# F3B — Scheduling Regions: hand-drawn figures
+
+One entry per hand-drawn figure, in page order: the idea, the focal part (or why there is none), the colours.
+
+Colour story for the whole lesson: the regions keep the time-slot ladder encodings of `docs/visual-learning/visual-language.md` (section 2), the protected meanings for the scheduler: a read-only region is a dashed slate outline on a recessed well, the active region set cyan, Observed sky (`info`, in neither set), the reactive region set violet. The PLI-only regions and every concept with no protected meaning are neutral glass. No ramp: the regions are an order in time, but each already carries a protected set colour, and a fuchsia scale over them would contradict it.
+
+- One time slot at a glance: nine regions in order, a scheduler that climbs back up, and final outside them all — no focal part: the title names three equal things (the nine regions in order, the climb back up, final outside), and the caption reads the ladder top to bottom without naming one rung as the point.
+  Idea: one time slot is nine ordered rungs, the solid ones repeat because the loop climbs back, and final belongs to none. The nine rungs sit in one recessed tray (the time slot); final is a neutral glass pill outside the tray. Solid rungs are lit bodies at rest in their set colour (cyan, sky, violet), dashed rungs are read-only wells with a dashed slate outline. The set brackets and their names take the set colour; the two returns are lit traces in the set they loop in (cyan to Active, violet to Reactive); the outer "events left?" return stays dashed and neutral.

@@ -15,51 +15,82 @@ sources:
 - **The Analogy:** One service call in a restaurant kitchen. Before anyone moves, an inspector photographs every station (Preponed). Cooks work their tickets in no fixed order (Active); a cook who says "after you" steps aside until the others have finished (Inactive, `#0`); finished plates go onto the pass (NBA). The inspector then grades what the photo shows (Observed). Only then do the waiters act on what is on the pass (Reactive) and hand in new orders (Re-NBA). The manager reads the settled board once the kitchen is quiet (Postponed). *Where it breaks:* a plate on the pass or a waiter's order can send the cooks back to work in the same instant, any number of times (the §4.5 loop). And a real inspector would look at today's plates; the scheduler's inspector deliberately grades the photo.
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 360 306" role="img" aria-labelledby="f3b-hero-title f3b-hero-desc" style={{ width: "100%", maxWidth: 520, height: "auto" }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>{"One time slot at a glance: nine regions in order, a scheduler that climbs back up, and final outside them all"}</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 306" role="img" aria-labelledby="f3b-hero-title f3b-hero-desc" className="mx-auto block h-auto w-full" style={{ maxWidth: 520 }}>
   <title id="f3b-hero-title">One time slot at a glance: nine regions in order, a scheduler that climbs back up, and final outside them all</title>
   <desc id="f3b-hero-desc">From the top: Preponed, read-only. Active, Inactive and NBA, the active region set. Observed, in neither set. Reactive, Re-Inactive and Re-NBA, the reactive region set. Postponed, read-only. Arrows return from Inactive, NBA and Observed to Active, from Re-Inactive and Re-NBA to Reactive and, if events are left, from the reactive set to Active. Then time moves to the next time slot. Drawn apart from the ladder: final, which runs once in no region when the run ends.</desc>
   <defs>
-    <marker id="f3b-hero-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
-    </marker>
+  <linearGradient id="f3b-hero-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+  <linearGradient id="f3b-hero-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+  <linearGradient id="f3b-hero-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+  <linearGradient id="f3b-hero-info" x1="0" y1="0" x2="0" y2="1" className="text-info fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+  <linearGradient id="f3b-hero-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+  <filter id="f3b-hero-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="346"><feGaussianBlur stdDeviation="2.4" /></filter>
+  <filter id="f3b-hero-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="346"><feGaussianBlur stdDeviation="4.5" /></filter>
   </defs>
-  <rect x="52" y="6" width="228" height="24" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-  <text x="60" y="22" fontSize="11" fill="currentColor">1 · Preponed · read-only</text>
-  <rect x="52" y="36" width="228" height="24" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-  <text x="60" y="52" fontSize="11" fill="currentColor">2 · Active</text>
-  <rect x="52" y="62" width="228" height="24" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-  <text x="60" y="78" fontSize="11" fill="currentColor">3 · Inactive</text>
-  <rect x="52" y="88" width="228" height="24" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-  <text x="60" y="104" fontSize="11" fill="currentColor">4 · NBA</text>
-  <rect x="52" y="116" width="228" height="24" rx="6" fill="rgba(14,165,233,0.12)" stroke="rgb(14,165,233)" />
-  <text x="60" y="132" fontSize="11" fill="currentColor">5 · Observed · neither set</text>
-  <rect x="52" y="146" width="228" height="24" rx="6" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-  <text x="60" y="162" fontSize="11" fill="currentColor">6 · Reactive</text>
-  <rect x="52" y="172" width="228" height="24" rx="6" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-  <text x="60" y="188" fontSize="11" fill="currentColor">7 · Re-Inactive</text>
-  <rect x="52" y="198" width="228" height="24" rx="6" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-  <text x="60" y="214" fontSize="11" fill="currentColor">8 · Re-NBA</text>
-  <rect x="52" y="228" width="228" height="24" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-  <text x="60" y="244" fontSize="11" fill="currentColor">9 · Postponed · read-only</text>
-  <path d="M46 38 H40 V110 H46" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="32" y="74" fontSize="10" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(-90 32 74)">active set</text>
-  <path d="M46 148 H40 V220 H46" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="32" y="184" fontSize="10" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(-90 32 184)">reactive set</text>
-  <path d="M280 128 H298 V54 H288" stroke="currentColor" strokeWidth="1.2" fill="none" markerEnd="url(#f3b-hero-arrow)" />
-  <path d="M280 74 H298 M280 100 H298" stroke="currentColor" strokeWidth="1.2" fill="none" />
-  <circle cx="298" cy="74" r="2" fill="currentColor" />
-  <circle cx="298" cy="100" r="2" fill="currentColor" />
-  <text x="302" y="88" fontSize="10" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(90 302 88)">to Active</text>
-  <path d="M280 210 H298 V158 H288" stroke="currentColor" strokeWidth="1.2" fill="none" markerEnd="url(#f3b-hero-arrow)" />
-  <path d="M280 184 H298" stroke="currentColor" strokeWidth="1.2" fill="none" />
-  <circle cx="298" cy="184" r="2" fill="currentColor" />
-  <text x="302" y="184" fontSize="10" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(90 302 184)">to Reactive</text>
-  <path d="M280 216 H326 V41 H288" stroke="currentColor" strokeWidth="1.2" fill="none" strokeDasharray="5 3" markerEnd="url(#f3b-hero-arrow)" />
-  <text x="330" y="129" fontSize="10" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(90 330 129)">events left? back to Active</text>
-  <text x="60" y="268" fontSize="10" fill="currentColor" fillOpacity="0.85">then time moves to the next time slot</text>
-  <rect x="30" y="280" width="272" height="24" rx="12" fill="none" stroke="currentColor" strokeWidth="1.6" />
-  <text x="166" y="296" fontSize="11" fill="currentColor" textAnchor="middle">final · no region, runs once when the run ends</text>
+  <rect x="16" y="2" width="334" height="258" rx="10" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3b-hero-shadow)" aria-hidden="true"><rect x="53" y="39" width="224" height="24" rx="6" className="fig-shadow" stroke="none" /><rect x="53" y="65" width="224" height="24" rx="6" className="fig-shadow" stroke="none" /><rect x="53" y="91" width="224" height="24" rx="6" className="fig-shadow" stroke="none" /><rect x="53" y="119" width="224" height="24" rx="6" className="fig-shadow" stroke="none" /><rect x="53" y="149" width="224" height="24" rx="6" className="fig-shadow" stroke="none" /><rect x="53" y="175" width="224" height="24" rx="6" className="fig-shadow" stroke="none" /><rect x="53" y="201" width="224" height="24" rx="6" className="fig-shadow" stroke="none" /><rect x="17" y="287" width="332" height="20" rx="10" className="fig-shadow" stroke="none" /></g>
+  <path d="M278,74 H296 V52 H286" className="fig-fx fig-trace stroke-fig-cyan" strokeWidth="5" />
+  <path d="M278,100 H296 M278,128 H296 V74" className="fig-fx fig-trace stroke-fig-cyan" strokeWidth="5" />
+  <path d="M278,210 H296 V158 H286" className="fig-fx fig-trace stroke-fig-violet" strokeWidth="5" />
+  <path d="M278,184 H296" className="fig-fx fig-trace stroke-fig-violet" strokeWidth="5" />
+  <rect x="52" y="8" width="226" height="24" rx="4" className="fig-well stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <text x="62" y="24.4" fontSize="12.5" fill="currentColor" fontWeight="600">{"1 · Preponed · read-only"}</text>
+  <rect x="52" y="36" width="226" height="24" rx="6" className="fill-card" stroke="none" />
+  <rect x="52" y="36" width="226" height="24" rx="6" fill="url(#f3b-hero-cyan)" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="53.3" y="37.3" width="223.4" height="21.4" rx="4.8" fill="none" stroke="url(#f3b-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="62" y="52.4" fontSize="12.5" fill="currentColor" fontWeight="600">{"2 · Active"}</text>
+  <rect x="52" y="62" width="226" height="24" rx="6" className="fill-card" stroke="none" />
+  <rect x="52" y="62" width="226" height="24" rx="6" fill="url(#f3b-hero-cyan)" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="53.3" y="63.3" width="223.4" height="21.4" rx="4.8" fill="none" stroke="url(#f3b-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="62" y="78.4" fontSize="12.5" fill="currentColor" fontWeight="600">{"3 · Inactive"}</text>
+  <rect x="52" y="88" width="226" height="24" rx="6" className="fill-card" stroke="none" />
+  <rect x="52" y="88" width="226" height="24" rx="6" fill="url(#f3b-hero-cyan)" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="53.3" y="89.3" width="223.4" height="21.4" rx="4.8" fill="none" stroke="url(#f3b-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="62" y="104.4" fontSize="12.5" fill="currentColor" fontWeight="600">{"4 · NBA"}</text>
+  <rect x="52" y="116" width="226" height="24" rx="6" className="fill-card" stroke="none" />
+  <rect x="52" y="116" width="226" height="24" rx="6" fill="url(#f3b-hero-info)" className="stroke-info" strokeWidth="1.5" />
+  <rect x="53.3" y="117.3" width="223.4" height="21.4" rx="4.8" fill="none" stroke="url(#f3b-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="62" y="132.4" fontSize="12.5" fill="currentColor" fontWeight="600">{"5 · Observed · neither set"}</text>
+  <rect x="52" y="146" width="226" height="24" rx="6" className="fill-card" stroke="none" />
+  <rect x="52" y="146" width="226" height="24" rx="6" fill="url(#f3b-hero-violet)" className="stroke-fig-violet" strokeWidth="1.5" />
+  <rect x="53.3" y="147.3" width="223.4" height="21.4" rx="4.8" fill="none" stroke="url(#f3b-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="62" y="162.4" fontSize="12.5" fill="currentColor" fontWeight="600">{"6 · Reactive"}</text>
+  <rect x="52" y="172" width="226" height="24" rx="6" className="fill-card" stroke="none" />
+  <rect x="52" y="172" width="226" height="24" rx="6" fill="url(#f3b-hero-violet)" className="stroke-fig-violet" strokeWidth="1.5" />
+  <rect x="53.3" y="173.3" width="223.4" height="21.4" rx="4.8" fill="none" stroke="url(#f3b-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="62" y="188.4" fontSize="12.5" fill="currentColor" fontWeight="600">{"7 · Re-Inactive"}</text>
+  <rect x="52" y="198" width="226" height="24" rx="6" className="fill-card" stroke="none" />
+  <rect x="52" y="198" width="226" height="24" rx="6" fill="url(#f3b-hero-violet)" className="stroke-fig-violet" strokeWidth="1.5" />
+  <rect x="53.3" y="199.3" width="223.4" height="21.4" rx="4.8" fill="none" stroke="url(#f3b-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="62" y="214.4" fontSize="12.5" fill="currentColor" fontWeight="600">{"8 · Re-NBA"}</text>
+  <rect x="52" y="228" width="226" height="24" rx="4" className="fig-well stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <text x="62" y="244.4" fontSize="12.5" fill="currentColor" fontWeight="600">{"9 · Postponed · read-only"}</text>
+  <path d="M47,38 H41 V110 H47" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <text x="33" y="74" fontSize="11.6" className="fill-fig-cyan-text" textAnchor="middle" transform="rotate(-90 33 74)">active set</text>
+  <path d="M47,148 H41 V220 H47" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+  <text x="33" y="184" fontSize="11.6" className="fill-fig-violet-text" textAnchor="middle" transform="rotate(-90 33 184)">reactive set</text>
+  <path d="M278,128 H296 V52 H288" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <path d="M278,74 H296 M278,100 H296" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <polygon points="287.4,47.8 279,52 287.4,56.2" className="fig-solid fill-fig-cyan" stroke="none" />
+  <text x="301" y="90" fontSize="11.6" className="fill-fig-cyan-text" textAnchor="middle" transform="rotate(90 301 90)">to Active</text>
+  <path d="M278,210 H296 V158 H288" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+  <path d="M278,184 H296" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+  <polygon points="287.4,153.8 279,158 287.4,162.2" className="fig-solid fill-fig-violet" stroke="none" />
+  <text x="301" y="184" fontSize="11.6" className="fill-fig-violet-text" textAnchor="middle" transform="rotate(90 301 184)">to Reactive</text>
+  <path d="M278,216 H330 V42 H288" fill="none" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeDasharray="5 3" />
+  <polygon points="287.4,37.8 279,42 287.4,46.2" fill="currentColor" fillOpacity="0.8" stroke="none" className="fig-solid" />
+  <text x="335" y="129" fontSize="11.6" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(90 335 129)">events left? back to Active</text>
+  <text x="62" y="276" fontSize="11.6" fill="currentColor" fillOpacity="0.85">then time moves to the next time slot</text>
+  <rect x="16" y="284" width="334" height="20" rx="10" className="fill-card" stroke="none" />
+  <rect x="16" y="284" width="334" height="20" rx="10" fill="url(#f3b-hero-quiet)" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.6" />
+  <rect x="17.3" y="285.3" width="331.4" height="17.4" rx="8.7" fill="none" stroke="url(#f3b-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="183" y="298.2" fontSize="12" fill="currentColor" textAnchor="middle">final · no region, runs once when the run ends</text>
 </svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">One time slot, read top to bottom (§4.4.2). Dashed rungs are read-only; solid rungs do the work and can repeat, because the loop climbs back up before time moves on (§4.5). `final` is drawn outside the ladder because it belongs to no region (§9.2.3). The rest of this page fills in each rung.</figcaption>
 </figure>
 
