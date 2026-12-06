@@ -85,7 +85,7 @@ Every example on this page uses one small design. PD_CPU holds two 8-bit registe
   caption="Left column: PD_TOP, always on, holds the PMU, the power switch's control, the retention shadow ret_ctx and the isolation cells. Right column: PD_CPU, on the switched supply VDD_CPU, holds scratch (not retained), ctx_reg (retained) and its response outputs. cpu_pwr_en asks the switch to change VDD_CPU and cpu_pwr_ack answers (the ack arrow back to the PMU). VDD_CPU powers the whole of PD_CPU (its box), so it is named on the box rather than drawn as a wire. A save copies ctx_reg into ret_ctx and a restore copies it back; scratch has no shadow. The isolation cells pass rsp_valid and rsp_rdata to PD_TOP, or clamp them to 0 while cpu_iso_en is 1. Not drawn: the PMU also drives PD_CPU's clock enable (cpu_clk_en) and its asynchronous reset (cpu_rst_n)."
   cellWidth={140}
   cellHeight={72}
-  gapX={72}
+  gapX={88}
   spreadAnchors={true}
   nodes={[
     { id: "pd_top", label: "PD_TOP (always on)", kind: "generic", col: 0, row: 0, rowSpan: 4, container: true },
