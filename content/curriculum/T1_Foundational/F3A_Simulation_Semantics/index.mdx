@@ -15,43 +15,117 @@ sources:
 - **The Analogy:** A to-do list sorted by due time. You finish everything due *now*, including new items those tasks add for *now*, then jump straight to the next due time without ticking through the empty minutes in between. *Where it breaks:* "now" is split into ordered stages (the regions of [F3B](/curriculum/T1_Foundational/F3B_Scheduling_Regions/index)), and the list never says which of two items due at the same stage comes first. [F3C](/curriculum/T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index) shows when that order changes the result.
 
 <figure className="my-6">
-<svg viewBox="0 0 360 206" role="img" aria-labelledby="f3a-todo-title f3a-todo-desc" style={{ width: "100%", maxWidth: 440 }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>A to-do list sorted by due time</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 206" role="img" aria-labelledby="f3a-todo-title f3a-todo-desc" className="mx-auto hidden h-auto w-full max-w-[500px] sm:block">
   <title id="f3a-todo-title">A to-do list sorted by due time</title>
   <desc id="f3a-todo-desc">A sparse time axis has work due only at 0, 5, 10 and 15 ns, with no events in the gaps. The list due at t = 5 ns is drained: one task is done, another is done, and that task adds a new item for the same time, which is also done. When the list is empty, a dashed arrow jumps straight to the next due time, 10 ns. A tag notes where the analogy breaks: now has ordered stages, which F3B opens.</desc>
   <defs>
+    <linearGradient id="f3a-todo-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-todo-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-todo-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-todo-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="246"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-todo-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="246"><feGaussianBlur stdDeviation="4.5" /></filter>
     <marker id="f3a-todo-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M1,1 L9,5 L1,9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M1,1 L9,5 L1,9" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    </marker>
+    <marker id="f3a-todo-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
     </marker>
   </defs>
-  <line x1="20" y1="36" x2="345" y2="36" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="2 3" />
-  <circle cx="40" cy="36" r="4" fill="currentColor" />
-  <circle cx="130" cy="36" r="6" fill="rgb(6,182,212)" stroke="currentColor" />
-  <circle cx="220" cy="36" r="4" fill="currentColor" />
-  <circle cx="310" cy="36" r="4" fill="currentColor" />
-  <text x="40" y="20" fontSize="10.5" textAnchor="middle" fill="currentColor">t = 0</text>
-  <text x="130" y="20" fontSize="10.5" textAnchor="middle" fontWeight="700" fill="currentColor">5 ns</text>
-  <text x="220" y="20" fontSize="10.5" textAnchor="middle" fill="currentColor">10 ns</text>
-  <text x="310" y="20" fontSize="10.5" textAnchor="middle" fill="currentColor">15 ns</text>
-  <text x="85" y="30" fontSize="9.5" textAnchor="middle" fill="currentColor" fillOpacity="0.75">no events</text>
-  <text x="175" y="30" fontSize="9.5" textAnchor="middle" fill="currentColor" fillOpacity="0.75">no events</text>
-  <text x="265" y="30" fontSize="9.5" textAnchor="middle" fill="currentColor" fillOpacity="0.75">no events</text>
-  <line x1="130" y1="43" x2="18" y2="64" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 3" />
-  <line x1="130" y1="43" x2="208" y2="64" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 3" />
-  <rect x="18" y="64" width="190" height="104" rx="8" fill="rgba(6,182,212,0.08)" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="28" y="81" fontSize="10.5" fontWeight="700" fill="currentColor">Due now: t = 5 ns</text>
-  <text x="28" y="100" fontSize="10" fill="currentColor">✓ one task done</text>
-  <text x="28" y="116" fontSize="10" fill="currentColor">✓ another task done</text>
-  <line x1="33" y1="121" x2="33" y2="145" stroke="currentColor" strokeOpacity="0.8" strokeDasharray="3 3" markerEnd="url(#f3a-todo-arrow)" />
-  <text x="42" y="136" fontSize="9.5" fill="currentColor" fillOpacity="0.85">it adds an item: same time</text>
-  <text x="28" y="158" fontSize="10" fill="currentColor">✓ new item done before the jump</text>
-  <path d="M208,116 C252,116 250,72 225,44" fill="none" stroke="currentColor" strokeOpacity="0.8" strokeDasharray="3 3" markerEnd="url(#f3a-todo-arrow)" />
-  <text x="258" y="92" fontSize="10" fontWeight="600" fill="currentColor">list empty:</text>
-  <text x="258" y="105" fontSize="10" fill="currentColor">jump straight</text>
-  <text x="258" y="118" fontSize="10" fill="currentColor">to the next</text>
-  <text x="258" y="131" fontSize="10" fill="currentColor">due time</text>
-  <rect x="18" y="178" width="324" height="22" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 3" />
-  <text x="180" y="193" fontSize="10" textAnchor="middle" fill="currentColor">Where it breaks: "now" has ordered stages (F3B)</text>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3a-todo-glow)" aria-hidden="true"><rect x="18" y="66" width="192" height="104" rx="9" className="fill-fig-cyan" stroke="none" /></g>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-todo-shadow)" aria-hidden="true"><rect x="19" y="71" width="190" height="104" rx="8" className="fig-shadow" stroke="none" /></g>
+  <line x1="14" y1="40" x2="350" y2="40" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" markerEnd="url(#f3a-todo-axis)" />
+  <circle cx="40" cy="40" r="4" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="220" cy="40" r="4" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="310" cy="40" r="4" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="130" cy="40" r="6" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <text x="40" y="20" fontSize="10.5" textAnchor="middle" fill="currentColor">{"t = 0"}</text>
+  <text x="130" y="20" fontSize="10.5" textAnchor="middle" fontWeight="700" fill="currentColor">{"5 ns"}</text>
+  <text x="220" y="20" fontSize="10.5" textAnchor="middle" fill="currentColor">{"10 ns"}</text>
+  <text x="310" y="20" fontSize="10.5" textAnchor="middle" fill="currentColor">{"15 ns"}</text>
+  <text x="85" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"no events"}</text>
+  <text x="175" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"no events"}</text>
+  <text x="265" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"no events"}</text>
+  <line x1="130" y1="47" x2="20" y2="64" className="fig-fx stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 3" strokeOpacity="0.55" />
+  <line x1="130" y1="47" x2="206" y2="64" className="fig-fx stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 3" strokeOpacity="0.55" />
+  <rect x="18" y="64" width="190" height="104" rx="8" className="fill-card" stroke="none" />
+  <rect x="18" y="64" width="190" height="104" rx="8" fill="url(#f3a-todo-cyan)" stroke="none" className="fig-fx" />
+  <rect x="18" y="64" width="190" height="104" rx="8" fill="none" className="stroke-fig-cyan" strokeWidth="2.5" data-fig-focus="due-now-list" />
+  <rect x="19.3" y="65.3" width="187.4" height="101.4" rx="6.8" fill="none" stroke="url(#f3a-todo-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="28" y="82" fontSize="10.5" fontWeight="700" fill="currentColor">{"Due now: t = 5 ns"}</text>
+  <text x="28" y="101" fontSize="10" fill="currentColor">{"✓ one task done"}</text>
+  <text x="28" y="117" fontSize="10" fill="currentColor">{"✓ another task done"}</text>
+  <line x1="33" y1="122" x2="33" y2="145" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 3" markerEnd="url(#f3a-todo-arrow)" />
+  <text x="42" y="137" fontSize="9.5" fill="currentColor" fillOpacity="0.85">{"it adds an item: same time"}</text>
+  <text x="28" y="159" fontSize="10" fill="currentColor">{"✓ new item done before the jump"}</text>
+  <path d="M208,116 C252,116 250,74 224,48" fill="none" className="stroke-current" strokeWidth="1.75" strokeDasharray="4 3" markerEnd="url(#f3a-todo-arrow)" strokeOpacity="0.8" />
+  <text x="258" y="92" fontSize="10" fontWeight="600" fill="currentColor">{"list empty:"}</text>
+  <text x="258" y="105" fontSize="10" fill="currentColor">{"jump straight"}</text>
+  <text x="258" y="118" fontSize="10" fill="currentColor">{"to the next"}</text>
+  <text x="258" y="131" fontSize="10" fill="currentColor">{"due time"}</text>
+  <rect x="18" y="180" width="324" height="22" rx="6" className="fill-card" stroke="none" />
+  <rect x="18" y="180" width="324" height="22" rx="6" fill="url(#f3a-todo-quiet)" stroke="none" className="fig-fx" />
+  <rect x="18" y="180" width="324" height="22" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="19.3" y="181.3" width="321.4" height="19.4" rx="4.8" fill="none" stroke="url(#f3a-todo-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="180" y="195" fontSize="10" textAnchor="middle" fill="currentColor">{"Where it breaks: \"now\" has ordered stages (F3B)"}</text>
 </svg>
+<svg viewBox="0 0 332 252" role="img" aria-labelledby="f3a-todo-title-s f3a-todo-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3a-todo-title-s">A to-do list sorted by due time</title>
+  <desc id="f3a-todo-desc-s">A sparse time axis has work due only at 0, 5, 10 and 15 ns, with no events in the gaps. The list due at t = 5 ns is drained: one task is done, another is done, and that task adds a new item for the same time, which is also done. When the list is empty, a dashed arrow jumps straight to the next due time, 10 ns. A tag notes where the analogy breaks: now has ordered stages, which F3B opens.</desc>
+  <defs>
+    <linearGradient id="f3a-todo-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-todo-s-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-todo-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-todo-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="292"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-todo-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="292"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-todo-s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    </marker>
+    <marker id="f3a-todo-s-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
+    </marker>
+  </defs>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3a-todo-s-glow)" aria-hidden="true"><rect x="6" y="72" width="226" height="128" rx="9" className="fill-fig-cyan" stroke="none" /></g>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-todo-s-shadow)" aria-hidden="true"><rect x="7" y="77" width="224" height="128" rx="8" className="fig-shadow" stroke="none" /></g>
+  <line x1="6" y1="46" x2="326" y2="46" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" markerEnd="url(#f3a-todo-s-axis)" />
+  <circle cx="22" cy="46" r="4" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="202" cy="46" r="4" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="292" cy="46" r="4" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="112" cy="46" r="6" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <text x="22" y="18" fontSize="12" textAnchor="middle" fill="currentColor">{"t = 0"}</text>
+  <text x="112" y="18" fontSize="12" textAnchor="middle" fontWeight="700" fill="currentColor">{"5 ns"}</text>
+  <text x="202" y="18" fontSize="12" textAnchor="middle" fill="currentColor">{"10 ns"}</text>
+  <text x="292" y="18" fontSize="12" textAnchor="middle" fill="currentColor">{"15 ns"}</text>
+  <text x="67" y="36" fontSize="11" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"no events"}</text>
+  <text x="157" y="36" fontSize="11" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"no events"}</text>
+  <text x="247" y="36" fontSize="11" textAnchor="middle" fill="currentColor" fillOpacity="0.8">{"no events"}</text>
+  <line x1="112" y1="53" x2="8" y2="70" className="fig-fx stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 3" strokeOpacity="0.55" />
+  <line x1="112" y1="53" x2="228" y2="70" className="fig-fx stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 3" strokeOpacity="0.55" />
+  <rect x="6" y="70" width="224" height="128" rx="8" className="fill-card" stroke="none" />
+  <rect x="6" y="70" width="224" height="128" rx="8" fill="url(#f3a-todo-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="6" y="70" width="224" height="128" rx="8" fill="none" className="stroke-fig-cyan" strokeWidth="2.5" data-fig-focus="due-now-list" />
+  <rect x="7.3" y="71.3" width="221.4" height="125.4" rx="6.8" fill="none" stroke="url(#f3a-todo-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="16" y="91" fontSize="12" fontWeight="700" fill="currentColor">{"Due now: t = 5 ns"}</text>
+  <text x="16" y="113" fontSize="11.5" fill="currentColor">{"✓ one task done"}</text>
+  <text x="16" y="132" fontSize="11.5" fill="currentColor">{"✓ another task done"}</text>
+  <line x1="21" y1="138" x2="21" y2="166" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 3" markerEnd="url(#f3a-todo-s-arrow)" />
+  <text x="31" y="155" fontSize="11" fill="currentColor" fillOpacity="0.85">{"it adds an item: same time"}</text>
+  <text x="16" y="186" fontSize="11.5" fill="currentColor">{"✓ new item done before the jump"}</text>
+  <path d="M230,104 C252,104 254,74 207,55" fill="none" className="stroke-current" strokeWidth="1.75" strokeDasharray="4 3" markerEnd="url(#f3a-todo-s-arrow)" strokeOpacity="0.8" />
+  <text x="240" y="128" fontSize="11.5" fontWeight="600" fill="currentColor">{"list empty:"}</text>
+  <text x="240" y="143" fontSize="11.5" fill="currentColor">{"jump straight"}</text>
+  <text x="240" y="158" fontSize="11.5" fill="currentColor">{"to the next"}</text>
+  <text x="240" y="173" fontSize="11.5" fill="currentColor">{"due time"}</text>
+  <rect x="6" y="216" width="320" height="30" rx="6" className="fill-card" stroke="none" />
+  <rect x="6" y="216" width="320" height="30" rx="6" fill="url(#f3a-todo-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="6" y="216" width="320" height="30" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="7.3" y="217.3" width="317.4" height="27.4" rx="4.8" fill="none" stroke="url(#f3a-todo-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="166" y="235.5" fontSize="11" textAnchor="middle" fill="currentColor">{"Where it breaks: \"now\" has ordered stages (F3B)"}</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">◇ Conceptual illustration. Simulation time is a list of due times, not a ticking clock. The list due now is emptied first, including anything new it adds for now, and only then does time jump. Nothing is checked in the gaps.</figcaption>
 </figure>
 
