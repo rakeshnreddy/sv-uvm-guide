@@ -31,7 +31,7 @@ Lesson: "Procedural Code and Flow Control" (the F2C index page). Plan and result
 | Job | State |
 |---|---|
 | `process-views` | in progress |
-| `timing-control-explorer` | in progress |
-| `fsm-edge-stepper` | not started |
+| `timing-control-explorer` | done: visuals 7, 23 and 25 pass their `--only` gates (11 of 11 each); the F3A embed passes before and after and is pixel-identical; heights unchanged; 21 of 21 unit tests, none changed. Commits `d1c91762`, `33449d70` |
+| `fsm-edge-stepper` | in progress |
 | `event-region-game` | not started |
 | `lesson-figures-1` | in progress |

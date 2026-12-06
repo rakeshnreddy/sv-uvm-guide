@@ -133,8 +133,9 @@ export function RegionRungBadge({ region, children }: { region: StepRegion; chil
             <span
               key={r}
               className={cn(
-                "block h-[3px] w-3 rounded-[1px]",
-                r !== rung ? "bg-fig-generic opacity-40" : readOnly ? "bg-fig-slate" : "bg-fig-cyan",
+                "block w-3 rounded-[1px]",
+                // The other rungs: thin neutral lines; the step's rung: a thick bar in its region's colour.
+                r !== rung ? "my-px h-px bg-fig-generic" : readOnly ? "h-[3px] bg-fig-slate" : "h-[3px] bg-fig-cyan",
               )}
             />
           ))}
@@ -324,9 +325,9 @@ export function ProcessLanes({
               <rect
                 key={`track-${lane.pid}`}
                 aria-hidden
-                x={x0 - 6}
+                x={x0 - 3}
                 y={y - 8}
-                width={x1 - x0 + 12}
+                width={x1 - x0 + 9}
                 height={16}
                 rx={8}
                 className="fig-fx fig-well stroke-fig-generic"

@@ -103,11 +103,11 @@ The gate reads the focal part of a lesson that is not frozen from the source: `f
 
 **None named.** These lines are what the gate reads. Keep each id's line number equal to the visual's line in the current lesson file.
 
-- EventRegionGame@342 — no focal part: nine regions of equal standing until the learner answers; marking one would give the answer away, and after an answer the correct region and a wrong pick are states
-- drawing@528 — no focal part: three resume lines of equal standing, one per join keyword
-- sequence@800 — no focal part: the caption is about an order of forks and endings between five processes, a flow, and the one error message is already a state
-- ForkJoinVisualizer@863 — no focal part: the learner has to find the line that kills the monitor; marking a part first would give the answer away, and after a pick the chosen line is a state
-- timing@1051 — no focal part: four wake edges of equal standing, marked ✓ at edges 0, 2, 3 and 5
+- EventRegionGame@358 — no focal part: nine regions of equal standing until the learner answers; marking one would give the answer away, and after an answer the correct region and a wrong pick are states
+- drawing@544 — no focal part: three resume lines of equal standing, one per join keyword
+- sequence@837 — no focal part: the caption is about an order of forks and endings between five processes, a flow, and the one error message is already a state
+- ForkJoinVisualizer@900 — no focal part: the learner has to find the line that kills the monitor; marking a part first would give the answer away, and after a pick the chosen line is a state
+- timing@1088 — no focal part: four wake edges of equal standing, marked ✓ at edges 0, 2, 3 and 5
 
 ## Lesson-file edits, not applied
 
