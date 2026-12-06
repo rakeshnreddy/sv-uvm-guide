@@ -109,3 +109,84 @@ None.
   1440 in both themes and looked at.
 - At 390 the bars are about 20 px long, because the value column takes half the table (its header row is for
   screen readers only). It was so before; changing it reflows the notes and changes heights.
+
+## CoverageCrossExplorerVisualizer
+
+Commit `5d4f6de`. File: `src/components/visualizers/CoverageCrossExplorerVisualizer.tsx`.
+
+### Proved in
+
+| Lesson | Embed | Gate, last line |
+|---|---|---|
+| `I-SV-3A_Functional_Coverage_Fundamentals/index.mdx` | line 931, default (explore, uniform) | `PASS — every required gate passed` (second run; the first lost its browser while three browser jobs ran) |
+| `I-SV-3B_Advanced_Functional_Coverage/closure-workflow.mdx` | line 147, `mode="closure"` | `PASS — every required gate passed` |
+| `I-SV-3B_Advanced_Functional_Coverage/index.mdx` | line 259, `initialStimulus="biased"` | `PASS — every required gate passed` |
+| `B-AXI-6_AXI_Verification_Performance/index.mdx` | line 1883, `mode="closure"` | `PASS — every required gate passed` |
+| `E-AI-1_AI_Driven_Verification/index.mdx` | line 134, `initialStimulus="biased"` | `PASS — every required gate passed` |
+| same | line 189, `mode="closure"` | `PASS — every required gate passed` |
+
+All six are unmodified runs. No `REVIEW G14` and no `KIT NOTE` line in any run; G2 finds 0 word differences in
+every lesson. Also looked at by hand, before and after, at 390 and 1440 in both themes:
+`/practice/visualizations/coverage-analyzer` (default props, 12 operated states).
+
+### Idea and focal part
+
+The embeds have no caption; the idea is in the prose and the component's own words.
+
+- Explore, uniform (3A 931): closure is a coupon-collector problem; the last holes take longest. Focal: the cell
+  the component's own line names ("Rarest bin: …"), shown only after the prediction is revealed
+  (`data-fig-focus="rarest-bin"`), so the drawing never gives the answer away.
+- Explore, biased (3B index 259, E-AI-1 134): the rarest bin sets the pace. Focal: `<high,auto[BURST]>`, a dashed
+  hole until it is hit, an emerald cell after.
+- Closure (closure-workflow 147, B-AXI-6 1883, E-AI-1 189): one cross cell has probability 0 and the right fix
+  depends on the spec. Focal: the hole `<high,burst>` in the first sentence (`data-fig-focus="hole"`).
+
+### What changed and why
+
+- Both frames are the standard panel. The cross grid sits in a recessed well and its cells are objects whose paint
+  says their state: a covered bin is emerald (goal met) with its hit count as text; a hole is neutral glass with a
+  dashed outline (it was amber, which means testbench or prediction; a hole is not an error either);
+  `illegal_bins` is rose and lifts to full strength once it has run-time errors; `ignore_bins` is a neutral hatch
+  (it was slate, which means logic 0); the cell hit on this step keeps a cyan ring. Row and column headers are
+  solid neutral glass, so a dashed outline now means only "hole".
+- The coverage curve is a lit indigo trace on a screen, with the 100% line emerald, the cursor amber (as its
+  caption says) and the error marks rose. Its labels no longer scale with the drawing: about 11.5 px at 390 (they
+  were about 9 px) and no smaller than before at 1440.
+- Readouts are neutral glass; the chosen fix in the closure challenge is a lit cyan object, the others an outline.
+- Not changed: every word, value, control, test id and ARIA attribute. The pickers, prediction card, playback
+  controls, hint ladder and code panels are kit parts. Each cell button now sits in a one-cell wrapper so the
+  focal outline can be drawn over it.
+
+### Heights
+
+After equals before and the reserved height in all 24 measurements (6 embeds, 4 bands), 0 px difference: explore
+2050 / 2050 / 2030 / 2771 (3A; desktop / mid / tablet / phone) and 2122 / 2122 / 2102 / 2915 (3B index, E-AI-1);
+closure 580 / 580 / 660 / 909. All 432 AFTER captures have the same height as BEFORE. The instance that was
+already more than 4 px off on `I-SV-3B_Advanced_Functional_Coverage/index` (phone) is another component.
+
+### Test expectations changed
+
+None. `tests/components/CoverageCrossExplorerVisualizer.test.tsx`: 9 of 9 pass. `eslint` clean.
+
+### Lesson-file edits requested
+
+None.
+
+### Kit requests
+
+- `src/components/visual-system/PredictionPrompt.tsx` still paints the prediction card and its verdicts with
+  literal palette amber and emerald (same request as above).
+
+### Unresolved
+
+- With the uniform stimulus six cells tie as rarest (8.3% each). The focal cell is the first, the one the
+  component's own "Rarest bin" line names. A reviewer may prefer no focal cell for a tie.
+- A focal hole has no hue (a hole has no protected meaning), so it stands out by a heavier dashed outline, a
+  raised shadow and bold text; it is quieter than a focal covered cell.
+- The coverage curve was cyan (active) and is indigo (a value over samples). It has no protected meaning of its
+  own; a reviewer may prefer a neutral trace.
+- In closure mode at 390 the dashed outline around `<high,burst>` sits about 1 px from the neighbouring words,
+  the price of keeping the sentence's wrapping, and so the height, exactly as before.
+- The capture tool's `--states all` does not reveal the prediction, play the run or choose a fix. Those states
+  were captured with a separate script before the first edit and after the last (practice page, 3A, 3B index,
+  closure-workflow) and compared; heights are equal in every state.
