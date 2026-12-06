@@ -19,6 +19,11 @@ import { defineConfig } from '@playwright/test';
  * The two modes use different ports so a server left running in one mode is
  * never reused by the other. scripts/run-e2e-tests.cjs applies the same rules
  * to its build step; keep the two in step.
+ *
+ * E2E_EXTERNAL_BASE_URL (local use only, never set in CI): run the specs against
+ * a server that is already running elsewhere, such as the deployed site. The
+ * config then starts no web server and every spec sees that URL as its base.
+ * Only anonymous-mode specs make sense there.
  */
 export type E2eMode = 'anonymous' | 'accounts';
 
@@ -90,8 +95,15 @@ export function buildE2eServerEnv(mode: E2eMode, source: SourceEnv = process.env
   };
 }
 
+/** The external server to test instead of starting one, or undefined (the default, and CI). */
+export function externalBaseUrl(source: SourceEnv = process.env): string | undefined {
+  const value = nonEmpty(source.E2E_EXTERNAL_BASE_URL)?.trim();
+  return value ? value.replace(/\/+$/, '') : undefined;
+}
+
 const mode = resolveE2eMode();
-const baseURL = e2eBaseUrl(mode);
+const external = externalBaseUrl();
+const baseURL = external ?? e2eBaseUrl(mode);
 const serverEnv = buildE2eServerEnv(mode);
 
 // Specs and fixtures run in this process and its workers: tell them where the
@@ -103,12 +115,14 @@ if (mode === 'accounts') {
 
 export default defineConfig({
   testDir: './tests/e2e',
-  webServer: {
-    command: `node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port ${E2E_PORTS[mode]}`,
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    env: serverEnv,
-  },
+  webServer: external
+    ? undefined
+    : {
+        command: `node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port ${E2E_PORTS[mode]}`,
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        env: serverEnv,
+      },
   timeout: 120 * 1000,
   use: {
     baseURL,

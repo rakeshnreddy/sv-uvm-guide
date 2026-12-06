@@ -256,6 +256,12 @@ describe('Security Configuration', () => {
       expect(env.AUTH_TEST_TOKEN).toBe('local-browser-test-token-at-least-32-characters');
     });
 
+    it('targets an external server only when E2E_EXTERNAL_BASE_URL is set', () => {
+      expect(config.externalBaseUrl({})).toBeUndefined();
+      expect(config.externalBaseUrl({ E2E_EXTERNAL_BASE_URL: '  ' })).toBeUndefined();
+      expect(config.externalBaseUrl({ E2E_EXTERNAL_BASE_URL: 'https://example.test/' })).toBe('https://example.test');
+    });
+
     it('wires the computed env, port and base URL into the default export', () => {
       const mode = config.resolveE2eMode();
       const baseURL = config.e2eBaseUrl(mode);
