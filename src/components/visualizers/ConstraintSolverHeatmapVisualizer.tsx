@@ -115,6 +115,34 @@ export const HEATMAP_ASSUMPTIONS = [
   "The sampled histogram draws from the exact distribution with a seeded PRNG. It shows sampling noise, not a particular simulator's random generator.",
 ];
 
+// Figure look (DESIGN.md section 14): lit objects in their role's hue, neutral glass for parts with no role.
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part sits higher: shadow offset 7 instead of 3. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const cyanFull = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+const amberFull = "bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))]";
+const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+const emeraldFull = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
+/** A part at rest takes 40% of its hue's body alphas. */
+const emeraldRest = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const tealFull = "bg-[linear-gradient(180deg,hsl(var(--fig-teal-body)/var(--fig-obj-top)),hsl(var(--fig-teal-body)/var(--fig-obj-bottom)))]";
+const tealRest = "bg-[linear-gradient(180deg,hsl(var(--fig-teal-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-teal-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+/**
+ * A legal cell's probability is an ordered quantity, so it takes the fuchsia ramp (five steps, more is further
+ * from the page), always with its value printed on it and at full strength whatever is selected. The step's body
+ * fills the cell; its full ramp colour is the outline and a 3 px cap on the top edge, so neighbouring steps differ.
+ */
+const RAMP_CELL: Record<1 | 2 | 3 | 4 | 5, string> = {
+  1: "border-fig-ramp-1 bg-[linear-gradient(180deg,hsl(var(--fig-ramp-1-body)/var(--fig-obj-top)),hsl(var(--fig-ramp-1-body)/var(--fig-obj-bottom)))]",
+  2: "border-fig-ramp-2 bg-[linear-gradient(180deg,hsl(var(--fig-ramp-2-body)/var(--fig-obj-top)),hsl(var(--fig-ramp-2-body)/var(--fig-obj-bottom)))]",
+  3: "border-fig-ramp-3 bg-[linear-gradient(180deg,hsl(var(--fig-ramp-3-body)/var(--fig-obj-top)),hsl(var(--fig-ramp-3-body)/var(--fig-obj-bottom)))]",
+  4: "border-fig-ramp-4 bg-[linear-gradient(180deg,hsl(var(--fig-ramp-4-body)/var(--fig-obj-top)),hsl(var(--fig-ramp-4-body)/var(--fig-obj-bottom)))]",
+  5: "border-fig-ramp-5 bg-[linear-gradient(180deg,hsl(var(--fig-ramp-5-body)/var(--fig-obj-top)),hsl(var(--fig-ramp-5-body)/var(--fig-obj-bottom)))]",
+};
+/** The ramp step of a legal cell: its share of the largest cell probability, in fifths. */
+const rampStep = (p: number, maxP: number) => Math.min(5, Math.max(1, Math.ceil((5 * p) / maxP - 1e-9))) as 1 | 2 | 3 | 4 | 5;
+
 const pct = (p: number) => formatPercent(p);
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 const withFraction = (p: number) => (p === 0 || p === 1 ? pct(p) : `${pct(p)} (${toFraction(p)})`);
@@ -397,7 +425,6 @@ function SolutionGrid({ result }: { result: SolveResult }) {
             {Array.from({ length: SIDE }, (_, x) => {
               const sol = byKey.get(`${x},${y}`);
               const isFocus = focus.x === x && focus.y === y;
-              const alpha = sol && maxP > 0 ? 0.1 + 0.55 * (sol.probability / maxP) : 0;
               return (
                 <div
                   key={x}
@@ -410,11 +437,13 @@ function SolutionGrid({ result }: { result: SolveResult }) {
                   aria-label={describe(x, y)}
                   onFocus={() => setFocus({ x, y })}
                   onClick={() => setFocus({ x, y })}
-                  style={sol ? { backgroundColor: `rgba(6, 182, 212, ${alpha.toFixed(3)})` } : undefined}
                   className={cn(
                     "flex h-9 min-w-0 items-center justify-center rounded-[3px] font-mono text-xs tabular-nums outline-none sm:text-[11px] [font-variant-ligatures:none]",
-                    sol ? "border border-cyan-500/40 text-foreground" : "border border-dashed border-border/60 bg-muted/20 text-muted-foreground",
-                    isFocus && "ring-2 ring-amber-500 ring-offset-1 ring-offset-background",
+                    sol && maxP > 0
+                      ? ["border border-t-[3px] text-foreground", RAMP_CELL[rampStep(sol.probability, maxP)], rim]
+                      : "border border-dashed border-border/60 bg-muted/20 text-muted-foreground",
+                    // The reading cursor: a neutral outline in the foreground colour, outside the cell, so the cell keeps its ramp step.
+                    isFocus && "outline outline-2 outline-offset-1 outline-foreground",
                   )}
                 >
                   {sol ? cellText(sol.probability) : <span aria-hidden>·</span>}
@@ -442,7 +471,7 @@ function SolutionGrid({ result }: { result: SolveResult }) {
 
 const RUN_CHOICES = ["100", "1000", "10000"] as const;
 
-function MarginalTable({ result }: { result: SolveResult }) {
+function MarginalTable({ result, asked }: { result: SolveResult; asked?: number }) {
   const [runs, setRuns] = useState<(typeof RUN_CHOICES)[number]>("1000");
   const [round, setRound] = useState(0);
   const exact = marginal(result, "x");
@@ -466,7 +495,7 @@ function MarginalTable({ result }: { result: SolveResult }) {
         <button
           type="button"
           onClick={() => setRound((n) => n + 1)}
-          className="min-h-10 rounded-lg border border-sky-500/60 bg-sky-500/10 px-3 text-sm font-medium text-foreground hover:bg-sky-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn("min-h-10 rounded-lg border border-fig-generic px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", quietBody, rim)}
         >
           Run randomize() {Number(runs).toLocaleString("en-US")} times
         </button>
@@ -488,13 +517,28 @@ function MarginalTable({ result }: { result: SolveResult }) {
           {[...exact.entries()].map(([x, p]) => {
             const count = sampled?.get(x) ?? 0;
             const freq = sample ? count / sample.runs : 0;
+            const focal = x === asked;
             return (
               <tr key={x} className="border-t border-border/50">
-                <th scope="row" className="py-1 text-left font-mono font-medium">{x}</th>
+                <th scope="row" className={cn("py-1 text-left font-mono font-medium", focal && "font-semibold text-foreground")}>{x}</th>
                 <td className="py-1 pr-2">
                   <div className="flex items-center gap-2">
-                    <div className="h-3 min-w-0 flex-1">
-                      <div className="h-3 rounded-sm border border-dashed border-teal-500/80" style={{ width: `${(p / maxP) * 100}%` }} />
+                    {/*
+                      The exact bar is the expected value (teal, dashed, as its EXP chip). The value the prediction asks
+                      about (x = 0) is the focal part: full strength, a 2 px outline, raised. When it is never generated,
+                      its empty track is drawn as a dashed 2 px slot instead.
+                    */}
+                    <div
+                      data-fig-focus={focal && p <= 0 ? "asked-value" : undefined}
+                      className={cn("h-3 min-w-0 flex-1", focal && p <= 0 && "rounded-sm border-2 border-dashed border-fig-teal")}
+                    >
+                      {focal && p <= 0 ? null : (
+                        <div
+                          data-fig-focus={focal ? "asked-value" : undefined}
+                          className={cn("h-3 rounded-sm border-dashed border-fig-teal", focal ? ["border-2", tealFull, focalRim] : ["border", tealRest, rim])}
+                          style={{ width: `${(p / maxP) * 100}%` }}
+                        />
+                      )}
                     </div>
                     <span className="w-12 shrink-0 text-right font-mono tabular-nums">{pct(p)}</span>
                   </div>
@@ -571,7 +615,7 @@ function CorePanel({ built }: { built: Built }) {
       <ul className="space-y-1 text-sm">
         {result.core.map((m) => (
           <li key={m.clause.id}>
-            <span aria-hidden className="text-rose-700 dark:text-rose-300">✕ </span>
+            <span aria-hidden className="text-fig-rose-text">✕ </span>
             <code className="font-mono [font-variant-ligatures:none]">{m.clause.source}</code>
             <span className="text-muted-foreground">
               {m.removalFixes ? " · switching only this off makes randomize() succeed" : " · switching only this off is not enough: another conflict remains"}
@@ -597,17 +641,37 @@ function ResultView({ built, scenario }: { built: Built; scenario: Scenario }) {
   if (result.status === "unsat") {
     return (
       <div className="space-y-3">
-        <p className="rounded-lg border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-800 dark:text-rose-200" aria-live="polite">
+        <p
+          data-fig-focus="conflict"
+          className={cn("rounded-lg border-2 border-fig-rose bg-clip-padding px-[11px] py-[7px] text-sm font-medium text-foreground", roseFull, focalRim)}
+          aria-live="polite"
+        >
           ✕ randomize() returns 0: no (x, y) pair satisfies every enabled constraint. x and y keep their previous values (§18.6.3).
         </p>
-        <CorePanel built={built} />
+        {/* The conflict sits in the same recessed well as the solution space; its padding is taken back by its margin. */}
+        <div className="flow-root">
+          <div data-fig-art="" className="fig-stage -m-2 rounded-xl bg-[hsl(var(--fig-well))] shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow))]">
+            <CorePanel built={built} />
+          </div>
+        </div>
       </div>
     );
   }
   const ordered = result.stages.length > 1;
+  // "Will randomize() succeed?" asks about the verdict; every other scenario asks how likely x == 0 is.
+  const verdictAsked = scenario.question === "success";
   return (
     <div className="space-y-4">
-      <p className="rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-800 dark:text-emerald-200" aria-live="polite">
+      <p
+        data-fig-focus={verdictAsked ? "verdict" : undefined}
+        className={cn(
+          "rounded-lg text-sm font-medium",
+          verdictAsked
+            ? ["border-2 border-fig-emerald bg-clip-padding px-[11px] py-[7px] text-foreground", emeraldFull, focalRim]
+            : ["border border-fig-emerald px-3 py-2 text-fig-emerald-text", emeraldRest, rim],
+        )}
+        aria-live="polite"
+      >
         ✓ randomize() succeeds: {result.solutions.length} of 64 pairs are legal. P(x = 0) = {withFraction(px0(result))}.
       </p>
       {ordered ? (
@@ -615,12 +679,17 @@ function ResultView({ built, scenario }: { built: Built; scenario: Scenario }) {
           Solve order used: {result.stages.map((s) => `{${s.join(", ")}}`).join(" → ")} (§18.5.9).
         </p>
       ) : null}
-      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-        <div className="min-w-0">
-          <SolutionGrid result={result} />
-        </div>
-        <div className="min-w-0">
-          <MarginalTable result={result} />
+      {/* The solution space and P(x) sit in a recessed well; its padding is taken back by its margin, so nothing moves. */}
+      <div className="flow-root">
+        <div data-fig-art="" className="fig-stage -m-2 rounded-xl bg-[hsl(var(--fig-well))] shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow))]">
+          <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+            <div className="min-w-0">
+              <SolutionGrid result={result} />
+            </div>
+            <div className="min-w-0">
+              <MarginalTable result={result} asked={verdictAsked ? undefined : 0} />
+            </div>
+          </div>
         </div>
       </div>
       {scenario.id === "soft" ? <SoftStatus result={result} /> : null}
@@ -664,6 +733,7 @@ export const ConstraintSolverHeatmapVisualizer = ({ initialScenario = "coupling"
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Constraint solution-space lab"
       eyebrow="Experiment"
       title="Where does randomize() land?"
@@ -698,7 +768,7 @@ export const ConstraintSolverHeatmapVisualizer = ({ initialScenario = "coupling"
                 onClick={() => setConfig((c) => ({ ...c, enabled: { ...c.enabled, [b]: !c.enabled[b] } }))}
                 className={cn(
                   "inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [font-variant-ligatures:none]",
-                  on ? "border-cyan-500 bg-cyan-500/15 text-foreground" : "border-dashed border-border text-muted-foreground hover:bg-muted",
+                  on ? ["border-fig-cyan text-foreground", cyanFull, rim] : "border-dashed border-border text-muted-foreground hover:bg-muted",
                 )}
               >
                 <span aria-hidden>{on ? "✓" : "✕"}</span>
@@ -717,7 +787,7 @@ export const ConstraintSolverHeatmapVisualizer = ({ initialScenario = "coupling"
                 onClick={() => setConfig((c) => ({ ...c, callOn: { ...c.callOn, [t.id]: !c.callOn[t.id] } }))}
                 className={cn(
                   "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [font-variant-ligatures:none]",
-                  on ? "border-amber-500 bg-amber-500/15 text-foreground" : "border-dashed border-border text-muted-foreground hover:bg-muted",
+                  on ? ["border-fig-amber text-foreground", amberFull, rim] : "border-dashed border-border text-muted-foreground hover:bg-muted",
                 )}
               >
                 <span aria-hidden>{on ? "✓" : "+"}</span>
