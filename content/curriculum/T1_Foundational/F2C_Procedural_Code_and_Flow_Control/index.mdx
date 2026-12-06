@@ -588,33 +588,60 @@ end join`}
 
 Problem: detect the serial pattern `101` on the input `din`, counting overlapping matches, so `10101` contains two. Write it as two processes: an `always_ff` holds the state, and an `always_comb` computes the next state and the output.
 
-<svg viewBox="0 0 400 222" role="img" aria-label="State diagram of the 101 detector. Reset enters S_IDLE. S_IDLE stays on din 0 and goes to S_GOT_1 on din 1. S_GOT_1 stays on din 1 and goes to S_GOT_10 on din 0. S_GOT_10 goes to S_GOT_1 on din 1 with detected equal to 1, and to S_IDLE on din 0." style={{ width: "100%", maxWidth: 440 }}>
+<figure>
+<div className="glass-liquid fig-panel not-prose">
+<div className="fig-stage">
+<svg viewBox="0 0 400 222" role="img" aria-label="State diagram of the 101 detector. Reset enters S_IDLE. S_IDLE stays on din 0 and goes to S_GOT_1 on din 1. S_GOT_1 stays on din 1 and goes to S_GOT_10 on din 0. S_GOT_10 goes to S_GOT_1 on din 1 with detected equal to 1, and to S_IDLE on din 0." className="mx-auto block h-auto w-full max-w-[440px]">
   <defs>
+    <linearGradient id="f2c-fsm-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f2c-fsm-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f2c-fsm-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="440" height="262"><feGaussianBlur stdDeviation="2.5" /></filter>
+    <filter id="f2c-fsm-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="440" height="262"><feGaussianBlur stdDeviation="4" /></filter>
     <marker id="f2c-fsm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+      <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
+    </marker>
+    <marker id="f2c-fsm-arrow-focus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" className="fill-tier-current" />
     </marker>
   </defs>
-  <circle cx="70" cy="110" r="32" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  <circle cx="200" cy="110" r="32" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  <circle cx="330" cy="110" r="32" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  <text x="70" y="114" fontSize="11" textAnchor="middle" fill="currentColor">S_IDLE</text>
-  <text x="200" y="114" fontSize="11" textAnchor="middle" fill="currentColor">S_GOT_1</text>
-  <text x="330" y="114" fontSize="11" textAnchor="middle" fill="currentColor">S_GOT_10</text>
-  <line x1="6" y1="110" x2="37" y2="110" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="4" y="100" fontSize="10" fill="currentColor">reset</text>
-  <path d="M 58 81 C 46 40, 94 40, 82 81" fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="70" y="44" fontSize="11" textAnchor="middle" fill="currentColor">0</text>
-  <path d="M 188 81 C 176 40, 224 40, 212 81" fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="200" y="44" fontSize="11" textAnchor="middle" fill="currentColor">1</text>
-  <line x1="102" y1="110" x2="167" y2="110" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="134" y="102" fontSize="11" textAnchor="middle" fill="currentColor">1</text>
-  <line x1="232" y1="110" x2="297" y2="110" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="264" y="102" fontSize="11" textAnchor="middle" fill="currentColor">0</text>
-  <path data-fig-focus="detect-arc" d="M 316 139 C 296 172, 234 172, 214 139" fill="none" stroke="currentColor" strokeWidth="2.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="265" y="182" fontSize="10" textAnchor="middle" fill="currentColor">1 / detected = 1</text>
-  <path d="M 330 142 C 320 215, 80 215, 70 142" fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="200" y="216" fontSize="11" textAnchor="middle" fill="currentColor">0</text>
+  <g className="fig-fx fig-fx-blur" filter="url(#f2c-fsm-shadow)" aria-hidden="true">
+    <circle cx="71" cy="103" r="37" className="fig-shadow" stroke="none" />
+    <circle cx="201" cy="103" r="37" className="fig-shadow" stroke="none" />
+    <circle cx="331" cy="103" r="37" className="fig-shadow" stroke="none" />
+  </g>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2c-fsm-glow)" aria-hidden="true">
+    <path d="M 316 135 C 296 172, 234 172, 214 135" fill="none" className="stroke-tier-current" strokeWidth="7" />
+  </g>
+  <circle cx="70" cy="100" r="38" className="fill-card" stroke="none" />
+  <circle cx="70" cy="100" r="38" fill="url(#f2c-fsm-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+  <circle cx="70" cy="100" r="36.75" fill="none" stroke="url(#f2c-fsm-rim)" strokeWidth="1" className="fig-fx" />
+  <circle cx="200" cy="100" r="38" className="fill-card" stroke="none" />
+  <circle cx="200" cy="100" r="38" fill="url(#f2c-fsm-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+  <circle cx="200" cy="100" r="36.75" fill="none" stroke="url(#f2c-fsm-rim)" strokeWidth="1" className="fig-fx" />
+  <circle cx="330" cy="100" r="38" className="fill-card" stroke="none" />
+  <circle cx="330" cy="100" r="38" fill="url(#f2c-fsm-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+  <circle cx="330" cy="100" r="36.75" fill="none" stroke="url(#f2c-fsm-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="70" y="104.5" fontSize="13.5" textAnchor="middle" fill="currentColor">S_IDLE</text>
+  <text x="200" y="104.5" fontSize="13.5" textAnchor="middle" fill="currentColor">S_GOT_1</text>
+  <text x="330" y="104.5" fontSize="13.5" textAnchor="middle" fill="currentColor">S_GOT_10</text>
+  <line x1="2" y1="100" x2="30" y2="100" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="2" y="78" fontSize="13.5" fill="currentColor">reset</text>
+  <path d="M 58 64 C 44 18, 96 18, 82 64" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="70" y="20" fontSize="13.5" textAnchor="middle" fill="currentColor">0</text>
+  <path d="M 188 64 C 174 18, 226 18, 212 64" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="200" y="20" fontSize="13.5" textAnchor="middle" fill="currentColor">1</text>
+  <line x1="108" y1="100" x2="160" y2="100" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="134" y="92" fontSize="13.5" textAnchor="middle" fill="currentColor">1</text>
+  <line x1="238" y1="100" x2="290" y2="100" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="264" y="92" fontSize="13.5" textAnchor="middle" fill="currentColor">0</text>
+  <path data-fig-focus="detect-arc" d="M 316 135 C 296 172, 234 172, 214 135" fill="none" className="stroke-tier-current" strokeWidth="3" markerEnd="url(#f2c-fsm-arrow-focus)" />
+  <text x="255" y="181" fontSize="13.5" fontWeight="600" textAnchor="middle" className="fill-tier-current">1 / detected = 1</text>
+  <path d="M 338 137 Q 356 206 200 206 Q 62 206 66 139" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="200" y="220" fontSize="13.5" textAnchor="middle" fill="currentColor">0</text>
 </svg>
+</div>
+</div>
+</figure>
 
 The same machine as a table (arrow labels are the value of `din`):
 
