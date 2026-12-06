@@ -379,7 +379,8 @@ The worked example builds this environment. **Predict** from the diagram: if you
 <ArchitectureDiagram
   title="The APB4 agent connected to a register model"
   caption="Names match the code in Make It Work. apb_demo_test starts seq (an apb_rw_seq) on env.agt.sqr and calls register methods on env.regs; the map in regs converts each access with adapter.reg2bus (and the result with adapter.bus2reg) and sends the bus item to the same sqr. drv pulls items through seq_item_port and drives the bus through vif.drv_cb; mon samples through vif.mon_cb and publishes each completed transfer on ap, which agt promotes to its own ap and env connects to predictor.bus_in. predictor converts each item with adapter.bus2reg and updates the mirror in regs. The interface bus also holds the protocol assertions; dut is the completer apb_regs."
-  cellWidth={150}
+  cellWidth={164}
+  gapY={100}
   nodes={[
     { id: "test", label: "uvm_test_top", sublabel: "apb_demo_test", kind: "test", col: 0, row: 0, colSpan: 4, rowSpan: 3, container: true },
     { id: "seq", label: "seq", sublabel: "apb_rw_seq (object)", kind: "sequence", col: 0, row: 0 },
