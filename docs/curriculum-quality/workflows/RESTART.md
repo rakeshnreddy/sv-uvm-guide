@@ -9,7 +9,8 @@ The resume prompt for a new session is at the end of this block.
 
 **Resumed 2026-12-06** in one fresh session, "Week of 2026-12-06" (Opus main loop; 7% all-models and 13% Fable at the
 start; line 50%). The F2B branch is rebased and pushed at `d6ea47c6`; stage A runs in that session. The dated facts
-are in `RESUME-PROMPT.md`; this block is rewritten at the end of the week.
+are in `RESUME-PROMPT.md`; this block is rewritten at the end of the week. **The order of work after Dynamic Structures
+is now `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md`** (by kind, not lesson by lesson).
 
 **Live.** `main` = `curriculum-quality-program` = origin, at the commit that adds this block (on top of `d1635508`).
 - Checkpoint 36, `7195ee2b`: the six diagram-kit fixes.

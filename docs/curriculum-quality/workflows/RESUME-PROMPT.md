@@ -16,6 +16,10 @@ Facts checked on 2026-12-06 at the start of the week (the working session "Week 
   PROJECT-GUIDE-4-11, LOCAL-PATHS-SCRIPTS-1 and -2, FLASHCARDS-REMOVED-MODULES, LAB-M2-STREAM-AGENT), same 50%
   Gemini stop. Its first run left 18 commits (KIT-OVERLAP-CI flagged, GATE-G7-SHADE-ONLY, KIT-REQUESTS-01 to 16).
   Its branch is cut from `b8d35510`, behind the integration branch by docs commits only.
+- **Order of work changed on 2026-12-06** (the owner asked for a faster plan with less redundant work): steps 4b to
+  4e below are replaced by `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md` (figure work by kind:
+  components once, hand-drawn figures in page order, kit focal parts in one pass; backlog to zero). The owner also
+  set this session's model to Fable on 2026-12-06; workers stay on Opus.
 - Housekeeping done at the start: the stale `kit/fixes` worktree removed (its work is in checkpoint 36; the branch
   stays until the owner deletes old branches); the old dev-server entries removed from `.claude/launch.json`. The
   `sv-uvm-guide-deploy` worktree beside the main folder is unused by any script but holds an ignored `.dev.vars`, so
