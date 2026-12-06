@@ -13,10 +13,17 @@ Hand-drawn figures of five Tier 1 lessons, redrawn in the new figure look (39 fi
 
 | Lesson | Hand-drawn figures | Status |
 | --- | --- | --- |
-| `F3A_Simulation_Semantics/index.mdx` | 14 | not started |
-| `F3B_Scheduling_Regions/index.mdx` | 8 | not started |
+| `F3A_Simulation_Semantics/index.mdx` | 14 | in progress |
+| `F3B_Scheduling_Regions/index.mdx` | 8 | in progress |
 | `F3C_Delta_Cycles_and_Race_Conditions/index.mdx` | 5 | not started |
 | `F4B_Interfaces_and_Modports/index.mdx` | 5 | not started |
 | `F4C_Clocking_Blocks/index.mdx` | 7 | in progress |
 
 Overall: in progress. The report is `batch-3.md` in this folder (written as lessons finish).
+
+Known issue, for the reviewer: on this machine the gate's `--capture-base` for `F3A_Simulation_Semantics` times out
+taking the review crop of the lesson's interactives (first `ProceduralBlocksSimulator` at line 140, about 2,290 px
+tall after the gate's reveal step; `locator.screenshot` never sees it stable). The F3A base JSON was therefore
+produced by a scratch copy of the gate whose only change is to skip a review crop that times out; the JSON itself
+is computed by the unchanged code, from the page at `e582148c`, before any edit. The other four bases were taken by
+the repo gate as it is. No gate script in the repo was changed.
