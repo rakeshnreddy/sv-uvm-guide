@@ -13,12 +13,12 @@
 
 | Component | State |
 |---|---|
-| `visuals/ObjectHandleVisualizer.tsx` | not started (its last BEFORE captures are being taken) |
-| `diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx` | not started (its last BEFORE captures are being taken) |
+| `visuals/ObjectHandleVisualizer.tsx` | not started (queued) |
+| `diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx` | in progress |
 | `visualizers/CoverageCrossExplorerVisualizer.tsx` | in progress |
-| `ui/DebuggingSimulator.tsx` | not started (its last BEFORE captures are being taken) |
+| `ui/DebuggingSimulator.tsx` | not started (queued) |
 | `visuals/ConstraintSolverExplorer.tsx` | done: commit `8274f60`, gate passes in all 6 embeds |
 | `visualizers/ConstraintSolverHeatmapVisualizer.tsx` | in progress |
-| `visuals/VIPReuseVisualizer.tsx` | not started (its last BEFORE captures are being taken) |
-| `visuals/AnalysisBroadcastVisualizer.tsx` | not started (its last BEFORE captures are being taken) |
+| `visuals/VIPReuseVisualizer.tsx` | not started (queued) |
+| `visuals/AnalysisBroadcastVisualizer.tsx` | not started (queued) |
 | `exercises/SequencerArbitrationSandbox.tsx` | not started (after the handshake diagram, whose parts it reuses) |
