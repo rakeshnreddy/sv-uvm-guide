@@ -8,7 +8,6 @@
     "content/curriculum/T3_Advanced/B-AHB-1_AHB_Design_Timing_Mechanics/index.mdx | label-on-line | edge \"HADDR, control, HWDATA\" (m → s2) / edge (dec → mux)",
     "content/curriculum/T3_Advanced/B-AHB-3_AHB_Verification/index.mdx | edge-through-node | edge \"HREADYOUT_1\" (s1 → mux) / node \"s2\"",
     "content/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index.mdx | label-on-line | edge \"AR, RREADY\" (drv → vif) / edge \"ARREADY, R\" (rsp → vif)",
-    "content/curriculum/T4_Expert/E-CUST-1_UVM_Methodology_Customization/index.mdx | label-on-border | edge \"forks\" (rc-node → rc-exec) / container \"rc-sched\"",
     "content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx | label-on-border | edge \"burst_seen\" (mon_bfm → mon) / container \"hvl\"",
     "content/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index.mdx | label-on-border | edge \"write_burst\" (drv → drv_bfm) / containers \"hvl\", \"agt\", \"hdl\"",
     "content/curriculum/T4_Expert/E-INT-1_Integrating_UVM_with_Formal_Verification/index.mdx | container-label-overflow | container \"env\" (\"UVM environment (classes)\")",
