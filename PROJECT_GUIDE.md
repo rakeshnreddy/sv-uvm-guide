@@ -102,69 +102,62 @@ Around the lessons:
 - **Other practice:** interactive models and exercises under `/practice` and `/exercises`, flashcards, the expert index (`/curriculum/expert-index`) and interview prep (`/interview-prep`).
 
 ## 4. Learning Blueprint & Recommended Resources
-- **SystemVerilog fundamentals:**
-  - *SystemVerilog for Verification* (Spear & Tumbush) – definitive language primer.
-  - Siemens Verification Academy SV track – free vendor-backed video curriculum.
-  - Doulos tutorials & Sunburst Design papers – focused guidance on interfaces, CDC, assertions.
-- **UVM methodology:**
-  - *UVM Cookbook* and Accellera user guide – canonical library behaviors.
-  - Verification Academy UVM courses & DVCon papers – advanced factory, phasing, and register techniques.
-  - Blogs/podcasts (Verification Gentleman, AgileSoC) – applied tips and war stories.
-- **Deliberate practice:**
-  - Scaffold labs with simulation tool checklists.
-  - Blend constrained-random and directed tests; tie coverage bins back to verification plan items.
-  - Maintain a personal debugging log (issue → hypothesis → fix) to reinforce lessons.
+- **Primary standards & reference library:** The checked reference list lives in [src/lib/resources.ts](src/lib/resources.ts) and renders at `/resources` (`src/app/(learning)/resources/page.tsx`):
+  - **Standards:** IEEE 1800-2023 (SystemVerilog), IEEE 1800.2-2020 (UVM), and Accellera `uvm-core` (`2020.3.1` in CI).
+  - **AMBA specifications:** Arm IHI 0022 (AXI), IHI 0033 (AHB), IHI 0024 (APB), IHI 0051 (AXI-Stream), and IHI 0050 (CHI).
+  - **Free tools:** Verilator, Icarus Verilog, EDA Playground, cocotb, pyuvm, riscv-dv, GTKWave, Surfer, Verible, and sv-tests.
+- **Structured progression:** Three routes (Junior, Practitioner, Expert) in `src/lib/learning-paths.ts` map modules onto the M0–M8 testbench milestone ladder ([tb-mastery-progression.md](docs/audit/2026-10-03-learning-outcomes/tb-mastery-progression.md)) and project briefs on `/projects`.
+- **Deliberate practice:** Pair lessons with the 30 manifest-backed labs under `content/curriculum/labs/`, model-backed interactives on `/practice`, spaced-repetition flashcards on `/dashboard/review`, and interview banks on `/interview-prep`.
 
 ## 5. Authoring Standards
-Use this structure for each curriculum topic (H2 order is mandatory):
-1. **Quick Take** – crisp definition, why it matters, analogy (`**The Analogy:**`).
-2. **Build Your Mental Model** – mechanics, visuals, common pitfalls with `###` subsections.
-3. **Make It Work** – runnable walkthrough, step-by-step checklist.
-4. **Push Further** – advanced patterns, methodology insights.
-5. **Practice & Reinforce** – quizzes, flashcards, labs, AI prompts (bullet list).
-6. **References & Next Topics** – cite primary sources, link prerequisites/follow-ups.
-
-Additional rules:
-- Do not add explicit `#` H1 in MDX (provided by layout).
-- Bold the first appearance of key terms and UI labels; use inline code for keywords/commands.
-- Embed runnable examples (` ```systemverilog`) and mark partial snippets (`// snippet`).
-- Provide at least one visual per major section (diagram, chart, animation). If pending, leave `*Visual coming soon*` placeholder.
-- Required front matter keys: `title`, `description`, `flashcards`; add `tags` when useful.
-- Definition of Done: template followed, runnable example + practice element included, checklist present, references mapped to blueprint resources, lint/tests run, SME review requested.
+- **Rubric & depth ladder:** Follow [docs/curriculum-quality/README.md](docs/curriculum-quality/README.md) (rubric R1–R9, severities S1–S4, concept completeness checklist, and Core / Practitioner / Expert layering).
+- **Mandatory H2 order** (starter scaffold in [docs/topic-template.mdx](docs/topic-template.mdx)):
+  1. **Quick Take** – What it is, Why it matters, **The Analogy** (with limits), 3–5 measurable objectives, and **Before you start** prerequisites.
+  2. **Build Your Mental Model** – progressive core-to-practitioner explanation, accurate visuals, and explicit pitfalls.
+  3. **Make It Work** – compilable IEEE 1800-2023 / IEEE 1800.2 worked example with expected output, how-to steps, and a checklist.
+  4. **Push Further** – expert subsections (`### Expert: ...`) covering LRM corner cases, tool caveats, methodology trade-offs, scale, and interview angles.
+  5. **Practice & Reinforce** – retrieval quiz (4+ questions), matching flashcards, and a hands-on element (kata, exercise, lab link, or debug challenge).
+  6. **References & Next Topics** – primary sources with verified clause numbers, prerequisites, related lessons, and the generated Next link.
+- **Frontmatter & MDX rules:** Omit explicit `#` H1 headings (provided by layout); wrap bare `<` and `<=` in prose in backticks. `scripts/validate-content-manifests.mjs` validates frontmatter (`title`, `description`, `flashcards` or `flashcardId`, plus optional `order`, `tier`, `components`, `conceptLinking`, and `sources`).
+- **Code & validation:** Write compilable IEEE 1800-2023 / `uvm-core` units (tagged `// compile` where checked by `scripts/compile-sv.mjs`) or mark partial blocks `// snippet`, using 2-space indentation, `logic`, `always_ff` with `<=`, `always_comb` with `=`, and UVM factory creation (`::type_id::create`). Check edited lessons with `node scripts/check-mdx.mjs` (0 errors), `npm run validate:content`, and `npm run validate:flashcards`.
 
 ## 6. Visual & Interaction Guidelines
-- **Palette:** navy base (`#050B1A`), glass surfaces (`rgba(20,33,61,0.65)` with blur), neon cyan accent (`#64FFDA`), warm CTA accent (`#FFCA86`), gradient hero (`linear-gradient(120deg, #64FFDA 0%, #7C4DFF 100%)`).
-- **Typography:** `Cal Sans` (display), `Inter` (body), `JetBrains Mono` (code). Cap body line length at ~70 characters.
-- **Glass cards:** 24px radius, 1px translucent border, `backdrop-filter: blur(18px)`, shadow `0 20px 45px rgba(15,24,45,0.45)`.
-- **Content density:** Max 3–4 sentences per paragraph; break long sections with callouts, diagrams, or accordions.
-- **Motion:** Subtle translateY(-4px) hover, fade/slide reveals (0.4s ease-out). Respect reduced motion preferences.
-- **Utilities:** Provide shared Tailwind tokens/utilities for colors, shadows, blur, and gradient dividers.
-- **Assets:** Store SVGs/backgrounds under `public/visuals/`; maintain design token parity with Figma or JSON exports.
+- **Design contract:** The UI follows "the verification bench" contract in [DESIGN.md](docs/planning/site-design-refresh-2026-11-10/DESIGN.md), implemented with semantic HSL tokens in `src/app/globals.css` and `tailwind.config.ts`.
+- **Modes, colour & glass:** Two modes (`light` and `dark`, plus `system` via `src/components/providers/ThemeProvider.tsx`, keyed on `data-theme`), one sky accent (`--primary`), four tier colours (`--tier-1` teal, `--tier-2` blue, `--tier-3` violet, `--tier-4` amber), and always-dark code surfaces (`--code-surface`). Floating chrome uses blurred glass (`glass`), secondary panels use quiet glass (`glass-quiet`), and running lesson prose and code stay on solid surfaces. WCAG AA contrast is enforced by `tests/app/theme-contrast.test.ts`.
+- **Typography & signature:** Self-hosted **IBM Plex Sans** (latin + greek, weights 400/500/600; bold mapped to 600) and **JetBrains Mono** (ligatures disabled), loaded by `src/app/fonts.ts` from `public/fonts/`. Module codes and milestone IDs render via `src/components/ui/SignalTag.tsx`.
+- **Motion:** Single easing curve `cubic-bezier(0.22, 1, 0.36, 1)` (150–300 ms); surface/colour hover changes only (no lift or scroll-triggered reveals); full `prefers-reduced-motion` support.
+- **Instructional visuals & diagram kit:** Follow [visual-language.md](docs/visual-learning/visual-language.md) (see also [rebuild-plan.md](docs/visual-learning/rebuild-plan.md) and [FIGURES-PLAN.md](docs/planning/site-design-refresh-2026-11-10/FIGURES-PLAN.md)). Behavioural visuals run on pure tested models in `src/lib/` (such as `src/lib/sv-scheduler-model.ts`), declare fidelity, pair colour encodings in `src/components/visual-system/visual-language.ts` with non-colour cues, and never autoplay. Static MDX figures use `<ArchitectureDiagram>`, `<TimingDiagram>`, and `<SequenceDiagram>` from `src/components/mdx/DiagramKit.tsx`, validated by `tests/lib/diagram-kit-content.test.ts`.
 
 ## 7. Data & Security Snapshot
-- User documents are keyed by Firebase Auth UID; learners may read/write only their own profile and sub-collections (`progress`, `flashcardProgress`, `exerciseScores`).
-- Topic/resource collections are read-only from the client; writes occur via admin tooling.
-- Default rule stance is deny-unless-allowed. Incorporate validation checks on `request.resource.data` in production.
-- Introduce admin custom claims for elevated access and test rules with the Firebase emulator before deploying.
+- **No-login deployment & browser storage:** The Cloudflare Workers deployment (`wrangler.jsonc`, `open-next.config.ts`, [docs/deploy/cloudflare.md](docs/deploy/cloudflare.md)) runs with all build-time feature flags off (`src/tools/featureFlags.ts`, `src/lib/site-features.ts`, `src/lib/persistence/accounts.ts`). Lessons, labs, `/dashboard`, `/dashboard/review`, `/dashboard/notebook`, `/assessment`, and `/settings` are prerendered static shells. Learner progress, lab workspaces, flashcard schedules, notes, quiz/placement results, and practised interview items are stored in browser `localStorage` via `src/lib/learner-store/keys.ts` and `src/lib/learner-store/record.ts`, with validated JSON export, import, and reset in `src/lib/learner-store/backup.ts` (exposed on `/settings`).
+- **Dormant server accounts & PostgreSQL schema:** Optional server persistence uses NextAuth (`src/lib/auth.ts`: Google OAuth, or a token-gated `test-credentials` provider outside production when `AUTH_TEST_MODE=true`) and PostgreSQL via Prisma (`prisma/schema.prisma`, lazy client in `src/lib/prisma.ts`, covering `User`, `LessonProgress`, `Flashcard`, `LabAttempt`, `AssessmentAttempt`, `AssessmentResponse`, `Activity`, `Goal`, `Review`, `SimulationJob`, `Certification`, `Lab`, and `Quiz`). `src/app/api/auth/[...nextauth]/route.ts` is guarded by `isServerPersistenceConfigured()` in `src/server/persistence-gate.ts` (requiring `NEXT_PUBLIC_FEATURE_FLAG_ACCOUNT_UI`, `DATABASE_URL`, a sign-in provider, and `NEXTAUTH_SECRET` or `SESSION_SECRET`); while closed, `/api/auth/session` answers `200 {}`, `/api/auth/_log` answers `204`, and other auth paths answer `404`. `SERVER_SYNC_READY` in `src/lib/persistence/accounts.ts` is `false`, and `src/contexts/AuthContext.tsx` returns a signed-out constant when accounts are off so pages make no session requests.
+- **Gated legacy Firebase imports:** `src/lib/firebase.ts` (falling back to `src/lib/firebaseConfig.mock.ts` when Firebase public environment variables are unset) is still imported by `src/app/(learning)/community/CommunityPageClient.tsx` (loaded by `src/app/(learning)/community/page.tsx`) and `src/app/(learning)/community/post/[postId]/page.tsx`. Both routes return `404` unless `SITE_FEATURES.community` (requiring both `community` and `accountUI` flags) is enabled.
+- **Secrets:** Keep local secrets out of git; manage production Worker secrets with `wrangler secret put` as documented in [docs/deploy/cloudflare.md](docs/deploy/cloudflare.md).
 
 ## 8. Testing & Quality Expectations
-- Automated coverage evolves with features: add/update unit, integration, and E2E specs as part of each change (`TASKS.md` → `QA-4`).
-- Focused Playwright suites: `tests/e2e/curriculum-links.spec.ts`, `tests/e2e/curriculum-nav.spec.ts`, `tests/e2e/exercise-feedback.spec.ts`.
-- Full health check before release: `npm run lint && npm run test && npm run build && npm run test:e2e`.
+- **Vitest suites:** Configured in `vitest.config.mts` (jsdom, specs under `tests/` excluding `tests/e2e/`). Key commands and checks: `npm test`, `npm run test:labs:strict` (`tests/qa/labsPlatformAudit.spec.ts`), `tests/topicTemplate.spec.ts`, `tests/app/theme-contrast.test.ts`, and `tests/lib/diagram-kit-content.test.ts`.
+- **Content, SystemVerilog & build checks:** `npm run test:ci` executes `npm run type-check`, `npm run lint`, `npm test`, `npm run test:labs:strict`, `npm run test:sv` (Verilator via `scripts/compile-sv.mjs`), `npm run validate:content`, `ANALYZE=true npm run build`, `npm run bundle:check`, and `npm run check:prerender`. Additional scripts include `npm run validate:redirects`, `npm run validate:flashcards`, `npm run audit:uvm-factory`, and `npm run test:migration-rehearsal` (`scripts/rehearse-normalize-user-state-migration.sh` against PostgreSQL 16).
+- **Playwright E2E suites:** Configured in `playwright.config.ts` (local build-and-run wrapper in `scripts/run-e2e-tests.cjs` via `npm run test:e2e`) with two isolated modes (setup details in [CONTRIBUTING.md](CONTRIBUTING.md)):
+  - **Anonymous release suite** (`npm run test:e2e:release`, port 3100, default deployed mode): `tests/e2e/labs.spec.ts`, `tests/e2e/learner-flow.spec.ts`, `tests/e2e/regression-gates.spec.ts`, `tests/e2e/systemverilog-3d-deep-linking.spec.ts`, `tests/e2e/feature-flags.spec.ts`, `tests/e2e/flashcard-review.spec.ts`, `tests/e2e/teach-back-notebook.spec.ts`, `tests/e2e/learner-dashboard.spec.ts`, `tests/e2e/placement-local.spec.ts`, and `tests/e2e/settings-data.spec.ts`.
+  - **Accounts suite** (`npm run test:e2e:accounts`, port 3101, `E2E_ACCOUNTS=true` with disposable PostgreSQL): `tests/e2e/account-preferences.spec.ts` and `tests/e2e/navigation.spec.ts`.
+- **CI workflow:** [.github/workflows/quality-gates.yml](.github/workflows/quality-gates.yml) runs on pushes to `curriculum-quality-program` (skipping docs-only changes) and PRs to `main`, executing migration rehearsal, `npm run test:ci` (with Verilator and `uvm-core` `2020.3.1`), `npm run test:e2e:release`, and `npm run test:e2e:accounts`.
 
 ## 9. Contribution Workflow
-- Day-to-day contribution process lives in `CONTRIBUTING.md` (branching, review, Definition of Done).
-- `TASKS.md` tracks active engineering/content work; update status as part of each PR.
-- `prompt_to_resume.txt` captures handoff notes between sessions.
-- `SESSION_HANDOFF.txt` captures session handoff state for multi-session workstreams.
+- **Guides & checklists:** Follow [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) (strict TypeScript, 2-space indentation, `PascalCase` components, `kebab-case` curriculum MDX), [docs/pr-checklist.md](docs/pr-checklist.md), and [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md).
+- **Pre-commit hooks:** `husky` and `lint-staged` in `package.json` run `next lint --max-warnings=0 --file` and `vitest related --run` on staged JS/TS files, and `next lint --max-warnings=0 --file` on staged Markdown/MDX files.
+- **Task tracking & handoffs:** [TASKS.md](TASKS.md) is the single source of truth for active backlog items; [SESSION_HANDOFF.txt](SESSION_HANDOFF.txt) and [docs/curriculum-quality/workflows/RESTART.md](docs/curriculum-quality/workflows/RESTART.md) hold session and workflow resume state.
+- **Derived outputs & trackers:** Run `npm run generate:curriculum` after curriculum or manifest edits (`prebuild` also runs it) and `npm run generate:labs` after lab manifest edits; update [docs/topic-template-migration.md](docs/topic-template-migration.md) when migrating topic pages.
 
 ## 10. Reference Summary
-- **Code:** curriculum content under `content/curriculum`, layouts/components in `src/components` and `src/app`.
-- **Data/config:** `src/lib/curriculum-data.tsx`, `next.config.mjs`, `tailwind.config.ts`.
-- **Testing:** `tests/e2e`, `vitest.config.mts`.
-- **Assets:** `public/visuals/`, `public/diagrams/`.
+- **Curriculum & content:** `content/curriculum/` (`content/curriculum/curriculum.manifest.json`, `content/curriculum/redirects.json`, `content/curriculum/labs/`), `content/flashcards/`, and `src/lib/resources.ts`.
+- **App & components:** `src/app/` (`src/app/globals.css`, `src/app/fonts.ts`), `src/components/` (`src/components/mdx/DiagramKit.tsx`, `src/components/mdx/lazy-mdx-interactives.ts`, `src/components/visual-system/visual-language.ts`, `src/components/ui/SignalTag.tsx`), and `src/middleware.ts`.
+- **State, data & registries:** `src/lib/learner-store/` (`src/lib/learner-store/keys.ts`, `src/lib/learner-store/record.ts`, `src/lib/learner-store/backup.ts`), `src/lib/curriculum-data.tsx`, `src/lib/learning-paths.ts`, `src/lib/flashcard-decks.ts`, `src/generated/search-index.json`, `src/generated/lab-registry.ts`, `prisma/schema.prisma`, `src/lib/auth.ts`, `src/server/persistence-gate.ts`, and `src/tools/featureFlags.ts`.
+- **Config & CI:** `package.json`, `next.config.mjs`, `tailwind.config.ts`, `vitest.config.mts`, `playwright.config.ts`, `open-next.config.ts`, `wrangler.jsonc`, and [.github/workflows/quality-gates.yml](.github/workflows/quality-gates.yml).
+- **Tests, scripts & assets:** `tests/`, `tests/e2e/`, `scripts/` (`scripts/check-mdx.mjs`, `scripts/validate-content-manifests.mjs`, `scripts/compile-sv.mjs`), and `public/fonts/`.
+- **Key docs:** [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [TASKS.md](TASKS.md), [docs/pr-checklist.md](docs/pr-checklist.md), [docs/curriculum-quality/README.md](docs/curriculum-quality/README.md), [DESIGN.md](docs/planning/site-design-refresh-2026-11-10/DESIGN.md), [visual-language.md](docs/visual-learning/visual-language.md), and [docs/deploy/cloudflare.md](docs/deploy/cloudflare.md).
 
 ## 11. Changelog
+- **2026-12-04:** Rewrote sections 4 to 11 to match the current repository: verified reference library and routes, curriculum-quality authoring rubric, verification-bench design system and visual-language rules, no-login browser storage with dormant NextAuth/Prisma and gated legacy Firebase imports, current Vitest/Playwright/CI quality gates, contribution workflow, and reference paths.
 - **2025-10-10:** Consolidated planning, style, blueprint, and visual guides into this handbook; migrated outstanding work to `TASKS.md`.
 - **2025-10-07:** Homepage personalization sourced from `/api/engagement/:userId`; navigation polish added placement quiz, privacy, terms, settings, notifications routes.
 - **2025-09-17:** Adopted Quick Take → References structure; refreshed style and visual guidelines.
