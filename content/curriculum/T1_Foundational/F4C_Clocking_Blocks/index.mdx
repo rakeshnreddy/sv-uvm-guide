@@ -14,54 +14,161 @@ sources:
 - **Why it matters:** The testbench (TB) and the design under test (DUT) wake on the same clock edge, and the simulator may run them in any order (§4.7). Through a clocking block, the TB reads the values from just before the edge, and its drives land after the DUT's flops have read their inputs, whichever order the simulator picks. Every bench in this curriculum from milestone M1 onward, including the UVM drivers and monitors of later tiers, drives and samples the DUT this way.
 - **The Analogy:** A clocking block is a photographer and a courier stationed at the clock. Just before each edge the photographer takes a **photo** of every input, and your code reads the photo, never the live signal. The courier takes every value you **drive** and delivers it just after the edge, once the flops have taken their own snapshot. *Where it breaks:* the default photo shows the last value before the edge's time slot, however long ago that value changed, not a picture taken a fixed time earlier. A photo with an explicit `#0` skew is taken at the edge itself, after the design's nonblocking updates. A zero-skew delivery happens in the same time slot as the edge, in the Re-NBA region, not "a little later" in simulated time. And if you hand the courier two parcels for one signal in one cycle, only the last one is delivered (§14.16.2).
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <div className="mb-2 text-sm font-semibold text-foreground">One clock edge, one time slot</div>
-  <svg viewBox="0 0 340 322" role="img" aria-label="The order of events inside the time slot of one rising clock edge. Preponed: the #1step photo is taken. Active: the DUT's flops read din, and module code waiting on @(posedge clk) wakes. NBA: the flops' q updates. Observed: the clocking block triggers @(cb), and an explicit #0 photo is taken. A later Active pass: code waiting on @(cb) reads cb.x and issues cb.din <= v. Re-NBA: din changes. Time then advances, and at the next edge the flops read the new din." style={{ width: "100%", maxWidth: 440 }}>
-    <title>One clock edge, one time slot</title>
-    <defs>
-      <marker id="f4c-hero-order" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M1,1 L9,5 L1,9" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      </marker>
-    </defs>
-    <text x="22" y="13" fontSize="10.5" fill="currentColor">{"Inside one time slot: $time is the same in every row"}</text>
-    <line x1="13" y1="24" x2="13" y2="262" stroke="currentColor" strokeOpacity="0.6" strokeDasharray="4 3" markerEnd="url(#f4c-hero-order)" />
-    <text fontSize="9" fill="currentColor" textAnchor="middle" transform="translate(8 143) rotate(-90)">runs in this order</text>
-    <rect x="18" y="20" width="318" height="244" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.3" />
-
-    <rect x="24" y="24" width="306" height="36" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeDasharray="4 3" />
-    <text x="32" y="46" fontSize="10.5" fontWeight="700" fill="currentColor">Preponed</text>
-    <text x="104" y="39" fontSize="10" fill="currentColor"><tspan className="fill-violet-600 dark:fill-violet-300">▼</tspan>{" #1step photo ①"}</text>
-    <text x="104" y="52" fontSize="10" fill="currentColor" opacity="0.8">the last value before this time slot</text>
-
-    <rect x="24" y="64" width="306" height="36" rx="5" fill="none" stroke="currentColor" className="stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="32" y="86" fontSize="10.5" fontWeight="700" fill="currentColor">Active</text>
-    <text x="104" y="79" fontSize="10" fill="currentColor">DUT flops read din: the old value</text>
-    <text x="104" y="92" fontSize="10" fill="currentColor" opacity="0.8">{"@(posedge clk) module code wakes here"}</text>
-
-    <rect x="24" y="104" width="306" height="36" rx="5" fill="none" stroke="currentColor" className="stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="32" y="126" fontSize="10.5" fontWeight="700" fill="currentColor">NBA</text>
-    <text x="104" y="126" fontSize="10" fill="currentColor">the flops' q updates</text>
-
-    <rect x="24" y="144" width="306" height="36" rx="5" fill="none" stroke="currentColor" className="stroke-sky-600 dark:stroke-sky-400" />
-    <text x="32" y="166" fontSize="10.5" fontWeight="700" fill="currentColor">Observed</text>
-    <text x="104" y="159" fontSize="10" fill="currentColor">{"the block triggers @(cb)"}</text>
-    <text x="104" y="172" fontSize="10" fill="currentColor"><tspan className="fill-violet-600 dark:fill-violet-300">▼</tspan>{" an explicit #0 photo is taken here ②"}</text>
-
-    <rect x="24" y="184" width="306" height="36" rx="5" fill="none" stroke="currentColor" className="stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="32" y="206" fontSize="10.5" fontWeight="700" fill="currentColor">Active again</text>
-    <text x="104" y="199" fontSize="10" fill="currentColor">{"@(cb) code reads cb.x: this edge's sample"}</text>
-    <text x="104" y="212" fontSize="10" fill="currentColor" opacity="0.8">{"and issues cb.din <= v"}</text>
-
-    <rect x="24" y="224" width="306" height="36" rx="5" fill="none" stroke="currentColor" className="stroke-violet-600 dark:stroke-violet-400" />
-    <text x="32" y="246" fontSize="10.5" fontWeight="700" fill="currentColor">Re-NBA</text>
-    <text x="104" y="239" fontSize="10" fill="currentColor"><tspan className="fill-amber-600 dark:fill-amber-300">◆</tspan>{" din changes, after the flops read it ③"}</text>
-    <text x="104" y="252" fontSize="10" fill="currentColor" opacity="0.8">two drives in one cycle: only the last ④</text>
-
-    <text x="177" y="278" fontSize="9.5" fill="currentColor" opacity="0.8" textAnchor="middle">time advances to the next clock edge</text>
-    <rect x="24" y="284" width="306" height="32" rx="5" fill="none" stroke="currentColor" className="stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="32" y="304" fontSize="10.5" fontWeight="700" fill="currentColor">Next edge</text>
-    <text x="104" y="304" fontSize="10" fill="currentColor"><tspan className="fill-emerald-600 dark:fill-emerald-400">✓</tspan>{" the flops read the new din"}</text>
-  </svg>
+<figure className="not-prose my-6">
+<div className="glass-liquid fig-panel not-prose">
+<span className="sr-only">One clock edge, one time slot</span>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>One clock edge, one time slot</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 340 322" role="img" aria-label="The order of events inside the time slot of one rising clock edge. Preponed: the #1step photo is taken. Active: the DUT's flops read din, and module code waiting on @(posedge clk) wakes. NBA: the flops' q updates. Observed: the clocking block triggers @(cb), and an explicit #0 photo is taken. A later Active pass: code waiting on @(cb) reads cb.x and issues cb.din <= v. Re-NBA: din changes. Time then advances, and at the next edge the flops read the new din." className="mx-auto hidden h-auto w-full max-w-[500px] sm:block">
+  <title>One clock edge, one time slot</title>
+  <defs>
+    <linearGradient id="f4c-hero-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f4c-hero-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f4c-hero-emerald" x1="0" y1="0" x2="0" y2="1" className="text-fig-emerald-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f4c-hero-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f4c-hero-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="362"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f4c-hero-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="362"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f4c-hero-order" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9" fill="none" className="stroke-fig-generic" strokeWidth="1.6" />
+    </marker>
+  </defs>
+  <text x="22" y="13" fontSize="10.5" fill="currentColor">{"Inside one time slot: $time is the same in every row"}</text>
+  <line x1="15" y1="24" x2="15" y2="262" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#f4c-hero-order)" />
+  <text fontSize="9" fill="currentColor" fillOpacity="0.8" textAnchor="middle" transform="translate(10.5 143) rotate(-90)">runs in this order</text>
+  <rect x="18" y="20" width="318" height="244" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f4c-hero-shadow)" aria-hidden="true"><rect x="25" y="67" width="306" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="107" width="306" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="147" width="306" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="187" width="306" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="227" width="306" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="287" width="306" height="32" rx="5" className="fig-shadow" stroke="none" /></g>
+  <rect x="24" y="24" width="306" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="24" y="24" width="306" height="36" rx="5" fill="none" stroke="none" className="fig-fx" />
+  <rect x="24" y="24" width="306" height="36" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="25.3" y="25.3" width="303.4" height="33.4" rx="3.8" fill="none" stroke="url(#f4c-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="96" y1="30" x2="96" y2="54" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" />
+  <text x="32" y="46" fontSize="10.5" fontWeight="700" fill="currentColor">Preponed</text>
+  <text x="104" y="37.5" fontSize="10" fill="currentColor"><tspan className="fill-fig-violet-text">▼</tspan>{" #1step photo ①"}</text>
+  <text x="104" y="52.5" fontSize="10" fill="currentColor" fillOpacity="0.8">the last value before this time slot</text>
+  <rect x="24" y="64" width="306" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="24" y="64" width="306" height="36" rx="5" fill="url(#f4c-hero-cyan)" stroke="none" className="fig-fx" />
+  <rect x="24" y="64" width="306" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="25.3" y="65.3" width="303.4" height="33.4" rx="3.8" fill="none" stroke="url(#f4c-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="96" y1="70" x2="96" y2="94" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" />
+  <text x="32" y="86" fontSize="10.5" fontWeight="700" fill="currentColor">Active</text>
+  <text x="104" y="77.5" fontSize="10" fill="currentColor">DUT flops read din: the old value</text>
+  <text x="104" y="92.5" fontSize="10" fill="currentColor" fillOpacity="0.8">{"@(posedge clk) module code wakes here"}</text>
+  <rect x="24" y="104" width="306" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="24" y="104" width="306" height="36" rx="5" fill="url(#f4c-hero-cyan)" stroke="none" className="fig-fx" />
+  <rect x="24" y="104" width="306" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="25.3" y="105.3" width="303.4" height="33.4" rx="3.8" fill="none" stroke="url(#f4c-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="96" y1="110" x2="96" y2="134" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" />
+  <text x="32" y="126" fontSize="10.5" fontWeight="700" fill="currentColor">NBA</text>
+  <text x="104" y="126" fontSize="10" fill="currentColor">the flops' q updates</text>
+  <rect x="24" y="144" width="306" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="24" y="144" width="306" height="36" rx="5" fill="hsl(var(--fig-info-fill))" stroke="none" className="fig-fx" />
+  <rect x="24" y="144" width="306" height="36" rx="5" fill="none" className="stroke-info" strokeWidth="1.5" />
+  <rect x="25.3" y="145.3" width="303.4" height="33.4" rx="3.8" fill="none" stroke="url(#f4c-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="96" y1="150" x2="96" y2="174" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" />
+  <text x="32" y="166" fontSize="10.5" fontWeight="700" fill="currentColor">Observed</text>
+  <text x="104" y="157.5" fontSize="10" fill="currentColor">{"the block triggers @(cb)"}</text>
+  <text x="104" y="172.5" fontSize="10" fill="currentColor"><tspan className="fill-fig-violet-text">▼</tspan>{" an explicit #0 photo is taken here ②"}</text>
+  <rect x="24" y="184" width="306" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="24" y="184" width="306" height="36" rx="5" fill="url(#f4c-hero-cyan)" stroke="none" className="fig-fx" />
+  <rect x="24" y="184" width="306" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="25.3" y="185.3" width="303.4" height="33.4" rx="3.8" fill="none" stroke="url(#f4c-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="96" y1="190" x2="96" y2="214" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" />
+  <text x="32" y="206" fontSize="10.5" fontWeight="700" fill="currentColor">Active again</text>
+  <text x="104" y="197.5" fontSize="10" fill="currentColor">{"@(cb) code reads cb.x: this edge's sample"}</text>
+  <text x="104" y="212.5" fontSize="10" fill="currentColor" fillOpacity="0.8">{"and issues cb.din <= v"}</text>
+  <rect x="24" y="224" width="306" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="24" y="224" width="306" height="36" rx="5" fill="url(#f4c-hero-violet)" stroke="none" className="fig-fx" />
+  <rect x="24" y="224" width="306" height="36" rx="5" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+  <rect x="25.3" y="225.3" width="303.4" height="33.4" rx="3.8" fill="none" stroke="url(#f4c-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="96" y1="230" x2="96" y2="254" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" />
+  <text x="32" y="246" fontSize="10.5" fontWeight="700" fill="currentColor">Re-NBA</text>
+  <text x="104" y="237.5" fontSize="10" fill="currentColor"><tspan className="fill-fig-amber-text">◆</tspan>{" din changes, after the flops read it ③"}</text>
+  <text x="104" y="252.5" fontSize="10" fill="currentColor" fillOpacity="0.8">two drives in one cycle: only the last ④</text>
+  <text x="177" y="278" fontSize="9.5" fill="currentColor" fillOpacity="0.8" textAnchor="middle">time advances to the next clock edge</text>
+  <rect x="24" y="284" width="306" height="32" rx="5" className="fill-card" stroke="none" />
+  <rect x="24" y="284" width="306" height="32" rx="5" fill="url(#f4c-hero-emerald)" stroke="none" className="fig-fx" />
+  <rect x="24" y="284" width="306" height="32" rx="5" fill="none" className="stroke-fig-emerald" strokeWidth="1.5" />
+  <rect x="25.3" y="285.3" width="303.4" height="29.4" rx="3.8" fill="none" stroke="url(#f4c-hero-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="96" y1="290" x2="96" y2="310" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" />
+  <text x="32" y="304" fontSize="10.5" fontWeight="700" fill="currentColor">Next edge</text>
+  <text x="104" y="304" fontSize="10" fill="currentColor"><tspan className="fill-fig-emerald-text">✓</tspan>{" the flops read the new din"}</text>
+</svg>
+<svg viewBox="0 0 332 450" role="img" aria-label="The order of events inside the time slot of one rising clock edge. Preponed: the #1step photo is taken. Active: the DUT's flops read din, and module code waiting on @(posedge clk) wakes. NBA: the flops' q updates. Observed: the clocking block triggers @(cb), and an explicit #0 photo is taken. A later Active pass: code waiting on @(cb) reads cb.x and issues cb.din <= v. Re-NBA: din changes. Time then advances, and at the next edge the flops read the new din." className="mx-auto block h-auto w-full sm:hidden">
+  <title>One clock edge, one time slot</title>
+  <defs>
+    <linearGradient id="f4c-hero-s-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f4c-hero-s-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f4c-hero-s-emerald" x1="0" y1="0" x2="0" y2="1" className="text-fig-emerald-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f4c-hero-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f4c-hero-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="490"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f4c-hero-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="490"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f4c-hero-s-order" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9" fill="none" className="stroke-fig-generic" strokeWidth="1.6" />
+    </marker>
+  </defs>
+  <text x="4" y="14" fontSize="11" fill="currentColor">{"Inside one time slot: $time is the same in every row"}</text>
+  <line x1="16" y1="28" x2="16" y2="374" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#f4c-hero-s-order)" />
+  <text fontSize="11" fill="currentColor" fillOpacity="0.8" textAnchor="middle" transform="translate(11 200) rotate(-90)">runs in this order</text>
+  <rect x="20" y="22" width="308" height="357" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f4c-hero-s-shadow)" aria-hidden="true"><rect x="27" y="92" width="296" height="56" rx="5" className="fig-shadow" stroke="none" /><rect x="27" y="153" width="296" height="40" rx="5" className="fig-shadow" stroke="none" /><rect x="27" y="198" width="296" height="56" rx="5" className="fig-shadow" stroke="none" /><rect x="27" y="259" width="296" height="56" rx="5" className="fig-shadow" stroke="none" /><rect x="27" y="320" width="296" height="56" rx="5" className="fig-shadow" stroke="none" /><rect x="27" y="408" width="296" height="40" rx="5" className="fig-shadow" stroke="none" /></g>
+  <rect x="26" y="28" width="296" height="56" rx="5" className="fill-card" stroke="none" />
+  <rect x="26" y="28" width="296" height="56" rx="5" fill="none" stroke="none" className="fig-fx" />
+  <rect x="26" y="28" width="296" height="56" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="27.3" y="29.3" width="293.4" height="53.4" rx="3.8" fill="none" stroke="url(#f4c-hero-s-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="34" y1="50.5" x2="314" y2="50.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.35" />
+  <text x="36" y="45" fontSize="12" fontWeight="700" fill="currentColor">Preponed</text>
+  <text x="36" y="61" fontSize="11" fill="currentColor"><tspan className="fill-fig-violet-text">▼</tspan>{" #1step photo ①"}</text>
+  <text x="36" y="77" fontSize="11" fill="currentColor" fillOpacity="0.8">the last value before this time slot</text>
+  <rect x="26" y="89" width="296" height="56" rx="5" className="fill-card" stroke="none" />
+  <rect x="26" y="89" width="296" height="56" rx="5" fill="url(#f4c-hero-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="26" y="89" width="296" height="56" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="27.3" y="90.3" width="293.4" height="53.4" rx="3.8" fill="none" stroke="url(#f4c-hero-s-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="34" y1="111.5" x2="314" y2="111.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.35" />
+  <text x="36" y="106" fontSize="12" fontWeight="700" fill="currentColor">Active</text>
+  <text x="36" y="122" fontSize="11" fill="currentColor">DUT flops read din: the old value</text>
+  <text x="36" y="138" fontSize="11" fill="currentColor" fillOpacity="0.8">{"@(posedge clk) module code wakes here"}</text>
+  <rect x="26" y="150" width="296" height="40" rx="5" className="fill-card" stroke="none" />
+  <rect x="26" y="150" width="296" height="40" rx="5" fill="url(#f4c-hero-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="26" y="150" width="296" height="40" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="27.3" y="151.3" width="293.4" height="37.4" rx="3.8" fill="none" stroke="url(#f4c-hero-s-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="34" y1="172.5" x2="314" y2="172.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.35" />
+  <text x="36" y="167" fontSize="12" fontWeight="700" fill="currentColor">NBA</text>
+  <text x="36" y="183" fontSize="11" fill="currentColor">the flops' q updates</text>
+  <rect x="26" y="195" width="296" height="56" rx="5" className="fill-card" stroke="none" />
+  <rect x="26" y="195" width="296" height="56" rx="5" fill="hsl(var(--fig-info-fill))" stroke="none" className="fig-fx" />
+  <rect x="26" y="195" width="296" height="56" rx="5" fill="none" className="stroke-info" strokeWidth="1.5" />
+  <rect x="27.3" y="196.3" width="293.4" height="53.4" rx="3.8" fill="none" stroke="url(#f4c-hero-s-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="34" y1="217.5" x2="314" y2="217.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.35" />
+  <text x="36" y="212" fontSize="12" fontWeight="700" fill="currentColor">Observed</text>
+  <text x="36" y="228" fontSize="11" fill="currentColor">{"the block triggers @(cb)"}</text>
+  <text x="36" y="244" fontSize="11" fill="currentColor"><tspan className="fill-fig-violet-text">▼</tspan>{" an explicit #0 photo is taken here ②"}</text>
+  <rect x="26" y="256" width="296" height="56" rx="5" className="fill-card" stroke="none" />
+  <rect x="26" y="256" width="296" height="56" rx="5" fill="url(#f4c-hero-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="26" y="256" width="296" height="56" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="27.3" y="257.3" width="293.4" height="53.4" rx="3.8" fill="none" stroke="url(#f4c-hero-s-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="34" y1="278.5" x2="314" y2="278.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.35" />
+  <text x="36" y="273" fontSize="12" fontWeight="700" fill="currentColor">Active again</text>
+  <text x="36" y="289" fontSize="11" fill="currentColor">{"@(cb) code reads cb.x: this edge's sample"}</text>
+  <text x="36" y="305" fontSize="11" fill="currentColor" fillOpacity="0.8">{"and issues cb.din <= v"}</text>
+  <rect x="26" y="317" width="296" height="56" rx="5" className="fill-card" stroke="none" />
+  <rect x="26" y="317" width="296" height="56" rx="5" fill="url(#f4c-hero-s-violet)" stroke="none" className="fig-fx" />
+  <rect x="26" y="317" width="296" height="56" rx="5" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+  <rect x="27.3" y="318.3" width="293.4" height="53.4" rx="3.8" fill="none" stroke="url(#f4c-hero-s-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="34" y1="339.5" x2="314" y2="339.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.35" />
+  <text x="36" y="334" fontSize="12" fontWeight="700" fill="currentColor">Re-NBA</text>
+  <text x="36" y="350" fontSize="11" fill="currentColor"><tspan className="fill-fig-amber-text">◆</tspan>{" din changes, after the flops read it ③"}</text>
+  <text x="36" y="366" fontSize="11" fill="currentColor" fillOpacity="0.8">two drives in one cycle: only the last ④</text>
+  <text x="166" y="395" fontSize="11" fill="currentColor" fillOpacity="0.8" textAnchor="middle">time advances to the next clock edge</text>
+  <rect x="26" y="405" width="296" height="40" rx="5" className="fill-card" stroke="none" />
+  <rect x="26" y="405" width="296" height="40" rx="5" fill="url(#f4c-hero-s-emerald)" stroke="none" className="fig-fx" />
+  <rect x="26" y="405" width="296" height="40" rx="5" fill="none" className="stroke-fig-emerald" strokeWidth="1.5" />
+  <rect x="27.3" y="406.3" width="293.4" height="37.4" rx="3.8" fill="none" stroke="url(#f4c-hero-s-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="34" y1="427.5" x2="314" y2="427.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.35" />
+  <text x="36" y="422" fontSize="12" fontWeight="700" fill="currentColor">Next edge</text>
+  <text x="36" y="438" fontSize="11" fill="currentColor"><tspan className="fill-fig-emerald-text">✓</tspan>{" the flops read the new din"}</text>
+</svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">
     Here <code>cb</code> is the clocking block's name, and <code>#1step</code> is the default photo. Read it from top to bottom; regions with nothing to do at this edge are left out. Where the analogy breaks: ① the age of the photo, ② <code>#0</code> in Observed, ③ the same time slot, ④ the last parcel wins. (§4.4.2.1, §14.4, §14.10, §14.13, §14.16, §14.16.2)
   </figcaption>
