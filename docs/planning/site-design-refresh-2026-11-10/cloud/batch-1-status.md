@@ -3,7 +3,7 @@
 - Branch: `claude/sleepy-wozniak-ui21rs` (the cloud session may push only its own branch, so the work is here and
   not on `figures/cloud-batch-1`). It starts from `curriculum-quality-program` at `74244ea`.
 - Base commit for every gate run: `74244eadf55fc5bdbb214824811b8be7226036ce`.
-- State: in progress. Two of nine components are committed.
+- State: in progress. Three of nine components are committed.
 - Report: `batch-1.md` in this folder (it starts with how the evidence was taken; read that first).
 - Gate bases (`reports/<lesson>.74244eadf55f.base.json`) for all 35 lessons are committed, so a reviewer can
   rerun any gate with `--base 74244ea`. Seven of them could only be captured with a taller browser window on the
@@ -18,7 +18,7 @@
 | `visualizers/CoverageCrossExplorerVisualizer.tsx` | done: commit `5d4f6de`, gate passes in all 6 embeds |
 | `ui/DebuggingSimulator.tsx` | in progress |
 | `visuals/ConstraintSolverExplorer.tsx` | done: commit `8274f60`, gate passes in all 6 embeds |
-| `visualizers/ConstraintSolverHeatmapVisualizer.tsx` | in progress |
-| `visuals/VIPReuseVisualizer.tsx` | not started (queued) |
+| `visualizers/ConstraintSolverHeatmapVisualizer.tsx` | done: commit `40ba4c7`, gate passes in all 7 embeds |
+| `visuals/VIPReuseVisualizer.tsx` | in progress |
 | `visuals/AnalysisBroadcastVisualizer.tsx` | not started (queued) |
 | `exercises/SequencerArbitrationSandbox.tsx` | not started (after the handshake diagram, whose parts it reuses) |

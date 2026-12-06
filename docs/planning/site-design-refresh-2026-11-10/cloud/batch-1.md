@@ -190,3 +190,84 @@ None.
 - The capture tool's `--states all` does not reveal the prediction, play the run or choose a fix. Those states
   were captured with a separate script before the first edit and after the last (practice page, 3A, 3B index,
   closure-workflow) and compared; heights are equal in every state.
+
+## ConstraintSolverHeatmapVisualizer
+
+Commit `40ba4c7`. File: `src/components/visualizers/ConstraintSolverHeatmapVisualizer.tsx`.
+
+### Proved in
+
+| Lesson | Embed | Gate, last line |
+|---|---|---|
+| `I-SV-2A_Constrained_Randomization_Fundamentals/index.mdx` | line 391, `initialScenario="coupling"` | `PASS — every required gate passed` |
+| same | line 788, `initialScenario="dist"` | `PASS — every required gate passed` |
+| same | line 855, `initialScenario="soft"` | `PASS — every required gate passed` |
+| same | line 1045, `initialScenario="debug"` | `PASS — every required gate passed` |
+| `I-SV-2B_Advanced_Constrained_Randomization/advanced-constraints.mdx` | line 133, `initialScenario="implication"` | `PASS — every required gate passed` |
+| `I-SV-2B_Advanced_Constrained_Randomization/controlling-randomization.mdx` | line 208, `initialScenario="debug"` | `PASS — every required gate passed` (second run; the first lost its browser while three browser jobs ran) |
+| `I-SV-2B_Advanced_Constrained_Randomization/solver-debug.mdx` | line 279, `initialScenario="debug"` | `PASS — every required gate passed` |
+
+All seven are unmodified runs. No `REVIEW G14` and no `KIT NOTE` line in the final runs. One fix round was needed:
+the three debug embeds first reported "No drawing isolated", because the failure view declared no drawing; it now
+sits in a declared recessed panel. Also looked at by hand, before and after, at 390 and 1440 in both themes:
+`/practice/visualizations/randomization-explorer` (default props, 18 operated states, all five scenarios).
+
+### Idea and focal part
+
+- coupling (391): the legal cells come from all constraints together; `solve x before y` moves the odds, not the
+  legal cells. Focal: the exact P(x) bar of x = 0 ("how likely is `x == 0`?"), `data-fig-focus="asked-value"`.
+- dist (788): `dist` weights are ratios; `:=` and `:/` differ on a range. Focal: the x = 0 bar; when the call
+  fails, the failure verdict.
+- soft (855): a lone soft constraint holds on every call; a higher-ranked rule discards it. Focal: the x = 0 bar;
+  when x = 0 is never generated, its empty track is a dashed slot.
+- implication (133): `->` is a Boolean, so `c_hi` constrains x backwards. Focal: the x = 0 bar (a dashed empty slot
+  with `c_hi` on, which is the lesson's point).
+- debug (1045, 208, 279): find the smallest set of constraints that conflict. Focal: the verdict the question asks
+  about: the rose "randomize() returns 0" while the call fails, the emerald "randomize() succeeds" once it does.
+- Before any reveal no focal part is declared: only the kit's prediction card carries the idea there.
+
+### What changed and why
+
+- The frame is the standard panel; the solution grid, the P(x) table and the conflict view sit in a recessed well.
+- Legal grid cells were a cyan wash (cyan means active or logic 1). A pair's probability is an ordered quantity,
+  so they take the fuchsia ramp in five steps (share of the largest cell), as lit cells with the value still
+  printed in each. The reading cursor was an amber ring (amber means testbench or prediction) and is a neutral
+  outline, so the selected cell keeps its step.
+- Exact bars stay teal and dashed (expected, as their `EXP` chip), now lit; the asked value is at full strength
+  with a 2 px outline.
+- The failure verdict is a rose object at full strength; the success verdict is emerald, at rest except in the
+  debug scenario, whose question it answers. Constraint toggles that are on are lit cyan (active); the two call
+  toggles (`randomize() with`, `y.rand_mode(0)`) are lit amber (they change the testbench's call); the Run button
+  was sky-tinted and is neutral glass.
+- Not changed: every word, value and control. The sampled (`ACT`) bars stay sky to match the kit's `ACT` chip; the
+  "✕ conflict" chips are inside the kit's code view; the pickers, code and prediction card are kit parts.
+
+### Heights
+
+After equals before and the reserved height in all 28 measurements (7 embeds, 4 bands), 0 px difference: coupling
+927 / 927 / 909 / 1173 (desktop / mid / tablet / phone), dist 1019 / 1019 / 1055 / 1376, soft 975 / 975 / 976 /
+1317, implication 975 / 975 / 956 / 1264, debug 858 / 858 / 858 / 1077. All 392 AFTER captures and the 72
+practice-page captures have the same height as BEFORE.
+
+### Test expectations changed
+
+None. `tests/components/ConstraintSolverHeatmapVisualizer.test.tsx`: 8 of 8 pass. `eslint` clean.
+
+### Lesson-file edits requested
+
+None.
+
+### Kit requests
+
+- `src/components/visual-system/visual-language.ts` (`comparisonStyles.actual`): a figure token for the "actual"
+  role, so the sampled bars and the `ACT` chip can move to the figure look together.
+- `src/components/visual-system/PredictionPrompt.tsx`: a way to declare a focal part on the prediction card, the
+  only part that carries the idea before a reveal.
+
+### Unresolved
+
+- Five ramp steps group close values: after `c_order`, 1.6% to 2.5% share step 1 and only 12.5% reaches step 5.
+  Before, the wash was continuous. The printed number in every cell carries the difference, but a reviewer should
+  look at the coupling embed with `c_order` on, especially in the light theme, where the ramp bodies are pale by
+  design and the steps read mostly from the outline and the top edge.
+- Before any reveal the figure has no focal part (see above).
