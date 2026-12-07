@@ -614,27 +614,121 @@ IEEE 1800-2023 defines simulation as a discrete-event model (§4.3). Cycle-based
 | Where you meet it | every SystemVerilog simulator | formal tools, and some fast simulation and emulation engines (tool-dependent) |
 
 <figure className="my-6">
-<svg viewBox="0 0 360 204" role="img" aria-labelledby="f3a-cycle-title f3a-cycle-desc" style={{ width: "100%", maxWidth: 440 }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>The same logic, seen event by event and cycle by cycle</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 204" role="img" aria-labelledby="f3a-cycle-title f3a-cycle-desc" className="mx-auto hidden h-auto w-full max-w-[500px] sm:block">
   <title id="f3a-cycle-title">The same logic, seen event by event and cycle by cycle</title>
   <desc id="f3a-cycle-desc">Upper view, event-driven: clk and an output y. y changes a little after a clock edge and has a short glitch between two edges, and every time with a change is a visited time. Lower view, cycle-based: the same clk, with y changing only at clock edges and no glitch. Only the clock edges are visited times.</desc>
-  <text x="6" y="12" fontSize="10.5" fontWeight="700" fill="currentColor">Event-driven: every time that has an event</text>
-  <text x="6" y="36" fontSize="10" fontFamily="monospace" fill="currentColor">clk</text>
-  <path d="M40,38 L70,38 L70,20 L120,20 L120,38 L170,38 L170,20 L220,20 L220,38 L270,38 L270,20 L320,20 L320,38 L350,38" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.5" />
-  <text x="6" y="72" fontSize="10" fontFamily="monospace" fill="currentColor">y</text>
-  <path d="M40,74 L182,74 L182,56 L200,56 L200,74 L208,74 L208,56 L282,56 L282,74 L350,74" fill="none" stroke="rgb(6,182,212)" strokeWidth="2" />
-  <text x="204" y="52" fontSize="9.5" textAnchor="middle" fontWeight="600" fill="currentColor">glitch</text>
-  <text x="6" y="90" fontSize="9.5" fill="currentColor" fillOpacity="0.8">visited</text>
-  <path d="M70,82 V90 M120,82 V90 M170,82 V90 M182,82 V90 M200,82 V90 M208,82 V90 M220,82 V90 M270,82 V90 M282,82 V90 M320,82 V90" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  <line x1="6" y1="104" x2="354" y2="104" stroke="currentColor" strokeOpacity="0.25" />
-  <text x="6" y="120" fontSize="10.5" fontWeight="700" fill="currentColor">Cycle-based: only the values at the clock edges</text>
-  <text x="6" y="144" fontSize="10" fontFamily="monospace" fill="currentColor">clk</text>
-  <path d="M40,146 L70,146 L70,128 L120,128 L120,146 L170,146 L170,128 L220,128 L220,146 L270,146 L270,128 L320,128 L320,146 L350,146" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.5" />
-  <text x="6" y="180" fontSize="10" fontFamily="monospace" fill="currentColor">y</text>
-  <path d="M40,182 L170,182 L170,164 L270,164 L270,182 L350,182" fill="none" stroke="rgb(6,182,212)" strokeWidth="2" />
-  <text x="220" y="160" fontSize="9.5" textAnchor="middle" fontWeight="600" fill="currentColor">no delay, no glitch</text>
-  <text x="6" y="198" fontSize="9.5" fill="currentColor" fillOpacity="0.8">visited</text>
-  <path d="M70,190 V198 M170,190 V198 M270,190 V198" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  <defs>
+    <linearGradient id="f3a-cycle-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-cycle-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-cycle-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="244"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-cycle-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="244"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-cycle-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
+    </marker>
+    <linearGradient id="f3a-cycle-level" x1="0" y1="1" x2="0" y2="0" className="text-fig-cyan"><stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-level" /></linearGradient>
+  </defs>
+  <rect x="2" y="17" width="356" height="79" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="5" y="20" width="38" height="74" rx="3" className="fig-rail" stroke="none" />
+  <rect x="2" y="125" width="356" height="78" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="5" y="128" width="38" height="73" rx="3" className="fig-rail" stroke="none" />
+  <text x="6" y="12" fontSize="10.5" fontWeight="700" fill="currentColor">{"Event-driven: every time that has an event"}</text>
+  <text x="8" y="36" fontSize="10" fontFamily="monospace" fill="currentColor">{"clk"}</text>
+  <path d="M40,38 H70 V20 H120 V38 H170 V20 H220 V38 H270 V20 H320 V38 H350" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="8" y="72" fontSize="10" fontFamily="monospace" fill="currentColor">{"y"}</text>
+  <rect x="182" y="56" width="18" height="18" fill="url(#f3a-cycle-level)" stroke="none" className="fig-fx" />
+  <line x1="182" y1="56" x2="200" y2="56" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <rect x="208" y="56" width="74" height="18" fill="url(#f3a-cycle-level)" stroke="none" className="fig-fx" />
+  <line x1="208" y1="56" x2="282" y2="56" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <path d="M40,74 H182 M200,56 V74 M200,74 H208 M282,56 V74 M282,74 H350" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+  <path d="M182,74 V56 M182,56 H200 M208,74 V56 M208,56 H282" fill="none" className="stroke-fig-cyan" strokeWidth="2" />
+  <text x="204" y="52" fontSize="9.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"glitch"}</text>
+  <text x="8" y="88.5" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"visited"}</text>
+  <line x1="40" y1="86" x2="352" y2="86" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" markerEnd="url(#f3a-cycle-axis)" />
+  <circle cx="70" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="120" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="170" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="182" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="200" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="208" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="220" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="270" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="282" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="320" cy="86" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <text x="6" y="120" fontSize="10.5" fontWeight="700" fill="currentColor">{"Cycle-based: only the values at the clock edges"}</text>
+  <text x="8" y="144" fontSize="10" fontFamily="monospace" fill="currentColor">{"clk"}</text>
+  <path d="M40,146 H70 V128 H120 V146 H170 V128 H220 V146 H270 V128 H320 V146 H350" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="8" y="180" fontSize="10" fontFamily="monospace" fill="currentColor">{"y"}</text>
+  <rect x="170" y="164" width="100" height="18" fill="url(#f3a-cycle-level)" stroke="none" className="fig-fx" />
+  <line x1="170" y1="164" x2="270" y2="164" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <path d="M40,182 H170 M270,164 V182 M270,182 H350" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+  <path d="M170,182 V164 M170,164 H270" fill="none" className="stroke-fig-cyan" strokeWidth="2" />
+  <text x="220" y="160" fontSize="9.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"no delay, no glitch"}</text>
+  <text x="8" y="196.5" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"visited"}</text>
+  <line x1="40" y1="194" x2="352" y2="194" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" markerEnd="url(#f3a-cycle-axis)" />
+  <circle cx="70" cy="194" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="170" cy="194" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="270" cy="194" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
 </svg>
+<svg viewBox="0 0 332 252" role="img" aria-labelledby="f3a-cycle-title-s f3a-cycle-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3a-cycle-title-s">The same logic, seen event by event and cycle by cycle</title>
+  <desc id="f3a-cycle-desc-s">Upper view, event-driven: clk and an output y. y changes a little after a clock edge and has a short glitch between two edges, and every time with a change is a visited time. Lower view, cycle-based: the same clk, with y changing only at clock edges and no glitch. Only the clock edges are visited times.</desc>
+  <defs>
+    <linearGradient id="f3a-cycle-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-cycle-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-cycle-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="292"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-cycle-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="292"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-cycle-s-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
+    </marker>
+    <linearGradient id="f3a-cycle-s-level" x1="0" y1="1" x2="0" y2="0" className="text-fig-cyan"><stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-level" /></linearGradient>
+  </defs>
+  <rect x="2" y="21" width="328" height="98" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="5" y="24" width="42" height="93" rx="3" className="fig-rail" stroke="none" />
+  <rect x="2" y="149" width="328" height="98" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="5" y="152" width="42" height="93" rx="3" className="fig-rail" stroke="none" />
+  <text x="4" y="14" fontSize="12" fontWeight="700" fill="currentColor">{"Event-driven: every time that has an event"}</text>
+  <text x="8" y="46" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"clk"}</text>
+  <path d="M50,48 H76.5161 V28 H120.71 V48 H164.903 V28 H209.097 V48 H253.29 V28 H297.484 V48 H324" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="8" y="90" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"y"}</text>
+  <rect x="175.51" y="72" width="15.9097" height="20" fill="url(#f3a-cycle-s-level)" stroke="none" className="fig-fx" />
+  <line x1="175.51" y1="72" x2="191.419" y2="72" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <rect x="198.49" y="72" width="65.4065" height="20" fill="url(#f3a-cycle-s-level)" stroke="none" className="fig-fx" />
+  <line x1="198.49" y1="72" x2="263.897" y2="72" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <path d="M50,92 H175.51 M191.419,72 V92 M191.419,92 H198.49 M263.897,72 V92 M263.897,92 H324" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+  <path d="M175.51,92 V72 M175.51,72 H191.419 M198.49,92 V72 M198.49,72 H263.897" fill="none" className="stroke-fig-cyan" strokeWidth="2" />
+  <text x="194.955" y="68" fontSize="11.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"glitch"}</text>
+  <text x="8" y="109.5" fontSize="11.5" fill="currentColor" fillOpacity="0.8">{"visited"}</text>
+  <line x1="50" y1="107" x2="325.768" y2="107" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" markerEnd="url(#f3a-cycle-s-axis)" />
+  <circle cx="76.5161" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="120.71" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="164.903" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="175.51" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="191.419" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="198.49" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="209.097" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="253.29" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="263.897" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="297.484" cy="107" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <text x="4" y="142" fontSize="12" fontWeight="700" fill="currentColor">{"Cycle-based: only the values at the clock edges"}</text>
+  <text x="8" y="174" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"clk"}</text>
+  <path d="M50,176 H76.5161 V156 H120.71 V176 H164.903 V156 H209.097 V176 H253.29 V156 H297.484 V176 H324" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="8" y="218" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"y"}</text>
+  <rect x="164.903" y="200" width="88.3871" height="20" fill="url(#f3a-cycle-s-level)" stroke="none" className="fig-fx" />
+  <line x1="164.903" y1="200" x2="253.29" y2="200" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <path d="M50,220 H164.903 M253.29,200 V220 M253.29,220 H324" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+  <path d="M164.903,220 V200 M164.903,200 H253.29" fill="none" className="stroke-fig-cyan" strokeWidth="2" />
+  <text x="209.097" y="196" fontSize="11.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"no delay, no glitch"}</text>
+  <text x="8" y="237.5" fontSize="11.5" fill="currentColor" fillOpacity="0.8">{"visited"}</text>
+  <line x1="50" y1="235" x2="325.768" y2="235" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" markerEnd="url(#f3a-cycle-s-axis)" />
+  <circle cx="76.5161" cy="235" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="164.903" cy="235" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="253.29" cy="235" r="2.9" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">◇ Conceptual illustration. The waveform and the glitch are invented to show the idea, and the x-axis is time with no numbers on it. Cycle-based evaluation abstracts away the timing between clock edges (§16.2). It is a technique some tools use, not a second SystemVerilog semantics.</figcaption>
 </figure>
 
