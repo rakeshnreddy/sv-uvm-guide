@@ -1295,42 +1295,88 @@ All of these are in IEEE 1800-2023 §25.9:
 - **Same interface only.** Every name in a modport must be declared by that interface, not by an enclosing one, and a modport "shall not implicitly declare new ports" (§25.5).
 - **Modport expressions** (§25.5.4) export a slice or an expression under a new port name: `modport A (output .P(r[3:0]), input .Q(x), R);`. Two modports can each own a different half of one vector this way.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 340 140" role="img" aria-labelledby="f4b-modexpr-title f4b-modexpr-desc" style={{ width: "100%", maxWidth: 520 }}>
+<figure className="not-prose my-6">
+<div className="glass-liquid fig-panel not-prose">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Two modports, each owning half of one vector</span></div>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 140" role="img" aria-labelledby="f4b-modexpr-title f4b-modexpr-desc" className="mx-auto block h-auto w-full max-w-[520px]">
     <title id="f4b-modexpr-title">{"Two modports, each owning half of one vector"}</title>
     <desc id="f4b-modexpr-desc">{"The eight bits of one vector r. Modport B exports r[7:4] under the port name P, and instance u2 writes 2, binary 0010, there. Modport A exports r[3:0] under the same port name P, and instance u1 writes x, which is 1, binary 0001, there. The display prints 00100001."}</desc>
-    <text x="8" y="14" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport B: output .P(r[7:4])"}</text>
-    <text x="8" y="26" fontSize="10.5" fill="currentColor">{"u2 runs i.P = i.Q with .Q(2): 0010"}</text>
-    <line x1="20" y1="32" x2="161" y2="32" stroke="rgb(139,92,246)" strokeWidth="2" />
-    <line x1="167" y1="84" x2="308" y2="84" stroke="rgb(245,158,11)" strokeWidth="2" />
-    <rect x="20" y="38" width="33" height="26" rx="3" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="36.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="36.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[7]"}</text>
-    <rect x="56" y="38" width="33" height="26" rx="3" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="72.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="72.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[6]"}</text>
-    <rect x="92" y="38" width="33" height="26" rx="3" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="108.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"1"}</text>
-    <text x="108.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[5]"}</text>
-    <rect x="128" y="38" width="33" height="26" rx="3" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="144.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="144.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[4]"}</text>
-    <rect x="164" y="38" width="33" height="26" rx="3" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="180.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="180.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[3]"}</text>
-    <rect x="200" y="38" width="33" height="26" rx="3" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="216.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="216.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[2]"}</text>
-    <rect x="236" y="38" width="33" height="26" rx="3" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="252.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="252.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[1]"}</text>
-    <rect x="272" y="38" width="33" height="26" rx="3" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="288.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"1"}</text>
-    <text x="288.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[0]"}</text>
-    <text x="8" y="100" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport A: output .P(r[3:0])"}</text>
-    <text x="8" y="112" fontSize="10.5" fill="currentColor">{"u1 runs i.P = i.Q with .Q(x), x = 1: 0001"}</text>
-    <text x="8" y="132" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"$display(\"%b\", i1.r) prints 00100001"}</text>
+    <defs>
+      <linearGradient id="f4b-modexpr-indigo" x1="0" y1="0" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-modexpr-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f4b-modexpr-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="180"><feGaussianBlur stdDeviation="2" /></filter>
+    </defs>
+    <rect x="16" y="34" width="148" height="48" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="167" y="34" width="148" height="48" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <text x="8" y="12" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport B: output .P(r[7:4])"}</text>
+    <text x="8" y="25" fontSize="11" fill="currentColor">{"u2 runs i.P = i.Q with .Q(2): 0010"}</text>
+    <path d="M17,33.5 V30 H163 V33.5" fill="none" stroke="currentColor" strokeOpacity="0.85" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M168,82.5 V86 H314 V82.5" fill="none" stroke="currentColor" strokeOpacity="0.85" strokeWidth="2" strokeLinejoin="round" />
+    <g className="fig-fx fig-fx-blur" filter="url(#f4b-modexpr-shadow)" aria-hidden="true">
+      <rect x="21" y="40" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="57" y="40" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="93" y="40" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="129" y="40" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="171" y="40" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="207" y="40" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="243" y="40" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="279" y="40" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+    </g>
+    <rect x="20" y="38" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="20" y="38" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="20" y="38" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="21.3" y="39.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="36.5" y="55.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="36.5" y="76" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[7]"}</text>
+    <rect x="56" y="38" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="56" y="38" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="56" y="38" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="57.3" y="39.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="72.5" y="55.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="72.5" y="76" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[6]"}</text>
+    <rect x="92" y="38" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="92" y="38" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="92" y="38" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="93.3" y="39.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="108.5" y="55.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"1"}</text>
+    <text x="108.5" y="76" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[5]"}</text>
+    <rect x="128" y="38" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="128" y="38" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="128" y="38" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="129.3" y="39.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="144.5" y="55.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="144.5" y="76" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[4]"}</text>
+    <rect x="170" y="38" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="170" y="38" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="170" y="38" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="171.3" y="39.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="186.5" y="55.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="186.5" y="76" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[3]"}</text>
+    <rect x="206" y="38" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="206" y="38" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="206" y="38" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="207.3" y="39.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="222.5" y="55.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="222.5" y="76" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[2]"}</text>
+    <rect x="242" y="38" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="242" y="38" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="242" y="38" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="243.3" y="39.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="258.5" y="55.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="258.5" y="76" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[1]"}</text>
+    <rect x="278" y="38" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="278" y="38" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="278" y="38" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="279.3" y="39.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="294.5" y="55.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"1"}</text>
+    <text x="294.5" y="76" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[0]"}</text>
+    <text x="8" y="102" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport A: output .P(r[3:0])"}</text>
+    <text x="8" y="115" fontSize="11" fill="currentColor">{"u1 runs i.P = i.Q with .Q(x), x = 1: 0001"}</text>
+    <text x="8" y="134" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"$display(\"%b\", i1.r) prints 00100001"}</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The §25.5.4 example, drawn. Module <code>M</code> runs <code>initial i.P = i.Q;</code> for both instances, <code>M u1 (i1.A);</code> and <code>M u2 (i1.B);</code>. The name <code>.P</code> means a different slice through each modport, and <code>.Q</code> a different expression.</figcaption>
 </figure>
 
