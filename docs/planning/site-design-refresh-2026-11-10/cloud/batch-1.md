@@ -517,3 +517,97 @@ None.
 - The capture tool does not reach the slow options, the bug or the reorder; they were captured with a separate
   script before and after. On `I-UVM-3C_First_Complete_Testbench` the capture set has 85 of 88 images (a browser
   time limit on that long page); the default state is there at all four widths in both themes.
+
+## AnimatedUvmSequenceDriverHandshakeDiagram
+
+Commit `b8faf36`. File: `src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx`.
+
+### Proved in
+
+| Lesson | Embed | Gate, last line |
+|---|---|---|
+| `I-UVM-3A_Fundamentals/index.mdx` | line 219, default preset | `PASS — every required gate passed` |
+| same | line 386, `initialPreset="responses"` | `PASS — every required gate passed` |
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences.mdx` | line 910, `double_get` | `PASS — every required gate passed` (second run; in the first the gate's own "Reveal without predicting" click did not take, so G2 compared revealed strings with an unrevealed page) |
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/sequencer-driver-handshake.mdx` | line 92, `missing_item_done` | `PASS — every required gate passed` |
+| `I-UVM-3C_First_Complete_Testbench/index.mdx` | line 651, `missing_item_done` | `PASS — every required gate passed` |
+| `A-UVM-7_VIP_Construction/index.mdx` | line 414, `missing_item_done` | `PASS — every required gate passed` |
+| `E-CUST-1_UVM_Methodology_Customization/index.mdx` | line 1361, `missing_item_done` | `PASS — every required gate passed` |
+| `E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug.mdx` | line 1188, `double_get` | `PASS — every required gate passed` |
+| `E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab.mdx` | line 270, `response_hang` | `PASS — every required gate passed` |
+| `E-PWR-1_Power_Aware_Verification/index.mdx` | line 429, `missing_item_done` | `PASS — every required gate passed` |
+| `E-PYUVM-1_Python_Based_Verification/index.mdx` | line 450, `basic` | `PASS — every required gate passed` |
+
+All eleven are unmodified runs on the committed file. No `REVIEW G14` and no `KIT NOTE` line; G2 finds 0 word
+differences.
+
+### Idea and focal part
+
+The frame's own words: "The sequence, sequencer and driver lanes, both code panels and the log all read the same
+model step." Every embed asks who is blocked, in which call, and what the log shows. The focal part follows the
+state: while stepping, the lane executing now (cyan), or the lane whose step logs an error (rose); once the run
+is over, the verdict line (rose for a failed handshake, emerald for a complete one). Before the reveal there is
+no trace, so no focal part.
+
+### What changed and why
+
+- The frame is the standard panel; the lanes, the message chart and the log sit on one stage.
+- The three lanes (sequence, sequencer, driver) are testbench parts: amber objects at rest, with amber role tags
+  at 11 px (they were 9 px). A state's hue wins: the lane executing now is cyan at full strength with a 2 px
+  outline; a lane whose step logs an error is rose; a sequence left waiting in a failed run stays rose at rest.
+  Before, the lanes were plain outlines and only a cyan border marked the current one.
+- Message chart: in a well; each call is an object. The latest call is cyan; calls that carry the item
+  (`send_request(A1)`, the item to the driver, a response) are indigo (data flow); the others are neutral glass.
+- The UVM log stays the always-dark code screen with its line colours, now recessed in a well. A first version
+  drew it as light glass in the light theme; that was withdrawn (code surfaces are always dark, section 2).
+- The verdict is a lit object with a 2 px outline, emerald or rose.
+- The code line under the sequence and driver lanes now wraps instead of being cut with an ellipsis. Inside the
+  new panel the gate measures the cut line's full text box, which ran up to 112 px past the panel (G11) and over
+  the sequencer lane (G12) at every width. The whole executing line is now readable.
+- Not changed: every word, value, control and accessible name; the scenario picker, code panels, prediction card
+  and playback controls (kit).
+
+### Shared parts
+
+`QueueChips` and `UvmLog` are also used by `SequencerArbitrationSandbox` and `VirtualSequencerExplorer`. Both
+take one new optional prop, `look="fig"`; without it they render the base markup, line for line.
+`VirtualSequencerExplorer` (not in this batch) was captured on its lesson before and after with its log showing
+a fatal line, at 390 and 1440 in both themes: the log's HTML is identical and no pixel differs.
+
+### Heights
+
+After equals before and the reserved height in all 44 measurements (11 embeds, 4 bands), 0 px difference, for
+example 1263 / 1263 / 1271 / 2218 (desktop / mid / tablet / phone) on `sequencer-driver-handshake`.
+
+Operated states are taller where a lane's code line now wraps (same states measured before and after on
+`sequencer-driver-handshake`): step 1 of every preset at 390 is 32 px taller (basic 2998 to 3030); basic step 2,
+3046 to 3078 at 390 and 1784 to 1794 at 1440; basic step 8, 3099 to 3115 and 1862 to 1878; the end of
+`missing_item_done`, 3516 to 3532 and 2181 to 2197; the end of `response_hang`, 3320 to 3336 and 2018 to 2034.
+Other end states are unchanged. At 768 and 1280, where lanes are narrower, the capture tool's timed states grow
+by up to about 100 px.
+
+### Test expectations changed
+
+None. `tests/components/AnimatedUvmSequenceDriverHandshakeDiagram.test.tsx`, `VirtualSequencerExplorer.test.tsx`
+and `SequencerArbitrationSandbox.test.tsx`: 19 of 19 pass. `eslint` clean.
+
+### Lesson-file edits requested
+
+None.
+
+### Kit requests
+
+None.
+
+### Unresolved
+
+- The taller operated states above are the price of wrapping the code line. The alternative is to keep the
+  ellipsis with a gate exception for G11 and G12 on those two lines; a reviewer decides.
+- Message chart labels still cut long calls at 390 (`send_request(A…`), as on the base. The gate does not see it
+  (it checks step 1, where no call is drawn).
+- AFTER captures of nine lessons other than `sequencer-driver-handshake` and `hang-lab` were taken before the
+  last two changes (the dark log, the amber lanes); only those two lessons were captured again. Captures are not
+  committed, so this matters only to someone reading the capture folders of this run.
+- Found, not fixed (shared model, and no word may change in this batch): at step 9 of the clean handshake
+  ("item_done(): A1 leaves the request FIFO…") the driver lane reads "driving undefined until t = undefined ns".
+  The text comes from `src/lib/uvm-sequencer-model.ts` (`driverView`), unchanged from the base.
