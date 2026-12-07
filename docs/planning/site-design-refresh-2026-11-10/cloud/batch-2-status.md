@@ -32,6 +32,6 @@ Lesson: "Procedural Code and Flow Control" (the F2C index page). Plan and result
 |---|---|
 | `process-views` | in progress |
 | `timing-control-explorer` | done: visuals 7, 23 and 25 pass their `--only` gates (11 of 11 each); the F3A embed passes before and after and is pixel-identical; heights unchanged; 21 of 21 unit tests, none changed. Commits `d1c91762`, `33449d70` |
-| `fsm-edge-stepper` | in progress |
+| `fsm-edge-stepper` | done: visual 19 passes its `--only` gate (11 of 11); the Flow Control embed fails the same three gates as before any edit, with the same counts; heights within 2 px; 16 of 16 unit tests, none changed. Commits `cb29c836`, `13c4d1a9` |
 | `event-region-game` | done: visual 9 passes its `--only` gate (the plan's expected review note on G14, no drawing isolated); the two F3B embeds pass before and after; opening-view heights unchanged; 26 of 26 unit tests, none changed. Commit `b044296f` |
 | `lesson-figures-1` | done: figures 3, 6, 16 and 17 redrawn, each passes its `--only` gate (11 of 11); the lesson passes `check-mdx --render`. Commits `0c9f82a6`, `374f2576`, `5082e988`, `6ca80dbc`, `c05496b3` |
