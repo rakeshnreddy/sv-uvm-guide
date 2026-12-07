@@ -8,29 +8,36 @@
  * Covered React components:
  * - src/components/visuals/FileReadCursorVisualizer.tsx (exported BENCH_LAYOUT and benchDiagram)
  * - src/components/visuals/SelfCheckBenchLab.tsx (exported ANATOMY_NODES, ANATOMY_EDGES, ANATOMY_GRID in src/lib/selfcheck-bench-model.ts)
+ * - src/components/diagrams/AnimatedUvmTestbenchDiagram.tsx (exported animatedTestbenchDiagram)
+ * - src/components/diagrams/UvmVirtualSequencerDiagram.tsx (exported VARIANTS and virtualSequencerDiagram)
+ * - src/components/visuals/VIPReuseVisualizer.tsx (exported vipAgentDiagram)
+ * - src/components/visualizers/PssIntentMapVisualizer.tsx (exported scheduleDiagram)
  *
  * Uncovered React components (node specs not reachable without editing src/):
  * - src/components/curriculum/f1/CounterBenchLab.tsx: nodes are constructed inline inside unexported AnatomyDiagram with hardcoded coordinates.
  * - src/components/curriculum/interactives/TLMPortConnector.tsx: module-local NODES constant is not exported.
- * - src/components/diagrams/AnimatedUvmTestbenchDiagram.tsx: AGENT_GEOM, agentNodes, and nodes are private to the component module.
- * - src/components/diagrams/UvmVirtualSequencerDiagram.tsx: module-local AGENT_NODES and VARIANTS constants are not exported.
  * - src/components/exercises/ScoreboardConnectorExercise.tsx: pixel geometry BOXES and nodes assembly are private to the component module (SCB_TOPOLOGY has no coordinates).
- * - src/components/visualizers/PssIntentMapVisualizer.tsx: scheduleDiagram is private to the component module and not exported (also emits no container nodes).
  * - src/components/visualizers/TlmConnectionBuilderVisualizer.tsx: pixel geometry LAYOUTS and nodes assembly are private to the component module (TLM_BUILDER_SCENARIOS has no coordinates).
  * - src/components/visuals/AnalysisBroadcastVisualizer.tsx: module-local NODES constant is not exported.
  * - src/components/visuals/CallbackTimingVisualizer.tsx: nodes are constructed inline inside unexported CallbackTopology.
  * - src/components/visuals/MultiAgentCoordinationVisualizer.tsx: nodes are constructed inline inside unexported CoordinationTopology.
  * - src/components/visuals/RALPredictorVisualizer.tsx: nodes are constructed inline inside unexported PathDiagram.
  * - src/components/visuals/ScoreboardMatchingVisualizer.tsx: nodes are constructed inline inside unexported ScoreboardTopology (also emits no container nodes).
- * - src/components/visuals/VIPReuseVisualizer.tsx: nodes are constructed inline inside unexported AgentDiagram.
  */
 import { describe, expect, it } from 'vitest';
 
+import { animatedTestbenchDiagram } from '@/components/diagrams/AnimatedUvmTestbenchDiagram';
+import { VARIANTS, virtualSequencerDiagram } from '@/components/diagrams/UvmVirtualSequencerDiagram';
 import type { DiagramNode } from '@/components/visual-system/BlockDiagram';
 import { containerOverlapWarnings, layoutGridDiagram, type GridDiagramSpec } from '@/components/visual-system/diagram-layout';
 import { BENCH_LAYOUT, benchDiagram } from '@/components/visuals/FileReadCursorVisualizer';
+import { vipAgentDiagram } from '@/components/visuals/VIPReuseVisualizer';
+import { scheduleDiagram } from '@/components/visualizers/PssIntentMapVisualizer';
+import { PSS_SCENARIOS, resolveScenario } from '@/lib/pss-scenario-model';
 import { ANATOMY_EDGES, ANATOMY_GRID, ANATOMY_NODES } from '@/lib/selfcheck-bench-model';
 import type { DiagramEdgeId } from '@/lib/sv-file-io-model';
+import { buildTestbench, type ActiveMode } from '@/lib/uvm-agent-model';
+import { buildAgent, DEFAULT_AGENT_CONFIG, type Level } from '@/lib/vip-agent-model';
 
 import { CURRICULUM, extractKitDiagrams, mdxFiles } from './diagram-kit-mdx';
 
@@ -117,5 +124,62 @@ describe('BlockDiagram container-overlap CI gate', () => {
     expect(layout.problems).toEqual([]);
     expect(layout.nodes.some((n) => n.container)).toBe(true);
     expect(containerOverlapWarnings(layout.nodes)).toEqual([]);
+  });
+
+  it('has no container-overlap warnings for every AnimatedUvmTestbenchDiagram build', () => {
+    const modes: ActiveMode[] = ['UVM_ACTIVE', 'UVM_PASSIVE'];
+    for (const inMode of modes) {
+      for (const outMode of modes) {
+        for (const callsSuperBuild of [false, true]) {
+          for (const guardsConnect of [false, true]) {
+            const tb = buildTestbench(
+              { name: 'in_agt', configured: inMode === 'UVM_ACTIVE' ? null : inMode, callsSuperBuild, guardsConnect },
+              { name: 'out_agt', configured: outMode, callsSuperBuild, guardsConnect },
+            );
+            const { nodes } = animatedTestbenchDiagram(tb);
+            const input = `inMode=${inMode} outMode=${outMode} callsSuperBuild=${callsSuperBuild} guardsConnect=${guardsConnect}`;
+            expect(nodes.some((n) => n.container), input).toBe(true);
+            expect(containerOverlapWarnings(nodes), input).toEqual([]);
+          }
+        }
+      }
+    }
+  });
+
+  it('has no container-overlap warnings for every UvmVirtualSequencerDiagram selection', () => {
+    for (const variant of Object.keys(VARIANTS) as (keyof typeof VARIANTS)[]) {
+      expect(VARIANTS[variant].nodes.length, variant).toBeGreaterThan(0);
+      for (const { id } of VARIANTS[variant].nodes) {
+        const { nodes } = virtualSequencerDiagram(variant, id);
+        const input = `variant=${variant} selected=${id}`;
+        expect(nodes.some((n) => n.container), input).toBe(true);
+        expect(containerOverlapWarnings(nodes), input).toEqual([]);
+      }
+    }
+  });
+
+  it('has no container-overlap warnings for every VIPReuseVisualizer build', () => {
+    const levels: Level[] = ['block', 'soc'];
+    for (const level of levels) {
+      for (const callsSuperBuild of [false, true]) {
+        for (const guardedConnect of [false, true]) {
+          const result = buildAgent({ ...DEFAULT_AGENT_CONFIG, level, callsSuperBuild, guardedConnect });
+          const { nodes } = vipAgentDiagram(result);
+          const input = `level=${level} callsSuperBuild=${callsSuperBuild} guardedConnect=${guardedConnect}`;
+          expect(nodes.some((n) => n.container), input).toBe(true);
+          expect(containerOverlapWarnings(nodes), input).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it('keeps every PssIntentMapVisualizer schedule free of containers and overlap warnings', () => {
+    for (const [id, scenario] of Object.entries(PSS_SCENARIOS)) {
+      const res = resolveScenario(scenario);
+      const { nodes } = scheduleDiagram(res);
+      if (res.feasible) expect(nodes.length, id).toBeGreaterThan(0);
+      expect(nodes.some((n) => n.container), id).toBe(false);
+      expect(containerOverlapWarnings(nodes), id).toEqual([]);
+    }
   });
 });

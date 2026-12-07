@@ -37,7 +37,7 @@ const COMMON_EDGES: DiagramEdge[] = [
   { id: "data-pull", from: "data_drv.port", to: "data_sqr.exp", style: "data", label: "seq_item" },
 ];
 
-const VARIANTS: Record<Variant, { nodes: DiagramNode[]; edges: DiagramEdge[]; info: Record<string, NodeInfo> }> = {
+export const VARIANTS: Record<Variant, { nodes: DiagramNode[]; edges: DiagramEdge[]; info: Record<string, NodeInfo> }> = {
   vsqr: {
     nodes: [
       { id: "vseq", label: "soc_vseq", sublabel: "virtual sequence", kind: "sequence", x: 24, y: 40, w: 168, h: 48 },
@@ -107,11 +107,18 @@ const SHARED_INFO: Record<string, NodeInfo> = {
   data_agt: { title: "data_agt", text: "An active agent: sequencer, driver and (not drawn) monitor." },
 };
 
+export function virtualSequencerDiagram(variant: Variant, selected: string) {
+  const v = VARIANTS[variant];
+  const nodes: DiagramNode[] = v.nodes.map((n) => ({ ...n, state: n.id === selected ? "active" : n.state }));
+  return { nodes, ports: PORTS, edges: v.edges };
+}
+
 /** Picture of how a virtual sequence reaches agent sequencers, with and without a virtual sequencer. */
 const UvmVirtualSequencerDiagram: React.FC = () => {
   const [variant, setVariant] = useState<Variant>("vsqr");
   const [selected, setSelected] = useState<string>("vseq");
   const v = VARIANTS[variant];
+  const { nodes, ports, edges } = virtualSequencerDiagram(variant, selected);
   const info = v.info[selected] ?? SHARED_INFO[selected] ?? v.info.vseq;
 
   return (
@@ -144,9 +151,9 @@ const UvmVirtualSequencerDiagram: React.FC = () => {
         width={640}
         height={332}
         minWidth={300}
-        nodes={v.nodes.map((n) => ({ ...n, state: n.id === selected ? "active" : n.state }))}
-        ports={PORTS}
-        edges={v.edges}
+        nodes={nodes}
+        ports={ports}
+        edges={edges}
         selectedId={selected}
         onSelect={setSelected}
         showLegend

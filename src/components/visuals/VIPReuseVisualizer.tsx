@@ -46,7 +46,7 @@ const passiveOptions: PredictionOption[] = [
   },
 ];
 
-function AgentDiagram({ result }: { result: AgentBuildResult }) {
+export function vipAgentDiagram(result: AgentBuildResult) {
   const soc = result.config.level === "soc";
   const exists = (p: string) => result.parts.find((x) => x.part === p)?.exists ?? false;
   const nodes: DiagramNode[] = [
@@ -67,6 +67,11 @@ function AgentDiagram({ result }: { result: AgentBuildResult }) {
   ];
   if (exists("sequencer") && exists("driver")) edges.push({ id: "sqr-drv", from: "sqr", to: "drv", style: "data", label: "req" });
   if (exists("driver")) edges.push({ id: "drv-dut", from: "drv", to: "dut", style: "data", label: "drive pins", state: result.busDriver === "contention" ? "error" : "normal", points: [[400, 88]] });
+  return { nodes, ports, edges };
+}
+
+function AgentDiagram({ result }: { result: AgentBuildResult }) {
+  const { nodes, ports, edges } = vipAgentDiagram(result);
   const missing = result.parts.filter((p) => !p.exists).map((p) => p.part);
   return (
     <div className="space-y-1">
