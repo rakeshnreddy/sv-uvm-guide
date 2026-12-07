@@ -15,8 +15,8 @@ Hand-drawn figures of five Tier 1 lessons, redrawn in the new figure look (39 fi
 | --- | --- | --- |
 | `F3A_Simulation_Semantics/index.mdx` | 14 | in progress |
 | `F3B_Scheduling_Regions/index.mdx` | 8 | in progress |
-| `F3C_Delta_Cycles_and_Race_Conditions/index.mdx` | 5 | in progress |
-| `F4B_Interfaces_and_Modports/index.mdx` | 5 | not started |
+| `F3C_Delta_Cycles_and_Race_Conditions/index.mdx` | 5 | done: 5 of 5 redrawn, gated and pushed |
+| `F4B_Interfaces_and_Modports/index.mdx` | 5 | in progress |
 | `F4C_Clocking_Blocks/index.mdx` | 7 | done: 7 of 7 redrawn, gated and pushed |
 
 Overall: in progress. The report is `batch-3.md` in this folder (written as lessons finish).
