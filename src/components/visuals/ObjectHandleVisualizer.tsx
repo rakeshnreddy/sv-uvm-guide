@@ -293,6 +293,14 @@ interface HeapViewProps {
 }
 
 type ArrowTone = "rest" | "changed" | "alias" | "gone";
+
+interface HeapArrow {
+  key: string;
+  d: string;
+  tone: ArrowTone;
+  title: string;
+}
+
 const arrowStroke: Record<ArrowTone, string> = {
   rest: "stroke-foreground/75",
   changed: "stroke-fig-cyan",
@@ -347,7 +355,7 @@ export function HeapView({ scenario, state, changed = [], caption, className }: 
   const fieldArrows = boxes.flatMap((b) =>
     b.rows
       .filter((r) => r.ref)
-      .map((r) => {
+      .map((r): HeapArrow | null => {
         const right = fromRight(r.ref as string);
         const t = target(r.ref as string, right);
         if (!t) return null;
@@ -361,7 +369,7 @@ export function HeapView({ scenario, state, changed = [], caption, className }: 
         const tone: ArrowTone = !b.object.reachable ? "gone" : r.changed ? "changed" : "rest";
         return { key: `${b.object.id}.${r.name}`, d, tone, title: `${b.object.id}.${r.name} refers to ${r.ref}` };
       })
-      .filter((a): a is { key: string; d: string; tone: ArrowTone; title: string } => a !== null),
+      .filter((a): a is HeapArrow => a !== null),
   );
   // A stored handle (a queue entry) to the shared object is the aliasing bug: rose. A handle this step set is cyan.
   const slotTone = (s: VarSlot): ArrowTone => (s.ref && s.ref === alias && s.label.startsWith("[") ? "alias" : s.changed ? "changed" : "rest");
