@@ -2182,58 +2182,171 @@ The precedence rules (§3.14.2.3) interact with how files are grouped into compi
 <TimescaleLab mode="which-unit" />
 
 <figure className="my-6">
-<svg viewBox="0 0 360 296" role="img" aria-labelledby="f3a-order-title f3a-order-desc" style={{ width: "100%", maxWidth: 440 }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>How far one timescale directive reaches</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 296" role="img" aria-labelledby="f3a-order-title f3a-order-desc" className="mx-auto hidden h-auto w-full max-w-[500px] sm:block">
   <title id="f3a-order-title">How far one timescale directive reaches</title>
   <desc id="f3a-order-desc">a.sv starts with a timescale directive of 1ns/1ps and holds module a. b.sv holds module b, with #10 delays and no unit of its own. In one compilation unit with a.sv first, the directive reaches b, and #10 waits 10 ns. In one compilation unit with b.sv first, b comes before the directive and has no unit. With each file as its own compilation unit, the directive stops at the end of a.sv and b has no unit. In one compilation unit where b.sv starts with resetall, the directive stops at the resetall and b has no unit.</desc>
   <defs>
-    <marker id="f3a-order-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
-      <path d="M1,1 L9,5 L1,9" fill="none" stroke="rgb(6,182,212)" strokeWidth="2" />
+    <linearGradient id="f3a-order-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-order-rose-rest" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-order-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-order-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="336"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-order-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="336"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-order-reach" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-cyan" />
     </marker>
   </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-order-shadow)" aria-hidden="true"><rect x="9" y="66" width="66" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="85" y="66" width="66" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="129" width="66" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="85" y="129" width="66" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="192" width="66" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="85" y="192" width="66" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="255" width="66" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="85" y="255" width="66" height="24" rx="5" className="fig-shadow" stroke="none" /></g>
   <text x="8" y="12" fontSize="10" fontFamily="monospace" fill="currentColor">{"a.sv: `timescale 1ns/1ps, then module a"}</text>
   <text x="8" y="26" fontSize="10" fontFamily="monospace" fill="currentColor">{"b.sv: module b, #10, no unit"}</text>
-  <line x1="8" y1="34" x2="352" y2="34" stroke="currentColor" strokeOpacity="0.2" />
-  <g transform="translate(0 42)">
-  <text x="8" y="12" fontSize="10.5" fontWeight="700" fill="currentColor">One compilation unit: a.sv, then b.sv</text>
-  <rect x="8" y="18" width="66" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="41" y="34" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">a.sv</text>
-  <rect x="84" y="18" width="66" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="117" y="34" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">b.sv</text>
-  <line x1="12" y1="50" x2="150" y2="50" stroke="rgb(6,182,212)" strokeWidth="3" markerEnd="url(#f3a-order-arrow)" />
-  <text x="166" y="30" fontSize="10" fontWeight="600" fill="currentColor">✓ b inherits 1ns/1ps</text>
-  <text x="166" y="44" fontSize="10" fill="currentColor">#10 waits 10 ns</text>
-  <line x1="8" y1="60" x2="352" y2="60" stroke="currentColor" strokeOpacity="0.2" />
-  <text x="8" y="76" fontSize="10.5" fontWeight="700" fill="currentColor">One compilation unit: b.sv, then a.sv</text>
-  <rect x="8" y="82" width="66" height="24" rx="5" fill="none" stroke="rgb(244,63,94)" strokeWidth="1.5" />
-  <text x="41" y="98" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">b.sv</text>
-  <rect x="84" y="82" width="66" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="117" y="98" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">a.sv</text>
-  <line x1="88" y1="114" x2="150" y2="114" stroke="rgb(6,182,212)" strokeWidth="3" markerEnd="url(#f3a-order-arrow)" />
-  <text x="166" y="94" fontSize="10" fontWeight="600" fill="currentColor">✕ b comes before the directive</text>
-  <text x="166" y="108" fontSize="10" fill="currentColor">b has no unit</text>
-  <line x1="8" y1="124" x2="352" y2="124" stroke="currentColor" strokeOpacity="0.2" />
-  <text x="8" y="140" fontSize="10.5" fontWeight="700" fill="currentColor">Each file its own compilation unit</text>
-  <rect x="3" y="143" width="76" height="36" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="3 3" />
-  <rect x="79" y="143" width="76" height="36" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="3 3" />
-  <rect x="8" y="146" width="66" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="41" y="162" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">a.sv</text>
-  <rect x="84" y="146" width="66" height="24" rx="5" fill="none" stroke="rgb(244,63,94)" strokeWidth="1.5" />
-  <text x="117" y="162" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">b.sv</text>
-  <line x1="12" y1="175" x2="74" y2="175" stroke="rgb(6,182,212)" strokeWidth="3" />
-  <text x="166" y="158" fontSize="10" fontWeight="600" fill="currentColor">✕ the directive stops at a.sv's end</text>
-  <text x="166" y="172" fontSize="10" fill="currentColor">b has no unit</text>
-  <line x1="8" y1="188" x2="352" y2="188" stroke="currentColor" strokeOpacity="0.2" />
-  <text x="8" y="204" fontSize="10.5" fontWeight="700" fill="currentColor">{"One compilation unit: b.sv starts with `resetall"}</text>
-  <rect x="8" y="210" width="66" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="41" y="226" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">a.sv</text>
-  <rect x="84" y="210" width="66" height="24" rx="5" fill="none" stroke="rgb(244,63,94)" strokeWidth="1.5" />
-  <text x="117" y="226" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">b.sv</text>
-  <line x1="79" y1="206" x2="79" y2="248" stroke="currentColor" strokeWidth="2" />
-  <line x1="12" y1="242" x2="77" y2="242" stroke="rgb(6,182,212)" strokeWidth="3" />
-  <text x="166" y="222" fontSize="10" fontWeight="600" fill="currentColor">{"✕ `resetall cuts the directive off"}</text>
-  <text x="166" y="236" fontSize="10" fill="currentColor">b has no unit</text>
-  </g>
+  <line x1="4" y1="38" x2="356" y2="38" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <text x="8" y="56" fontSize="10.5" fontWeight="700" fill="currentColor">{"One compilation unit: a.sv, then b.sv"}</text>
+  <rect x="8" y="64" width="66" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="64" width="66" height="24" rx="5" fill="url(#f3a-order-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="64" width="66" height="24" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="65.3" width="63.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3a-order-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="41" y="79.6" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"a.sv"}</text>
+  <rect x="84" y="64" width="66" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="84" y="64" width="66" height="24" rx="5" fill="url(#f3a-order-quiet)" stroke="none" className="fig-fx" />
+  <rect x="84" y="64" width="66" height="24" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="85.3" y="65.3" width="63.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3a-order-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="117" y="79.6" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"b.sv"}</text>
+  <line x1="12" y1="97" x2="150" y2="97" className="stroke-fig-cyan" strokeWidth="3" markerEnd="url(#f3a-order-reach)" strokeLinecap="round" />
+  <text x="166" y="77" fontSize="10" fontWeight="600" fill="currentColor">{"✓ b inherits 1ns/1ps"}</text>
+  <text x="166" y="91" fontSize="10" fill="currentColor">{"#10 waits 10 ns"}</text>
+  <line x1="4" y1="101" x2="356" y2="101" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <text x="8" y="119" fontSize="10.5" fontWeight="700" fill="currentColor">{"One compilation unit: b.sv, then a.sv"}</text>
+  <rect x="8" y="127" width="66" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="127" width="66" height="24" rx="5" fill="url(#f3a-order-rose-rest)" stroke="none" className="fig-fx" />
+  <rect x="8" y="127" width="66" height="24" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2" />
+  <rect x="9.3" y="128.3" width="63.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3a-order-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="41" y="142.6" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"b.sv"}</text>
+  <rect x="84" y="127" width="66" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="84" y="127" width="66" height="24" rx="5" fill="url(#f3a-order-quiet)" stroke="none" className="fig-fx" />
+  <rect x="84" y="127" width="66" height="24" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="85.3" y="128.3" width="63.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3a-order-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="117" y="142.6" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"a.sv"}</text>
+  <line x1="88" y1="160" x2="150" y2="160" className="stroke-fig-cyan" strokeWidth="3" markerEnd="url(#f3a-order-reach)" strokeLinecap="round" />
+  <text x="166" y="140" fontSize="10" fontWeight="600" fill="currentColor">{"✕ b comes before the directive"}</text>
+  <text x="166" y="154" fontSize="10" fill="currentColor">{"b has no unit"}</text>
+  <line x1="4" y1="164" x2="356" y2="164" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <text x="8" y="182" fontSize="10.5" fontWeight="700" fill="currentColor">{"Each file its own compilation unit"}</text>
+  <rect x="3" y="187" width="76" height="34" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="3 3" />
+  <rect x="79" y="187" width="76" height="34" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="3 3" />
+  <rect x="8" y="190" width="66" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="190" width="66" height="24" rx="5" fill="url(#f3a-order-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="190" width="66" height="24" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="191.3" width="63.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3a-order-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="41" y="205.6" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"a.sv"}</text>
+  <rect x="84" y="190" width="66" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="84" y="190" width="66" height="24" rx="5" fill="url(#f3a-order-rose-rest)" stroke="none" className="fig-fx" />
+  <rect x="84" y="190" width="66" height="24" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2" />
+  <rect x="85.3" y="191.3" width="63.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3a-order-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="117" y="205.6" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"b.sv"}</text>
+  <line x1="12" y1="223" x2="74" y2="223" className="stroke-fig-cyan" strokeWidth="3" strokeLinecap="round" />
+  <text x="166" y="203" fontSize="10" fontWeight="600" fill="currentColor">{"✕ the directive stops at a.sv's end"}</text>
+  <text x="166" y="217" fontSize="10" fill="currentColor">{"b has no unit"}</text>
+  <line x1="4" y1="227" x2="356" y2="227" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <text x="8" y="245" fontSize="10.5" fontWeight="700" fill="currentColor">{"One compilation unit: b.sv starts with `resetall"}</text>
+  <rect x="8" y="253" width="66" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="253" width="66" height="24" rx="5" fill="url(#f3a-order-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="253" width="66" height="24" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="254.3" width="63.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3a-order-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="41" y="268.6" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"a.sv"}</text>
+  <rect x="84" y="253" width="66" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="84" y="253" width="66" height="24" rx="5" fill="url(#f3a-order-rose-rest)" stroke="none" className="fig-fx" />
+  <rect x="84" y="253" width="66" height="24" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2" />
+  <rect x="85.3" y="254.3" width="63.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3a-order-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="117" y="268.6" fontSize="10" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"b.sv"}</text>
+  <line x1="79" y1="252" x2="79" y2="292" className="stroke-current" strokeWidth="2.5" strokeLinecap="round" />
+  <line x1="12" y1="286" x2="77" y2="286" className="stroke-fig-cyan" strokeWidth="3" strokeLinecap="round" />
+  <text x="166" y="266" fontSize="10" fontWeight="600" fill="currentColor">{"✕ `resetall cuts the directive off"}</text>
+  <text x="166" y="280" fontSize="10" fill="currentColor">{"b has no unit"}</text>
 </svg>
+<svg viewBox="0 0 332 336" role="img" aria-labelledby="f3a-order-title-s f3a-order-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3a-order-title-s">How far one timescale directive reaches</title>
+  <desc id="f3a-order-desc-s">a.sv starts with a timescale directive of 1ns/1ps and holds module a. b.sv holds module b, with #10 delays and no unit of its own. In one compilation unit with a.sv first, the directive reaches b, and #10 waits 10 ns. In one compilation unit with b.sv first, b comes before the directive and has no unit. With each file as its own compilation unit, the directive stops at the end of a.sv and b has no unit. In one compilation unit where b.sv starts with resetall, the directive stops at the resetall and b has no unit.</desc>
+  <defs>
+    <linearGradient id="f3a-order-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-order-s-rose-rest" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-order-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-order-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="376"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-order-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="376"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-order-s-reach" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-cyan" />
+    </marker>
+  </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-order-s-shadow)" aria-hidden="true"><rect x="9" y="74" width="54" height="26" rx="5" className="fig-shadow" stroke="none" /><rect x="73" y="74" width="54" height="26" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="146" width="54" height="26" rx="5" className="fig-shadow" stroke="none" /><rect x="73" y="146" width="54" height="26" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="218" width="54" height="26" rx="5" className="fig-shadow" stroke="none" /><rect x="73" y="218" width="54" height="26" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="290" width="54" height="26" rx="5" className="fig-shadow" stroke="none" /><rect x="73" y="290" width="54" height="26" rx="5" className="fig-shadow" stroke="none" /></g>
+  <text x="4" y="14" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"a.sv: `timescale 1ns/1ps, then module a"}</text>
+  <text x="4" y="31" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"b.sv: module b, #10, no unit"}</text>
+  <line x1="4" y1="42" x2="328" y2="42" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <text x="4" y="64" fontSize="11.5" fontWeight="700" fill="currentColor">{"One compilation unit: a.sv, then b.sv"}</text>
+  <rect x="8" y="72" width="54" height="26" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="72" width="54" height="26" rx="5" fill="url(#f3a-order-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="72" width="54" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="73.3" width="51.4" height="23.4" rx="3.8" fill="none" stroke="url(#f3a-order-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="35" y="89.14" fontSize="11.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"a.sv"}</text>
+  <rect x="72" y="72" width="54" height="26" rx="5" className="fill-card" stroke="none" />
+  <rect x="72" y="72" width="54" height="26" rx="5" fill="url(#f3a-order-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="72" y="72" width="54" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="73.3" y="73.3" width="51.4" height="23.4" rx="3.8" fill="none" stroke="url(#f3a-order-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="99" y="89.14" fontSize="11.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"b.sv"}</text>
+  <line x1="12" y1="108" x2="126" y2="108" className="stroke-fig-cyan" strokeWidth="3" markerEnd="url(#f3a-order-s-reach)" strokeLinecap="round" />
+  <text x="136" y="86" fontSize="11.5" fontWeight="600" fill="currentColor">{"✓ b inherits 1ns/1ps"}</text>
+  <text x="136" y="103" fontSize="11.5" fill="currentColor">{"#10 waits 10 ns"}</text>
+  <line x1="4" y1="114" x2="328" y2="114" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <text x="4" y="136" fontSize="11.5" fontWeight="700" fill="currentColor">{"One compilation unit: b.sv, then a.sv"}</text>
+  <rect x="8" y="144" width="54" height="26" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="144" width="54" height="26" rx="5" fill="url(#f3a-order-s-rose-rest)" stroke="none" className="fig-fx" />
+  <rect x="8" y="144" width="54" height="26" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2" />
+  <rect x="9.3" y="145.3" width="51.4" height="23.4" rx="3.8" fill="none" stroke="url(#f3a-order-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="35" y="161.14" fontSize="11.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"b.sv"}</text>
+  <rect x="72" y="144" width="54" height="26" rx="5" className="fill-card" stroke="none" />
+  <rect x="72" y="144" width="54" height="26" rx="5" fill="url(#f3a-order-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="72" y="144" width="54" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="73.3" y="145.3" width="51.4" height="23.4" rx="3.8" fill="none" stroke="url(#f3a-order-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="99" y="161.14" fontSize="11.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"a.sv"}</text>
+  <line x1="76" y1="180" x2="126" y2="180" className="stroke-fig-cyan" strokeWidth="3" markerEnd="url(#f3a-order-s-reach)" strokeLinecap="round" />
+  <text x="136" y="158" fontSize="11.5" fontWeight="600" fill="currentColor">{"✕ b comes before the directive"}</text>
+  <text x="136" y="175" fontSize="11.5" fill="currentColor">{"b has no unit"}</text>
+  <line x1="4" y1="186" x2="328" y2="186" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <text x="4" y="208" fontSize="11.5" fontWeight="700" fill="currentColor">{"Each file its own compilation unit"}</text>
+  <rect x="3" y="213" width="64" height="36" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="3 3" />
+  <rect x="67" y="213" width="64" height="36" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="3 3" />
+  <rect x="8" y="216" width="54" height="26" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="216" width="54" height="26" rx="5" fill="url(#f3a-order-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="216" width="54" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="217.3" width="51.4" height="23.4" rx="3.8" fill="none" stroke="url(#f3a-order-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="35" y="233.14" fontSize="11.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"a.sv"}</text>
+  <rect x="72" y="216" width="54" height="26" rx="5" className="fill-card" stroke="none" />
+  <rect x="72" y="216" width="54" height="26" rx="5" fill="url(#f3a-order-s-rose-rest)" stroke="none" className="fig-fx" />
+  <rect x="72" y="216" width="54" height="26" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2" />
+  <rect x="73.3" y="217.3" width="51.4" height="23.4" rx="3.8" fill="none" stroke="url(#f3a-order-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="99" y="233.14" fontSize="11.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"b.sv"}</text>
+  <line x1="12" y1="252" x2="62" y2="252" className="stroke-fig-cyan" strokeWidth="3" strokeLinecap="round" />
+  <text x="136" y="230" fontSize="11.5" fontWeight="600" fill="currentColor">{"✕ the directive stops at a.sv's end"}</text>
+  <text x="136" y="247" fontSize="11.5" fill="currentColor">{"b has no unit"}</text>
+  <line x1="4" y1="258" x2="328" y2="258" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.3" />
+  <text x="4" y="280" fontSize="11.5" fontWeight="700" fill="currentColor">{"One compilation unit: b.sv starts with `resetall"}</text>
+  <rect x="8" y="288" width="54" height="26" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="288" width="54" height="26" rx="5" fill="url(#f3a-order-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="288" width="54" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="289.3" width="51.4" height="23.4" rx="3.8" fill="none" stroke="url(#f3a-order-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="35" y="305.14" fontSize="11.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"a.sv"}</text>
+  <rect x="72" y="288" width="54" height="26" rx="5" className="fill-card" stroke="none" />
+  <rect x="72" y="288" width="54" height="26" rx="5" fill="url(#f3a-order-s-rose-rest)" stroke="none" className="fig-fx" />
+  <rect x="72" y="288" width="54" height="26" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2" />
+  <rect x="73.3" y="289.3" width="51.4" height="23.4" rx="3.8" fill="none" stroke="url(#f3a-order-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="99" y="305.14" fontSize="11.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"b.sv"}</text>
+  <line x1="67" y1="287" x2="67" y2="330" className="stroke-current" strokeWidth="2.5" strokeLinecap="round" />
+  <line x1="12" y1="324" x2="65" y2="324" className="stroke-fig-cyan" strokeWidth="3" strokeLinecap="round" />
+  <text x="136" y="302" fontSize="11.5" fontWeight="600" fill="currentColor">{"✕ `resetall cuts the directive off"}</text>
+  <text x="136" y="319" fontSize="11.5" fill="currentColor">{"b has no unit"}</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">The cyan bar is the reach of the `` `timescale `` in `a.sv`. A red outline marks the file it does not reach. "b has no unit" means the mixed-specification error, or the tool's default if the tool only warns, unless the compilation-unit scope declares a `timeunit` (§3.12.1, §3.14.2.1, §3.14.2.3, §22.3).</figcaption>
 </figure>
 
