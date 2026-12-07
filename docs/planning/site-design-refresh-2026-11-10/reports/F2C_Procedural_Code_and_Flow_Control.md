@@ -4,7 +4,20 @@ Lesson file: `content/curriculum/T1_Foundational/F2C_Procedural_Code_and_Flow_Co
 
 ## Status
 
-Plan only, written on 2026-12-06 on branch `figures/f2c-index` (cut from `ce14c8f2`). No lesson source and no component was edited for this plan; nothing was drawn, gated or measured. No browser, server, build, type check or test was run. Two parsers of the gate were run on their own, without a browser: its source inspection on the lesson file, which confirmed the 26 ids and their order (and the three question cards after them), and its report-line reader on this report, which read the five `no focal part:` lines for the right visuals. Every row of the checklist is pending.
+Drawn. On 2026-12-07 the five jobs of this plan ran on branch `figures/f2c-index-draw`, cut from `figures/f2c-index` at `f233a78a` (the gate's base), one subagent per job. Each job was pushed when it was proven. The lead looked at every job's rendered result at 390 and 1440 in both themes and made six fixes of its own (figure 16, the intra timeline, the Moore diagram, the lane bars, the lanes' time axis, the events drill's frame). Nothing was pushed to `main` or `curriculum-quality-program`, and no pull request was opened.
+
+- 26 visuals: 20 done (4 hand-drawn figures and 16 interactive embeds of 5 components), 6 kit-drawn and not redesigned, none stuck.
+- `--only` gates: 26 of 26 end in PASS (first table of "Results").
+- Full lesson gate on the final code: `FAIL — 2 of 17 gates failed`. G1: the game's opening view holds no drawing and reads as old to the look survey. G10: a hydration warning that the gate's own order of events raises, there before the redraw. Both are under "The full lesson gate"; the other 15 gates pass.
+- `scripts/check-mdx.mjs --render` on the lesson: 0 errors, 0 warnings; the render pass (`tests/curriculum/mdx-render-smoke.test.tsx`) passes, 2 of 2 tests. The full gate's G4 repeated it on the final code.
+- Heights: on this page all 19 lazy interactives render at their reserved height at the three measured widths, except the stepper on a phone (2429 reserved, 2431 rendered, +2 px; the limit is 4). On the 15 other routes that embed a changed component, the 28 instances of a changed component, or of a component that draws the shared process views, all render at their reserved height, and none of the 158 instances measured there differs from its height before any edit.
+- Test expectations changed: none. Unit tests of the five components: 217 of 217 pass in eleven test files, on the final code: the seven files of the five components (`FsmEdgeStepper` 16, `EventRegionGame` 26 in two files, `TimingControlExplorer` 21, `ForkJoinVisualizer` 20, `ProceduralBlocksSimulator` 20, `procedural-blocks-data` 47) and the four of the components that draw the shared process views or read the reserved heights (`MailboxSemaphoreGame` 20, `IpcSmellClinic` 9, `RunEndingExplorer` 10, `lazy-mdx-heights` 28). No test file differs from the base commit.
+- Not edited: the diagram kit, the gate scripts, any exceptions or released-baseline file, `TASKS.md`, the MDX of any other lesson, the reserved-heights file.
+- For the reviewer: the list under "Needs a reviewer decision" (items 2 to 22 are new).
+
+What this report now holds beyond the plan: "Results" (new), a note under "Lesson-file edits", the "After the redraw" line of every caption contract, the self-review checklist, kit requests 6 to 9 and reviewer decisions 2 to 22. Everything else is the plan as written; its line numbers are those of the file at `ce14c8f2`, and the current gate ids are in "Results".
+
+**The plan's own status, as written on 2026-12-06 (kept for the record).** Plan only, written on 2026-12-06 on branch `figures/f2c-index` (cut from `ce14c8f2`). No lesson source and no component was edited for this plan; nothing was drawn, gated or measured. No browser, server, build, type check or test was run. Two parsers of the gate were run on their own, without a browser: its source inspection on the lesson file, which confirmed the 26 ids and their order (and the three question cards after them), and its report-line reader on this report, which read the five `no focal part:` lines for the right visuals. Every row of the checklist is pending.
 
 - 26 visuals: 4 hand-drawn, 6 kit figures, 16 interactive embeds of 5 components.
 - Look now: 14 old look, 6 new look already (the six `ProceduralBlocksSimulator` embeds), 6 kit-drawn.
@@ -16,6 +29,187 @@ Plan only, written on 2026-12-06 on branch `figures/f2c-index` (cut from `ce14c8
 **What the plan was written from.** The lesson file, read whole. The five component sources and their sub-components, their git history, and the two commits that restyled the simulator for Why SystemVerilog (`f671ae67`, `669f7d7b`). `scripts/figure-gates.cjs` (header), `scripts/figure-gates/source.cjs` (whole), and the parts of `audit.cjs` and `browser.cjs` that form ids, read focal declarations, reveal an interactive and isolate a drawing. `CODEX-TASK-2-2026-11-20.md` sections 3, 4, 5, 7.3 and 8, `DESIGN.md` sections 13 and 14, `docs/visual-learning/visual-language.md`, `FIGURES-PLAN.md` ("No visual left behind"), `REVIEW-QUEUE.md` ("Kit requests"), the plan part of the Dynamic Structures report on `figures/dynamic-structures`, and the kit requests of the Operators and Expressions and Why SystemVerilog reports.
 
 **What was not seen.** The "before" captures were still being taken while the plan was written: only the 390 px dark captures of the first eleven visuals existed, and no contact sheet. Seven captures were opened: visuals 1 (after the reveal), 2 (after "Run every order of the ready processes"), 3, 6, 7 (after lock-in), 9 (after "Start Challenge") and 11 (after the reveal). "Look now" for every other visual, and for light mode and the wider widths of all of them, comes from the source alone. Text sizes on a phone are calculated, not measured. What the gate will print for this lesson is read from its source, not from a run.
+
+## Results
+
+Written by the lead of the cloud run on 2026-12-07, from the five jobs' final messages, the gate's output and its own look at the rendered page. Captures, gate logs and height measurements are in the run's evidence folder, which is not committed.
+
+### One line per visual
+
+Each `--only` run measures eleven gates for that one visual (G2, G5, G6, G7, G11 to G17) against base `f233a78a`. The ids are those of the lesson file as it is now; the numbers 1 to 26 are the plan's.
+
+| # | Gate id now | Status | Last line of its `--only` gate |
+| --- | --- | --- | --- |
+| 1 | `ProceduralBlocksSimulator@42` | done (the plan's "new look already": proved, and its lanes, region badge and code-line chips redrawn) | `PASS — every required gate passed` |
+| 2 | `ProceduralBlocksSimulator@88` | done (the plan's "new look already": proved, and its lanes, region badge and code-line chips redrawn) | `PASS — every required gate passed` |
+| 3 | `drawing@120` | done | `PASS — every required gate passed` |
+| 4 | `ProceduralBlocksSimulator@198` | done (the plan's "new look already": proved, and its lanes, region badge and code-line chips redrawn) | `PASS — every required gate passed` |
+| 5 | `timing@221` | kit-drawn, not redesigned | `PASS — every required gate passed` |
+| 6 | `drawing@257` | done | `PASS — every required gate passed` |
+| 7 | `TimingControlExplorer@327` | done | `PASS — every required gate passed` |
+| 8 | `ProceduralBlocksSimulator@331` | done (the plan's "new look already": proved, and its lanes, region badge and code-line chips redrawn) | `PASS — every required gate passed` |
+| 9 | `EventRegionGame@358` | done | `PASS — every required gate passed` |
+| 10 | `ProceduralBlocksSimulator@384` | done (the plan's "new look already": proved, and its lanes, region badge and code-line chips redrawn) | `PASS — every required gate passed` |
+| 11 | `ForkJoinVisualizer@421` | done | `PASS — every required gate passed` |
+| 12 | `ForkJoinVisualizer@425` | done | `PASS — every required gate passed` |
+| 13 | `ForkJoinVisualizer@457` | done | `PASS — every required gate passed` |
+| 14 | `architecture@469` | kit-drawn, not redesigned | `PASS — every required gate passed` |
+| 15 | `architecture@489` | kit-drawn, not redesigned | `PASS — every required gate passed` |
+| 16 | `drawing@544` | done | `PASS — every required gate passed` |
+| 17 | `drawing@591` | done | `PASS — every required gate passed` |
+| 18 | `timing@681` | kit-drawn, not redesigned | `PASS — every required gate passed` |
+| 19 | `FsmEdgeStepper@701` | done | `PASS — every required gate passed` |
+| 20 | `sequence@864` | kit-drawn, not redesigned | `PASS — every required gate passed` |
+| 21 | `ForkJoinVisualizer@927` | done | `PASS — every required gate passed` |
+| 22 | `ProceduralBlocksSimulator@957` | done (the plan's "new look already": proved, and its lanes, region badge and code-line chips redrawn) | `PASS — every required gate passed` |
+| 23 | `TimingControlExplorer@995` | done | `PASS — every required gate passed` |
+| 24 | `ForkJoinVisualizer@1081` | done | `PASS — every required gate passed` |
+| 25 | `TimingControlExplorer@1113` | done | `PASS — every required gate passed` |
+| 26 | `timing@1115` | kit-drawn, not redesigned | `PASS — every required gate passed` |
+
+### The full lesson gate and the MDX check
+
+The full gate (no `--only`) measures 17 gates against base `f233a78a`. Its last line on the final code: `FAIL — 2 of 17 gates failed`.
+
+| Gate | Result | The gate's line |
+| --- | --- | --- |
+| G1 | FAIL | 29 source instances, 29 rendered; 1 old — EventRegionGame @358 |
+| G2 | PASS | 29 source instances, default and revealed interactive figure strings, 0 differences |
+| G3 | PASS | 12 model/data dependencies, 0 changed; 0 capture discrepancies |
+| G4 | PASS | render exit 0; Checked 1 file(s): 0 error(s), 0 warning(s). |
+| G5 | PASS | 1484 texts (min 5.06:1), 972 marks (min 3.19:1), 0 below floor, 0 unmeasured |
+| G6 | PASS | 0 phone text samples under 11 px |
+| G7 | PASS | 0 new literal paints in lesson visuals and 6 changed component files |
+| G8 | PASS | 384 embeds across 33 pages, 0 outside ±4 px, 0 missing/failed |
+| G9 | PASS | tsc 0, Vitest 0 (23 files), ESLint 0/0 (16 files) |
+| G10 | FAIL | 8 theme/width pairs, 4 page errors or overflows |
+| G11 | PASS | 208 visual views checked, 0 findings |
+| G12 | PASS | 208 visual views checked, 0 findings |
+| G13 | PASS | 208 visual views checked, 0 findings |
+| G14 | PASS | 52 visual views checked, 0 findings |
+| G15 | PASS | 208 visual views checked, 0 findings |
+| G16 | PASS | 208 visual views checked, 0 findings |
+| G17 | PASS | 192 visual views checked, 0 findings |
+
+It also printed 2 review lines (G14, the game: "No drawing isolated in the default state or after the first reveal", at 1440 in each theme, as the plan expected) and 278 kit notes on kit-drawn parts (visuals 5, 14, 15, 18, 20 and 26, and the waveform inside the stepper). A kit note fails nothing.
+
+The gate ran twice. The `--only` runs measure eleven of the 17 gates and leave out G1, G3, G4, G8, G9 and G10, so no job had seen those six. The first run ended `FAIL — 2 of 17 gates failed`: G1 with four embeds read as old (TimingControlExplorer @327, EventRegionGame @358, TimingControlExplorer @995, TimingControlExplorer @1113), and G10. The lead fixed three of the four, and the table above is the second run, on the final code.
+
+**G1, the look survey.**
+
+- The three `TimingControlExplorer` embeds, fixed in lead commit `8badc431`. The component wrapped its frame in a plain `div` that held the test id, and the survey looks for the panel on the embed's outer element. The frame now takes the test id through the kit's `testId` prop and the wrapper is gone. Captured with and without the wrapper at 390, 768 and 1440 in both themes, the three embeds here and the Simulation Semantics embed are the same pixel for pixel, except one row at the top edge of the six phone captures, where the capture tool's crop rounds differently; a page screenshot shows the frame's top border in place. Their three `--only` gates, the Simulation Semantics embed's gate, their heights and the component's 21 unit tests were run again on the change.
+- The game (visual 9), not fixed. Its opening view holds one paragraph and "Start Challenge" and no drawing, so it holds no figure token. The started view is the redraw. Reviewer decision 20.
+
+**G10, page errors.**
+
+- In the second run 4 of the 8 theme and width pairs logged one console error each, every one a React hydration warning about a `<details>` that was opened before its interactive had hydrated. Three name the "Assumptions and limits" `<details>` of the kit's `FidelityBadge`. One, at 768 dark, names the stepper's own `<details>` ("Prop `open` did not match"), which is in `FsmEdgeStepper.tsx` at the base commit as well. No pair has a horizontal overflow.
+- What the first run logged, in 6 of the 8 theme and width pairs: one console error each, React's hydration warning "Extra attributes from the server: open", at the `<details>` ("Assumptions and limits") of the kit's `FidelityBadge`, inside the frame of a process view. No pair had a horizontal overflow.
+- The cause, from a probe the lead ran at 1440 dark. The gate opens every `<details>` of the lesson right after network idle. At that moment 5 to 8 of this page's 19 lazy interactives had hydrated. When React hydrates the next one it finds an `open` attribute it did not render and logs the warning, once per page load. The same page logs no console error and has no horizontal overflow when the details are opened after all 19 have hydrated, or are not opened.
+- It was there before the redraw: with the base versions of all seven changed files the probe gives the same warning in the gate's order and none when hydration comes first. The frame and its `<details>` are the kit's. The recorded gate results of the released lessons pass G10. Kit request 9, reviewer decision 21.
+
+- `node scripts/check-mdx.mjs --render` on the lesson file: 0 errors, 0 warnings; the render pass (`tests/curriculum/mdx-render-smoke.test.tsx`) passes, 2 of 2 tests. The full gate's G4 repeated it on the final code.
+
+### What each job drew
+
+**`lesson-figures-1`** (visuals 3, 6, 16, 17; commits `0c9f82a6`, `374f2576`, `5082e988`, `6ca80dbc`, lead fix `c05496b3`). Figure 3 was a plain line drawing and is now a waveform screen like the kit's timing figures, with `q` as the lit trace. Figure 6's three outlined boxes are three plates, the NBA rung raised. Figure 16's grey bars are neutral glass plates on a screen, with three dotted resume lines drawn alike. Figure 17 was a bare `<svg>` and is now a figure with a panel and a stage, glass states and one lit arc. Each is one drawing for all widths, with text at 11 px or more on a phone. Lead fix: in figure 16 the first dotted line ran 4 units beside the screen's left edge and read as a doubled edge, so the time origin moved 10 units right; the lengths 70, 140 and 210 are unchanged.
+
+**`timing-control-explorer`** (visuals 7, 23, 25; commit `d1c91762`, lead fixes `33449d70` and `8badc431`). The events drill has a panel frame, "The change" in a well, and Table 9-2 as neutral glass cells with the cell of this change as the one lit cell. The intra timeline is on a well with fixed-size text, value segments as objects and the process row as a raised lane. Lead fix: faint rules between the timeline's rows ran through the labels and were removed. The lead drove all five intra forms through both reveals, because the capture tool reaches only the first form. Second lead fix, after the first full gate: the frame is now the embed's outer element (G1 under 'The full lesson gate').
+
+**`event-region-game`** (visual 9; commit `b044296f`). The nine regions were a grid and are now one ladder of lit rungs between two rails on a well, in time-slot order, each in its family's encoding, with emerald and rose answer states. The sorter mode (used by F3B) is unchanged.
+
+**`fsm-edge-stepper`** (visual 19; commit `cb29c836`, lead fix `13c4d1a9`). The state diagram is in a well, with glass states, a lit current state, neutral arcs and a lit taken arc, laid out as figure 17; its text is 11.5 px at 390 and 1440 (7.4 to 8.7 px at 390 before). Lead fix: in the four-state Moore variant the well scrolled sideways at 390 and the fourth state was cut off, where the old drawing had shown all four; a tighter four-state layout (33-unit circles, 18-unit gaps) fits the 322 px column with 11.1 px text. The three-state layout is unchanged. The traffic-light machine in the same file, which Flow Control embeds, was left as it was.
+
+**`process-views`** (visuals 1, 2, 4, 8, 10, 22, 11, 12, 13, 21, 24; commit `ad9380fe`, lead fixes `42486a00` and `1e9bca73`). The lanes, which ten of the eleven embeds draw, have a recessed track and a glass label plate per process, lit bars, and a cyan band behind the dashed cursor; their text no longer scales with the drawing. The tree has lit plates on a recessed stage, with the current node raised and the caller outlined. The region badge is a rung of a three-rung ladder. The debug tab's symptom card is a lit rose stage. Palette literals in the step card, the thread table, the code-line chips and the cards were replaced by tokens. Lead fix: the blurred shadow under each lane bar was what the gate read as the bar's ground, and in light mode, in the second clinic embed of the IPC page, it took the emerald and cyan bars to 2.36:1 and 2.38:1 where they had passed before; the bars now cast no shadow and the lowest mark of that embed measures 3.29:1. Their depth is the shade toward the base and the rim. Second lead fix: at the last step of a run the mark after a bar that ends at the run's last time (✓, ✕ or ⏸) was cut by the drawing's right edge, as it was before the redraw (the time axis ended 10 units before the edge and the mark sits 5 units past the bar). The axis now ends 24 units before the edge and the track runs on to hold the mark, so every lanes drawing has a time scale 3% shorter. That also clears the G11 finding the IPC page's second clinic embed had from before any edit.
+
+### Heights
+
+Reserved height, rendered height and their difference in px, at the three widths the measuring script uses, for every lazy interactive on this page after the last edit. The limit is 4 px.
+
+| Visual | Component | Preset | Desktop | Mid | Phone | Change from before |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `ProceduralBlocksSimulator` | procedures | 972 / 972 (0) | 992 / 992 (0) | 1342 / 1342 (0) | none |
+| 2 | `ProceduralBlocksSimulator` | comb-vs-star | 895 / 895 (0) | 895 / 895 (0) | 1233 / 1233 (0) | none |
+| 4 | `ProceduralBlocksSimulator` | nba-swap | 991 / 991 (0) | 991 / 991 (0) | 1411 / 1411 (0) | none |
+| 7 | `TimingControlExplorer` | f2c-timing-controls | 711 / 711 (0) | 711 / 711 (0) | 1105 / 1105 (0) | none |
+| 8 | `ProceduralBlocksSimulator` | edge-vs-level | 785 / 785 (0) | 785 / 785 (0) | 1179 / 1179 (0) | none |
+| 9 | `EventRegionGame` | default | 334 / 334 (0) | 334 / 334 (0) | 370 / 370 (0) | none |
+| 10 | `ProceduralBlocksSimulator` | fork-timing | 881 / 881 (0) | 881 / 881 (0) | 1163 / 1163 (0) | none |
+| 11 | `ForkJoinVisualizer` | join-variants, tree | 1049 / 1049 (0) | 1049 / 1049 (0) | 1279 / 1279 (0) | none |
+| 12 | `ForkJoinVisualizer` | fork-loop-capture | 809 / 809 (0) | 809 / 809 (0) | 1135 / 1135 (0) | none |
+| 13 | `ForkJoinVisualizer` | timeout-disable-fork, tree | 1827 / 1827 (0) | 1864 / 1864 (0) | 2248 / 2248 (0) | none |
+| 19 | `FsmEdgeStepper` | default | 1737 / 1737 (0) | 1785 / 1785 (0) | 2429 / 2431 (+2) | phone 2429 → 2431 |
+| 21 | `ForkJoinVisualizer` | debug | 1015 / 1015 (0) | 1015 / 1015 (0) | 1199 / 1199 (0) | none |
+| 22 | `ProceduralBlocksSimulator` | time0-reset | 929 / 929 (0) | 929 / 929 (0) | 1297 / 1297 (0) | none |
+| 23 | `TimingControlExplorer` | f2c-intra-assignment, intra | 715 / 715 (0) | 710 / 710 (0) | 1242 / 1242 (0) | none |
+| 24 | `ForkJoinVisualizer` | finished-child-grandchild, tree | 1517 / 1517 (0) | 1531 / 1531 (0) | 1802 / 1802 (0) | none |
+| 25 | `TimingControlExplorer` | f2c-sensitivity-lists | 692 / 692 (0) | 711 / 711 (0) | 1105 / 1105 (0) | none |
+| question card | `InterviewQuestionPlayground` | default | 594 / 594 (0) | 594 / 594 (0) | 839 / 839 (0) | none |
+| question card | `InterviewQuestionPlayground` | default | 565 / 565 (0) | 565 / 565 (0) | 785 / 785 (0) | none |
+| question card | `InterviewQuestionPlayground` | default | 594 / 594 (0) | 594 / 594 (0) | 893 / 893 (0) | none |
+
+The largest difference on this page is 2 px. Measured after the second lanes fix. The route was measured again after the last edit (the frame of the timing-control explorer): all 19 gave the same numbers, and the full gate's G8 on the final code found no embed outside ±4 px.
+
+Heights after a reveal are not reserved, and some grew: in visual 2 at 390 every view after the reveal is 24 px taller than before (a chip on a code line wraps now that its text is 11 px). Every other state the capture tool reaches without "play" is within 2 px of its height before, at 390 and at 1440. The game's started view (one column of rungs, assumptions panel open) went from 1024 to 1117 px at 390, from 790 to 1010 at 768, from 791 to 1010 at 1280 and from 714 to 994 at 1440; it was already taller than its 334 px and 370 px reservation before the redraw.
+
+On the 15 other routes that embed a changed component, 158 instances were measured, 28 of them of a changed component or of a component that draws the shared process views. Every one of those renders at its reserved height. No rendered height on those routes differs from the measurement before any edit. Differences in components this run did not touch, the same as before any edit: `F1C_Why_SystemVerilog/index` `VerilogVsSystemVerilog` (default) desktop: reserved 994, rendered 995 (+1); `F1C_Why_SystemVerilog/index` `VerilogVsSystemVerilog` (default) mid: reserved 994, rendered 995 (+1); `F1C_Why_SystemVerilog/index` `VerilogVsSystemVerilog` (default) phone: reserved 1698, rendered 1700 (+2); `F2C_Procedural_Code_and_Flow_Control/flow-control` `DecisionLab` (casex-vs-inside, compare) desktop: reserved 692, rendered 694 (+2); `F2C_Procedural_Code_and_Flow_Control/flow-control` `DecisionLab` (casex-vs-inside, compare) mid: reserved 692, rendered 694 (+2); `F2C_Procedural_Code_and_Flow_Control/flow-control` `DecisionLab` (casex-vs-inside, compare) phone: reserved 1259, rendered 1261 (+2); `F2D_Reusable_Code_and_Parallelism/index` `InteractiveCode` (default) desktop: reserved 661, rendered 681 (+20); `F2D_Reusable_Code_and_Parallelism/index` `InteractiveCode` (default) mid: reserved 661, rendered 681 (+20); `F2D_Reusable_Code_and_Parallelism/index` `InteractiveCode` (default) phone: reserved 701, rendered 721 (+20); `F2E_First_Self_Checking_Testbench/index` `SelfCheckBenchLab` (smoke, step) desktop: reserved 2602, rendered 2618 (+16); `F2E_First_Self_Checking_Testbench/index` `OperatorExplorer` (equality) desktop: reserved 773, rendered 775 (+2); `F2E_First_Self_Checking_Testbench/index` `OperatorExplorer` (equality) mid: reserved 773, rendered 775 (+2); `F2E_First_Self_Checking_Testbench/index` `OperatorExplorer` (equality) phone: reserved 999, rendered 1001 (+2).
+
+Those routes were measured after the second lanes fix and before the last edit (the frame of the timing-control explorer). The one other route that embeds that component, Simulation Semantics, was measured again after it: all 21 instances on it gave the same numbers.
+
+### Other lessons that embed the changed components
+
+Each embed was gated with `--only` before any edit and again after its component's last change. No gate that passed before fails now. The released Why SystemVerilog page shows no finding outside its released baseline, and the four baseline findings of its simulator embed no longer appear. In the embeds that pass G5 the lowest text is 5.14:1 (floor 4.5:1) and the lowest mark 3.19:1 (floor 3:1). The lanes' bars are measured as marks now and were not before any edit, so the count of marks grew and their minimum is the bars'.
+
+| Lesson | Visual | Job | Gates failing before any edit | Gates failing now | Last line now |
+| --- | --- | --- | --- | --- | --- |
+| `F3A_Simulation_Semantics/index` | `TimingControlExplorer@131` | `timing-control-explorer` | none | none | `PASS — every required gate passed` |
+| `F1C_Why_SystemVerilog/index` | `ProceduralBlocksSimulator@608` | `process-views` | none | none | `PASS (0 baseline, 0 new)` |
+| `F3A_Simulation_Semantics/index` | `ProceduralBlocksSimulator@140` | `process-views` | G5, G14 | none | `PASS — every required gate passed` |
+| `F3A_Simulation_Semantics/index` | `ProceduralBlocksSimulator@521` | `process-views` | G14 | none | `PASS — every required gate passed` |
+| `F3A_Simulation_Semantics/index` | `ProceduralBlocksSimulator@1240` | `process-views` | G14 | none | `PASS — every required gate passed` |
+| `F3A_Simulation_Semantics/index` | `RunEndingExplorer@325` | `process-views` | none | none | `PASS — every required gate passed` |
+| `F3B_Scheduling_Regions/index` | `ProceduralBlocksSimulator@505` | `process-views` | G5, G14 | none | `PASS — every required gate passed` |
+| `F2D_Reusable_Code_and_Parallelism/ipc` | `ForkJoinVisualizer@181` | `process-views` | G14 | none | `PASS — every required gate passed` |
+| `F2D_Reusable_Code_and_Parallelism/ipc` | `MailboxSemaphoreGame@439` | `process-views` | G5, G14 | G14 | `FAIL — 1 of 11 gates failed` |
+| `F2D_Reusable_Code_and_Parallelism/ipc` | `IpcSmellClinic@562` | `process-views` | G5, G6, G14 | G5, G6, G14 | `FAIL — 3 of 11 gates failed` |
+| `F2D_Reusable_Code_and_Parallelism/ipc` | `IpcSmellClinic@581` | `process-views` | G11, G14 | G14 | `FAIL — 1 of 11 gates failed` |
+| `F2D_Reusable_Code_and_Parallelism/ipc` | `MailboxSemaphoreGame@812` | `process-views` | none | none | `PASS — every required gate passed` |
+| `F2D_Reusable_Code_and_Parallelism/ipc` | `MailboxSemaphoreGame@864` | `process-views` | G14 | G14 | `FAIL — 1 of 11 gates failed` |
+| `F2D_Reusable_Code_and_Parallelism/ipc` | `IpcSmellClinic@1187` | `process-views` | none | none | `PASS — every required gate passed` |
+| `F2D_Reusable_Code_and_Parallelism/index` | `RunEndingExplorer@558` | `process-views` | none | none | `PASS — every required gate passed` |
+| `F2E_First_Self_Checking_Testbench/index` | `RunEndingExplorer@630` | `process-views` | G5, G14 | G14 | `FAIL — 1 of 11 gates failed` |
+| `F3C_Delta_Cycles_and_Race_Conditions/index` | `ForkJoinVisualizer@994` | `process-views` | G14 | none | `PASS — every required gate passed` |
+| `I-SV-5_Synchronization_and_IPC/index` | `ForkJoinVisualizer@781` | `process-views` | G14 | none | `PASS — every required gate passed` |
+| `I-SV-5_Synchronization_and_IPC/events` | `ForkJoinVisualizer@149` | `process-views` | G14 | none | `PASS — every required gate passed` |
+| `I-SV-5_Synchronization_and_IPC/mailboxes` | `MailboxSemaphoreGame@151` | `process-views` | G14 | G14 | `FAIL — 1 of 11 gates failed` |
+| `I-SV-5_Synchronization_and_IPC/semaphores` | `MailboxSemaphoreGame@164` | `process-views` | G5, G14 | G14 | `FAIL — 1 of 11 gates failed` |
+| `I-SV-5_Synchronization_and_IPC/semaphores` | `MailboxSemaphoreGame@215` | `process-views` | none | none | `PASS — every required gate passed` |
+| `I-UVM-1C_UVM_Phasing/index` | `ForkJoinVisualizer@483` | `process-views` | G14 | none | `PASS — every required gate passed` |
+| `I-UVM-2B_TLM_Connections/index` | `MailboxSemaphoreGame@335` | `process-views` | G14 | G14 | `FAIL — 1 of 11 gates failed` |
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling` | `ForkJoinVisualizer@1023` | `process-views` | G14 | none | `PASS — every required gate passed` |
+| `F2C_Procedural_Code_and_Flow_Control/flow-control` | `FsmEdgeStepper@720` | `fsm-edge-stepper` | G5, G6, G14 | G5, G6, G14 | `FAIL — 3 of 11 gates failed` |
+| `F3B_Scheduling_Regions/index` | `EventRegionGame@441` | `event-region-game` | none | none | `PASS — every required gate passed` |
+| `F3B_Scheduling_Regions/index` | `EventRegionGame@1449` | `event-region-game` | none | none | `PASS — every required gate passed` |
+
+What still fails there failed before any edit, and none of it is in this plan's files: the two `IpcSmellClinic` embeds and the `MailboxSemaphoreGame` embeds of the IPC page (text and marks of those components, and their lesson's missing focal declarations), and Flow Control's traffic-light machine (lamp colours, phone text, no focal declaration).
+
+### Tests, lint and types
+
+- Unit tests: 217 of 217 pass in eleven test files, on the final code: the seven files of the five components (`FsmEdgeStepper` 16, `EventRegionGame` 26 in two files, `TimingControlExplorer` 21, `ForkJoinVisualizer` 20, `ProceduralBlocksSimulator` 20, `procedural-blocks-data` 47) and the four of the components that draw the shared process views or read the reserved heights (`MailboxSemaphoreGame` 20, `IpcSmellClinic` 9, `RunEndingExplorer` 10, `lazy-mdx-heights` 28). No test file differs from the base commit.
+- `npx eslint` on the changed component files: clean on the six changed component files (`ForkJoinVisualizer.tsx`, `ProcessTreeView.tsx`, `ProceduralBlocksSimulator.tsx`, `TimingControlExplorer.tsx`, `FsmEdgeStepper.tsx`, `EventRegionGame.tsx`), on the final code. On the lesson's MDX file it reports 30 `react/jsx-no-undef` errors for components the page supplies (reviewer decision 18).
+- `npx tsc --noEmit -p .`, once at the end: exit 0, no output.
+- The full gate's own G9 ran the type check, the unit tests and the linter as well: `PASS G9 tsc 0, Vitest 0 (23 files), ESLint 0/0 (16 files)`.
+
+### Test expectations changed
+
+None, in any job. One job kept a drawing choice inside what the tests look up: in the events drill "The change" stays one line of text, because four tests find it as one text.
+
+### How it was looked at
+
+Before any edit every visual was captured at 390, 768, 1280 and 1440 in both themes, with every state the capture tool reaches. Each job compared its result with those captures. The lead then looked at each job's result at 390 and 1440 in both themes, at full size, against the same captures, and drove by script the states the capture tool does not reach: the five intra forms through both reveals, the stepper's reveals, review, presets and Moore variant, a wrong pick on a read-only rung of the game, and the last step of five process-view embeds (finished, killed and waited-for processes), at 390 and 1440 in both themes.
+
+### Notes on the run
+
+The cloud machine's pre-installed browser is a newer Chromium than the project's Playwright asks for, a screenshot of an element taller than the viewport was slow enough to time the gate out, and about one gate run in six stopped receiving animation frames and sat idle. Every browser job therefore ran through wrappers kept outside the repository: a preload that grows the viewport for the length of a screenshot, and a watchdog that stops an idle gate run and starts it again, taking no result from a stopped run. No script in the repository was edited. The machine was restarted several times, which stops processes and keeps files; two subagents had to be resumed. The details are in `cloud/batch-2-status.md`.
 
 ## Visual inventory and teaching intent
 
@@ -111,6 +305,8 @@ The gate reads the focal part of a lesson that is not frozen from the source: `f
 
 ## Lesson-file edits, not applied
 
+**Applied.** The three edits below went into the lesson file in commit `7bf13022`, before any job started; job `lesson-figures-1` then carried each attribute onto the redrawn focal part. The table is the plan's, with the plan's line numbers.
+
 Every edit to the lesson file that follows from the words alone. No visible word changes. Line numbers are those of the file at `ce14c8f2`; apply from the bottom up, or find each line by its quoted text.
 
 | Visual | Line | Edit | The words that justify it |
@@ -157,7 +353,7 @@ Holds today:
 - Nothing is drawn until the prediction is locked in or revealed. Then: the step card with a kind chip, a region badge and `t = … ns`; the playback controls; the code with a chip on the line each live process is at; the thread table; the value chips; the lanes; the output log.
 - Lanes: one row per process, time left to right, a tick line per labelled time, a dashed cyan cursor at the current step's time. A bar is cyan while alive, amber while blocked, emerald when finished, rose when killed, with ✓, ✕ or ⏸ after its end; a printed line is a small ring on the lane; a spawned process that has not started is a dashed grey segment.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. The lanes are still one row per process, time left to right, a tick line per labelled time. Each row is a recessed track and its label a neutral glass plate, indented under the process that forked it. A bar is a lit body (rim, shade toward its base) in the caption's state colours: cyan while alive, amber while blocked ("amber while blocked"), emerald when finished, rose when killed, with ✓, ✕ or ⏸ after its end. The spawned-but-not-started segment is still dashed with ◌ ("Dashed segment ◌"), a printed line still a ring on the lane. The cursor is still dashed ("The dashed cursor marks the current step"), now on a cyan band, and it carries the focal declaration (`data-fig-focus="lanes-cursor"`). "The region badge shows where in a time step each update lands": the badge is a three-rung ladder in front of its words, with the step's rung drawn as a thick bar. "The counter lane sleeps between rising clock edges": the counter's bar is amber with ⏸ while it waits and cyan on the step it runs.
 
 ### 2 · always_comb against always @* at time 0 · line 88
 
@@ -186,7 +382,7 @@ Holds today:
 - After the prediction: a verdict line (✓ same outcome, or ⚠ race), the button "Run every order of the ready processes", and the step-through of the default order with the lanes.
 - After that button: one outcome card per outcome with a "Selected" mark, and under them one waveform per outcome: a row per watched variable, a neutral plate for a known value with the value on it, a rose hatch for x, a dashed line at the run's last time step.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. The lanes as in visual 1, the cursor focal. The outcome waveforms keep their form: a row per watched variable, a neutral plate for a known value with the value on it, a rose hatch for x ("Hatched = unknown (x)"), a dashed line at the run's last time step with each last value drawn on past it. With the default choices `y1` is the hatched plate and `y2` the plate 1 from 0 to 10 ns ("x and 1 at t = 0"). Their text now holds about 12 px instead of scaling with the drawing. The button "Run every order of the ready processes" is lit amber (scheduler choice).
 
 ### 3 · The latch over time · line 120
 
@@ -213,7 +409,7 @@ Holds today:
 
 Note. The figure scan warns that the caption says "shaded": the window must stay a shaded band. "(hatched)" binds the x span. The bold lead-in is caption text, not a title, so there is no title strip.
 
-After the redraw: filled in by job `lesson-figures-1`.
+After the redraw (`lesson-figures-1`): every sentence holds. "Time runs left to right; there is no clock": rows `en`, `d`, `q` on one recessed screen with a label column, and no clock row. "In the shaded window en is 1, so the latch is open": a neutral band with dashed edges across all three rows, over `en`'s high level. "q copies every change of d": inside the band `q` falls and rises where `d` does. "q keeps its last value, even when d changes": after the band `q` stays high while `d` falls. "still x (hatched)": a rose hatch with `x` before the band. `q` is the lit trace (heavier line, trace band, soft glow) and carries the focal declaration (`data-fig-focus="q-trace"`); `en` and `d` rest.
 
 ### 4 · The swap, <= against = · line 161
 
@@ -237,7 +433,7 @@ Holds today:
 - Opens on the program "<= versus =" with the Assignments switch showing `a <= b; b <= a;` and `a = b; b = a;`.
 - After the reveal the step card's region badge reads "Active region", "NBA region" or "Postponed region" as the learner steps; the output log marks `$strobe` lines with "($strobe)".
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. The lanes as in visual 1, the cursor focal. "Look at the region badge": the badge on the step card is a three-rung ladder in front of the words "Active region", "NBA region" or "Postponed region"; the step's rung is a thick bar, cyan in a solid cyan frame for Active and NBA, slate in a dashed frame for Postponed (a read-only region), as in recap picture 6 and in the game. It changes rung as the learner steps. The output log still marks `$strobe` lines with "($strobe)".
 
 ### 5 · Two-stage shift register: nonblocking versus blocking · line 184
 
@@ -257,7 +453,7 @@ Holds today:
 - `q2 A→B` has the same values as `q1`; `q2 B→A` has the same values as `q2 NBA`.
 - One marker, at edge 2, with the `fail` tone.
 
-After the redraw: no job draws this visual (kit figure). Status: pending.
+After the redraw: kit-drawn, not redesigned (rule 7). Nothing was edited for it, in the lesson file or in the kit; its picture is the one of the plan. Its `--only` gate ends: `PASS — every required gate passed`.
 
 ### 6 · Recap picture: one time slot in three rungs · line 220
 
@@ -285,7 +481,7 @@ Holds today:
 - Active and NBA have a solid outline and a faint fill; Postponed has a dashed outline and no fill.
 - `<=` is drawn as two characters (the svg sets `fontVariantLigatures: "none"`).
 
-After the redraw: filled in by job `lesson-figures-1`.
+After the redraw (`lesson-figures-1`): every sentence holds. "Three rungs from top to bottom": the Active, NBA and Postponed plates with a neutral arrow between each pair. "Active: … reads both right-hand sides, and $display prints 1 2": the texts on the Active plate (cyan, at rest). "NBA: a becomes 2 and b becomes 1": the raised NBA plate (full cyan body, heavier outline, deeper shadow, glow), which carries the focal declaration (`data-fig-focus="nba-rung"`). "Postponed, a read-only region: $strobe prints 2 1": the dashed slate plate, flat. "With blocking assignments … prints 2 2": the last line. `<=` is still two characters.
 
 ### 7 · Edge detector drill, opens on the reset · line 274
 
@@ -307,7 +503,7 @@ Holds today:
 - Before the reveal: a card with a "Predict" chip and one tick box per `@` control.
 - After the reveal: a verdict line, one line per control ("● wakes" or "○ does not wake", with "your tick ✓" or "your tick ✕"), then Table 9-2 with rows 0, 1, x, z (before) and columns 0, 1, x, z (after); each cell shows ↑ posedge, ↓ negedge or – no edge; the cell of this change has an amber ring and is `aria-current`.
 
-After the redraw: filled in by job `timing-control-explorer`.
+After the redraw (`timing-control-explorer`): every sentence holds. "The change" is still one line of mono text, now in a recessed well (the picture the gate isolates). After the reveal Table 9-2 keeps rows 0, 1, x, z (before) and columns 0, 1, x, z (after) ("rows are the LSB before, columns the LSB after"); its cells are neutral glass, told apart by ↑ posedge, ↓ negedge and – no edge. "The Table 9-2 cell" of this change is the one lit cell (cyan body, 2 px outline, raised, soft glow; it had an amber ring), still `aria-current`, and carries the focal declaration (`data-fig-focus="table-9-2-cell"`). A control that wakes is in the active state (cyan tick box, "● wakes"); "your tick ✓" and "your tick ✕" are emerald and rose.
 
 ### 8 · Edge against level · line 278
 
@@ -332,7 +528,7 @@ In the component: the summary and the lanes' caption of visual 1, and "What to n
 
 Holds today: opens on the program "@(posedge) vs wait()"; after the reveal the lanes show a driver, an edge waiter and a level waiter.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. The lanes as in visual 1, the cursor focal. "Compare the two waiter lanes after t = 20 ns": at the last step the level waiter's bar is emerald with ✓ at 20 ns and the edge waiter's bar is amber with ⏸ to the end of the run (driven to the last step by the lead at 390 and 1440 in both themes).
 
 ### 9 · The scheduler game · line 305
 
@@ -357,7 +553,7 @@ Holds today:
 - The buttons sit in a grid that fills as many columns as fit (two on a phone), so the order reads left to right, then down. Preponed and Postponed have a dashed outline; the others are solid, tinted cyan, sky or violet by family.
 - After an answer the correct region is emerald with ✓, a wrong pick rose with ✕, the others at half strength, and a feedback card follows.
 
-After the redraw: filled in by job `event-region-game`.
+After the redraw (`event-region-game`): every sentence holds. "The full nine-region ladder", "Place each event on the time-slot ladder": after "Start Challenge" the nine regions are one column of rungs in time-slot order (Preponed to Postponed) between two neutral rails on a recessed well; they were a grid of two to five columns. Each rung is a lit plate in its family's encoding, at rest until an answer: Preponed and Postponed slate and dashed (read-only); Active, Inactive and NBA cyan; Observed sky; Reactive, Re-Inactive and Re-NBA violet; name and tag on one line. After an answer the correct rung is a raised emerald plate with ✓, a wrong pick a raised rose plate with ✕ (a read-only rung keeps its dashed outline), and the others dim to 60%. The group's accessible name and the order of the buttons are unchanged. No focal part is declared.
 
 ### 10 · Fork timing · line 331
 
@@ -375,7 +571,7 @@ In the component: the summary and the lanes' caption of visual 1.
 
 Holds today: opens on the program "fork…join timing"; after the reveal the lanes show the stimulus process and its two branches.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. The lanes as in visual 1, the cursor focal: the stimulus process and, indented under it, its two branches, whose bars both start at 5 ns.
 
 ### 11 · Join variants, with the process tree · line 368
 
@@ -411,7 +607,7 @@ Holds today:
 - After the reveal the tree comes first and the lanes under it ("The picture above the lanes").
 - Tree: one rounded box per process, a child one step to the right of and below its parent, joined by an elbow line; the state glyph at the right end of the box; a short bar at the left edge of the current step's process; a killed process has its name struck through.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. The tree is still above the lanes ("The picture above the lanes"). "One row per process, indented under the process that forked it": each process is a neutral glass plate (body, rim, shadow) on a recessed stage, a child one step to the right of and below its parent, joined by a neutral elbow line. The state glyph is still at the right end of the plate, in the caption's order (◌ ● ▶ ⏸ ✓ ✕): running is cyan, finished emerald, killed rose with the name struck through, blocked neutral. The process the current step is about is the raised plate with the cyan bar at its left edge and a soft glow, and carries the focal declaration (`data-fig-focus="tree-node"`); on a step with no current node the lanes' cursor carries it. The lanes as in visual 1; "the parent's lane" resumes at 0, 10 or 30 ns by variant.
 
 ### 12 · Fork in a loop · line 372
 
@@ -429,7 +625,7 @@ In the component: the summary of visual 11 and the lanes' caption of visual 1.
 
 Holds today: one scenario with a Variant switch, no Scenario picker, no tree; the lanes and the output log appear after the reveal.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. The lanes as in visual 1 (no tree), the cursor focal: the three children are indented under the parent, and the output log shows the three printed values.
 
 ### 13 · Timeout cleanup, four scenarios, with the process tree · line 404
 
@@ -460,7 +656,7 @@ Holds today:
 - At a pause a prompt names the statement; the nodes that can be picked show a tick box and are also listed as buttons under the tree; the caller has a heavier outline and "◆ caller" beside it.
 - After the reveal each reached node carries "✕ killed", "⧖ waited for" or "↩ forced out" beside it, and a list says why each process was or was not reached.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. Tree and lanes as in visual 11, on screen from the first step. At a pause the caller has the heavier outline and "◆ caller" beside it and carries the focal declaration; the nodes that can be picked still show a tick box and are listed as buttons under the tree. After the reveal each reached node carries "✕ killed", "⧖ waited for" or "↩ forced out" beside it, and a killed plate is rose with its name struck through. The order picker and the prediction prompt are lit amber (scheduler choice, prediction); the checkpoint's feedback is emerald or rose by result.
 
 ### 14 · Without the wrapper · line 416
 
@@ -479,7 +675,7 @@ Holds today:
 - `test` in the top row; `monitor`, `rsp`, `timer` in the row below it, left to right; three plain lines from `test` down to them (`legend={false}`, so the caption says what the lines mean).
 - `test` is in the `active` state with the badge `disable fork`; `monitor` and `timer` are in the `error` state with the badge `killed`; `rsp` is dimmed with the badge `finished`.
 
-After the redraw: no job draws this visual (kit figure). Status: pending.
+After the redraw: kit-drawn, not redesigned (rule 7). Nothing was edited for it, in the lesson file or in the kit; its picture is the one of the plan. Its `--only` gate ends: `PASS — every required gate passed`.
 
 ### 15 · With the wrapper · line 436
 
@@ -494,7 +690,7 @@ Holds today:
 - Three rows: `test`; `monitor` and `wrapper`; `rsp` and `timer` under the wrapper. Plain lines from `test` to `monitor` and `wrapper`, and from `wrapper` to `rsp` and `timer`.
 - `wrapper` is in the `active` state with the badge `disable fork`; `monitor` is in the `ok` state with the badge `survives`; `timer` is in the `error` state with the badge `killed`; `rsp` is dimmed with the badge `finished`; `test` has no state.
 
-After the redraw: no job draws this visual (kit figure). Status: pending.
+After the redraw: kit-drawn, not redesigned (rule 7). Nothing was edited for it, in the lesson file or in the kit; its picture is the one of the plan. Its `--only` gate ends: `PASS — every required gate passed`.
 
 ### 16 · Recap picture: three children and three resume times · line 491
 
@@ -519,7 +715,7 @@ Holds today:
 - Three dotted vertical lines: at the common left edge, at the end of A and at the end of B, labelled `join_none`, `join_any` and `join` under them. No line stands at the end of C.
 - The last line of text says the lines are dotted.
 
-After the redraw: filled in by job `lesson-figures-1`.
+After the redraw (`lesson-figures-1`): every sentence holds. "A ends at 10, C at 20, B at 30": three neutral glass plates 70, 140 and 210 units long on a screen with a label column, each ending in an emerald ✓. "join_none … resumes at 0": a dotted line at the plates' shared left edge. "join_any at 10, when A ends": a dotted line at the end of A. "join at 30, when B ends": a dotted line at the end of B. "Dotted lines: when the parent resumes": the three lines are drawn alike, dotted, each with its label under it. No focal part is declared.
 
 ### 17 · State diagram of the 101 detector · line 517
 
@@ -546,7 +742,7 @@ Holds today:
 
 Note. The figure has no caption and no title, so it gets no title strip and no new caption (rule 12).
 
-After the redraw: filled in by job `lesson-figures-1`.
+After the redraw (`lesson-figures-1`): every sentence holds. "Reset enters S_IDLE": the reset arrow. "S_IDLE stays on din 0 and goes to S_GOT_1 on din 1": the loop labelled 0 and the straight arrow labelled 1. "S_GOT_1 stays on din 1 and goes to S_GOT_10 on din 0": the loop labelled 1 and the arrow labelled 0. "S_GOT_10 goes to S_GOT_1 on din 1 with detected equal to 1": the one heavier arc in the tier colour with a glow and its label `1 / detected = 1`, which carries the focal declaration (`data-fig-focus="detect-arc"`). "And to S_IDLE on din 0": the long lower arc labelled 0. The states are neutral glass circles; the label of the focal arc no longer overlaps the long arc.
 
 ### 18 · The 101 detector on the worked bench's input pattern · line 580
 
@@ -561,7 +757,7 @@ Holds today:
 - Four rows: `clk`, `din`, `state` (a bus), `detected`; eight edges.
 - Three markers with the `pass` tone, at edges 2, 4 and 7. `detected` is 1 at those edges and nowhere else, and `state` is `S_GOT_10` with `din` 1 at each of them.
 
-After the redraw: no job draws this visual (kit figure). Status: pending.
+After the redraw: kit-drawn, not redesigned (rule 7). Nothing was edited for it, in the lesson file or in the kit; its picture is the one of the plan. Its `--only` gate ends: `PASS — every required gate passed`.
 
 ### 19 · 101 detector, edge by edge · line 600
 
@@ -583,7 +779,7 @@ Holds today:
 - Diagram: the states in a row, the current state filled and outlined in cyan with the word `now` above its name; after a reveal the taken arc is cyan, 3 wide, with ▶ before its label; an arc that raises the output is labelled `/ det=1`.
 - The diagram's accessible name ends "The table below lists every arc.": the text table of every arc stays under the diagram.
 
-After the redraw: filled in by job `fsm-edge-stepper`.
+After the redraw (`fsm-edge-stepper`): every sentence holds. The diagram sits in a recessed well beside the code. The states are neutral glass circles in a row (the layout of figure 17); the current state has a cyan body, a 3 px cyan outline, a deeper shadow and a soft glow, with the word `now` above its name, and carries the focal declaration (`data-fig-focus="current-state"`). "The taken arc": after a reveal it is a 2.5 px cyan lit trace with ▶ before its label; the other arcs are neutral; an arc that raises the output is still labelled `/ det=1`, and that label no longer crosses the long return arc. The text table of every arc stays under the diagram. "One new waveform column": the waveform (kit `CycleWaveform`, not redesigned) gains one column per edge, with ✓ on a detection.
 
 ### 20 · The worked bench: who forks whom, and who ends first · line 763
 
@@ -605,7 +801,7 @@ Holds today:
 
 Note. The figure scan warns that the caption says "filled": the heads stay as the kit draws them.
 
-After the redraw: no job draws this visual (kit figure). Status: pending.
+After the redraw: kit-drawn, not redesigned (rule 7). Nothing was edited for it, in the lesson file or in the kit; its picture is the one of the plan. Its `--only` gate ends: `PASS — every required gate passed`.
 
 ### 21 · Debug: the monitor that went silent · line 826
 
@@ -620,7 +816,7 @@ Holds today:
 - A Mode switch ("Explore scenarios", "Debug: disable fork") opened on the debug tab; a "Symptom" card with the failing run's log; the code with a "suspect" button on the lines that can be picked.
 - A picked line shows "✓ culprit" or "✕ not it". Once the culprit is found, the fix choices appear, then two cards side by side ("One call", "Two concurrent calls"), each with ✓ or ✕ per criterion and its log, then the fixed code.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): the sentence holds. The "Symptom" card is a lit rose stage with the failing run's log on it, and is the picture the gate isolates (`data-fig-art`); no focal part is declared. A "suspect" button is a neutral chip in the code panel's own colours; a picked line still shows "✓ culprit" (a solid bold chip) or "✕ not it" (a dashed quiet chip), with the feedback line under the code in emerald or rose; a chosen fix is lit cyan; the two result cards are neutral glass plates that keep ✓ or ✕ per criterion and their logs; the review line is a lit emerald or rose plate (it was amber).
 
 ### 22 · Reset at time 0 · line 856
 
@@ -638,7 +834,7 @@ In the component: the waveform caption of visual 2 and the lanes' caption of vis
 
 Holds today: the choice "How the bench applies reset" sits inside a code line and moves to the declaration line for the initializer form. The lesson's table gives two outcomes for `=` (`S_IDLE` or x at t = 0), so that form's outcome view holds more than one card and waveform; this was read from the lesson, not seen.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. As visual 2: the lanes with the cursor focal, and one outcome card and one waveform per outcome. In the time-zero trace the chips on the code lines use the code panel's colours and their text went from 10 px to 11 px.
 
 ### 23 · Intra-assignment timing · line 894
 
@@ -659,7 +855,7 @@ Holds today:
 - The code beside the timeline. Before both predictions are revealed the timeline shows the time axis, the row of the signal that is read as value segments, and, for the `repeat` form, a `clk ↑` row with numbered edge ticks.
 - After both: the `process` row, dashed and labelled `blocked` up to the next statement and solid after it (or solid throughout, labelled `runs on, no wait`); a triangle under the row where the next statement starts; a circle on the signal row where it is read; a diamond on the `a` row for each write.
 
-After the redraw: filled in by job `timing-control-explorer`.
+After the redraw (`timing-control-explorer`): every sentence holds. "Circle: right-hand side read. Diamond: a written. Triangle: the next statement starts. Dashed: the process is blocked.": the circle, the diamond and the triangle are solid neutral marks (they were amber and emerald; the caption names shapes, not colours); the process row is a raised neutral lane whose line is dashed and labelled `blocked` up to the next statement, and cyan with a trace band after it (or cyan throughout, labelled `runs on, no wait`). The value segments of the signal that is read are indigo objects (body, rim, shadow). The process row carries the focal declaration (`data-fig-focus="process-row"`); the empty lane is drawn before the reveals, so the part exists in the state the gate sees.
 
 ### 24 · Finished child, running grandchild · line 980
 
@@ -677,7 +873,7 @@ In the component: the captions of visual 11.
 
 Holds today: one scenario with a Variant switch for the cleanup statement; the tree above the lanes; G sits two steps in, under C, which sits under `parent`.
 
-After the redraw: filled in by job `process-views`.
+After the redraw (`process-views`): every sentence holds. As visual 11: G's plate sits two steps in, under C, under `parent` ("watch G's node"); the caller is focal at the pause, and after the reveal G's plate carries the statement's mark.
 
 ### 25 · Edge detector drill, opens on the bus change · line 1012
 
@@ -695,7 +891,7 @@ In the component: as visual 7.
 
 Holds today: as visual 7, opened on the bus preset.
 
-After the redraw: filled in by job `timing-control-explorer`.
+After the redraw (`timing-control-explorer`): every sentence holds. As visual 7, opened on the bus preset: the same drawing and the same focal declaration.
 
 ### 26 · A clocked iff guard · line 1014
 
@@ -710,7 +906,7 @@ Holds today:
 - Three rows: `clk`, `en`, `count` (a bus); seven edges.
 - Four markers with the `pass` tone (✓), at edges 0, 2, 3 and 5; no marker at edges 1, 4 and 6.
 
-After the redraw: no job draws this visual (kit figure). Status: pending.
+After the redraw: kit-drawn, not redesigned (rule 7). Nothing was edited for it, in the lesson file or in the kit; its picture is the one of the plan. Its `--only` gate ends: `PASS — every required gate passed`.
 
 ## Routes embedding the interactives
 
@@ -863,36 +1059,36 @@ Traps:
 
 ## Self-review checklist
 
-Rules are numbered as in section 3 of `CODEX-TASK-2-2026-11-20.md`. Each cell becomes "ok" or a note with what changed.
+Rules are numbered as in section 3 of `CODEX-TASK-2-2026-11-20.md`. Each cell becomes "ok" or a note with what changed. Filled in on 2026-12-07 by the lead, from each job's final message and its own look. Embeds of one component share their notes. "ok against BEFORE" means the visual was compared with its capture from before any edit. A kit figure was not edited, so its cells say so.
 
 | Visual | 1 Neighbours | 2 Font | 3 Legend | 4 Caption | 5 Depth | 6 Legibility | 7 Kit | 8 Colour | 9 States | 10 Rim | 11 Order | 12 Words |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 · Procedures over time | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 2 · always_comb against always @* at time 0 | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 3 · The latch over time | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 4 · The swap, <= against = | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 5 · Two-stage shift register | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 6 · Recap picture: one time slot in three rungs | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 7 · Edge detector drill, the reset | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 8 · Edge against level | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 9 · The scheduler game | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 10 · Fork timing | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 11 · Join variants, with the process tree | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 12 · Fork in a loop | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 13 · Timeout cleanup, four scenarios | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 14 · Without the wrapper | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 15 · With the wrapper | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 16 · Recap picture: three children and three resume times | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 17 · State diagram of the 101 detector | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 18 · The 101 detector on the worked bench's input pattern | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 19 · 101 detector, edge by edge | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 20 · The worked bench: who forks whom | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 21 · Debug: the monitor that went silent | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 22 · Reset at time 0 | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 23 · Intra-assignment timing | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 24 · Finished child, running grandchild | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 25 · Edge detector drill, the bus change | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| 26 · A clocked iff guard | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+| 1 · Procedures over time | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440, measured (it scaled with the drawing) | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix) | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip` | blocked is amber in the lanes only (option A) and neutral in the thread table; the running chip on a code line is neutral; palette literals replaced by tokens | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes | ok: the cursor's glow is a band behind the dashed line; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 2 · always_comb against always @* at time 0 | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440, measured (it scaled with the drawing); outcome waveform text holds about 12 px | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix) | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip`, `OutcomeGroups` | blocked is amber in the lanes only (option A) and neutral in the thread table; the running chip on a code line is neutral; palette literals replaced by tokens | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes | ok: the cursor's glow is a band behind the dashed line; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 3 · The latch over time | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; same viewBox | ok: 11.5 to 12 units in a 400 px drawing, 11.5 to 12 px at 390 (one drawing, no phone copy) | ok: the caption names the shaded window and the hatch, both kept; no legend | ok: see "After the redraw" | a waveform screen: recessed screen, label column, `q` the lit trace (heavier line, level gradient, trace band) | ok against BEFORE; open glass beside the 400 px drawing at wide widths (reviewer) | hand-drawn, no kit part | one-bit traces slate low and cyan high as the kit's timing figures; x rose hatch; the window neutral | x (hatched) against known; open window against closed | soft glow: with the full glow the `q` outline fell to 2.85:1 in light, so the outline was put first | ok: no ordered shading | ok: G2 passes |
+| 4 · The swap, <= against = | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440, measured (it scaled with the drawing) | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix) | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip` | blocked is amber in the lanes only (option A) and neutral in the thread table; the running chip on a code line is neutral; palette literals replaced by tokens | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes; the region badge shows the step's rung (solid cyan frame, or dashed slate for Postponed) | ok: the cursor's glow is a band behind the dashed line; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 5 · Two-stage shift register | not edited | not edited | not edited | not edited | not edited | not edited | kit-drawn, not redesigned (`TimingDiagram`) | not edited | not edited | not edited | not edited | ok: G2 passes, nothing edited |
+| 6 · Recap picture: one time slot in three rungs | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; `data-recap-picture="wide"` keeps the card at 360 px or more | ok: 11.5 to 12.5 units, 11 px or more at 390 | ok: no legend; ▼ and ◆ neutral | ok: see "After the redraw" | three plates: Active at rest, NBA raised (full body, heavier outline, deeper shadow), Postponed flat and dashed | ok against BEFORE | the card is the kit's `VisualRecap`, not edited; the picture is hand-drawn | cyan = active region set (Active, NBA); slate dashed = read-only (Postponed); arrows neutral | the NBA rung reads as the lit one in both themes | ok: glow under the NBA plate, outline 2.5; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 7 · Edge detector drill, the reset | ok: looked at 390 and 1440 in both themes; G11 and G12 pass | ok: HTML text, no `<svg>`; nothing under 11 px at 390 (G6) | the cell of this change went from an amber ring to the one lit cyan cell; no key or sentence names its colour | ok: see "After the redraw" | "The change" in a recessed well; Table 9-2 cells neutral glass on a well, the cell of this change a lit body | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `SegmentedControl`, the kit's value styles on the bit buttons | posedge and negedge were cyan and violet as categories: now neutral glass told apart by ↑ ↓ – and the word; cyan = wakes (active); emerald and rose = your tick | wakes against does not wake, your tick ✓ against ✕, the current cell; read in both themes | ok: soft glow on the lit cell, 2 px outline; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 8 · Edge against level | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440, measured (it scaled with the drawing) | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix) | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip` | blocked is amber in the lanes only (option A) and neutral in the thread table; the running chip on a code line is neutral; palette literals replaced by tokens | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes | ok: the cursor's glow is a band behind the dashed line; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 9 · The scheduler game | one column of rungs instead of a grid: the started state is taller (see "Heights"); G11 and G12 pass | ok: HTML text, no `<svg>` | ok: no legend; each family keeps its encoding (slate dashed, cyan, sky, violet) | ok: see "After the redraw" | nine lit rungs (body, rim, shadow) between two rails on a recessed well | ok against BEFORE at 390 and 1440; dimmed rungs are at 60% (50% before) | kit part inside not edited: `CodeTrace` | region families as in the F3B ladder; Observed uses the `--info` hue (no sky figure token: kit request); answer states emerald and rose | correct: raised emerald plate with ✓; wrong: raised rose plate with ✕, a read-only rung keeps its dashed outline; the rest dimmed | ok: no glow; raised by body and shadow | ok: time-slot order top to bottom, no shading scale | ok: G2 passes |
+| 10 · Fork timing | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440, measured (it scaled with the drawing) | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix) | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip` | blocked is amber in the lanes only (option A) and neutral in the thread table; the running chip on a code line is neutral; palette literals replaced by tokens | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes | ok: the cursor's glow is a band behind the dashed line; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 11 · Join variants, with the process tree | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440; the tree's text is 13 px or more at both, measured | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix); tree: lit plates on a recessed stage, the current node raised | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip` | blocked is amber in the lanes only (option A), neutral in the tree and the thread table; elbow lines neutral; order picker and prediction amber (scheduler choice, prediction) | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes; in the tree the current node is raised and the caller has the heavier outline | ok: soft glow under the current node, its outline stays heavier; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 12 · Fork in a loop | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440, measured (it scaled with the drawing) | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix) | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip` | blocked is amber in the lanes only (option A) and neutral in the thread table; the running chip on a code line is neutral; palette literals replaced by tokens | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes | ok: the cursor's glow is a band behind the dashed line; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 13 · Timeout cleanup, four scenarios | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440; the tree's text is 13 px or more at both, measured | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix); tree: lit plates on a recessed stage, the current node raised | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip` | blocked is amber in the lanes only (option A), neutral in the tree and the thread table; elbow lines neutral; order picker and prediction amber (scheduler choice, prediction) | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes; in the tree the current node is raised and the caller has the heavier outline; reached nodes carry ✕ killed, ⧖ waited for or ↩ forced out | ok: soft glow under the current node, its outline stays heavier; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 14 · Without the wrapper | not edited | not edited | not edited | not edited | not edited | not edited | kit-drawn, not redesigned (`ArchitectureDiagram`) | not edited | not edited | not edited | not edited | ok: G2 passes, nothing edited |
+| 15 · With the wrapper | not edited | not edited | not edited | not edited | not edited | not edited | kit-drawn, not redesigned (`ArchitectureDiagram`) | not edited | not edited | not edited | not edited | ok: G2 passes, nothing edited |
+| 16 · Recap picture: three children and three resume times | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time origin moved 10 units right, clear of the screen's edge | ok: 11.5 units, `data-recap-picture="wide"`, 11 px or more at 390 | ok: "Dotted lines: when the parent resumes" stays true, the three lines are dotted and alike | ok: see "After the redraw" | children are neutral glass plates (outline, rim, shadow) on a screen with a label column | ok against BEFORE after the lead fix (the first dotted line had doubled the screen's edge) | the card is the kit's `VisualRecap`, not edited; the picture is hand-drawn | children neutral; ✓ emerald (finished); the parent row dashed; no amber for blocked (option A) | finished ✓ reads in both themes | ok: no glow, no focal part | ok: no ordered shading | ok: G2 passes |
+| 17 · State diagram of the 101 detector | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; same viewBox; arcs re-routed so no label overlaps an arc | ok: 13.5 units in a 400-unit drawing, about 11.5 px at 390 (one drawing, no phone copy) | ok: no legend | ok: see "After the redraw" | states are glass circles with rim and shadow; the detecting arc is the lit trace | better than BEFORE: `1 / detected = 1` overlapped the long arc there | hand-drawn, no kit part; the figure gets a panel and a stage, no title strip | states and arcs neutral; the focal arc in the tier colour, not cyan, emerald or indigo | the one heavier arc reads as the focal one in both themes | ok: glow under the arc, 3 px line; G17 passes | ok: no ordered shading | ok: G2 passes; no caption or title added |
+| 18 · The 101 detector on the worked bench's input pattern | not edited | not edited | not edited | not edited | not edited | not edited | kit-drawn, not redesigned (`TimingDiagram`) | not edited | not edited | not edited | not edited | ok: G2 passes, nothing edited |
+| 19 · 101 detector, edge by edge | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the four-state Moore diagram fits a 322 px column without scrolling | diagram text set with `useSvgFontSize`: 11.5 px at 390 and 1440 (7.4 to 8.7 px at 390 before); Moore variant 11.1 px at 390 | ok: the current state stays cyan with `now`, the taken arc cyan with ▶; no key names another colour | ok: see "After the redraw" | states are glass circles (body, rim, shadow) in a recessed well; the current state a lit cyan body | better than BEFORE at 390 (text was under 9 px); ok at 1440 | `CycleWaveform` inside is kit-drawn, not redesigned; `CodeTrace` not edited | arcs neutral, never indigo; cyan = current state and taken arc (active) and the logic-1 keys; amber = prediction and the pending edge | current state, taken arc, pressed key, correct and wrong feedback; read in both themes | ok: soft glow, 3 px outline; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 20 · The worked bench: who forks whom | not edited | not edited | not edited | not edited | not edited | not edited | kit-drawn, not redesigned (`SequenceDiagram`) | not edited | not edited | not edited | not edited | ok: G2 passes, nothing edited |
+| 21 · Debug: the monitor that went silent | ok: looked at 390 and 1440 in both themes; G11 and G12 pass | ok: HTML text, no `<svg>` in the debug tab | ok: no legend | ok: see "After the redraw" | the symptom card is a lit rose stage; the fix choices, the result cards and the review line are plates (cyan when chosen, neutral, emerald or rose) | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `SegmentedControl` | rose = the failing symptom, "Not this one" and a failed review; emerald = "Found it" and a passed review (the review line was amber); a chosen fix cyan; suspect chips neutral, in the code panel's colours | picked line ✓ culprit or ✕ not it; chosen fix; ✓ or ✕ per criterion; read in both themes | ok: no glow | ok: no ordered shading | ok: G2 passes |
+| 22 · Reset at time 0 | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440, measured (it scaled with the drawing); outcome waveform text holds about 12 px; chips in the time-zero trace 11 px (10 px before) | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix) | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip`, `OutcomeGroups` | blocked is amber in the lanes only (option A) and neutral in the thread table; the running chip on a code line is neutral; palette literals replaced by tokens | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes | ok: the cursor's glow is a band behind the dashed line; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 23 · Intra-assignment timing | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the faint rules between the rows ran through the labels and were removed | timeline text set with `useSvgFontSize`: 12 to 12.5 px at 390 and 1440 in all five forms (10-unit text before) | the read circle, the write diamond and the next-statement triangle are neutral (were amber and emerald): the key names shapes and "Dashed", all kept | ok: see "After the redraw" | value segments are objects (body, rim, shadow); the process row is a raised lane on a recessed well | ok against BEFORE at 390 and 1440 in both themes | kit part inside not edited: `SegmentedControl` | indigo = data values; blocked is a dashed neutral line (was amber); running cyan; the clock neutral | blocked (dashed) against running (cyan, trace band); read in both themes | ok: trace band behind the running line; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 24 · Finished child, running grandchild | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; lead fix: the time axis ends 24 units before the edge, so the mark after a bar at the run's last time is not cut | lanes text set with `useSvgFontSize`: 12 px at 390, 13 px at 1440; the tree's text is 13 px or more at both, measured | ok: every mark keeps its colour and dash, so the lanes' caption stays true | ok: see "After the redraw" | lanes: label plates and bars are lit bodies (rim, shade) in recessed tracks; a bar casts no shadow (lead fix); tree: lit plates on a recessed stage, the current node raised | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `CodeTrace`, `PredictionPrompt`, `PlaybackControls`, `SegmentedControl`, `ValueChip` | blocked is amber in the lanes only (option A), neutral in the tree and the thread table; elbow lines neutral; order picker and prediction amber (scheduler choice, prediction) | running cyan ▶, blocked amber ⏸, finished emerald ✓, killed rose ✕; read in both themes; in the tree the current node is raised and the caller has the heavier outline; G's plate carries the statement's mark after the reveal | ok: soft glow under the current node, its outline stays heavier; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 25 · Edge detector drill, the bus change | ok: looked at 390 and 1440 in both themes; G11 and G12 pass; same drawing as visual 7 | ok: HTML text, no `<svg>`; nothing under 11 px at 390 (G6) | the cell of this change went from an amber ring to the one lit cyan cell; no key or sentence names its colour | ok: see "After the redraw" | "The change" in a recessed well; Table 9-2 cells neutral glass on a well, the cell of this change a lit body | ok against BEFORE at 390 and 1440 in both themes | kit parts inside are not edited: `SegmentedControl`, the kit's value styles on the bit buttons | posedge and negedge were cyan and violet as categories: now neutral glass told apart by ↑ ↓ – and the word; cyan = wakes (active); emerald and rose = your tick | wakes against does not wake, your tick ✓ against ✕, the current cell; read in both themes | ok: soft glow on the lit cell, 2 px outline; G17 passes | ok: no ordered shading | ok: G2 passes |
+| 26 · A clocked iff guard | not edited | not edited | not edited | not edited | not edited | not edited | kit-drawn, not redesigned (`TimingDiagram`) | not edited | not edited | not edited | not edited | ok: G2 passes, nothing edited |
 
 ## Kit requests
 
@@ -904,6 +1100,13 @@ From reading the source; nothing here was measured. None goes to a job.
 4. `ValueChip` (`src/components/visual-system/ValueChip.tsx`), in "Values after this step" of the process views: an `int` such as `count` holding 0 or 1 is drawn as a logic-0 or logic-1 bit. The request stands from the Dynamic Structures report ("Kit requests", `array-method-explorer`, item 1): a way to draw a value as a multi-bit value whatever it holds.
 5. `CycleWaveform` inside `FsmEdgeStepper` (visual 19): kit-drawn part, not redesigned. No request until the stepper's job has measured it.
 
+Added after the draw (2026-12-07):
+
+6. A sky figure token. The game (visual 9) draws the Observed region in sky, the family colour the F3B ladder uses, and the figure tokens have none. The job used the `--info` hue (`border-info` and a low-alpha `hsl(var(--info) / …)` body), which follows the theme and passes G7; in light mode it reads grey-blue rather than sky. Request: `fig-sky` with its fill and text tokens, or a ruling that Observed takes another encoding.
+7. `PredictionPrompt` (kit): its amber is written as palette literals. The process views' own prediction and order cards now take amber from the figure tokens, so the kit's prompt is the one amber card on these pages that does not follow the tokens. Request: the same tokens in the kit's prompt.
+8. Item 5, now measured by the full gate: it prints kit notes for the waveform inside the stepper (visual 19), of the same kind as for the kit's timing figures on this page (visuals 5, 18 and 26). For the stepper: the state label `S_IDLE` at 2.54:1 in dark and 2.10:1 in light (G5) and at 10.5 px on a phone, a tick label at 10 px on a phone (G6), and the label crossing a grid line (G12). They are notes and fail nothing. The job did not change the waveform. Request: the waveform's labels at 11 px on a phone and at the text floor.
+9. `FidelityBadge` (kit) and the gate's order of events, which is what fails G10 on this page (under "The full lesson gate"). The badge's "Assumptions and limits" is a `<details>`. The gate opens every `<details>` of the lesson right after network idle, before React has hydrated most of the page's lazy interactives, and React then logs "Extra attributes from the server: open". Request, one of two: the gate waits until every lazy interactive has hydrated before it opens them, or the kit's `<details>` carries `suppressHydrationWarning`. The stepper's own `<details>` raised the same kind of warning in one pair of the second run; the first way covers it, the second needs the same attribute there (one line in `FsmEdgeStepper.tsx`, not made in this run because G10 would still fail on the kit's).
+
 ## Needs a reviewer decision
 
 1. **What colour is a blocked process?** The lanes (`ProcessLanes`) draw a blocked process's bar and its ⏸ in amber, and their caption says so: "bar = alive (amber while blocked)". The thread table writes "blocked" in amber too. `visual-language.md` gives amber to Z, testbench, scheduler choice, prediction and event origin, and has no row for a waiting process, so this is a protected hue used for a category (rule 8). It cannot simply go: the caption is component text that G2 protects, and the released Why SystemVerilog page shows the lanes with it. On this page the same amber also means testbench (the code tags, and the resting parts of the two kit trees) and scheduler choice (the step card and the order picker). The tree (`ProcessTreeView`) already draws blocked neutral, with ⏸, and says why in a comment.
@@ -911,6 +1114,31 @@ From reading the source; nothing here was measured. None goes to a job.
    - Option B: amber means blocked in every process view (lanes, table, tree), which is consistent inside the component and spreads the category use.
    - Option C: the lanes' caption loses "(amber while blocked)" and blocked becomes neutral everywhere. This changes visible words of a shared component and the released page's drawing, so it needs the owner.
    - Default if no ruling comes before `process-views` starts: option A.
+
+Added after the draw (2026-12-07). Each item is something the jobs or the lead decided and a reviewer may overrule.
+
+2. **Blocked colour: option A was taken**, the default of item 1. Amber means blocked only on the lanes' bar and its ⏸. The thread table writes "blocked" in neutral text, the tree draws a blocked plate neutral, and recap picture 16 has no amber.
+3. **The running chip on a code line is neutral, not cyan.** The code panel is dark in both themes, so a chip in the figure's cyan would follow the page theme and lose contrast in light mode. The chip of the running process is bold and filled in the code panel's own colours; the line's cyan band and the thread table's cyan "▶ running" are unchanged.
+4. **The lanes' frame is a faint hairline.** Tick labels scrolled out of view inside the lanes were measured against the frame's edge and failed G5 on two embeds; with the hairline they pass, and the well's ground carries the stage. The tree's frame keeps the stronger outline, so the two frames of a tree embed differ.
+5. **A lane bar casts no shadow** (lead fix). The gate measures a solid mark against what remains when the mark is hidden, and a blurred shadow remained. The plates still cast one.
+   The lanes' time axis is also 3% shorter (second lead fix, under "What each job drew"): this moves every tick and bar of every lanes drawing on the 15 lesson pages and two practice pages that draw them, by up to 14 units of 620.
+6. **Tree embeds: the focal part falls back to the lanes' cursor** on a step where no node of the tree is current, so there is always exactly one.
+7. **Debug tab (visual 21):** the review line went from amber to emerald or rose by result, and the "Model assumption" chip from amber to a neutral dashed chip, so that amber is not given one more meaning on this page.
+8. **Literal colour classes left on untouched lines.** The full gate notes 36 of them on lines the redraw did not change; none is new, so G7 passes. By file: 7 in `ProceduralBlocksSimulator.tsx` (one chip group in the dark code panel), 1 in `ForkJoinVisualizer.tsx` (`text-cyan-200` in the output log), 10 in `TimingControlExplorer.tsx` (buttons, checkboxes and sliders, two of them in the wake lab that this lesson does not embed) and 18 in `FsmEdgeStepper.tsx` (the amber button, rose text, and the traffic light's lamps and arcs, which were left as they were). The amber of the kit's `PredictionPrompt` is kit request 7.
+9. **States after a reveal are taller in places** (numbers under "Heights"). The reserved heights are for the opening view and are met.
+10. **Events drill (visuals 7, 25):** the before and after values in "The change" are not drawn as value encodings, because that would split a line that four tests find as one text. The cell of this change is cyan (active), where it had an amber ring.
+11. **Intra timeline (visual 23):** the read circle, the write diamond and the next-statement triangle are neutral, where they were amber and emerald; the caption names their shapes. An empty process lane is drawn before the reveals, so that the focal part exists in the state the gate sees; it shows nothing of the answer.
+12. **Figure 3:** the glow under `q` is the soft one, because the full glow took the trace's outline under 3:1 in light mode. At wide widths the 400 px drawing sits centred in a full-width panel with open glass on both sides, as the released figures of F2A do.
+13. **Figure 16:** the lead moved the time origin 10 units right (see "What each job drew").
+14. **The game (visual 9):** the started state is one column and so taller than the grid was. Observed uses the `--info` hue (kit request 6). Dimmed rungs are at 60%. The gate prints a REVIEW line for G14, "No drawing isolated", at 1440: the ladder is behind "Start Challenge", which the gate does not press, as the plan's risks said.
+15. **The stepper (visual 19):** the 1 keys of the input stream are solid cyan, bright in dark mode, and the 0 keys are quiet with slate text; the job gives gate G15 as the reason (3:1 between an active key and an inactive sibling). On a phone the opening view is 2 px taller than its reserved height. The lead tightened the Moore layout (see "What each job drew").
+16. **The traffic light.** `FsmEdgeStepper.tsx` also holds Flow Control's machine. Its frame was left unchanged: with the new panel behind the lamps, that lesson's G5 minimum fell from 2.31:1 to 2.24:1. Its three failing gates are those from before any edit.
+17. **Failures in other lessons that this run did not cause and did not fix** are listed under "Other lessons that embed the changed components". They are in files outside this plan.
+18. **`npx eslint` on the lesson's MDX file** reports 30 `react/jsx-no-undef` errors for components the page supplies (`BeforeYouStart`, `ProceduralBlocksSimulator`, `VisualRecap` and others). They are not in the figures, and `check-mdx` is the check that applies to the file.
+19. **What the capture tool reaches.** Its "all states" pass presses the first controls it finds, and "play" depends on time, so the step it stops on differs from run to run, and it switches programs in a picker. It never reaches a late step, a second reveal or the stepper's presets. The lead's driven states cover those; a reviewer who wants every state of every program has to drive them.
+20. **The game's opening view reads as "old" to the full gate's look survey (G1).** The opening view is one paragraph and "Start Challenge" inside the new panel. It holds no drawing, so it holds no figure token, and the survey asks one of every embed. G14 has a review line for this case ("No drawing isolated"); G1 has none. The plan kept the ladder out of the opening view because it would add visible words there, and "No region is drawn before it is pressed" is in the plan's contract for this visual. Ways out, each for a reviewer: a picture of the ladder without words in the opening view (it changes the opening view, and its reserved height unless it fits beside the button); an exception in the gate; or G1 left failing on this embed. The quiz embed of Scheduling Regions has the same opening view.
+21. **G10 fails on a warning that the gate's own order of events raises**, not on a fault of the page (under "The full lesson gate"). It was there before the redraw. It needs the kit or the gate: kit request 9.
+22. **The gate's JSON of the full run is not committed.** The gate writes `F2C_Procedural_Code_and_Flow_Control.partial.json` beside this report. It holds a temporary folder path of the cloud machine, so it stays with the run's evidence; its 17 lines are in "Results".
 
 ## Risks
 
