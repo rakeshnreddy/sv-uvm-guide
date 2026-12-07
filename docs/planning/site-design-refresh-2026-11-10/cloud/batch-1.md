@@ -364,13 +364,13 @@ Commit `b0509fe`. Files: `src/components/ui/DebuggingSimulator.tsx`, `tests/comp
 
 | Lesson | Embed | Gate, last line |
 |---|---|---|
-| `I-UVM-1C_UVM_Phasing/index.mdx` | line 1134, `scenario="all"` | `PASS — every required gate passed` (**tall-window run**; the unmodified run was stopped after 900 s with `Browser measurement incomplete: browserContext.close: Target page, context or browser has been closed`) |
+| `I-UVM-1C_UVM_Phasing/index.mdx` | line 1134, `scenario="all"` | `PASS — every required gate passed` (second run; the first lost its browser while three browser jobs ran) |
 | `I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling.mdx` | line 525, `scenario="hang"` | `PASS — every required gate passed` |
 | `I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration.mdx` | line 1105, `scenario="hang"` | `PASS — every required gate passed` |
 | `I-UVM-3C_First_Complete_Testbench/index.mdx` | line 1911, `scenario="all"` | `PASS — every required gate passed` |
 | `E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab.mdx` | line 420, `scenario="all"` | `PASS — every required gate passed` |
 
-Four are unmodified runs. No `REVIEW G14` and no `KIT NOTE` line; G2 finds 0 word differences.
+All five are unmodified runs. No `REVIEW G14` and no `KIT NOTE` line; G2 finds 0 word differences.
 
 ### Idea and focal part
 

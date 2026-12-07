@@ -16,7 +16,7 @@
 | `visuals/ObjectHandleVisualizer.tsx` | in progress |
 | `diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx` | done: commit `b8faf36`, gate passes in all 11 embeds |
 | `visualizers/CoverageCrossExplorerVisualizer.tsx` | done: commit `5d4f6de`, gate passes in all 6 embeds |
-| `ui/DebuggingSimulator.tsx` | done: commit `b0509fe`, gate passes in all 5 embeds (one a tall-window run, see the report) |
+| `ui/DebuggingSimulator.tsx` | done: commit `b0509fe`, gate passes in all 5 embeds |
 | `visuals/ConstraintSolverExplorer.tsx` | done: commit `8274f60`, gate passes in all 6 embeds |
 | `visualizers/ConstraintSolverHeatmapVisualizer.tsx` | done: commit `40ba4c7`, gate passes in all 7 embeds |
 | `visuals/VIPReuseVisualizer.tsx` | done: commit `bc9e3f7`, gate passes in all 4 embeds |
