@@ -430,7 +430,14 @@ function EventPrediction({ drill, resetKey, onReveal }: { drill: EventDrill; res
 
 const CUSTOM_PRESET = "custom";
 
-function EventsLab({ start }: { start?: string }) {
+interface LabProps {
+  /** A starting drill preset, form or waiter id. */
+  start?: string;
+  /** Test id of the lab's frame. */
+  testId: string;
+}
+
+function EventsLab({ start, testId }: LabProps) {
   const initial = findEventPreset(start) ?? EVENT_PRESETS[0];
   const [presetId, setPresetId] = useState<string>(initial.id);
   const [drill, setDrill] = useState<EventDrill>(initial.drill);
@@ -455,6 +462,7 @@ function EventsLab({ start }: { start?: string }) {
   return (
     <VisualFrame
       className="fig-panel"
+      testId={testId}
       label="Timing control explorer: which value changes are events"
       eyebrow="Edge detector drill"
       title="Which event controls wake?"
@@ -497,7 +505,7 @@ function EventsLab({ start }: { start?: string }) {
 
 const outcomeGlyph: Record<WakeOutcome, string> = { wakes: "● wakes", asleep: "○ asleep", "passes-at-once": "⇥ passes at once" };
 
-function WakeLab({ start }: { start?: string }) {
+function WakeLab({ start, testId }: LabProps) {
   const steps = useMemo(() => wakeSteps(), []);
   const initialWaiter = (WAKE_WAITERS.find((w) => w.id === start) ?? WAKE_WAITERS[0]).id;
   const [waiter, setWaiter] = useState<WaiterId>(initialWaiter);
@@ -533,6 +541,7 @@ function WakeLab({ start }: { start?: string }) {
 
   return (
     <VisualFrame
+      testId={testId}
       label="Timing control explorer: what wakes a waiting process"
       eyebrow="Wake rules"
       title="Does this write wake the waiter?"
@@ -825,7 +834,7 @@ function Timeline({ result, revealed }: { result: IntraResult; revealed: boolean
   );
 }
 
-function IntraLab({ start }: { start?: string }) {
+function IntraLab({ start, testId }: LabProps) {
   const initialForm = (INTRA_FORMS.find((f) => f.id === start) ?? INTRA_FORMS[0]).id;
   const [form, setForm] = useState<IntraFormId>(initialForm);
   const [count, setCount] = useState<RepeatCountId>("three");
@@ -853,6 +862,7 @@ function IntraLab({ start }: { start?: string }) {
   return (
     <VisualFrame
       className="fig-panel"
+      testId={testId}
       label="Timing control explorer: when an assignment reads and writes"
       eyebrow="Intra-assignment timing"
       title="When is b read, when is a written, and when does the process move on?"
@@ -926,9 +936,13 @@ export default function TimingControlExplorer({ mode = "events", preset }: Timin
   const lesson = findLessonPreset(preset);
   const activeMode = lesson?.mode ?? mode;
   const start = lesson?.start ?? preset;
-  return (
-    <div data-testid={`timing-control-explorer-${activeMode}`}>
-      {activeMode === "intra" ? <IntraLab start={start} /> : activeMode === "wake" ? <WakeLab start={start} /> : <EventsLab start={start} />}
-    </div>
+  // The lab's frame carries the test id itself, so the frame is the embed's outer element (no wrapper around it).
+  const testId = `timing-control-explorer-${activeMode}`;
+  return activeMode === "intra" ? (
+    <IntraLab start={start} testId={testId} />
+  ) : activeMode === "wake" ? (
+    <WakeLab start={start} testId={testId} />
+  ) : (
+    <EventsLab start={start} testId={testId} />
   );
 }
