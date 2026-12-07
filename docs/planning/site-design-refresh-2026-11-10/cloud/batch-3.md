@@ -110,7 +110,62 @@ Region colours: the F4C region-ladder encodings (Preponed/Postponed dashed slate
 
 ## F4B_Interfaces_and_Modports
 
-Not finished yet.
+Coordinator's look at the final rendered figures (all five, before | after, four widths, both themes): every word
+present, text larger than before at every width, both themes read; in figure 3 the "✕ fatal" chip reads first. To
+look at: figure 5's two halves are now the same indigo and are told apart only by their trays and brackets (they
+were violet and amber); figure 1's hierarchical-reference box is neutral and dashed (it was rose).
+
+
+Encoding across the lesson: interface (cable, mem_if, bus_if, its wires) indigo; design side violet, square corners; bench side and class code amber, rounded; anything with no side neutral glass.
+
+1. figure@21 (now figure@21) "One cable, three stencils, one handle" — idea: one cable through every board, stencils only say who drives, the class object holds a handle. Focal: none named (waiver in report). Changed: panel + title strip; cable an indigo object with lit wire traces; stencils translucent amber/violet glass; class object amber object; hierarchical reference neutral dashed (was rose: no error meaning); notes in a recessed tray; text 10.5 -> 11 units (11.3 px at 390, 16.8 px at 1440). Gate: PASS — every required gate passed. Attempts: 1.
+2. figure@106 (now figure@146) "Twelve wires against one interface" — idea: twelve port connections against one interface connection per user. Focal: none named (waiver). Changed: panel + strip; Before and After as two recessed trays; bench amber, mem_slave violet, mem_if indigo objects; swapped addr/wdata lines rose (mismatch state) with soft glow, ✕ on a card disc; thick connections lit indigo traces; text 10.5 -> 11 units. Gate: PASS. Attempts: 2 (attempt 1 failed G2: a rose tspan on the ✕ split the word list; reverted to one plain string; plus the missing waiver line).
+3. figure@484 (now figure@561) "Where each of the five cases ends up, and which link broke" — idea: three bugs stop before time 0, only the missing assignment survives to run time; the path instance > handle > modport > signal. Focal: the "✕ fatal" chip of case 2 (data-fig-focus="fatal-at-run-time"), named by the caption ("only the missing assignment survives to run time"). Changed: panel + strip; phase columns neutral wells (were violet/cyan with no role meaning); results as lit chips on dotted leaders from each case row (✕ error rose at rest, ✓ runs emerald, ✕ fatal rose full strength, 2.5 outline, glow); path links neutral glass chips in a tray (were cyan); text 10.5 -> 11 units. Gate: PASS (G17 16 views, 0 findings). Attempts: 1 draw; the gate run hung twice in the browser (killed by timeout 900, no findings), the third run passed.
+4. svg@766 (now svg@909) "One instance, many views, one handle" (recap picture) — idea: one instance, many views, one handle, and the VALID/READY rule. Focal: none named (waiver). Changed: no panel (recap card is glass); data-recap-picture="wide" with F4C's width rule; views amber/violet/amber, bus_if indigo, class object amber, null handle rose dashed (error), as lit objects; VALID/READY now one-bit traces on a recessed screen (slate low, cyan high with level fill); emerald transfer line kept; text 10.5 -> 11.5 units (10.4 px -> 11.4 px at 390). Gate: PASS. Attempts: 1.
+5. figure@1109 (now figure@1298) "Two modports, each owning half of one vector" — idea: one vector, two modports, each exporting its own half under the same name .P. Focal: none named (waiver). Changed: panel + strip; the eight bits indigo glass cells (one multi-bit value), values in indigo text; each half in its own recessed tray with a bracket toward its code line (B above, A below); halves were violet/amber, which claimed design/testbench sides the modports do not have; text 10.5 -> 11 units. Gate: PASS. Attempts: 2 (try 1 had one tray for both halves; the halves read less clearly than before, so each half got its own tray).
+
+Reviewer must decide:
+- Figure 1: the hierarchical-reference box and arrow were rose; now neutral glass, dashed (a bypass of the modport check is not an error, X or mismatch). If the reviewer reads it as an error, rose can come back without a word change.
+- Figure 2: two readings of a focal part were possible (`mem_if`, the "one interface" of the title, or the swapped wires, the error the desc names). The words name neither as the point, so none is declared; the swap is lit as a part in a state (rose, soft glow), not as the focal part.
+- Figure 3: the caption names case 2's result as the point; declared focal on the "✕ fatal" chip. The compile/run-time columns lost their violet/cyan (no role or state meaning).
+- Figure 5: the two halves lost violet/amber (modports A and B are neither design nor testbench); told apart by separate trays and brackets.
+- No figure had visible text outside its svg, so no hidden title copies were needed. Every figure starts on its own original opening line; ids of later figures moved only because earlier figures grew.
+- Figures 1, 2, 3 and 5 are single compositions (text 11 units in a 340-wide viewBox, about 11.3 px at 390); no phone compositions were needed. Capped at 520 px, as before.
+
+check-mdx --render: 0 errors, 0 warnings; render smoke 2/2 passed.
+
+Full lesson gate (first run hung in the browser and was killed at 3500 s; the rerun completed):
+FAIL G1 30 source instances, 30 rendered; 4 old — InteractiveCode @335, ModportExplorer @394, TimeSlotTraceVisualizer @437, InterfaceSignalFlow @556
+FAIL G2 30 source instances, default and revealed interactive figure strings, 1 differences
+FAIL G3 8 model/data dependencies, 0 changed; 1 capture discrepancies
+PASS G4 render exit 0; Checked 1 file(s): 0 error(s), 0 warning(s).
+FAIL G5 576 texts (min 2.94:1), 524 marks (min 1.78:1), 16 below floor, 0 unmeasured
+FAIL G6 42 phone text samples under 11 px; smallest 7.67 px (TimeSlotTraceVisualizer)
+PASS G7 0 new literal paints in lesson visuals and 0 changed component files
+PASS G8 0 changed interactives, 0 affected embeds
+PASS G9 tsc 0, Vitest 0 (12 files), ESLint 0/0 (10 files)
+FAIL G10 8 theme/width pairs, 57 page errors or overflows
+PASS G11 208 visual views checked, 0 findings
+FAIL G12 208 visual views checked, 4 findings — TimeSlotTraceVisualizer @437: reactive set · repeat / path (label intersects a painted mark)
+PASS G13 208 visual views checked, 0 findings
+FAIL G14 52 visual views checked, 4 findings — TimeSlotTraceVisualizer @437: design declaration (missing a declared focal part or a report reason)
+PASS G15 208 visual views checked, 0 findings
+PASS G16 208 visual views checked, 0 findings
+PASS G17 16 visual views checked, 0 findings
+FAIL — 8 of 17 gates failed (record: reports/F4B_Interfaces_and_Modports.partial.json)
+
+Findings about my figures: none. G1 rates all five hand-drawn figures "new look" (the recap picture as recap, no panel).
+Findings about other lanes (recorded, not fixed):
+- G1 old look: InteractiveCode @335, ModportExplorer @394, TimeSlotTraceVisualizer @437, InterfaceSignalFlow @556.
+- G2/G3: InteractiveCode #1 text/aria differs in light initial state (Monaco editor failed to initialize: net::ERR_TUNNEL_CONNECTION_FAILED in this sandbox).
+- G5: all 16 below-floor samples are in TimeSlotTraceVisualizer (min 2.94:1 text, 1.78:1 mark). Kit notes on ArchitectureDiagram/TimingDiagram strokes.
+- G6: all 42 sub-11 px phone samples in TimeSlotTraceVisualizer (smallest 7.67 px).
+- G10: page errors are Monaco init / blocked network loads and a hydration warning ("Extra attributes from the server: open"), not figure overflows.
+- G12, G14: TimeSlotTraceVisualizer. REVIEW G14 (no drawing isolated): InteractiveCode, ModportExplorer, InterfaceSignalFlow.
+
+Stuck: nothing. The --only gate for figure 3 hung twice in the browser (no findings, killed by timeout) and passed on the third run.
+
+Commits: 33d237ed (figure@21), 896953c6 (figure@106), 542a4ab0 (figure@484), d8ebcd2a (svg@766), 93dca1c2 (figure@1109), e25afc85 (full-gate record and report). Push to claude/happy-planck-moc1ma succeeded. .gitignore unchanged.
 
 ## F4C_Clocking_Blocks
 
