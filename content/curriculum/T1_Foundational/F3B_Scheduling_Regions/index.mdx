@@ -925,55 +925,80 @@ cb.req <= 1;   // zero-skew drive: lands in Re-NBA`}
   mistake="Thinking a concurrent assertion reads what was written on this edge (it reads Preponed samples), that final is the last region (it is in no region), or that a clocking drive lands in NBA (it matures in Re-NBA)."
   inTestbench="A UVM bench usually calls run_test() from a module initial, so its class code runs in the active set. It samples DUT outputs through a clocking block in Preponed, resumes on the clocking block event from Observed, and drives DUT inputs in Re-NBA."
 >
-  <svg viewBox="0 0 320 326" role="img" aria-labelledby="f3b-recap-title f3b-recap-desc" style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 320 326" role="img" aria-labelledby="f3b-recap-title f3b-recap-desc" data-recap-picture="wide" style={{ display: "block", width: "100%", maxWidth: 360, marginLeft: "clamp(0px, (100% - 440px) * 9999, (100% - 360px) / 2)" }}>
     <title id="f3b-recap-title">The nine regions of a time slot, each with the constructs that run or land there</title>
     <desc id="f3b-recap-desc">Preponed: step samples and assertion samples. Active: blocking assignments, the right side of nonblocking assignments, continuous assignments and $display in module code. Inactive: resume after #0. NBA: nonblocking updates and nonblocking event triggers. Observed: property evaluation, clocking block events and #0-skew inputs. Reactive: program code, checker code, action blocks. Re-Inactive: reactive-set resume after #0. Re-NBA: program and checker nonblocking updates and zero-skew clocking drives. Postponed: $strobe and $monitor. Arrows climb back to Active from Inactive, NBA and Observed, and to Reactive from Re-Inactive and Re-NBA; a dashed arrow returns to Active if events are left. final runs in no region, once, when the run ends.</desc>
     <defs>
-      <marker id="f3b-recap-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
-      </marker>
+    <linearGradient id="f3b-recap-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3b-recap-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3b-recap-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3b-recap-info" x1="0" y1="0" x2="0" y2="1" className="text-info fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3b-recap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3b-recap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="366"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3b-recap-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="366"><feGaussianBlur stdDeviation="4.5" /></filter>
     </defs>
-    <rect x="6" y="4" width="264" height="28" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-    <text x="12" y="16" fontSize="10.5" fontWeight="600" fill="currentColor">Preponed · read-only</text>
-    <text x="12" y="28" fontSize="9.5" fill="currentColor">#1step samples · assertion samples</text>
-    <rect x="6" y="35" width="264" height="28" rx="5" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="12" y="47" fontSize="10.5" fontWeight="600" fill="currentColor">Active</text>
-    <text x="12" y="59" fontSize="9.5" fill="currentColor">= · right side of {"<="} · assign · $display, in module code</text>
-    <rect x="6" y="66" width="264" height="28" rx="5" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="12" y="78" fontSize="10.5" fontWeight="600" fill="currentColor">Inactive</text>
-    <text x="12" y="90" fontSize="9.5" fill="currentColor">resume after #0</text>
-    <rect x="6" y="97" width="264" height="28" rx="5" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="12" y="109" fontSize="10.5" fontWeight="600" fill="currentColor">NBA</text>
-    <text x="12" y="121" fontSize="9.5" fill="currentColor">{"<="} updates · {"->>"} triggers</text>
-    <rect x="6" y="128" width="264" height="28" rx="5" fill="rgba(14,165,233,0.12)" stroke="rgb(14,165,233)" />
-    <text x="12" y="140" fontSize="10.5" fontWeight="600" fill="currentColor">Observed · neither set</text>
-    <text x="12" y="152" fontSize="9.5" fill="currentColor">properties evaluated · @(cb) · #0-skew inputs</text>
-    <rect x="6" y="159" width="264" height="28" rx="5" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="12" y="171" fontSize="10.5" fontWeight="600" fill="currentColor">Reactive</text>
-    <text x="12" y="183" fontSize="9.5" fill="currentColor">program code · checker code · action blocks</text>
-    <rect x="6" y="190" width="264" height="28" rx="5" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="12" y="202" fontSize="10.5" fontWeight="600" fill="currentColor">Re-Inactive</text>
-    <text x="12" y="214" fontSize="9.5" fill="currentColor">reactive-set resume after #0</text>
-    <rect x="6" y="221" width="264" height="28" rx="5" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="12" y="233" fontSize="10.5" fontWeight="600" fill="currentColor">Re-NBA</text>
-    <text x="12" y="245" fontSize="9.5" fill="currentColor">program {"<="} · checker {"<="} · zero-skew clocking drives</text>
-    <rect x="6" y="252" width="264" height="28" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-    <text x="12" y="264" fontSize="10.5" fontWeight="600" fill="currentColor">Postponed · read-only</text>
-    <text x="12" y="276" fontSize="9.5" fill="currentColor">$strobe · $monitor</text>
-    <path d="M270 142 H283 V54 H277" stroke="currentColor" strokeWidth="1.1" fill="none" markerEnd="url(#f3b-recap-arrow)" />
-    <path d="M270 80 H283 M270 111 H283" stroke="currentColor" strokeWidth="1.1" fill="none" />
-    <circle cx="283" cy="80" r="1.8" fill="currentColor" />
-    <circle cx="283" cy="111" r="1.8" fill="currentColor" />
-    <text x="287" y="95" fontSize="9" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(90 287 95)">to Active</text>
-    <path d="M270 235 H283 V173 H277" stroke="currentColor" strokeWidth="1.1" fill="none" markerEnd="url(#f3b-recap-arrow)" />
-    <path d="M270 204 H283" stroke="currentColor" strokeWidth="1.1" fill="none" />
-    <circle cx="283" cy="204" r="1.8" fill="currentColor" />
-    <text x="287" y="204" fontSize="9" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(90 287 204)">to Reactive</text>
-    <path d="M270 243 H304 V42 H277" stroke="currentColor" strokeWidth="1.1" fill="none" strokeDasharray="5 3" markerEnd="url(#f3b-recap-arrow)" />
-    <text x="308" y="143" fontSize="9" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(90 308 143)">events left? to Active</text>
-    <text x="12" y="292" fontSize="9" fill="currentColor" fillOpacity="0.85">then time moves to the next time slot</text>
-    <rect x="6" y="298" width="264" height="24" rx="12" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <text x="138" y="314" fontSize="10.5" fill="currentColor" textAnchor="middle">final · no region, once, when the run ends</text>
+    <g className="fig-fx fig-fx-blur" filter="url(#f3b-recap-shadow)" aria-hidden="true"><rect x="5" y="38" width="273" height="28" rx="5" className="fig-shadow" stroke="none" /><rect x="5" y="69" width="273" height="28" rx="5" className="fig-shadow" stroke="none" /><rect x="5" y="100" width="273" height="28" rx="5" className="fig-shadow" stroke="none" /><rect x="5" y="131" width="273" height="28" rx="5" className="fig-shadow" stroke="none" /><rect x="5" y="162" width="273" height="28" rx="5" className="fig-shadow" stroke="none" /><rect x="5" y="193" width="273" height="28" rx="5" className="fig-shadow" stroke="none" /><rect x="5" y="224" width="273" height="28" rx="5" className="fig-shadow" stroke="none" /><rect x="5" y="301" width="270" height="24" rx="12" className="fig-shadow" stroke="none" /></g>
+    <path d="M279,142 H286 V54 H283.5" className="fig-fx fig-trace stroke-fig-cyan" strokeWidth="5" />
+    <path d="M279,80 H286 M279,111 H286" className="fig-fx fig-trace stroke-fig-cyan" strokeWidth="5" />
+    <path d="M279,235 H286 V173 H283.5" className="fig-fx fig-trace stroke-fig-violet" strokeWidth="5" />
+    <path d="M279,204 H286" className="fig-fx fig-trace stroke-fig-violet" strokeWidth="5" />
+    <rect x="4" y="4" width="275" height="28" rx="5" className="fig-well stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+    <rect x="4" y="35" width="275" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="4" y="35" width="275" height="28" rx="5" fill="url(#f3b-recap-cyan)" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="5.3" y="36.3" width="272.4" height="25.4" rx="3.8" fill="none" stroke="url(#f3b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="4" y="66" width="275" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="4" y="66" width="275" height="28" rx="5" fill="url(#f3b-recap-cyan)" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="5.3" y="67.3" width="272.4" height="25.4" rx="3.8" fill="none" stroke="url(#f3b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="4" y="97" width="275" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="4" y="97" width="275" height="28" rx="5" fill="url(#f3b-recap-cyan)" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="5.3" y="98.3" width="272.4" height="25.4" rx="3.8" fill="none" stroke="url(#f3b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="4" y="128" width="275" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="4" y="128" width="275" height="28" rx="5" fill="url(#f3b-recap-info)" className="stroke-info" strokeWidth="1.5" />
+    <rect x="5.3" y="129.3" width="272.4" height="25.4" rx="3.8" fill="none" stroke="url(#f3b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="4" y="159" width="275" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="4" y="159" width="275" height="28" rx="5" fill="url(#f3b-recap-violet)" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="5.3" y="160.3" width="272.4" height="25.4" rx="3.8" fill="none" stroke="url(#f3b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="4" y="190" width="275" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="4" y="190" width="275" height="28" rx="5" fill="url(#f3b-recap-violet)" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="5.3" y="191.3" width="272.4" height="25.4" rx="3.8" fill="none" stroke="url(#f3b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="4" y="221" width="275" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="4" y="221" width="275" height="28" rx="5" fill="url(#f3b-recap-violet)" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="5.3" y="222.3" width="272.4" height="25.4" rx="3.8" fill="none" stroke="url(#f3b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="4" y="252" width="275" height="28" rx="5" className="fig-well stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+    <path d="M279,142 H286 V54 H283.5" fill="none" className="stroke-fig-cyan" strokeWidth="1.4" />
+    <path d="M279,80 H286 M279,111 H286" fill="none" className="stroke-fig-cyan" strokeWidth="1.4" />
+    <polygon points="287.2,50.4 280,54 287.2,57.6" className="fig-solid fill-fig-cyan" stroke="none" />
+    <path d="M279,235 H286 V173 H283.5" fill="none" className="stroke-fig-violet" strokeWidth="1.4" />
+    <path d="M279,204 H286" fill="none" className="stroke-fig-violet" strokeWidth="1.4" />
+    <polygon points="287.2,169.4 280,173 287.2,176.6" className="fig-solid fill-fig-violet" stroke="none" />
+    <path d="M279,243 H303.5 V42 H286" fill="none" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.4" strokeDasharray="5 3" />
+    <polygon points="287.2,38.4 280,42 287.2,45.6" fill="currentColor" fillOpacity="0.8" stroke="none" className="fig-solid" />
+    <rect x="4" y="298" width="272" height="24" rx="12" className="fill-card" stroke="none" />
+    <rect x="4" y="298" width="272" height="24" rx="12" fill="url(#f3b-recap-quiet)" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.5" />
+    <rect x="5.3" y="299.3" width="269.4" height="21.4" rx="10.7" fill="none" stroke="url(#f3b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="9" y="16.4" fontSize="12" fill="currentColor" fontWeight="600">{"Preponed · read-only"}</text>
+    <text x="8" y="28.6" fontSize="11.2" fill="currentColor" fillOpacity="0.9">{"#1step samples · assertion samples"}</text>
+    <text x="9" y="47.4" fontSize="12" fill="currentColor" fontWeight="600">{"Active"}</text>
+    <text x="8" y="59.6" fontSize="11.2" fill="currentColor" fillOpacity="0.9">= · right side of {"<="} · assign · $display, in module code</text>
+    <text x="9" y="78.4" fontSize="12" fill="currentColor" fontWeight="600">{"Inactive"}</text>
+    <text x="8" y="90.6" fontSize="11.2" fill="currentColor" fillOpacity="0.9">{"resume after #0"}</text>
+    <text x="9" y="109.4" fontSize="12" fill="currentColor" fontWeight="600">{"NBA"}</text>
+    <text x="8" y="121.6" fontSize="11.2" fill="currentColor" fillOpacity="0.9">{"<="} updates · {"->>"} triggers</text>
+    <text x="9" y="140.4" fontSize="12" fill="currentColor" fontWeight="600">{"Observed · neither set"}</text>
+    <text x="8" y="152.6" fontSize="11.2" fill="currentColor" fillOpacity="0.9">{"properties evaluated · @(cb) · #0-skew inputs"}</text>
+    <text x="9" y="171.4" fontSize="12" fill="currentColor" fontWeight="600">{"Reactive"}</text>
+    <text x="8" y="183.6" fontSize="11.2" fill="currentColor" fillOpacity="0.9">{"program code · checker code · action blocks"}</text>
+    <text x="9" y="202.4" fontSize="12" fill="currentColor" fontWeight="600">{"Re-Inactive"}</text>
+    <text x="8" y="214.6" fontSize="11.2" fill="currentColor" fillOpacity="0.9">{"reactive-set resume after #0"}</text>
+    <text x="9" y="233.4" fontSize="12" fill="currentColor" fontWeight="600">{"Re-NBA"}</text>
+    <text x="8" y="245.6" fontSize="11.2" fill="currentColor" fillOpacity="0.9">program {"<="} · checker {"<="} · zero-skew clocking drives</text>
+    <text x="9" y="264.4" fontSize="12" fill="currentColor" fontWeight="600">{"Postponed · read-only"}</text>
+    <text x="8" y="276.6" fontSize="11.2" fill="currentColor" fillOpacity="0.9">{"$strobe · $monitor"}</text>
+    <text x="290" y="95" fontSize="11.2" className="fill-fig-cyan-text" textAnchor="middle" transform="rotate(90 290 95)">to Active</text>
+    <text x="290" y="204" fontSize="11.2" className="fill-fig-violet-text" textAnchor="middle" transform="rotate(90 290 204)">to Reactive</text>
+    <text x="308" y="143" fontSize="11.2" fill="currentColor" fillOpacity="0.85" textAnchor="middle" transform="rotate(90 308 143)">events left? to Active</text>
+    <text x="10" y="292" fontSize="11.2" fill="currentColor" fillOpacity="0.85">then time moves to the next time slot</text>
+    <text x="140" y="314.2" fontSize="12" fill="currentColor" textAnchor="middle">final · no region, once, when the run ends</text>
   </svg>
 </VisualRecap>
 
