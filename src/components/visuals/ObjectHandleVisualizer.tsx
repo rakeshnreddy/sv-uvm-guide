@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
+import { FigureDepthDefs, ObjectBody, ObjectRim, ObjectShadow, shadowFilter } from "@/components/visual-system/figure-depth";
 import { HintLadder } from "@/components/visual-system/HintLadder";
 import { PlaybackControls } from "@/components/visual-system/PlaybackControls";
 import { PredictionPrompt } from "@/components/visual-system/PredictionPrompt";
@@ -26,6 +27,7 @@ import {
   type HeapState,
   type MonitorVariant,
 } from "@/lib/sv-object-model";
+import { useSvgFontSize } from "@/hooks/useSvgFontSize";
 import { cn } from "@/lib/utils";
 
 export const OBJECT_MODEL_ASSUMPTIONS = [
@@ -41,16 +43,42 @@ export const OBJECT_MODEL_ASSUMPTIONS = [
 // Heap picture
 // ---------------------------------------------------------------------------
 
+// Figure look (DESIGN.md section 14): the heap is a recessed screen inside the glass panel; handle variables are
+// lit amber pills (testbench variables), objects are lit indigo boxes (data), a handle at rest is a neutral line, and
+// what this step changed is the one focal part (raised, full strength, its new handle a lit cyan trace).
+
 const VAR_X = 4;
 const VAR_W = 92;
 const CHIP_H = 24;
 const ROW_GAP = 8;
-const COL_X: Record<number, number> = { 1: 128, 2: 302 };
+const COL_X1 = 128;
 const COL_W: Record<number, number> = { 1: 150, 2: 114 };
+const COL_GAP = 24;
 const TITLE_H = 22;
 const FIELD_H = 16;
 const BOX_GAP = 12;
 const VIEW_W = 420;
+/** Advance of the mono face (JetBrains Mono), in em. */
+const MONO_EM = 0.6;
+
+/** Text sizes in viewBox units: never smaller than before, and never under about 11.5 px rendered. */
+interface HeapType {
+  chip: number;
+  field: number;
+  title: number;
+  label: number;
+  axis: number;
+}
+
+const heapType = (floor: number): HeapType => ({
+  chip: Math.max(12.5, floor),
+  field: Math.max(11.5, floor),
+  title: Math.max(12, floor),
+  label: Math.max(10, floor),
+  axis: Math.max(9, floor),
+});
+
+const monoWidth = (text: string, size: number) => [...text].length * size * MONO_EM;
 
 interface VarSlot {
   key: string;
@@ -68,7 +96,8 @@ interface BoxSlot {
   y: number;
   w: number;
   h: number;
-  rows: { name: string; text: string; ref?: string | null; changed: boolean; y: number }[];
+  titleY: number;
+  rows: { name: string; text: string; ref?: string | null; changed: boolean; y: number; top: number }[];
 }
 
 function fieldText(object: HeapObject, name: string) {
@@ -78,48 +107,123 @@ function fieldText(object: HeapObject, name: string) {
   return f.ref ? `${name}` : `${name} = null`;
 }
 
-function layoutHeap(scenario: HeapScenario, state: HeapState, changed: string[]) {
+/** The object one queue of stored handles refers to more than once: the aliasing bug (stored handles, one object, where copies were meant). */
+function aliasedTarget(scenario: HeapScenario, state: HeapState): string | null {
+  for (const v of scenario.vars) {
+    const value = state.vars[v.name];
+    if (value.kind !== "handleQueue") continue;
+    const seen = new Set<string>();
+    for (const r of value.refs) {
+      if (!r) continue;
+      if (seen.has(r)) return r;
+      seen.add(r);
+    }
+  }
+  return null;
+}
+
+/** The heap's focal part: the shared object of an aliasing bug, else what this step changed, else (before the first statement) the null handles. */
+type HeapFocus = { kind: "obj"; id: string } | { kind: "var"; name: string } | { kind: "field"; id: string; name: string } | { kind: "handles" } | null;
+
+function heapFocus(scenario: HeapScenario, state: HeapState, changed: string[]): HeapFocus {
+  const alias = aliasedTarget(scenario, state);
+  if (alias) return { kind: "obj", id: alias };
+  const obj = changed.find((c) => c.startsWith("obj:"));
+  if (obj) return { kind: "obj", id: obj.slice(4) };
+  const v = changed.find((c) => c.startsWith("var:"));
+  if (v) return { kind: "var", name: v.slice(4) };
+  const field = changed.find((c) => c.startsWith("field:"));
+  if (field) {
+    const path = field.slice(6);
+    const dot = path.lastIndexOf(".");
+    return { kind: "field", id: path.slice(0, dot), name: path.slice(dot + 1) };
+  }
+  if (changed.length === 0 && state.objects.length === 0) return { kind: "handles" };
+  return null;
+}
+
+function layoutPass(scenario: HeapScenario, state: HeapState, changed: string[], type: HeapType, top: number, rowGap = ROW_GAP) {
   const slots: VarSlot[] = [];
   const labels: { text: string; y: number; x: number }[] = [];
-  let y = 8;
+  // The handle column: wide enough for the longest label, the ▲ mark and "∅ null" at the sizes in use.
+  const nullW = monoWidth("∅ null", type.label);
+  let chipW = VAR_W;
+  for (const v of scenario.vars) {
+    const value = state.vars[v.name];
+    if (value.kind === "handle") chipW = Math.max(chipW, Math.ceil(9 + monoWidth(`▲ ${v.name}`, type.chip) + 8 + nullW + 8));
+    else value.refs.forEach((_, i) => (chipW = Math.max(chipW, Math.ceil(14 + 9 + monoWidth(`▲ [${i}]`, type.chip) + 8 + nullW + 8))));
+  }
+  let y = top;
   let lastOwner: string | undefined;
+  let lastBottom = top;
+  const ownerH = Math.max(14, Math.ceil(type.label * 1.3));
+  const queueH = Math.max(18, Math.ceil(type.label * 1.3) + 4);
   for (const v of scenario.vars) {
     if (v.owner && v.owner !== lastOwner) {
-      labels.push({ text: v.owner.toUpperCase(), x: VAR_X, y: y + 9 });
-      y += 14;
+      labels.push({ text: v.owner.toUpperCase(), x: VAR_X, y: y + ownerH - 5 });
+      y += ownerH;
       lastOwner = v.owner;
     }
     const value = state.vars[v.name];
     const varChanged = changed.includes(`var:${v.name}`);
     if (value.kind === "handle") {
-      slots.push({ key: v.name, label: v.name, ref: value.ref, x: VAR_X, y, w: VAR_W, changed: varChanged });
-      y += CHIP_H + ROW_GAP;
+      slots.push({ key: v.name, label: v.name, ref: value.ref, x: VAR_X, y, w: chipW, changed: varChanged });
+      lastBottom = y + CHIP_H;
+      y += CHIP_H + rowGap;
     } else {
-      labels.push({ text: `${v.name}[$]${value.refs.length ? "" : "  (empty)"}`, x: VAR_X, y: y + 12 });
-      y += 18;
+      labels.push({ text: `${v.name}[$]${value.refs.length ? "" : "  (empty)"}`, x: VAR_X, y: y + queueH - 6 });
+      y += queueH;
+      lastBottom = y;
       value.refs.forEach((r, i) => {
-        slots.push({ key: `${v.name}[${i}]`, label: `[${i}]`, ref: r, x: VAR_X + 14, y, w: VAR_W - 14, changed: varChanged && i === value.refs.length - 1 });
+        slots.push({ key: `${v.name}[${i}]`, label: `[${i}]`, ref: r, x: VAR_X + 14, y, w: chipW - 14, changed: varChanged && i === value.refs.length - 1 });
+        lastBottom = y + CHIP_H;
         y += CHIP_H + 4;
       });
-      y += ROW_GAP - 4;
+      y += rowGap - 4;
     }
   }
+  const varRight = Math.max(VAR_X + chipW, ...labels.map((l) => l.x + monoWidth(l.text, type.label)));
+
+  // Object columns: as wide as their longest title or field, never narrower than before.
+  const columnOf = (o: HeapObject) => scenario.classes.find((c) => c.name === o.className)?.column ?? 1;
+  const widthOf = (column: number) =>
+    state.objects
+      .filter((o) => (columnOf(o) === 2 ? 2 : 1) === column)
+      .reduce((w, o) => {
+        const title = `${changed.includes(`obj:${o.id}`) ? "▲ " : ""}${o.id}${o.reachable ? "" : "  ⊘ GC"}`;
+        const fields = Object.keys(o.fields).map((n) => `${changed.includes(`field:${o.id}.${n}`) ? "▲ " : ""}${fieldText(o, n)}`);
+        return Math.max(w, Math.ceil(6 + monoWidth(title, type.title) + 3), ...fields.map((t) => Math.ceil(8 + monoWidth(t, type.field) + 10)));
+      }, COL_W[column]);
+  const x1 = Math.max(COL_X1, Math.ceil(varRight) + 32);
+  const w1 = widthOf(1);
+  const w2 = widthOf(2);
+  const hasColumn2 = state.objects.some((o) => columnOf(o) === 2);
+  // When the two object columns do not fit side by side at a legible size, column 2 stacks under column 1 and the
+  // handles that reach it arrive on its right edge.
+  const stacked = hasColumn2 && x1 + w1 + COL_GAP + w2 + 4 > VIEW_W;
+  const colX = { 1: x1, 2: stacked ? x1 : x1 + w1 + COL_GAP };
+  const colW = { 1: stacked ? Math.max(w1, w2) : w1, 2: stacked ? Math.max(w1, w2) : w2 };
+
+  const titleH = Math.max(TITLE_H, Math.ceil(type.title + 10));
+  const fieldH = Math.max(FIELD_H, Math.ceil(type.field * 1.35));
   const boxes: BoxSlot[] = [];
-  const colY: Record<number, number> = { 1: 8, 2: 8 };
-  for (const object of state.objects) {
-    const decl = scenario.classes.find((c) => c.name === object.className);
-    const column = decl?.column ?? 1;
+  const colY: Record<number, number> = { 1: top, 2: top };
+  const order = stacked ? [...state.objects.filter((o) => columnOf(o) !== 2), ...state.objects.filter((o) => columnOf(o) === 2)] : state.objects;
+  for (const object of order) {
+    const column = stacked ? 1 : columnOf(object) === 2 ? 2 : 1;
+    const own = columnOf(object) === 2 ? 2 : 1;
     const names = Object.keys(object.fields);
-    const x = COL_X[column] ?? COL_X[1];
-    const w = COL_W[column] ?? COL_W[1];
-    const top = colY[column] ?? 8;
-    const h = TITLE_H + names.length * FIELD_H + 8;
+    const x = colX[own];
+    const w = colW[own];
+    const boxTop = colY[column];
+    const h = titleH + names.length * fieldH + 8;
     boxes.push({
       object,
       x,
-      y: top,
+      y: boxTop,
       w,
       h,
+      titleY: boxTop + titleH - 7,
       rows: names.map((name, i) => {
         const f = object.fields[name];
         return {
@@ -127,14 +231,33 @@ function layoutHeap(scenario: HeapScenario, state: HeapState, changed: string[])
           text: fieldText(object, name),
           ref: f.kind === "handle" ? f.ref : undefined,
           changed: changed.includes(`field:${object.id}.${name}`),
-          y: top + TITLE_H + i * FIELD_H + 11,
+          y: boxTop + titleH + i * fieldH + fieldH - 5,
+          top: boxTop + titleH + i * fieldH,
         };
       }),
     });
-    colY[column] = top + h + BOX_GAP;
+    colY[column] = boxTop + h + BOX_GAP;
   }
-  const height = Math.max(y, ...Object.values(colY)) + 6;
-  return { slots, labels, boxes, height };
+  // Draw (and so read) the objects in the model's order, whatever column they were placed in.
+  boxes.sort((a, b) => state.objects.indexOf(a.object) - state.objects.indexOf(b.object));
+  const contentBottom = Math.max(lastBottom, ...boxes.map((b) => b.y + b.h));
+  const height = Math.max(Math.max(y, ...Object.values(colY)) + 6, contentBottom + Math.ceil(type.axis * 1.3) + 2);
+  return { slots, labels, boxes, height, stacked, objectsX: colX[1], fieldH, contentBottom, plain: Math.max(y, ...Object.values(colY)) + 6 };
+}
+
+function layoutHeap(scenario: HeapScenario, state: HeapState, changed: string[], type: HeapType) {
+  const first = layoutPass(scenario, state, changed, type, 8);
+  // With objects drawn, larger text already makes the drawing taller: keep the margins. Before the first object
+  // (the default state) the drawing keeps its height.
+  if (first.height <= first.plain || state.objects.length > 0) return first;
+  // Larger axis labels need more room under the drawing: take it from the top margin, then from the gaps between the
+  // handle pills, so the drawing keeps the height it had.
+  const tries: [number, number][] = [[6, 8], [4, 8], [4, 7], [4, 6], [4, 5], [4, 4], [2, 4]];
+  for (const [top, gap] of tries) {
+    const next = layoutPass(scenario, state, changed, type, top, gap);
+    if (next.height <= first.plain) return next;
+  }
+  return layoutPass(scenario, state, changed, type, 2, 4);
 }
 
 function arrowPath(x1: number, y1: number, x2: number, y2: number) {
@@ -169,144 +292,224 @@ interface HeapViewProps {
   className?: string;
 }
 
+type ArrowTone = "rest" | "changed" | "alias" | "gone";
+const arrowStroke: Record<ArrowTone, string> = {
+  rest: "stroke-foreground/75",
+  changed: "stroke-fig-cyan",
+  alias: "stroke-fig-rose",
+  gone: "stroke-muted-foreground",
+};
+const arrowFill: Record<ArrowTone, string> = {
+  rest: "fill-foreground/75",
+  changed: "fill-fig-cyan",
+  alias: "fill-fig-rose",
+  gone: "fill-muted-foreground",
+};
+
 /** Handles are labelled chips; arrows point to object boxes; unreachable objects are dashed and grey. */
 export function HeapView({ scenario, state, changed = [], caption, className }: HeapViewProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const { slots, labels, boxes, height } = useMemo(() => layoutHeap(scenario, state, changed), [scenario, state, changed]);
+  const svgRef = useRef<SVGSVGElement>(null);
+  // Text keeps about 11.5 px at every width (never smaller than before); the layout widens its pills and boxes to fit.
+  const floor = useSvgFontSize(svgRef, VIEW_W, { min: 1, max: 18 });
+  const type = useMemo(() => heapType(floor), [floor]);
+  const { slots, labels, boxes, height, stacked, objectsX } = useMemo(() => layoutHeap(scenario, state, changed, type), [scenario, state, changed, type]);
+  const focus = useMemo(() => heapFocus(scenario, state, changed), [scenario, state, changed]);
+  const alias = useMemo(() => aliasedTarget(scenario, state), [scenario, state]);
   const boxById = new Map(boxes.map((b) => [b.object.id, b]));
-  // Spread the arrowheads of several handles to one object along its left edge.
+  // In the stacked layout a handle from a field reaches a column-2 object on its right edge.
+  const fromRight = (ref: string) => stacked && scenario.classes.find((c) => c.name === boxById.get(ref)?.object.className)?.column === 2;
+  // Spread the arrowheads of several handles to one object along the edge they arrive on.
   const totals = new Map<string, number>();
-  const count = (ref: string | null | undefined) => {
-    if (ref) totals.set(ref, (totals.get(ref) ?? 0) + 1);
+  const count = (ref: string | null | undefined, side: string) => {
+    if (ref) totals.set(`${ref}|${side}`, (totals.get(`${ref}|${side}`) ?? 0) + 1);
   };
-  boxes.forEach((b) => b.rows.forEach((r) => count(r.ref)));
-  slots.forEach((s) => count(s.ref));
+  boxes.forEach((b) => b.rows.forEach((r) => r.ref && count(r.ref, fromRight(r.ref) ? "r" : "l")));
+  slots.forEach((s) => count(s.ref, "l"));
   const incoming = new Map<string, number>();
-  const target = (ref: string) => {
+  const target = (ref: string, right = false) => {
     const box = boxById.get(ref);
     if (!box) return null;
-    const k = incoming.get(ref) ?? 0;
-    incoming.set(ref, k + 1);
-    const n = totals.get(ref) ?? 1;
-    return { x: box.x, y: n === 1 ? box.y + 12 : box.y + 8 + (k * (box.h - 16)) / (n - 1) };
+    const side = `${ref}|${right ? "r" : "l"}`;
+    const k = incoming.get(side) ?? 0;
+    incoming.set(side, k + 1);
+    const n = totals.get(side) ?? 1;
+    return { x: right ? box.x + box.w : box.x, y: n === 1 ? box.y + 12 : box.y + 8 + (k * (box.h - 16)) / (n - 1) };
   };
   const unreachable = state.objects.filter((o) => !o.reachable).length;
   const summary = `Heap: ${slots.filter((s) => s.ref).length} non-null handle${slots.filter((s) => s.ref).length === 1 ? "" : "s"}, ${state.objects.length} object${state.objects.length === 1 ? "" : "s"}${unreachable ? `, ${unreachable} unreachable` : ""}.`;
   const lines = describeHeap(scenario, state);
 
+  const isFocalObj = (id: string) => focus?.kind === "obj" && focus.id === id;
+  const focalVarSlot = focus?.kind === "var" ? slots.find((s) => s.changed) : undefined;
+  const objectHue = (o: HeapObject) => (o.id === alias ? "rose" : "indigo");
+
+  const fieldArrows = boxes.flatMap((b) =>
+    b.rows
+      .filter((r) => r.ref)
+      .map((r) => {
+        const right = fromRight(r.ref as string);
+        const t = target(r.ref as string, right);
+        if (!t) return null;
+        const x1 = b.x + b.w - 8;
+        const y1 = r.y - 3.5;
+        const d = right
+          ? `M ${x1} ${y1} C ${b.x + b.w + 40} ${y1}, ${t.x + 48} ${t.y}, ${t.x + 1} ${t.y}`
+          : t.x > x1
+            ? arrowPath(x1, y1, t.x, t.y)
+            : `M ${x1} ${y1} C ${x1 + 40} ${y1}, ${x1 + 40} ${t.y}, ${t.x + 1} ${t.y}`;
+        const tone: ArrowTone = !b.object.reachable ? "gone" : r.changed ? "changed" : "rest";
+        return { key: `${b.object.id}.${r.name}`, d, tone, title: `${b.object.id}.${r.name} refers to ${r.ref}` };
+      })
+      .filter((a): a is { key: string; d: string; tone: ArrowTone; title: string } => a !== null),
+  );
+  // A stored handle (a queue entry) to the shared object is the aliasing bug: rose. A handle this step set is cyan.
+  const slotTone = (s: VarSlot): ArrowTone => (s.ref && s.ref === alias && s.label.startsWith("[") ? "alias" : s.changed ? "changed" : "rest");
+  const varArrows = slots.map((s) => {
+    const t = s.ref ? target(s.ref) : null;
+    if (!t) return null;
+    const tone = slotTone(s);
+    return { key: s.key, d: arrowPath(s.x + s.w - 10, s.y + CHIP_H / 2, t.x, t.y), tone, title: `${s.key} refers to ${s.ref}` };
+  });
+  const tones: ArrowTone[] = ["rest", "changed", "alias", "gone"];
+  const marker = (tone: ArrowTone) => `url(#${uid}-arrow-${tone})`;
+
+  // A pill's label sits on the baseline it had; larger text is centred in the pill instead.
+  const chipBase = (s: VarSlot) => s.y + (type.chip > 12.5 ? CHIP_H / 2 + type.chip * 0.36 : 16);
+  const slot = (s: VarSlot) => {
+    const lit = s.changed || focus?.kind === "handles";
+    const a = varArrows[slots.indexOf(s)];
+    return (
+      <g key={s.key}>
+        <ObjectBody id={uid} hue="amber" x={s.x} y={s.y} w={s.w} h={CHIP_H} rx={12} level={lit ? "full" : "rest"} />
+        <rect x={s.x} y={s.y} width={s.w} height={CHIP_H} rx={12} fill="none" strokeWidth={s.changed ? 2.5 : 1.25} className="stroke-fig-amber" />
+        <ObjectRim id={uid} x={s.x} y={s.y} w={s.w} h={CHIP_H} rx={12} />
+        <text x={s.x + 9} y={chipBase(s)} fontSize={type.chip} className="fill-foreground font-mono font-semibold [font-variant-ligatures:none]">
+          {s.changed ? "▲ " : ""}
+          {s.label}
+        </text>
+        {s.ref ? (
+          <circle cx={s.x + s.w - 10} cy={s.y + CHIP_H / 2} r={3.5} className={arrowFill[slotTone(s)]} />
+        ) : (
+          <text x={s.x + s.w - 8} y={chipBase(s)} textAnchor="end" fontSize={type.label} className="fill-foreground/70 font-mono [font-variant-ligatures:none]">
+            ∅ null
+          </text>
+        )}
+        {a ? (
+          <path d={a.d} fill="none" strokeWidth={a.tone === "changed" ? 2.5 : 1.5} markerEnd={marker(a.tone)} className={arrowStroke[a.tone]}>
+            <title>{a.title}</title>
+          </path>
+        ) : null}
+      </g>
+    );
+  };
+
   return (
     <figure className={cn("min-w-0 space-y-2", className)}>
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <svg viewBox={`0 0 ${VIEW_W} ${height}`} role="img" aria-label={summary} className="mx-auto block w-full min-w-[300px] max-w-[600px] text-foreground">
+      {/* The heap is a screen: a recessed well over an opaque card, so its labels keep the contrast they had on the card. */}
+      <div className="fig-stage overflow-x-auto rounded-xl border border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] !p-0 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]">
+        <svg ref={svgRef} viewBox={`0 0 ${VIEW_W} ${height}`} role="img" aria-label={summary} className="mx-auto block w-full min-w-[300px] max-w-[600px] text-foreground">
           <defs>
-            <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" className="fill-cyan-600 dark:fill-cyan-400" />
-            </marker>
+            <FigureDepthDefs id={uid} hues={["amber", "indigo", "rose", "tier"]} width={VIEW_W} height={height} />
+            {tones.map((tone) => (
+              <marker key={tone} id={`${uid}-arrow-${tone}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" className={arrowFill[tone]} />
+              </marker>
+            ))}
           </defs>
-          <text x={VAR_X} y={height - 4} className="fill-muted-foreground text-[9px]">
+          <text x={VAR_X + 6} y={height - Math.max(4, Math.ceil(type.axis * 0.3))} fontSize={type.axis} className="fill-foreground/70">
             handles
           </text>
-          <text x={COL_X[1]} y={height - 4} className="fill-muted-foreground text-[9px]">
+          <text x={objectsX} y={height - Math.max(4, Math.ceil(type.axis * 0.3))} fontSize={type.axis} className="fill-foreground/70">
             objects (heap)
           </text>
 
           {labels.map((l) => (
-            <text key={`${l.text}-${l.y}`} x={l.x} y={l.y} className="fill-muted-foreground font-mono text-[10px] font-semibold [font-variant-ligatures:none]">
+            <text key={`${l.text}-${l.y}`} x={l.x} y={l.y} fontSize={type.label} className="fill-foreground/70 font-mono font-semibold [font-variant-ligatures:none]">
               {l.text}
             </text>
           ))}
 
-          {boxes.map((b) => (
-            <g key={b.object.id} opacity={b.object.reachable ? 1 : 0.55} className="transition-opacity duration-200 motion-reduce:transition-none">
-              <title>{`${b.object.id}${b.object.reachable ? "" : ": unreachable, eligible for garbage collection"}`}</title>
-              <rect
-                x={b.x}
-                y={b.y}
-                width={b.w}
-                height={b.h}
-                rx={4}
-                strokeWidth={changed.includes(`obj:${b.object.id}`) ? 2.5 : 1.5}
-                strokeDasharray={b.object.reachable ? undefined : "5 3"}
-                className={b.object.reachable ? "fill-indigo-500/10 stroke-indigo-500" : "fill-transparent stroke-slate-400"}
-              />
-              <text x={b.x + 6} y={b.y + 15} className="fill-foreground font-mono text-[12px] font-semibold [font-variant-ligatures:none]">
-                {changed.includes(`obj:${b.object.id}`) ? "▲ " : ""}
-                {b.object.id}
-                {b.object.reachable ? "" : "  ⊘ GC"}
-              </text>
-              {b.rows.map((r) => (
-                <g key={r.name}>
-                  <text
-                    x={b.x + 8}
-                    y={r.y}
-                    className={cn("font-mono text-[11.5px] [font-variant-ligatures:none]", r.changed ? "fill-cyan-700 font-semibold dark:fill-cyan-300" : "fill-foreground")}
-                  >
-                    {r.changed ? "▲ " : ""}
-                    {r.text}
-                  </text>
-                  {r.ref ? <circle cx={b.x + b.w - 8} cy={r.y - 3.5} r={3} className="fill-cyan-600 dark:fill-cyan-400" /> : null}
-                </g>
+          {/* One blurred pass for every shadow: the focal part sits higher (7 instead of 3). Unreachable boxes cast none. */}
+          <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(uid)}>
+            {boxes
+              .filter((b) => b.object.reachable)
+              .map((b) => (
+                <ObjectShadow key={b.object.id} x={b.x} y={b.y} w={b.w} h={b.h} rx={4} rise={isFocalObj(b.object.id) ? 7 : 3} />
               ))}
-            </g>
-          ))}
+            {slots.map((s) => (
+              <ObjectShadow key={s.key} x={s.x} y={s.y} w={s.w} h={CHIP_H} rx={12} rise={s.changed || focus?.kind === "handles" ? 7 : 3} />
+            ))}
+          </g>
+          {/* The lit traces: a band under each handle this step set, and under the handles of an aliasing bug. */}
+          <g aria-hidden className="fig-fx">
+            {[...fieldArrows, ...varArrows].map((a) =>
+              a && (a.tone === "changed" || a.tone === "alias") ? <path key={a.key} d={a.d} strokeWidth={6} className={cn("fig-trace", arrowStroke[a.tone])} /> : null,
+            )}
+          </g>
 
-          {boxes.flatMap((b) =>
-            b.rows
-              .filter((r) => r.ref)
-              .map((r) => {
-                const t = target(r.ref as string);
-                if (!t) return null;
-                const x1 = b.x + b.w - 8;
-                const y1 = r.y - 3.5;
-                const d = t.x > x1 ? arrowPath(x1, y1, t.x, t.y) : `M ${x1} ${y1} C ${x1 + 40} ${y1}, ${x1 + 40} ${t.y}, ${t.x + 1} ${t.y}`;
-                return (
-                  <path
-                    key={`${b.object.id}.${r.name}`}
-                    d={d}
-                    fill="none"
-                    strokeWidth={1.5}
-                    markerEnd={`url(#${uid}-arrow)`}
-                    opacity={b.object.reachable ? 1 : 0.45}
-                    className="stroke-cyan-600 dark:stroke-cyan-400"
-                  >
-                    <title>{`${b.object.id}.${r.name} refers to ${r.ref}`}</title>
-                  </path>
-                );
-              }),
-          )}
-
-          {slots.map((s) => {
-            const t = s.ref ? target(s.ref) : null;
+          {boxes.map((b) => {
+            const focal = isFocalObj(b.object.id);
+            const hue = objectHue(b.object);
             return (
-              <g key={s.key}>
+              <g key={b.object.id} data-fig-focus={focal ? (b.object.id === alias ? "shared-object" : "new-object") : undefined}>
+                <title>{`${b.object.id}${b.object.reachable ? "" : ": unreachable, eligible for garbage collection"}`}</title>
+                {b.object.reachable ? <ObjectBody id={uid} hue={hue} x={b.x} y={b.y} w={b.w} h={b.h} rx={4} level={focal || hue === "rose" ? "full" : "rest"} /> : null}
                 <rect
-                  x={s.x}
-                  y={s.y}
-                  width={s.w}
-                  height={CHIP_H}
-                  rx={12}
-                  strokeWidth={s.changed ? 2.5 : 1.25}
-                  className={s.changed ? "fill-cyan-500/15 stroke-cyan-500" : "fill-amber-500/10 stroke-amber-500/80"}
+                  x={b.x}
+                  y={b.y}
+                  width={b.w}
+                  height={b.h}
+                  rx={4}
+                  strokeWidth={focal || changed.includes(`obj:${b.object.id}`) ? 2.5 : 1.5}
+                  strokeDasharray={b.object.reachable ? undefined : "5 3"}
+                  className={b.object.reachable ? (hue === "rose" ? "fill-none stroke-fig-rose" : "fill-none stroke-fig-indigo") : "fill-transparent stroke-muted-foreground"}
                 />
-                <text x={s.x + 9} y={s.y + 16} className="fill-foreground font-mono text-[12.5px] font-semibold [font-variant-ligatures:none]">
-                  {s.changed ? "▲ " : ""}
-                  {s.label}
+                {b.object.reachable ? <ObjectRim id={uid} x={b.x} y={b.y} w={b.w} h={b.h} rx={4} /> : null}
+                <text x={b.x + 6} y={b.titleY} fontSize={type.title} className={cn("font-mono font-semibold [font-variant-ligatures:none]", b.object.reachable ? "fill-foreground" : "fill-foreground/70")}>
+                  {changed.includes(`obj:${b.object.id}`) ? "▲ " : ""}
+                  {b.object.id}
+                  {b.object.reachable ? "" : "  ⊘ GC"}
                 </text>
-                {s.ref ? (
-                  <circle cx={s.x + s.w - 10} cy={s.y + CHIP_H / 2} r={3.5} className="fill-cyan-600 dark:fill-cyan-400" />
-                ) : (
-                  <text x={s.x + s.w - 8} y={s.y + 16} textAnchor="end" className="fill-muted-foreground font-mono text-[10px] [font-variant-ligatures:none]">
-                    ∅ null
-                  </text>
-                )}
-                {t ? (
-                  <path d={arrowPath(s.x + s.w - 10, s.y + CHIP_H / 2, t.x, t.y)} fill="none" strokeWidth={s.changed ? 2.5 : 1.5} markerEnd={`url(#${uid}-arrow)`} className="stroke-cyan-600 dark:stroke-cyan-400">
-                    <title>{`${s.key} refers to ${s.ref}`}</title>
-                  </path>
-                ) : null}
+                {b.rows.map((r) => {
+                  const focalRow = focus?.kind === "field" && focus.id === b.object.id && focus.name === r.name;
+                  return (
+                    <g key={r.name} data-fig-focus={focalRow ? "changed-field" : undefined}>
+                      {r.changed ? (
+                        // The "just changed" ring of the visual language: a cyan outline round the field this step wrote.
+                        <rect x={b.x + 3} y={r.y - type.field * 1.02 - 0.3} width={b.w - 6} height={type.field * 1.32 + 0.6} rx={3} strokeWidth={1.5} className="fill-fig-cyan-fill stroke-fig-cyan" />
+                      ) : null}
+                      <text
+                        x={b.x + 8}
+                        y={r.y}
+                        fontSize={type.field}
+                        className={cn(
+                          "font-mono [font-variant-ligatures:none]",
+                          r.changed ? "fill-fig-cyan-text font-semibold" : b.object.reachable ? "fill-foreground" : "fill-foreground/70",
+                        )}
+                      >
+                        {r.changed ? "▲ " : ""}
+                        {r.text}
+                      </text>
+                      {r.ref ? <circle cx={b.x + b.w - 8} cy={r.y - 3.5} r={3} className={arrowFill[!b.object.reachable ? "gone" : r.changed ? "changed" : "rest"]} /> : null}
+                    </g>
+                  );
+                })}
               </g>
             );
           })}
+
+          {fieldArrows.map((a) => (
+            <path key={a.key} d={a.d} fill="none" strokeWidth={a.tone === "changed" ? 2.5 : 1.5} markerEnd={marker(a.tone)} className={arrowStroke[a.tone]}>
+              <title>{a.title}</title>
+            </path>
+          ))}
+
+          {focus?.kind === "handles" ? (
+            <g data-fig-focus="null-handles">{slots.map(slot)}</g>
+          ) : (
+            slots.map((s) => (s === focalVarSlot ? <g key={s.key} data-fig-focus="changed-handle">{slot(s)}</g> : slot(s)))
+          )}
         </svg>
       </div>
       <figcaption className="text-xs text-muted-foreground">
@@ -335,6 +538,17 @@ function RevealSignal({ id, onReveal }: { id: string; onReveal: (id: string) => 
   return null;
 }
 
+// Lit objects and neutral glass for the HTML parts of the figure (DESIGN.md section 14).
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part sits higher: shadow offset 7 instead of 3. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A part with no role: neutral glass, no hue. */
+const quiet = "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]";
+const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+const emeraldFull = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
+const cyanFull = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+const amberRest = "bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+
 const toLines = (lines: { text: string; key?: string }[], owner: CodeTraceLine["owner"] = "testbench"): CodeTraceLine[] => lines.map((l) => ({ ...l, owner }));
 
 function HeapTrace({ preset }: { preset: HeapPreset }) {
@@ -359,6 +573,11 @@ function HeapTrace({ preset }: { preset: HeapPreset }) {
   // Show the gate that is masking the result; otherwise the latest gate whose ask point has been reached.
   const promptGate = blocking ?? [...gates].reverse().find((g) => playback.index >= g.stepIndex - 1);
   const masked = Boolean(blocking);
+  // The one focal part of this step: the prediction while the result is hidden, the step that stopped the run, else
+  // what the step changed (in the heap, else the static counter), else the line it printed.
+  const heapFocal = !masked && heapFocus(scenario, step.state, step.changed) !== null;
+  const printed = step.changed.length === 0 && step.state.log.length > (run.trace[step.index - 1]?.state.log.length ?? 0);
+  const focal = masked ? "prediction" : step.error ? "step" : heapFocal ? "heap" : step.changed.some((c) => c.startsWith("static:")) ? "static" : printed ? "log" : null;
 
   return (
     <div className="space-y-4">
@@ -373,10 +592,8 @@ function HeapTrace({ preset }: { preset: HeapPreset }) {
         <div className="min-w-0 space-y-3">
           <div
             aria-live="polite"
-            className={cn(
-              "rounded-xl border p-3 text-sm",
-              step.error && !masked ? "border-rose-500/60 bg-rose-500/10" : "border-border/70 bg-background/60",
-            )}
+            data-fig-focus={focal === "step" ? "run-error" : undefined}
+            className={cn("rounded-xl border p-3 text-sm", step.error && !masked ? cn("border-fig-rose", roseFull, focalRim) : quiet)}
           >
             <p className="text-label text-muted-foreground">
               Step {step.index + 1} of {run.trace.length}
@@ -388,7 +605,7 @@ function HeapTrace({ preset }: { preset: HeapPreset }) {
               </p>
             ) : (
               <>
-                <p className={cn("mt-1 font-medium", step.error ? "text-rose-800 dark:text-rose-200" : "text-foreground")}>
+                <p className={cn("mt-1 font-medium", step.error ? "text-fig-rose-text" : "text-foreground")}>
                   {step.error ? <span aria-hidden>✕ </span> : null}
                   <span className="sr-only">What: </span>
                   {step.what}
@@ -407,7 +624,14 @@ function HeapTrace({ preset }: { preset: HeapPreset }) {
               </PredictionPrompt>
             </div>
           ))}
-          <div className="rounded-lg border border-border/70 bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]" aria-label="Simulation log">
+          <div
+            data-fig-focus={focal === "log" ? "printed-line" : undefined}
+            className={cn(
+              "rounded-lg border bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]",
+              focal === "log" ? "border-fig-cyan" : "border-border/70",
+            )}
+            aria-label="Simulation log"
+          >
             {masked ? (
               <span className="text-code-muted">(hidden until you predict)</span>
             ) : step.state.log.length === 0 ? (
@@ -422,7 +646,10 @@ function HeapTrace({ preset }: { preset: HeapPreset }) {
       <PlaybackControls playback={playback} stepCount={run.trace.length} stepNoun="Statement" describeStep={(i) => run.trace[i]?.source ?? "initial state"} />
 
       {masked ? (
-        <div className="flex min-h-[160px] items-center justify-center rounded-xl border border-dashed border-amber-500/60 bg-amber-500/[0.05] p-4 text-center text-sm text-muted-foreground">
+        <div
+          data-fig-focus="prediction"
+          className={cn("flex min-h-[160px] items-center justify-center rounded-xl border border-dashed border-fig-amber p-4 text-center text-sm text-muted-foreground", amberRest)}
+        >
           <p>
             The heap after <code className="mx-1 font-mono text-foreground [font-variant-ligatures:none]">{step.source}</code> is hidden until you answer the prediction.
           </p>
@@ -437,10 +664,8 @@ function HeapTrace({ preset }: { preset: HeapPreset }) {
                 return (
                   <span
                     key={key}
-                    className={cn(
-                      "rounded-sm border px-2 py-0.5 font-mono [font-variant-ligatures:none]",
-                      changed ? "border-cyan-500 bg-cyan-500/15 text-foreground" : "border-slate-400/60 bg-slate-500/10 text-foreground",
-                    )}
+                    data-fig-focus={changed && focal === "static" ? "changed-static" : undefined}
+                    className={cn("rounded-sm border px-2 py-0.5 font-mono text-foreground [font-variant-ligatures:none]", changed ? cn("border-fig-cyan", cyanFull, rim) : quiet)}
                   >
                     {changed ? "▲ " : ""}
                     {key} = {value}
@@ -464,6 +689,7 @@ function TraceMode({ scenario: initial, scenarios }: { scenario?: HeapScenarioId
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Object handle visualizer"
       eyebrow="A handle is an arrow, not the box"
       title={scenario.title}
@@ -525,6 +751,15 @@ const fixes: { id: MonitorVariant; label: string; review: string }[] = [
   },
 ];
 
+/** Tells its host while it is on the page (the heap behind the last hint). */
+function MountSignal({ onChange }: { onChange: (mounted: boolean) => void }) {
+  useEffect(() => {
+    onChange(true);
+    return () => onChange(false);
+  }, [onChange]);
+  return null;
+}
+
 function StoredHandleBug() {
   const buggy = useMemo(() => monitorScenario("buggy"), []);
   const buggyGrade = useMemo(() => gradeMonitor("buggy"), []);
@@ -535,9 +770,16 @@ function StoredHandleBug() {
   const fix = fixes.find((f) => f.id === fixId);
   const result = useMemo(() => (fixId ? gradeMonitor(fixId) : null), [fixId]);
   const fixScenario = useMemo(() => (fixId ? monitorScenario(fixId) : null), [fixId]);
+  const [hintHeap, setHintHeap] = useState(false);
+  // The one focal part: the symptom (the scoreboard log) until a picture explains it. The heap behind the last hint
+  // draws the one shared object as its focal part; after a fix, the verdict on it, unless the rerun heap still shows
+  // one shared object, which is then the focal part.
+  const fixAliased = Boolean(fixScenario && result && aliasedTarget(fixScenario, result.run.final));
+  const focal = result ? (fixAliased ? "fix-heap" : "verdict") : hintHeap && !found ? "hint-heap" : "symptom";
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Stored handle debugging challenge"
       eyebrow="Spot the bug"
       title="The scoreboard's expected items changed after it stored them"
@@ -549,7 +791,11 @@ function StoredHandleBug() {
       fidelity="model"
       assumptions={OBJECT_MODEL_ASSUMPTIONS}
     >
-      <div className="rounded-xl border border-rose-500/50 bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]" aria-label="Scoreboard log">
+      <div
+        data-fig-focus={focal === "symptom" ? "scoreboard-errors" : undefined}
+        className="rounded-xl border border-fig-rose bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]"
+        aria-label="Scoreboard log"
+      >
         {MONITOR_SAMPLES.map((expected, i) => {
           const stored = buggyGrade.stored?.[i];
           const ok = stored === expected;
@@ -591,7 +837,7 @@ function StoredHandleBug() {
             aria-live="polite"
             className={cn(
               "mt-2 text-sm",
-              found ? "text-emerald-700 dark:text-emerald-300" : suspects[suspect]?.verdict === "close" ? "text-amber-800 dark:text-amber-200" : "text-rose-700 dark:text-rose-300",
+              found ? "text-fig-emerald-text" : suspects[suspect]?.verdict === "close" ? "text-fig-amber-text" : "text-fig-rose-text",
             )}
           >
             <strong>{found ? "Found it. " : suspects[suspect]?.verdict === "close" ? "Close. " : "Not this one. "}</strong>
@@ -606,6 +852,7 @@ function StoredHandleBug() {
               "exp_q holds three handles. Picture where each one points.",
               <div key="heap" className="mt-1">
                 <p className="mb-1">The heap at the end of the run:</p>
+                <MountSignal onChange={setHintHeap} />
                 <HeapView scenario={buggy} state={buggyGrade.run.final} caption="Three stored handles, one object." />
               </div>,
             ]}
@@ -618,8 +865,11 @@ function StoredHandleBug() {
           <legend className="mb-2 text-sm font-semibold text-foreground">Step 2: choose a fix. The model reruns the monitor and the scoreboard reads the items back.</legend>
           <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
             {fixes.map((f) => (
-              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
-                <input type="radio" name="stored-handle-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+              <label
+                key={f.id}
+                className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? cn("border-fig-cyan text-foreground", cyanFull, rim) : quiet)}
+              >
+                <input type="radio" name="stored-handle-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="mt-px size-5 shrink-0 accent-[hsl(var(--fig-cyan))]" />
                 <span className="font-mono text-[13px] [font-variant-ligatures:none]">{f.label}</span>
               </label>
             ))}
@@ -628,7 +878,12 @@ function StoredHandleBug() {
             <div className="mt-3 space-y-3">
               <div
                 aria-live="polite"
-                className={cn("space-y-1 rounded-xl border p-3 text-sm", result.pass ? "border-emerald-500/50 bg-emerald-500/10" : "border-rose-500/50 bg-rose-500/10")}
+                data-fig-focus={focal === "verdict" ? "fix-verdict" : undefined}
+                className={cn(
+                  "space-y-1 rounded-xl border p-3 text-sm",
+                  result.pass ? cn("border-fig-emerald", emeraldFull) : cn("border-fig-rose", roseFull),
+                  focal === "verdict" ? focalRim : rim,
+                )}
               >
                 <p className="font-medium text-foreground">
                   {result.stored
@@ -636,7 +891,7 @@ function StoredHandleBug() {
                     : "Run-time error before the scoreboard runs "}
                   {result.pass ? "✓ matches the samples" : "✕ still wrong"}
                 </p>
-                {result.run.error ? <p className="text-rose-800 dark:text-rose-200">{result.run.error}</p> : null}
+                {result.run.error ? <p className="text-fig-rose-text">{result.run.error}</p> : null}
                 <p className="text-foreground/90">
                   <strong>Review: </strong>
                   {fix.review}
