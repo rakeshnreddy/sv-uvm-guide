@@ -343,19 +343,13 @@ export function ProcessLanes({
               />
             );
           })}
-          {/* One blurred pass for every shadow: the process plates and the bars sit on the panel. */}
+          {/* One blurred pass for every shadow: the process plates sit on the panel. A bar casts none: it lies in its
+              recessed track, and a shadow under it would be the ground its state colour is read against (in light
+              mode that took the bar under 3:1). Its depth is the shade toward its base and its rim. */}
           <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
-            {lanes.map((lane, i) => {
-              const y = top + i * rowH + rowH / 2;
-              const started = lane.started;
-              const barEnd = Math.max(lane.end, started ?? lane.end);
-              return (
-                <React.Fragment key={lane.pid}>
-                  <ObjectShadow x={4 + lane.depth * 9} y={y - 10} w={x0 - 10 - lane.depth * 9} h={20} rx={6} />
-                  {started !== undefined ? <ObjectShadow x={xOf(started)} y={y - 6} w={Math.max(3, xOf(barEnd) - xOf(started))} h={12} rx={4} rise={2} /> : null}
-                </React.Fragment>
-              );
-            })}
+            {lanes.map((lane, i) => (
+              <ObjectShadow key={lane.pid} x={4 + lane.depth * 9} y={top + i * rowH + rowH / 2 - 10} w={x0 - 10 - lane.depth * 9} h={20} rx={6} />
+            ))}
           </g>
           {niceTicks(maxTime).map((t) => (
             <g key={t}>
