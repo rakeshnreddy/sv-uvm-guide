@@ -48,8 +48,15 @@ Coordinator's look at the final rendered figures (all seven, before | after, fou
 present, text larger than before at every width, both themes read. Two things to look at: in figure 6 (the recap
 picture) the six region names moved from inside the cells to two staggered rows above them on leader lines, to hold
 11 px, and the three role plates have a darker outline than before; in figure 7 the strip and the heading under it
-repeat "One variable, two clocking blocks" (item 1 above). The full gate of this lesson is being re-run
-after a scratch folder that broke G9 was removed; until then the G9 line below is from the run before that.
+repeat "One variable, two clocking blocks" (item 1 above).
+
+Full gate, final run by the coordinator after the worker's (a scratch folder that broke G9 in the worker's run was
+removed first; the committed `F4C_Clocking_Blocks.partial.json` is this run): FAIL, 5 of 17 gates, none about a
+hand-drawn figure.
+- PASS: G2 (0 word differences), G3, G4, G7, G8, G9 (tsc 0, Vitest 0, ESLint 0), G10, G11, G13, G15, G16, G17.
+- FAIL, all in the three interactives still in the old look (`TimeSlotTraceVisualizer` @216,
+  `ClockingBlockSkewVisualizer` @570, `SVSchedulerRegionVisualizer` @1152): G1 (3 old), G5 (78 below the contrast
+  floor, 74 unmeasured), G6 (156 phone text samples under 11 px, smallest 7.67 px), G12 (8 findings), G14 (12 findings).
 
 
 ### Figures (page order)
