@@ -66,7 +66,8 @@ Two things in the full-gate record concern these figures; neither is a drawing f
   screenshots of the lesson's interactives timed out, the same fault as at the base capture), so G11, G13, G15 and
   G16 read "Browser measurement incomplete", G6 has 0 samples and G5 has 2 unmeasured views. Each of the four passed
   G17 in its own `--only` run when it was committed ("PASS G17 16 visual views checked, 0 findings", 390
-  included). Run again on the final file after the lesson was finished: figures 1 and 2 pass with the same line.
+  included). Run again on the final file after the lesson was finished, all four pass with the same line and "PASS — every
+  required gate passed".
 
 
 Time treatment used across the lesson: a neutral axis (`stroke-fig-generic`, closed neutral arrowhead where time runs on), dashed where nothing is due; neutral solid dots for times that have events; the slot that is "now", or where a delay lands, as a cyan dot (active); a slot opened up for reading as a recessed well or a lit plate under a dashed zoom wedge.
