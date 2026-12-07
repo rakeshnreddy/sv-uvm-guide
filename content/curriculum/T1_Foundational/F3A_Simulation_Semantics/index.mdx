@@ -1153,42 +1153,109 @@ endmodule
 A finer precision elsewhere in the design does not help a coarse module: its delays are accurate only to its own precision (§3.14.1). The picture shows one delay in two modules.
 
 <figure className="my-6">
-<svg viewBox="0 0 360 200" role="img" aria-labelledby="f3a-units-title f3a-units-desc" style={{ width: "100%", maxWidth: 440 }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>One delay, two modules</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 200" role="img" aria-labelledby="f3a-units-title f3a-units-desc" className="mx-auto hidden h-auto w-full max-w-[500px] sm:block">
   <title id="f3a-units-title">One delay, two modules</title>
   <desc id="f3a-units-desc">A time axis from 0 to 30 ns. Module tb_top, with timeunit 1ns and timeprecision 100ps, runs #1.26 from time 0: 1.26 ns rounds to 1.3 ns. Module u_slow, with timeunit 10ns and timeprecision 1ns, runs the same #1.26: 12.6 ns rounds to 13 ns, and a second #1.26 lands at 26 ns.</desc>
-  <text x="64" y="18" fontSize="10.5" fontWeight="600" fill="currentColor">tb_top: timeunit 1ns; timeprecision 100ps;</text>
-  <line x1="40" y1="50" x2="340" y2="50" stroke="currentColor" strokeOpacity="0.3" strokeDasharray="2 3" />
-  <circle cx="40" cy="50" r="2.5" fill="currentColor" />
-  <circle cx="53" cy="50" r="5.5" fill="rgb(6,182,212)" stroke="currentColor" />
-  <text x="64" y="40" fontSize="10" fill="currentColor">#1.26 = 1.26 ns, rounded to 1.3 ns</text>
-  <line x1="53" y1="56" x2="53" y2="162" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-  <text x="64" y="84" fontSize="10.5" fontWeight="600" fill="currentColor">u_slow: timeunit 10ns; timeprecision 1ns;</text>
-  <text x="170" y="104" fontSize="10" textAnchor="middle" fill="currentColor">#1.26 = 12.6 ns,</text>
-  <text x="170" y="117" fontSize="10" textAnchor="middle" fill="currentColor">rounded to 13 ns</text>
-  <text x="300" y="117" fontSize="10" textAnchor="middle" fill="currentColor">again: 26 ns</text>
-  <line x1="40" y1="130" x2="340" y2="130" stroke="currentColor" strokeOpacity="0.3" strokeDasharray="2 3" />
-  <circle cx="40" cy="130" r="2.5" fill="currentColor" />
-  <path d="M170,123 L177,130 L170,137 L163,130 Z" fill="rgb(139,92,246)" stroke="currentColor" />
-  <path d="M300,123 L307,130 L300,137 L293,130 Z" fill="rgb(139,92,246)" stroke="currentColor" />
-  <line x1="170" y1="137" x2="170" y2="162" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-  <line x1="300" y1="137" x2="300" y2="162" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-  <line x1="40" y1="166" x2="340" y2="166" stroke="currentColor" strokeOpacity="0.7" />
-  <line x1="40" y1="162" x2="40" y2="170" stroke="currentColor" strokeOpacity="0.7" />
-  <line x1="90" y1="162" x2="90" y2="170" stroke="currentColor" strokeOpacity="0.7" />
-  <line x1="140" y1="162" x2="140" y2="170" stroke="currentColor" strokeOpacity="0.7" />
-  <line x1="190" y1="162" x2="190" y2="170" stroke="currentColor" strokeOpacity="0.7" />
-  <line x1="240" y1="162" x2="240" y2="170" stroke="currentColor" strokeOpacity="0.7" />
-  <line x1="290" y1="162" x2="290" y2="170" stroke="currentColor" strokeOpacity="0.7" />
-  <line x1="340" y1="162" x2="340" y2="170" stroke="currentColor" strokeOpacity="0.7" />
-  <text x="40" y="182" fontSize="10" textAnchor="middle" fill="currentColor">0</text>
-  <text x="90" y="182" fontSize="10" textAnchor="middle" fill="currentColor">5</text>
-  <text x="140" y="182" fontSize="10" textAnchor="middle" fill="currentColor">10</text>
-  <text x="190" y="182" fontSize="10" textAnchor="middle" fill="currentColor">15</text>
-  <text x="240" y="182" fontSize="10" textAnchor="middle" fill="currentColor">20</text>
-  <text x="290" y="182" fontSize="10" textAnchor="middle" fill="currentColor">25</text>
-  <text x="340" y="182" fontSize="10" textAnchor="middle" fill="currentColor">30</text>
-  <text x="190" y="196" fontSize="10" textAnchor="middle" fill="currentColor">simulation time (ns)</text>
+  <defs>
+    <linearGradient id="f3a-units-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-units-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-units-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="240"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-units-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="240"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-units-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
+    </marker>
+  </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-units-shadow)" aria-hidden="true"><rect x="29" y="29" width="326" height="36" rx="8" className="fig-shadow" stroke="none" /><rect x="29" y="94" width="326" height="50" rx="8" className="fig-shadow" stroke="none" /></g>
+  <rect x="28" y="26" width="326" height="36" rx="8" className="fill-card" stroke="none" />
+  <rect x="28" y="26" width="326" height="36" rx="8" fill="url(#f3a-units-quiet)" stroke="none" className="fig-fx" />
+  <rect x="28" y="26" width="326" height="36" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="29.3" y="27.3" width="323.4" height="33.4" rx="6.8" fill="none" stroke="url(#f3a-units-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="28" y="91" width="326" height="50" rx="8" className="fill-card" stroke="none" />
+  <rect x="28" y="91" width="326" height="50" rx="8" fill="url(#f3a-units-quiet)" stroke="none" className="fig-fx" />
+  <rect x="28" y="91" width="326" height="50" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="29.3" y="92.3" width="323.4" height="47.4" rx="6.8" fill="none" stroke="url(#f3a-units-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="53" y1="59" x2="53" y2="71" className="fig-fx stroke-current" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.35" />
+  <line x1="53" y1="89" x2="53" y2="161" className="fig-fx stroke-current" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.35" />
+  <line x1="170" y1="138" x2="170" y2="161" className="fig-fx stroke-current" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.35" />
+  <line x1="300" y1="138" x2="300" y2="161" className="fig-fx stroke-current" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.35" />
+  <text x="64" y="18" fontSize="10.5" fontWeight="600" fill="currentColor">{"tb_top: timeunit 1ns; timeprecision 100ps;"}</text>
+  <line x1="40" y1="52" x2="340" y2="52" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" />
+  <circle cx="40" cy="52" r="3" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="53" cy="52" r="5.5" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <text x="64" y="40" fontSize="10" fill="currentColor">{"#1.26 = 1.26 ns, rounded to 1.3 ns"}</text>
+  <text x="64" y="84" fontSize="10.5" fontWeight="600" fill="currentColor">{"u_slow: timeunit 10ns; timeprecision 1ns;"}</text>
+  <text x="170" y="104" fontSize="10" textAnchor="middle" fill="currentColor">{"#1.26 = 12.6 ns,"}</text>
+  <text x="170" y="117" fontSize="10" textAnchor="middle" fill="currentColor">{"rounded to 13 ns"}</text>
+  <text x="300" y="117" fontSize="10" textAnchor="middle" fill="currentColor">{"again: 26 ns"}</text>
+  <line x1="40" y1="130" x2="340" y2="130" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" />
+  <circle cx="40" cy="130" r="3" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <path d="M170,122.5 L177.5,130 L170,137.5 L162.5,130 Z" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <path d="M300,122.5 L307.5,130 L300,137.5 L292.5,130 Z" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <line x1="40" y1="166" x2="350" y2="166" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-units-axis)" />
+  <path d="M40,162 V170 M90,162 V170 M140,162 V170 M190,162 V170 M240,162 V170 M290,162 V170 M340,162 V170" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="40" y="182" fontSize="10" textAnchor="middle" fill="currentColor">{"0"}</text>
+  <text x="90" y="182" fontSize="10" textAnchor="middle" fill="currentColor">{"5"}</text>
+  <text x="140" y="182" fontSize="10" textAnchor="middle" fill="currentColor">{"10"}</text>
+  <text x="190" y="182" fontSize="10" textAnchor="middle" fill="currentColor">{"15"}</text>
+  <text x="240" y="182" fontSize="10" textAnchor="middle" fill="currentColor">{"20"}</text>
+  <text x="290" y="182" fontSize="10" textAnchor="middle" fill="currentColor">{"25"}</text>
+  <text x="340" y="182" fontSize="10" textAnchor="middle" fill="currentColor">{"30"}</text>
+  <text x="190" y="196" fontSize="10" textAnchor="middle" fill="currentColor">{"simulation time (ns)"}</text>
 </svg>
+<svg viewBox="0 0 332 232" role="img" aria-labelledby="f3a-units-title-s f3a-units-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3a-units-title-s">One delay, two modules</title>
+  <desc id="f3a-units-desc-s">A time axis from 0 to 30 ns. Module tb_top, with timeunit 1ns and timeprecision 100ps, runs #1.26 from time 0: 1.26 ns rounds to 1.3 ns. Module u_slow, with timeunit 10ns and timeprecision 1ns, runs the same #1.26: 12.6 ns rounds to 13 ns, and a second #1.26 lands at 26 ns.</desc>
+  <defs>
+    <linearGradient id="f3a-units-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-units-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-units-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="272"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-units-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="272"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-units-s-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
+    </marker>
+  </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-units-s-shadow)" aria-hidden="true"><rect x="9" y="27" width="320" height="42" rx="8" className="fig-shadow" stroke="none" /><rect x="9" y="101" width="320" height="60" rx="8" className="fig-shadow" stroke="none" /></g>
+  <rect x="8" y="24" width="320" height="42" rx="8" className="fill-card" stroke="none" />
+  <rect x="8" y="24" width="320" height="42" rx="8" fill="url(#f3a-units-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="24" width="320" height="42" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="9.3" y="25.3" width="317.4" height="39.4" rx="6.8" fill="none" stroke="url(#f3a-units-s-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="8" y="98" width="320" height="60" rx="8" className="fill-card" stroke="none" />
+  <rect x="8" y="98" width="320" height="60" rx="8" fill="url(#f3a-units-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="98" width="320" height="60" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="9.3" y="99.3" width="317.4" height="57.4" rx="6.8" fill="none" stroke="url(#f3a-units-s-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="34.48" y1="62" x2="34.48" y2="77" className="fig-fx stroke-current" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.35" />
+  <line x1="34.48" y1="95" x2="34.48" y2="185" className="fig-fx stroke-current" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.35" />
+  <line x1="146.8" y1="154" x2="146.8" y2="185" className="fig-fx stroke-current" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.35" />
+  <line x1="271.6" y1="154" x2="271.6" y2="185" className="fig-fx stroke-current" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.35" />
+  <text x="8" y="16" fontSize="11.5" fontWeight="600" fill="currentColor">{"tb_top: timeunit 1ns; timeprecision 100ps;"}</text>
+  <line x1="22" y1="55" x2="310" y2="55" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" />
+  <circle cx="22" cy="55" r="3" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <circle cx="34.48" cy="55" r="6" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <text x="34" y="40" fontSize="11.5" fill="currentColor">{"#1.26 = 1.26 ns, rounded to 1.3 ns"}</text>
+  <text x="8" y="90" fontSize="11.5" fontWeight="600" fill="currentColor">{"u_slow: timeunit 10ns; timeprecision 1ns;"}</text>
+  <text x="146.8" y="116" fontSize="11.5" textAnchor="middle" fill="currentColor">{"#1.26 = 12.6 ns,"}</text>
+  <text x="146.8" y="131" fontSize="11.5" textAnchor="middle" fill="currentColor">{"rounded to 13 ns"}</text>
+  <text x="271.6" y="131" fontSize="11.5" textAnchor="middle" fill="currentColor">{"again: 26 ns"}</text>
+  <line x1="22" y1="146" x2="310" y2="146" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 3" />
+  <circle cx="22" cy="146" r="3" className="fig-solid" fill="currentColor" fillOpacity="0.85" stroke="none" />
+  <path d="M146.8,138 L154.8,146 L146.8,154 L138.8,146 Z" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <path d="M271.6,138 L279.6,146 L271.6,154 L263.6,146 Z" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <line x1="22" y1="190" x2="320" y2="190" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-units-s-axis)" />
+  <path d="M22,186 V194 M70,186 V194 M118,186 V194 M166,186 V194 M214,186 V194 M262,186 V194 M310,186 V194" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="22" y="208" fontSize="11.5" textAnchor="middle" fill="currentColor">{"0"}</text>
+  <text x="70" y="208" fontSize="11.5" textAnchor="middle" fill="currentColor">{"5"}</text>
+  <text x="118" y="208" fontSize="11.5" textAnchor="middle" fill="currentColor">{"10"}</text>
+  <text x="166" y="208" fontSize="11.5" textAnchor="middle" fill="currentColor">{"15"}</text>
+  <text x="214" y="208" fontSize="11.5" textAnchor="middle" fill="currentColor">{"20"}</text>
+  <text x="262" y="208" fontSize="11.5" textAnchor="middle" fill="currentColor">{"25"}</text>
+  <text x="310" y="208" fontSize="11.5" textAnchor="middle" fill="currentColor">{"30"}</text>
+  <text x="166" y="226" fontSize="11.5" textAnchor="middle" fill="currentColor">{"simulation time (ns)"}</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Both modules start the same `#1.26` at t = 0 (◆ marks `u_slow`, ● marks `tb_top`). The unit scales it, to 12.6 ns and 1.26 ns; each module's own precision then rounds it, to 13 ns and 1.3 ns. The design's global precision is 100 ps, the finer of the two (§3.14.3).</figcaption>
 </figure>
 
