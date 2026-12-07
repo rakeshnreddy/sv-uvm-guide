@@ -282,8 +282,9 @@ export function ProcessLanes({
 }) {
   const id = `lanes-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const svgRef = useRef<SVGSVGElement>(null);
-  // Rule 2: text keeps about 13 px whatever width the lanes are drawn at (they never draw under 620 px).
-  const fontSize = useSvgFontSize(svgRef, 620, { px: 13, min: 8, max: 13 });
+  // Rule 2: text keeps about 13 px however wide the lanes are drawn, and never exceeds 12 units, so at the
+  // 620 px minimum (a phone, which scrolls) every label keeps the size and position it had.
+  const fontSize = useSvgFontSize(svgRef, 620, { px: 13, min: 8, max: 12 });
   const lanes = useMemo(() => processLanes(result, index), [result, index]);
   const step = result.trace[index];
   const maxTime = Math.max(result.endTime, 1);
@@ -301,7 +302,14 @@ export function ProcessLanes({
     })
     .join("; ");
   return (
-    <figure className={cn("fig-stage rounded-xl border border-fig-generic bg-[hsl(var(--fig-well))] p-2", className)}>
+    // Below sm the lanes scroll sideways: the well stays open on its right edge, so the drawing runs on past
+    // the frame (a scroll cue) instead of being cut by a border.
+    <figure
+      className={cn(
+        "fig-stage rounded-xl border border-fig-generic bg-[hsl(var(--fig-well))] p-2 max-sm:rounded-r-none max-sm:border-r-0 max-sm:pr-0",
+        className,
+      )}
+    >
       <div className="fig-stage !p-0 overflow-x-auto">
         <svg
           ref={svgRef}
