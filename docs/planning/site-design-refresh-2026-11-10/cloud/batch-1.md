@@ -20,8 +20,9 @@ run: `74244eadf55fc5bdbb214824811b8be7226036ce`. One commit per component. State
   images: same sizes, same heights, under 0.01% of pixels differ by more than 8 levels (anti-aliasing). All sets
   are the full ones the task asks for: four widths, both themes, `--states all`. Captures are not committed.
 - **Gate.** Every gate run in this report is the gate as it is, in its own 1,000 px window, unless a line says
-  **tall-window run**. A tall-window run is used only where the unmodified run dies on a browser time limit
-  (not on a finding), and the line gives that error.
+  **tall-window run**. A tall-window run is used only where the unmodified run dies on a browser time limit or
+  loses its browser (not on a finding), and the line gives that error. Both happen on the longest pages while
+  other browser jobs run on the same machine; the same unmodified run usually passes when the machine is quiet.
 - **Gate bases.** `reports/<lesson>.74244eadf55f.base.json` for all 35 lessons are committed, so a reviewer can
   rerun any gate with `--base 74244ea`. In seven lessons the unmodified base capture stops every time on the gate's
   30 s screenshot limit (`locator.screenshot: Timeout ... waiting for element to be stable`, with the machine
@@ -427,3 +428,92 @@ None.
 - The capture tool stops at the "found" state. The fix states were captured with a separate script before and
   after; to see them a reviewer chooses a fix on the page.
 - In the light theme the well around the log reads faintly (the well token is very light there by design).
+
+## AnalysisBroadcastVisualizer
+
+Commit `60cb951`. File: `src/components/visuals/AnalysisBroadcastVisualizer.tsx`.
+
+### Proved in
+
+| Lesson | Embed | Gate, last line |
+|---|---|---|
+| `I-UVM-2B_TLM_Connections/index.mdx` | line 407, default (call trace) | `PASS — every required gate passed` |
+| same | line 484, `section="slow"` | `PASS — every required gate passed` |
+| `I-UVM-3C_First_Complete_Testbench/index.mdx` | line 496, `section="slow"` | `PASS — every required gate passed` |
+| `E-DBG-1_Advanced_UVM_Debug_Methodologies/index.mdx` | line 440, `section="slow"` | `PASS — every required gate passed` |
+| `E-PERF-1_UVM_Performance/index.mdx` | line 473, `section="trace"` | `PASS — every required gate passed` |
+
+All five are unmodified runs. G2 finds 0 word differences. The three `slow` embeds print `REVIEW G14` ("No drawing
+isolated in the default state or after the first reveal"), which is true of that section: its first reveal shows
+code and a verdict, and its drawing (the FIFO timeline) appears only when the learner picks the FIFO option. The
+two trace embeds have `KIT NOTE` lines for the kit-drawn block diagram only, as before the change.
+
+### Idea and focal part
+
+- Call trace (lines 407 and 473): `ap.write(t)` is a loop of ordinary function calls inside the monitor's own
+  process, one subscriber after another at one simulation time. On a call step the executing subscriber is
+  marked by the kit's own active state, exactly as on the base. On the enter and return steps no part is in a
+  state and the monitor's agent is the focal part ("the monitor calls ap.write(t)", "The monitor's next statement
+  runs").
+- Slow subscriber (lines 484, 496, 440): `write()` is a function, so the waiting goes behind an analysis FIFO, and
+  the backlog must be checked before the test ends. Focal part by state: the compile-error verdict for the two
+  wrong options; with the FIFO and the end at 45 ns, the unchecked items #2 to #4 ("leaves items #2, #3, #4
+  unchecked"); with the end at 110 ns, the FIFO's backlog ("the FIFO holds up to 2 items").
+
+### What changed and why
+
+- The frame is the standard panel. The block diagram is drawn by the kit; its part states are exactly the base's.
+- The three subscribers are 214 units wide instead of 170 (same rows, same drawing size, no height change), so
+  the port labels (`item_imp`, `analysis_export`) no longer run into the part names (`scb`, `cov`, `log`), as
+  they did before. The data token sits a little further along its line so it still clears the call label.
+- The step card and the call-order card are neutral glass; the call stack sits in a well and its innermost frame
+  (executing now) is cyan. The verdict lines and the checkbox use the figure tokens.
+- The FIFO timeline (hand-drawn) is the main redesign: a screen with one recessed lane per row, laid out at the
+  width it is shown at, so every label is 11.5 px or more at every width (about 5 px at 390 before). Items
+  waiting in the FIFO are lit indigo steps (data); checked items are emerald at rest; items the test ends before
+  are rose, dashed and raised; the end of the test is the amber testbench line. The caption under it ("◆ write()
+  (zero time) · shaded steps: items waiting in the FIFO · boxes: chk checking an item (✓ done before the end,
+  ✕ dashed: unfinished)") still describes it.
+- A compile-error verdict is a rose object at full strength; the FIFO verdict is emerald at rest.
+- Not changed: every word, value, control and accessible name. A first version replaced the kit's active state
+  with a focal mark and marked the scoreboard in error in the bug's last step; both change a part's accessible
+  name (the kit says the state in it) in steps the gate does not reach, so both were withdrawn. A jsdom
+  comparison of the base file and the new one in 27 states (every trace step, plain, with the bug, reordered, and
+  the slow section's options) finds every `aria-*` value, role, title and text equal.
+
+### Heights
+
+After equals before and the reserved height in all 20 measurements (5 embeds, 4 bands), 0 px difference: trace
+911 / 911 / 891 / 1307 (desktop / mid / tablet / phone), slow 649 / 649 / 628 / 829. Every operated state is equal
+to before, with one deliberate exception for legibility: with the FIFO option chosen at 390, the timeline's labels
+grow from about 5 px to 11.5 px and the component is 125 px taller (2166 to 2291 px at 45 ns, 2146 to 2271 px at
+110 ns); at 1440 the same states are 3 px shorter.
+
+### Test expectations changed
+
+None. `tests/components/AnalysisBroadcastVisualizer.test.tsx`: 5 of 5 pass. `eslint` clean.
+
+### Lesson-file edits requested
+
+None.
+
+### Kit requests
+
+- `src/components/visual-system/BlockDiagram.tsx`: a part marked by its state (active or error) is the visual
+  focus but declares no focal part, and `focusId` cannot name it.
+- `BlockDiagram.tsx`: the data token is drawn in literal palette cyan; a transaction handed over is data flow
+  (indigo, from the figure tokens).
+- `BlockDiagram.tsx`: below 640 px the drawing's text scales down to about 6 px; `phoneFloor` adds the "Scroll
+  for the rest" words. Interactives need a phone floor without new words.
+- `BlockDiagram.tsx`: side port labels are not checked against the centred part name (solved here by wider parts).
+
+### Unresolved
+
+- The block diagram at 390 is still as small as before (about 6 px text, slight sideways scroll); see the kit
+  requests.
+- In the bug's last step no part of the drawing is marked; the rose line under it carries the failure. Marking
+  the scoreboard needs the kit's error state, which changes its accessible name.
+- In the light theme a focal part's body is pale by design, so it stands out mainly by outline, shadow and glow.
+- The capture tool does not reach the slow options, the bug or the reorder; they were captured with a separate
+  script before and after. On `I-UVM-3C_First_Complete_Testbench` the capture set has 85 of 88 images (a browser
+  time limit on that long page); the default state is there at all four widths in both themes.
