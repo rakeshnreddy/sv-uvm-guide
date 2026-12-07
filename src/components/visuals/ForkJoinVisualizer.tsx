@@ -289,7 +289,10 @@ export function ProcessLanes({
   const step = result.trace[index];
   const maxTime = Math.max(result.endTime, 1);
   const x0 = 132;
-  const x1 = 610;
+  // The time axis ends 24 units before the drawing's edge: the mark after a bar that ends at the run's last
+  // time (✓, ✕, ⏸) is 5 units past the bar and up to 12 wide, and must not be cut by the edge.
+  const x1 = 596;
+  const trackEnd = 616;
   const rowH = 26;
   const top = 26;
   const xOf = (t: number) => x0 + (t / maxTime) * (x1 - x0);
@@ -334,7 +337,7 @@ export function ProcessLanes({
                 aria-hidden
                 x={x0 - 3}
                 y={y - 8}
-                width={x1 - x0 + 9}
+                width={trackEnd - x0 + 3}
                 height={16}
                 rx={8}
                 className="fig-fx fig-well stroke-fig-generic"
