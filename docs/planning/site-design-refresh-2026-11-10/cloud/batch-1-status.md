@@ -6,6 +6,8 @@
 - State: complete. All nine components are committed and pushed; none is stuck. End of job: `npx tsc --noEmit -p .`
   clean, `eslint` clean on the nine files and their tests, `.gitignore` untouched, nothing pushed to `main` or
   `curriculum-quality-program`, no pull request opened.
+- Integration branch: at the last push `curriculum-quality-program` was three commits ahead of `74244ea`. They
+  touch none of the nine component files, and a trial merge of this branch with it has no conflicts.
 - Report: `batch-1.md` in this folder (it starts with how the evidence was taken; read that first).
 - Gate bases (`reports/<lesson>.74244eadf55f.base.json`) for all 35 lessons are committed, so a reviewer can
   rerun any gate with `--base 74244ea`. Seven of them could only be captured with a taller browser window on the
