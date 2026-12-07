@@ -652,25 +652,51 @@ That has one consequence you will meet again in the worked example, the debug li
 A concurrent assertion does its work in three places of the same slot, with the flop's write between the first two:
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 360 176" role="img" aria-labelledby="f3b-sample-title f3b-sample-desc" style={{ width: "100%", maxWidth: 520, height: "auto" }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>{"One concurrent assertion in one time slot: sample, then evaluate on the sample, then act with current values"}</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 176" role="img" aria-labelledby="f3b-sample-title f3b-sample-desc" className="mx-auto block h-auto w-full" style={{ maxWidth: 520 }}>
   <title id="f3b-sample-title">One concurrent assertion in one time slot: sample, then evaluate on the sample, then act with current values</title>
   <desc id="f3b-sample-desc">Preponed: q is sampled, the value from before the edge. NBA: a flop writes q, the new value. Observed: the property is evaluated on the sample, not on q. Reactive: the action block sees the new q, and $sampled(q) still returns the old value. Not sampled: disable iff and the clocking event use current values. At time 0 the sampled value is the default sampled value.</desc>
-  <rect x="6" y="6" width="348" height="26" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-  <text x="14" y="23" fontSize="11" fontWeight="600" fill="currentColor">Preponed</text>
-  <text x="84" y="23" fontSize="10.5" fill="currentColor">▼ q is sampled: the value from before the edge</text>
-  <rect x="6" y="36" width="348" height="26" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-  <text x="14" y="53" fontSize="11" fontWeight="600" fill="currentColor">NBA</text>
-  <text x="84" y="53" fontSize="10.5" fill="currentColor">◆ a flop writes q: the new value</text>
-  <rect x="6" y="66" width="348" height="26" rx="6" fill="rgba(14,165,233,0.12)" stroke="rgb(14,165,233)" />
-  <text x="14" y="83" fontSize="11" fontWeight="600" fill="currentColor">Observed</text>
-  <text x="84" y="83" fontSize="10.5" fill="currentColor">the property is evaluated on the sample, not on q</text>
-  <rect x="6" y="96" width="348" height="26" rx="6" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-  <text x="14" y="113" fontSize="11" fontWeight="600" fill="currentColor">Reactive</text>
-  <text x="84" y="113" fontSize="10.5" fill="currentColor">action block: q is new, $sampled(q) is old</text>
-  <rect x="6" y="130" width="348" height="40" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-  <text x="14" y="146" fontSize="10.5" fill="currentColor">Not sampled: disable iff and the clocking event use</text>
-  <text x="14" y="161" fontSize="10.5" fill="currentColor">current values. At time 0: the default sampled value.</text>
+  <defs>
+  <linearGradient id="f3b-sample-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+  <linearGradient id="f3b-sample-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+  <linearGradient id="f3b-sample-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+  <linearGradient id="f3b-sample-info" x1="0" y1="0" x2="0" y2="1" className="text-info fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+  <linearGradient id="f3b-sample-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+  <filter id="f3b-sample-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="216"><feGaussianBlur stdDeviation="2.4" /></filter>
+  <filter id="f3b-sample-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="216"><feGaussianBlur stdDeviation="4.5" /></filter>
+  </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3b-sample-shadow)" aria-hidden="true"><rect x="25" y="39" width="328" height="26" rx="6" className="fig-shadow" stroke="none" /><rect x="25" y="69" width="328" height="26" rx="6" className="fig-shadow" stroke="none" /><rect x="25" y="99" width="328" height="26" rx="6" className="fig-shadow" stroke="none" /><rect x="7" y="133" width="346" height="40" rx="6" className="fig-shadow" stroke="none" /><rect x="25" y="13" width="328" height="26" rx="4" className="fig-shadow" stroke="none" /></g>
+  <path d="M24,19 H12 V79 H17" className="fig-fx fig-trace stroke-foreground" strokeWidth="5" />
+  <rect x="24" y="6" width="330" height="26" rx="4" className="fill-card" stroke="none" />
+  <rect x="24" y="6" width="330" height="26" rx="4" fill="url(#f3b-sample-quiet)" className="stroke-fig-slate" strokeWidth="2.5" strokeDasharray="5 3" data-fig-focus="preponed-sample" />
+  <rect x="24" y="36" width="330" height="26" rx="6" className="fill-card" stroke="none" />
+  <rect x="24" y="36" width="330" height="26" rx="6" fill="url(#f3b-sample-cyan)" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="25.3" y="37.3" width="327.4" height="23.4" rx="4.8" fill="none" stroke="url(#f3b-sample-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="24" y="66" width="330" height="26" rx="6" className="fill-card" stroke="none" />
+  <rect x="24" y="66" width="330" height="26" rx="6" fill="url(#f3b-sample-info)" className="stroke-info" strokeWidth="1.5" />
+  <rect x="25.3" y="67.3" width="327.4" height="23.4" rx="4.8" fill="none" stroke="url(#f3b-sample-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="24" y="96" width="330" height="26" rx="6" className="fill-card" stroke="none" />
+  <rect x="24" y="96" width="330" height="26" rx="6" fill="url(#f3b-sample-violet)" className="stroke-fig-violet" strokeWidth="1.5" />
+  <rect x="25.3" y="97.3" width="327.4" height="23.4" rx="4.8" fill="none" stroke="url(#f3b-sample-rim)" strokeWidth="1" className="fig-fx" />
+  <path d="M24,19 H12 V79 H17" fill="none" className="stroke-foreground" strokeWidth="1.5" strokeOpacity="0.8" />
+  <polygon points="16,75 23,79 16,83" fill="currentColor" fillOpacity="0.8" stroke="none" className="fig-solid" />
+  <rect x="6" y="130" width="348" height="40" rx="6" className="fill-card" stroke="none" />
+  <rect x="6" y="130" width="348" height="40" rx="6" fill="url(#f3b-sample-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+  <text x="32" y="23.4" fontSize="12" fill="currentColor" fontWeight="600">Preponed</text>
+  <text x="94" y="23.4" fontSize="11.6" fill="currentColor">▼ q is sampled: the value from before the edge</text>
+  <text x="32" y="53.4" fontSize="12" fill="currentColor" fontWeight="600">NBA</text>
+  <text x="94" y="53.4" fontSize="11.6" fill="currentColor">◆ a flop writes q: the new value</text>
+  <text x="32" y="83.4" fontSize="12" fill="currentColor" fontWeight="600">Observed</text>
+  <text x="94" y="83.4" fontSize="11.6" fill="currentColor">the property is evaluated on the sample, not on q</text>
+  <text x="32" y="113.4" fontSize="12" fill="currentColor" fontWeight="600">Reactive</text>
+  <text x="94" y="113.4" fontSize="11.6" fill="currentColor">action block: q is new, $sampled(q) is old</text>
+  <text x="14" y="146" fontSize="11.6" fill="currentColor">Not sampled: disable iff and the clocking event use</text>
+  <text x="14" y="161" fontSize="11.6" fill="currentColor">current values. At time 0: the default sampled value.</text>
 </svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">The write lands before the evaluation, but the property reads the Preponed sample, so it does not use the new value. The numbered list below gives each stage its clause; the exceptions in the bottom box follow it.</figcaption>
 </figure>
 
