@@ -302,11 +302,10 @@ export function ProcessLanes({
     })
     .join("; ");
   return (
-    // Below sm the lanes scroll sideways: the well stays open on its right edge, so the drawing runs on past
-    // the frame (a scroll cue) instead of being cut by a border.
+    // The frame is a hairline (border-border): below sm the lanes scroll sideways and labels pass under it.
     <figure
       className={cn(
-        "fig-stage rounded-xl border border-fig-generic bg-[hsl(var(--fig-well))] p-2 max-sm:rounded-r-none max-sm:border-r-0 max-sm:pr-0",
+        "fig-stage rounded-xl border border-border bg-[hsl(var(--fig-well))] p-2",
         className,
       )}
     >
