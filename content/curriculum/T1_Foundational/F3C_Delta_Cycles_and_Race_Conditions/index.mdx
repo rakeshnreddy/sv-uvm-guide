@@ -699,39 +699,129 @@ Every real fix does the same thing: it moves a write, or a read, to a place wher
    *See it:* the two ladders below.
 
    <figure className="not-prose my-6">
-   <svg viewBox="0 0 340 200" role="img" aria-labelledby="f3c-zero-title f3c-zero-desc" style={{ width: "100%", maxWidth: 480, height: "auto" }}>
+   <div className="glass-liquid fig-panel not-prose">
+   <div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Why #0 is not a fix</span></div>
+   <div className="fig-stage">
+   <svg viewBox="0 0 340 200" role="img" aria-labelledby="f3c-zero-title f3c-zero-desc" className="mx-auto hidden h-auto w-full max-w-[480px] sm:block">
      <title id="f3c-zero-title">Why #0 is not a fix</title>
      <desc id="f3c-zero-desc">Two region ladders for one time slot. Left, with one #0: the flop reads din in Active, the driver's #0 din = 7 runs alone in Inactive, and the flop's q update lands in NBA, so the result is deterministic for now. Right, after someone adds a second #0: Inactive now holds both the driver's write and a monitor's #0 read of din, in either order, so the race has moved, not gone.</desc>
+     <defs>
+       <linearGradient id="f3c-zero-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+       <filter id="f3c-zero-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="240"><feGaussianBlur stdDeviation="2.4" /></filter>
+       <filter id="f3c-zero-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="240"><feGaussianBlur stdDeviation="4.5" /></filter>
+     </defs>
+     <rect x="3" y="18" width="164" height="158" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+     <rect x="173" y="18" width="164" height="158" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+     <g className="fig-fx fig-fx-blur" filter="url(#f3c-zero-shadow)" aria-hidden="true"><rect x="9" y="27" width="154" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="179" y="27" width="154" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="67" width="154" height="66" rx="5" className="fig-shadow" stroke="none" /><rect x="179" y="71" width="154" height="66" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="137" width="154" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="179" y="137" width="154" height="36" rx="5" className="fig-shadow" stroke="none" /></g>
      <text x="6" y="12" fontSize="10.5" fontWeight="600" fill="currentColor">One #0</text>
-     <text x="174" y="12" fontSize="10.5" fontWeight="600" fill="currentColor">Someone adds a second #0</text>
-     <g className="text-cyan-600 dark:text-cyan-400">
-       <rect x="6" y="20" width="160" height="36" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-       <rect x="174" y="20" width="160" height="36" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-       <rect x="6" y="62" width="160" height="64" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-       <rect x="6" y="132" width="160" height="36" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-       <rect x="174" y="132" width="160" height="36" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-     </g>
-     <g className="text-rose-600 dark:text-rose-400">
-       <rect x="174" y="62" width="160" height="64" rx="6" fill="currentColor" fillOpacity="0.14" stroke="currentColor" />
-     </g>
-     <text x="12" y="34" fontSize="10" fontWeight="600" fill="currentColor">Active</text>
-     <text x="12" y="49" fontSize="10" fill="currentColor">▼ flop reads din</text>
-     <text x="180" y="34" fontSize="10" fontWeight="600" fill="currentColor">Active</text>
-     <text x="180" y="49" fontSize="10" fill="currentColor">▼ flop reads din</text>
-     <text x="12" y="76" fontSize="10" fontWeight="600" fill="currentColor">Inactive</text>
-     <text x="12" y="91" fontSize="10" fill="currentColor">◆ #0 din = 7;</text>
-     <text x="12" y="106" fontSize="10" fill="currentColor">nothing else here</text>
-     <text x="180" y="76" fontSize="10" fontWeight="600" fill="currentColor">Inactive</text>
-     <text x="180" y="91" fontSize="10" fill="currentColor">◆ #0 din = 7;</text>
-     <text x="180" y="106" fontSize="10" fill="currentColor">▼ #0 monitor reads din</text>
-     <text x="180" y="120" fontSize="10" fill="currentColor">✕ in either order</text>
-     <text x="12" y="146" fontSize="10" fontWeight="600" fill="currentColor">NBA</text>
-     <text x="12" y="161" fontSize="10" fill="currentColor">◆ the flop's q update</text>
-     <text x="180" y="146" fontSize="10" fontWeight="600" fill="currentColor">NBA</text>
-     <text x="180" y="161" fontSize="10" fill="currentColor">◆ the flop's q update</text>
-     <text x="6" y="186" fontSize="10.5" fill="currentColor">✓ deterministic, for now</text>
-     <text x="174" y="186" fontSize="10.5" fill="currentColor">✕ race moved, not removed</text>
+     <text x="176" y="12" fontSize="10.5" fontWeight="600" fill="currentColor">Someone adds a second #0</text>
+     <rect x="8" y="24" width="154" height="36" rx="5" className="fill-card" stroke="none" />
+     <rect x="8" y="24" width="154" height="36" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="8" y="24" width="154" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="9.3" y="25.3" width="151.4" height="33.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <rect x="178" y="24" width="154" height="36" rx="5" className="fill-card" stroke="none" />
+     <rect x="178" y="24" width="154" height="36" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="178" y="24" width="154" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="179.3" y="25.3" width="151.4" height="33.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="15" y="38" fontSize="10" fontWeight="600" fill="currentColor">Active</text>
+     <text x="15" y="53" fontSize="10" fill="currentColor">▼ flop reads din</text>
+     <text x="185" y="38" fontSize="10" fontWeight="600" fill="currentColor">Active</text>
+     <text x="185" y="53" fontSize="10" fill="currentColor">▼ flop reads din</text>
+     <rect x="8" y="64" width="154" height="66" rx="5" className="fill-card" stroke="none" />
+     <rect x="8" y="64" width="154" height="66" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="8" y="64" width="154" height="66" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="9.3" y="65.3" width="151.4" height="63.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3c-zero-glow)" aria-hidden="true"><rect x="178" y="64" width="154" height="66" rx="5" className="fill-fig-rose" stroke="none" /></g>
+     <rect x="178" y="64" width="154" height="66" rx="5" className="fill-card" stroke="none" />
+     <rect x="178" y="64" width="154" height="66" rx="5" fill="url(#f3c-zero-rose-lit)" stroke="none" className="fig-fx" />
+     <rect x="178" y="64" width="154" height="66" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="moved-race" />
+     <rect x="179.3" y="65.3" width="151.4" height="63.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="15" y="78" fontSize="10" fontWeight="600" fill="currentColor">Inactive</text>
+     <text x="15" y="93" fontSize="10" fill="currentColor">◆ #0 din = 7;</text>
+     <text x="15" y="108" fontSize="10" fill="currentColor" fillOpacity="0.8">nothing else here</text>
+     <text x="185" y="78" fontSize="10" fontWeight="600" fill="currentColor">Inactive</text>
+     <text x="185" y="93" fontSize="10" fill="currentColor">◆ #0 din = 7;</text>
+     <text x="185" y="108" fontSize="10" fill="currentColor">▼ #0 monitor reads din</text>
+     <text x="185" y="123" fontSize="10" fontWeight="600" fill="currentColor">✕ in either order</text>
+     <rect x="8" y="134" width="154" height="36" rx="5" className="fill-card" stroke="none" />
+     <rect x="8" y="134" width="154" height="36" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="8" y="134" width="154" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="9.3" y="135.3" width="151.4" height="33.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <rect x="178" y="134" width="154" height="36" rx="5" className="fill-card" stroke="none" />
+     <rect x="178" y="134" width="154" height="36" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="178" y="134" width="154" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="179.3" y="135.3" width="151.4" height="33.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="15" y="148" fontSize="10" fontWeight="600" fill="currentColor">NBA</text>
+     <text x="15" y="163" fontSize="10" fill="currentColor">◆ the flop's q update</text>
+     <text x="185" y="148" fontSize="10" fontWeight="600" fill="currentColor">NBA</text>
+     <text x="185" y="163" fontSize="10" fill="currentColor">◆ the flop's q update</text>
+     <text x="6" y="192" fontSize="10.5" className="fill-fig-emerald-text">✓ deterministic, for now</text>
+     <text x="176" y="192" fontSize="10.5" fontWeight="600" className="fill-fig-rose-text">✕ race moved, not removed</text>
    </svg>
+   <svg viewBox="0 0 332 230" role="img" aria-labelledby="f3c-zero-title-s f3c-zero-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+     <title id="f3c-zero-title-s">Why #0 is not a fix</title>
+     <desc id="f3c-zero-desc-s">Two region ladders for one time slot. Left, with one #0: the flop reads din in Active, the driver's #0 din = 7 runs alone in Inactive, and the flop's q update lands in NBA, so the result is deterministic for now. Right, after someone adds a second #0: Inactive now holds both the driver's write and a monitor's #0 read of din, in either order, so the race has moved, not gone.</desc>
+     <defs>
+       <linearGradient id="f3c-zero-s-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-s-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+       <filter id="f3c-zero-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="270"><feGaussianBlur stdDeviation="2.4" /></filter>
+       <filter id="f3c-zero-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="270"><feGaussianBlur stdDeviation="4.5" /></filter>
+     </defs>
+     <rect x="1" y="22" width="163" height="182" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+     <rect x="168" y="22" width="163" height="182" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+     <g className="fig-fx fig-fx-blur" filter="url(#f3c-zero-s-shadow)" aria-hidden="true"><rect x="7" y="31" width="153" height="42" rx="5" className="fig-shadow" stroke="none" /><rect x="174" y="31" width="153" height="42" rx="5" className="fig-shadow" stroke="none" /><rect x="7" y="78" width="153" height="76" rx="5" className="fig-shadow" stroke="none" /><rect x="174" y="82" width="153" height="76" rx="5" className="fig-shadow" stroke="none" /><rect x="7" y="159" width="153" height="42" rx="5" className="fig-shadow" stroke="none" /><rect x="174" y="159" width="153" height="42" rx="5" className="fig-shadow" stroke="none" /></g>
+     <text x="4" y="14" fontSize="12" fontWeight="600" fill="currentColor">One #0</text>
+     <text x="171" y="14" fontSize="12" fontWeight="600" fill="currentColor">Someone adds a second #0</text>
+     <rect x="6" y="28" width="153" height="42" rx="5" className="fill-card" stroke="none" />
+     <rect x="6" y="28" width="153" height="42" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="6" y="28" width="153" height="42" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="7.3" y="29.3" width="150.4" height="39.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <rect x="173" y="28" width="153" height="42" rx="5" className="fill-card" stroke="none" />
+     <rect x="173" y="28" width="153" height="42" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="173" y="28" width="153" height="42" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="174.3" y="29.3" width="150.4" height="39.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="13" y="44" fontSize="12" fontWeight="600" fill="currentColor">Active</text>
+     <text x="13" y="61" fontSize="12" fill="currentColor">▼ flop reads din</text>
+     <text x="180" y="44" fontSize="12" fontWeight="600" fill="currentColor">Active</text>
+     <text x="180" y="61" fontSize="12" fill="currentColor">▼ flop reads din</text>
+     <rect x="6" y="75" width="153" height="76" rx="5" className="fill-card" stroke="none" />
+     <rect x="6" y="75" width="153" height="76" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="6" y="75" width="153" height="76" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="7.3" y="76.3" width="150.4" height="73.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3c-zero-s-glow)" aria-hidden="true"><rect x="173" y="75" width="153" height="76" rx="5" className="fill-fig-rose" stroke="none" /></g>
+     <rect x="173" y="75" width="153" height="76" rx="5" className="fill-card" stroke="none" />
+     <rect x="173" y="75" width="153" height="76" rx="5" fill="url(#f3c-zero-s-rose-lit)" stroke="none" className="fig-fx" />
+     <rect x="173" y="75" width="153" height="76" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="moved-race" />
+     <rect x="174.3" y="76.3" width="150.4" height="73.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="13" y="91" fontSize="12" fontWeight="600" fill="currentColor">Inactive</text>
+     <text x="13" y="108" fontSize="12" fill="currentColor">◆ #0 din = 7;</text>
+     <text x="13" y="125" fontSize="12" fill="currentColor" fillOpacity="0.8">nothing else here</text>
+     <text x="180" y="91" fontSize="12" fontWeight="600" fill="currentColor">Inactive</text>
+     <text x="180" y="108" fontSize="12" fill="currentColor">◆ #0 din = 7;</text>
+     <text x="180" y="125" fontSize="12" fill="currentColor">▼ #0 monitor reads din</text>
+     <text x="180" y="142" fontSize="12" fontWeight="600" fill="currentColor">✕ in either order</text>
+     <rect x="6" y="156" width="153" height="42" rx="5" className="fill-card" stroke="none" />
+     <rect x="6" y="156" width="153" height="42" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="6" y="156" width="153" height="42" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="7.3" y="157.3" width="150.4" height="39.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <rect x="173" y="156" width="153" height="42" rx="5" className="fill-card" stroke="none" />
+     <rect x="173" y="156" width="153" height="42" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="173" y="156" width="153" height="42" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="174.3" y="157.3" width="150.4" height="39.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="13" y="172" fontSize="12" fontWeight="600" fill="currentColor">NBA</text>
+     <text x="13" y="189" fontSize="12" fill="currentColor">◆ the flop's q update</text>
+     <text x="180" y="172" fontSize="12" fontWeight="600" fill="currentColor">NBA</text>
+     <text x="180" y="189" fontSize="12" fill="currentColor">◆ the flop's q update</text>
+     <text x="4" y="222" fontSize="12" className="fill-fig-emerald-text">✓ deterministic, for now</text>
+     <text x="171" y="222" fontSize="12" fontWeight="600" className="fill-fig-rose-text">✕ race moved, not removed</text>
+   </svg>
+   </div>
+   </div>
    <figcaption className="mt-2 text-sm text-muted-foreground">The left ladder is why a #0 fix passes today. The right ladder is the next engineer's edit: the same drive now races a monitor in Inactive of the same slot (§4.4.2.3), and nothing in the code warned either of them.</figcaption>
    </figure>
 
