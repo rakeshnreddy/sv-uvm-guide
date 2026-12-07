@@ -906,37 +906,83 @@ vif = bus_if;   // bind before first use`}
   mistake="Treating a modport as storage, a virtual interface as a copy, or a null handle as something elaboration catches. A null handle compiles, and its first use is a fatal error at run time."
   inTestbench="The DUT connects through .slave and a monitor through .monitor. A class driver holds a .drv or .api handle that tb_top binds directly or, in UVM, stores with uvm_config_db for the driver to retrieve."
 >
-  <svg viewBox="0 0 320 234" role="img" aria-labelledby="f4b-recap-title f4b-recap-desc" style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 320 234" role="img" aria-labelledby="f4b-recap-title f4b-recap-desc" data-recap-picture="wide" style={{ display: "block", width: "100%", maxWidth: 360, marginLeft: "clamp(0px, (100% - 440px) * 9999, (100% - 360px) / 2)" }}>
     <title id="f4b-recap-title">{"One instance, many views, one handle"}</title>
     <desc id="f4b-recap-desc">{"Three views, master, slave and monitor, connect to one bus_if with one set of signals. A class object holds vif, a dotted handle to the instance, not a copy; a null handle at its first use is a fatal run-time error. Below, VALID rises on its own and holds until READY is also 1 at a clock edge, where the transfer happens."}</desc>
-    <text x="8" y="12" fontSize="10.5" fontWeight="600" fill="currentColor">{"Many views, no copies"}</text>
-    <rect x="8" y="18" width="88" height="22" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="52" y="33" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".master"}</text>
-    <line x1="52" y1="40" x2="52" y2="58" stroke="currentColor" strokeWidth="1" />
-    <rect x="116" y="18" width="88" height="22" rx="0" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="160" y="33" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".slave"}</text>
-    <line x1="160" y1="40" x2="160" y2="58" stroke="currentColor" strokeWidth="1" />
-    <rect x="224" y="18" width="88" height="22" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="268" y="33" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".monitor"}</text>
-    <line x1="268" y1="40" x2="268" y2="58" stroke="currentColor" strokeWidth="1" />
-    <rect x="8" y="58" width="304" height="28" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgb(6,182,212)" />
-    <text x="160" y="76" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"bus_if: one instance, one set of signals"}</text>
+    <defs>
+      <linearGradient id="f4b-recap-indigo" x1="0" y1="0" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-recap-amber" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-recap-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-recap-rose" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-recap-level" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+      <linearGradient id="f4b-recap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f4b-recap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="274"><feGaussianBlur stdDeviation="2.4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#f4b-recap-shadow)" aria-hidden="true">
+      <rect x="9" y="21" width="88" height="22" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="117" y="21" width="88" height="22" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="225" y="21" width="88" height="22" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="9" y="61" width="304" height="28" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="9" y="119" width="136" height="34" rx="10" className="fig-shadow" stroke="none" />
+      <rect x="163" y="119" width="150" height="34" rx="4" className="fig-shadow" stroke="none" opacity="0.6" />
+    </g>
+    <text x="8" y="12" fontSize="11.5" fontWeight="700" fill="currentColor">{"Many views, no copies"}</text>
+    <g className="stroke-fig-generic" strokeWidth="1.5">
+      <line x1="52" y1="40" x2="52" y2="58" />
+      <line x1="160" y1="40" x2="160" y2="58" />
+      <line x1="268" y1="40" x2="268" y2="58" />
+    </g>
+    <rect x="8" y="18" width="88" height="22" rx="8" className="fill-card" stroke="none" />
+    <rect x="8" y="18" width="88" height="22" rx="8" fill="url(#f4b-recap-amber)" stroke="none" className="fig-fx" />
+    <rect x="8" y="18" width="88" height="22" rx="8" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="9.3" y="19.3" width="85.4" height="19.4" rx="6.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="52" y="33.2" fontSize="11.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".master"}</text>
+    <rect x="116" y="18" width="88" height="22" rx="3" className="fill-card" stroke="none" />
+    <rect x="116" y="18" width="88" height="22" rx="3" fill="url(#f4b-recap-violet)" stroke="none" className="fig-fx" />
+    <rect x="116" y="18" width="88" height="22" rx="3" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="117.3" y="19.3" width="85.4" height="19.4" rx="1.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="160" y="33.2" fontSize="11.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".slave"}</text>
+    <rect x="224" y="18" width="88" height="22" rx="8" className="fill-card" stroke="none" />
+    <rect x="224" y="18" width="88" height="22" rx="8" fill="url(#f4b-recap-amber)" stroke="none" className="fig-fx" />
+    <rect x="224" y="18" width="88" height="22" rx="8" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="225.3" y="19.3" width="85.4" height="19.4" rx="6.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="268" y="33.2" fontSize="11.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".monitor"}</text>
+    <rect x="8" y="58" width="304" height="28" rx="8" className="fill-card" stroke="none" />
+    <rect x="8" y="58" width="304" height="28" rx="8" fill="url(#f4b-recap-indigo)" stroke="none" className="fig-fx" />
+    <rect x="8" y="58" width="304" height="28" rx="8" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="9.3" y="59.3" width="301.4" height="25.4" rx="6.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="160" y="76" fontSize="11.5" textAnchor="middle" fontWeight="700" fill="currentColor">{"bus_if: one instance, one set of signals"}</text>
     <line x1="76" y1="116" x2="76" y2="95" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3" />
     <polygon points="76,87 72,94 80,94" fill="currentColor" />
-    <text x="82" y="105" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"vif"}</text>
-    <rect x="8" y="116" width="136" height="34" rx="10" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="76" y="130" fontSize="10.5" textAnchor="middle" fill="currentColor">{"class object"}</text>
-    <text x="76" y="143" fontSize="10.5" textAnchor="middle" fill="currentColor">{"a handle, not a copy"}</text>
-    <rect x="162" y="116" width="150" height="34" rx="4" fill="rgba(244,63,94,0.1)" stroke="rgb(244,63,94)" strokeDasharray="3 2" />
-    <text x="237" y="130" fontSize="10.5" textAnchor="middle" fill="currentColor">{"✕ null at first use:"}</text>
-    <text x="237" y="143" fontSize="10.5" textAnchor="middle" fill="currentColor">{"fatal at run time"}</text>
-    <text x="8" y="172" fontSize="10.5" fontWeight="600" fill="currentColor">{"VALID rises alone and holds"}</text>
-    <text x="8" y="191" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"VALID"}</text>
-    <polyline points="60,192 90,192 90,182 230,182 230,192 300,192" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <text x="8" y="211" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"READY"}</text>
-    <polyline points="60,212 190,212 190,202 230,202 230,212 300,212" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <line x1="214" y1="180" x2="214" y2="216" stroke="rgb(16,185,129)" strokeWidth="1.5" strokeDasharray="3 2" />
-    <text x="214" y="228" fontSize="10.5" textAnchor="middle" fill="currentColor">{"✓ both 1 at an edge: transfer"}</text>
+    <text x="83" y="106" fontSize="11.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"vif"}</text>
+    <rect x="8" y="116" width="136" height="34" rx="10" className="fill-card" stroke="none" />
+    <rect x="8" y="116" width="136" height="34" rx="10" fill="url(#f4b-recap-amber)" stroke="none" className="fig-fx" />
+    <rect x="8" y="116" width="136" height="34" rx="10" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="9.3" y="117.3" width="133.4" height="31.4" rx="8.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="76" y="130" fontSize="11.5" textAnchor="middle" fill="currentColor">{"class object"}</text>
+    <text x="76" y="144" fontSize="11.5" textAnchor="middle" fill="currentColor">{"a handle, not a copy"}</text>
+    <rect x="162" y="116" width="150" height="34" rx="4" className="fill-card" stroke="none" />
+    <rect x="162" y="116" width="150" height="34" rx="4" fill="url(#f4b-recap-rose)" stroke="none" className="fig-fx" />
+    <rect x="162" y="116" width="150" height="34" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="1.5" strokeDasharray="3 2" />
+    <text x="237" y="130" fontSize="11.5" textAnchor="middle" fill="currentColor">{"✕ null at first use:"}</text>
+    <text x="237" y="144" fontSize="11.5" textAnchor="middle" fill="currentColor">{"fatal at run time"}</text>
+    <text x="8" y="168" fontSize="11.5" fontWeight="700" fill="currentColor">{"VALID rises alone and holds"}</text>
+    <rect x="4" y="174" width="312" height="44" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <line x1="10" y1="196" x2="310" y2="196" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.35" />
+    <text x="10" y="191" fontSize="11.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"VALID"}</text>
+    <text x="10" y="212" fontSize="11.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"READY"}</text>
+    <rect x="90" y="181" width="140" height="11" fill="url(#f4b-recap-level)" stroke="none" className="fig-fx" />
+    <rect x="190" y="201" width="40" height="11" fill="url(#f4b-recap-level)" stroke="none" className="fig-fx" />
+    <line x1="90" y1="181" x2="230" y2="181" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+    <line x1="190" y1="201" x2="230" y2="201" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+    <polyline points="60,192 90,192" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+    <polyline points="90,192 90,181 230,181" fill="none" className="stroke-fig-cyan" strokeWidth="2" strokeLinejoin="round" />
+    <polyline points="230,181 230,192 300,192" fill="none" className="stroke-fig-slate" strokeWidth="2" strokeLinejoin="round" />
+    <polyline points="60,212 190,212" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+    <polyline points="190,212 190,201 230,201" fill="none" className="stroke-fig-cyan" strokeWidth="2" strokeLinejoin="round" />
+    <polyline points="230,201 230,212 300,212" fill="none" className="stroke-fig-slate" strokeWidth="2" strokeLinejoin="round" />
+    <line x1="214" y1="176" x2="214" y2="217" className="stroke-fig-emerald" strokeWidth="1.75" strokeDasharray="3 2" />
+    <text x="214" y="230.5" fontSize="11.5" textAnchor="middle" fill="currentColor">{"✓ both 1 at an edge: transfer"}</text>
   </svg>
 </VisualRecap>
 
