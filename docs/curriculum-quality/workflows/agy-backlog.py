@@ -67,6 +67,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEFAULT_REPO = HERE.parents[2]
 AGY = os.environ.get("AGY_BIN", "agy")
+CODEX = os.environ.get("CODEX_BIN", "codex")
+CODEX_CO_AUTHOR = "Co-Authored-By: OpenAI Codex <noreply@openai.com>"
+CODEX_LIMIT_RE = re.compile(r"usage limit|try again at|rate limit|quota", re.I)
 CO_AUTHOR = "Co-Authored-By: Gemini 4 (Antigravity) <noreply@google.com>"
 DONE = {"done", "done-review-flagged", "failed", "needs-review", "no-change"}
 GLOBAL_FORBIDDEN = [
@@ -233,6 +236,7 @@ class Driver:
         self.state.setdefault("batches", {})
         self.log_file = None
         self.cur_report = None  # the executor's latest structured report, read by the figure-report check
+        self.codex_first = {}  # --cli codex: the first prompt of each task, repeated to follow-up calls
         if self.wt == self.repo:
             sys.exit("refusing: the worktree path is the main checkout")
 
@@ -393,6 +397,9 @@ class Driver:
     def gate_usage(self, margin=0.0):
         """Blocks through a five-hour reset; raises StopRun at the weekly line. Returns the usage read."""
         failures = 0
+        if self.args.cli == "codex":  # Codex has no usage command; a limit shows up as a failed call (see agy())
+            self.stop_requested()
+            return {"weekly": {"remaining": 100.0, "reset": ""}, "five_hour": {"remaining": 100.0, "reset": ""}}
         while True:
             self.stop_requested()
             usage = self.read_usage()
@@ -445,12 +452,25 @@ class Driver:
         if schema:
             schema_path = Path(f"{stem}.schema.json")
             schema_path.write_text(json.dumps(schema))
-        cmd = agy_command(prompt, model, mode, conversation, schema_path)
+        codex = self.args.cli == "codex"
+        if codex:
+            # Codex calls are single turns. A follow-up (a fix round, a resume) gets the first prompt of the task
+            # again as context; the edits of the earlier turn are still in the worktree.
+            first = self.codex_first.get(unit_id)
+            if conversation and first:
+                prompt = ("EARLIER IN THIS TASK you were given this:\n" + first[:40000] + "\n\nYour edits from that "
+                          "turn are still in the working tree (git diff shows them).\n\nNOW:\n" + prompt)
+                Path(f"{stem}.prompt.txt").write_text(prompt)
+            elif not conversation:
+                self.codex_first[unit_id] = prompt
+            cmd = codex_command(prompt, model, mode, self.wt, f"{stem}.last.txt", self.args.codex_effort)
+        else:
+            cmd = agy_command(prompt, model, mode, conversation, schema_path)
         self.log(f"{unit_id}: agy {tag} ({model}, {mode}{', continuing' if conversation else ''}; "
                  f"weekly {usage['weekly']['remaining']}%, five-hour {usage['five_hour']['remaining']}%)")
         start = time.time()
-        proc = subprocess.Popen(cmd, cwd=self.wt, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                                start_new_session=True)
+        proc = subprocess.Popen(cmd, cwd=self.wt, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, start_new_session=True)
         try:
             out, err = proc.communicate(timeout=self.args.call_timeout)
         except subprocess.TimeoutExpired:
@@ -463,12 +483,21 @@ class Driver:
                 proc.wait()
         Path(f"{stem}.out.json").write_text(out)
         Path(f"{stem}.err.txt").write_text(err[-8000:])
-        try:
-            data = json.loads(out, strict=False)
-        except json.JSONDecodeError:
-            data = {"status": "BAD_OUTPUT", "response": (err or out)[-2000:]}
+        if codex:
+            last = Path(f"{stem}.last.txt")
+            answer = last.read_text() if last.exists() else ""
+            if not answer.strip() and CODEX_LIMIT_RE.search((out + err)[-6000:]):
+                line = next((l for l in reversed((out + err).splitlines()) if CODEX_LIMIT_RE.search(l)), "")
+                raise StopRun("Codex stopped at a usage limit: " + line.strip()[:300])
+            data = {"status": "SUCCESS" if proc.returncode == 0 and answer.strip() else "FAILED",
+                    "response": answer or (err or out)[-2000:], "conversation_id": "codex"}
+        else:
+            try:
+                data = json.loads(out, strict=False)
+            except json.JSONDecodeError:
+                data = {"status": "BAD_OUTPUT", "response": (err or out)[-2000:]}
         conv = data.get("conversation_id") or conversation
-        if conv:
+        if conv and not codex:
             brain = Path.home() / ".gemini" / "antigravity-cli" / "brain" / conv
             transcript = brain / ".system_generated" / "logs" / "transcript.jsonl"
             if transcript.exists():
@@ -929,6 +958,11 @@ class Driver:
             how = (f"Written by {self.args.judge_executor} through Antigravity (judge profile), reviewed by "
                    f"{self.args.judge_reviewer}")
             co_author = co_author_for(self.args.judge_executor)
+        if self.args.cli == "codex":
+            how = (f"Written by OpenAI Codex ({self.args.judge_executor if self.profile(task) == 'judge' else self.args.executor}, "
+                   f"effort {self.args.codex_effort}) under the backlog driver ({self.profile(task)} profile), reviewed by a "
+                   "second, read-only Codex call")
+            co_author = CODEX_CO_AUTHOR
         self.git("commit", "-q", "--no-verify", "-m", self.commit_message(task, exec_report.get("summary") or "", how,
                                                                           extra, co_author))
         self.state["tasks"][tid]["commit"] = self.git("rev-parse", "--short", "HEAD").strip()
@@ -1451,6 +1485,17 @@ def agy_command(prompt, model, mode, conversation=None, schema_path=None):
     return cmd
 
 
+def codex_command(prompt, model, mode, worktree, last_path, effort):
+    """One `codex exec` call. Edit modes may write inside the worktree only; every other mode is read-only."""
+    sandbox = "workspace-write" if mode == "accept-edits" else "read-only"
+    cmd = [CODEX, "exec", "-s", sandbox, "-C", str(worktree), "--color", "never", "-o", str(last_path)]
+    if model:
+        cmd += ["-m", model]
+    if effort:
+        cmd += ["-c", f'model_reasoning_effort="{effort}"']
+    return cmd + [prompt]
+
+
 def strip_focus(text):
     """(text with every focus="<id>" attribute removed, [(line index in the stripped text, id)]). A focus written on
     a line of its own drops that line; one written inline is cut out of its line."""
@@ -1630,6 +1675,9 @@ def main():
     parser.add_argument("--margin-batch", type=float, default=5, help="the same for a batch")
     parser.add_argument("--call-timeout", type=int, default=5400, help="seconds before one agy call is killed")
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--cli", choices=["agy", "codex"], default="agy",
+                        help="which CLI does the model calls: agy (Antigravity) or codex (OpenAI Codex, sandboxed)")
+    parser.add_argument("--codex-effort", default="high", help="reasoning effort for --cli codex")
     parser.add_argument("--only")
     parser.add_argument("--retry", help="comma-separated task ids whose status is cleared before the run")
     parser.add_argument("--smoke", action="store_true")
