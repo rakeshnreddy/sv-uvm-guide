@@ -60,6 +60,7 @@ import re
 import shutil
 import signal
 import subprocess
+import tempfile
 import sys
 import time
 from pathlib import Path
@@ -632,6 +633,21 @@ class Driver:
         return f"{kind} " + (" ".join(files) if isinstance(files, list) else "<changed files>")
 
     # ---------- checks ----------
+    def node_check(self, f):
+        """Syntax check of one script. A workflow script (it opens with `export const meta` and uses await and
+        return at the top level) is not a plain module: check its body inside an async function instead."""
+        text = (self.wt / f).read_text(errors="replace")
+        if not re.match(r"\s*export const meta\b", text):
+            return self.sh(["node", "--check", f])
+        body = re.sub(r"^\s*export const meta\b", "const meta", text, count=1)
+        with tempfile.NamedTemporaryFile("w", suffix=".cjs", delete=False) as tmp:
+            tmp.write("(async () => {" + body + "\n})\n")
+        try:
+            code, out = self.sh(["node", "--check", tmp.name])
+        finally:
+            os.unlink(tmp.name)
+        return code, out.replace(os.path.realpath(tmp.name), f).replace(tmp.name, f)
+
     def files_arg(self, value, exts):
         if isinstance(value, list):
             return value
@@ -698,7 +714,7 @@ class Driver:
         if kind == "node-check":
             fails = []
             for f in self.files_arg(c["files"], (".js", ".cjs", ".mjs")):
-                code, out = self.sh(["node", "--check", f])
+                code, out = self.node_check(f)
                 if code:
                     fails.append(out)
             return not fails, "\n".join(fails) or "ok"
