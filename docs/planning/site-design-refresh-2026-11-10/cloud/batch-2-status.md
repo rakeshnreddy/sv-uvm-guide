@@ -30,7 +30,7 @@ Lesson: "Procedural Code and Flow Control" (the F2C index page). Plan and result
 
 | Job | State |
 |---|---|
-| `process-views` | in progress |
+| `process-views` | drawn, pushed and looked at by the lead at 390 and 1440 in both themes, late states included. Before the second lead fix, visuals 1, 2, 4, 8, 10, 22, 11, 12, 13, 21 and 24 passed their `--only` gates (11 of 11 each), no gate that passed before any edit failed in the 24 embeds of other lessons, and the released Why SystemVerilog embed gated at `PASS (0 baseline, 0 new)`. The second lead fix (the mark after a bar that ends at the run's last time is no longer cut by the drawing's edge) is in, and those gates are running again on it. Unit tests in the five files that draw the lanes: 106 of 106, none changed. Commits `ad9380fe`, `42486a00`, `1e9bca73` |
 | `timing-control-explorer` | done: visuals 7, 23 and 25 pass their `--only` gates (11 of 11 each); the F3A embed passes before and after and is pixel-identical; heights unchanged; 21 of 21 unit tests, none changed. Commits `d1c91762`, `33449d70` |
 | `fsm-edge-stepper` | done: visual 19 passes its `--only` gate (11 of 11); the Flow Control embed fails the same three gates as before any edit, with the same counts; heights within 2 px; 16 of 16 unit tests, none changed. Commits `cb29c836`, `13c4d1a9` |
 | `event-region-game` | done: visual 9 passes its `--only` gate (the plan's expected review note on G14, no drawing isolated); the two F3B embeds pass before and after; opening-view heights unchanged; 26 of 26 unit tests, none changed. Commit `b044296f` |
