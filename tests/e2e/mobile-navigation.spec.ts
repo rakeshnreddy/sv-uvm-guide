@@ -102,7 +102,10 @@ test.describe('Mobile Navigation', () => {
   });
 
   test('should open the course outline from the menu (responsive-a11y-14)', async ({ page }) => {
-    await page.getByRole('button', { name: 'Open main menu' }).click();
+    // Opened from the keyboard: WebKit (this file's iPhone 13 browser) does not focus a button on a tap,
+    // so focus can only return to the menu button when it had focus in the first place.
+    await page.getByRole('button', { name: 'Open main menu' }).focus();
+    await page.keyboard.press('Enter');
     const mobileMenu = page.getByTestId('mobile-menu');
     await mobileMenu.getByRole('button', { name: 'Course outline' }).click();
     await expect(mobileMenu).toHaveCount(0);

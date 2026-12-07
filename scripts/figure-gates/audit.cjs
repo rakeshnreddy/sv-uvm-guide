@@ -209,8 +209,10 @@ function readVisual(root) {
   }).filter(Boolean);
   for (const a of labels.filter(label => label.svgText)) {
     for (const mark of svgPaint) {
-      // Only shapes within the same composition can cover its glyphs.
-      if (mark.e.ownerSVGElement !== a.element.ownerSVGElement || mark.e.closest(".fig-legend")) continue;
+      // Only shapes within the same composition can cover its glyphs. A strike-through bar crosses its own label
+      // on purpose, so a mark the drawing declares with data-fig-strike is not a collision.
+      if (mark.e.ownerSVGElement !== a.element.ownerSVGElement || mark.e.closest(".fig-legend") ||
+        mark.e.hasAttribute("data-fig-strike")) continue;
       const overlap = intersection(a.box, mark.box);
       if (!overlap) continue;
       const test = (x, y, mode) => mark.e[mode](new DOMPoint(x, y).matrixTransform(mark.inverse));

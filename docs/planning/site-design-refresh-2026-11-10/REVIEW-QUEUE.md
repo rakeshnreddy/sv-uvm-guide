@@ -1,10 +1,11 @@
 # Figure review queue
 
-- Last finished lesson · F2A Operators and Expressions, released on 2026-11-23 in checkpoint 33 (`c13a9c71`)
-- Last release · checkpoint 37 (`8cef617a`, 2026-12-04): closing checks and small builds, not a lesson. It changed shared tokens, the diagram kit (container port labels) and placeholder heights; the six new-look lessons gated with G11 to G17 at 0 new. Checkpoint 36 (2026-12-03) was the six diagram-kit fixes; what stays open is under "Kit requests"
-- Lesson in progress · F2B index (Claude, branch figures/dynamic-structures, pushed at `44a5ce1c`). Parked at the 2026-12-04 stop: 27 of 31 visuals redrawn and committed, 4 kit-drawn; not reviewed, not released. Next week: gate, independent review, fixes, release as checkpoint 38 (RESTART.md, stages A to C). Codex: do not take this lesson. Codex's brief is unchanged
-- Working tree · The main tree is on `curriculum-quality-program`. The F2B work lives only on its branch; its worktree may be gone and is recreated from the branch
-- Lessons finished in this window · 1 (F2A Operators and Expressions)
+- Last finished lesson · F2B Dynamic Structures, released on 2026-12-06 in checkpoint 38
+- Last release · checkpoint 38 (2026-12-06): Dynamic Structures in the new look; 18 reviewed Antigravity commits (kit overlap test in CI, the G7 shade-only rule, kit requests in 16 lessons); the figure tracker; 15 more end-to-end spec files in CI; two gate changes (G2 records a reviewer-accepted accessible name; G12 skips a declared strike-through bar)
+- Lesson in progress · F2C index (cloud batch 2, branch `figures/f2c-index-draw`): drawn in the cloud, 4 of 5 jobs done at the last look on 2026-12-06; not captured on the Mac, not reviewed, not released
+- Also drawn and not reviewed · cloud batch 1 (branch `claude/sleepy-wozniak-ui21rs`): nine shared components in the new look, 7 of 9 committed at the last look. Status files: `cloud/batch-1-status.md` and `cloud/batch-2-status.md` on those branches
+- Working tree · The main tree is on `curriculum-quality-program`. Counts per lesson and per kind: `figure-tracker.md` (174 of 1796 visuals done, 488 in the old look)
+- Lessons finished in this window · 1 (F2B Dynamic Structures)
 
 Checkpoint 32 is in `origin/curriculum-quality-program` at `669f7d7b`.
 

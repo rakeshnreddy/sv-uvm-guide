@@ -3,7 +3,73 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: the stop on 2026-12-04, for the week that starts at the reset (current)
+## Start here: the stop on 2026-12-06 (current)
+
+The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
+
+**Usage.** The week started at 7% all-models and 13% Fable. At 17:15 Pacific on 2026-12-06 it stood at 44%
+all-models and 54% Fable, against a line of 50% all-models. Work stops at the line unless the owner raises it.
+Cloud sessions draw on the same weekly limit: about 25 points went between 08:30 and 17:00 with two cloud batches,
+one review workflow and the lead running. Plan cloud batches as spending, not as free compute.
+
+**Live: checkpoint 38** (the commit whose message starts "Checkpoint 38" on `main`; find it with
+`git log --grep "Checkpoint 38" -1`).
+- Dynamic Structures (the F2B index) in the new look: 27 of 31 visuals redrawn, 4 kit-drawn. Four independent
+  reviewers upheld the drawers' 65 decisions and raised 20 findings; the fixes, the lead's rulings and the gate
+  results are in `docs/planning/site-design-refresh-2026-11-10/reports/F2B_Dynamic_Structures.md` (last section).
+- The first 18 Antigravity commits, reviewed by Claude: the kit overlap test in CI, the G7 shade-only rule (with
+  Claude's fix), kit requests in 16 lessons. One of them was partly undone: the second-bench diagram of I-UVM-3C
+  keeps its released width, because the wider one cut the scoreboard off at desktop.
+- The figure tracker (`scripts/figure-tracker.cjs`, `figure-tracker.md`): 174 of 1796 visuals done, 488 old look.
+- End-to-end tests: 25 spec files run in CI (15 added). `docs/curriculum-quality/e2e-specs-2026-12-06.md`.
+- Gate: G2 records a reviewer-accepted accessible name of an interactive; G12 skips a bar declared with
+  `data-fig-strike`.
+- Measured cost of the Dynamic Structures review and fixes: 3.0M worker tokens (13 agents), then about 25 lead
+  turns for the rulings, the candidate and the release.
+
+**Drawn in the cloud, not reviewed, not released.** A cloud session sends no end note and cannot be messaged;
+read its branch.
+- Batch 1, branch `claude/sleepy-wozniak-ui21rs` (cut from `74244ead`): nine shared components in the new look.
+  At the last look 7 of 9 were committed. Status: `docs/planning/site-design-refresh-2026-11-10/cloud/batch-1-status.md`
+  on that branch.
+- Batch 2, branch `figures/f2c-index-draw` (cut from `figures/f2c-index` at `f233a78a`): the F2C index, 26
+  visuals in 5 jobs. At the last look 4 of 5 jobs were done. Status: `cloud/batch-2-status.md` on that branch.
+- Batch 3 (39 hand-drawn figures in F3A, F3B, F3C, F4B and F4C) is proposed and not started.
+- The cloud browser is a newer Chromium than the project's. Every capture and gate result from the cloud is
+  taken again on the Mac before review.
+
+**Other lanes.**
+- Antigravity, branch `antigravity/backlog-2026-12-04`: the commits after the first 18 (KIT-REQUESTS-17 to 24
+  and the later tasks; 27 of 31 tasks done at the last look) are not reviewed. The next task set
+  (`agy-backlog-tasks-2026-12-06.json`, 95 tasks: kit focal parts and overlap coverage) is not launched; the
+  command is in `agy-backlog-2026-12-06.md`.
+- Codex is out of usage until 2026-12-10 01:49 Pacific. Its driver `codex-figures.py` passes its self-tests and
+  has not drawn a real figure yet.
+
+**Next, in order** (planned costs from this week's measurements):
+1. F2C index to live: fetch batch 2, take the captures and the full gate on the Mac (scripts), review with two
+   lenses, fix, gate, release. About 3M worker tokens.
+2. Batch 1 to live: gate each component with `--only` in the lessons that embed it and capture them (scripts),
+   one review per component group, fix, release. About 2M worker tokens.
+3. Review the Antigravity commits after the first 18, then launch its next task set.
+4. Start cloud batch 3 when the owner says so.
+5. A released gate baseline for Operators and Expressions and for Dynamic Structures; the 21 px tablet finding
+   in F1B; the first real figure through the Codex driver.
+6. The rest of `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md`.
+
+**Open items.**
+- `TASKS.md` rows this release closes, waiting for the owner's edit: 6 (E2E-NON-CI), 8 (KIT-OVERLAP-CI),
+  17 (GATE-G7-SHADE-ONLY); 9 (KIT-REQUESTS) in part: 16 of 24 lessons, and in I-UVM-3C the `config_db` label
+  still sits on a container border (it is back in `tests/lib/diagram-kit-known-issues.json`; it needs a via
+  point or a kit placement rule, not a wider diagram).
+- The live site answered some plain requests with HTTP 503 and Cloudflare error 1102 (the Worker passed its
+  resource limit) while an end-to-end run loaded it: about 1 request in 6. This belongs to the owner's Workers
+  plan item.
+- Six notes for the diagram kit from the Dynamic Structures review are in that lesson's report.
+- Branches whose work is in checkpoint 38 and that the owner may delete: `figures/dynamic-structures`,
+  `integrate/agy-batch-1`, `codex/figure-tracker`, `fix/e2e-non-ci`, `release/checkpoint-38-rc`.
+
+## The stop on 2026-12-04, for the week that started at the reset (superseded by the block above)
 
 The resume prompt for a new session is at the end of this block.
 

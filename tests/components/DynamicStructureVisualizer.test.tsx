@@ -304,6 +304,30 @@ describe("DynamicStructureVisualizer preset 'delete-walk' (§7.9.6, §12.7.3)", 
     expect(screen.getByTestId("container-lab")).toBeInTheDocument();
   });
 
+  it("names each preset region from the experiment it opens on, so a switch never duplicates another lab's name", () => {
+    render(<DynamicStructureVisualizer initialPreset="slices" />);
+    fireEvent.click(screen.getByRole("radio", { name: "Reads, defaults, allocation" }));
+    expect(screen.getByRole("region", { name: "Container lab: queue slices and writes" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Container lab: reads, defaults, allocation" })).not.toBeInTheDocument();
+  });
+
+  it("draws a key whose queue is empty as a solid key, not dashed like a deleted part", () => {
+    render(<DynamicStructureVisualizer initialPreset="delete-walk" />);
+    const empty = screen.getByLabelText("[4] size = 0");
+    expect(empty).not.toHaveClass("border-dashed");
+    expect(screen.getByLabelText("[1] size = 2").className.includes("border-dashed")).toBe(false);
+  });
+
+  it("keeps a bounded queue's $:N marker on one line with the last position", () => {
+    render(<DynamicStructureVisualizer initialKind="queue" />);
+    const strip = within(stateBox()).getByRole("group", { name: /^q:/ });
+    const marker = within(strip).getByText("$:3");
+    const pair = marker.parentElement!;
+    expect(pair).toHaveClass("whitespace-nowrap");
+    expect(pair.children).toHaveLength(2);
+    expect(pair.children[0]).not.toBe(marker);
+  });
+
   it("gives text and number fields the input boundary", () => {
     const { container } = render(<DynamicStructureVisualizer />);
     const fields = Array.from(container.querySelectorAll('input[type="text"], input[type="number"]'));

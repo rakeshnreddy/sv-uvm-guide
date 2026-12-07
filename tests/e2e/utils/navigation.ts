@@ -87,3 +87,15 @@ export async function assertNavigation(page: Page, href: string, homeUrl: string
   }
   await expectPathToEqual(normalizedHomePath);
 }
+
+/**
+ * Aborts Next's link prefetches (RSC requests sent with a `Next-Router-Prefetch` header). Specs that crawl
+ * many pages call it first, so a crawl of the deployed site requests each page once rather than also every
+ * link in view. Navigations and the RSC requests they make still go through.
+ */
+export async function abortPrefetches(page: Page) {
+  await page.route(
+    (url) => url.searchParams.has('_rsc'),
+    (route) => (route.request().headers()['next-router-prefetch'] ? route.abort() : route.continue()),
+  );
+}

@@ -270,7 +270,7 @@ IEEE 1800.2-2020 §13.3 describes `uvm_env` as a container that "can be reused a
 <ArchitectureDiagram
   title="Vertical reuse: two block environments inside a subsystem environment"
   cellWidth={128}
-  gapX={40}
+  gapX={60}
   caption="sub_env holds blk_a_env and blk_b_env, each with its own virtual sequencer, input agent, output agent and scoreboard. Block A's output now connects straight to block B's input, so A's out_agt and B's in_agt sit on the same internal bus (the line labelled bus). The top virtual sequencer holds the two block virtual sequencers."
   nodes={[
     { id: "sub", label: "sub_env", kind: "env", col: 0, row: 0, colSpan: 4, rowSpan: 4, container: true },

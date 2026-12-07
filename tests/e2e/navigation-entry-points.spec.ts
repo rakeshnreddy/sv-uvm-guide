@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { followLink } from './utils/navigation';
 
 import { EXPERT_INDEX_HREF, PLACEMENT_QUIZ_HREF } from '@/lib/learning-paths';
 import {
@@ -151,8 +152,7 @@ test.describe('home route cards (NB2 request 3)', () => {
     );
     await expect(card('Jump in').getByRole('link', { name: 'Expert layers', exact: true })).toHaveAttribute('href', EXPERT_INDEX_HREF);
 
-    await card('Jump in').getByRole('link', { name: 'Expert layers', exact: true }).click();
-    await expect(page).toHaveURL(EXPERT_INDEX_HREF);
+    await followLink(page, card('Jump in').getByRole('link', { name: 'Expert layers', exact: true }), new RegExp(`${EXPERT_INDEX_HREF}$`));
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 

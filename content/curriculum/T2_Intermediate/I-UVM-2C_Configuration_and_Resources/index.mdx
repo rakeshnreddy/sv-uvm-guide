@@ -144,7 +144,7 @@ endclass
   edges={[
     { from: "bif", to: "init", style: "structural", label: "handle" },
     { from: "init", to: "entry", style: "causal", label: "1 · set() at time 0" },
-    { from: "entry", to: "drv", style: "data", label: "2 · get(this, \"\", \"vif\", vif)" }
+    { from: "entry", to: "drv", style: "data", label: "2 · get(this, \"\", \"vif\", vif)", via: [[1, 2]] }
   ]}
 />
 

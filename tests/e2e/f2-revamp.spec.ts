@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { clickUntil } from './utils/navigation';
 
 test.describe('F2 Revamp', () => {
   test('F2C hub surfaces Quick Take and chapter linking', async ({ page }) => {
@@ -6,7 +7,7 @@ test.describe('F2 Revamp', () => {
 
     await expect(page.getByRole('heading', { name: /Procedural Code and Flow Control/i })).toBeVisible();
     // Heading text is scoped to the lesson body: the "On this page" list repeats every H2 and H3.
-    await expect(page.getByTestId('lesson-content').getByText('Quick Take')).toBeVisible();
+    await expect(page.getByTestId('lesson-content').getByRole('heading', { name: 'Quick Take' })).toBeVisible();
     await expect(page.getByTestId('lesson-content').getByText('Timeline of a Simulation Tick')).toBeVisible();
     // Scoped to the lesson body: the course outline beside it links the same chapter.
     await expect(page.locator('#main-content').getByRole('link', { name: /Procedural Flow Control/ }).first()).toBeVisible();
@@ -15,14 +16,15 @@ test.describe('F2 Revamp', () => {
   test('F2A quick take pairs with explorer and quiz', async ({ page }) => {
     await page.goto('/curriculum/T1_Foundational/F2A_Core_Data_Types/index');
 
-    await expect(page.getByTestId('lesson-content').getByText('Quick Take')).toBeVisible();
+    await expect(page.getByTestId('lesson-content').getByRole('heading', { name: 'Quick Take' })).toBeVisible();
     const explorer = page.getByTestId('curriculum-data-type-explorer');
     await expect(explorer).toBeVisible();
     await expect(explorer.getByTestId('property-family')).toHaveText('Variable');
 
     const typePicker = explorer.getByRole('radiogroup', { name: 'Data type' });
-    await typePicker.getByRole('radio', { name: 'wire [3:0]' }).click();
-    await expect(explorer.getByTestId('property-family')).toHaveText('Net');
+    // The explorer is a client island: clickUntil repeats a click that lands before it hydrates.
+    const family = explorer.getByTestId('property-family');
+    await clickUntil(typePicker.getByRole('radio', { name: 'wire [3:0]' }), async () => (await family.textContent()) === 'Net', () => expect(family).toHaveText('Net', { timeout: 5000 }));
 
     // A net keeps all four values, so a single driver's x and z appear unchanged.
     await explorer.getByRole('button', { name: "Drive 4'b1x0z" }).click();
@@ -35,7 +37,7 @@ test.describe('F2 Revamp', () => {
   test('F2B dynamic structures include the bounded queue lab', async ({ page }) => {
     await page.goto('/curriculum/T1_Foundational/F2B_Dynamic_Structures/index');
 
-    await expect(page.getByTestId('lesson-content').getByText('Quick Take')).toBeVisible();
+    await expect(page.getByTestId('lesson-content').getByRole('heading', { name: 'Quick Take' })).toBeVisible();
     const queueLab = page.getByRole('region', { name: 'Bounded queue comparison' });
     await expect(queueLab).toBeVisible();
     await expect(queueLab.getByRole('radio', { name: 'Urgent push_front' })).toHaveAttribute('aria-checked', 'true');
@@ -62,7 +64,7 @@ test.describe('F2 Revamp', () => {
     page.on('pageerror', err => console.log('BROWSER ERROR:', err.message));
     await page.goto('/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/index');
 
-    await expect(page.getByTestId('lesson-content').getByText('Quick Take')).toBeVisible();
+    await expect(page.getByTestId('lesson-content').getByRole('heading', { name: 'Quick Take' })).toBeVisible();
     await expect(page.getByTestId('lesson-content').getByText('Interactive Example: The Logger')).toBeVisible();
     // Scoped to the lesson body: the course outline beside it links the same chapter.
     const ipcLink = page.locator('#main-content').getByRole('link', { name: /Interprocess Communication/ }).first();

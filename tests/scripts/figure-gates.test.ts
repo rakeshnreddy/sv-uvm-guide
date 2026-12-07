@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { openDetailsForEmptyEmbeds } from "../../scripts/figure-gates/browser.cjs";
 import {
+  changedLineColours,
+  changedLineMap,
+  classifyLineColours,
   compareWords,
   inspectSource,
   literalColours,
+  shadeOnlyChange,
 } from "../../scripts/figure-gates/source.cjs";
 
 const draw = (body: string) =>
@@ -124,6 +128,278 @@ describe("figure gate literal colour scan", () => {
   });
 });
 
+describe("figure gate G7 shade-only changes", () => {
+  it("accepts darkening the same hue with the same utility prefix", () => {
+    const before =
+      '<span className="text-sky-600 bg-emerald-50 border-slate-900">';
+    const after =
+      '<span className="text-sky-700 bg-emerald-100 border-slate-950">';
+    expect(shadeOnlyChange(before, after)).toBe(true);
+    expect(classifyLineColours(before, after)).toEqual({
+      shadeOnly: [
+        {
+          token: "text-sky-700",
+          before: "text-sky-600",
+          after: "text-sky-700",
+        },
+        {
+          token: "bg-emerald-100",
+          before: "bg-emerald-50",
+          after: "bg-emerald-100",
+        },
+        {
+          token: "border-slate-950",
+          before: "border-slate-900",
+          after: "border-slate-950",
+        },
+      ],
+      unchanged: [],
+      failed: [],
+    });
+  });
+
+  it("accepts lightening the same hue across prefixes (border, fill, stroke, ring, gradients)", () => {
+    const before =
+      'className="text-sky-700 border-cyan-600 border-l-cyan-600 fill-rose-700 stroke-amber-700 ring-indigo-600 from-sky-700 via-sky-600 to-sky-500"';
+    const after =
+      'className="text-sky-500 border-cyan-400 border-l-cyan-400 fill-rose-500 stroke-amber-500 ring-indigo-400 from-sky-500 via-sky-400 to-sky-300"';
+    expect(shadeOnlyChange(before, after)).toBe(true);
+    const result = classifyLineColours(before, after);
+    expect(result.shadeOnly).toHaveLength(9);
+    expect(result.failed).toEqual([]);
+  });
+
+  it("accepts opacity suffix changes on the same hue (numeric and arbitrary)", () => {
+    expect(
+      shadeOnlyChange(
+        'className="bg-sky-500/50 border-cyan-500/[0.07] text-sky-600 ring-sky-600/80 fill-sky-500/40"',
+        'className="bg-sky-600/80 border-cyan-600/[0.12] text-sky-700/90 ring-sky-700 fill-sky-500/75"',
+      ),
+    ).toBe(true);
+    expect(
+      classifyLineColours(
+        'className="bg-sky-500/50"',
+        'className="bg-sky-600/80"',
+      ),
+    ).toEqual({
+      shadeOnly: [
+        {
+          token: "bg-sky-600",
+          before: "bg-sky-500/50",
+          after: "bg-sky-600/80",
+        },
+      ],
+      unchanged: [],
+      failed: [],
+    });
+  });
+
+  it("accepts dark: and hover: variant prefixes when matched, and keeps unchanged siblings out of failures", () => {
+    const before =
+      'className="text-sky-600 dark:text-sky-400 hover:bg-sky-100 sm:dark:border-l-cyan-400/50 text-white"';
+    const after =
+      'className="text-sky-700 dark:text-sky-300 hover:bg-sky-200 sm:dark:border-l-cyan-300/70 text-white"';
+    expect(shadeOnlyChange(before, after)).toBe(true);
+    const result = classifyLineColours(before, after);
+    expect(result.shadeOnly).toHaveLength(4);
+    expect(result.unchanged).toEqual([
+      { token: "text-white", before: "text-white", after: "text-white" },
+    ]);
+    expect(result.failed).toEqual([]);
+
+    expect(
+      shadeOnlyChange(
+        'className="text-sky-600 dark:text-sky-400"',
+        'className="text-sky-700 dark:text-sky-400"',
+      ),
+    ).toBe(true);
+
+    // Adding or changing a variant or utility prefix must still fail.
+    expect(
+      shadeOnlyChange(
+        'className="text-sky-400"',
+        'className="dark:text-sky-300"',
+      ),
+    ).toBe(false);
+    expect(
+      shadeOnlyChange(
+        'className="hover:text-sky-600"',
+        'className="focus:text-sky-700"',
+      ),
+    ).toBe(false);
+    expect(
+      shadeOnlyChange('className="text-sky-600"', 'className="bg-sky-700"'),
+    ).toBe(false);
+    expect(
+      shadeOnlyChange(
+        'className="border-sky-600"',
+        'className="border-l-sky-700"',
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects a hue change", () => {
+    const before = 'className="text-sky-600"';
+    const after = 'className="text-blue-700"';
+    expect(shadeOnlyChange(before, after)).toBe(false);
+    expect(classifyLineColours(before, after)).toEqual({
+      shadeOnly: [],
+      unchanged: [],
+      failed: [{ token: "text-blue-700" }],
+    });
+    expect(
+      shadeOnlyChange('className="text-white"', 'className="text-slate-100"'),
+    ).toBe(false);
+  });
+
+  it("rejects a new token with no counterpart on the base line", () => {
+    expect(shadeOnlyChange("", 'className="text-sky-700"')).toBe(false);
+    expect(
+      shadeOnlyChange('className="p-2"', 'className="p-2 text-sky-700"'),
+    ).toBe(false);
+    // One base token cannot excuse two tokens of the same hue on the after line.
+    expect(
+      classifyLineColours(
+        'className="text-sky-600"',
+        'className="text-sky-700 text-sky-800"',
+      ),
+    ).toEqual({
+      shadeOnly: [
+        {
+          token: "text-sky-700",
+          before: "text-sky-600",
+          after: "text-sky-700",
+        },
+      ],
+      unchanged: [],
+      failed: [{ token: "text-sky-800" }],
+    });
+    // Exact match is consumed before shade-only so an extra token still fails.
+    expect(
+      classifyLineColours(
+        'className="text-sky-600"',
+        'className="text-sky-600 text-sky-700"',
+      ),
+    ).toEqual({
+      shadeOnly: [],
+      unchanged: [
+        {
+          token: "text-sky-600",
+          before: "text-sky-600",
+          after: "text-sky-600",
+        },
+      ],
+      failed: [{ token: "text-sky-700" }],
+    });
+  });
+
+  it("rejects arbitrary colour values such as text-[#123456]", () => {
+    expect(
+      shadeOnlyChange(
+        'className="text-[#123456]"',
+        'className="text-[#234567]"',
+      ),
+    ).toBe(false);
+    expect(
+      shadeOnlyChange('className="text-sky-600"', 'className="text-[#123456]"'),
+    ).toBe(false);
+    expect(
+      shadeOnlyChange('className="text-[#123456]"', 'className="text-sky-700"'),
+    ).toBe(false);
+    expect(
+      shadeOnlyChange(
+        'className="text-[#123456]"',
+        'className="text-[#123456]"',
+      ),
+    ).toBe(false);
+    expect(
+      classifyLineColours(
+        'className="text-[#123456]"',
+        'className="text-[#234567]"',
+      ),
+    ).toEqual({
+      shadeOnly: [],
+      unchanged: [],
+      failed: [{ token: "#234567" }],
+    });
+    expect(
+      classifyLineColours(
+        'className="bg-[rgb(12 34 56)]"',
+        'className="bg-[rgb(10 20 30)]"',
+      ).failed,
+    ).toEqual([{ token: "rgb(1" }]);
+  });
+
+  it("matches colours in order, so swapping hues is not a shade-only change", () => {
+    const before = 'className={ok ? "text-emerald-600" : "text-rose-600"}';
+    const after = 'className={ok ? "text-rose-600" : "text-emerald-600"}';
+    const swapped = classifyLineColours(before, after);
+    expect(swapped.shadeOnly).toEqual([]);
+    expect(swapped.failed).toHaveLength(1);
+    expect(shadeOnlyChange(before, after)).toBe(false);
+    expect(changedLineColours(before, after)).toEqual({
+      shadeOnly: [],
+      accepted: [],
+      failed: [{ token: "text-rose-600" }, { token: "text-emerald-600" }],
+    });
+
+    const crossed = classifyLineColours(
+      'a="text-sky-600" b="text-rose-600"',
+      'a="text-rose-700" b="text-sky-700"',
+    );
+    expect(crossed.shadeOnly).toHaveLength(1);
+    expect(crossed.failed).not.toEqual([]);
+    expect(
+      changedLineColours(
+        'a="text-sky-600" b="text-rose-600"',
+        'a="text-rose-700" b="text-sky-700"',
+      ).failed,
+    ).not.toEqual([]);
+  });
+
+  it("fails unchanged colours on a changed line that has no shade-only change", () => {
+    const before = '<p className="text-sky-600">A</p>';
+    const after = '<p className="text-sky-600">B</p>';
+    expect(classifyLineColours(before, after).unchanged).toHaveLength(1);
+    expect(changedLineColours(before, after)).toEqual({
+      shadeOnly: [],
+      accepted: [],
+      failed: [{ token: "text-sky-600" }],
+    });
+    // With a shade-only change on the same line, unchanged siblings are accepted.
+    expect(
+      changedLineColours(
+        'className="text-sky-600 text-white"',
+        'className="text-sky-700 text-white"',
+      ),
+    ).toEqual({
+      shadeOnly: [
+        { token: "text-sky-700", before: "text-sky-600", after: "text-sky-700" },
+      ],
+      accepted: [
+        { token: "text-white", before: "text-white", after: "text-white" },
+      ],
+      failed: [],
+    });
+  });
+
+  it("maps changed lines to their corresponding base lines across shifted diff hunks", () => {
+    const diff = [
+      "@@ -5,0 +6,2 @@",
+      "@@ -40 +42 @@ export function Card() {",
+      "@@ -50,2 +52,0 @@",
+      "@@ -60 +60,2 @@",
+    ].join("\n");
+    const map = changedLineMap(diff);
+    expect(map.get(6)).toBeNull();
+    expect(map.get(7)).toBeNull();
+    expect(map.get(42)).toBe(40);
+    expect(map.has(52)).toBe(false);
+    expect(map.get(60)).toBe(60);
+    expect(map.get(61)).toBeNull();
+  });
+});
+
 describe("per-visual figure gates", () => {
   it("selects a single source line without losing its inventory index", async () => {
     const { selectVisuals } = await import("../../scripts/figure-gates/audit.cjs");
@@ -208,4 +484,17 @@ it("keeps an exception recorded at the released baseline's base when a run uses 
   expect(matchException([exception], { ...query, bases: ["newer", "released"] })).toBe(exception);
   expect(matchException([exception], { ...query, bases: ["newer", "released"], value: 1.2 })).toBeNull();
   expect(matchException([exception], { ...query, bases: ["released"], finding: { ...finding, theme: "light" } })).toBeNull();
+});
+
+it("accepts a changed accessible name in an interactive embed only where a reviewer recorded it", async () => {
+  const { onlyAcceptedNames } = await import("../../scripts/figure-gates/released.cjs");
+  const was = { name: "Lab", strings: [["figcaption", "Program"]], aria: [[["aria-label", "Lab"]], [["aria-checked", "false"]]] };
+  const renamed = { ...was, aria: [[["aria-label", "Lab: slices"]], [["aria-checked", "false"]]] };
+  const accepted = (attribute: string, value: string) => attribute === "aria-label" && value === "Lab: slices";
+  expect(onlyAcceptedNames(renamed, was, accepted)).toBe(true);
+  expect(onlyAcceptedNames(renamed, was, () => false)).toBe(false);
+  expect(onlyAcceptedNames({ ...renamed, strings: [["figcaption", "Other"]] }, was, accepted)).toBe(false);
+  expect(onlyAcceptedNames({ ...renamed, aria: [...renamed.aria, [["aria-hidden", "true"]]] }, was, accepted)).toBe(false);
+  expect(onlyAcceptedNames({ ...was, aria: [[["aria-label", "Lab"]], [["aria-checked", "true"]]] }, was, accepted)).toBe(false);
+  expect(onlyAcceptedNames(undefined, was, accepted)).toBe(false);
 });

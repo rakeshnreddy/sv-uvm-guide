@@ -56,7 +56,7 @@ Four terms the rest of the page uses:
   caption="Two threads in tb_top call write_word. Each call's actual argument (8'h35, 8'h07) is copied into the formal argument value. write_word is automatic, so each running call, or activation, gets its own copy of the arguments and locals. A static task would share one copy; Lifetime, below, shows what that breaks."
   cellWidth={110}
   cellHeight={56}
-  gapX={64}
+  gapX={84}
   gapY={48}
   nodes={[
     { id: "tb", label: "tb_top (caller)", kind: "generic", role: "testbench", col: 0, row: 0, colSpan: 1, rowSpan: 2, container: true },
@@ -496,7 +496,7 @@ Every formal argument has a direction (§13.3, §13.5):
   caption="How caller variables connect to subroutine formals. input copies values into the subroutine at the call; output copies values back to the caller at return; inout copies in at the call and copies out at return. ref and const ref alias the caller's variable directly without copying, so their line has no arrow: v_ref and d are one variable under two names. The const ref row uses sum_bytes(frame), from ref and const ref below."
   cellWidth={136}
   cellHeight={54}
-  gapX={72}
+  gapX={88}
   gapY={36}
   spreadAnchors={true}
   nodes={[

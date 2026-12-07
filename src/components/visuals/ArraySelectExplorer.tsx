@@ -461,16 +461,42 @@ function PartMode({ initialCase, initialSlider }: { initialCase: string; initial
 /* query mode                                                          */
 /* ------------------------------------------------------------------ */
 
+/*
+ * Query mode, drawn to DESIGN.md section 14. Each dimension is an object on an opaque card base: neutral glass at
+ * rest (no role, so no hue), and the chosen one lifted out of the row as the focal part. A dimension number is chosen,
+ * so the chosen column takes cyan (selected), at full strength, with a 2 px outline, the raised shadow and a glow.
+ * Keys and indices have no protected meaning, so their chips are neutral objects told apart by their words; a chip that
+ * belongs to the chosen dimension takes the cyan outline wherever it is drawn (the queues under the keys of exp_by_id
+ * are dimension 2 but sit in the rows of dimension 1).
+ */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const CYAN_BODY = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+/** A part at rest: lit rim and a soft shadow (offset 3). */
+const RESTING = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part: raised (offset 7) with a soft glow in its own hue. */
+const FOCAL =
+  "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-cyan)/var(--fig-glow))]";
+
 function DimColumn({ title, active, children }: { title: string; active: boolean; children: React.ReactNode }) {
   return (
-    <div className={cn("min-w-0 rounded-lg border p-2", active ? "border-fig-cyan bg-fig-cyan-fill" : "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]")}>
+    <div
+      data-fig-focus={active ? "dimension" : undefined}
+      // The 2 px outline of the chosen column takes 1 px of its padding, so both columns keep one size.
+      className={cn("min-w-0 rounded-lg bg-card", active ? ["border-2 border-fig-cyan p-[7px]", CYAN_BODY, FOCAL] : ["border border-fig-generic p-2", QUIET_BODY, RESTING])}
+    >
       <p className={cn("mb-1 font-mono text-xs [font-variant-ligatures:none]", active ? "font-semibold text-foreground" : "text-muted-foreground")}>{title}</p>
       {children}
     </div>
   );
 }
 
-const chip = "inline-flex min-w-8 items-center justify-center rounded border border-fig-generic bg-card px-1.5 py-0.5 font-mono text-xs [font-variant-ligatures:none]";
+/** An index, key or packed range: a small neutral object (lit rim, a 1 px shadow). */
+const chip =
+  "inline-flex min-w-8 items-center justify-center rounded border border-fig-generic bg-card px-1.5 py-0.5 font-mono text-xs [font-variant-ligatures:none] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_1px_2px_-1px_hsl(var(--fig-obj-shadow))]";
+/** A dimension with no elements: a hollow dashed chip, flat, because there is no object. */
+const emptyChip = "inline-flex min-w-8 items-center justify-center rounded border border-dashed border-fig-generic px-1.5 py-0.5 font-mono text-xs [font-variant-ligatures:none]";
+/** An index, key or range of the chosen dimension: the same object with the cyan (selected) outline. */
+const chosenChip = cn(chip, "border-fig-cyan");
 
 /** Nested columns, slowest-varying dimension first. The chosen dimension is outlined; nothing here shows a query result. */
 function QueryLayout({ target, dimension }: { target: QueryTarget; dimension: number }) {
@@ -488,12 +514,13 @@ function QueryLayout({ target, dimension }: { target: QueryTarget; dimension: nu
   const last = target.dims.length - 1;
   const content = (k: number): React.ReactNode => {
     const d = target.dims[k];
-    if (d.kind === "fixed" && d.packed) return <span className={chip}>{packedChip(k)} 32 bits</span>;
+    const own = dimension === k + 1 ? chosenChip : chip;
+    if (d.kind === "fixed" && d.packed) return <span className={own}>{packedChip(k)} 32 bits</span>;
     if (d.kind === "fixed") {
       return (
         <div className="flex flex-wrap gap-1">
           {rangeIndices(d.range).map((i) => (
-            <span key={i} className={chip}>
+            <span key={i} className={own}>
               [{i}]
             </span>
           ))}
@@ -502,11 +529,11 @@ function QueryLayout({ target, dimension }: { target: QueryTarget; dimension: nu
     }
     if (d.kind === "queue") {
       if (d.size === null) return <span className="text-xs text-muted-foreground">varies per key: see the rows</span>;
-      if (d.size === 0) return <span className={cn(chip, "border-dashed")}>empty</span>;
+      if (d.size === 0) return <span className={emptyChip}>empty</span>;
       return (
         <div className="flex flex-wrap gap-1">
           {Array.from({ length: d.size }, (_, i) => (
-            <span key={i} className={chip}>
+            <span key={i} className={own}>
               [{i}]{target.values ? ` ${target.values[i]}` : ""}
             </span>
           ))}
@@ -514,7 +541,7 @@ function QueryLayout({ target, dimension }: { target: QueryTarget; dimension: nu
       );
     }
     const keys = d.keys ?? [];
-    if (!keys.length) return <span className={cn(chip, "border-dashed")}>no keys</span>;
+    if (!keys.length) return <span className={emptyChip}>no keys</span>;
     return (
       <ul className="space-y-1 text-xs">
         <li className="text-muted-foreground">⋮ (no smaller keys)</li>
@@ -522,12 +549,12 @@ function QueryLayout({ target, dimension }: { target: QueryTarget; dimension: nu
           <React.Fragment key={key}>
             {n > 0 && key - keys[n - 1] > 1 ? <li className="text-muted-foreground">⋮ (gap: no keys {keys[n - 1] + 1} to {key - 1})</li> : null}
             <li className="flex flex-wrap items-center gap-1">
-              <span className={cn(chip, "border-violet-500/60 bg-violet-500/10")}>key {key}</span>
+              <span className={own}>key {key}</span>
               {target.rows ? (
                 <>
                   <span aria-hidden>→</span>
                   {Array.from({ length: target.rows.find((r) => r.key === key)?.length ?? 0 }, (_, i) => (
-                    <span key={i} className={cn(chip, dimension === 2 && "border-cyan-500")}>
+                    <span key={i} className={dimension === 2 ? chosenChip : chip}>
                       [{i}] {packedChip(last)}
                     </span>
                   ))}
@@ -541,7 +568,7 @@ function QueryLayout({ target, dimension }: { target: QueryTarget; dimension: nu
     );
   };
   return (
-    <div role="group" aria-label={`${target.declText}: dimensions as nested columns, dimension 1 first`} className="fig-stage !p-0 grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+    <div role="group" aria-label={`${target.declText}: dimensions as nested columns, dimension 1 first`} data-fig-art className="fig-stage !p-0 grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
       {target.dims.map((_, k) => (target.rows && k === 1 ? (
         <DimColumn key={k} title={dimTitle(k)} active={dimension === k + 1}>
           <span className="text-xs text-muted-foreground">ragged rows: {target.rows.map((r) => `key ${r.key} holds ${r.length}`).join(", ")}</span>

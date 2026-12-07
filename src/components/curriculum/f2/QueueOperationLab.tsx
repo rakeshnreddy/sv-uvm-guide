@@ -24,7 +24,7 @@ import {
 } from "@/lib/systemverilog-array-model";
 import { cn } from "@/lib/utils";
 
-import { DiagnosticChips, ElementStrip } from "./DynamicStructureVisualizer";
+import { DiagnosticChips, ElementStrip, FIG_WELL_ON_CARD, QUIET_GLASS } from "./DynamicStructureVisualizer";
 
 interface Preset {
   id: string;
@@ -147,9 +147,9 @@ function MixedStepView({ run, playback }: { run: QueueProgramRun; playback: Play
         stepNoun="Queue step"
         describeStep={(k) => (k === 0 ? "start" : run.steps[k - 1].result.code)}
       />
-      <div className="space-y-2 rounded-xl border border-border bg-card p-3">
+      <div className={cn("space-y-2 rounded-xl !p-3", FIG_WELL_ON_CARD)} data-fig-art="">
         <p className="font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">{step ? step.result.code : "int q[$] = '{1, 2, 3};"}</p>
-        <ElementStrip name="q" values={values} changed={step?.result.changedIndices} />
+        <ElementStrip name="q" values={values} changed={step?.result.changedIndices} focus />
         {step?.result.returned ? (
           <p className="font-mono text-sm text-foreground [font-variant-ligatures:none]">
             {step.result.returned.label} = {formatElem(step.result.returned.value as SvElem)}
@@ -158,8 +158,9 @@ function MixedStepView({ run, playback }: { run: QueueProgramRun; playback: Play
         {step ? (
           step.shifts.length ? (
             <ul aria-label="Index shifts" className="flex flex-wrap gap-1.5">
+              {/* A move has no protected colour: neutral glass, told apart by its words. */}
               {step.shifts.map((sh) => (
-                <li key={`${sh.from}-${sh.to}`} className="rounded-md border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 font-mono text-xs text-amber-900 [font-variant-ligatures:none] dark:text-amber-100">
+                <li key={`${sh.from}-${sh.to}`} className={cn("rounded-md border px-1.5 py-0.5 font-mono text-xs text-foreground [font-variant-ligatures:none]", QUIET_GLASS)}>
                   {formatElem(sh.value)}: [{sh.from}] → [{sh.to}]
                 </li>
               ))}
@@ -265,45 +266,55 @@ export function QueueOperationLab({ initialScenario }: QueueOperationLabProps = 
     }),
   ];
 
+  const diverges = comparison.firstDivergence >= 0 && comparison.firstDivergence < comparison.steps.length;
   const results = (
-    <div className="space-y-3">
+    <div className="space-y-3" data-fig-art="">
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
-        <div className="rounded-xl border border-border bg-card p-3">
+        <div className={cn("rounded-xl !p-3", FIG_WELL_ON_CARD)}>
           <p className="mb-2 text-label text-muted-foreground">Final · int q[$]</p>
           <ElementStrip name="q" values={comparison.unboundedFinal} />
         </div>
-        <div className="rounded-xl border border-amber-500/50 bg-amber-500/[0.05] p-3">
+        <div className={cn("rounded-xl !p-3", FIG_WELL_ON_CARD)}>
           <p className="mb-2 text-label text-muted-foreground">
             Final · int bq[$:{n}] · {comparison.warnings} warning{comparison.warnings === 1 ? "" : "s"}
           </p>
-          <ElementStrip name="bq" values={comparison.boundedFinal} bound={n} />
+          {/* With no divergence there is no step to point at: the final bounded queue is then the figure's point. */}
+          <ElementStrip name="bq" values={comparison.boundedFinal} bound={n} focus={!diverges} />
         </div>
       </div>
       <ol className="space-y-2" aria-label="Step-by-step comparison">
-        {comparison.steps.map((s, i) => (
-          <li
-            key={i}
-            aria-current={i === comparison.firstDivergence ? "step" : undefined}
-            className={cn(
-              "space-y-2 rounded-xl border p-3",
-              i === comparison.firstDivergence ? "border-amber-500/70 bg-amber-500/10" : "border-border/70 bg-background/40",
-            )}
-          >
-            <p className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-semibold text-muted-foreground">Step {i + 1}</span>
-              <code className="font-mono text-foreground [font-variant-ligatures:none]">{opSuffix(s.op).replace(/^\./, "")}</code>
-              {i === comparison.firstDivergence ? <span className="rounded bg-amber-500/25 px-1.5 py-0.5 text-label text-amber-900 dark:text-amber-100">◆ first divergence</span> : null}
-              {!s.diverged ? <span className="text-muted-foreground">= same contents</span> : <span className="text-amber-800 dark:text-amber-200">≠ contents differ</span>}
-            </p>
-            <ElementStrip name="q" values={s.unbounded.after.values} changed={s.unbounded.changedIndices} />
-            <ElementStrip name="bq" values={s.bounded.after.values} changed={s.bounded.changedIndices} bound={n} discarded={s.bounded.discarded} />
-            <DiagnosticChips diagnostics={s.bounded.diagnostics} />
-            <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">bq: </strong>
-              {s.bounded.why} ({s.bounded.clause})
-            </p>
-          </li>
-        ))}
+        {comparison.steps.map((s, i) => {
+          const first = i === comparison.firstDivergence;
+          return (
+            <li
+              key={i}
+              aria-current={first ? "step" : undefined}
+              data-fig-focus={first ? "first-divergence" : undefined}
+              className={cn(
+                "space-y-2 rounded-xl",
+                // The cursor sits on the first divergence (cyan, as on a waveform viewer): a heavier outline, raised and glowing.
+                // Every other step is a well whose strips rest.
+                first
+                  ? "border-2 border-fig-cyan bg-card p-[11px] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-4px_hsl(var(--fig-cyan)/var(--fig-glow))]"
+                  : [FIG_WELL_ON_CARD, "!p-3"],
+              )}
+            >
+              <p className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-muted-foreground">Step {i + 1}</span>
+                <code className="font-mono text-foreground [font-variant-ligatures:none]">{opSuffix(s.op).replace(/^\./, "")}</code>
+                {first ? <span className="rounded bg-fig-cyan-fill px-1.5 py-0.5 text-label text-fig-cyan-text">◆ first divergence</span> : null}
+                {!s.diverged ? <span className="text-muted-foreground">= same contents</span> : <span className="text-fig-rose-text">≠ contents differ</span>}
+              </p>
+              <ElementStrip name="q" values={s.unbounded.after.values} changed={s.unbounded.changedIndices} rest={!first} />
+              <ElementStrip name="bq" values={s.bounded.after.values} changed={s.bounded.changedIndices} bound={n} discarded={s.bounded.discarded} rest={!first} />
+              <DiagnosticChips diagnostics={s.bounded.diagnostics} />
+              <p className="text-xs text-muted-foreground">
+                <strong className="text-foreground">bq: </strong>
+                {s.bounded.why} ({s.bounded.clause})
+              </p>
+            </li>
+          );
+        })}
       </ol>
     </div>
   );
@@ -317,6 +328,7 @@ export function QueueOperationLab({ initialScenario }: QueueOperationLabProps = 
         summary="Predict the final queue and the popped value before anything runs. Then step through the calls and watch which items change index."
         fidelity="model"
         assumptions={MIXED_ASSUMPTIONS}
+        className="fig-panel"
       >
         <div className="space-y-4" data-testid="queue-operation-lab">
           <SegmentedControl label="Scenario" options={SCENARIO_OPTIONS} value={presetId} onChange={choosePreset} />
@@ -338,6 +350,7 @@ export function QueueOperationLab({ initialScenario }: QueueOperationLabProps = 
       summary="The same program runs on an unbounded queue and on a bounded one. Predict what the bounded queue keeps, then compare the two step by step."
       fidelity="model"
       assumptions={ASSUMPTIONS}
+      className="fig-panel"
     >
       <div className="space-y-4" data-testid="queue-operation-lab">
         <SegmentedControl label="Scenario" options={SCENARIO_OPTIONS} value={presetId} onChange={choosePreset} />

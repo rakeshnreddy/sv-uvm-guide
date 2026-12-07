@@ -52,6 +52,21 @@ function matchException(exceptions, { gate, lesson, bases, finding, value }) {
   ) || null;
 }
 
+// True when two captures of one embed's words differ only in accessible-name
+// values that a reviewer accepted (for example a region renamed so that two
+// embeds of one component stop sharing a name). `accepted(attribute, value)`
+// answers for one changed attribute. Any other difference still fails G2.
+function onlyAcceptedNames(now, was, accepted) {
+  if (!now || !was || now.name !== was.name ||
+    JSON.stringify(now.strings) !== JSON.stringify(was.strings) ||
+    now.aria?.length !== was.aria?.length) return false;
+  return now.aria.every((attributes, index) => {
+    const before = was.aria[index];
+    return attributes.length === before.length && attributes.every(([attribute, value], at) =>
+      attribute === before[at][0] && (value === before[at][1] || accepted(attribute, value)));
+  });
+}
+
 function releaseStatus(gates, findings, baseline, visual) {
   const byKey = new Map(baseline.map(finding => [key(finding), finding]));
   const seen = new Set(findings.map(key));
@@ -81,4 +96,4 @@ function writeReleasedBaseline(file, { lesson, base, head, gates, findings, deci
   return true;
 }
 
-module.exports = { matchException, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline };
+module.exports = { matchException, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline };

@@ -1,6 +1,9 @@
 
 import { test, expect } from '@playwright/test';
 import { curriculumData } from '../../src/lib/curriculum-data';
+import { abortPrefetches } from './utils/navigation';
+
+test.beforeEach(async ({ page }) => abortPrefetches(page));
 
 test('should successfully load all curriculum pages and have correct titles', async ({ page }) => {
   test.setTimeout(300000); // 5 minute timeout for this long-running test

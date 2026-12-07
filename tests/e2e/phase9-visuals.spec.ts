@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { clickUntil } from './utils/navigation';
 
 test.describe('Phase 9 Visualizations', () => {
 
@@ -29,8 +30,10 @@ test.describe('Phase 9 Visualizations', () => {
         // Start the challenge and answer the first prompt
         const startButton = page.getByRole('button', { name: 'Start Challenge' });
         await expect(startButton).toBeVisible();
-        await startButton.click();
-        await page.getByRole('button', { name: /^Active/i }).click();
+        // The games are client islands: clickUntil repeats a click that lands before they hydrate.
+        const active = page.getByRole('button', { name: /^Active/i });
+        await clickUntil(startButton, () => active.isVisible(), () => expect(active).toBeVisible({ timeout: 5000 }));
+        await active.click();
         await expect(page.getByText('Correct!')).toBeVisible();
     });
 
@@ -41,9 +44,12 @@ test.describe('Phase 9 Visualizations', () => {
         await expect(explorer).toBeVisible();
 
         // Pick an ordering method: sort() is a void method that reorders data in place (§7.12.2).
-        await explorer.getByRole('radiogroup', { name: 'Method family' }).getByRole('radio', { name: 'Reorder (void, in place)' }).click();
         const sortMethod = explorer.getByRole('radiogroup', { name: 'Method', exact: true }).getByRole('radio', { name: 'sort()', exact: true });
-        await expect(sortMethod).toHaveAttribute('aria-checked', 'true');
+        await clickUntil(
+            explorer.getByRole('radiogroup', { name: 'Method family' }).getByRole('radio', { name: 'Reorder (void, in place)' }),
+            async () => (await sortMethod.count()) > 0 && (await sortMethod.getAttribute('aria-checked')) === 'true',
+            () => expect(sortMethod).toHaveAttribute('aria-checked', 'true', { timeout: 5000 }),
+        );
 
         // Predict first, then the model reveals the result.
         await explorer.getByRole('radio', { name: "data = '{4, 8, 8, 15, 15, 23, 99, 200}", exact: true }).check();
@@ -58,13 +64,14 @@ test.describe('Phase 9 Visualizations', () => {
     test('MailboxSemaphoreGame in F3D renders and switches modes', async ({ page }) => {
         await page.goto('/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc');
 
-        const game = page.getByRole('region', { name: 'Mailbox and semaphore lab' });
+        // The lesson has more than one copy of the lab; the first is the full one with the Lab picker.
+        const game = page.getByRole('region', { name: 'Mailbox and semaphore lab' }).first();
         await expect(game).toBeVisible();
 
         // Switch the lab to mailbox mode.
         const labPicker = game.getByRole('radiogroup', { name: 'Lab' });
-        await labPicker.getByRole('radio', { name: 'Mailbox', exact: true }).click();
-        await expect(labPicker.getByRole('radio', { name: 'Mailbox', exact: true })).toHaveAttribute('aria-checked', 'true');
+        const mailbox = labPicker.getByRole('radio', { name: 'Mailbox', exact: true });
+        await clickUntil(mailbox, async () => (await mailbox.getAttribute('aria-checked')) === 'true', () => expect(mailbox).toHaveAttribute('aria-checked', 'true', { timeout: 5000 }));
         await expect(game.getByRole('heading', { name: 'Mailboxes: bounded queues that block' })).toBeVisible();
 
         // Scripted run on new(2): messages 0 and 1 fill the mailbox, so put(2) waits for the consumer's first get at 10 ns.

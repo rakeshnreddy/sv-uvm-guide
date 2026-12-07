@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { clickUntil } from './utils/navigation';
 
 test.describe('Tier 1 F2 micro-lessons', () => {
   test('F2A data type explorer and quiz respond to interactions', async ({ page }) => {
@@ -10,8 +11,9 @@ test.describe('Tier 1 F2 micro-lessons', () => {
 
     // An undriven net floats at z; activating a bit cycles 0 -> 1 -> x -> z.
     const typePicker = explorer.getByRole('radiogroup', { name: 'Data type' });
-    await typePicker.getByRole('radio', { name: 'wire [3:0]' }).click();
-    await expect(typePicker.getByRole('radio', { name: 'wire [3:0]' })).toHaveAttribute('aria-checked', 'true');
+    // The explorer is a client island: clickUntil repeats a click that lands before it hydrates.
+    const wire = typePicker.getByRole('radio', { name: 'wire [3:0]' });
+    await clickUntil(wire, async () => (await wire.getAttribute('aria-checked')) === 'true', () => expect(wire).toHaveAttribute('aria-checked', 'true', { timeout: 5000 }));
     await expect(explorer.getByTestId('property-family')).toHaveText('Net');
     await expect(explorer.getByTestId('value-readout')).toContainText("4'bzzzz");
     const msb = explorer.getByRole('group', { name: 'wire [3:0] bits' }).getByRole('button').first();
@@ -56,15 +58,17 @@ test.describe('Tier 1 F2 micro-lessons', () => {
   test('F2B dynamic structures explorer responds to interactions', async ({ page }) => {
     await page.goto('/curriculum/T1_Foundational/F2B_Dynamic_Structures/');
 
-    const lab = page.getByRole('region', { name: 'Container lab' });
+    // The lesson has four container labs; each region is named by what it shows.
+    const lab = page.getByRole('region', { name: 'Container lab: dynamic array, queue, associative array' });
     await expect(lab).toBeVisible();
     const structure = lab.getByRole('radiogroup', { name: 'Structure' });
     const operations = lab.getByRole('group', { name: 'Operations' });
 
     // Dynamic array: new[N](old) copies the old elements and pads with the 4-state default x (§7.5.1).
     await expect(lab.getByRole('group', { name: 'buffer: [0] 0, [1] 10, [2] 20, [3] 30' })).toBeVisible();
-    await operations.getByRole('button', { name: 'buffer = new[6](buffer)' }).click();
-    await lab.getByRole('radio', { name: "'{x, x}", exact: true }).check();
+    const padded = lab.getByRole('radio', { name: "'{x, x}", exact: true });
+    await clickUntil(operations.getByRole('button', { name: 'buffer = new[6](buffer)' }), () => padded.isVisible(), () => expect(padded).toBeVisible({ timeout: 5000 }));
+    await padded.check();
     await lab.getByRole('button', { name: 'Lock in prediction' }).click();
     await expect(lab).toContainText('Correct. The old elements are copied and the rest is padded with the type default');
     await lab.getByRole('button', { name: /Apply and continue/ }).click();

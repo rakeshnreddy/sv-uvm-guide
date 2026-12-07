@@ -6,6 +6,7 @@ import {
   type Topic,
 } from '../../src/lib/curriculum-data';
 import { lessonBreadcrumbs } from '../../src/lib/curriculum/lesson-context';
+import { abortPrefetches, followLink } from './utils/navigation';
 
 type TopicRoute = {
   tierSlug: string;
@@ -69,6 +70,8 @@ const expectRouteToLoad = async (page: Page, href: string, expectedTitle?: strin
 };
 
 test.describe('comprehensive curriculum navigation', () => {
+  test.beforeEach(async ({ page }) => abortPrefetches(page));
+
   test('pretty curriculum URLs render the canonical lesson content', async ({ page }) => {
     test.setTimeout(5 * 60 * 1000);
 
@@ -129,9 +132,9 @@ test.describe('comprehensive curriculum navigation', () => {
           const navLink = page.locator(`main nav a[href="${targetHref}"]`).first();
           await expect(navLink, `${href} should link to ${targetHref}`).toBeVisible();
 
-          await navLink.click();
+          // A click on a long lesson that lands before hydration can be lost; followLink repeats it.
+          await followLink(page, navLink, new RegExp(`${targetHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
           await page.waitForLoadState('domcontentloaded');
-          await expect(page, `${href} should navigate to ${targetHref}`).toHaveURL(targetHref);
 
           await page.goBack({ waitUntil: 'domcontentloaded' });
           await expect(page, `${targetHref} should go back to ${href}`).toHaveURL(href);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Grid, OrbitControls, Text } from "@react-three/drei";
@@ -29,28 +30,80 @@ import {
 } from "@/lib/systemverilog-array-model";
 import { cn } from "@/lib/utils";
 
-import { ContainerControls, ContainerStateView, OpResultPanel } from "./DynamicStructureVisualizer";
+import { ContainerControls, ContainerStateView, FIG_WELL, OpResultPanel } from "./DynamicStructureVisualizer";
 import { MemBlockMode, TOUCH_BUTTONS, type MemBlockCaseId } from "./MemBlockScene";
 
 // ---- 3D materials ----------------------------------------------------------
 
-const materials = {
-  value: new THREE.MeshStandardMaterial({ color: 0x0891b2, roughness: 0.5 }),
-  unknown: new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.5 }),
-  key: new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.5 }),
-  highlight: new THREE.MeshStandardMaterial({ color: 0xdb2777, emissive: 0xc11767 }),
-};
+/**
+ * The cubes take the figure colours of the 2D strip, read from the theme tokens: an element is a multi-bit
+ * value (indigo), x is rose, the element an operation just wrote is cyan and lit (it also stands higher),
+ * keys and the iterator have no protected meaning (neutral; the key `key` points at stands higher).
+ */
+const FALLBACK = { value: 0x818cf8, unknown: 0xf43f5e, changed: 0x22d3ee, key: 0x94a3b8, iter: 0xe2e8f0, label: 0xf1f5f9, grid: 0x334155 };
+
+/** Reads an HSL triplet token (e.g. "234 89% 72%") into a THREE colour; jsdom and SSR use the fallback. */
+function tokenColour(name: string, fallback: number): THREE.Color {
+  const colour = new THREE.Color(fallback);
+  if (typeof window === "undefined") return colour;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const m = raw.match(/^([\d.]+)\s+([\d.]+)%\s+([\d.]+)%/);
+  if (m) colour.setHSL(Number(m[1]) / 360, Number(m[2]) / 100, Number(m[3]) / 100, THREE.SRGBColorSpace);
+  return colour;
+}
+
+interface SceneColours {
+  value: THREE.MeshStandardMaterial;
+  unknown: THREE.MeshStandardMaterial;
+  changed: THREE.MeshStandardMaterial;
+  key: THREE.MeshStandardMaterial;
+  iter: THREE.MeshStandardMaterial;
+  label: string;
+  grid: string;
+}
+
+/** One set of materials per theme, disposed when the theme changes. */
+function useSceneColours(theme: string | undefined): SceneColours {
+  const colours = useMemo(() => {
+    // A cube is a lit body: on the dark well the hue's light stroke value, on the light well its pale body value
+    // (DESIGN.md section 14, --fig-<hue>-body), each lit from within a little so the shaded faces keep the hue.
+    const hue = (name: string, fallback: number) => tokenColour(theme === "light" ? `--fig-${name}-body` : `--fig-${name}`, fallback);
+    const changed = hue("cyan", FALLBACK.changed);
+    const body = (c: THREE.Color) => ({ color: c, emissive: c.clone().multiplyScalar(0.25), roughness: 0.45 });
+    return {
+      value: new THREE.MeshStandardMaterial(body(hue("indigo", FALLBACK.value))),
+      unknown: new THREE.MeshStandardMaterial(body(hue("rose", FALLBACK.unknown))),
+      changed: new THREE.MeshStandardMaterial({ color: changed, emissive: changed.clone().multiplyScalar(0.45), roughness: 0.35 }),
+      key: new THREE.MeshStandardMaterial({ color: tokenColour("--fig-slate", FALLBACK.key), roughness: 0.6 }),
+      iter: new THREE.MeshStandardMaterial({ color: tokenColour("--muted-foreground", FALLBACK.iter), roughness: 0.5 }),
+      label: `#${tokenColour("--foreground", FALLBACK.label).getHexString(THREE.SRGBColorSpace)}`,
+      grid: `#${tokenColour("--border", FALLBACK.grid).getHexString(THREE.SRGBColorSpace)}`,
+    };
+  }, [theme]);
+  useEffect(
+    () => () => {
+      for (const m of [colours.value, colours.unknown, colours.changed, colours.key, colours.iter]) m.dispose?.();
+    },
+    [colours],
+  );
+  return colours;
+}
 
 const fixedColors = [0x0891b2, 0xbe185d, 0x059669, 0xb45309, 0x5b21b6, 0x4d7c0f, 0x9f1239, 0x1d4ed8];
 
-function Cube({ position, material, label }: { position: [number, number, number]; material: THREE.Material; label?: string }) {
+/** Cubes sit 1.5 apart; the row is centred on the origin, where the camera looks. */
+const PITCH = 1.5;
+/** A cube in a state (just written, or the key the iterator is on) stands this much higher. */
+const LIFT = 0.35;
+
+function Cube({ position, material, label, labelColour }: { position: [number, number, number]; material: THREE.Material; label?: string; labelColour: string }) {
   return (
     <group>
       <mesh position={position} material={material}>
         <boxGeometry args={[1, 1, 1]} />
       </mesh>
       {label ? (
-        <Text position={[position[0], position[1] + 0.8, position[2]]} fontSize={0.4} color="white" anchorX="center" anchorY="bottom">
+        <Text position={[position[0], position[1] + 0.8, position[2]]} fontSize={0.42} color={labelColour} anchorX="center" anchorY="bottom">
           {label}
         </Text>
       ) : null}
@@ -58,30 +111,37 @@ function Cube({ position, material, label }: { position: [number, number, number
   );
 }
 
-function ElementRow3D({ values, changed = [] }: { values: SvElem[]; changed?: number[] }) {
+function ElementRow3D({ values, changed = [], colours }: { values: SvElem[]; changed?: number[]; colours: SceneColours }) {
   return (
-    <group position={[-(values.length * 1.5) / 2, 0, 0]}>
-      {values.map((v, i) => (
-        <Cube
-          key={i}
-          position={[i * 1.5, 0, 0]}
-          material={changed.includes(i) ? materials.highlight : v === "X" ? materials.unknown : materials.value}
-          label={`[${i}] ${formatElem(v)}`}
-        />
-      ))}
+    <group position={[-((values.length - 1) * PITCH) / 2, 0, 0]}>
+      {values.map((v, i) => {
+        const wrote = changed.includes(i);
+        return (
+          <Cube
+            key={i}
+            position={[i * PITCH, wrote ? LIFT : 0, 0]}
+            material={wrote ? colours.changed : v === "X" ? colours.unknown : colours.value}
+            label={`[${i}] ${formatElem(v)}`}
+            labelColour={colours.label}
+          />
+        );
+      })}
     </group>
   );
 }
 
-function AssocRow3D({ state }: { state: AssocArrayState }) {
+function AssocRow3D({ state, colours }: { state: AssocArrayState; colours: SceneColours }) {
   return (
-    <group position={[-(state.entries.length * 2) / 2, 0, 0]}>
-      {state.entries.map((e, i) => (
-        <group key={String(e.key)}>
-          <Cube position={[i * 2, 1.5, 0]} material={e.key === state.iter ? materials.highlight : materials.key} label={formatAssocKey(e.key)} />
-          <Cube position={[i * 2, 0, 0]} material={e.value === "X" ? materials.unknown : materials.value} label={formatElem(e.value)} />
-        </group>
-      ))}
+    <group position={[-((state.entries.length - 1) * 2) / 2, 0, 0]}>
+      {state.entries.map((e, i) => {
+        const iter = e.key === state.iter;
+        return (
+          <group key={String(e.key)}>
+            <Cube position={[i * 2, 1.5 + (iter ? LIFT : 0), 0]} material={iter ? colours.iter : colours.key} label={formatAssocKey(e.key)} labelColour={colours.label} />
+            <Cube position={[i * 2, 0, 0]} material={e.value === "X" ? colours.unknown : colours.value} label={formatElem(e.value)} labelColour={colours.label} />
+          </group>
+        );
+      })}
     </group>
   );
 }
@@ -238,6 +298,8 @@ interface SystemVerilog3DVisualizerProps {
 export function SystemVerilog3DVisualizer({ className, height = 420, initialScene, syncSceneToUrl = true, initialMemCase }: SystemVerilog3DVisualizerProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { resolvedTheme } = useTheme();
+  const colours = useSceneColours(resolvedTheme);
 
   const [mode, setMode] = useState<Mode>(() => {
     const q = syncSceneToUrl ? searchParams?.get("scene") : null;
@@ -334,7 +396,12 @@ export function SystemVerilog3DVisualizer({ className, height = 420, initialScen
     mode === "fixed" ? (
       <PackedArray2D packed={packedDims} unpacked={unpackedDims} highlight={activeHighlight} />
     ) : current ? (
-      <ContainerStateView state={current} result={lastResult} />
+      // The same strip as the container lab; it is the focal part. When the grid has two columns (656 px: two 320 px
+      // columns and the gap) the strip is drawn a size larger, to suit the wider screen. In either layout the well hugs
+      // the strip.
+      <div className="[@container(min-width:656px)]:[zoom:1.25]">
+        <ContainerStateView state={current} result={lastResult} focus={view === "2d"} />
+      </div>
     ) : null;
 
   return (
@@ -378,24 +445,40 @@ export function SystemVerilog3DVisualizer({ className, height = 420, initialScen
         {mode === "mem" ? (
           <MemBlockMode view={view} height={height} initialCase={initialMemCase} />
         ) : (
-          <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))]">
+          <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] [container-type:inline-size]">
             <div
               data-testid="sv-3d-viewport"
               role={view === "3d" ? "img" : undefined}
               aria-label={view === "3d" ? `3D view. ${stateSummary}` : undefined}
-              className={cn("fig-stage !p-0 relative min-w-0 overflow-hidden rounded-xl border border-fig-generic", view === "3d" ? "cursor-move bg-code-surface" : "!p-3 bg-[hsl(var(--fig-well))]")}
+              data-fig-art=""
+              data-fig-focus={view === "3d" ? "cubes" : undefined}
+              className={cn(
+                "relative min-w-0 overflow-hidden rounded-xl",
+                FIG_WELL,
+                // The 3D screen and the 2D screen are the same recessed well. Only the canvas needs the tall box: in 2D the
+                // well takes its strip's height and sits at the top of its row, as the container lab's wells do.
+                view === "3d" ? "!p-0 cursor-move" : mode === "fixed" ? "!p-3" : "!p-3 self-start",
+              )}
               style={view === "3d" ? { height } : undefined}
             >
               {view === "3d" ? (
                 <WebGLFallbackBoundary fallback={<div className="h-full overflow-auto bg-background p-3">{twoD}</div>}>
-                  <Canvas camera={{ position: [6, 6, 10], fov: 60 }} dpr={[1, 1.5]} frameloop="demand">
+                  {/* A container row: close enough that it fills the screen, a little to the right so the side faces show,
+                      light from the top left. The packed/unpacked block keeps its own wider view. */}
+                  <Canvas
+                    key={mode === "fixed" ? "block" : "row"}
+                    camera={mode === "fixed" ? { position: [6, 6, 10], fov: 60 } : { position: [2.6, 3.4, 8], fov: 50 }}
+                    dpr={[1, 1.5]}
+                    frameloop="demand"
+                  >
                     <ambientLight intensity={0.7} />
-                    <directionalLight position={[5, 10, 7.5]} intensity={1} />
-                    <Grid args={[50, 50]} cellColor="#444" sectionColor="#444" fadeDistance={30} infiniteGrid />
+                    <directionalLight position={[-5, 10, 7.5]} intensity={1.1} />
+                    {/* The floor sits under the cubes (their centres are at 0), so they stand on it instead of being cut by it. */}
+                    <Grid position={[0, -0.5, 0]} args={[50, 50]} cellColor={colours.grid} sectionColor={colours.grid} fadeDistance={24} infiniteGrid />
                     <OrbitControls makeDefault dampingFactor={0.1} />
-                    {mode === "dynamic" ? <ElementRow3D values={containers.dynamic.values} changed={lastResult?.changedIndices} /> : null}
-                    {mode === "queue" ? <ElementRow3D values={containers.queue.values} changed={lastResult?.changedIndices} /> : null}
-                    {mode === "assoc" ? <AssocRow3D state={containers.assoc} /> : null}
+                    {mode === "dynamic" ? <ElementRow3D values={containers.dynamic.values} changed={lastResult?.changedIndices} colours={colours} /> : null}
+                    {mode === "queue" ? <ElementRow3D values={containers.queue.values} changed={lastResult?.changedIndices} colours={colours} /> : null}
+                    {mode === "assoc" ? <AssocRow3D state={containers.assoc} colours={colours} /> : null}
                     {mode === "fixed" ? <FixedArrayView packed={packedDims} unpacked={unpackedDims} highlightLogicalIndex={activeHighlight} /> : null}
                   </Canvas>
                 </WebGLFallbackBoundary>

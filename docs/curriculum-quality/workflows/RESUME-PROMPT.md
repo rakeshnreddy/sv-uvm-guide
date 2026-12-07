@@ -5,25 +5,21 @@ after the usage reset, with Opus picked in the model menu. It replaces every ear
 that ends a week updates the dated facts in it (commits, branch heads, the order of work) before it archives
 itself; the structure stays.
 
-Current for the week that starts at the reset on 2026-12-06 05:00 UTC (2026-12-05 21:00 Pacific).
+Current for the week that starts at the reset on 2026-12-13 05:00 UTC (2026-12-12 21:00 Pacific), or for the
+rest of the week of 2026-12-06 if the owner raises the line.
 
-Facts checked on 2026-12-06 at the start of the week (the working session "Week of 2026-12-06" holds them):
-- Usage at the start: 7% all-models, 13% Fable (other projects on the account and the session that started this
-  one). The line is 50% all-models.
-- `figures/dynamic-structures` was rebased onto `9a2b0ddb` and pushed at `d6ea47c6` (was `44a5ce1c`); its worktree
-  is `wt-f2b` in the week's session scratchpad, dev server on 3210 (`.claude/launch.json`, entry `figures-f2b`).
-- The Antigravity driver was restarted on 2026-12-06 at 05:21 Pacific on the 13 tasks left (KIT-REQUESTS-17 to 24,
-  PROJECT-GUIDE-4-11, LOCAL-PATHS-SCRIPTS-1 and -2, FLASHCARDS-REMOVED-MODULES, LAB-M2-STREAM-AGENT), same 50%
-  Gemini stop. Its first run left 18 commits (KIT-OVERLAP-CI flagged, GATE-G7-SHADE-ONLY, KIT-REQUESTS-01 to 16).
-  Its branch is cut from `b8d35510`, behind the integration branch by docs commits only.
-- **Order of work changed on 2026-12-06** (the owner asked for a faster plan with less redundant work): steps 4b to
-  4e below are replaced by `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md` (figure work by kind:
-  components once, hand-drawn figures in page order, kit focal parts in one pass; backlog to zero). The owner also
-  set this session's model to Fable on 2026-12-06; workers stay on Opus.
-- Housekeeping done at the start: the stale `kit/fixes` worktree removed (its work is in checkpoint 36; the branch
-  stays until the owner deletes old branches); the old dev-server entries removed from `.claude/launch.json`. The
-  `sv-uvm-guide-deploy` worktree beside the main folder is unused by any script but holds an ignored `.dev.vars`, so
-  it stays until the owner decides.
+Facts at the stop on 2026-12-06 (17:15 Pacific):
+- Usage: 44% all-models, 54% Fable. The line was 50% all-models. Cloud sessions draw on the same limit.
+- Checkpoint 38 is live: Dynamic Structures, the first 18 Antigravity commits, the figure tracker, the
+  end-to-end fixes. Details are in the Start here block of `RESTART.md`.
+- Drawn in the cloud and waiting for review: batch 1 on `claude/sleepy-wozniak-ui21rs` (nine components) and
+  batch 2 on `figures/f2c-index-draw` (the F2C index).
+- Antigravity: commits after the first 18 on `antigravity/backlog-2026-12-04` are not reviewed; the task set of
+  2026-12-06 is not launched. Codex is out of usage until 2026-12-10 01:49 Pacific.
+- The order of work is `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md` (by kind) and the
+  "Next, in order" list of the Start here block.
+- The worktrees of the week of 2026-12-06 were in that session's scratchpad and may be gone. Recreate what you
+  need from the branches; the only dev server runs on port 3210.
 
 ---
 
@@ -35,17 +31,18 @@ this project: every earlier session is archived, and what they knew is written d
    git fetch origin
    git checkout curriculum-quality-program
    git merge --ff-only origin/curriculum-quality-program
-   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 37 is in it:
-   git merge-base --is-ancestor 8cef617a HEAD && echo ok
-   Confirm the parked branch: git ls-remote --heads origin figures/dynamic-structures   (expect d6ea47c6 or later)
+   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 38 is in it:
+   git log --oneline --grep "Checkpoint 38" -1
+   Confirm the cloud branches: git ls-remote --heads origin claude/sleepy-wozniak-ui21rs figures/f2c-index-draw
    Check the machine before anything heavy: df -h / and sysctl vm.swapusage, and that no dev server is running.
 
 2. Read, in this order:
-   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: the stop on 2026-12-04". It is
+   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: the stop on 2026-12-06". It is
      current; the older blocks are history.
+   - docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md (the plan by kind, the lanes and models).
    - docs/curriculum-quality/closure-report-2026-12-04.md (what the programme delivered and the decisions taken).
-   - docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md (the status lines at the top) and
-     reports/F2B_Dynamic_Structures.md in the same folder.
+   - docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md (the status lines at the top),
+     figure-tracker.md, and the status files of the two cloud batches on their branches.
    - DESIGN.md sections 13 and 14 and FIGURES-PLAN.md in that folder, before any drawing or review.
    - Your memory notes: closing-cost-discipline, model-allocation, machine-memory-limit, one-working-session,
      integration-hygiene.
@@ -62,33 +59,22 @@ this project: every earlier session is archived, and what they knew is written d
      these wait for me: edits to TASKS.md, deleting branches, anything irreversible or outside this project, and
      spending past the line.
 
-4. Work in this order, using multi-agent workflows (I opt in):
-   a. Dynamic Structures (the F2B index) to live as checkpoint 38, stages A to C of the Start here block.
-      A: recreate the worktree for figures/dynamic-structures, rebase it onto curriculum-quality-program, run the
-      full figure gate on F2B and the ten lessons that embed its changed components, and take the shared
-      after-captures (scripts only). B: an independent review by two reviewers who did not draw, reading the
-      shared captures: Fable for the design and truth of all 31 visuals, Opus for robustness and the whole page.
-      C: fixes grouped by component, one checker, the full gate again, heights within 4 px, before and after for
-      me, release. Planned: about 2.5M Opus tokens and about 3 Fable points.
-   b. The F2C index, then F2C flow-control, one lesson per release, about 6 points each. Do not start a lesson
-      with less than about 8 points of room under the line. Triage first (kit-drawn visuals go to the kit list),
-      one drawing job per component, capture once and share, two reviewers, one full gate before the review and
-      one after the fixes.
-   c. A released gate baseline for Operators and Expressions (about 0.3M tokens).
-   d. The kit requests in REVIEW-QUEUE.md: 28 figures with an edge label across a container border, F2D
-      tasks-functions first (1 to 2M tokens).
-   e. Then the next Tier 1 lessons in the order of section 4 of CODEX-TASK-2-2026-11-20.md, as far as the line
-      allows.
-   f. Review the Antigravity branch antigravity/backlog-2026-12-04. On 2026-12-04 I had the Antigravity CLI work
-      on seven backlog items (KIT-OVERLAP-CI, GATE-G7-SHADE-ONLY, LOCAL-PATHS-SCRIPTS, PROJECT-GUIDE-4-11,
-      FLASHCARDS-REMOVED-MODULES, KIT-REQUESTS, LAB-M2-STREAM-AGENT) as 31 small tasks, one commit each: Gemini 4
-      Neon planned and reviewed, Gemini 4 Carbon edited, and the driver
-      docs/curriculum-quality/workflows/agy-backlog.py ran the checks. Its state (summary.md, status.json, logs,
-      transcripts) is in the folder tools/agy-backlog under the Claude project directory. Review every commit
-      independently before merging it; merge the clean ones through a normal release, drop or redo the rest, and
-      list for me which TASKS.md rows that closes. This needs no browser, so it can run beside stage A. If the
-      driver is still running, leave it unless it competes for memory; a file named STOP in that state folder
-      stops it, and running the driver again resumes it.
+4. Work in this order, using multi-agent workflows (I opt in). Use the lanes of PLAN-2026-12-06.md: local
+   workers, cloud sessions, Codex and Antigravity, with the cheapest model that does each job well, and count
+   cloud sessions against the line.
+   a. The F2C index to live: fetch figures/f2c-index-draw, take the captures and the full gate on the Mac
+      (scripts only; the cloud used a newer browser), review the rendered page with two lenses on one shared
+      capture set, fix by component, gate again, heights within 4 px, before and after for me, release. About
+      3M worker tokens.
+   b. Cloud batch 1 to live the same way: each of the nine components gated with --only and captured in the
+      lessons that embed it, one review per component group. About 2M worker tokens.
+   c. Review the Antigravity commits after the first 18 on antigravity/backlog-2026-12-04, release the clean
+      ones, then launch the task set of 2026-12-06 (the command is in
+      docs/curriculum-quality/workflows/agy-backlog-2026-12-06.md). List for me which TASKS.md rows that closes.
+   d. Start cloud batch 3 (39 hand-drawn Tier 1 figures) if I have said so; otherwise ask once.
+   e. Released gate baselines for Operators and Expressions and Dynamic Structures; the 21 px tablet finding in
+      F1B; after 2026-12-10, one real figure through docs/curriculum-quality/workflows/codex-figures.py.
+   f. Then the rest of PLAN-2026-12-06.md, as far as the line allows.
    A lesson is released in the new look only when every visual in it is redesigned and independently reviewed on
    the rendered page. A gate pass alone is not a review. Figure work changes no words and no behaviour of a
    lesson.

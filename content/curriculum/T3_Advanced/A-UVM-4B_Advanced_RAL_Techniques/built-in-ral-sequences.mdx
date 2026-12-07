@@ -82,6 +82,7 @@ The diagram shows where a built-in sequence sits in the bench you will build in 
 
 <ArchitectureDiagram
   title="Where a built-in sequence runs"
+  gapX={92}
   caption="The test sets bash_seq.model = env.ral and calls start(null). Every access goes through the register model, the map's adapter and the map's sequencer, like a write() from your own test, and drv drives sel, wr, addr and wdata on the DUT's pins and samples rdata. No sequencer is passed to start()."
   nodes={[
     { id: "test", label: "uvm_test_top", sublabel: "reg_smoke_test", kind: "test", col: 0, row: 0, colSpan: 3, rowSpan: 3, container: true },

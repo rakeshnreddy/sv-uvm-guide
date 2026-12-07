@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { followLink } from './utils/navigation';
 import { placementQuestions } from '@/components/assessment/placementQuizData';
 import { EXPERT_INDEX_HREF, PLACEMENT_QUIZ_HREF } from '@/lib/learning-paths';
 
@@ -27,22 +28,19 @@ async function seedVisit(page: Page, moduleId: string, lessonSlug: string, done 
 test.describe('curriculum overview routes', () => {
   test('"Begin the Junior route" opens F1A', async ({ page }) => {
     await page.goto('/curriculum');
-    await page.getByRole('region', { name: 'Choose your route' }).getByRole('link', { name: 'Begin the Junior route', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`${F1A}$`));
+    await followLink(page, page.getByRole('region', { name: 'Choose your route' }).getByRole('link', { name: 'Begin the Junior route', exact: true }), new RegExp(`${F1A}$`));
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   });
 
   test('"Find your level" opens the placement quiz', async ({ page }) => {
     await page.goto('/curriculum');
-    await page.getByRole('region', { name: 'Choose your route' }).getByRole('link', { name: 'Find your level', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`${PLACEMENT_QUIZ_HREF}$`));
+    await followLink(page, page.getByRole('region', { name: 'Choose your route' }).getByRole('link', { name: 'Find your level', exact: true }), new RegExp(`${PLACEMENT_QUIZ_HREF}$`));
     await expect(page.getByRole('heading', { level: 1, name: 'Find your level' })).toBeVisible();
   });
 
   test('"Expert layers" opens the expert index', async ({ page }) => {
     await page.goto('/curriculum');
-    await page.getByRole('region', { name: 'Choose your route' }).getByRole('link', { name: 'Expert layers', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`${EXPERT_INDEX_HREF}$`));
+    await followLink(page, page.getByRole('region', { name: 'Choose your route' }).getByRole('link', { name: 'Expert layers', exact: true }), new RegExp(`${EXPERT_INDEX_HREF}$`));
     await expect(page.getByRole('heading', { level: 1, name: 'Expert index' })).toBeVisible();
   });
 
