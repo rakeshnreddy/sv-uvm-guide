@@ -1271,54 +1271,175 @@ A finer precision elsewhere in the design does not help a coarse module: its del
 4. else the tool's default applies, which the standard leaves implementation-specific.
 
 <figure className="my-6">
-<svg viewBox="0 0 360 272" role="img" aria-labelledby="f3a-ladder-title f3a-ladder-desc" style={{ width: "100%", maxWidth: 440 }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Which unit applies: the first yes wins</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 272" role="img" aria-labelledby="f3a-ladder-title f3a-ladder-desc" className="mx-auto hidden h-auto w-full max-w-[500px] sm:block">
   <title id="f3a-ladder-title">Which unit applies: the first yes wins</title>
   <desc id="f3a-ladder-desc">A decision ladder for a design element with no timeunit of its own. Rule 1: is it a nested module or interface? If yes, it inherits the unit around it. If no, rule 2: was a timescale directive seen earlier in this compilation unit? If yes, the last one applies. If no, rule 3: does the compilation-unit scope declare a timeunit? If yes, that unit applies. If no, rule 4: the tool's default applies, which is implementation-specific. A bar below states the mixed-specification error: some design elements have a unit and precision while others have none.</desc>
   <defs>
+    <linearGradient id="f3a-ladder-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-ladder-rose-rest" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-ladder-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-ladder-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="312"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-ladder-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="312"><feGaussianBlur stdDeviation="4.5" /></filter>
     <marker id="f3a-ladder-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M1,1 L9,5 L1,9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
     </marker>
   </defs>
-  <text x="8" y="12" fontSize="10.5" fontWeight="700" fill="currentColor">A design element with no timeunit of its own:</text>
-  <rect x="8" y="20" width="196" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="106" y="43" fontSize="10" textAnchor="middle" fill="currentColor">1. Nested module or interface?</text>
-  <line x1="204" y1="39" x2="248" y2="39" stroke="currentColor" strokeOpacity="0.8" strokeDasharray="3 3" markerEnd="url(#f3a-ladder-arrow)" />
-  <text x="225" y="34" fontSize="9.5" textAnchor="middle" fill="currentColor">yes</text>
-  <rect x="250" y="20" width="102" height="38" rx="8" fill="rgba(6,182,212,0.10)" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="301" y="36" fontSize="10" textAnchor="middle" fill="currentColor">inherits the</text>
-  <text x="301" y="49" fontSize="10" textAnchor="middle" fill="currentColor">unit around it</text>
-  <line x1="106" y1="58" x2="106" y2="72" stroke="currentColor" strokeOpacity="0.8" strokeDasharray="3 3" markerEnd="url(#f3a-ladder-arrow)" />
-  <text x="113" y="69" fontSize="9.5" fill="currentColor">no</text>
-  <rect x="8" y="74" width="196" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="106" y="90" fontSize="10" textAnchor="middle" fill="currentColor">{"2. A `timescale seen earlier"}</text>
-  <text x="106" y="103" fontSize="10" textAnchor="middle" fill="currentColor">in this compilation unit?</text>
-  <line x1="204" y1="93" x2="248" y2="93" stroke="currentColor" strokeOpacity="0.8" strokeDasharray="3 3" markerEnd="url(#f3a-ladder-arrow)" />
-  <text x="225" y="88" fontSize="9.5" textAnchor="middle" fill="currentColor">yes</text>
-  <rect x="250" y="74" width="102" height="38" rx="8" fill="rgba(6,182,212,0.10)" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="301" y="90" fontSize="10" textAnchor="middle" fill="currentColor">the last one</text>
-  <text x="301" y="103" fontSize="10" textAnchor="middle" fill="currentColor">applies</text>
-  <line x1="106" y1="112" x2="106" y2="126" stroke="currentColor" strokeOpacity="0.8" strokeDasharray="3 3" markerEnd="url(#f3a-ladder-arrow)" />
-  <text x="113" y="123" fontSize="9.5" fill="currentColor">no</text>
-  <rect x="8" y="128" width="196" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="106" y="144" fontSize="10" textAnchor="middle" fill="currentColor">3. A timeunit in the</text>
-  <text x="106" y="157" fontSize="10" textAnchor="middle" fill="currentColor">compilation-unit scope?</text>
-  <line x1="204" y1="147" x2="248" y2="147" stroke="currentColor" strokeOpacity="0.8" strokeDasharray="3 3" markerEnd="url(#f3a-ladder-arrow)" />
-  <text x="225" y="142" fontSize="9.5" textAnchor="middle" fill="currentColor">yes</text>
-  <rect x="250" y="128" width="102" height="38" rx="8" fill="rgba(6,182,212,0.10)" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="301" y="151" fontSize="10" textAnchor="middle" fill="currentColor">that unit applies</text>
-  <line x1="76" y1="166" x2="76" y2="180" stroke="currentColor" strokeOpacity="0.8" strokeDasharray="3 3" markerEnd="url(#f3a-ladder-arrow)" />
-  <text x="83" y="177" fontSize="9.5" fill="currentColor">no</text>
-  <rect x="8" y="182" width="136" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="76" y="205" fontSize="10" textAnchor="middle" fill="currentColor">4. None of these</text>
-  <line x1="144" y1="201" x2="188" y2="201" stroke="currentColor" strokeOpacity="0.8" strokeDasharray="3 3" markerEnd="url(#f3a-ladder-arrow)" />
-  <text x="165" y="196" fontSize="9.5" textAnchor="middle" fill="currentColor">else</text>
-  <rect x="190" y="182" width="162" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeDasharray="4 3" />
-  <text x="271" y="198" fontSize="10" textAnchor="middle" fill="currentColor">the tool's default</text>
-  <text x="271" y="211" fontSize="9.5" textAnchor="middle" fill="currentColor">(implementation-specific)</text>
-  <rect x="8" y="230" width="344" height="36" rx="8" fill="rgba(244,63,94,0.10)" stroke="rgb(244,63,94)" strokeWidth="1.5" />
-  <text x="180" y="245" fontSize="10" fontWeight="600" textAnchor="middle" fill="currentColor">✕ Error (§3.14.2.3): some design elements have a unit</text>
-  <text x="180" y="258" fontSize="10" fontWeight="600" textAnchor="middle" fill="currentColor">and precision while others have none</text>
+  <rect x="3" y="15" width="354" height="210" rx="10" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-ladder-shadow)" aria-hidden="true"><rect x="9" y="23" width="196" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="251" y="23" width="102" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="9" y="77" width="196" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="251" y="77" width="102" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="9" y="131" width="196" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="251" y="131" width="102" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="9" y="185" width="136" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="191" y="185" width="162" height="38" rx="8" className="fig-shadow" stroke="none" /><rect x="9" y="233" width="344" height="36" rx="8" className="fig-shadow" stroke="none" /></g>
+  <text x="8" y="12" fontSize="10.5" fontWeight="700" fill="currentColor">{"A design element with no timeunit of its own:"}</text>
+  <rect x="8" y="20" width="196" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="8" y="20" width="196" height="38" rx="8" fill="url(#f3a-ladder-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="20" width="196" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="21.3" width="193.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="106" y="42.6" fontSize="10" textAnchor="middle" fill="currentColor">{"1. Nested module or interface?"}</text>
+  <line x1="204" y1="39" x2="248" y2="39" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-arrow)" />
+  <text x="227" y="34" fontSize="9.5" textAnchor="middle" fill="currentColor">{"yes"}</text>
+  <rect x="250" y="20" width="102" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="250" y="20" width="102" height="38" rx="8" fill="url(#f3a-ladder-quiet)" stroke="none" className="fig-fx" />
+  <rect x="250" y="20" width="102" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="2" />
+  <rect x="251.3" y="21.3" width="99.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="301" y="36.1" fontSize="10" textAnchor="middle" fill="currentColor">{"inherits the"}</text>
+  <text x="301" y="49.1" fontSize="10" textAnchor="middle" fill="currentColor">{"unit around it"}</text>
+  <line x1="106" y1="58" x2="106" y2="72" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-arrow)" />
+  <text x="113" y="69.42" fontSize="9.5" fill="currentColor">{"no"}</text>
+  <rect x="8" y="74" width="196" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="8" y="74" width="196" height="38" rx="8" fill="url(#f3a-ladder-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="74" width="196" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="75.3" width="193.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="106" y="90.1" fontSize="10" textAnchor="middle" fill="currentColor">{"2. A `timescale seen earlier"}</text>
+  <text x="106" y="103.1" fontSize="10" textAnchor="middle" fill="currentColor">{"in this compilation unit?"}</text>
+  <line x1="204" y1="93" x2="248" y2="93" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-arrow)" />
+  <text x="227" y="88" fontSize="9.5" textAnchor="middle" fill="currentColor">{"yes"}</text>
+  <rect x="250" y="74" width="102" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="250" y="74" width="102" height="38" rx="8" fill="url(#f3a-ladder-quiet)" stroke="none" className="fig-fx" />
+  <rect x="250" y="74" width="102" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="2" />
+  <rect x="251.3" y="75.3" width="99.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="301" y="90.1" fontSize="10" textAnchor="middle" fill="currentColor">{"the last one"}</text>
+  <text x="301" y="103.1" fontSize="10" textAnchor="middle" fill="currentColor">{"applies"}</text>
+  <line x1="106" y1="112" x2="106" y2="126" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-arrow)" />
+  <text x="113" y="123.42" fontSize="9.5" fill="currentColor">{"no"}</text>
+  <rect x="8" y="128" width="196" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="8" y="128" width="196" height="38" rx="8" fill="url(#f3a-ladder-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="128" width="196" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="129.3" width="193.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="106" y="144.1" fontSize="10" textAnchor="middle" fill="currentColor">{"3. A timeunit in the"}</text>
+  <text x="106" y="157.1" fontSize="10" textAnchor="middle" fill="currentColor">{"compilation-unit scope?"}</text>
+  <line x1="204" y1="147" x2="248" y2="147" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-arrow)" />
+  <text x="227" y="142" fontSize="9.5" textAnchor="middle" fill="currentColor">{"yes"}</text>
+  <rect x="250" y="128" width="102" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="250" y="128" width="102" height="38" rx="8" fill="url(#f3a-ladder-quiet)" stroke="none" className="fig-fx" />
+  <rect x="250" y="128" width="102" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="2" />
+  <rect x="251.3" y="129.3" width="99.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="301" y="150.6" fontSize="10" textAnchor="middle" fill="currentColor">{"that unit applies"}</text>
+  <line x1="76" y1="166" x2="76" y2="180" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-arrow)" />
+  <text x="83" y="177.42" fontSize="9.5" fill="currentColor">{"no"}</text>
+  <rect x="8" y="182" width="136" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="8" y="182" width="136" height="38" rx="8" fill="url(#f3a-ladder-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="182" width="136" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="183.3" width="133.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="76" y="204.6" fontSize="10" textAnchor="middle" fill="currentColor">{"4. None of these"}</text>
+  <line x1="144" y1="201" x2="188" y2="201" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-arrow)" />
+  <text x="167" y="196" fontSize="9.5" textAnchor="middle" fill="currentColor">{"else"}</text>
+  <rect x="190" y="182" width="162" height="38" rx="8" className="fill-card" stroke="none" />
+  <rect x="190" y="182" width="162" height="38" rx="8" fill="url(#f3a-ladder-quiet)" stroke="none" className="fig-fx" />
+  <rect x="190" y="182" width="162" height="38" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="191.3" y="183.3" width="159.4" height="35.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="271" y="198.1" fontSize="10" textAnchor="middle" fill="currentColor">{"the tool's default"}</text>
+  <text x="271" y="211.1" fontSize="9.5" textAnchor="middle" fill="currentColor">{"(implementation-specific)"}</text>
+  <rect x="8" y="230" width="344" height="36" rx="8" className="fill-card" stroke="none" />
+  <rect x="8" y="230" width="344" height="36" rx="8" fill="url(#f3a-ladder-rose-rest)" stroke="none" className="fig-fx" />
+  <rect x="8" y="230" width="344" height="36" rx="8" fill="none" className="stroke-fig-rose" strokeWidth="1.75" />
+  <rect x="9.3" y="231.3" width="341.4" height="33.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="180" y="245.1" fontSize="10" textAnchor="middle" fontWeight="600" fill="currentColor">{"✕ Error (§3.14.2.3): some design elements have a unit"}</text>
+  <text x="180" y="258.1" fontSize="10" textAnchor="middle" fontWeight="600" fill="currentColor">{"and precision while others have none"}</text>
 </svg>
+<svg viewBox="0 0 332 308" role="img" aria-labelledby="f3a-ladder-title-s f3a-ladder-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3a-ladder-title-s">Which unit applies: the first yes wins</title>
+  <desc id="f3a-ladder-desc-s">A decision ladder for a design element with no timeunit of its own. Rule 1: is it a nested module or interface? If yes, it inherits the unit around it. If no, rule 2: was a timescale directive seen earlier in this compilation unit? If yes, the last one applies. If no, rule 3: does the compilation-unit scope declare a timeunit? If yes, that unit applies. If no, rule 4: the tool's default applies, which is implementation-specific. A bar below states the mixed-specification error: some design elements have a unit and precision while others have none.</desc>
+  <defs>
+    <linearGradient id="f3a-ladder-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-ladder-s-rose-rest" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-ladder-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-ladder-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="348"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-ladder-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="348"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-ladder-s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="fill-fig-generic" />
+    </marker>
+  </defs>
+  <rect x="0" y="21" width="332" height="234" rx="10" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-ladder-s-shadow)" aria-hidden="true"><rect x="6" y="29" width="173" height="44" rx="8" className="fig-shadow" stroke="none" /><rect x="221" y="29" width="107" height="44" rx="8" className="fig-shadow" stroke="none" /><rect x="6" y="89" width="173" height="44" rx="8" className="fig-shadow" stroke="none" /><rect x="221" y="89" width="107" height="44" rx="8" className="fig-shadow" stroke="none" /><rect x="6" y="149" width="173" height="44" rx="8" className="fig-shadow" stroke="none" /><rect x="221" y="149" width="107" height="44" rx="8" className="fig-shadow" stroke="none" /><rect x="6" y="209" width="113" height="44" rx="8" className="fig-shadow" stroke="none" /><rect x="161" y="209" width="167" height="44" rx="8" className="fig-shadow" stroke="none" /><rect x="6" y="265" width="322" height="42" rx="8" className="fig-shadow" stroke="none" /></g>
+  <text x="4" y="15" fontSize="12" fontWeight="700" fill="currentColor">{"A design element with no timeunit of its own:"}</text>
+  <rect x="5" y="26" width="173" height="44" rx="8" className="fill-card" stroke="none" />
+  <rect x="5" y="26" width="173" height="44" rx="8" fill="url(#f3a-ladder-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="5" y="26" width="173" height="44" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="6.3" y="27.3" width="170.4" height="41.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="91.5" y="52.14" fontSize="11.5" textAnchor="middle" fill="currentColor">{"1. Nested module or interface?"}</text>
+  <line x1="178" y1="48" x2="218" y2="48" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-s-arrow)" />
+  <text x="199" y="43" fontSize="11.5" textAnchor="middle" fill="currentColor">{"yes"}</text>
+  <rect x="220" y="26" width="107" height="44" rx="8" className="fill-card" stroke="none" />
+  <rect x="220" y="26" width="107" height="44" rx="8" fill="url(#f3a-ladder-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="220" y="26" width="107" height="44" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="2" />
+  <rect x="221.3" y="27.3" width="104.4" height="41.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="273.5" y="44.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"inherits the"}</text>
+  <text x="273.5" y="59.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"unit around it"}</text>
+  <line x1="92" y1="70" x2="92" y2="84" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-s-arrow)" />
+  <text x="99" y="82.14" fontSize="11.5" fill="currentColor">{"no"}</text>
+  <rect x="5" y="86" width="173" height="44" rx="8" className="fill-card" stroke="none" />
+  <rect x="5" y="86" width="173" height="44" rx="8" fill="url(#f3a-ladder-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="5" y="86" width="173" height="44" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="6.3" y="87.3" width="170.4" height="41.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="91.5" y="104.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"2. A `timescale seen earlier"}</text>
+  <text x="91.5" y="119.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"in this compilation unit?"}</text>
+  <line x1="178" y1="108" x2="218" y2="108" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-s-arrow)" />
+  <text x="199" y="103" fontSize="11.5" textAnchor="middle" fill="currentColor">{"yes"}</text>
+  <rect x="220" y="86" width="107" height="44" rx="8" className="fill-card" stroke="none" />
+  <rect x="220" y="86" width="107" height="44" rx="8" fill="url(#f3a-ladder-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="220" y="86" width="107" height="44" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="2" />
+  <rect x="221.3" y="87.3" width="104.4" height="41.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="273.5" y="104.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"the last one"}</text>
+  <text x="273.5" y="119.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"applies"}</text>
+  <line x1="92" y1="130" x2="92" y2="144" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-s-arrow)" />
+  <text x="99" y="142.14" fontSize="11.5" fill="currentColor">{"no"}</text>
+  <rect x="5" y="146" width="173" height="44" rx="8" className="fill-card" stroke="none" />
+  <rect x="5" y="146" width="173" height="44" rx="8" fill="url(#f3a-ladder-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="5" y="146" width="173" height="44" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="6.3" y="147.3" width="170.4" height="41.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="91.5" y="164.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"3. A timeunit in the"}</text>
+  <text x="91.5" y="179.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"compilation-unit scope?"}</text>
+  <line x1="178" y1="168" x2="218" y2="168" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-s-arrow)" />
+  <text x="199" y="163" fontSize="11.5" textAnchor="middle" fill="currentColor">{"yes"}</text>
+  <rect x="220" y="146" width="107" height="44" rx="8" className="fill-card" stroke="none" />
+  <rect x="220" y="146" width="107" height="44" rx="8" fill="url(#f3a-ladder-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="220" y="146" width="107" height="44" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="2" />
+  <rect x="221.3" y="147.3" width="104.4" height="41.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="273.5" y="172.14" fontSize="11.5" textAnchor="middle" fill="currentColor">{"that unit applies"}</text>
+  <line x1="62" y1="190" x2="62" y2="204" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-s-arrow)" />
+  <text x="69" y="202.14" fontSize="11.5" fill="currentColor">{"no"}</text>
+  <rect x="5" y="206" width="113" height="44" rx="8" className="fill-card" stroke="none" />
+  <rect x="5" y="206" width="113" height="44" rx="8" fill="url(#f3a-ladder-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="5" y="206" width="113" height="44" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="6.3" y="207.3" width="110.4" height="41.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="61.5" y="232.14" fontSize="11.5" textAnchor="middle" fill="currentColor">{"4. None of these"}</text>
+  <line x1="118" y1="228" x2="158" y2="228" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3a-ladder-s-arrow)" />
+  <text x="139" y="223" fontSize="11.5" textAnchor="middle" fill="currentColor">{"else"}</text>
+  <rect x="160" y="206" width="167" height="44" rx="8" className="fill-card" stroke="none" />
+  <rect x="160" y="206" width="167" height="44" rx="8" fill="url(#f3a-ladder-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="160" y="206" width="167" height="44" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="161.3" y="207.3" width="164.4" height="41.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="243.5" y="224.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"the tool's default"}</text>
+  <text x="243.5" y="239.64" fontSize="11.5" textAnchor="middle" fill="currentColor">{"(implementation-specific)"}</text>
+  <rect x="5" y="262" width="322" height="42" rx="8" className="fill-card" stroke="none" />
+  <rect x="5" y="262" width="322" height="42" rx="8" fill="url(#f3a-ladder-s-rose-rest)" stroke="none" className="fig-fx" />
+  <rect x="5" y="262" width="322" height="42" rx="8" fill="none" className="stroke-fig-rose" strokeWidth="1.75" />
+  <rect x="6.3" y="263.3" width="319.4" height="39.4" rx="6.8" fill="none" stroke="url(#f3a-ladder-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="166" y="279.64" fontSize="11.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"✕ Error (§3.14.2.3): some design elements have a unit"}</text>
+  <text x="166" y="294.64" fontSize="11.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"and precision while others have none"}</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Read from the top; the first yes decides, and each number matches the list above (§3.14.2.3). A dashed outline marks the only result the standard leaves to the tool. The red bar is a check across the whole design, not one more rung.</figcaption>
 </figure>
 
