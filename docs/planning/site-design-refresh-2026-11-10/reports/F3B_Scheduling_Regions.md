@@ -20,3 +20,44 @@ Colour story for the whole lesson: the regions keep the time-slot ladder encodin
   Idea: one instant, many regions: the trace walks down the rungs and climbs back once. The rungs sit in one recessed well, each drawn as a line in its set colour (cyan active set, sky Observed, violet reactive set; Preponed and Postponed dashed slate, read-only). The steps are raised neutral glass discs on a neutral trace; the climb from 5 to 6 is a thick cyan segment (no glow: a glow under it dropped its outline below 3:1 in light), and discs 5 and 6 get cyan outlines. The rung lines and the trace stop at each disc, so no number sits on a line. The printed-line labels moved into the gaps between rungs, next to their step; steps were re-spaced (same order) to make room. Text rose from 9–10 to 12.4 units: this figure renders narrower on a phone, so 12.4 is what keeps it at 11 px.
 - Where lines L1 to L6 land at t = 5, in the order the regions run — no focal part: the caption asks for two readings at once ("why D prints before C, and why D shows a different `y` from the one the property checked"), which span four rows; no one part is the point.
   Idea: the kata's lines sorted into the regions, top to bottom, with the log falling out of that order. Rows are lit bodies at rest in their set colour (cyan active set, sky Observed, violet reactive set); Preponed and Postponed are dashed slate wells (read-only). A neutral log trace runs down the right edge with a dot on each row that prints, so A, B, D, C reads straight off the picture. Detail text rose from 10.5 to 11.8 units to stay at 11 px or more on a phone.
+
+## After the full gate
+
+The first full run flagged the scheduler-loop figure (base figure@340) as old under G1: its words did not match the source. The gate joins the source pieces of a label with spaces, so `Re-NBA · program {"<="}, clocking drives` reads as "program <= , clocking" in the source and "program <=, clocking" on the page. G2 needs the `{"<="}` piece kept as written, so the label is now two `<text>` elements on one line: `Re-NBA · program {"<="}` and `, clocking drives` placed at the measured comma position. The source pieces are unchanged and the page reads the same. G1 then listed none of the hand-drawn figures.
+
+Full gate (no `--only`), last run:
+
+- FAIL G1 33 source instances, 33 rendered; 12 old — TimeSlotRegionMap @318, SVSchedulerRegionVisualizer @528, EventRegionGame @563, SvaSequenceWaveformVisualizer @749, RaceConditionDebugger @786, figure @790, SVSchedulerRegionVisualizer @832, RegionTraceExercise @1054, DeferredReportVisualizer @1387, TimeSlotTraceVisualizer @1448, EventRegionGame @1648, RegionTraceExercise @1680
+- PASS G2 33 source instances, default and revealed interactive figure strings, 0 differences
+- PASS G3 13 model/data dependencies, 0 changed; 0 capture discrepancies
+- PASS G4 render exit 0; Checked 1 file(s): 0 error(s), 0 warning(s).
+- FAIL G5 1124 texts (min 1.95:1), 996 marks (min 1.64:1), 118 below floor, 0 unmeasured
+- FAIL G6 218 phone text samples under 11 px; smallest 6.93 px (TimeSlotTraceVisualizer)
+- FAIL G7 14 new literal paints in lesson visuals and 0 changed component files
+- PASS G8 0 changed interactives, 0 affected embeds
+- PASS G9 tsc 0, Vitest 0 (16 files), ESLint 0/0 (12 files)
+- FAIL G10 8 theme/width pairs, 3 page errors or overflows
+- PASS G11 216 visual views checked, 0 findings
+- FAIL G12 216 visual views checked, 20 findings — TimeSlotRegionMap @318: reactive set · repeat / path (label intersects a painted mark)
+- PASS G13 216 visual views checked, 0 findings
+- FAIL G14 54 visual views checked, 26 findings — TimeSlotRegionMap @318: design declaration (missing a stage with depth)
+- FAIL G15 216 visual views checked, 8 findings — TimeSlotRegionMap @318: Active: = writes · process wake-ups (1.00:1 against an inactive sibling)
+- PASS G16 216 visual views checked, 0 findings
+- PASS G17 48 visual views checked, 0 findings
+
+No finding in G1, G5, G6, G12, G14 or G15 names a hand-drawn figure of this lesson.
+
+Findings about interactives (not in scope for this pass):
+
+- G1 old look: TimeSlotRegionMap, both SVSchedulerRegionVisualizer, both EventRegionGame, SvaSequenceWaveformVisualizer, RaceConditionDebugger, both RegionTraceExercise, DeferredReportVisualizer, TimeSlotTraceVisualizer.
+- G5 contrast: SvaSequenceWaveformVisualizer (32), RegionTraceExercise (18), TimeSlotTraceVisualizer (18), TimeSlotRegionMap (16), both SVSchedulerRegionVisualizer (16 each), ProceduralBlocksSimulator (2).
+- G6 phone text under 11 px: TimeSlotRegionMap, both SVSchedulerRegionVisualizer, RegionTraceExercise, TimeSlotTraceVisualizer (42 each), SvaSequenceWaveformVisualizer (8).
+- G12 label over a mark: RegionTraceExercise (6), TimeSlotTraceVisualizer (6), TimeSlotRegionMap (4), both SVSchedulerRegionVisualizer (2 each).
+- G14 no stage with depth: TimeSlotRegionMap, both SVSchedulerRegionVisualizer, ProceduralBlocksSimulator, RegionTraceExercise, TimeSlotTraceVisualizer (4 each), SvaSequenceWaveformVisualizer (2).
+- G15: TimeSlotRegionMap (8, an active row at 1.00:1 against its inactive siblings).
+- G10: three hydration warnings ("Extra attributes from the server: open") from the `details` in FidelityBadge inside RaceConditionDebugger.
+
+Findings about kit figures and the picture (not hand-drawn, not in scope):
+
+- No kit figure (ArchitectureDiagram, SequenceDiagram, TimingDiagram) has a finding.
+- The fixed/open picture (base figure@642, now figure @790) is listed old under G1, and its emerald and amber Tailwind colours are the 14 literal paints G7 counts (lines 792–810). The picture is unchanged from base.
