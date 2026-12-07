@@ -1,0 +1,6 @@
+# F3C — Delta Cycles and Race Conditions: hand-drawn figures
+
+One entry per hand-drawn figure, in page order: the idea, the focal part (or why there is none), the colours. The scheduling regions use the encodings of the region ladder, as in F4C: Preponed and Postponed a dashed slate outline (read-only), the active set (Active, Inactive, NBA) cyan, Observed sky (`--info`), Re-NBA violet; a race (✕) is a rose part in the error state.
+
+- One clock edge, one time stamp — no focal part: the caption reads the ladder as a whole ("the axis is scheduler order, not time", "dashed rungs are read-only", "these four rungs") and names no one rung or mark as the point; the race cell is drawn in its error state, not declared focal.
+  Idea: every region of one clock edge runs at one time stamp, top to bottom, and the scheduler can loop back to Active. The ladder sits in one recessed tray (the one time stamp); each region is a lit plate (Preponed and Postponed dashed slate, Active and NBA cyan at rest); the read-and-write cell inside Active is a rose plate at full strength with a soft glow (error state, ✕); the Δ loop is a cyan lit trace (dashed, as before) from NBA back into Active. Column composition capped at 500 px; a phone composition below 640 px.

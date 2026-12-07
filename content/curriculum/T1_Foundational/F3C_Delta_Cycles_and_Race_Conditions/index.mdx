@@ -15,35 +15,107 @@ sources:
 - **The Analogy:** A time slot is a stage play with a strict act order. Actors who enter in the same act may speak in any order, and if the plot depends on who speaks first, the script is broken. *Where it breaks:* a real play never returns to an earlier act, but the scheduler goes back to Active many times in the same instant (the §4.5 loop), and it may even pause an actor in mid-speech to let another one speak (§4.7).
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 340 212" role="img" aria-labelledby="f3c-edge-title f3c-edge-desc" style={{ width: "100%", maxWidth: 480, height: "auto" }}>
+<div className="glass-liquid fig-panel not-prose">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>One clock edge, one time stamp</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 340 212" role="img" aria-labelledby="f3c-edge-title f3c-edge-desc" className="mx-auto hidden h-auto w-full max-w-[500px] sm:block">
   <title id="f3c-edge-title">One clock edge, one time stamp</title>
   <desc id="f3c-edge-desc">A ladder read top to bottom in scheduler order, all at one simulation time. Preponed, dashed and read-only, holds a photo of the old values. In Active every flop reads its inputs and a blocking assignment writes at once; a read and a write of one variable in this region make the order decide the result. In NBA a nonblocking assignment writes. An arrow labelled delta loops from NBA back to Active: when an update wakes a process the scheduler returns to Active at the same time stamp. Postponed, dashed and read-only, is where $strobe prints the settled values.</desc>
   <defs>
+    <linearGradient id="f3c-edge-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3c-edge-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="252"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3c-edge-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="252"><feGaussianBlur stdDeviation="4.5" /></filter>
     <marker id="f3c-edge-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
+      <path d="M0,0 L8,4 L0,8 z" className="fill-fig-cyan" />
     </marker>
   </defs>
+  <rect x="1" y="16" width="338" height="194" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3c-edge-shadow)" aria-hidden="true"><rect x="31" y="24" width="302" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="31" y="54" width="302" height="80" rx="5" className="fig-shadow" stroke="none" /><rect x="31" y="140" width="302" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="31" y="186" width="302" height="24" rx="5" className="fig-shadow" stroke="none" /></g>
   <text x="30" y="11" fontSize="10" fill="currentColor" fillOpacity="0.8">scheduler order, top to bottom · $time never changes</text>
-  <rect x="30" y="18" width="304" height="24" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-  <text x="38" y="34" fontSize="11" fill="currentColor">Preponed · a photo of the old values</text>
-  <g className="text-cyan-600 dark:text-cyan-400">
-    <rect x="30" y="48" width="304" height="78" rx="8" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-    <rect x="30" y="132" width="304" height="24" rx="8" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-    <path d="M30 144 H12 V87 H28" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="5 3" markerEnd="url(#f3c-edge-arrow)" />
-  </g>
-  <text x="38" y="64" fontSize="11" fontWeight="600" fill="currentColor">Active</text>
-  <text x="38" y="79" fontSize="11" fill="currentColor">▼ every flop reads its inputs</text>
-  <text x="38" y="94" fontSize="11" fill="currentColor">◆ a blocking = writes at once</text>
-  <g className="text-rose-600 dark:text-rose-400">
-    <rect x="38" y="101" width="288" height="19" rx="4" fill="currentColor" fillOpacity="0.14" stroke="currentColor" />
-  </g>
-  <text x="44" y="114" fontSize="10.5" fill="currentColor">✕ a read and a write here: order decides</text>
-  <text x="38" y="148" fontSize="11" fill="currentColor">NBA · ◆ a nonblocking {"<="} writes here</text>
-  <text x="2" y="120" fontSize="12" fontWeight="600" fill="currentColor">Δ</text>
-  <text x="30" y="171" fontSize="10" fill="currentColor" fillOpacity="0.85">↺ Δ: woken logic returns to Active, same $time</text>
-  <rect x="30" y="180" width="304" height="24" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-  <text x="38" y="196" fontSize="11" fill="currentColor">Postponed · $strobe prints settled values</text>
+  <rect x="30" y="21" width="302" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="30" y="21" width="302" height="24" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="31.3" y="22.3" width="299.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="40" y="36.96" fontSize="11" fill="currentColor">Preponed · a photo of the old values</text>
+  <rect x="30" y="51" width="302" height="80" rx="5" className="fill-card" stroke="none" />
+  <rect x="30" y="51" width="302" height="80" rx="5" fill="url(#f3c-edge-cyan)" stroke="none" className="fig-fx" />
+  <rect x="30" y="51" width="302" height="80" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="31.3" y="52.3" width="299.4" height="77.4" rx="3.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="40" y="66" fontSize="11" fontWeight="600" fill="currentColor">Active</text>
+  <text x="40" y="81" fontSize="11" fill="currentColor">▼ every flop reads its inputs</text>
+  <text x="40" y="96" fontSize="11" fill="currentColor">◆ a blocking = writes at once</text>
+  <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f3c-edge-glow)" aria-hidden="true"><rect x="37" y="102" width="288" height="22" rx="4" className="fill-fig-rose" stroke="none" /></g>
+  <rect x="37" y="102" width="288" height="22" rx="4" className="fill-card" stroke="none" />
+  <rect x="37" y="102" width="288" height="22" rx="4" fill="url(#f3c-edge-rose-lit)" stroke="none" className="fig-fx" />
+  <rect x="37" y="102" width="288" height="22" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="1.5" />
+  <rect x="38.3" y="103.3" width="285.4" height="19.4" rx="2.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="44" y="116.78" fontSize="10.5" fill="currentColor">✕ a read and a write here: order decides</text>
+  <rect x="30" y="137" width="302" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="30" y="137" width="302" height="24" rx="5" fill="url(#f3c-edge-cyan)" stroke="none" className="fig-fx" />
+  <rect x="30" y="137" width="302" height="24" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="31.3" y="138.3" width="299.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="40" y="152.96" fontSize="11" fill="currentColor">NBA · ◆ a nonblocking {"<="} writes here</text>
+  <path d="M30 149 H15 V91 H28" className="fig-fx fig-trace stroke-fig-cyan" strokeWidth="5" />
+  <path d="M30 149 H15 V91 H28" fill="none" className="stroke-fig-cyan" strokeWidth="1.6" strokeDasharray="5 3" markerEnd="url(#f3c-edge-arrow)" />
+  <text x="2" y="124" fontSize="12" fontWeight="600" fill="currentColor">Δ</text>
+  <text x="30" y="177" fontSize="10" fill="currentColor" fillOpacity="0.85">↺ Δ: woken logic returns to Active, same $time</text>
+  <rect x="30" y="183" width="302" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="30" y="183" width="302" height="24" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="31.3" y="184.3" width="299.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="40" y="198.96" fontSize="11" fill="currentColor">Postponed · $strobe prints settled values</text>
 </svg>
+<svg viewBox="0 0 332 242" role="img" aria-labelledby="f3c-edge-title-s f3c-edge-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3c-edge-title-s">One clock edge, one time stamp</title>
+  <desc id="f3c-edge-desc-s">A ladder read top to bottom in scheduler order, all at one simulation time. Preponed, dashed and read-only, holds a photo of the old values. In Active every flop reads its inputs and a blocking assignment writes at once; a read and a write of one variable in this region make the order decide the result. In NBA a nonblocking assignment writes. An arrow labelled delta loops from NBA back to Active: when an update wakes a process the scheduler returns to Active at the same time stamp. Postponed, dashed and read-only, is where $strobe prints the settled values.</desc>
+  <defs>
+    <linearGradient id="f3c-edge-s-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-s-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3c-edge-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="282"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3c-edge-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="282"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3c-edge-s-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L8,4 L0,8 z" className="fill-fig-cyan" />
+    </marker>
+  </defs>
+  <rect x="1" y="20" width="330" height="220" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3c-edge-s-shadow)" aria-hidden="true"><rect x="29" y="29" width="300" height="27" rx="5" className="fig-shadow" stroke="none" /><rect x="29" y="62" width="300" height="92" rx="5" className="fig-shadow" stroke="none" /><rect x="29" y="160" width="300" height="27" rx="5" className="fig-shadow" stroke="none" /><rect x="29" y="213" width="300" height="27" rx="5" className="fig-shadow" stroke="none" /></g>
+  <text x="2" y="13" fontSize="11" fill="currentColor" fillOpacity="0.8">scheduler order, top to bottom · $time never changes</text>
+  <rect x="28" y="26" width="300" height="27" rx="5" className="fill-card" stroke="none" />
+  <rect x="28" y="26" width="300" height="27" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="29.3" y="27.3" width="297.4" height="24.4" rx="3.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="38" y="43.64" fontSize="11.5" fill="currentColor">Preponed · a photo of the old values</text>
+  <rect x="28" y="59" width="300" height="92" rx="5" className="fill-card" stroke="none" />
+  <rect x="28" y="59" width="300" height="92" rx="5" fill="url(#f3c-edge-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="28" y="59" width="300" height="92" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="29.3" y="60.3" width="297.4" height="89.4" rx="3.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="38" y="76" fontSize="11.5" fontWeight="600" fill="currentColor">Active</text>
+  <text x="38" y="93" fontSize="11.5" fill="currentColor">▼ every flop reads its inputs</text>
+  <text x="38" y="110" fontSize="11.5" fill="currentColor">◆ a blocking = writes at once</text>
+  <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f3c-edge-s-glow)" aria-hidden="true"><rect x="35" y="118" width="286" height="26" rx="4" className="fill-fig-rose" stroke="none" /></g>
+  <rect x="35" y="118" width="286" height="26" rx="4" className="fill-card" stroke="none" />
+  <rect x="35" y="118" width="286" height="26" rx="4" fill="url(#f3c-edge-s-rose-lit)" stroke="none" className="fig-fx" />
+  <rect x="35" y="118" width="286" height="26" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="1.5" />
+  <rect x="36.3" y="119.3" width="283.4" height="23.4" rx="2.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="42" y="135.14" fontSize="11.5" fill="currentColor">✕ a read and a write here: order decides</text>
+  <rect x="28" y="157" width="300" height="27" rx="5" className="fill-card" stroke="none" />
+  <rect x="28" y="157" width="300" height="27" rx="5" fill="url(#f3c-edge-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="28" y="157" width="300" height="27" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="29.3" y="158.3" width="297.4" height="24.4" rx="3.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="38" y="174.64" fontSize="11.5" fill="currentColor">NBA · ◆ a nonblocking {"<="} writes here</text>
+  <path d="M28 170.5 H14 V105 H26" className="fig-fx fig-trace stroke-fig-cyan" strokeWidth="5" />
+  <path d="M28 170.5 H14 V105 H26" fill="none" className="stroke-fig-cyan" strokeWidth="1.6" strokeDasharray="5 3" markerEnd="url(#f3c-edge-s-arrow)" />
+  <text x="1" y="140" fontSize="13" fontWeight="600" fill="currentColor">Δ</text>
+  <text x="28" y="202" fontSize="11" fill="currentColor" fillOpacity="0.85">↺ Δ: woken logic returns to Active, same $time</text>
+  <rect x="28" y="210" width="300" height="27" rx="5" className="fill-card" stroke="none" />
+  <rect x="28" y="210" width="300" height="27" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="29.3" y="211.3" width="297.4" height="24.4" rx="3.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="38" y="227.64" fontSize="11.5" fill="currentColor">Postponed · $strobe prints settled values</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">One clock edge, one time stamp. The axis is scheduler order, not time, so a waveform draws all of this at one instant. Dashed rungs are read-only. This page starts with these four rungs; the full ladder follows below, and the clocking-block rung, Re-NBA, is taught in F4C.</figcaption>
 </figure>
 
