@@ -1086,57 +1086,83 @@ The REACT and ACTION lines may appear in either order: both run in the Reactive 
 Steps 2 and 3 may swap without changing any output, and so may steps 8 and 9, which swaps the REACT and ACTION lines (§4.7). At t = 6, `$finish` ends the run while the program thread is still waiting, which is fine.
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 360 216" role="img" aria-labelledby="f3b-path-title f3b-path-desc" style={{ width: "100%", maxWidth: 520, height: "auto" }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>{"The worked example's path through the regions at t = 5: trace steps 0 to 10, with the one climb back where new work runs, from NBA to Active"}</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 216" role="img" aria-labelledby="f3b-path-title f3b-path-desc" className="mx-auto block h-auto w-full" style={{ maxWidth: 520 }}>
   <title id="f3b-path-title">The worked example's path through the regions at t = 5: trace steps 0 to 10, with the one climb back where new work runs, from NBA to Active</title>
   <desc id="f3b-path-desc">Step 0 is in Preponed. Steps 1, 2 and 3 are in Active, and step 3 prints ACTIVE. Step 4 is in Inactive and prints INACT. Step 5 is in NBA. Step 6 climbs back to Active, the one climb where new work runs; Inactive and Observed also return through Active, with nothing left to run there. Step 7 is in Observed. Steps 8 and 9 are in Reactive and print REACT and ACTION. Step 10 is in Postponed and prints POSTP. Re-Inactive and Re-NBA are not used.</desc>
-  <text x="66" y="17.5" fontSize="10" fill="currentColor" textAnchor="end">Preponed</text>
-  <path d="M72 14 H352" stroke="currentColor" strokeOpacity="0.25" fill="none" strokeDasharray="4 3" />
-  <text x="66" y="37.5" fontSize="10" fill="currentColor" textAnchor="end">Active</text>
-  <path d="M72 34 H352" stroke="currentColor" strokeOpacity="0.25" fill="none" />
-  <text x="66" y="57.5" fontSize="10" fill="currentColor" textAnchor="end">Inactive</text>
-  <path d="M72 54 H352" stroke="currentColor" strokeOpacity="0.25" fill="none" />
-  <text x="66" y="77.5" fontSize="10" fill="currentColor" textAnchor="end">NBA</text>
-  <path d="M72 74 H352" stroke="currentColor" strokeOpacity="0.25" fill="none" />
-  <text x="66" y="97.5" fontSize="10" fill="currentColor" textAnchor="end">Observed</text>
-  <path d="M72 94 H352" stroke="currentColor" strokeOpacity="0.25" fill="none" />
-  <text x="66" y="117.5" fontSize="10" fill="currentColor" textAnchor="end">Reactive</text>
-  <path d="M72 114 H352" stroke="currentColor" strokeOpacity="0.25" fill="none" />
-  <text x="66" y="137.5" fontSize="10" fill="currentColor" textAnchor="end">Re-Inactive</text>
-  <path d="M72 134 H352" stroke="currentColor" strokeOpacity="0.25" fill="none" />
-  <text x="66" y="157.5" fontSize="10" fill="currentColor" textAnchor="end">Re-NBA</text>
-  <path d="M72 154 H352" stroke="currentColor" strokeOpacity="0.25" fill="none" />
-  <text x="66" y="177.5" fontSize="10" fill="currentColor" textAnchor="end">Postponed</text>
-  <path d="M72 174 H352" stroke="currentColor" strokeOpacity="0.25" fill="none" strokeDasharray="4 3" />
-  <polyline points="84,14 109,34 134,34 159,34 184,54 209,74 234,34 259,94 284,114 309,114 334,174" fill="none" stroke="currentColor" strokeWidth="1.4" />
-  <circle cx="84" cy="14" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="84" y="17.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">0</text>
-  <circle cx="109" cy="34" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="109" y="37.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">1</text>
-  <circle cx="134" cy="34" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="134" y="37.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">2</text>
-  <circle cx="159" cy="34" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="159" y="37.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">3</text>
-  <circle cx="184" cy="54" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="184" y="57.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">4</text>
-  <circle cx="209" cy="74" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="209" y="77.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">5</text>
-  <circle cx="234" cy="34" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="234" y="37.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">6</text>
-  <circle cx="259" cy="94" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="259" y="97.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">7</text>
-  <circle cx="284" cy="114" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="284" y="117.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">8</text>
-  <circle cx="309" cy="114" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="309" y="117.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">9</text>
-  <circle cx="334" cy="174" r="7.5" className="fill-background" stroke="currentColor" />
-  <text x="334" y="177.2" fontSize="9" fontWeight="600" fill="currentColor" textAnchor="middle">10</text>
-  <text x="168" y="27" fontSize="9" fontWeight="700" fill="currentColor">ACTIVE</text>
-  <text x="194" y="49" fontSize="9" fontWeight="700" fill="currentColor">INACT</text>
-  <text x="284" y="129" fontSize="9" fontWeight="700" fill="currentColor" textAnchor="middle">REACT</text>
-  <text x="309" y="103" fontSize="9" fontWeight="700" fill="currentColor" textAnchor="middle">ACTION</text>
-  <text x="334" y="195" fontSize="9" fontWeight="700" fill="currentColor" textAnchor="middle">POSTP</text>
-  <text x="84" y="209" fontSize="10" fill="currentColor" fillOpacity="0.85">trace step 0 to 10, left to right; every step is at t = 5</text>
+  <defs>
+  <linearGradient id="f3b-path-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+  <linearGradient id="f3b-path-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+  <filter id="f3b-path-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="256"><feGaussianBlur stdDeviation="2.4" /></filter>
+  <filter id="f3b-path-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="256"><feGaussianBlur stdDeviation="4.5" /></filter>
+  </defs>
+  <rect x="74" y="4" width="282" height="180" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <path d="M98 14 H352" fill="none" className="stroke-fig-slate" strokeWidth="1.2" strokeDasharray="4 3" />
+  <path d="M78 34 H98 M158 34 H220 M240 34 H352" fill="none" className="stroke-fig-cyan" strokeWidth="1.4" />
+  <path d="M78 54 H162 M182 54 H352" fill="none" className="stroke-fig-cyan" strokeWidth="1.4" />
+  <path d="M78 74 H188 M208 74 H352" fill="none" className="stroke-fig-cyan" strokeWidth="1.4" />
+  <path d="M78 94 H242 M262 94 H352" fill="none" className="stroke-info" strokeWidth="1.4" />
+  <path d="M78 114 H264 M284 114 H286 M306 114 H352" fill="none" className="stroke-fig-violet" strokeWidth="1.4" />
+  <path d="M78 134 H352" fill="none" className="stroke-fig-violet" strokeWidth="1.4" />
+  <path d="M78 154 H352" fill="none" className="stroke-fig-violet" strokeWidth="1.4" />
+  <path d="M78 174 H310 M330 174 H352" fill="none" className="stroke-fig-slate" strokeWidth="1.2" strokeDasharray="4 3" />
+  <path d="M96.1,22.1 L99.9,25.9 M156.8,41.4 L163.2,46.6 M181.1,61.0 L188.9,67.0 M234.0,44.8 L248.0,83.2 M260.5,101.7 L265.5,106.3 M300.3,124.7 L315.7,163.3" className="fig-fx fig-trace stroke-foreground" strokeWidth="5" />
+  <path d="M96.1,22.1 L99.9,25.9 M156.8,41.4 L163.2,46.6 M181.1,61.0 L188.9,67.0 M234.0,44.8 L248.0,83.2 M260.5,101.7 L265.5,106.3 M300.3,124.7 L315.7,163.3" fill="none" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" />
+  <path d="M205.2,65.0 L222.8,43.0" fill="none" className="stroke-fig-cyan" strokeWidth="3.2" strokeLinecap="round" data-fig-focus="climb-nba-to-active" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3b-path-shadow)" aria-hidden="true"><rect x="80" y="7" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="100" y="27" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="120" y="27" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="140" y="27" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="164" y="47" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="190" y="67" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="222" y="27" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="244" y="87" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="266" y="107" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="288" y="107" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /><rect x="312" y="167" width="16" height="18" rx="9" className="fig-shadow" stroke="none" /></g>
+  <circle cx="88" cy="14" r="9" className="fill-card" stroke="none" />
+  <circle cx="88" cy="14" r="9" fill="url(#f3b-path-quiet)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+  <circle cx="108" cy="34" r="9" className="fill-card" stroke="none" />
+  <circle cx="108" cy="34" r="9" fill="url(#f3b-path-quiet)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+  <circle cx="128" cy="34" r="9" className="fill-card" stroke="none" />
+  <circle cx="128" cy="34" r="9" fill="url(#f3b-path-quiet)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+  <circle cx="148" cy="34" r="9" className="fill-card" stroke="none" />
+  <circle cx="148" cy="34" r="9" fill="url(#f3b-path-quiet)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+  <circle cx="172" cy="54" r="9" className="fill-card" stroke="none" />
+  <circle cx="172" cy="54" r="9" fill="url(#f3b-path-quiet)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+  <circle cx="198" cy="74" r="9" className="fill-card" stroke="none" />
+  <circle cx="198" cy="74" r="9" fill="url(#f3b-path-quiet)" className="stroke-fig-cyan" strokeWidth="2.2" />
+  <circle cx="230" cy="34" r="9" className="fill-card" stroke="none" />
+  <circle cx="230" cy="34" r="9" fill="url(#f3b-path-quiet)" className="stroke-fig-cyan" strokeWidth="2.2" />
+  <circle cx="252" cy="94" r="9" className="fill-card" stroke="none" />
+  <circle cx="252" cy="94" r="9" fill="url(#f3b-path-quiet)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+  <circle cx="274" cy="114" r="9" className="fill-card" stroke="none" />
+  <circle cx="274" cy="114" r="9" fill="url(#f3b-path-quiet)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+  <circle cx="296" cy="114" r="9" className="fill-card" stroke="none" />
+  <circle cx="296" cy="114" r="9" fill="url(#f3b-path-quiet)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+  <circle cx="320" cy="174" r="9" className="fill-card" stroke="none" />
+  <circle cx="320" cy="174" r="9" fill="url(#f3b-path-quiet)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+  <text x="70" y="18.4" fontSize="12.4" fill="currentColor" textAnchor="end">Preponed</text>
+  <text x="70" y="38.4" fontSize="12.4" fill="currentColor" textAnchor="end">Active</text>
+  <text x="70" y="58.4" fontSize="12.4" fill="currentColor" textAnchor="end">Inactive</text>
+  <text x="70" y="78.4" fontSize="12.4" fill="currentColor" textAnchor="end">NBA</text>
+  <text x="70" y="98.4" fontSize="12.4" fill="currentColor" textAnchor="end">Observed</text>
+  <text x="70" y="118.4" fontSize="12.4" fill="currentColor" textAnchor="end">Reactive</text>
+  <text x="70" y="138.4" fontSize="12.4" fill="currentColor" textAnchor="end">Re-Inactive</text>
+  <text x="70" y="158.4" fontSize="12.4" fill="currentColor" textAnchor="end">Re-NBA</text>
+  <text x="70" y="178.4" fontSize="12.4" fill="currentColor" textAnchor="end">Postponed</text>
+  <text x="88" y="18.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">0</text>
+  <text x="108" y="38.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">1</text>
+  <text x="128" y="38.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">2</text>
+  <text x="148" y="38.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">3</text>
+  <text x="172" y="58.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">4</text>
+  <text x="198" y="78.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">5</text>
+  <text x="230" y="38.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">6</text>
+  <text x="252" y="98.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">7</text>
+  <text x="274" y="118.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">8</text>
+  <text x="296" y="118.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">9</text>
+  <text x="320" y="178.3" fontSize="12.4" fill="currentColor" fontWeight="600" textAnchor="middle">10</text>
+  <text x="160" y="28.6" fontSize="12.4" fill="currentColor" fontWeight="700">ACTIVE</text>
+  <text x="160" y="68.6" fontSize="12.4" fill="currentColor" fontWeight="700" textAnchor="end">INACT</text>
+  <text x="262" y="128.6" fontSize="12.4" fill="currentColor" fontWeight="700" textAnchor="end">REACT</text>
+  <text x="306.5" y="108.6" fontSize="12.4" fill="currentColor" fontWeight="700">ACTION</text>
+  <text x="308" y="168.6" fontSize="12.4" fill="currentColor" fontWeight="700" textAnchor="end">POSTP</text>
+  <text x="8" y="207" fontSize="12.4" fill="currentColor" fillOpacity="0.85">trace step 0 to 10, left to right; every step is at t = 5</text>
 </svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Each circle is a row of the trace, on the rung where it runs; the capitals name the line it prints. The one climb back where new work runs is step 5 to step 6: the NBA update of `q` wakes `assign y = q`. Inactive and Observed also return through Active, with nothing left to run there. Steps 8 and 9 may swap (§4.7). A waveform draws all of it at one instant, t = 5.</figcaption>
 </figure>
 
