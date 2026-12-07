@@ -1006,43 +1006,111 @@ A result that depends on any of these can pass on one simulator and fail on anot
 - the **time precision** says how finely delays are rounded before they are used (§3.14.1). It must be at least as fine as the unit (§3.14).
 
 <figure className="my-6">
-<svg viewBox="0 0 360 178" role="img" aria-labelledby="f3a-ruler-title f3a-ruler-desc" style={{ width: "100%", maxWidth: 440 }}>
+<div className="glass-liquid fig-panel">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>The unit is the length of 1; the precision is the tick marks</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 178" role="img" aria-labelledby="f3a-ruler-title f3a-ruler-desc" className="mx-auto hidden h-auto w-full max-w-[500px] sm:block">
   <title id="f3a-ruler-title">The unit is the length of 1; the precision is the tick marks</title>
   <desc id="f3a-ruler-desc">Two rulers. With timeunit 1ns and timeprecision 100ps, one unit from 2.0 to 3.0 ns has a tick every 100 ps, and a delay of 2.75 ns falls between two ticks and rounds to 2.8 ns. With timeunit 1ns and timeprecision 1ns, one unit from 0 to 1 ns has ticks only at its ends, and a delay of 0.4 ns rounds to 0 ns, so the statement runs in the same time slot.</desc>
   <defs>
+    <linearGradient id="f3a-ruler-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-ruler-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-ruler-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="218"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-ruler-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="218"><feGaussianBlur stdDeviation="4.5" /></filter>
     <marker id="f3a-ruler-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M1,1 L9,5 L1,9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M1,1 L9,5 L1,9" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
     </marker>
   </defs>
-  <text x="6" y="12" fontSize="10" fontFamily="monospace" fontWeight="700" fill="currentColor">timeunit 1ns; timeprecision 100ps;</text>
-  <path d="M30,24 V30 H330 V24" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="180" y="27" fontSize="9.5" textAnchor="middle" fill="currentColor">1 unit = 1 ns</text>
-  <path d="M30,50 V46 H60 V50" fill="none" stroke="rgb(6,182,212)" strokeWidth="1.5" />
-  <text x="66" y="50" fontSize="9.5" fill="currentColor">one precision step = 100 ps</text>
-  <line x1="30" y1="66" x2="330" y2="66" stroke="currentColor" strokeOpacity="0.7" />
-  <path d="M30,58 V74 M60,62 V70 M90,62 V70 M120,62 V70 M150,62 V70 M180,62 V70 M210,62 V70 M240,62 V70 M270,62 V70 M300,62 V70 M330,58 V74" fill="none" stroke="currentColor" strokeOpacity="0.7" />
-  <text x="30" y="85" fontSize="9.5" textAnchor="middle" fill="currentColor">2.0</text>
-  <text x="120" y="85" fontSize="9.5" textAnchor="middle" fill="currentColor">2.3</text>
-  <text x="210" y="85" fontSize="9.5" textAnchor="middle" fill="currentColor">2.6</text>
-  <text x="270" y="85" fontSize="9.5" fontWeight="700" textAnchor="middle" fill="currentColor">2.8</text>
-  <text x="330" y="85" fontSize="9.5" textAnchor="middle" fill="currentColor">3.0 ns</text>
-  <circle cx="255" cy="66" r="4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  <circle cx="270" cy="66" r="4.5" fill="rgb(6,182,212)" stroke="currentColor" />
-  <path d="M255,60 Q262,52 268,59" fill="none" stroke="currentColor" strokeDasharray="2 2" markerEnd="url(#f3a-ruler-arrow)" />
-  <text x="262" y="49" fontSize="9.5" fontWeight="600" textAnchor="middle" fill="currentColor">#2.75 rounds to 2.8 ns</text>
-  <text x="6" y="108" fontSize="10" fontFamily="monospace" fontWeight="700" fill="currentColor">timeunit 1ns; timeprecision 1ns;</text>
-  <path d="M30,120 V126 H330 V120" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="180" y="123" fontSize="9.5" textAnchor="middle" fill="currentColor">1 unit = 1 precision step = 1 ns</text>
-  <line x1="30" y1="156" x2="330" y2="156" stroke="currentColor" strokeOpacity="0.7" />
-  <path d="M30,148 V164 M330,148 V164" fill="none" stroke="currentColor" strokeOpacity="0.7" />
-  <text x="30" y="175" fontSize="9.5" fontWeight="700" textAnchor="middle" fill="currentColor">0</text>
-  <text x="150" y="175" fontSize="9.5" textAnchor="middle" fill="currentColor">0.4</text>
-  <text x="330" y="175" fontSize="9.5" textAnchor="middle" fill="currentColor">1 ns</text>
-  <circle cx="150" cy="156" r="4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  <circle cx="30" cy="156" r="4.5" fill="rgb(6,182,212)" stroke="currentColor" />
-  <path d="M148,150 Q90,134 36,150" fill="none" stroke="currentColor" strokeDasharray="2 2" markerEnd="url(#f3a-ruler-arrow)" />
-  <text x="160" y="150" fontSize="9.5" fontWeight="600" fill="currentColor">#0.4 rounds to 0: same time slot</text>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-ruler-shadow)" aria-hidden="true"><rect x="15" y="20" width="334" height="72" rx="8" className="fig-shadow" stroke="none" /><rect x="15" y="110" width="334" height="64" rx="8" className="fig-shadow" stroke="none" /></g>
+  <rect x="14" y="17" width="334" height="72" rx="8" className="fill-card" stroke="none" />
+  <rect x="14" y="17" width="334" height="72" rx="8" fill="url(#f3a-ruler-quiet)" stroke="none" className="fig-fx" />
+  <rect x="14" y="17" width="334" height="72" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="15.3" y="18.3" width="331.4" height="69.4" rx="6.8" fill="none" stroke="url(#f3a-ruler-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="14" y="107" width="334" height="64" rx="8" className="fill-card" stroke="none" />
+  <rect x="14" y="107" width="334" height="64" rx="8" fill="url(#f3a-ruler-quiet)" stroke="none" className="fig-fx" />
+  <rect x="14" y="107" width="334" height="64" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="15.3" y="108.3" width="331.4" height="61.4" rx="6.8" fill="none" stroke="url(#f3a-ruler-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="6" y="12" fontSize="10" fontFamily="monospace" fontWeight="700" fill="currentColor">{"timeunit 1ns; timeprecision 100ps;"}</text>
+  <path d="M30,23 V29 H147 M213,29 H330 V23" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="180" y="32.325" fontSize="9.5" textAnchor="middle" fill="currentColor">{"1 unit = 1 ns"}</text>
+  <path d="M30,48 V44 H60 V48" fill="none" className="stroke-current" strokeWidth="2" strokeOpacity="0.85" />
+  <text x="66" y="48" fontSize="9.5" fill="currentColor">{"one precision step = 100 ps"}</text>
+  <line x1="30" y1="62" x2="330" y2="62" className="stroke-fig-generic" strokeWidth="1.5" />
+  <path d="M30,54 V70 M60,58 V66 M90,58 V66 M120,58 V66 M150,58 V66 M180,58 V66 M210,58 V66 M240,58 V66 M270,58 V66 M300,58 V66 M330,54 V70" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="30" y="81" fontSize="9.5" textAnchor="middle" fill="currentColor">{"2.0"}</text>
+  <text x="120" y="81" fontSize="9.5" textAnchor="middle" fill="currentColor">{"2.3"}</text>
+  <text x="210" y="81" fontSize="9.5" textAnchor="middle" fill="currentColor">{"2.6"}</text>
+  <text x="270" y="81" fontSize="9.5" textAnchor="middle" fontWeight="700" fill="currentColor">{"2.8"}</text>
+  <text x="330" y="81" fontSize="9.5" textAnchor="middle" fill="currentColor">{"3.0 ns"}</text>
+  <circle cx="255" cy="62" r="4" className="fill-card stroke-current" strokeWidth="1.75" />
+  <circle cx="270" cy="62" r="5" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <path d="M255,56 Q262,48 268,55" fill="none" className="stroke-current" strokeWidth="1.25" strokeDasharray="2 2" markerEnd="url(#f3a-ruler-arrow)" />
+  <text x="262" y="46" fontSize="9.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"#2.75 rounds to 2.8 ns"}</text>
+  <text x="6" y="102" fontSize="10" fontFamily="monospace" fontWeight="700" fill="currentColor">{"timeunit 1ns; timeprecision 1ns;"}</text>
+  <path d="M30,111 V117 H108 M252,117 H330 V111" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="180" y="120.325" fontSize="9.5" textAnchor="middle" fill="currentColor">{"1 unit = 1 precision step = 1 ns"}</text>
+  <line x1="30" y1="148" x2="330" y2="148" className="stroke-fig-generic" strokeWidth="1.5" />
+  <path d="M30,140 V156 M330,140 V156" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="30" y="167" fontSize="9.5" textAnchor="middle" fontWeight="700" fill="currentColor">{"0"}</text>
+  <text x="150" y="167" fontSize="9.5" textAnchor="middle" fill="currentColor">{"0.4"}</text>
+  <text x="330" y="167" fontSize="9.5" textAnchor="middle" fill="currentColor">{"1 ns"}</text>
+  <circle cx="150" cy="148" r="4" className="fill-card stroke-current" strokeWidth="1.75" />
+  <circle cx="30" cy="148" r="5" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <path d="M148,142 Q90,126 36,142" fill="none" className="stroke-current" strokeWidth="1.25" strokeDasharray="2 2" markerEnd="url(#f3a-ruler-arrow)" />
+  <text x="160" y="142" fontSize="9.5" fontWeight="600" fill="currentColor">{"#0.4 rounds to 0: same time slot"}</text>
 </svg>
+<svg viewBox="0 0 332 240" role="img" aria-labelledby="f3a-ruler-title-s f3a-ruler-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3a-ruler-title-s">The unit is the length of 1; the precision is the tick marks</title>
+  <desc id="f3a-ruler-desc-s">Two rulers. With timeunit 1ns and timeprecision 100ps, one unit from 2.0 to 3.0 ns has a tick every 100 ps, and a delay of 2.75 ns falls between two ticks and rounds to 2.8 ns. With timeunit 1ns and timeprecision 1ns, one unit from 0 to 1 ns has ticks only at its ends, and a delay of 0.4 ns rounds to 0 ns, so the statement runs in the same time slot.</desc>
+  <defs>
+    <linearGradient id="f3a-ruler-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3a-ruler-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3a-ruler-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="280"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3a-ruler-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="280"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3a-ruler-s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    </marker>
+  </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#f3a-ruler-s-shadow)" aria-hidden="true"><rect x="7" y="24" width="320" height="106" rx="8" className="fig-shadow" stroke="none" /><rect x="7" y="156" width="320" height="84" rx="8" className="fig-shadow" stroke="none" /></g>
+  <rect x="6" y="21" width="320" height="106" rx="8" className="fill-card" stroke="none" />
+  <rect x="6" y="21" width="320" height="106" rx="8" fill="url(#f3a-ruler-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="6" y="21" width="320" height="106" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="7.3" y="22.3" width="317.4" height="103.4" rx="6.8" fill="none" stroke="url(#f3a-ruler-s-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="6" y="153" width="320" height="84" rx="8" className="fill-card" stroke="none" />
+  <rect x="6" y="153" width="320" height="84" rx="8" fill="url(#f3a-ruler-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="6" y="153" width="320" height="84" rx="8" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="7.3" y="154.3" width="317.4" height="81.4" rx="6.8" fill="none" stroke="url(#f3a-ruler-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="4" y="14" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="currentColor">{"timeunit 1ns; timeprecision 100ps;"}</text>
+  <path d="M24,30 V36 H126 M206,36 H308 V30" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="166" y="40.025" fontSize="11.5" textAnchor="middle" fill="currentColor">{"1 unit = 1 ns"}</text>
+  <path d="M24,60 V56 H52.4 V60" fill="none" className="stroke-current" strokeWidth="2" strokeOpacity="0.85" />
+  <text x="58.4" y="60" fontSize="11.5" fill="currentColor">{"one precision step = 100 ps"}</text>
+  <line x1="24" y1="98" x2="308" y2="98" className="stroke-fig-generic" strokeWidth="1.5" />
+  <path d="M24,90 V106 M52.4,94 V102 M80.8,94 V102 M109.2,94 V102 M137.6,94 V102 M166,94 V102 M194.4,94 V102 M222.8,94 V102 M251.2,94 V102 M279.6,94 V102 M308,90 V106" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="24" y="118" fontSize="11.5" textAnchor="middle" fill="currentColor">{"2.0"}</text>
+  <text x="109.2" y="118" fontSize="11.5" textAnchor="middle" fill="currentColor">{"2.3"}</text>
+  <text x="194.4" y="118" fontSize="11.5" textAnchor="middle" fill="currentColor">{"2.6"}</text>
+  <text x="251.2" y="118" fontSize="11.5" textAnchor="middle" fontWeight="700" fill="currentColor">{"2.8"}</text>
+  <text x="308" y="118" fontSize="11.5" textAnchor="middle" fill="currentColor">{"3.0 ns"}</text>
+  <circle cx="237" cy="98" r="4.5" className="fill-card stroke-current" strokeWidth="1.75" />
+  <circle cx="251.2" cy="98" r="5.5" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <path d="M237,92 Q243.627,84 249.307,91" fill="none" className="stroke-current" strokeWidth="1.25" strokeDasharray="2 2" markerEnd="url(#f3a-ruler-s-arrow)" />
+  <text x="320" y="80" fontSize="11.5" textAnchor="end" fontWeight="600" fill="currentColor">{"#2.75 rounds to 2.8 ns"}</text>
+  <text x="4" y="146" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="currentColor">{"timeunit 1ns; timeprecision 1ns;"}</text>
+  <path d="M24,162 V168 H80 M252,168 H308 V162" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="166" y="172.025" fontSize="11.5" textAnchor="middle" fill="currentColor">{"1 unit = 1 precision step = 1 ns"}</text>
+  <line x1="24" y1="212" x2="308" y2="212" className="stroke-fig-generic" strokeWidth="1.5" />
+  <path d="M24,204 V220 M308,204 V220" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="24" y="232" fontSize="11.5" textAnchor="middle" fontWeight="700" fill="currentColor">{"0"}</text>
+  <text x="137.6" y="232" fontSize="11.5" textAnchor="middle" fill="currentColor">{"0.4"}</text>
+  <text x="308" y="232" fontSize="11.5" textAnchor="middle" fill="currentColor">{"1 ns"}</text>
+  <circle cx="137.6" cy="212" r="4.5" className="fill-card stroke-current" strokeWidth="1.75" />
+  <circle cx="24" cy="212" r="5.5" className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth="1.5" />
+  <path d="M135.707,206 Q80.8,186 29.68,206" fill="none" className="stroke-current" strokeWidth="1.25" strokeDasharray="2 2" markerEnd="url(#f3a-ruler-s-arrow)" />
+  <text x="146" y="192" fontSize="11.5" fontWeight="600" fill="currentColor">{"#0.4 rounds to 0: same time slot"}</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">A hollow circle is the delay as written, scaled by the unit. A filled circle is where it lands, on the nearest tick of its own element's precision (§3.14.1). Each ruler is zoomed to one unit, so the upper one starts at 2 ns.</figcaption>
 </figure>
 
