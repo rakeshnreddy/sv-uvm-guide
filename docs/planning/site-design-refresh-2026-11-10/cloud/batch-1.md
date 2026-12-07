@@ -4,6 +4,51 @@ Branch `claude/sleepy-wozniak-ui21rs`, from `curriculum-quality-program` at `742
 run: `74244eadf55fc5bdbb214824811b8be7226036ce`. One commit per component. State per component:
 `batch-1-status.md`.
 
+## Result
+
+All nine components are restyled, proved and pushed: 61 embeds in 35 lessons, and the gate's last line is
+`PASS — every required gate passed` for every one of them, each from an unmodified run taken after the
+component's last edit to anything that runs (one file had a type-only follow-up after its gates; see
+`ObjectHandleVisualizer`). End of job: `npx tsc --noEmit -p .` is clean; `eslint` is clean on the nine component
+files and their tests; the nine unit-test files pass (57 of 57; one test was added, no expectation changed);
+`.gitignore` is untouched; no lesson, kit, gate, exceptions or baseline file and no `TASKS.md` was edited (the
+35 gate base files under `reports/` are new files written by the gate); nothing was pushed to `main` or
+`curriculum-quality-program`; no pull request was opened.
+
+Rules applied to all nine (so a reviewer can accept or overturn them once):
+
+- No word, `aria-*` value, role, title or kit state changes in any state, not only in the two states the gate
+  pins. Proof, in jsdom, with the base file and the new file rendered side by side and every `aria-*` value,
+  role, title, test id, form value and all text compared at each step:
+  - `AnalysisBroadcastVisualizer`, `ObjectHandleVisualizer` and `SequencerArbitrationSandbox`: scripted walks
+    through their states (27, 205 and 206 states), 0 differences.
+  - The other six: one generic check at the end of the job. For each of their 22 embed configurations, eight
+    seeded walks of 120 actions over whatever controls are on screen (clicks, keys, selects, sliders, with
+    playback timers advanced between actions), the same walk on both files: 21,296 steps, 0 differences. The
+    check does catch a change: with one word altered in a revealed state of a copy, all walks that reach that
+    state report it.
+  The scripts are scratch files of the run, not in the repository.
+- The default state keeps its height exactly. An operated or revealed state may grow only where text was below
+  11 px and had to become legible; every such change is listed under the component's Heights.
+- Code, logs and traces stay the dark code screen in both themes; the figure look is the well around them.
+- Testbench parts are amber at rest; a state's hue (cyan active, rose error) wins over the role hue.
+- A category with no protected meaning is neutral glass, told apart by name and position.
+- Text that the gate measures is wrapped, not cut with an ellipsis.
+
+Decisions a reviewer may want to overturn (details in each section's Unresolved):
+
+- Taller operated states for legible drawings at 390: `SequencerArbitrationSandbox` (114 to 161 px),
+  `ObjectHandleVisualizer` (22 to 129 px), `AnalysisBroadcastVisualizer` (125 px with the FIFO option), and the
+  wrapped code lines of `AnimatedUvmSequenceDriverHandshakeDiagram`.
+- A failing verdict is rose where it was amber: `DebuggingSimulator` (wrong fix) and
+  `SequencerArbitrationSandbox` (a run with an error or a stop).
+- `VIPReuseVisualizer` keeps its base layout: the full-row layout that reads better is blocked by the gate's
+  pinned scroll label.
+- Kit requests are collected under `AnalysisBroadcastVisualizer`, `VIPReuseVisualizer`,
+  `ConstraintSolverHeatmapVisualizer`, `CoverageCrossExplorerVisualizer` and `ConstraintSolverExplorer`.
+- Found, not fixed: the shared sequencer model prints "driving undefined until t = undefined ns" at one step of
+  the handshake (see that section).
+
 ## How the evidence was taken (read this first)
 
 - **Browser.** The project's Playwright (1.58.2) asks for Chromium revision 1208; the cloud machine has revision
@@ -23,6 +68,8 @@ run: `74244eadf55fc5bdbb214824811b8be7226036ce`. One commit per component. State
   **tall-window run**. A tall-window run is used only where the unmodified run dies on a browser time limit or
   loses its browser (not on a finding), and the line gives that error. Both happen on the longest pages while
   other browser jobs run on the same machine; the same unmodified run usually passes when the machine is quiet.
+  In the end no gate line in this report is a tall-window run: every one that first needed it passed unmodified
+  once the machine was quiet.
 - **Gate bases.** `reports/<lesson>.74244eadf55f.base.json` for all 35 lessons are committed, so a reviewer can
   rerun any gate with `--base 74244ea`. In seven lessons the unmodified base capture stops every time on the gate's
   30 s screenshot limit (`locator.screenshot: Timeout ... waiting for element to be stable`, with the machine
@@ -614,7 +661,8 @@ None.
 
 ## ObjectHandleVisualizer
 
-Commit `a719273`. File: `src/components/visuals/ObjectHandleVisualizer.tsx`.
+Commits `a719273` and `745fc1d` (a type-only follow-up found by the end-of-job type check; no emitted code
+changes). File: `src/components/visuals/ObjectHandleVisualizer.tsx`.
 
 ### Proved in
 
@@ -634,7 +682,9 @@ Commit `a719273`. File: `src/components/visuals/ObjectHandleVisualizer.tsx`.
 | `A-UVM-6_Scoreboards_and_Reference_Models/index.mdx` | line 537, bug | `PASS — every required gate passed` |
 | `A-UVM-7_VIP_Construction/index.mdx` | line 481, bug | `PASS — every required gate passed` |
 
-All 13 are unmodified runs, taken after the file's last edit. Two of them (lines 199 and 287 of `I-SV-1_OOP`)
+All 13 are unmodified runs, taken after the file's last edit to anything that runs. After the type-only
+follow-up the unit tests, the jsdom comparison and the gates of one trace embed (`copying-and-cloning`) and one
+bug embed (`I-SV-9_Why_UVM`) were run again and pass. Two of the 13 (lines 199 and 287 of `I-SV-1_OOP`)
 first lost their browser while other browser jobs ran on the machine (`Browser measurement incomplete:
 browserContext.close: Target page, context or browser has been closed`); the same unmodified runs passed when the
 machine was quiet. G2 finds 0 word differences. The eight bug embeds print `REVIEW G14` ("No drawing isolated in
@@ -709,3 +759,95 @@ None.
 - The capture sets were taken before the file's last edit (which only restored the objects' reading order in the
   stacked layout). The operated states were shot again after it at 390 and 1440 in both themes and looked at;
   the capture folders were not retaken. Captures are not committed.
+
+## SequencerArbitrationSandbox
+
+Commit `d308803`. File: `src/components/exercises/SequencerArbitrationSandbox.tsx`.
+
+### Proved in
+
+| Lesson | Embed | Gate, last line |
+|---|---|---|
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration.mdx` | line 198, default props | `PASS — every required gate passed` |
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/index.mdx` | line 189, default props | `PASS — every required gate passed` |
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab.mdx` | line 915, default props | `PASS — every required gate passed` |
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling.mdx` | line 471, default props | `PASS — every required gate passed` |
+
+All four are unmodified runs, taken after the file's last edit. G2 finds 0 word differences. No `REVIEW` and no
+`KIT NOTE` lines.
+
+### Idea and focal part
+
+"Three sequences compete for one driver. Pick a scenario or edit the sequences, predict the grant, then read why
+the sequencer chose it." Before the reveal nothing is focal: the grants do not exist yet. After it, the focal
+part is the grant the question asks about, as the question words it:
+
+- generated questions ("which sequence receives grant #2 at t = 10 ns?", "what is the chance that B wins?"): that
+  grant;
+- `lock()` ("Who receives grant #2 at t = 10 ns?"): grant #2;
+- `Forgot unlock()` ("When does C get its first grant?"): C's first grant;
+- `grab vs lock` ("A unlocks at 30 ns. Who gets the sequencer next?"): the first grant at or after 30 ns.
+
+Its bar in the timeline is the one focal part and its decision card rests in the same hue. A run with no grant
+at all has the verdict line as its focal part. The four lessons differ only in which preset or edit their prose
+sends the learner to; the rule is the same in each.
+
+### What changed and why
+
+- The frame is the standard panel.
+- The three sequence editors are testbench parts: amber objects at rest, each with an amber `SEQ` tag at 11 px
+  (it was 9 px; the legend keeps its height).
+- The grant timeline is redrawn on a recessed screen and laid out at the width it is shown at, so its text no
+  longer scales with the drawing: every label is 11.5 px or more (it was 4.2 px at 390 and 9.8 px at 1440). An
+  item on the driver is an indigo object (data flow); the asked grant is cyan, lifted. On the base the bars were
+  sky, violet and emerald by sequence (protected hues used as categories); the rows are now told apart by name
+  and position. A lock or a grab is a dashed neutral box with its word ("🔒 lock", "⚑ grab"; it was amber). On a
+  phone, a long run puts the row names above their lanes so the axis takes the full width, and the key wraps by
+  its parts (the text content is the same string).
+- The verdict line ("Grant order: …") is emerald when every sequence finished without an error and rose
+  otherwise. It was amber; that branch is an error (`SEQFINERR`) or a stop, and amber is the testbench hue here.
+- Decision cards are neutral glass; the asked grant's card rests in cyan. The queue chips and the UVM log use the
+  shared parts with `look="fig"` (neutral chips, a blocked entry dashed rose; the dark log in a well).
+- The seed check's observed-share bar is a neutral solid in a well (it was cyan, which means active); its values
+  stay printed beside it.
+- Pickers, the code panel, the prediction card, the seed controls and the release checkbox are as before.
+- Words, `aria-*` values, roles, test ids, form values and each drawing's text are equal to the base in 206
+  states compared in jsdom (every preset before and after the reveal, every prediction option committed, the five
+  modes in each preset, lock and grab on each sequence with and without the release, priority, item count and
+  start edits, the interrupt-handling edit, a run with no items).
+
+### Heights
+
+After equals before and the reserved height in all 16 measurements (4 embeds, 4 bands), 0 px difference: 1662 /
+1781 / 1836 / 2694 (desktop / mid / tablet / phone). Measured again after the file's last edit on two of the four
+lessons: 0 px.
+
+Revealed states are taller, and only through the timeline:
+
+- at 390: 114 px taller in every revealed state; 161 px in `Forgot unlock()` and `grab vs lock` (row names above
+  the lanes);
+- at 1440: 11 to 12 px taller in every revealed state.
+
+The editor state with the release checkbox (before the reveal) is unchanged at both widths.
+
+### Test expectations changed
+
+None. `tests/components/SequencerArbitrationSandbox.test.tsx`: 8 of 8 pass. `eslint` clean.
+
+### Lesson-file edits requested
+
+None.
+
+### Kit requests
+
+None.
+
+### Unresolved
+
+- The taller revealed states above are the price of a readable timeline on a phone; a reviewer decides.
+- On a phone the timeline has two layouts (row names beside the lanes, or above them for a long run). One layout
+  everywhere would cost height in the short runs.
+- The verdict line's change from amber to rose is a colour-meaning decision (error, not testbench); the same
+  decision was taken in `DebuggingSimulator`.
+- The capture tool does not reach the revealed states; they were captured before and after with a separate script
+  at 390 and 1440 in both themes. Captures are not committed.
