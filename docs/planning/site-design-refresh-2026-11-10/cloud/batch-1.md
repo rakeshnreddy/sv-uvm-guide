@@ -611,3 +611,101 @@ None.
 - Found, not fixed (shared model, and no word may change in this batch): at step 9 of the clean handshake
   ("item_done(): A1 leaves the request FIFO…") the driver lane reads "driving undefined until t = undefined ns".
   The text comes from `src/lib/uvm-sequencer-model.ts` (`driverView`), unchanged from the base.
+
+## ObjectHandleVisualizer
+
+Commit `a719273`. File: `src/components/visuals/ObjectHandleVisualizer.tsx`.
+
+### Proved in
+
+| Lesson | Embed | Gate, last line |
+|---|---|---|
+| `I-SV-1_OOP/copying-and-cloning.mdx` | line 135, trace, four scenarios | `PASS — every required gate passed` |
+| `I-SV-1_OOP/index.mdx` | line 78, trace (aliasing) | `PASS — every required gate passed` |
+| same | line 199, trace (static count) | `PASS — every required gate passed` |
+| same | line 287, trace (null and garbage) | `PASS — every required gate passed` |
+| same | line 943, bug | `PASS — every required gate passed` |
+| `I-SV-9_Why_UVM/index.mdx` | line 100, bug | `PASS — every required gate passed` |
+| `I-UVM-2B_TLM_Connections/index.mdx` | line 464, bug | `PASS — every required gate passed` |
+| `I-UVM-3A_Fundamentals/index.mdx` | line 1127, bug | `PASS — every required gate passed` |
+| `I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences.mdx` | line 417, bug | `PASS — every required gate passed` |
+| `I-UVM-3C_First_Complete_Testbench/index.mdx` | line 1653, bug | `PASS — every required gate passed` |
+| `I-UVM-5_UVM_Container_Classes/index.mdx` | line 816, trace (shallow and deep copy) | `PASS — every required gate passed` |
+| `A-UVM-6_Scoreboards_and_Reference_Models/index.mdx` | line 537, bug | `PASS — every required gate passed` |
+| `A-UVM-7_VIP_Construction/index.mdx` | line 481, bug | `PASS — every required gate passed` |
+
+All 13 are unmodified runs, taken after the file's last edit. Two of them (lines 199 and 287 of `I-SV-1_OOP`)
+first lost their browser while other browser jobs ran on the machine (`Browser measurement incomplete:
+browserContext.close: Target page, context or browser has been closed`); the same unmodified runs passed when the
+machine was quiet. G2 finds 0 word differences. The eight bug embeds print `REVIEW G14` ("No drawing isolated in
+the default state or after the first reveal"), which is true of that mode: its default state is the failing log
+and the code, and the heap drawing appears only after the third hint or after a fix is chosen. No `KIT NOTE`
+lines.
+
+### Idea and focal part
+
+- Trace embeds: a handle is an arrow to an object, and copying a handle does not copy the object ("Amber pills
+  are handle variables, boxes are objects, arrows are handles. ▲ marks what this step changed"). The focal part
+  is what the step changed, as the ▲ already names it: a new object, a re-pointed handle (its arrow), a changed
+  field, the static count, or the printed line when nothing in the heap changed. Before the first object exists
+  the null handles are focal; while a prediction is open, the prediction is.
+- Bug embeds: "The scoreboard's expected items changed after it stored them". The focal part is the failing
+  scoreboard log by default, the one shared object after the third hint ("Three stored handles, one object."),
+  and after a fix either the still-shared object (wrong fix) or the verdict.
+
+### What changed and why
+
+- Both modes sit in the standard panel; the heap is a recessed well.
+- Handle variables are amber pills in every state (testbench variables, and the caption calls them amber). On
+  the base a changed pill turned cyan, against its own caption; now the pill stays amber at full strength and its
+  re-pointed arrow is the cyan part.
+- Objects are indigo boxes (data). The object a step creates is lifted; an object that several stored handles
+  share is rose (the error the lesson is about), with rose arrows; an unreachable object stays the dashed grey
+  box marked ⊘ GC.
+- A handle at rest is a neutral line. Only this step's change is cyan.
+- Text in the drawing no longer scales with it: it stays at about 11.5 px or more at every width (it was as
+  small as 7.9 px in the fix heap at 1440 and about 8 px at 390). Pills and boxes widen to hold it. Where the two
+  object columns no longer fit side by side (390), the second column stacks under the first and its arrows arrive
+  from the right; the order in which objects are read is the model's, as before.
+- The step card turns rose on an error; the selected fix is cyan; the verdict is emerald (accepted) or rose
+  (rejected); the masked heap is a dashed amber placeholder (a prediction).
+- The simulation log, the scoreboard log and the code stay the dark code screen with their own line colours.
+- Words, `aria-*` values, roles and `<title>` texts are equal to the base in 205 states compared in jsdom (194
+  trace states: every scenario and step of the five trace embeds, prediction open and revealed; 11 bug states:
+  default, wrong suspects, the three hints, found, each fix).
+
+### Heights
+
+After equals before and the reserved height in all 52 measurements (13 embeds, 4 bands), 0 px difference. Trace
+embeds: 1064 / 1088 / 1220 / 1386 (desktop / mid / tablet / phone) for `copying-and-cloning`; 916 / 916 / 1096 /
+1162, 1124 / 1124 / 1232 / 1377 and 944 / 944 / 1124 / 1218 for lines 78, 199 and 287 of `I-SV-1_OOP`; 1064 /
+1088 / 1220 / 1338 for `I-UVM-5`. Bug embeds: 723 / 723 / 723 / 875 in all eight.
+
+Operated states are taller where the text grew, and only there:
+
+- Trace heaps that hold objects, at 390: 62 to 66 px taller; up to 129 px on some steps of line 287 (four stacked
+  objects). At 1440 every trace step has the height it had.
+- Bug, heap after the third hint, at 390: 22 px taller.
+- Bug, heap beside the fixed code, at 1440: 11 to 14 px taller.
+
+### Test expectations changed
+
+None. `tests/components/ObjectHandleVisualizer.test.tsx`: 5 of 5 pass. `eslint` clean.
+
+### Lesson-file edits requested
+
+None.
+
+### Kit requests
+
+None.
+
+### Unresolved
+
+- The taller operated states above are the price of legible heap text; a reviewer decides whether the stacked
+  column at 390 is the right trade.
+- At 390, with four or five stacked objects, the field arrows that loop down the right edge run close together
+  (three lines within about 20 px). Each still ends on its own object with its own arrowhead.
+- The capture sets were taken before the file's last edit (which only restored the objects' reading order in the
+  stacked layout). The operated states were shot again after it at 390 and 1440 in both themes and looked at;
+  the capture folders were not retaken. Captures are not committed.
