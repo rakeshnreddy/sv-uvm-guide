@@ -8,12 +8,12 @@ itself; the structure stays.
 Current for the week that starts at the reset on 2026-12-13 05:00 UTC (2026-12-12 21:00 Pacific), or for the
 rest of the week of 2026-12-06 if the owner raises the line.
 
-Facts at the stop on 2026-12-06 (17:15 Pacific):
-- Usage: 44% all-models, 54% Fable. The line was 50% all-models. Cloud sessions draw on the same limit.
-- Checkpoint 38 is live: Dynamic Structures, the first 18 Antigravity commits, the figure tracker, the
+Facts at the stop on 2026-12-06 (20:10 Pacific):
+- Usage: 53% all-models, 66% Fable. The line was 50% all-models. Cloud sessions draw on the same limit.
+- Checkpoint 38 (`e99453a6`) is live: Dynamic Structures, the first 18 Antigravity commits, the figure tracker, the
   end-to-end fixes. Details are in the Start here block of `RESTART.md`.
-- Drawn in the cloud and waiting for review: batch 1 on `claude/sleepy-wozniak-ui21rs` (nine components) and
-  batch 2 on `figures/f2c-index-draw` (the F2C index).
+- Drawn in the cloud and waiting for review: batch 1 on `claude/sleepy-wozniak-ui21rs` (nine components,
+  complete) and batch 2 on `figures/f2c-index-draw` (the F2C index, all five jobs drawn).
 - Antigravity: commits after the first 18 on `antigravity/backlog-2026-12-04` are not reviewed; the task set of
   2026-12-06 is not launched. Codex is out of usage until 2026-12-10 01:49 Pacific.
 - The order of work is `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md` (by kind) and the
@@ -32,7 +32,7 @@ this project: every earlier session is archived, and what they knew is written d
    git checkout curriculum-quality-program
    git merge --ff-only origin/curriculum-quality-program
    Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 38 is in it:
-   git log --oneline --grep "Checkpoint 38" -1
+   git merge-base --is-ancestor e99453a6 HEAD && echo ok
    Confirm the cloud branches: git ls-remote --heads origin claude/sleepy-wozniak-ui21rs figures/f2c-index-draw
    Check the machine before anything heavy: df -h / and sysctl vm.swapusage, and that no dev server is running.
 

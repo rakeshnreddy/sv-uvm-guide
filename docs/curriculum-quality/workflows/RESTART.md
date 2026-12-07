@@ -7,13 +7,16 @@ then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASK
 
 The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
 
-**Usage.** The week started at 7% all-models and 13% Fable. At 17:15 Pacific on 2026-12-06 it stood at 44%
-all-models and 54% Fable, against a line of 50% all-models. Work stops at the line unless the owner raises it.
-Cloud sessions draw on the same weekly limit: about 25 points went between 08:30 and 17:00 with two cloud batches,
-one review workflow and the lead running. Plan cloud batches as spending, not as free compute.
+**Usage.** The week started at 7% all-models and 13% Fable. It stood at 19% and 34% at 08:30 Pacific on
+2026-12-06, 44% and 54% at 17:15, and 53% and 66% at 20:10, when the work stopped. The line was 50% all-models, so
+the week ended 3 points over it: the closing of checkpoint 38 was planned at 1 to 2 points and, together with the
+two cloud batches finishing, took 9. Nothing more starts this week without the owner's word.
+Cloud sessions draw on the same weekly limit. Count a cloud batch as spending before it starts; it cannot be
+stopped or messaged from the lead session. With less than about 8 points of room, do not start a release from a
+long-context lead session: script it end to end, or run it in a fresh session.
 
-**Live: checkpoint 38** (the commit whose message starts "Checkpoint 38" on `main`; find it with
-`git log --grep "Checkpoint 38" -1`).
+**Live: checkpoint 38, `e99453a6`** (CI run 47732616314 green). The laptop hibernated during the CI wait, which
+broke the release script's watch, so `main` was moved by hand after the run was confirmed green.
 - Dynamic Structures (the F2B index) in the new look: 27 of 31 visuals redrawn, 4 kit-drawn. Four independent
   reviewers upheld the drawers' 65 decisions and raised 20 findings; the fixes, the lead's rulings and the gate
   results are in `docs/planning/site-design-refresh-2026-11-10/reports/F2B_Dynamic_Structures.md` (last section).
@@ -30,10 +33,10 @@ one review workflow and the lead running. Plan cloud batches as spending, not as
 **Drawn in the cloud, not reviewed, not released.** A cloud session sends no end note and cannot be messaged;
 read its branch.
 - Batch 1, branch `claude/sleepy-wozniak-ui21rs` (cut from `74244ead`): nine shared components in the new look.
-  At the last look 7 of 9 were committed. Status: `docs/planning/site-design-refresh-2026-11-10/cloud/batch-1-status.md`
+  Complete: all nine are committed and its own type check passes. Status: `docs/planning/site-design-refresh-2026-11-10/cloud/batch-1-status.md`
   on that branch.
 - Batch 2, branch `figures/f2c-index-draw` (cut from `figures/f2c-index` at `f233a78a`): the F2C index, 26
-  visuals in 5 jobs. At the last look 4 of 5 jobs were done. Status: `cloud/batch-2-status.md` on that branch.
+  visuals in 5 jobs. All five are drawn; it was still in its own closing checks at 19:50 Pacific. Status: `cloud/batch-2-status.md` on that branch.
 - Batch 3 (39 hand-drawn figures in F3A, F3B, F3C, F4B and F4C) is proposed and not started.
 - The cloud browser is a newer Chromium than the project's. Every capture and gate result from the cloud is
   taken again on the Mac before review.

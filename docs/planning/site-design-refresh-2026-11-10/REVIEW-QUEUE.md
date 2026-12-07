@@ -1,9 +1,9 @@
 # Figure review queue
 
-- Last finished lesson · F2B Dynamic Structures, released on 2026-12-06 in checkpoint 38
+- Last finished lesson · F2B Dynamic Structures, released on 2026-12-06 in checkpoint 38 (`e99453a6`)
 - Last release · checkpoint 38 (2026-12-06): Dynamic Structures in the new look; 18 reviewed Antigravity commits (kit overlap test in CI, the G7 shade-only rule, kit requests in 16 lessons); the figure tracker; 15 more end-to-end spec files in CI; two gate changes (G2 records a reviewer-accepted accessible name; G12 skips a declared strike-through bar)
-- Lesson in progress · F2C index (cloud batch 2, branch `figures/f2c-index-draw`): drawn in the cloud, 4 of 5 jobs done at the last look on 2026-12-06; not captured on the Mac, not reviewed, not released
-- Also drawn and not reviewed · cloud batch 1 (branch `claude/sleepy-wozniak-ui21rs`): nine shared components in the new look, 7 of 9 committed at the last look. Status files: `cloud/batch-1-status.md` and `cloud/batch-2-status.md` on those branches
+- Lesson in progress · F2C index (cloud batch 2, branch `figures/f2c-index-draw`): drawn in the cloud, all 5 jobs drawn on 2026-12-06; not captured on the Mac, not reviewed, not released
+- Also drawn and not reviewed · cloud batch 1 (branch `claude/sleepy-wozniak-ui21rs`): nine shared components in the new look, complete. Status files: `cloud/batch-1-status.md` and `cloud/batch-2-status.md` on those branches
 - Working tree · The main tree is on `curriculum-quality-program`. Counts per lesson and per kind: `figure-tracker.md` (174 of 1796 visuals done, 488 in the old look)
 - Lessons finished in this window · 1 (F2B Dynamic Structures)
 
