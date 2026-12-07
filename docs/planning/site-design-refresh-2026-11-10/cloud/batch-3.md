@@ -32,7 +32,40 @@ Not finished yet.
 
 ## F3B_Scheduling_Regions
 
-Not finished yet.
+
+All 8 hand-drawn figures are redrawn and committed; every one passed its own `--only` gate run ("PASS — every
+required gate passed"), and none has a finding in the last full gate.
+
+Colour choice for the lesson: the protected time-slot colours of the visual-language guide, no ramp. Active region
+set cyan; Observed sky; reactive region set violet; read-only Preponed and Postponed dashed slate wells; PLI regions
+and anything with no protected meaning neutral glass; execution-order and loop arrows neutral.
+
+### Figures (page order)
+
+1. figure@17 (now figure@17) "One time slot at a glance…". Idea: nine regions in order, a scheduler that climbs back up, and `final` outside them all. Focal part: none named (the regions are presented as equals); waiver line in the lesson report. Change: rows are lit bodies in their set colour, the read-only caps dashed slate, the climb-back arrows lit traces. Gate: PASS. Attempts: 2 (labels split into pieces broke the word check G2; each label is one piece now). Commit f281d317.
+2. figure@186 (now figure@217) "The seventeen regions of a time slot, drawn as a staircase…". Idea: seventeen regions in a fixed order, stepping from the active set through Observed to the reactive set. Focal part: none named (all rungs are equals); waiver line. Change: each group in its own recessed well with a set-coloured rim; PLI rungs thinner neutral glass; width capped at 470 px so text holds 11 px on a phone. Gate: PASS. Attempts: 1. Commit bf804b8b.
+3. figure@295 (now figure@365) "What executing one region means…". Idea: a region drains itself one arbitrary event at a time. Focal part: "take ANY one event" (`data-fig-focus="any-one-event"`), named by the title, the description, the prose ("'Any one' is the formal root of §4.7") and the caption. Change: the focal step is a raised neutral plate with a strong outline; neutral because "any one" has no protected colour (the old cyan meant "active"). Gate: PASS. Attempts: 1. Commit b9ff667d.
+4. figure@340 (now figure@430) "The scheduler loop of one time slot…". Idea: loops inside a loop, between two read-only caps that run once. Focal part: none named (the caption treats five numbered steps as equals); waiver line. Change: the outer loop is a recessed tray; the inner and reactive loops are wells with cyan and violet rims; the returns are lit traces; the step numbers neutral discs. Gate: PASS. Attempts: 3 (a rotated label touched a border, G12; the `{"<="}` source form and text order, G2; the Postponed text overflowed its rung). Commit e65d41e6, follow-up in e58d59ba: the full gate judged the figure old (G1) because the gate joins a label's source pieces with spaces, so "program <=, clocking drives" never matched the page; the label is now two `<text>` elements on one line, words and look unchanged.
+5. figure@533 (now figure@655) "One concurrent assertion in one time slot…". Idea: sample, then evaluate on the sample, then act with current values. Focal part: the Preponed sample row (`data-fig-focus="preponed-sample"`), named by the caption ("the property reads the Preponed sample"). Change: the Preponed row is a raised dashed slate well; a lit neutral path in the left gutter runs from it to Observed, skipping the NBA write; NBA cyan, Observed sky, Reactive violet; the exceptions box neutral glass. Gate: PASS. Attempts: 1. Commit b7a2a7a1.
+6. svg@781 (now svg@929) recap picture "The nine regions of a time slot, each with the constructs that run or land there". Idea: the nine regions with what runs or lands in each. Focal part: none named (a review card listing nine regions as equals); waiver line. Change: no panel (in the recap card), `data-recap-picture="wide"` with F1A's width rule; rows lit in their set colours, read-only caps dashed slate, returns as traces in their set colour; text from 9–10.5 to 11.2–12 units; the small junction dots dropped. Gate: PASS. Attempts: 3 (the Active row's text touched the row edge, G12; a rotated label ran 2.3 px past the edge, G11). Commit b987fd48.
+7. figure@916 (now figure@1089) "The worked example's path through the regions at t = 5…". Idea: the path of trace steps 0 to 10 through the regions, with one climb back. Focal part: the climb from step 5 to step 6 (`data-fig-focus="climb-nba-to-active"`), named by the title and the caption. Change: rungs are lines in their set colour inside one well; steps are raised neutral discs; the focal climb is a thick cyan segment, with no glow (the glow dropped its outline to 2.2:1 in light mode, G17); lane lines solid (G5); lines and trace stop at each disc (G12); text 12.4 units because the figure sits in a `<details>` and renders narrower (G6); the printed-line labels moved into the gaps between rungs, same order. Gate: PASS. Attempts: 2. Commit 889ca679.
+8. figure@1495 (now figure@1694) "Where lines L1 to L6 land at t = 5, in the order the regions run". Idea: which region each line lands in, read in region order. Focal part: none named (the caption asks for two readings that span four rows); waiver line. Change: rows lit in their set colours, read-only caps dashed slate, a neutral log trace with a dot on each printing row reads A, B, D, C; detail text 11.8 units. Gate: PASS. Attempts: 1. Commit c392131a.
+
+### End of lesson
+
+- check-mdx --render: 0 errors, 0 warnings; render smoke test 2 of 2.
+- Full gate, run twice (the first caught the figure 4 G1 mismatch above). Second run: FAIL, 8 of 17 gates, no hand-drawn figure in any finding.
+  - PASS: G2, G3, G4, G8, G9 (tsc, Vitest and ESLint all 0), G11, G13, G16, G17.
+  - FAIL G1: 12 old, none hand-drawn. FAIL G5: min 1.95:1 text, 1.64:1 marks, 118 below floor. FAIL G6: 218 phone samples under 11 px, smallest 6.93 px. FAIL G7: 14 new literal paints. FAIL G10: 3 page errors. FAIL G12: 20 findings. FAIL G14: 26 findings. FAIL G15: 8 findings.
+- Findings about interactives (other lanes, not touched): G1 old look: TimeSlotRegionMap, both SVSchedulerRegionVisualizer, both EventRegionGame, SvaSequenceWaveformVisualizer, RaceConditionDebugger, both RegionTraceExercise, DeferredReportVisualizer, TimeSlotTraceVisualizer. G5: SvaSequenceWaveformVisualizer, RegionTraceExercise, TimeSlotTraceVisualizer, TimeSlotRegionMap, both SVSchedulerRegionVisualizer, ProceduralBlocksSimulator. G6: TimeSlotRegionMap, both SVSchedulerRegionVisualizer, RegionTraceExercise, TimeSlotTraceVisualizer, SvaSequenceWaveformVisualizer. G12: RegionTraceExercise, TimeSlotTraceVisualizer, TimeSlotRegionMap, both SVSchedulerRegionVisualizer. G14: the same interactives plus ProceduralBlocksSimulator. G15: TimeSlotRegionMap (an active row at 1.00:1 against its inactive siblings). G10: three hydration warnings from the `details` in FidelityBadge inside RaceConditionDebugger.
+- Findings about kit figures and the picture (other lanes): no kit figure has a finding. The fixed/open picture (base figure@642, kind `picture`) is listed old under G1, and its emerald and amber classes are the 14 literal paints of G7; it is unchanged from base.
+- Stuck: none.
+- Commits: f281d317, bf804b8b, b9ff667d, e65d41e6, b7a2a7a1, b987fd48, 889ca679, c392131a, e58d59ba (gate records, report, figure 4 follow-up). Push succeeded. `.gitignore` unchanged.
+
+### Reviewer must decide
+
+1. Figure 4's label split: G1's rendered word comparison and G2 cannot both pass when a label has `{"<="}` directly followed by a comma, so the label is two `<text>` elements instead of one. Worth a look, and probably a fix in the gate.
+2. The committed gate record holds one temporary file path the gate writes for its own test report; the records of the released lessons hold the same kind of line.
 
 ## F3C_Delta_Cycles_and_Race_Conditions
 
