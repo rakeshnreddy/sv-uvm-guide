@@ -184,7 +184,7 @@ function arcPath(arc: DetectorArc, pos: Record<string, BubbleLayout>, index: Rec
     return { d: `M ${a.x - 12} ${a.y - R + 3} C ${a.x - 30} ${a.y - R - 44}, ${a.x + 30} ${a.y - R - 44}, ${a.x + 12} ${a.y - R + 3}`, lx: a.x, ly: a.y - R - 38 };
   }
   const dist = index[arc.to] - index[arc.from];
-  if (dist === 1) return { d: `M ${a.x + R} ${a.y} L ${b.x - R - 1} ${b.y}`, lx: (a.x + b.x) / 2, ly: a.y - 6 };
+  if (dist === 1) return { d: `M ${a.x + R} ${a.y} L ${b.x - R - 1} ${b.y}`, lx: (a.x + b.x) / 2, ly: a.y - 11 };
   if (dist === -1) {
     // A return to the neighbour: lower left of one circle to lower right of the other, shallow, label under it.
     const y0 = a.y + R * COS35;
@@ -292,6 +292,14 @@ function DetectorDiagram({
           />
         ))}
 
+        {/* Arc labels before the states, in the order the arcs are listed (no label meets a state). */}
+        {paths.map(({ arc, p, t }) => (
+          <text key={`l-${arc.from}-${arc.din}`} x={p.lx} y={p.ly} fontSize={fs} textAnchor="middle" className={t ? "fill-fig-cyan-text font-bold" : "fill-foreground"}>
+            {t ? "▶ " : ""}
+            {arc.din}
+            {arc.detected ? " / det=1" : ""}
+          </text>
+        ))}
         {m.states.map((s) => {
           const now = s === current;
           const { x, y } = pos[s];
@@ -328,13 +336,6 @@ function DetectorDiagram({
           );
         })}
 
-        {paths.map(({ arc, p, t }) => (
-          <text key={`l-${arc.from}-${arc.din}`} x={p.lx} y={p.ly} fontSize={fs} textAnchor="middle" className={t ? "fill-fig-cyan-text font-bold" : "fill-foreground"}>
-            {t ? "▶ " : ""}
-            {arc.din}
-            {arc.detected ? " / det=1" : ""}
-          </text>
-        ))}
       </svg>
     </div>
   );
@@ -519,7 +520,8 @@ function DetectorStepper({ preset, className }: { preset?: string; className?: s
               className={cn(
                 "h-10 w-9 rounded-md border font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 bitRim,
-                b === 1 ? "border-fig-cyan text-fig-cyan-text bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]" : "border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))]",
+                // A 1 is a solid cyan key (logic 1, pressed); a 0 is a quiet key with slate text (logic 0), so the two states differ by 3:1.
+                b === 1 ? "border-fig-cyan-text bg-fig-cyan-text font-semibold text-background dark:border-fig-cyan dark:bg-fig-cyan" : "border-fig-generic bg-card text-fig-slate-text",
                 pending?.edge === i && "ring-2 ring-fig-amber",
               )}
             >
@@ -821,7 +823,7 @@ function TrafficStepper({ preset, className }: { preset?: string; className?: st
       summary="Predict the light at an edge and which edges print a change, then step: the state bubble, the decoder item, the timer and the bench's EXP/ACT check move together."
       fidelity="model"
       assumptions={TRAFFIC_ASSUMPTIONS}
-      className={cn("fig-panel", className)}
+      className={className}
     >
       <p role="status" aria-live="polite" className="sr-only" data-testid="fsm-live">
         {live}
