@@ -168,36 +168,44 @@ const LONG_DEPTH = [92, 104];
 const SIN35 = Math.sin((35 * Math.PI) / 180);
 const COS35 = Math.cos((35 * Math.PI) / 180);
 
-/** The 3-state Mealy machine has room for wider gaps; the 4-state Moore machine is drawn tighter so it still fits a column. */
+/**
+ * The 3-state Mealy machine has room for wide gaps. The 4-state Moore machine is drawn tighter (smaller circles,
+ * shorter arrows, a narrower margin for "reset") so that all four states fit a phone column with text at 11 px.
+ */
 function diagramLayout(stateCount: number) {
-  const gap = stateCount > 3 ? 26 : 34;
-  const width = MARGIN_LEFT + stateCount * 2 * R + (stateCount - 1) * gap + MARGIN_RIGHT;
+  const four = stateCount > 3;
+  const r = four ? 33 : R;
+  const gap = four ? 18 : 34;
+  const left = four ? 26 : MARGIN_LEFT;
+  const width = left + stateCount * 2 * r + (stateCount - 1) * gap + MARGIN_RIGHT;
   // Smallest rendered width (px): 11.5 px text for the Mealy machine, the 11 px floor for the wider Moore machine.
-  const minPx = Math.ceil((width * (stateCount > 3 ? 11 : 11.5)) / FONT_MAX);
-  return { gap, spacing: 2 * R + gap, width, minPx };
+  const minPx = Math.ceil((width * (four ? 11 : 11.5)) / FONT_MAX);
+  return { r, gap, left, spacing: 2 * r + gap, width, minPx };
 }
 
-function arcPath(arc: DetectorArc, pos: Record<string, BubbleLayout>, index: Record<string, number>, longRank: number, fs: number) {
+function arcPath(arc: DetectorArc, pos: Record<string, BubbleLayout>, index: Record<string, number>, longRank: number, fs: number, r: number) {
   const a = pos[arc.from];
   const b = pos[arc.to];
   if (arc.from === arc.to) {
-    return { d: `M ${a.x - 12} ${a.y - R + 3} C ${a.x - 30} ${a.y - R - 44}, ${a.x + 30} ${a.y - R - 44}, ${a.x + 12} ${a.y - R + 3}`, lx: a.x, ly: a.y - R - 38 };
+    return { d: `M ${a.x - 12} ${a.y - r + 3} C ${a.x - 30} ${a.y - r - 44}, ${a.x + 30} ${a.y - r - 44}, ${a.x + 12} ${a.y - r + 3}`, lx: a.x, ly: a.y - r - 38 };
   }
   const dist = index[arc.to] - index[arc.from];
-  if (dist === 1) return { d: `M ${a.x + R} ${a.y} L ${b.x - R - 1} ${b.y}`, lx: (a.x + b.x) / 2, ly: a.y - 11 };
+  // A step to the neighbour: its label sits above the arrow, a little higher in the tight layout, where the two
+  // circles leave more room for "▶ 1".
+  if (dist === 1) return { d: `M ${a.x + r} ${a.y} L ${b.x - r - 1} ${b.y}`, lx: (a.x + b.x) / 2, ly: a.y - (r < R ? 13 : 11) };
   if (dist === -1) {
     // A return to the neighbour: lower left of one circle to lower right of the other, shallow, label under it.
-    const y0 = a.y + R * COS35;
-    const x0 = a.x - R * SIN35;
-    const x1 = b.x + (R + 1) * SIN35;
-    const y1 = b.y + (R + 1) * COS35;
+    const y0 = a.y + r * COS35;
+    const x0 = a.x - r * SIN35;
+    const x1 = b.x + (r + 1) * SIN35;
+    const y1 = b.y + (r + 1) * COS35;
     const c = y0 + 30;
     return { d: `M ${x0} ${y0} C ${x0 - 5} ${c}, ${x1 + 5} ${c}, ${x1} ${y1}`, lx: (a.x + b.x) / 2, ly: y0 + 22.5 + fs + 1 };
   }
   // A return that skips states: bottom to bottom, deep, under the neighbour returns.
   const depth = LONG_DEPTH[Math.min(longRank, LONG_DEPTH.length - 1)];
-  const y0 = a.y + R;
-  return { d: `M ${a.x} ${y0} C ${a.x} ${y0 + depth}, ${b.x} ${y0 + depth}, ${b.x} ${b.y + R + 1}`, lx: (a.x + b.x) / 2, ly: y0 + depth * 0.75 + fs + 1 };
+  const y0 = a.y + r;
+  return { d: `M ${a.x} ${y0} C ${a.x} ${y0 + depth}, ${b.x} ${y0 + depth}, ${b.x} ${b.y + r + 1}`, lx: (a.x + b.x) / 2, ly: y0 + depth * 0.75 + fs + 1 };
 }
 
 function DetectorDiagram({
@@ -217,18 +225,19 @@ function DetectorDiagram({
   const index: Record<string, number> = {};
   const pos: Record<string, BubbleLayout> = {};
   const layout = diagramLayout(m.states.length);
+  const r = layout.r;
   m.states.forEach((s, i) => {
     index[s] = i;
-    pos[s] = { x: MARGIN_LEFT + R + i * layout.spacing, y: TOP };
+    pos[s] = { x: layout.left + r + i * layout.spacing, y: TOP };
   });
   const fs = useSvgFontSize(svgRef, layout.width, { min: 8, max: FONT_MAX });
   const longArcs = arcs.filter((a) => Math.abs(index[a.to] - index[a.from]) > 1);
   const longRank = (a: DetectorArc) => longArcs.findIndex((x) => x.from === a.from && x.din === a.din);
   const deepest = longArcs.length ? LONG_DEPTH[Math.min(longArcs.length - 1, LONG_DEPTH.length - 1)] : 40;
-  const height = TOP + R + deepest * 0.75 + FONT_MAX + 6;
+  const height = TOP + r + deepest * 0.75 + FONT_MAX + 6;
   const isTaken = (a: DetectorArc) => Boolean(taken && taken.from === a.from && taken.din === a.din);
-  const paths = arcs.map((arc) => ({ arc, p: arcPath(arc, pos, index, longRank(arc), fs), t: isTaken(arc) }));
-  const resetEnd = { x: pos[m.states[0]].x - (R + 1) * COS35, y: TOP - (R + 1) * SIN35 };
+  const paths = arcs.map((arc) => ({ arc, p: arcPath(arc, pos, index, longRank(arc), fs, r), t: isTaken(arc) }));
+  const resetEnd = { x: pos[m.states[0]].x - (r + 1) * COS35, y: TOP - (r + 1) * SIN35 };
   const label = [
     `State diagram of the ${style === "mealy" ? "Mealy" : "Moore"} 101 detector with ${m.states.length} states.`,
     current ? `Current state ${current}.` : "",
@@ -260,13 +269,13 @@ function DetectorDiagram({
         {/* One shadow pass: every state rests on the stage; the current state sits higher. */}
         <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
           {m.states.map((s) => (
-            <circle key={s} cx={pos[s].x} cy={pos[s].y + (s === current ? 7 : 3)} r={R - 1} className="fig-shadow" />
+            <circle key={s} cx={pos[s].x} cy={pos[s].y + (s === current ? 7 : 3)} r={r - 1} className="fig-shadow" />
           ))}
         </g>
         {/* One glow pass: the current state, soft so its outline keeps its contrast. */}
         {current ? (
           <g aria-hidden className="fig-fx fig-fx-blur" filter={glowFilter(id)}>
-            <circle cx={pos[current].x} cy={pos[current].y} r={R + 2} className="fig-glow-soft fill-fig-cyan" />
+            <circle cx={pos[current].x} cy={pos[current].y} r={r + 2} className="fig-glow-soft fill-fig-cyan" />
           </g>
         ) : null}
 
@@ -306,19 +315,19 @@ function DetectorDiagram({
           return (
             <g key={s}>
               <g aria-hidden className="fig-fx">
-                <circle cx={x} cy={y} r={R} className="fill-card" stroke="none" />
-                <circle cx={x} cy={y} r={R} fill={depthFill(id, now ? "cyan" : "tier")} stroke="none" />
+                <circle cx={x} cy={y} r={r} className="fill-card" stroke="none" />
+                <circle cx={x} cy={y} r={r} fill={depthFill(id, now ? "cyan" : "tier")} stroke="none" />
               </g>
               <circle
                 cx={x}
                 cy={y}
-                r={R}
+                r={r}
                 fill="none"
                 strokeWidth={now ? 3 : 1.5}
                 className={now ? "stroke-fig-cyan" : "stroke-fig-generic"}
                 data-fig-focus={now ? "current-state" : undefined}
               />
-              <circle aria-hidden cx={x} cy={y} r={R - (now ? 2.25 : 1.5)} fill="none" stroke={rimStroke(id)} strokeWidth={1} className="fig-fx pointer-events-none" />
+              <circle aria-hidden cx={x} cy={y} r={r - (now ? 2.25 : 1.5)} fill="none" stroke={rimStroke(id)} strokeWidth={1} className="fig-fx pointer-events-none" />
               <text x={x} y={y + fs * 0.36} fontSize={fs} textAnchor="middle" className="fill-foreground font-mono [font-variant-ligatures:none]">
                 {s}
               </text>
