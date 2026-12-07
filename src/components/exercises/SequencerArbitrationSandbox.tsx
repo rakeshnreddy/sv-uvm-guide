@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { QueueChips, UvmLog } from "@/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram";
 import { CodeTrace } from "@/components/visual-system/CodeTrace";
+import { FigureDepthDefs, ObjectBody, ObjectRim, ObjectShadow, shadowFilter } from "@/components/visual-system/figure-depth";
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
@@ -237,85 +238,208 @@ function generatedPrediction(scenario: SequencerScenario, run: SequencerRun): { 
 }
 
 const outcomeGlyph: Record<string, string> = { won: "✓", lost: "✕", blocked: "⊘", absent: "–" };
-const rowColour: Record<string, string> = {
-  A: "fill-sky-500/70",
-  B: "fill-violet-500/70",
-  C: "fill-emerald-500/70",
-};
 
-function GrantTimeline({ run, scenario }: { run: SequencerRun; scenario: SequencerScenario }) {
+// Figure look (DESIGN.md section 14): lit objects in their role's hue, neutral glass for parts with no role.
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part sits higher: shadow offset 7 instead of 3. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A part at rest takes 40% of its hue's body alphas. */
+const cyanRest = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+const roseRest = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const emeraldFull = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
+const emeraldRest = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const amberRest = "bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+/** Containers and screens sit lower: a well. */
+const well = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow))]";
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * The width the timeline is shown at, in CSS px, so its viewBox is that width and its text keeps its size (DESIGN.md
+ * section 14: text in a drawing must not scale with it). Before it is measured, the old 640-unit drawing width.
+ */
+function useDrawnWidth(ref: React.RefObject<HTMLElement | null>): number {
+  const [width, setWidth] = useState(640);
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const w = Math.floor(el.getBoundingClientRect().width);
+      if (w > 0) setWidth(w);
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+}
+
+/** The width of "🔒 lock" or "⚑ grab" in em, so a lock's word near the right edge stays inside the drawing. */
+const LOCK_WORD_EM = 3.3;
+
+const TIMELINE_KEY = ["t (ns)", "bar = item on the driver", "dotted = waiting for a grant", "dashed box = holds the lock"];
+
+/**
+ * Grants on one time axis, drawn on a screen (a well) and laid out in CSS px at the width it is shown at, so every
+ * label is at least 11.5 px (and never smaller than the old drawing made it). Each sequence is a recessed lane. An
+ * item on the driver is data flow: an indigo object at rest. The grant the question asks about is the focal part:
+ * cyan (holding the grant), at full strength, raised, with a 2 px outline. A lock or grab has no protected meaning
+ * here: a dashed neutral glass box, told apart by its word.
+ */
+function GrantTimeline({ run, scenario, focus }: { run: SequencerRun; scenario: SequencerScenario; focus?: ArbDecision }) {
+  const id = useId().replace(/:/g, "");
+  const box = useRef<HTMLDivElement>(null);
+  const shown = useDrawnWidth(box);
   const maxT = Math.max(10, run.outcome.time, ...run.driven.map((d) => d.end), ...run.lockSpans.map((l) => l.end ?? run.outcome.time));
-  const W = 640;
-  const left = 44;
-  const rowH = 30;
-  const top = 8;
-  const H = top + scenario.sequences.length * rowH + 30;
-  const x = (tt: number) => left + ((W - left - 12) * tt) / maxT;
-  const ticks: number[] = [];
   const stepT = maxT > 120 ? 20 : 10;
+  const ticks: number[] = [];
   for (let tt = 0; tt <= maxT; tt += stepT) ticks.push(tt);
+  // Text: the old sizes scaled with a 640-unit drawing; never below 11.5 px, never below what they were.
+  const k0 = shown / 640;
+  const big = Math.max(11.5, 11 * k0);
+  const small = Math.max(11.5, 9 * k0);
+  const rowLabelW = Math.max(...scenario.sequences.map((s) => `${s.id} p${s.priority}`.length)) * big * 0.62;
+  const itemW = Math.max(2, ...run.driven.map((d) => d.item.length)) * small * 0.62 + 6;
+  const tickW = String(ticks[ticks.length - 1] ?? 0).length * small * 0.6 + 4;
+  // Wide enough that ticks and item labels never meet, and that a lock's word fits inside its box (10 ns or longer).
+  const lockMin = Math.max(
+    0,
+    ...run.lockSpans.map((l) => {
+      const dur = (l.end ?? maxT) - l.start;
+      return dur >= 10 ? (maxT / dur) * (LOCK_WORD_EM * small + 6) : 0;
+    }),
+  );
+  const plotMin = Math.max((ticks.length - 1) * tickW, (maxT / 10) * itemW, lockMin);
+  const sideLeft = Math.max(44 * k0, 6 + rowLabelW + 8);
+  // Where the row names beside the lanes leave too little room (a phone), they sit above their lanes instead, so
+  // the time axis takes the whole width; the screen scrolls sideways only where even that is not enough.
+  const stacked = sideLeft + 12 + plotMin > shown;
+  const left = stacked ? 12 : sideLeft;
+  const labelBand = stacked ? big + 4 : 0;
+  const W = Math.ceil(Math.max(shown, left + 12 + plotMin));
+  const k = W / 640;
+  const x = (tt: number) => left + ((W - left - 12) * tt) / maxT;
+  const top = 8 * k;
+  // A row: the lock's word on top, the bar under it, each just tall enough for 11.5 px text.
+  const barH = Math.max(13 * k, small + 5);
+  const tagBand = small + 3;
+  const barY = 2 + tagBand;
+  const rowH = labelBand + Math.max(30 * k, barY + barH + 3);
+  const axisY = top + scenario.sequences.length * rowH;
+  // The key wraps by its parts where one line would not fit in the width shown; on a screen that scrolls it starts at
+  // the left, so it is read without scrolling.
+  const keyEnd = W <= shown;
+  const keyX = keyEnd ? W - 12 : left - 4;
+  const keyLines: string[][] = [[]];
+  const keyWidth = (parts: string[]) => parts.join(" · ").length * small * 0.55;
+  for (const part of TIMELINE_KEY) {
+    const line = keyLines[keyLines.length - 1];
+    if (line.length && keyWidth([...line, part]) > Math.min(W, shown) - 24) keyLines.push([part]);
+    else line.push(part);
+  }
+  const lineGap = small * 1.25;
+  const tickLabelY = axisY + 4 + small;
+  const keyY = tickLabelY + lineGap;
+  const H = Math.ceil(Math.max(axisY + 30 * k, keyY + (keyLines.length - 1) * lineGap + 3.5));
   const desc = run.decisions.map((d) => `${d.item} granted at ${d.time} ns`).join("; ");
+  const isFocus = (d: { seqId: string; item: string; start: number }) => !!focus && d.item === focus.item && d.start === focus.time && d.seqId === focus.winner;
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card p-2">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[300px]" role="img" aria-label={`Grant timeline: ${desc}`}>
-        {scenario.sequences.map((s, row) => {
-          const y = top + row * rowH;
-          const locks = run.lockSpans.filter((l) => l.seqId === s.id);
-          const waits = run.decisions
-            .filter((d) => d.winner === s.id)
-            .map((d) => ({ from: d.queue.find((q) => q.kind === "REQ" && q.seqId === s.id)?.queuedAt ?? d.time, to: d.time }));
-          return (
-            <g key={s.id}>
-              <text x={6} y={y + 18} className="fill-foreground font-mono text-[11px] font-semibold">
-                {s.id} p{s.priority}
-              </text>
-              <line x1={left} x2={W - 12} y1={y + rowH - 2} y2={y + rowH - 2} className="stroke-border" strokeWidth={0.6} />
-              {locks.map((l, i) => (
-                <g key={`l${i}`}>
-                  <rect
-                    x={x(l.start)}
-                    y={y + 2}
-                    width={Math.max(2, x(l.end ?? maxT) - x(l.start))}
-                    height={rowH - 6}
-                    rx={4}
-                    className="fill-amber-500/10 stroke-amber-500"
-                    strokeDasharray="4 3"
-                  />
-                  <text x={x(l.start) + 3} y={y + 11} className="fill-amber-700 text-[9px] font-bold dark:fill-amber-300">
-                    {l.kind === "grab" ? "⚑ grab" : "🔒 lock"}
-                  </text>
-                </g>
-              ))}
-              {waits.map((w, i) =>
-                w.to > w.from ? (
-                  <line key={`w${i}`} x1={x(w.from)} x2={x(w.to)} y1={y + 20} y2={y + 20} className="stroke-muted-foreground" strokeDasharray="2 2" strokeWidth={1} />
-                ) : null,
-              )}
-              {run.driven
-                .filter((d) => d.seqId === s.id)
-                .map((d, i) => (
-                  <g key={`d${i}`}>
-                    <rect x={x(d.start) + 0.5} y={y + 13} width={Math.max(2, x(d.end) - x(d.start) - 1)} height={13} rx={3} className={rowColour[s.id] ?? "fill-cyan-500/70"} />
-                    <text x={(x(d.start) + x(d.end)) / 2} y={y + 23} textAnchor="middle" className="fill-slate-950 font-mono text-[9px] font-bold">
-                      {d.item}
-                    </text>
-                  </g>
-                ))}
-            </g>
-          );
-        })}
-        {ticks.map((tt) => (
-          <g key={tt}>
-            <line x1={x(tt)} x2={x(tt)} y1={top + scenario.sequences.length * rowH} y2={top + scenario.sequences.length * rowH + 4} className="stroke-muted-foreground" />
-            <text x={x(tt)} y={top + scenario.sequences.length * rowH + 15} textAnchor="middle" className="fill-muted-foreground text-[9px]">
-              {tt}
-            </text>
+    <div className={cn("fig-stage rounded-xl border p-2", well)}>
+      <div ref={box} className="overflow-x-auto">
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block" role="img" aria-label={`Grant timeline: ${desc}`}>
+          <defs>
+            <FigureDepthDefs id={id} hues={["indigo", "cyan", "tier"]} width={W} height={H} />
+          </defs>
+          {/* Each sequence is a recessed lane. */}
+          <g aria-hidden className="fig-fx">
+            {scenario.sequences.map((s, row) => (
+              <rect key={s.id} x={left - 4} y={top + row * rowH + labelBand + 1} width={W - left - 8 + 4} height={rowH - labelBand - 4} rx={6} className="fig-well" />
+            ))}
           </g>
-        ))}
-        <text x={W - 12} y={H - 2} textAnchor="end" className="fill-muted-foreground text-[9px]">
-          t (ns) · bar = item on the driver · dotted = waiting for a grant · dashed box = holds the lock
-        </text>
-      </svg>
+          <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
+            {run.driven.map((d, i) => {
+              const row = scenario.sequences.findIndex((s) => s.id === d.seqId);
+              if (row < 0) return null;
+              return <ObjectShadow key={i} x={x(d.start) + 0.5} y={top + row * rowH + labelBand + barY} w={Math.max(2, x(d.end) - x(d.start) - 1)} h={barH} rx={3} rise={isFocus(d) ? 7 : 3} />;
+            })}
+          </g>
+          {scenario.sequences.map((s, row) => {
+            const y = top + row * rowH + labelBand;
+            const locks = run.lockSpans.filter((l) => l.seqId === s.id);
+            const waits = run.decisions
+              .filter((d) => d.winner === s.id)
+              .map((d) => ({ from: d.queue.find((q) => q.kind === "REQ" && q.seqId === s.id)?.queuedAt ?? d.time, to: d.time }));
+            return (
+              <g key={s.id}>
+                <text
+                  x={stacked ? left - 4 : 6}
+                  y={stacked ? y - labelBand + big : y + barY + barH / 2 + big * 0.35}
+                  className="fill-foreground font-mono font-semibold"
+                  fontSize={big}
+                >
+                  {s.id} p{s.priority}
+                </text>
+                <line x1={left} x2={W - 12} y1={y - labelBand + rowH - 2} y2={y - labelBand + rowH - 2} className="fig-fx stroke-fig-generic" strokeWidth={0.6} aria-hidden />
+                {locks.map((l, i) => {
+                  const lockH = rowH - labelBand - 6;
+                  const lx = x(l.start);
+                  const lw = Math.max(2, x(l.end ?? maxT) - x(l.start));
+                  return (
+                    <g key={`l${i}`}>
+                      <ObjectBody id={id} hue="tier" x={lx} y={y + 2} w={lw} h={lockH} rx={4} level="rest" />
+                      <rect x={lx} y={y + 2} width={lw} height={lockH} rx={4} className="fill-none stroke-fig-generic" strokeWidth={1.2} strokeDasharray="4 3" />
+                      <text x={Math.min(lx + 4, W - 4 - LOCK_WORD_EM * small)} y={y + 2 + small} className="fill-foreground font-semibold" fontSize={small}>
+                        {l.kind === "grab" ? "⚑ grab" : "🔒 lock"}
+                      </text>
+                    </g>
+                  );
+                })}
+                {waits.map((w, i) =>
+                  w.to > w.from ? (
+                    <line key={`w${i}`} x1={x(w.from)} x2={x(w.to)} y1={y + barY + barH / 2} y2={y + barY + barH / 2} className="stroke-muted-foreground" strokeDasharray="2 2" strokeWidth={1.2} />
+                  ) : null,
+                )}
+                {run.driven
+                  .filter((d) => d.seqId === s.id)
+                  .map((d, i) => {
+                    const bx = x(d.start) + 0.5;
+                    const bw = Math.max(2, x(d.end) - x(d.start) - 1);
+                    const focal = isFocus(d);
+                    return (
+                      <g key={`d${i}`} data-fig-focus={focal ? "asked-grant" : undefined}>
+                        <ObjectBody id={id} hue={focal ? "cyan" : "indigo"} x={bx} y={y + barY} w={bw} h={barH} rx={3} level={focal ? "full" : "rest"} />
+                        <rect x={bx} y={y + barY} width={bw} height={barH} rx={3} className={focal ? "fill-none stroke-fig-cyan" : "fill-none stroke-fig-indigo"} strokeWidth={focal ? 2 : 1} />
+                        <ObjectRim id={id} x={bx} y={y + barY} w={bw} h={barH} rx={3} />
+                        <text x={(x(d.start) + x(d.end)) / 2} y={y + barY + barH / 2 + small * 0.35} textAnchor="middle" className="fill-foreground font-mono font-bold" fontSize={small}>
+                          {d.item}
+                        </text>
+                      </g>
+                    );
+                  })}
+              </g>
+            );
+          })}
+          {ticks.map((tt) => (
+            <g key={tt}>
+              <line x1={x(tt)} x2={x(tt)} y1={axisY} y2={axisY + 4} className="stroke-muted-foreground" />
+              <text x={x(tt)} y={tickLabelY} textAnchor="middle" className="fill-muted-foreground" fontSize={small}>
+                {tt}
+              </text>
+            </g>
+          ))}
+          <text x={keyX} y={keyY} textAnchor={keyEnd ? "end" : "start"} className="fill-muted-foreground" fontSize={small}>
+            {keyLines.map((parts, i) => (
+              <tspan key={i} x={keyX} dy={i === 0 ? 0 : lineGap}>
+                {(i === 0 ? "" : " ") + parts.join(" · ") + (i < keyLines.length - 1 ? " ·" : "")}
+              </tspan>
+            ))}
+          </text>
+        </svg>
+      </div>
     </div>
   );
 }
@@ -328,9 +452,12 @@ function SequenceEditor({ id, form, onChange }: { id: string; form: SeqForm; onC
   const field = SANDBOX_FIELD_CLASS;
   const labelCls = "flex flex-col gap-1 text-xs text-muted-foreground";
   return (
-    <fieldset className="min-w-0 rounded-xl border border-border/70 p-3">
+    // A sequence is a testbench part: an amber object at rest, with its amber role tag (11 px; it was 9 px). The
+    // tag's 22 px line keeps the legend at the 22 px the 9 px tag gave it. No inset rim: it would run through the
+    // legend, which sits in a gap of the top border; the drop shadow alone lifts the part.
+    <fieldset className={cn("min-w-0 rounded-xl border border-fig-amber p-3 shadow-[0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]", amberRest)}>
       <legend className="px-1 text-sm font-semibold text-foreground">
-        <span className="mr-1 rounded-full border border-amber-500/60 px-1.5 text-[9px] text-amber-800 dark:text-amber-200">SEQ</span>
+        <span className="mr-1 rounded-full border border-fig-amber px-1.5 text-[11px] leading-[22px] text-fig-amber-text">SEQ</span>
         seq_{id.toLowerCase()} ({id})
       </legend>
       <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,110px),1fr))]">
@@ -395,21 +522,25 @@ function SequenceEditor({ id, form, onChange }: { id: string; form: SeqForm; onC
   );
 }
 
-function DecisionList({ run }: { run: SequencerRun }) {
+/** Each decision is neutral glass; the one the question asks about rests in cyan (holding the grant). */
+function DecisionList({ run, focus }: { run: SequencerRun; focus?: ArbDecision }) {
   return (
     <ol className="space-y-2" aria-label="Arbitration decisions">
       {run.decisions.map((d) => (
-        <li key={d.index} className="rounded-xl border border-border bg-card p-3">
+        <li
+          key={d.index}
+          className={cn("rounded-xl border p-3", focus?.index === d.index ? ["border-fig-cyan", cyanRest] : ["border-fig-generic", quietBody], rim)}
+        >
           <p className="text-sm font-semibold text-foreground">
             Grant #{d.index} · t = {d.time} ns → <span className="font-mono">{d.item}</span>
             {d.draw ? <span className="ml-2 text-xs font-normal text-muted-foreground">(draw {d.draw.value} of 0..{d.draw.max})</span> : null}
           </p>
           <div className="mt-2">
-            <QueueChips queue={d.queue} lockList={d.lockList} />
+            <QueueChips queue={d.queue} lockList={d.lockList} look="fig" />
           </div>
           <ul className="mt-2 space-y-1 text-xs">
             {d.candidates.map((c) => (
-              <li key={c.seqId} className={cn(c.outcome === "won" ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground")}>
+              <li key={c.seqId} className={cn(c.outcome === "won" ? "text-fig-emerald-text" : "text-muted-foreground")}>
                 <span aria-hidden className="mr-1 font-mono">
                   {outcomeGlyph[c.outcome]}
                 </span>
@@ -428,7 +559,7 @@ function SeedCheck({ scenario, decision }: { scenario: SequencerScenario; decisi
   const N = 400;
   const counts = useMemo(() => sampleDecisionWinners(scenario, decision.index, N), [scenario, decision.index]);
   return (
-    <div className="rounded-xl border border-border bg-card p-3">
+    <div className={cn("rounded-xl border border-fig-generic p-3", quietBody, rim)}>
       <p className="text-sm font-semibold text-foreground">
         Model check: grant #{decision.index} over {N} seeds
       </p>
@@ -445,8 +576,8 @@ function SeedCheck({ scenario, decision }: { scenario: SequencerScenario; decisi
                     observed {pct(share)} · rule says {pct(c.chance)}
                   </span>
                 </div>
-                <div className="mt-0.5 h-2 rounded bg-muted" aria-hidden>
-                  <div className="h-2 rounded bg-cyan-500" style={{ width: `${share * 100}%` }} />
+                <div className="mt-0.5 h-2 rounded bg-[hsl(var(--fig-well))] shadow-[inset_0_0_0_1px_hsl(var(--fig-generic))]" aria-hidden>
+                  <div className="h-2 rounded bg-foreground/70" style={{ width: `${share * 100}%` }} />
                 </div>
               </li>
             );
@@ -490,6 +621,18 @@ const SequencerArbitrationSandbox: React.FC = () => {
     return generatedPrediction(scenario, run);
   }, [edited, preset, run, scenario]);
 
+  // The focal part is the grant the question asks about (the prose: "predict who gets grant #2", "who is granted when
+  // A unlocks", "when C is first granted"); with no such grant, the verdict line.
+  const focusDecision = useMemo((): ArbDecision | undefined => {
+    if (edited || !preset.curated) return prediction.decision;
+    if (presetId === "lock") return run.decisions.find((d) => d.index === 2);
+    if (presetId === "forgot_unlock") return run.decisions.find((d) => d.winner === "C");
+    if (presetId === "grab_vs_lock") return run.decisions.find((d) => d.time >= 30);
+    return undefined;
+  }, [edited, preset, presetId, prediction, run]);
+  const verdictOk = run.outcome.kind === "complete" && !run.log.some((l) => l.severity === "ERROR");
+  const verdictFocal = !focusDecision;
+
   // Random modes ask about odds, which do not depend on the seed.
   const configKey = JSON.stringify({ presetId, edited, mode, forms, seed: info.random ? 0 : seed });
   const code = useMemo(() => arbitrationSource(scenario).map((l) => ({ ...l, owner: "testbench" as const })), [scenario]);
@@ -502,6 +645,7 @@ const SequencerArbitrationSandbox: React.FC = () => {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Sequencer arbitration sandbox"
       eyebrow="Experiment"
       title="Sequencer arbitration sandbox"
@@ -575,25 +719,28 @@ const SequencerArbitrationSandbox: React.FC = () => {
         resetKey={configKey}
         onCommit={(_, correct) => recordAttempt(correct ? 100 : 0)}
       >
-        <div className="space-y-4">
+        {/* gap, not space-y: the log's well takes its room back with negative margins. */}
+        <div className="fig-stage flex flex-col gap-4 !p-0">
+          {/* The verdict: emerald when every sequence finished cleanly, rose otherwise (an error or a stop). */}
           <p
             aria-live="polite"
+            data-fig-focus={verdictFocal ? (verdictOk ? "verdict-complete" : "verdict-failure") : undefined}
             className={cn(
-              "rounded-lg border px-3 py-2 text-sm font-medium",
-              run.outcome.kind === "complete" && !run.log.some((l) => l.severity === "ERROR")
-                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-                : "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-100",
+              "rounded-lg text-sm font-medium text-foreground",
+              verdictFocal ? ["border-2 px-[11px] py-[7px]", focalRim] : ["border px-3 py-2", rim],
+              verdictOk ? "border-fig-emerald" : "border-fig-rose",
+              verdictOk ? (verdictFocal ? emeraldFull : emeraldRest) : verdictFocal ? roseFull : roseRest,
             )}
           >
             Grant order: {run.decisions.map((d) => `${d.item}@${d.time}`).join(" → ") || "none"}. {run.outcome.summary}
           </p>
-          <GrantTimeline run={run} scenario={scenario} />
+          <GrantTimeline run={run} scenario={scenario} focus={focusDecision} />
           {info.random && prediction.decision && prediction.decision.available > 1 ? <SeedCheck scenario={scenario} decision={prediction.decision} /> : null}
-          <UvmLog lines={run.log} />
-          <details className="rounded-xl border border-border/70 p-3" open>
+          <UvmLog lines={run.log} look="fig" />
+          <details className={cn("rounded-xl border p-3", well)} open>
             <summary className="cursor-pointer text-sm font-semibold text-foreground">Every arbitration decision, with the reason for each sequence</summary>
             <div className="mt-3">
-              <DecisionList run={run} />
+              <DecisionList run={run} focus={focusDecision} />
             </div>
           </details>
         </div>
