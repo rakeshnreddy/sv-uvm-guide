@@ -842,11 +842,18 @@ export function simulateSequencer(scenario: SequencerScenario): SequencerRun {
   const driverCompletion = (): boolean => {
     if (drv.status !== "driving" || drv.until === undefined || drv.until > t) return false;
     const item = drv.item;
-    drv.item = undefined;
-    drv.until = undefined;
+    // item_done() and put_response() are the last calls of the loop pass that
+    // drove this item, so the status stays "driving" while their steps are
+    // emitted. driverView() reads drv.item and drv.until for that status: they
+    // are cleared only once the status leaves "driving".
+    const releaseItem = () => {
+      drv.item = undefined;
+      drv.until = undefined;
+    };
     switch (drvSpec.completion) {
       case "none":
         drv.status = "get";
+        releaseItem();
         emit({
           actor: "drv",
           what: `The driver finishes driving ${item?.label} but never calls item_done(); its loop goes back to get_next_item().`,
@@ -873,7 +880,9 @@ export function simulateSequencer(scenario: SequencerScenario): SequencerRun {
         }
         break;
     }
+    // A fatal response has already set the status to "stopped"; otherwise the loop goes back to get_next_item().
     if (!stopped) drv.status = "get";
+    releaseItem();
     return true;
   };
 
