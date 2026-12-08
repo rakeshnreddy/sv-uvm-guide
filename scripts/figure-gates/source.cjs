@@ -434,7 +434,12 @@ async function inspectSource(source, loaders = new Map()) {
     prose = prose.slice(0, a) + replacement + prose.slice(b);
   return { prose: prefix + prose, visuals, permittedRoles };
 }
-function compareWords(base, current) {
+// `accept(figure, element, value)` may acknowledge a drawing string that a fix
+// split differently: only when the joined text of that kind is unchanged.
+/**
+ * @param {(figure: string, element: string, value: string) => boolean} [accept]
+ */
+function compareWords(base, current, accept = () => false) {
   const failures = [];
   if (base.prose !== current.prose)
     failures.push(
@@ -480,6 +485,10 @@ function compareWords(base, current) {
           const index = v[key].findIndex(
             (value, k) => !same(value, want?.[key]?.[k]),
           );
+          const joined = (list) => (list || []).flat().join("");
+          if (joined(v[key]) === joined(want?.[key]) &&
+            accept(item.name, `composition ${j + 1}: ${key}[${index}]`, v[key][index]))
+            continue;
           failures.push(
             `${item.name} composition ${j + 1}: ${key}[${index < 0 ? v[key].length : index}] differs (${JSON.stringify(want?.[key]?.[index])} → ${JSON.stringify(v[key][index])})`,
           );
@@ -491,6 +500,21 @@ function compareWords(base, current) {
     });
   }
   return failures;
+}
+// A lesson visual's literal paints that its base instance did not have: each
+// base token pays for one current token of the same text.
+function addedPaints(raw, baseRaw) {
+  const left = new Map();
+  for (const m of baseRaw == null ? [] : literalColours(baseRaw))
+    left.set(m.token, (left.get(m.token) || 0) + 1);
+  const added = [], kept = [];
+  for (const m of literalColours(raw)) {
+    if (left.get(m.token)) {
+      left.set(m.token, left.get(m.token) - 1);
+      kept.push(m);
+    } else added.push(m);
+  }
+  return { added, kept };
 }
 function loadEmbeds() {
   const source = fs.readFileSync(
@@ -507,6 +531,7 @@ function loadEmbeds() {
 module.exports = {
   inspectSource,
   compareWords,
+  addedPaints,
   literalColours,
   classifyLineColours,
   changedLineColours,

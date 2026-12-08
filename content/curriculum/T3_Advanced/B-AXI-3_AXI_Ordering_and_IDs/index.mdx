@@ -24,7 +24,7 @@ sources:
   caption="Each inner box is one ordering stream: the transactions of one master that use one ID in one direction. Inside a box, transactions complete in the order they were issued. A line marked any order joins two streams that have no order between them: two IDs in the same direction, or a read and a write, even when the read's ARID equals the write's AWID. The same holds for every other pair of boxes. Read data from different ARIDs may also interleave beat by beat."
   legend={false}
   cellWidth={130}
-  gapX={80}
+  gapX={100}
   nodes={[
     { id: "rd", label: "Reads", kind: "generic", col: 0, row: 0, rowSpan: 2, container: true },
     { id: "r0", label: "ARID 0 stream", sublabel: "in issue order", kind: "generic", col: 0, row: 0 },
@@ -636,8 +636,8 @@ void'(exp_q[id].pop_front());    // on RLAST: that oldest read is finished`}
     title="ID streams, with the write data channel"
     caption="The picture from the Quick Take, completed. Each ID box is one ordering stream: one master, one ID, one direction, completing in issue order. A line marked any order joins two streams with no order between them, including a read and a write that share an ID value. The same holds for every other pair of ID boxes. Write data carries no ID: it follows the AW order of every write, whatever its AWID."
     legend={false}
-    cellWidth={130}
-    gapX={80}
+    cellWidth={125}
+    gapX={90}
     nodes={[
       { id: "rd", label: "Reads", kind: "generic", col: 0, row: 0, rowSpan: 2, container: true },
       { id: "r0", label: "ARID 0 stream", sublabel: "in issue order", kind: "generic", col: 0, row: 0 },

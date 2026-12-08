@@ -1,6 +1,6 @@
 {
   "rules": [
-    "A reports/<slug>.released-baseline.json file marks a lesson as released. So does the explicit list (the F1A_The_Cost_of_Bugs index; F2A_Core_Data_Types/operators-and-expressions, released 2026-11-23 before its baseline file existed; and the F2B_Dynamic_Structures index, released 2026-12-06 on the same terms). Every visual in a released lesson is done.",
+    "A reports/<slug>.released-baseline.json file marks a lesson as released. So does the explicit list (the F1A_The_Cost_of_Bugs index; F2A_Core_Data_Types/operators-and-expressions, released 2026-11-23 before its baseline file existed; the F2B_Dynamic_Structures index, released 2026-12-06 on the same terms; and the F2C_Procedural_Code_and_Flow_Control index, released at checkpoint 39 on the same terms). Every visual in a released lesson is done.",
     "Other kit figures are kit-drawn. hasFocus records an explicit focus prop. Whether the caption calls for one needs review.",
     "An interactive has the new look when its source uses a fig-* class, a Tailwind figure utility or a --fig-* variable. A thin wrapper inherits the look of the component it renders, one level deep.",
     "A hand-drawn figure has the new look when its own class, style or paint attributes use those tokens. This includes the gate’s HTML pictures as well as SVG drawings.",
@@ -1741,7 +1741,7 @@
       "component": "FsmEdgeStepper",
       "kind": "interactive",
       "componentFile": "src/components/visuals/FsmEdgeStepper.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/flow-control",
@@ -1780,7 +1780,7 @@
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
@@ -1790,7 +1790,7 @@
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
@@ -1798,225 +1798,225 @@
       "id": "figure@120",
       "line": 120,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ProceduralBlocksSimulator@161",
-      "line": 161,
+      "id": "ProceduralBlocksSimulator@255",
+      "line": 255,
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@184",
-      "line": 184,
+      "id": "TimingDiagram@278",
+      "line": 278,
       "kind": "kit",
       "hasFocus": false,
-      "status": "kit-drawn"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "svg@220",
-      "line": 220,
+      "id": "svg@314",
+      "line": 314,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "TimingControlExplorer@274",
-      "line": 274,
+      "id": "TimingControlExplorer@384",
+      "line": 384,
       "component": "TimingControlExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimingControlExplorer.tsx",
-      "status": "old look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ProceduralBlocksSimulator@278",
-      "line": 278,
+      "id": "ProceduralBlocksSimulator@388",
+      "line": 388,
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "EventRegionGame@305",
-      "line": 305,
+      "id": "EventRegionGame@415",
+      "line": 415,
       "component": "EventRegionGame",
       "kind": "interactive",
       "componentFile": "src/components/visuals/EventRegionGame.tsx",
-      "status": "old look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ProceduralBlocksSimulator@331",
-      "line": 331,
+      "id": "ProceduralBlocksSimulator@441",
+      "line": 441,
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ForkJoinVisualizer@368",
-      "line": 368,
+      "id": "ForkJoinVisualizer@478",
+      "line": 478,
       "component": "ForkJoinVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ForkJoinVisualizer@372",
-      "line": 372,
+      "id": "ForkJoinVisualizer@482",
+      "line": 482,
       "component": "ForkJoinVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ForkJoinVisualizer@404",
-      "line": 404,
+      "id": "ForkJoinVisualizer@514",
+      "line": 514,
       "component": "ForkJoinVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@416",
-      "line": 416,
+      "id": "ArchitectureDiagram@526",
+      "line": 526,
       "kind": "kit",
       "hasFocus": false,
-      "status": "kit-drawn"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@436",
-      "line": 436,
+      "id": "ArchitectureDiagram@546",
+      "line": 546,
       "kind": "kit",
       "hasFocus": false,
-      "status": "kit-drawn"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "svg@491",
-      "line": 491,
+      "id": "svg@601",
+      "line": 601,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "svg@517",
-      "line": 517,
+      "id": "figure@648",
+      "line": 648,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@580",
-      "line": 580,
+      "id": "TimingDiagram@786",
+      "line": 786,
       "kind": "kit",
       "hasFocus": false,
-      "status": "kit-drawn"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "FsmEdgeStepper@600",
-      "line": 600,
+      "id": "FsmEdgeStepper@806",
+      "line": 806,
       "component": "FsmEdgeStepper",
       "kind": "interactive",
       "componentFile": "src/components/visuals/FsmEdgeStepper.tsx",
-      "status": "old look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@763",
-      "line": 763,
+      "id": "SequenceDiagram@969",
+      "line": 969,
       "kind": "kit",
       "hasFocus": false,
-      "status": "kit-drawn"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ForkJoinVisualizer@826",
-      "line": 826,
+      "id": "ForkJoinVisualizer@1032",
+      "line": 1032,
       "component": "ForkJoinVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ProceduralBlocksSimulator@856",
-      "line": 856,
+      "id": "ProceduralBlocksSimulator@1062",
+      "line": 1062,
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "TimingControlExplorer@894",
-      "line": 894,
+      "id": "TimingControlExplorer@1100",
+      "line": 1100,
       "component": "TimingControlExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimingControlExplorer.tsx",
-      "status": "old look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "ForkJoinVisualizer@980",
-      "line": 980,
+      "id": "ForkJoinVisualizer@1186",
+      "line": 1186,
       "component": "ForkJoinVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "status": "new look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "TimingControlExplorer@1012",
-      "line": 1012,
+      "id": "TimingControlExplorer@1218",
+      "line": 1218,
       "component": "TimingControlExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimingControlExplorer.tsx",
-      "status": "old look"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@1014",
-      "line": 1014,
+      "id": "TimingDiagram@1220",
+      "line": 1220,
       "kind": "kit",
       "hasFocus": false,
-      "status": "kit-drawn"
+      "status": "done"
     },
     {
       "lesson": "T1_Foundational/F2D_Reusable_Code_and_Parallelism/index",
@@ -2951,13 +2951,13 @@
       "id": "figure@17",
       "line": 17,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@95",
-      "line": 95,
+      "id": "ArchitectureDiagram@169",
+      "line": 169,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -2965,18 +2965,18 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimingControlExplorer@131",
-      "line": 131,
+      "id": "TimingControlExplorer@205",
+      "line": 205,
       "component": "TimingControlExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimingControlExplorer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "ProceduralBlocksSimulator@140",
-      "line": 140,
+      "id": "ProceduralBlocksSimulator@214",
+      "line": 214,
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
@@ -2985,8 +2985,8 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@149",
-      "line": 149,
+      "id": "TimingDiagram@223",
+      "line": 223,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -2994,24 +2994,24 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@172",
-      "line": 172,
+      "id": "figure@246",
+      "line": 246,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@209",
-      "line": 209,
+      "id": "figure@364",
+      "line": 364,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "RunEndingExplorer@325",
-      "line": 325,
+      "id": "RunEndingExplorer@603",
+      "line": 603,
       "component": "RunEndingExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/RunEndingExplorer.tsx",
@@ -3020,16 +3020,16 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@338",
-      "line": 338,
+      "id": "figure@616",
+      "line": 616,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimeSlotTraceVisualizer@439",
-      "line": 439,
+      "id": "TimeSlotTraceVisualizer@811",
+      "line": 811,
       "component": "TimeSlotTraceVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimeSlotTraceVisualizer.tsx",
@@ -3038,16 +3038,16 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@441",
-      "line": 441,
+      "id": "figure@813",
+      "line": 813,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "ProceduralBlocksSimulator@521",
-      "line": 521,
+      "id": "ProceduralBlocksSimulator@963",
+      "line": 963,
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
@@ -3056,16 +3056,16 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@566",
-      "line": 566,
+      "id": "figure@1008",
+      "line": 1008,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimescaleLab@641",
-      "line": 641,
+      "id": "TimescaleLab@1151",
+      "line": 1151,
       "component": "TimescaleLab",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimescaleLab.tsx",
@@ -3074,16 +3074,16 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@645",
-      "line": 645,
+      "id": "figure@1155",
+      "line": 1155,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimescaleLab@687",
-      "line": 687,
+      "id": "TimescaleLab@1264",
+      "line": 1264,
       "component": "TimescaleLab",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimescaleLab.tsx",
@@ -3092,24 +3092,24 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@696",
-      "line": 696,
+      "id": "figure@1273",
+      "line": 1273,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@798",
-      "line": 798,
+      "id": "figure@1496",
+      "line": 1496,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimescaleLab@879",
-      "line": 879,
+      "id": "TimescaleLab@1666",
+      "line": 1666,
       "component": "TimescaleLab",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimescaleLab.tsx",
@@ -3118,8 +3118,8 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@907",
-      "line": 907,
+      "id": "ArchitectureDiagram@1694",
+      "line": 1694,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3127,24 +3127,24 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "svg@943",
-      "line": 943,
+      "id": "svg@1730",
+      "line": 1730,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "svg@983",
-      "line": 983,
+      "id": "svg@1788",
+      "line": 1788,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimescaleLab@1146",
-      "line": 1146,
+      "id": "TimescaleLab@1975",
+      "line": 1975,
       "component": "TimescaleLab",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimescaleLab.tsx",
@@ -3153,16 +3153,16 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@1199",
-      "line": 1199,
+      "id": "figure@2028",
+      "line": 2028,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "ProceduralBlocksSimulator@1240",
-      "line": 1240,
+      "id": "ProceduralBlocksSimulator@2163",
+      "line": 2163,
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
@@ -3171,8 +3171,8 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimescaleLab@1259",
-      "line": 1259,
+      "id": "TimescaleLab@2182",
+      "line": 2182,
       "component": "TimescaleLab",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimescaleLab.tsx",
@@ -3181,16 +3181,16 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@1261",
-      "line": 1261,
+      "id": "figure@2184",
+      "line": 2184,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimescaleLab@1323",
-      "line": 1323,
+      "id": "TimescaleLab@2359",
+      "line": 2359,
       "component": "TimescaleLab",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimescaleLab.tsx",
@@ -3199,8 +3199,8 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@1346",
-      "line": 1346,
+      "id": "SequenceDiagram@2382",
+      "line": 2382,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3208,8 +3208,8 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "TimescaleLab@1641",
-      "line": 1641,
+      "id": "TimescaleLab@2677",
+      "line": 2677,
       "component": "TimescaleLab",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimescaleLab.tsx",
@@ -3218,10 +3218,10 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "figure@1645",
-      "line": 1645,
+      "id": "figure@2681",
+      "line": 2681,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
@@ -3229,21 +3229,21 @@
       "id": "figure@17",
       "line": 17,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "figure@186",
-      "line": 186,
+      "id": "figure@216",
+      "line": 216,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "TimeSlotRegionMap@248",
-      "line": 248,
+      "id": "TimeSlotRegionMap@316",
+      "line": 316,
       "component": "TimeSlotRegionMap",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimeSlotRegionMap.tsx",
@@ -3252,8 +3252,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@257",
-      "line": 257,
+      "id": "ArchitectureDiagram@325",
+      "line": 325,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3261,24 +3261,24 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "figure@295",
-      "line": 295,
+      "id": "figure@363",
+      "line": 363,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "figure@340",
-      "line": 340,
+      "id": "figure@427",
+      "line": 427,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "SVSchedulerRegionVisualizer@406",
-      "line": 406,
+      "id": "SVSchedulerRegionVisualizer@524",
+      "line": 524,
       "component": "SVSchedulerRegionVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/SVSchedulerRegionVisualizer.tsx",
@@ -3287,18 +3287,18 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "EventRegionGame@441",
-      "line": 441,
+      "id": "EventRegionGame@559",
+      "line": 559,
       "component": "EventRegionGame",
       "kind": "interactive",
       "componentFile": "src/components/visuals/EventRegionGame.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "ProceduralBlocksSimulator@505",
-      "line": 505,
+      "id": "ProceduralBlocksSimulator@623",
+      "line": 623,
       "component": "ProceduralBlocksSimulator",
       "kind": "interactive",
       "componentFile": "src/components/animations/ProceduralBlocksSimulator.tsx",
@@ -3307,8 +3307,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@513",
-      "line": 513,
+      "id": "SequenceDiagram@631",
+      "line": 631,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3316,16 +3316,16 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "figure@533",
-      "line": 533,
+      "id": "figure@651",
+      "line": 651,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@566",
-      "line": 566,
+      "id": "TimingDiagram@709",
+      "line": 709,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3333,8 +3333,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@580",
-      "line": 580,
+      "id": "TimingDiagram@723",
+      "line": 723,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3342,8 +3342,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "SvaSequenceWaveformVisualizer@601",
-      "line": 601,
+      "id": "SvaSequenceWaveformVisualizer@744",
+      "line": 744,
       "component": "SvaSequenceWaveformVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
@@ -3352,8 +3352,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "RaceConditionDebugger@638",
-      "line": 638,
+      "id": "RaceConditionDebugger@781",
+      "line": 781,
       "component": "RaceConditionDebugger",
       "kind": "interactive",
       "componentFile": "src/components/visuals/RaceConditionDebugger.tsx",
@@ -3362,8 +3362,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "figure@642",
-      "line": 642,
+      "id": "figure@785",
+      "line": 785,
       "kind": "hand-drawn",
       "status": "old look",
       "gateKind": "picture"
@@ -3371,8 +3371,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "SVSchedulerRegionVisualizer@684",
-      "line": 684,
+      "id": "SVSchedulerRegionVisualizer@827",
+      "line": 827,
       "component": "SVSchedulerRegionVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/SVSchedulerRegionVisualizer.tsx",
@@ -3381,8 +3381,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@688",
-      "line": 688,
+      "id": "SequenceDiagram@831",
+      "line": 831,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3390,16 +3390,16 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "svg@781",
-      "line": 781,
+      "id": "svg@924",
+      "line": 924,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "RegionTraceExercise@881",
-      "line": 881,
+      "id": "RegionTraceExercise@1049",
+      "line": 1049,
       "component": "RegionTraceExercise",
       "kind": "interactive",
       "componentFile": "src/components/visuals/RegionTraceExercise.tsx",
@@ -3408,16 +3408,16 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "figure@916",
-      "line": 916,
+      "id": "figure@1084",
+      "line": 1084,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@1165",
-      "line": 1165,
+      "id": "SequenceDiagram@1358",
+      "line": 1358,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3425,8 +3425,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "DeferredReportVisualizer@1188",
-      "line": 1188,
+      "id": "DeferredReportVisualizer@1381",
+      "line": 1381,
       "component": "DeferredReportVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/DeferredReportVisualizer.tsx",
@@ -3435,8 +3435,8 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "TimeSlotTraceVisualizer@1249",
-      "line": 1249,
+      "id": "TimeSlotTraceVisualizer@1442",
+      "line": 1442,
       "component": "TimeSlotTraceVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimeSlotTraceVisualizer.tsx",
@@ -3445,18 +3445,18 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "EventRegionGame@1449",
-      "line": 1449,
+      "id": "EventRegionGame@1642",
+      "line": 1642,
       "component": "EventRegionGame",
       "kind": "interactive",
       "componentFile": "src/components/visuals/EventRegionGame.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "RegionTraceExercise@1481",
-      "line": 1481,
+      "id": "RegionTraceExercise@1674",
+      "line": 1674,
       "component": "RegionTraceExercise",
       "kind": "interactive",
       "componentFile": "src/components/visuals/RegionTraceExercise.tsx",
@@ -3465,10 +3465,10 @@
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "figure@1495",
-      "line": 1495,
+      "id": "figure@1688",
+      "line": 1688,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
@@ -3476,13 +3476,13 @@
       "id": "figure@17",
       "line": 17,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "TimeSlotRegionMap@69",
-      "line": 69,
+      "id": "TimeSlotRegionMap@141",
+      "line": 141,
       "component": "TimeSlotRegionMap",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimeSlotRegionMap.tsx",
@@ -3491,8 +3491,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@89",
-      "line": 89,
+      "id": "ArchitectureDiagram@161",
+      "line": 161,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3500,8 +3500,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "TimeSlotTraceVisualizer@123",
-      "line": 123,
+      "id": "TimeSlotTraceVisualizer@195",
+      "line": 195,
       "component": "TimeSlotTraceVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimeSlotTraceVisualizer.tsx",
@@ -3510,8 +3510,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@147",
-      "line": 147,
+      "id": "ArchitectureDiagram@219",
+      "line": 219,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3519,8 +3519,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@182",
-      "line": 182,
+      "id": "ArchitectureDiagram@254",
+      "line": 254,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3528,8 +3528,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "RaceConditionDebugger@247",
-      "line": 247,
+      "id": "RaceConditionDebugger@319",
+      "line": 319,
       "component": "RaceConditionDebugger",
       "kind": "interactive",
       "componentFile": "src/components/visuals/RaceConditionDebugger.tsx",
@@ -3538,8 +3538,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@259",
-      "line": 259,
+      "id": "SequenceDiagram@331",
+      "line": 331,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3547,8 +3547,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "TestbenchDriveComparison@283",
-      "line": 283,
+      "id": "TestbenchDriveComparison@355",
+      "line": 355,
       "component": "TestbenchDriveComparison",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TestbenchDriveComparison.tsx",
@@ -3557,40 +3557,40 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "svg@320",
-      "line": 320,
+      "id": "svg@392",
+      "line": 392,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "figure@416",
-      "line": 416,
+      "id": "figure@518",
+      "line": 518,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "figure@495",
-      "line": 495,
+      "id": "figure@701",
+      "line": 701,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "svg@580",
-      "line": 580,
+      "id": "svg@876",
+      "line": 876,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@710",
-      "line": 710,
+      "id": "TimingDiagram@1032",
+      "line": 1032,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3598,8 +3598,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "RaceDebugChallenge@740",
-      "line": 740,
+      "id": "RaceDebugChallenge@1062",
+      "line": 1062,
       "component": "RaceDebugChallenge",
       "kind": "interactive",
       "componentFile": "src/components/visuals/RaceDebugChallenge.tsx",
@@ -3608,8 +3608,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@760",
-      "line": 760,
+      "id": "ArchitectureDiagram@1082",
+      "line": 1082,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3617,8 +3617,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "figure@809",
-      "line": 809,
+      "id": "figure@1131",
+      "line": 1131,
       "kind": "hand-drawn",
       "status": "old look",
       "gateKind": "picture"
@@ -3626,8 +3626,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@827",
-      "line": 827,
+      "id": "ArchitectureDiagram@1149",
+      "line": 1149,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3635,8 +3635,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@908",
-      "line": 908,
+      "id": "SequenceDiagram@1230",
+      "line": 1230,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3644,8 +3644,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@949",
-      "line": 949,
+      "id": "TimingDiagram@1271",
+      "line": 1271,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3653,8 +3653,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "ForkJoinVisualizer@994",
-      "line": 994,
+      "id": "ForkJoinVisualizer@1316",
+      "line": 1316,
       "component": "ForkJoinVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ForkJoinVisualizer.tsx",
@@ -3663,8 +3663,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@1290",
-      "line": 1290,
+      "id": "ArchitectureDiagram@1612",
+      "line": 1612,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3672,8 +3672,8 @@
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@1445",
-      "line": 1445,
+      "id": "TimingDiagram@1767",
+      "line": 1767,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3829,21 +3829,21 @@
       "id": "figure@21",
       "line": 21,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "figure@106",
-      "line": 106,
+      "id": "figure@146",
+      "line": 146,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@193",
-      "line": 193,
+      "id": "ArchitectureDiagram@270",
+      "line": 270,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3851,8 +3851,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@233",
-      "line": 233,
+      "id": "ArchitectureDiagram@310",
+      "line": 310,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3860,8 +3860,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "InteractiveCode@258",
-      "line": 258,
+      "id": "InteractiveCode@335",
+      "line": 335,
       "component": "InteractiveCode",
       "kind": "interactive",
       "componentFile": "src/components/ui/InteractiveCode.tsx",
@@ -3870,8 +3870,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "ModportExplorer@317",
-      "line": 317,
+      "id": "ModportExplorer@394",
+      "line": 394,
       "component": "ModportExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ModportExplorer.tsx",
@@ -3880,8 +3880,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "TimeSlotTraceVisualizer@360",
-      "line": 360,
+      "id": "TimeSlotTraceVisualizer@437",
+      "line": 437,
       "component": "TimeSlotTraceVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimeSlotTraceVisualizer.tsx",
@@ -3890,8 +3890,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@381",
-      "line": 381,
+      "id": "ArchitectureDiagram@458",
+      "line": 458,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3899,8 +3899,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@412",
-      "line": 412,
+      "id": "ArchitectureDiagram@489",
+      "line": 489,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3908,8 +3908,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "InterfaceSignalFlow@479",
-      "line": 479,
+      "id": "InterfaceSignalFlow@556",
+      "line": 556,
       "component": "InterfaceSignalFlow",
       "kind": "interactive",
       "componentFile": "src/components/animations/InterfaceSignalFlow.tsx",
@@ -3918,16 +3918,16 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "figure@484",
-      "line": 484,
+      "id": "figure@561",
+      "line": 561,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@611",
-      "line": 611,
+      "id": "ArchitectureDiagram@754",
+      "line": 754,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3935,8 +3935,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@638",
-      "line": 638,
+      "id": "TimingDiagram@781",
+      "line": 781,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3944,8 +3944,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@668",
-      "line": 668,
+      "id": "SequenceDiagram@811",
+      "line": 811,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3953,16 +3953,16 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "svg@766",
-      "line": 766,
+      "id": "svg@909",
+      "line": 909,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@932",
-      "line": 932,
+      "id": "ArchitectureDiagram@1121",
+      "line": 1121,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3970,8 +3970,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@952",
-      "line": 952,
+      "id": "TimingDiagram@1141",
+      "line": 1141,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3979,8 +3979,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@1081",
-      "line": 1081,
+      "id": "ArchitectureDiagram@1270",
+      "line": 1270,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -3988,16 +3988,16 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "figure@1109",
-      "line": 1109,
+      "id": "figure@1298",
+      "line": 1298,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@1157",
-      "line": 1157,
+      "id": "ArchitectureDiagram@1392",
+      "line": 1392,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4005,8 +4005,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@1199",
-      "line": 1199,
+      "id": "SequenceDiagram@1434",
+      "line": 1434,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4014,8 +4014,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@1220",
-      "line": 1220,
+      "id": "SequenceDiagram@1455",
+      "line": 1455,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4023,8 +4023,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@1243",
-      "line": 1243,
+      "id": "TimingDiagram@1478",
+      "line": 1478,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4032,8 +4032,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@1262",
-      "line": 1262,
+      "id": "TimingDiagram@1497",
+      "line": 1497,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4041,8 +4041,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@1679",
-      "line": 1679,
+      "id": "TimingDiagram@1914",
+      "line": 1914,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4050,8 +4050,8 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@1696",
-      "line": 1696,
+      "id": "TimingDiagram@1931",
+      "line": 1931,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4062,13 +4062,13 @@
       "id": "figure@17",
       "line": 17,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "TimeSlotTraceVisualizer@108",
-      "line": 108,
+      "id": "TimeSlotTraceVisualizer@216",
+      "line": 216,
       "component": "TimeSlotTraceVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/TimeSlotTraceVisualizer.tsx",
@@ -4077,8 +4077,8 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@175",
-      "line": 175,
+      "id": "ArchitectureDiagram@283",
+      "line": 283,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4086,16 +4086,16 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "figure@218",
-      "line": 218,
+      "id": "figure@326",
+      "line": 326,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@270",
-      "line": 270,
+      "id": "TimingDiagram@464",
+      "line": 464,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4103,8 +4103,8 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@336",
-      "line": 336,
+      "id": "SequenceDiagram@530",
+      "line": 530,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4112,8 +4112,8 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "ClockingBlockSkewVisualizer@376",
-      "line": 376,
+      "id": "ClockingBlockSkewVisualizer@570",
+      "line": 570,
       "component": "ClockingBlockSkewVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ClockingBlockSkewVisualizer.tsx",
@@ -4122,16 +4122,16 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "svg@427",
-      "line": 427,
+      "id": "svg@621",
+      "line": 621,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "ArchitectureDiagram@462",
-      "line": 462,
+      "id": "ArchitectureDiagram@675",
+      "line": 675,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4139,8 +4139,8 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@488",
-      "line": 488,
+      "id": "TimingDiagram@701",
+      "line": 701,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4148,8 +4148,8 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "SequenceDiagram@546",
-      "line": 546,
+      "id": "SequenceDiagram@759",
+      "line": 759,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4157,24 +4157,24 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "figure@605",
-      "line": 605,
+      "id": "figure@818",
+      "line": 818,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "figure@653",
-      "line": 653,
+      "id": "figure@935",
+      "line": 935,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@725",
-      "line": 725,
+      "id": "TimingDiagram@1095",
+      "line": 1095,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4182,8 +4182,8 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "SVSchedulerRegionVisualizer@782",
-      "line": 782,
+      "id": "SVSchedulerRegionVisualizer@1152",
+      "line": 1152,
       "component": "SVSchedulerRegionVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/SVSchedulerRegionVisualizer.tsx",
@@ -4192,16 +4192,16 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "svg@909",
-      "line": 909,
+      "id": "svg@1279",
+      "line": 1279,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@1110",
-      "line": 1110,
+      "id": "TimingDiagram@1522",
+      "line": 1522,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4209,16 +4209,16 @@
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "figure@1298",
-      "line": 1298,
+      "id": "figure@1710",
+      "line": 1710,
       "kind": "hand-drawn",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "TimingDiagram@1741",
-      "line": 1741,
+      "id": "TimingDiagram@2234",
+      "line": 2234,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -4316,7 +4316,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-1_OOP/copying-and-cloning",
@@ -4424,7 +4424,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-1_OOP/index",
@@ -4434,7 +4434,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-1_OOP/index",
@@ -4444,7 +4444,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-1_OOP/index",
@@ -4525,7 +4525,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-1_OOP/index",
@@ -4815,7 +4815,7 @@
       "component": "ConstraintSolverExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ConstraintSolverExplorer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/constraint-blocks",
@@ -4833,7 +4833,7 @@
       "component": "ConstraintSolverExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ConstraintSolverExplorer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/constraint-blocks",
@@ -4843,7 +4843,7 @@
       "component": "ConstraintSolverExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ConstraintSolverExplorer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/constraint-blocks",
@@ -4904,7 +4904,7 @@
       "component": "ConstraintSolverHeatmapVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/ConstraintSolverHeatmapVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/index",
@@ -4954,7 +4954,7 @@
       "component": "ConstraintSolverHeatmapVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/ConstraintSolverHeatmapVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/index",
@@ -4972,7 +4972,7 @@
       "component": "ConstraintSolverHeatmapVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/ConstraintSolverHeatmapVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/index",
@@ -5007,7 +5007,7 @@
       "component": "ConstraintSolverHeatmapVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/ConstraintSolverHeatmapVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/index",
@@ -5017,7 +5017,7 @@
       "component": "ConstraintSolverExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ConstraintSolverExplorer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/index",
@@ -5069,7 +5069,7 @@
       "component": "ConstraintSolverHeatmapVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/ConstraintSolverHeatmapVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/advanced-constraints",
@@ -5088,7 +5088,7 @@
       "component": "ConstraintSolverExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ConstraintSolverExplorer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/advanced-constraints",
@@ -5202,7 +5202,7 @@
       "component": "ConstraintSolverHeatmapVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/ConstraintSolverHeatmapVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/controlling-randomization",
@@ -5548,7 +5548,7 @@
       "component": "ConstraintSolverExplorer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ConstraintSolverExplorer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug",
@@ -5567,7 +5567,7 @@
       "component": "ConstraintSolverHeatmapVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/ConstraintSolverHeatmapVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/solver-debug",
@@ -5820,7 +5820,7 @@
       "component": "CoverageCrossExplorerVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/CoverageCrossExplorerVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-3A_Functional_Coverage_Fundamentals/index",
@@ -5897,7 +5897,7 @@
       "component": "CoverageCrossExplorerVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/CoverageCrossExplorerVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/closure-workflow",
@@ -6037,7 +6037,7 @@
       "component": "CoverageCrossExplorerVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/CoverageCrossExplorerVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/index",
@@ -7741,7 +7741,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-9_Why_UVM/index",
@@ -7804,7 +7804,7 @@
       "component": "VIPReuseVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/VIPReuseVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-SV-9_Why_UVM/index",
@@ -8217,7 +8217,7 @@
       "component": "DebuggingSimulator",
       "kind": "interactive",
       "componentFile": "src/components/ui/DebuggingSimulator.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-1C_UVM_Phasing/index",
@@ -8458,7 +8458,7 @@
       "component": "VIPReuseVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/VIPReuseVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-2A_Component_Roles/index",
@@ -8550,7 +8550,7 @@
       "component": "AnalysisBroadcastVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/AnalysisBroadcastVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-2B_TLM_Connections/index",
@@ -8569,7 +8569,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-2B_TLM_Connections/index",
@@ -8579,7 +8579,7 @@
       "component": "AnalysisBroadcastVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/AnalysisBroadcastVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-2B_TLM_Connections/index",
@@ -8760,7 +8760,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3A_Fundamentals/index",
@@ -8788,7 +8788,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3A_Fundamentals/index",
@@ -8852,7 +8852,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3A_Fundamentals/index",
@@ -8917,7 +8917,7 @@
       "component": "SequencerArbitrationSandbox",
       "kind": "interactive",
       "componentFile": "src/components/exercises/SequencerArbitrationSandbox.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab",
@@ -8971,7 +8971,7 @@
       "component": "SequencerArbitrationSandbox",
       "kind": "interactive",
       "componentFile": "src/components/exercises/SequencerArbitrationSandbox.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/index",
@@ -9133,7 +9133,7 @@
       "component": "SequencerArbitrationSandbox",
       "kind": "interactive",
       "componentFile": "src/components/exercises/SequencerArbitrationSandbox.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling",
@@ -9143,7 +9143,7 @@
       "component": "DebuggingSimulator",
       "kind": "interactive",
       "componentFile": "src/components/ui/DebuggingSimulator.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling",
@@ -9280,7 +9280,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences",
@@ -9299,7 +9299,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences",
@@ -9379,7 +9379,7 @@
       "component": "SequencerArbitrationSandbox",
       "kind": "interactive",
       "componentFile": "src/components/exercises/SequencerArbitrationSandbox.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration",
@@ -9470,7 +9470,7 @@
       "component": "DebuggingSimulator",
       "kind": "interactive",
       "componentFile": "src/components/ui/DebuggingSimulator.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-libraries",
@@ -9579,7 +9579,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/sequencer-driver-handshake",
@@ -9947,7 +9947,7 @@
       "component": "AnalysisBroadcastVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/AnalysisBroadcastVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index",
@@ -9975,7 +9975,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index",
@@ -10022,7 +10022,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-3C_First_Complete_Testbench/index",
@@ -10040,7 +10040,7 @@
       "component": "DebuggingSimulator",
       "kind": "interactive",
       "componentFile": "src/components/ui/DebuggingSimulator.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-4_UVM_Policy_Classes/index",
@@ -10211,7 +10211,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T2_Intermediate/I-UVM-6_UVM_Recording_Classes/index",
@@ -11040,7 +11040,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index",
@@ -11133,7 +11133,7 @@
       "component": "VIPReuseVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/VIPReuseVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T3_Advanced/A-UVM-7_VIP_Construction/index",
@@ -11152,7 +11152,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T3_Advanced/A-UVM-7_VIP_Construction/index",
@@ -11162,7 +11162,7 @@
       "component": "ObjectHandleVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/ObjectHandleVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T3_Advanced/A-UVM-7_VIP_Construction/index",
@@ -13187,8 +13187,8 @@
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "TimingDiagram@449",
-      "line": 449,
+      "id": "TimingDiagram@451",
+      "line": 451,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -13196,8 +13196,8 @@
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "TimingDiagram@472",
-      "line": 472,
+      "id": "TimingDiagram@474",
+      "line": 474,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -13205,8 +13205,8 @@
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "ArchitectureDiagram@501",
-      "line": 501,
+      "id": "ArchitectureDiagram@503",
+      "line": 503,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -13214,8 +13214,8 @@
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "SequenceDiagram@567",
-      "line": 567,
+      "id": "SequenceDiagram@569",
+      "line": 569,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -13223,8 +13223,8 @@
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "TimingDiagram@632",
-      "line": 632,
+      "id": "TimingDiagram@634",
+      "line": 634,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -13232,8 +13232,8 @@
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "SequenceDiagram@1395",
-      "line": 1395,
+      "id": "SequenceDiagram@1397",
+      "line": 1397,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -13241,8 +13241,8 @@
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "SequenceDiagram@1432",
-      "line": 1432,
+      "id": "SequenceDiagram@1434",
+      "line": 1434,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -13250,8 +13250,8 @@
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "TimingDiagram@1840",
-      "line": 1840,
+      "id": "TimingDiagram@1842",
+      "line": 1842,
       "kind": "kit",
       "hasFocus": false,
       "status": "kit-drawn"
@@ -14237,7 +14237,7 @@
       "component": "CoverageCrossExplorerVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/CoverageCrossExplorerVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-AI-1_AI_Driven_Verification/index",
@@ -14255,7 +14255,7 @@
       "component": "CoverageCrossExplorerVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/CoverageCrossExplorerVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-AI-1_AI_Driven_Verification/index",
@@ -14274,7 +14274,7 @@
       "component": "CoverageCrossExplorerVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visualizers/CoverageCrossExplorerVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-AI-1_AI_Driven_Verification/index",
@@ -14472,7 +14472,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug",
@@ -14572,7 +14572,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab",
@@ -14627,7 +14627,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab",
@@ -14673,7 +14673,7 @@
       "component": "DebuggingSimulator",
       "kind": "interactive",
       "componentFile": "src/components/ui/DebuggingSimulator.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab",
@@ -14774,7 +14774,7 @@
       "component": "AnalysisBroadcastVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/AnalysisBroadcastVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index",
@@ -15196,7 +15196,7 @@
       "component": "AnalysisBroadcastVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/AnalysisBroadcastVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-PERF-1_UVM_Performance/index",
@@ -15457,7 +15457,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-PWR-1_Power_Aware_Verification/index",
@@ -15630,7 +15630,7 @@
       "component": "AnimatedUvmSequenceDriverHandshakeDiagram",
       "kind": "interactive",
       "componentFile": "src/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-PYUVM-1_Python_Based_Verification/index",
@@ -15865,7 +15865,7 @@
       "component": "VIPReuseVisualizer",
       "kind": "interactive",
       "componentFile": "src/components/visuals/VIPReuseVisualizer.tsx",
-      "status": "old look"
+      "status": "new look"
     },
     {
       "lesson": "T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index",
@@ -16504,24 +16504,24 @@
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1043",
-      "line": 1043,
+      "id": "InterviewQuestionPlayground@1249",
+      "line": 1249,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1054",
-      "line": 1054,
+      "id": "InterviewQuestionPlayground@1260",
+      "line": 1260,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1065",
-      "line": 1065,
+      "id": "InterviewQuestionPlayground@1271",
+      "line": 1271,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
@@ -16640,168 +16640,168 @@
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@73",
-      "line": 73,
+      "id": "InterviewQuestionPlayground@147",
+      "line": 147,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1068",
-      "line": 1068,
+      "id": "InterviewQuestionPlayground@1897",
+      "line": 1897,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1080",
-      "line": 1080,
+      "id": "InterviewQuestionPlayground@1909",
+      "line": 1909,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1091",
-      "line": 1091,
+      "id": "InterviewQuestionPlayground@1920",
+      "line": 1920,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1392",
-      "line": 1392,
+      "id": "InterviewQuestionPlayground@2428",
+      "line": 2428,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1403",
-      "line": 1403,
+      "id": "InterviewQuestionPlayground@2439",
+      "line": 2439,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1414",
-      "line": 1414,
+      "id": "InterviewQuestionPlayground@2450",
+      "line": 2450,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3A_Simulation_Semantics/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1425",
-      "line": 1425,
+      "id": "InterviewQuestionPlayground@2461",
+      "line": 2461,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@103",
-      "line": 103,
+      "id": "InterviewQuestionPlayground@133",
+      "line": 133,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1212",
-      "line": 1212,
+      "id": "InterviewQuestionPlayground@1405",
+      "line": 1405,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1223",
-      "line": 1223,
+      "id": "InterviewQuestionPlayground@1416",
+      "line": 1416,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1251",
-      "line": 1251,
+      "id": "InterviewQuestionPlayground@1444",
+      "line": 1444,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1262",
-      "line": 1262,
+      "id": "InterviewQuestionPlayground@1455",
+      "line": 1455,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3B_Scheduling_Regions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1273",
-      "line": 1273,
+      "id": "InterviewQuestionPlayground@1466",
+      "line": 1466,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@341",
-      "line": 341,
+      "id": "InterviewQuestionPlayground@443",
+      "line": 443,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1014",
-      "line": 1014,
+      "id": "InterviewQuestionPlayground@1336",
+      "line": 1336,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1025",
-      "line": 1025,
+      "id": "InterviewQuestionPlayground@1347",
+      "line": 1347,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1036",
-      "line": 1036,
+      "id": "InterviewQuestionPlayground@1358",
+      "line": 1358,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1047",
-      "line": 1047,
+      "id": "InterviewQuestionPlayground@1369",
+      "line": 1369,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1058",
-      "line": 1058,
+      "id": "InterviewQuestionPlayground@1380",
+      "line": 1380,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1069",
-      "line": 1069,
+      "id": "InterviewQuestionPlayground@1391",
+      "line": 1391,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
@@ -16840,72 +16840,72 @@
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1304",
-      "line": 1304,
+      "id": "InterviewQuestionPlayground@1539",
+      "line": 1539,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1315",
-      "line": 1315,
+      "id": "InterviewQuestionPlayground@1550",
+      "line": 1550,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1326",
-      "line": 1326,
+      "id": "InterviewQuestionPlayground@1561",
+      "line": 1561,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F4B_Interfaces_and_Modports/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1338",
-      "line": 1338,
+      "id": "InterviewQuestionPlayground@1573",
+      "line": 1573,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1430",
-      "line": 1430,
+      "id": "InterviewQuestionPlayground@1923",
+      "line": 1923,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1441",
-      "line": 1441,
+      "id": "InterviewQuestionPlayground@1934",
+      "line": 1934,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1452",
-      "line": 1452,
+      "id": "InterviewQuestionPlayground@1945",
+      "line": 1945,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1463",
-      "line": 1463,
+      "id": "InterviewQuestionPlayground@1956",
+      "line": 1956,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T1_Foundational/F4C_Clocking_Blocks/index",
       "tier": "T1_Foundational",
-      "id": "InterviewQuestionPlayground@1474",
-      "line": 1474,
+      "id": "InterviewQuestionPlayground@1967",
+      "line": 1967,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
@@ -18616,16 +18616,16 @@
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "InterviewQuestionPlayground@1554",
-      "line": 1554,
+      "id": "InterviewQuestionPlayground@1556",
+      "line": 1556,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },
     {
       "lesson": "T3_Advanced/B-APB-1_APB_Protocol_and_Verification/index",
       "tier": "T3_Advanced",
-      "id": "InterviewQuestionPlayground@1565",
-      "line": 1565,
+      "id": "InterviewQuestionPlayground@1567",
+      "line": 1567,
       "component": "InterviewQuestionPlayground",
       "componentFile": "src/components/curriculum/interactives/InterviewQuestionPlayground.tsx"
     },

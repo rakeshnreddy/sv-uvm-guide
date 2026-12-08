@@ -33,7 +33,30 @@ const probeLabels: Record<Probe, string> = {
   sequencer: "sqr.is_grabbed() / current_grabber()",
 };
 
-function LogView({ lines, label }: { lines: LogLine[]; label: string }) {
+// Figure look (DESIGN.md section 14): quiet glass around the lab, lit objects inside it, one focal part.
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part sits higher: shadow offset 7 instead of 3. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A plain choice with no state: neutral glass, no hue. */
+const quiet =
+  "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]";
+/** Lit object bodies at full strength: cyan active (an opened probe, a chosen option), emerald ok, rose error. */
+const cyanFull = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+const emeraldFull = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
+const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+/** A well: the screens and probe read-outs sit lower than the parts around them. */
+const well = "bg-[hsl(var(--fig-well))]";
+
+/**
+ * The line the symptom names: the PH_TIMEOUT fatal that ends a hang; in a run with no fatal (the 0 ns test),
+ * the report summary that ends it.
+ */
+function symptomLine(lines: LogLine[]): number {
+  for (let i = lines.length - 1; i >= 0; i--) if (lines[i].kind === "fatal") return i;
+  return lines.length - 1;
+}
+
+function LogView({ lines, label, focusIndex }: { lines: LogLine[]; label: string; focusIndex?: number }) {
   return (
     <figure className="min-w-0 overflow-hidden rounded-xl border border-border/70 bg-code-surface text-code-foreground">
       <figcaption className="border-b border-code-border px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-code-muted">{label}</figcaption>
@@ -41,15 +64,21 @@ function LogView({ lines, label }: { lines: LogLine[]; label: string }) {
         {lines.map((l, i) => (
           <li
             key={i}
+            data-fig-focus={i === focusIndex ? "symptom" : undefined}
             className={cn(
               "whitespace-pre px-3",
               l.kind === "error" && "text-rose-300",
               l.kind === "fatal" && "font-semibold text-rose-200",
               l.kind === "trace" && "text-sky-300",
+              // The focal line: a band across the screen and a 3 px rule, rose for the fatal that ends a hang; neutral for
+              // the clean-looking summary of the 0 ns test, which is not an error line.
+              i === focusIndex && "w-max min-w-full border-l-[3px] bg-clip-padding pl-[9px]",
+              i === focusIndex && (l.kind === "fatal" ? "border-fig-rose bg-fig-rose-fill" : "border-code-foreground bg-code-foreground/10"),
             )}
           >
             {l.text}
-            {l.repeat ? <span className="text-amber-300">{`   ×${l.repeat} (repeats until t = ${l.lastTime})`}</span> : null}
+            {/* The fold count belongs to the repeated line and takes its colour (amber would say testbench). */}
+            {l.repeat ? `   ×${l.repeat} (repeats until t = ${l.lastTime})` : null}
           </li>
         ))}
       </ol>
@@ -136,8 +165,13 @@ export const DebuggingSimulator = ({ scenario = "hang" }: DebuggingSimulatorProp
   };
   const toggleProbe = (p: Probe) => setProbes((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
 
+  // One focal part, set by the state: the log's symptom line, then the owner's faulty line once found, then the model's
+  // verdict on the chosen fix.
+  const focal: "symptom" | "fault-line" | "verdict" = !found ? "symptom" : fix && fixRun ? "verdict" : "fault-line";
+
   return (
     <VisualFrame
+      className="fig-panel"
       label="UVM hang triage lab"
       eyebrow="Debug it"
       title="Hang triage: who is holding the run open?"
@@ -161,7 +195,17 @@ export const DebuggingSimulator = ({ scenario = "hang" }: DebuggingSimulatorProp
         Rerun with <span className="font-mono [font-variant-ligatures:none]">+UVM_OBJECTION_TRACE</span>
       </label>
 
-      <LogView lines={run.log} label={`Simulation log${trace ? " (+UVM_OBJECTION_TRACE)" : ""}`} />
+      {/*
+        The evidence: the log on its screen, recessed in a well that reaches 8 px past it on each side and 4 px above
+        and below, with the margins taking the same room back, so nothing reflows.
+      */}
+      <div data-fig-art="" className={cn("fig-stage -mx-2 !mt-3 rounded-2xl !px-2 !py-1 [margin-bottom:-0.25rem!important]", well)}>
+        <LogView
+          lines={run.log}
+          label={`Simulation log${trace ? " (+UVM_OBJECTION_TRACE)" : ""}`}
+          focusIndex={focal === "symptom" ? symptomLine(run.log) : undefined}
+        />
+      </div>
 
       <div>
         <p className="mb-2 text-sm font-semibold text-foreground">Step 1 — probe the testbench at the end of the run</p>
@@ -174,7 +218,7 @@ export const DebuggingSimulator = ({ scenario = "hang" }: DebuggingSimulatorProp
               onClick={() => toggleProbe(p)}
               className={cn(
                 "min-h-10 min-w-0 max-w-full rounded-lg border px-3 py-1.5 text-left font-mono text-xs [font-variant-ligatures:none] [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                probes.includes(p) ? "border-cyan-500 bg-cyan-500/10" : "border-border/70 hover:bg-muted",
+                probes.includes(p) ? cn("border-fig-cyan", cyanFull, rim) : cn(quiet, "hover:bg-muted"),
               )}
             >
               {probes.includes(p) ? "▾ " : "▸ "}
@@ -184,7 +228,7 @@ export const DebuggingSimulator = ({ scenario = "hang" }: DebuggingSimulatorProp
         </div>
         <div className="mt-2 space-y-2">
           {probes.map((p) => (
-            <section key={p} aria-label={probeLabels[p]} className="rounded-xl border border-border/70 bg-background/40 p-3">
+            <section key={p} aria-label={probeLabels[p]} className={cn("rounded-xl border border-fig-generic p-3", well)}>
               <ProbeResult probe={p} run={run} />
             </section>
           ))}
@@ -202,7 +246,7 @@ export const DebuggingSimulator = ({ scenario = "hang" }: DebuggingSimulatorProp
               onClick={() => setSuspect(x.id)}
               className={cn(
                 "min-h-10 rounded-lg border px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                suspect === x.id ? (x.correct ? "border-emerald-500 bg-emerald-500/10" : "border-rose-500 bg-rose-500/10") : "border-border/70 hover:bg-muted",
+                suspect === x.id ? (x.correct ? cn("border-fig-emerald", emeraldFull, rim) : cn("border-fig-rose", roseFull, rim)) : cn(quiet, "hover:bg-muted"),
               )}
             >
               {x.label}
@@ -210,7 +254,7 @@ export const DebuggingSimulator = ({ scenario = "hang" }: DebuggingSimulatorProp
           ))}
         </div>
         {chosen ? (
-          <p aria-live="polite" className={cn("mt-2 text-sm", chosen.correct ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+          <p aria-live="polite" className={cn("mt-2 text-sm", chosen.correct ? "text-fig-emerald-text" : "text-fig-rose-text")}>
             <strong>{chosen.correct ? "✓ Found it. " : "✕ Not the owner. "}</strong>
             {chosen.feedback}
           </p>
@@ -220,12 +264,23 @@ export const DebuggingSimulator = ({ scenario = "hang" }: DebuggingSimulatorProp
 
       {found ? (
         <div className="space-y-3">
-          <CodeTrace label="The owner's code" lines={s.code.map((text, i) => ({ text, key: `l${i}`, owner: "testbench" }))} activeKey={`l${s.faultLine}`} />
+          {/*
+            While no fix is chosen, the owner's faulty line is the focal part. The kit marks it (the active line); the
+            panel that holds it takes a cyan outline in that line's colour and sits higher.
+          */}
+          <div data-fig-focus={focal === "fault-line" ? "fault-line" : undefined}>
+            <CodeTrace
+              label="The owner's code"
+              lines={s.code.map((text, i) => ({ text, key: `l${i}`, owner: "testbench" }))}
+              activeKey={`l${s.faultLine}`}
+              className={focal === "fault-line" ? "border-fig-cyan shadow-[0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]" : undefined}
+            />
+          </div>
           <fieldset>
             <legend className="mb-2 text-sm font-semibold text-foreground">Step 3 — choose a fix; the model reruns the test</legend>
             <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
               {s.fixes.map((f) => (
-                <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
+                <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? cn("border-fig-cyan", cyanFull, rim) : quiet)}>
                   <input type="radio" name={`hang-fix-${id}`} checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
                   <span>{f.label}</span>
                 </label>
@@ -233,7 +288,18 @@ export const DebuggingSimulator = ({ scenario = "hang" }: DebuggingSimulatorProp
             </div>
           </fieldset>
           {fix && fixRun ? (
-            <div aria-live="polite" className={cn("space-y-2 rounded-xl border p-3 text-sm", fix.correct ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10")}>
+            // The model's verdict is the focal part once a fix is chosen: a lit object raised above the rest, with a 2 px
+            // outline (the padding gives the extra pixel back). Emerald when the rerun ends cleanly; rose when it still
+            // hangs or only looks clean: a failed fix is an error, not the testbench (amber).
+            <div
+              aria-live="polite"
+              data-fig-focus="verdict"
+              className={cn(
+                "space-y-2 rounded-xl border-2 bg-clip-padding p-[11px] text-sm",
+                fix.correct ? cn("border-fig-emerald", emeraldFull) : cn("border-fig-rose", roseFull),
+                focalRim,
+              )}
+            >
               <p className="font-medium text-foreground">
                 <span aria-hidden>{fix.correct ? "✓ " : "✕ "}</span>
                 Model: {runSummary(fixRun)}

@@ -118,30 +118,124 @@ always_latch
 ```
 
 <figure>
-  <svg viewBox="0 0 340 152" role="img" aria-label="Waveform of always_latch if (en) q <= d, with time running left to right and no clock. At the start en is 0: the latch is closed, and q is still unknown (x) because nothing has assigned it yet. While en is 1, the latch is open: q follows d, falling and rising each time d does. When en falls to 0, the latch closes and q holds its last value, 1, even when d falls afterwards." style={{ width: "100%", maxWidth: 400 }}>
+<div className="glass-liquid fig-panel not-prose">
+<div className="fig-stage">
+  <svg viewBox="0 0 552 152" role="img" aria-label="Waveform of always_latch if (en) q <= d, with time running left to right and no clock. At the start en is 0: the latch is closed, and q is still unknown (x) because nothing has assigned it yet. While en is 1, the latch is open: q follows d, falling and rising each time d does. When en falls to 0, the latch closes and q holds its last value, 1, even when d falls afterwards." className="hidden h-auto w-full sm:block">
     <defs>
       <pattern id="f2c-latch-x" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1="0" y1="0" x2="0" y2="6" stroke="rgb(244,63,94)" strokeWidth="2" strokeOpacity="0.6" />
+        <rect width="6" height="6" className="fill-fig-rose-fill" />
+        <line x1="0" y1="0" x2="0" y2="6" className="stroke-fig-rose" strokeWidth="2" />
       </pattern>
+      <linearGradient id="f2c-latch-level" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+      <linearGradient id="f2c-latch-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f2c-latch-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="592" height="192"><feGaussianBlur stdDeviation="1.8" /></filter>
+      <filter id="f2c-latch-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="592" height="192"><feGaussianBlur stdDeviation="4" /></filter>
     </defs>
-    <rect x="112" y="6" width="108" height="112" fill="currentColor" fillOpacity="0.08" />
-    <line x1="112" y1="6" x2="112" y2="118" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="3 3" />
-    <line x1="220" y1="6" x2="220" y2="118" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="3 3" />
-    <text x="8" y="32" fontSize="11" fill="currentColor">en</text>
-    <path d="M40,38 H112 V18 H220 V38 H328" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    <text x="8" y="66" fontSize="11" fill="currentColor">d</text>
-    <path d="M40,72 H76 V52 H148 V72 H184 V52 H256 V72 H328" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    <text x="8" y="100" fontSize="11" fill="currentColor">q</text>
-    <rect x="40" y="86" width="72" height="20" fill="url(#f2c-latch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-    <text x="76" y="100" fontSize="11" textAnchor="middle" fill="currentColor">x</text>
-    <path d="M112,86 H148 V106 H184 V86 H328" fill="none" stroke="currentColor" strokeWidth="2.4" />
-    <text x="76" y="134" fontSize="11" textAnchor="middle" fill="currentColor">closed</text>
-    <text x="76" y="148" fontSize="11" textAnchor="middle" fill="currentColor">q still x</text>
-    <text x="166" y="134" fontSize="11" textAnchor="middle" fill="currentColor">open (en = 1)</text>
-    <text x="166" y="148" fontSize="11" textAnchor="middle" fill="currentColor">q follows d</text>
-    <text x="274" y="134" fontSize="11" textAnchor="middle" fill="currentColor">closed</text>
-    <text x="274" y="148" fontSize="11" textAnchor="middle" fill="currentColor">q holds 1</text>
+    <rect x="2" y="8" width="34" height="106" rx="6" className="fill-foreground/[0.035]" stroke="none" />
+    <rect x="40" y="8" width="508" height="106" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <path d="M4 45 H546 M4 79 H546" fill="none" className="fig-fx stroke-border" strokeWidth="1" />
+    <rect x="168" y="6" width="186" height="112" fill="currentColor" fillOpacity="0.08" stroke="none" />
+    <path d="M168 6 V118 M354 6 V118" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="3 3" />
+    <text x="10" y="32" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">en</text>
+    <rect x="168" y="18" width="186" height="20" className="fill-fig-cyan-fill" fillOpacity="0.6" stroke="none" />
+    <g fill="none" strokeWidth="1.75" strokeLinecap="square">
+      <path d="M44,38 H168 M354,38 H540" className="stroke-fig-slate" />
+      <path d="M168,38 V18 H354" className="stroke-fig-cyan" />
+      <path d="M354,18 V38" className="stroke-fig-slate" />
+    </g>
+    <text x="10" y="66" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">d</text>
+    <path d="M106 52 H230 V72 H106 Z M292 52 H416 V72 H292 Z" className="fill-fig-cyan-fill" fillOpacity="0.6" stroke="none" />
+    <g fill="none" strokeWidth="1.75" strokeLinecap="square">
+      <path d="M44,72 H106 M230,72 H292 M416,72 H540" className="stroke-fig-slate" />
+      <path d="M106,72 V52 H230 M292,72 V52 H416" className="stroke-fig-cyan" />
+      <path d="M230,52 V72 M416,52 V72" className="stroke-fig-slate" />
+    </g>
+    <text x="10" y="100" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">q</text>
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f2c-latch-glow)" aria-hidden="true">
+      <path d="M168,86 H230 M292,86 H540" fill="none" className="stroke-fig-cyan" strokeWidth="6" />
+    </g>
+    <g className="fig-fx fig-fx-blur" filter="url(#f2c-latch-shadow)" aria-hidden="true">
+      <rect x="99" y="90" width="14" height="16" rx="3" className="fig-shadow" stroke="none" />
+    </g>
+    <g data-fig-focus="q-trace">
+    <rect x="44" y="86" width="124" height="20" fill="url(#f2c-latch-x)" className="stroke-fig-rose" strokeWidth="1.5" />
+    <rect x="98" y="88" width="16" height="16" rx="3" className="fill-card stroke-fig-rose" strokeWidth="1.25" />
+    <rect x="99.25" y="89.25" width="13.5" height="13.5" rx="2" fill="none" stroke="url(#f2c-latch-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="106" y="100" fontSize="12" fontWeight="600" textAnchor="middle" className="fill-fig-rose-text">x</text>
+    <path d="M168 86 H230 V106 H168 Z M292 86 H540 V106 H292 Z" className="fill-fig-cyan-fill" stroke="none" />
+    <path d="M168 86 H230 V106 H168 Z M292 86 H540 V106 H292 Z" fill="url(#f2c-latch-level)" stroke="none" className="fig-fx" />
+    <path d="M168,86 H230 M292,86 H540" fill="none" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+    <g fill="none" strokeWidth="2.5" strokeLinecap="square">
+      <path d="M168,86 H230 M292,106 V86 H540" className="stroke-fig-cyan" />
+      <path d="M230,86 V106 H292" className="stroke-fig-slate" />
+    </g>
+    </g>
+    <text x="106" y="134" fontSize="11.5" textAnchor="middle" fill="currentColor" fillOpacity="0.8">closed</text>
+    <text x="106" y="148" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">q still x</text>
+    <text x="261" y="134" fontSize="11.5" textAnchor="middle" fill="currentColor" fillOpacity="0.8">open (en = 1)</text>
+    <text x="261" y="148" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">q follows d</text>
+    <text x="447" y="134" fontSize="11.5" textAnchor="middle" fill="currentColor" fillOpacity="0.8">closed</text>
+    <text x="447" y="148" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">q holds 1</text>
   </svg>
+  <svg viewBox="0 0 340 152" role="img" aria-label="Waveform of always_latch if (en) q <= d, with time running left to right and no clock. At the start en is 0: the latch is closed, and q is still unknown (x) because nothing has assigned it yet. While en is 1, the latch is open: q follows d, falling and rising each time d does. When en falls to 0, the latch closes and q holds its last value, 1, even when d falls afterwards." className="block h-auto w-full sm:hidden">
+    <defs>
+      <pattern id="f2c-latch-x-s" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" className="fill-fig-rose-fill" />
+        <line x1="0" y1="0" x2="0" y2="6" className="stroke-fig-rose" strokeWidth="2" />
+      </pattern>
+      <linearGradient id="f2c-latch-level-s" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+      <linearGradient id="f2c-latch-rim-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f2c-latch-shadow-s" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="192"><feGaussianBlur stdDeviation="1.8" /></filter>
+      <filter id="f2c-latch-glow-s" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="192"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="2" y="8" width="30" height="106" rx="6" className="fill-foreground/[0.035]" stroke="none" />
+    <rect x="36" y="8" width="298" height="106" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <path d="M4 45 H332 M4 79 H332" fill="none" className="fig-fx stroke-border" strokeWidth="1" />
+    <rect x="112" y="6" width="108" height="112" fill="currentColor" fillOpacity="0.08" stroke="none" />
+    <path d="M112 6 V118 M220 6 V118" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="3 3" />
+    <text x="8" y="32" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">en</text>
+    <rect x="112" y="18" width="108" height="20" className="fill-fig-cyan-fill" fillOpacity="0.6" stroke="none" />
+    <g fill="none" strokeWidth="1.75" strokeLinecap="square">
+      <path d="M40,38 H112 M220,38 H328" className="stroke-fig-slate" />
+      <path d="M112,38 V18 H220" className="stroke-fig-cyan" />
+      <path d="M220,18 V38" className="stroke-fig-slate" />
+    </g>
+    <text x="8" y="66" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">d</text>
+    <path d="M76 52 H148 V72 H76 Z M184 52 H256 V72 H184 Z" className="fill-fig-cyan-fill" fillOpacity="0.6" stroke="none" />
+    <g fill="none" strokeWidth="1.75" strokeLinecap="square">
+      <path d="M40,72 H76 M148,72 H184 M256,72 H328" className="stroke-fig-slate" />
+      <path d="M76,72 V52 H148 M184,72 V52 H256" className="stroke-fig-cyan" />
+      <path d="M148,52 V72 M256,52 V72" className="stroke-fig-slate" />
+    </g>
+    <text x="8" y="100" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">q</text>
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f2c-latch-glow-s)" aria-hidden="true">
+      <path d="M112,86 H148 M184,86 H328" fill="none" className="stroke-fig-cyan" strokeWidth="6" />
+    </g>
+    <g className="fig-fx fig-fx-blur" filter="url(#f2c-latch-shadow-s)" aria-hidden="true">
+      <rect x="69" y="90" width="14" height="16" rx="3" className="fig-shadow" stroke="none" />
+    </g>
+    <g data-fig-focus="q-trace">
+    <rect x="40" y="86" width="72" height="20" fill="url(#f2c-latch-x-s)" className="stroke-fig-rose" strokeWidth="1.5" />
+    <rect x="68" y="88" width="16" height="16" rx="3" className="fill-card stroke-fig-rose" strokeWidth="1.25" />
+    <rect x="69.25" y="89.25" width="13.5" height="13.5" rx="2" fill="none" stroke="url(#f2c-latch-rim-s)" strokeWidth="1" className="fig-fx" />
+    <text x="76" y="100" fontSize="12" fontWeight="600" textAnchor="middle" className="fill-fig-rose-text">x</text>
+    <path d="M112 86 H148 V106 H112 Z M184 86 H328 V106 H184 Z" className="fill-fig-cyan-fill" stroke="none" />
+    <path d="M112 86 H148 V106 H112 Z M184 86 H328 V106 H184 Z" fill="url(#f2c-latch-level-s)" stroke="none" className="fig-fx" />
+    <path d="M112,86 H148 M184,86 H328" fill="none" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+    <g fill="none" strokeWidth="2.5" strokeLinecap="square">
+      <path d="M112,86 H148 M184,106 V86 H328" className="stroke-fig-cyan" />
+      <path d="M148,86 V106 H184" className="stroke-fig-slate" />
+    </g>
+    </g>
+    <text x="76" y="134" fontSize="11.5" textAnchor="middle" fill="currentColor" fillOpacity="0.8">closed</text>
+    <text x="76" y="148" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">q still x</text>
+    <text x="166" y="134" fontSize="11.5" textAnchor="middle" fill="currentColor" fillOpacity="0.8">open (en = 1)</text>
+    <text x="166" y="148" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">q follows d</text>
+    <text x="274" y="134" fontSize="11.5" textAnchor="middle" fill="currentColor" fillOpacity="0.8">closed</text>
+    <text x="274" y="148" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">q holds 1</text>
+  </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">**The latch above, over time.** Time runs left to right; there is no clock. In the shaded window `en` is 1, so the latch is open (transparent) and `q` copies every change of `d`. Outside it the latch is closed and `q` keeps its last value, even when `d` changes. Before the latch first opens, nothing has assigned `q`, so it is still x (hatched).</figcaption>
 </figure>
 
@@ -217,27 +311,43 @@ $strobe(a, b);    // 2 1: Postponed, same t = 10 ns
   mistake="Thinking that <= updates at a later simulation time, or writing flops and testbench drives with =, so the result depends on which process runs first (§4.7)."
   inTestbench="Until F4C, flops, a time-0 reset and testbench writes to design inputs use <=; the bench's own counters and temporaries use =."
 >
-  <svg viewBox="0 0 320 206" role="img" aria-label="One time slot at t = 10 ns, drawn as three rungs from top to bottom, starting with a = 1 and b = 2. Active: a <= b; b <= a; reads both right-hand sides, and $display prints 1 2 because nothing has been updated yet. NBA: a becomes 2 and b becomes 1. Postponed, a read-only region: $strobe prints 2 1, still at t = 10 ns. With blocking assignments instead, a = b; b = a; prints 2 2 and there is no swap." style={{ width: "100%", maxWidth: 360, fontVariantLigatures: "none" }}>
+  <svg viewBox="0 0 320 206" role="img" aria-label="One time slot at t = 10 ns, drawn as three rungs from top to bottom, starting with a = 1 and b = 2. Active: a <= b; b <= a; reads both right-hand sides, and $display prints 1 2 because nothing has been updated yet. NBA: a becomes 2 and b becomes 1. Postponed, a read-only region: $strobe prints 2 1, still at t = 10 ns. With blocking assignments instead, a = b; b = a; prints 2 2 and there is no swap." style={{ width: "100%", maxWidth: 360, fontVariantLigatures: "none" }} data-recap-picture="wide">
     <defs>
+      <linearGradient id="f2c-rung-rest" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f2c-rung-focus" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f2c-rung-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f2c-rung-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="246"><feGaussianBlur stdDeviation="2.5" /></filter>
+      <filter id="f2c-rung-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="246"><feGaussianBlur stdDeviation="4" /></filter>
       <marker id="f2c-rung-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
       </marker>
     </defs>
-    <text x="8" y="14" fontSize="11" fill="currentColor" fillOpacity="0.8">One time slot: t = 10 ns, a = 1, b = 2</text>
-    <rect x="8" y="22" width="304" height="56" rx="8" fill="currentColor" fillOpacity="0.07" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="18" y="38" fontSize="12" fontWeight="600" fill="currentColor">Active</text>
-    <text x="74" y="38" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"a <= b; b <= a;"}</text>
-    <text x="18" y="54" fontSize="11" fill="currentColor">▼ reads b = 2 and a = 1</text>
-    <text x="18" y="70" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"$display → 1 2"}</text>
-    <line x1="160" y1="78" x2="160" y2="92" stroke="currentColor" strokeWidth="1.4" markerEnd="url(#f2c-rung-arrow)" />
-    <rect x="8" y="94" width="304" height="34" rx="8" fill="currentColor" fillOpacity="0.07" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="18" y="115" fontSize="12" fontWeight="600" fill="currentColor">NBA</text>
-    <text x="74" y="115" fontSize="11" fill="currentColor">◆ a becomes 2, b becomes 1</text>
-    <line x1="160" y1="128" x2="160" y2="142" stroke="currentColor" strokeWidth="1.4" markerEnd="url(#f2c-rung-arrow)" />
-    <rect x="8" y="144" width="304" height="34" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-    <text x="18" y="165" fontSize="12" fontWeight="600" fill="currentColor">Postponed</text>
-    <text x="104" y="165" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"$strobe → 2 1"}</text>
-    <text x="8" y="198" fontSize="11" fill="currentColor" fillOpacity="0.8">{"With = instead: a = b; b = a; prints 2 2"}</text>
+    <g className="fig-fx fig-fx-blur" filter="url(#f2c-rung-shadow)" aria-hidden="true">
+      <rect x="9" y="25" width="302" height="56" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="9" y="101" width="302" height="34" rx="8" className="fig-shadow" stroke="none" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2c-rung-glow)" aria-hidden="true">
+      <rect x="6" y="92" width="308" height="38" rx="10" className="fill-fig-cyan" stroke="none" />
+    </g>
+    <text x="8" y="14" fontSize="11.5" fill="currentColor" fillOpacity="0.8">One time slot: t = 10 ns, a = 1, b = 2</text>
+    <rect x="8" y="22" width="304" height="56" rx="8" className="fill-card" stroke="none" />
+    <rect x="8" y="22" width="304" height="56" rx="8" fill="url(#f2c-rung-rest)" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="9.25" y="23.25" width="301.5" height="53.5" rx="6.75" fill="none" stroke="url(#f2c-rung-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="18" y="39" fontSize="12.5" fontWeight="600" fill="currentColor">Active</text>
+    <text x="74" y="39" fontSize="11.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"a <= b; b <= a;"}</text>
+    <text x="18" y="55" fontSize="11.5" fill="currentColor">▼ reads b = 2 and a = 1</text>
+    <text x="18" y="71" fontSize="11.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"$display → 1 2"}</text>
+    <line x1="160" y1="79" x2="160" y2="91" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-rung-arrow)" />
+    <rect x="8" y="94" width="304" height="34" rx="8" className="fill-card" stroke="none" />
+    <rect data-fig-focus="nba-rung" x="8" y="94" width="304" height="34" rx="8" fill="url(#f2c-rung-focus)" className="stroke-fig-cyan" strokeWidth="2.5" />
+    <rect x="9.25" y="95.25" width="301.5" height="31.5" rx="6.75" fill="none" stroke="url(#f2c-rung-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="18" y="115.5" fontSize="12.5" fontWeight="600" fill="currentColor">NBA</text>
+    <text x="74" y="115.5" fontSize="11.5" fill="currentColor">◆ a becomes 2, b becomes 1</text>
+    <line x1="160" y1="129" x2="160" y2="141" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-rung-arrow)" />
+    <rect x="8" y="144" width="304" height="34" rx="4" className="fill-fig-slate-fill stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+    <text x="18" y="165.5" fontSize="12.5" fontWeight="600" fill="currentColor">Postponed</text>
+    <text x="104" y="165.5" fontSize="11.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"$strobe → 2 1"}</text>
+    <text x="8" y="198" fontSize="11.5" fill="currentColor" fillOpacity="0.8">{"With = instead: a = b; b = a; prints 2 2"}</text>
   </svg>
 </VisualRecap>
 
@@ -488,25 +598,46 @@ end join`}
   mistake="Calling disable fork from a process that also owns long-lived threads such as monitors, or replacing it with disable and a block name, which ends every activation of that block."
   inTestbench="Per-transaction timeouts in drivers and sequences: wrap fork … join_any; disable fork; in fork begin … end join."
 >
-  <svg viewBox="0 0 320 150" role="img" aria-label="A parent forks three children: A ends at 10, C at 20, B at 30. With join_none the parent resumes at 0, with join_any at 10, when A ends, and with join at 30, when B ends." style={{ width: "100%", maxWidth: 360 }}>
-    <text x="8" y="20" fontSize="11" fill="currentColor">parent</text>
-    <line x1="60" y1="16" x2="300" y2="16" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 3" />
-    <text x="8" y="48" fontSize="11" fill="currentColor">A #10</text>
-    <rect x="60" y="40" width="70" height="10" rx="3" fill="currentColor" fillOpacity="0.3" />
-    <text x="134" y="49" fontSize="11" fill="currentColor">✓</text>
-    <text x="8" y="72" fontSize="11" fill="currentColor">C #20</text>
-    <rect x="60" y="64" width="140" height="10" rx="3" fill="currentColor" fillOpacity="0.3" />
-    <text x="204" y="73" fontSize="11" fill="currentColor">✓</text>
-    <text x="8" y="96" fontSize="11" fill="currentColor">B #30</text>
-    <rect x="60" y="88" width="210" height="10" rx="3" fill="currentColor" fillOpacity="0.3" />
-    <text x="274" y="97" fontSize="11" fill="currentColor">✓</text>
-    <line x1="60" y1="8" x2="60" y2="112" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3" />
-    <line x1="130" y1="8" x2="130" y2="112" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3" />
-    <line x1="270" y1="8" x2="270" y2="112" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3" />
-    <text x="40" y="128" fontSize="10" fill="currentColor">join_none</text>
-    <text x="112" y="128" fontSize="10" fill="currentColor">join_any</text>
-    <text x="258" y="128" fontSize="10" fill="currentColor">join</text>
-    <text x="8" y="145" fontSize="10" fill="currentColor" fillOpacity="0.75">Dotted lines: when the parent resumes</text>
+  <svg viewBox="0 0 320 150" role="img" aria-label="A parent forks three children: A ends at 10, C at 20, B at 30. With join_none the parent resumes at 0, with join_any at 10, when A ends, and with join at 30, when B ends." style={{ width: "100%", maxWidth: 360 }} data-recap-picture="wide">
+    <defs>
+      <linearGradient id="f2c-join-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f2c-join-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f2c-join-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="190"><feGaussianBlur stdDeviation="2" /></filter>
+    </defs>
+    <rect x="2" y="4" width="50" height="104" rx="6" className="fill-foreground/[0.035]" stroke="none" />
+    <rect x="56" y="4" width="262" height="104" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <path d="M4 30 H316 M4 56 H316 M4 82 H316" fill="none" className="fig-fx stroke-border" strokeWidth="1" />
+    <g className="fig-fx fig-fx-blur" filter="url(#f2c-join-shadow)" aria-hidden="true">
+      <rect x="71" y="40" width="68" height="12" rx="4" className="fig-shadow" stroke="none" />
+      <rect x="71" y="66" width="138" height="12" rx="4" className="fig-shadow" stroke="none" />
+      <rect x="71" y="92" width="208" height="12" rx="4" className="fig-shadow" stroke="none" />
+    </g>
+    <text x="8" y="21" fontSize="11.5" fill="currentColor">parent</text>
+    <line x1="70" y1="17" x2="312" y2="17" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="5 3" />
+    <text x="8" y="47" fontSize="11.5" fill="currentColor">A #10</text>
+    <rect x="70" y="37" width="70" height="12" rx="4" className="fill-card" stroke="none" />
+    <rect x="70" y="37" width="70" height="12" rx="4" fill="url(#f2c-join-quiet)" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="71.25" y="38.25" width="67.5" height="9.5" rx="3" fill="none" stroke="url(#f2c-join-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="145" y="47.5" fontSize="12" fontWeight="700" className="fill-fig-emerald-text">✓</text>
+    <text x="8" y="73" fontSize="11.5" fill="currentColor">C #20</text>
+    <rect x="70" y="63" width="140" height="12" rx="4" className="fill-card" stroke="none" />
+    <rect x="70" y="63" width="140" height="12" rx="4" fill="url(#f2c-join-quiet)" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="71.25" y="64.25" width="137.5" height="9.5" rx="3" fill="none" stroke="url(#f2c-join-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="215" y="73.5" fontSize="12" fontWeight="700" className="fill-fig-emerald-text">✓</text>
+    <text x="8" y="99" fontSize="11.5" fill="currentColor">B #30</text>
+    <rect x="70" y="89" width="210" height="12" rx="4" className="fill-card" stroke="none" />
+    <rect x="70" y="89" width="210" height="12" rx="4" fill="url(#f2c-join-quiet)" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="71.25" y="90.25" width="207.5" height="9.5" rx="3" fill="none" stroke="url(#f2c-join-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="285" y="99.5" fontSize="12" fontWeight="700" className="fill-fig-emerald-text">✓</text>
+    <g fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="0.5 4" strokeLinecap="round">
+      <line x1="70" y1="8" x2="70" y2="114" />
+      <line x1="140" y1="8" x2="140" y2="114" />
+      <line x1="280" y1="8" x2="280" y2="114" />
+    </g>
+    <text x="70" y="129" fontSize="11.5" textAnchor="middle" fill="currentColor">join_none</text>
+    <text x="140" y="129" fontSize="11.5" textAnchor="middle" fill="currentColor">join_any</text>
+    <text x="280" y="129" fontSize="11.5" textAnchor="middle" fill="currentColor">join</text>
+    <text x="8" y="145" fontSize="11.5" fill="currentColor" fillOpacity="0.8">Dotted lines: when the parent resumes</text>
   </svg>
 </VisualRecap>
 
@@ -514,33 +645,108 @@ end join`}
 
 Problem: detect the serial pattern `101` on the input `din`, counting overlapping matches, so `10101` contains two. Write it as two processes: an `always_ff` holds the state, and an `always_comb` computes the next state and the output.
 
-<svg viewBox="0 0 400 222" role="img" aria-label="State diagram of the 101 detector. Reset enters S_IDLE. S_IDLE stays on din 0 and goes to S_GOT_1 on din 1. S_GOT_1 stays on din 1 and goes to S_GOT_10 on din 0. S_GOT_10 goes to S_GOT_1 on din 1 with detected equal to 1, and to S_IDLE on din 0." style={{ width: "100%", maxWidth: 440 }}>
+<figure>
+<div className="glass-liquid fig-panel not-prose">
+<div className="fig-stage">
+<svg viewBox="0 0 552 230" role="img" aria-label="State diagram of the 101 detector. Reset enters S_IDLE. S_IDLE stays on din 0 and goes to S_GOT_1 on din 1. S_GOT_1 stays on din 1 and goes to S_GOT_10 on din 0. S_GOT_10 goes to S_GOT_1 on din 1 with detected equal to 1, and to S_IDLE on din 0." className="hidden h-auto w-full sm:block">
   <defs>
+    <linearGradient id="f2c-fsm-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f2c-fsm-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f2c-fsm-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="592" height="270"><feGaussianBlur stdDeviation="2.5" /></filter>
+    <filter id="f2c-fsm-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="592" height="270"><feGaussianBlur stdDeviation="4" /></filter>
     <marker id="f2c-fsm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+      <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
+    </marker>
+    <marker id="f2c-fsm-arrow-focus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" className="fill-tier-current" />
     </marker>
   </defs>
-  <circle cx="70" cy="110" r="32" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  <circle cx="200" cy="110" r="32" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  <circle cx="330" cy="110" r="32" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  <text x="70" y="114" fontSize="11" textAnchor="middle" fill="currentColor">S_IDLE</text>
-  <text x="200" y="114" fontSize="11" textAnchor="middle" fill="currentColor">S_GOT_1</text>
-  <text x="330" y="114" fontSize="11" textAnchor="middle" fill="currentColor">S_GOT_10</text>
-  <line x1="6" y1="110" x2="37" y2="110" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="4" y="100" fontSize="10" fill="currentColor">reset</text>
-  <path d="M 58 81 C 46 40, 94 40, 82 81" fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="70" y="44" fontSize="11" textAnchor="middle" fill="currentColor">0</text>
-  <path d="M 188 81 C 176 40, 224 40, 212 81" fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="200" y="44" fontSize="11" textAnchor="middle" fill="currentColor">1</text>
-  <line x1="102" y1="110" x2="167" y2="110" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="134" y="102" fontSize="11" textAnchor="middle" fill="currentColor">1</text>
-  <line x1="232" y1="110" x2="297" y2="110" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="264" y="102" fontSize="11" textAnchor="middle" fill="currentColor">0</text>
-  <path d="M 316 139 C 296 172, 234 172, 214 139" fill="none" stroke="currentColor" strokeWidth="2.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="265" y="182" fontSize="10" textAnchor="middle" fill="currentColor">1 / detected = 1</text>
-  <path d="M 330 142 C 320 215, 80 215, 70 142" fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
-  <text x="200" y="216" fontSize="11" textAnchor="middle" fill="currentColor">0</text>
+  <g className="fig-fx fig-fx-blur" filter="url(#f2c-fsm-shadow)" aria-hidden="true">
+    <circle cx="127" cy="103" r="33" className="fig-shadow" stroke="none" />
+    <circle cx="303" cy="103" r="33" className="fig-shadow" stroke="none" />
+    <circle cx="479" cy="103" r="33" className="fig-shadow" stroke="none" />
+  </g>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2c-fsm-glow)" aria-hidden="true">
+    <path d="M 465 131 C 440 174, 340 174, 315 131" fill="none" className="stroke-tier-current" strokeWidth="7" />
+  </g>
+  <circle cx="126" cy="100" r="34" className="fill-card" stroke="none" />
+  <circle cx="126" cy="100" r="34" fill="url(#f2c-fsm-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+  <circle cx="126" cy="100" r="32.75" fill="none" stroke="url(#f2c-fsm-rim)" strokeWidth="1" className="fig-fx" />
+  <circle cx="302" cy="100" r="34" className="fill-card" stroke="none" />
+  <circle cx="302" cy="100" r="34" fill="url(#f2c-fsm-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+  <circle cx="302" cy="100" r="32.75" fill="none" stroke="url(#f2c-fsm-rim)" strokeWidth="1" className="fig-fx" />
+  <circle cx="478" cy="100" r="34" className="fill-card" stroke="none" />
+  <circle cx="478" cy="100" r="34" fill="url(#f2c-fsm-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+  <circle cx="478" cy="100" r="32.75" fill="none" stroke="url(#f2c-fsm-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="126" y="104" fontSize="11.5" textAnchor="middle" fill="currentColor">S_IDLE</text>
+  <text x="302" y="104" fontSize="11.5" textAnchor="middle" fill="currentColor">S_GOT_1</text>
+  <text x="478" y="104" fontSize="11.5" textAnchor="middle" fill="currentColor">S_GOT_10</text>
+  <line x1="40" y1="100" x2="90" y2="100" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="40" y="82" fontSize="11.5" fill="currentColor">reset</text>
+  <path d="M 114 68 C 100 22, 152 22, 138 68" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="126" y="24" fontSize="11.5" textAnchor="middle" fill="currentColor">0</text>
+  <path d="M 290 68 C 276 22, 328 22, 314 68" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="302" y="24" fontSize="11.5" textAnchor="middle" fill="currentColor">1</text>
+  <line x1="160" y1="100" x2="266" y2="100" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="213" y="92" fontSize="11.5" textAnchor="middle" fill="currentColor">1</text>
+  <line x1="336" y1="100" x2="442" y2="100" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="389" y="92" fontSize="11.5" textAnchor="middle" fill="currentColor">0</text>
+  <path data-fig-focus="detect-arc" d="M 465 131 C 440 174, 340 174, 315 131" fill="none" className="stroke-tier-current" strokeWidth="3" markerEnd="url(#f2c-fsm-arrow-focus)" />
+  <text x="390" y="182" fontSize="11.5" fontWeight="600" textAnchor="middle" className="fill-tier-current">1 / detected = 1</text>
+  <path d="M 488 132 Q 512 210 302 210 Q 118 210 122 135" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow)" />
+  <text x="302" y="224" fontSize="11.5" textAnchor="middle" fill="currentColor">0</text>
 </svg>
+<svg viewBox="0 0 332 214" role="img" aria-label="State diagram of the 101 detector. Reset enters S_IDLE. S_IDLE stays on din 0 and goes to S_GOT_1 on din 1. S_GOT_1 stays on din 1 and goes to S_GOT_10 on din 0. S_GOT_10 goes to S_GOT_1 on din 1 with detected equal to 1, and to S_IDLE on din 0." className="block h-auto w-full sm:hidden">
+  <defs>
+    <linearGradient id="f2c-fsm-quiet-s" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f2c-fsm-rim-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f2c-fsm-shadow-s" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="254"><feGaussianBlur stdDeviation="2.5" /></filter>
+    <filter id="f2c-fsm-glow-s" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="254"><feGaussianBlur stdDeviation="4" /></filter>
+    <marker id="f2c-fsm-arrow-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
+    </marker>
+    <marker id="f2c-fsm-arrow-focus-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" className="fill-tier-current" />
+    </marker>
+  </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#f2c-fsm-shadow-s)" aria-hidden="true">
+    <circle cx="55" cy="99" r="32" className="fig-shadow" stroke="none" />
+    <circle cx="167" cy="99" r="32" className="fig-shadow" stroke="none" />
+    <circle cx="279" cy="99" r="32" className="fig-shadow" stroke="none" />
+  </g>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2c-fsm-glow-s)" aria-hidden="true">
+    <path d="M 265 126 C 248 161, 196 161, 179 126" fill="none" className="stroke-tier-current" strokeWidth="7" />
+  </g>
+  <circle cx="54" cy="96" r="33" className="fill-card" stroke="none" />
+  <circle cx="54" cy="96" r="33" fill="url(#f2c-fsm-quiet-s)" className="stroke-fig-generic" strokeWidth="1.5" />
+  <circle cx="54" cy="96" r="31.75" fill="none" stroke="url(#f2c-fsm-rim-s)" strokeWidth="1" className="fig-fx" />
+  <circle cx="166" cy="96" r="33" className="fill-card" stroke="none" />
+  <circle cx="166" cy="96" r="33" fill="url(#f2c-fsm-quiet-s)" className="stroke-fig-generic" strokeWidth="1.5" />
+  <circle cx="166" cy="96" r="31.75" fill="none" stroke="url(#f2c-fsm-rim-s)" strokeWidth="1" className="fig-fx" />
+  <circle cx="278" cy="96" r="33" className="fill-card" stroke="none" />
+  <circle cx="278" cy="96" r="33" fill="url(#f2c-fsm-quiet-s)" className="stroke-fig-generic" strokeWidth="1.5" />
+  <circle cx="278" cy="96" r="31.75" fill="none" stroke="url(#f2c-fsm-rim-s)" strokeWidth="1" className="fig-fx" />
+  <text x="54" y="100" fontSize="11.5" textAnchor="middle" fill="currentColor">S_IDLE</text>
+  <text x="166" y="100" fontSize="11.5" textAnchor="middle" fill="currentColor">S_GOT_1</text>
+  <text x="278" y="100" fontSize="11.5" textAnchor="middle" fill="currentColor">S_GOT_10</text>
+  <line x1="2" y1="96" x2="19" y2="96" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow-s)" />
+  <text x="2" y="66" fontSize="11.5" fill="currentColor">reset</text>
+  <path d="M 43 65 C 30 22, 78 22, 65 65" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow-s)" />
+  <text x="54" y="23" fontSize="11.5" textAnchor="middle" fill="currentColor">0</text>
+  <path d="M 155 65 C 142 22, 190 22, 177 65" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow-s)" />
+  <text x="166" y="23" fontSize="11.5" textAnchor="middle" fill="currentColor">1</text>
+  <line x1="87" y1="96" x2="131" y2="96" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow-s)" />
+  <text x="109" y="88" fontSize="11.5" textAnchor="middle" fill="currentColor">1</text>
+  <line x1="199" y1="96" x2="243" y2="96" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow-s)" />
+  <text x="221" y="88" fontSize="11.5" textAnchor="middle" fill="currentColor">0</text>
+  <path data-fig-focus="detect-arc" d="M 265 126 C 248 161, 196 161, 179 126" fill="none" className="stroke-tier-current" strokeWidth="3" markerEnd="url(#f2c-fsm-arrow-focus-s)" />
+  <text x="222" y="168" fontSize="11.5" fontWeight="600" textAnchor="middle" className="fill-tier-current">1 / detected = 1</text>
+  <path d="M 288 127 Q 313 197 166 197 Q 50 197 54 129" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f2c-fsm-arrow-s)" />
+  <text x="166" y="210" fontSize="11.5" textAnchor="middle" fill="currentColor">0</text>
+</svg>
+</div>
+</div>
+</figure>
 
 The same machine as a table (arrow labels are the value of `din`):
 

@@ -18,70 +18,110 @@ sources:
 - **Why it matters:** A bus wired signal by signal into the design under test (DUT), a driver and a monitor gives you a dozen chances to swap two wires, and every new signal means editing every module. With an interface the connection is one line. A modport turns "the monitor drove the bus" into a compile error. And the virtual interface is how every class-based testbench (TB), including every UVM driver and monitor you will write, reaches the DUT's pins.
 - **The Analogy:** An interface is a ribbon cable that carries every wire of the bus and plugs into each board. A modport is a stencil laid over one board's connector: it marks which wires that board may drive and which it may only listen to. *Where it breaks:* a stencil is not a second cable. It copies nothing, it checks only what goes through that connector (a hierarchical reference such as `tb_top.bus_if.ready` reaches the wire without passing any stencil, IEEE 1800-2023 §25.10), and two boards with the same stencil may both drive the same wire.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 340 290" role="img" aria-labelledby="f4b-analogy-title f4b-analogy-desc" style={{ width: "100%", maxWidth: 520 }}>
+<figure className="not-prose my-6">
+<div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 538 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>One cable, three stencils, one handle</span></div>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 290" role="img" aria-labelledby="f4b-analogy-title f4b-analogy-desc" className="mx-auto block h-auto w-full">
     <title id="f4b-analogy-title">{"One cable, three stencils, one handle"}</title>
     <desc id="f4b-analogy-desc">{"One ribbon cable of five wires, addr, data, rw, valid and ready, runs through three boards. Master's stencil drives addr, data, rw and valid and only reads ready. Slave's stencil drives ready and only reads the other four. Monitor's stencil only reads all five. Below the cable, a class object holds vif, a dotted handle to the cable, not a copy. The legend marks what a stencil is. Note 1: a stencil is not a second cable and copies nothing. Note 2: a hierarchical reference such as tb_top.bus_if.ready reaches the wire without passing any stencil, section 25.10. Note 3, marked on the master stencil: two boards with the same stencil may both drive the same wire."}</desc>
-    <rect x="48" y="48" width="288" height="84" rx="6" fill="rgba(6,182,212,0.08)" stroke="rgb(6,182,212)" />
-    <text x="8" y="61.5" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"addr"}</text>
-    <line x1="48" y1="58" x2="336" y2="58" stroke="rgb(6,182,212)" strokeWidth="1.5" />
-    <text x="8" y="77.5" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"data"}</text>
-    <line x1="48" y1="74" x2="336" y2="74" stroke="rgb(6,182,212)" strokeWidth="1.5" />
-    <text x="8" y="93.5" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"rw"}</text>
-    <line x1="48" y1="90" x2="336" y2="90" stroke="rgb(6,182,212)" strokeWidth="1.5" />
-    <text x="8" y="109.5" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"valid"}</text>
-    <line x1="48" y1="106" x2="336" y2="106" stroke="rgb(6,182,212)" strokeWidth="1.5" />
-    <text x="8" y="125.5" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"ready"}</text>
-    <line x1="48" y1="122" x2="336" y2="122" stroke="rgb(6,182,212)" strokeWidth="1.5" />
-    <rect x="66" y="42" width="70" height="96" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="101" y="34" fontSize="10.5" textAnchor="middle" fontWeight="600" fontFamily="ui-monospace, monospace" fill="currentColor">{"master"}</text>
+    <defs>
+      <linearGradient id="f4b-analogy-indigo" x1="0" y1="0" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-analogy-amber" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-analogy-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-analogy-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-analogy-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f4b-analogy-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="330"><feGaussianBlur stdDeviation="2.4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#f4b-analogy-shadow)" aria-hidden="true">
+      <rect x="49" y="51" width="288" height="84" rx="6" className="fig-shadow" stroke="none" />
+      <rect x="95" y="161" width="104" height="40" rx="10" className="fig-shadow" stroke="none" />
+      <rect x="203" y="161" width="134" height="40" rx="4" className="fig-shadow" stroke="none" opacity="0.6" />
+    </g>
+    <rect x="48" y="48" width="288" height="84" rx="6" className="fill-card" stroke="none" />
+    <rect x="48" y="48" width="288" height="84" rx="6" fill="url(#f4b-analogy-indigo)" stroke="none" className="fig-fx" />
+    <rect x="48" y="48" width="288" height="84" rx="6" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="49.3" y="49.3" width="285.4" height="81.4" rx="4.8" fill="none" stroke="url(#f4b-analogy-rim)" strokeWidth="1" className="fig-fx" />
+    <g className="fig-fx stroke-fig-indigo fig-trace" strokeWidth="5" aria-hidden="true">
+      <line x1="48" y1="58" x2="336" y2="58" />
+      <line x1="48" y1="74" x2="336" y2="74" />
+      <line x1="48" y1="90" x2="336" y2="90" />
+      <line x1="48" y1="106" x2="336" y2="106" />
+      <line x1="48" y1="122" x2="336" y2="122" />
+    </g>
+    <text x="5" y="61.8" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"addr"}</text>
+    <line x1="48" y1="58" x2="336" y2="58" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <text x="5" y="77.8" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"data"}</text>
+    <line x1="48" y1="74" x2="336" y2="74" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <text x="5" y="93.8" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"rw"}</text>
+    <line x1="48" y1="90" x2="336" y2="90" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <text x="5" y="109.8" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"valid"}</text>
+    <line x1="48" y1="106" x2="336" y2="106" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <text x="5" y="125.8" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"ready"}</text>
+    <line x1="48" y1="122" x2="336" y2="122" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="66" y="42" width="70" height="96" rx="8" fill="url(#f4b-analogy-amber)" stroke="none" className="fig-fx" />
+    <rect x="66" y="42" width="70" height="96" rx="8" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="67.3" y="43.3" width="67.4" height="93.4" rx="6.8" fill="none" stroke="url(#f4b-analogy-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="99" y="33" fontSize="11" textAnchor="middle" fontWeight="700" fontFamily="ui-monospace, monospace" fill="currentColor">{"master"}</text>
     <circle cx="101" cy="58" r="4.5" fill="currentColor" />
     <circle cx="101" cy="74" r="4.5" fill="currentColor" />
     <circle cx="101" cy="90" r="4.5" fill="currentColor" />
     <circle cx="101" cy="106" r="4.5" fill="currentColor" />
-    <circle cx="101" cy="122" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <rect x="158" y="42" width="70" height="96" rx="0" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="193" y="34" fontSize="10.5" textAnchor="middle" fontWeight="600" fontFamily="ui-monospace, monospace" fill="currentColor">{"slave"}</text>
-    <circle cx="193" cy="58" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="193" cy="74" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="193" cy="90" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="193" cy="106" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="101" cy="122" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="158" y="42" width="70" height="96" rx="3" fill="url(#f4b-analogy-violet)" stroke="none" className="fig-fx" />
+    <rect x="158" y="42" width="70" height="96" rx="3" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="159.3" y="43.3" width="67.4" height="93.4" rx="1.8" fill="none" stroke="url(#f4b-analogy-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="193" y="33" fontSize="11" textAnchor="middle" fontWeight="700" fontFamily="ui-monospace, monospace" fill="currentColor">{"slave"}</text>
+    <circle cx="193" cy="58" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="193" cy="74" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="193" cy="90" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="193" cy="106" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
     <circle cx="193" cy="122" r="4.5" fill="currentColor" />
-    <rect x="250" y="42" width="70" height="96" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="285" y="34" fontSize="10.5" textAnchor="middle" fontWeight="600" fontFamily="ui-monospace, monospace" fill="currentColor">{"monitor"}</text>
-    <circle cx="285" cy="58" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="285" cy="74" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="285" cy="90" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="285" cy="106" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="285" cy="122" r="4.5" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="130" cy="31" r="7" fill="none" stroke="currentColor" /><text x="130" y="34.5" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"3"}</text>
-    <circle cx="13" cy="152" r="4" fill="currentColor" />
-    <text x="22" y="155.5" fontSize="10.5" fill="currentColor">{"drives"}</text>
-    <circle cx="13" cy="168" r="4" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-    <text x="22" y="171.5" fontSize="10.5" fill="currentColor">{"only reads"}</text>
-    <rect x="8" y="178" width="10" height="13" rx="2" fill="none" stroke="currentColor" />
-    <text x="22" y="188" fontSize="10.5" fill="currentColor">{"a stencil"}</text>
-    <circle cx="76" cy="184" r="7" fill="none" stroke="currentColor" /><text x="76" y="187.5" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"1"}</text>
-    <rect x="89" y="160" width="116" height="36" rx="10" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="147" y="175" fontSize="10.5" textAnchor="middle" fill="currentColor">{"class object"}</text>
-    <text x="147" y="189" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"vif: a handle"}</text>
-    <line x1="147" y1="160" x2="147" y2="142" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3" />
-    <polygon points="147,134 143,141 151,141" fill="currentColor" />
-    <rect x="210" y="160" width="128" height="36" rx="4" fill="rgba(244,63,94,0.1)" stroke="rgb(244,63,94)" strokeDasharray="3 2" />
-    <text x="274" y="175" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"tb_top.bus_if.ready"}</text>
-    <text x="274" y="189" fontSize="10.5" textAnchor="middle" fill="currentColor">{"no stencil on the way"}</text>
-    <line x1="239" y1="160" x2="239" y2="131" stroke="rgb(244,63,94)" strokeWidth="1.5" strokeDasharray="3 2" />
-    <polygon points="239,124 235,131 243,131" fill="rgb(244,63,94)" />
-    <circle cx="250" cy="146" r="7" fill="none" stroke="currentColor" /><text x="250" y="149.5" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"2"}</text>
-    <circle cx="15" cy="212" r="7" fill="none" stroke="currentColor" /><text x="15" y="215.5" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"1"}</text>
-    <text x="28" y="215.5" fontSize="10.5" fill="currentColor">{"A stencil is not a second cable: it copies nothing."}</text>
-    <circle cx="15" cy="231" r="7" fill="none" stroke="currentColor" /><text x="15" y="234.5" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"2"}</text>
-    <text x="28" y="234.5" fontSize="10.5" fill="currentColor">{"A hierarchical reference reaches the wire without"}</text>
-    <text x="28" y="248" fontSize="10.5" fill="currentColor">{"passing any stencil (§25.10)."}</text>
-    <circle cx="15" cy="264" r="7" fill="none" stroke="currentColor" /><text x="15" y="267.5" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"3"}</text>
-    <text x="28" y="267.5" fontSize="10.5" fill="currentColor">{"Two boards with the same stencil may both drive"}</text>
-    <text x="28" y="281" fontSize="10.5" fill="currentColor">{"the same wire."}</text>
+    <rect x="250" y="42" width="70" height="96" rx="8" fill="url(#f4b-analogy-amber)" stroke="none" className="fig-fx" />
+    <rect x="250" y="42" width="70" height="96" rx="8" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="251.3" y="43.3" width="67.4" height="93.4" rx="6.8" fill="none" stroke="url(#f4b-analogy-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="285" y="33" fontSize="11" textAnchor="middle" fontWeight="700" fontFamily="ui-monospace, monospace" fill="currentColor">{"monitor"}</text>
+    <circle cx="285" cy="58" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="285" cy="74" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="285" cy="90" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="285" cy="106" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="285" cy="122" r="4.5" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="131" cy="29" r="7.5" className="fill-card" stroke="currentColor" strokeWidth="1.2" /><text x="131" y="32.8" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"3"}</text>
+    <circle cx="12" cy="153" r="4" fill="currentColor" />
+    <text x="22" y="156.8" fontSize="11" fill="currentColor">{"drives"}</text>
+    <circle cx="12" cy="170" r="4" className="fill-card" stroke="currentColor" strokeWidth="1.5" />
+    <text x="22" y="173.8" fontSize="11" fill="currentColor">{"only reads"}</text>
+    <rect x="7" y="181" width="10" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.2" />
+    <text x="22" y="191.3" fontSize="11" fill="currentColor">{"a stencil"}</text>
+    <circle cx="82" cy="187.5" r="7.5" className="fill-card" stroke="currentColor" strokeWidth="1.2" /><text x="82" y="191.3" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"1"}</text>
+    <rect x="94" y="158" width="104" height="40" rx="10" className="fill-card" stroke="none" />
+    <rect x="94" y="158" width="104" height="40" rx="10" fill="url(#f4b-analogy-amber)" stroke="none" className="fig-fx" />
+    <rect x="94" y="158" width="104" height="40" rx="10" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="95.3" y="159.3" width="101.4" height="37.4" rx="8.8" fill="none" stroke="url(#f4b-analogy-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="146" y="174" fontSize="11" textAnchor="middle" fill="currentColor">{"class object"}</text>
+    <text x="146" y="189.5" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"vif: a handle"}</text>
+    <line x1="146" y1="158" x2="146" y2="142" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3" />
+    <polygon points="146,134 142,141 150,141" fill="currentColor" />
+    <rect x="202" y="158" width="136" height="40" rx="4" className="fill-card" stroke="none" />
+    <rect x="202" y="158" width="136" height="40" rx="4" fill="url(#f4b-analogy-quiet)" stroke="none" className="fig-fx" />
+    <rect x="202" y="158" width="136" height="40" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.5" strokeDasharray="4 3" />
+    <text x="270" y="174" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"tb_top.bus_if.ready"}</text>
+    <text x="270" y="189.5" fontSize="11" textAnchor="middle" fill="currentColor">{"no stencil on the way"}</text>
+    <line x1="239" y1="158" x2="239" y2="131" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.5" strokeDasharray="4 3" />
+    <polygon points="239,124 235,131 243,131" fill="currentColor" fillOpacity="0.75" />
+    <circle cx="254" cy="145" r="7.5" className="fill-card" stroke="currentColor" strokeWidth="1.2" /><text x="254" y="148.8" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"2"}</text>
+    <rect x="2" y="204" width="336" height="84" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <circle cx="17" cy="218" r="7.5" className="fill-card" stroke="currentColor" strokeWidth="1.2" /><text x="17" y="221.8" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"1"}</text>
+    <text x="31" y="221.8" fontSize="11" fill="currentColor">{"A stencil is not a second cable: it copies nothing."}</text>
+    <circle cx="17" cy="238" r="7.5" className="fill-card" stroke="currentColor" strokeWidth="1.2" /><text x="17" y="241.8" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"2"}</text>
+    <text x="31" y="241.8" fontSize="11" fill="currentColor">{"A hierarchical reference reaches the wire without"}</text>
+    <text x="31" y="255.3" fontSize="11" fill="currentColor">{"passing any stencil (§25.10)."}</text>
+    <circle cx="17" cy="267" r="7.5" className="fill-card" stroke="currentColor" strokeWidth="1.2" /><text x="17" y="270.8" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"3"}</text>
+    <text x="31" y="270.8" fontSize="11" fill="currentColor">{"Two boards with the same stencil may both drive"}</text>
+    <text x="31" y="284.3" fontSize="11" fill="currentColor">{"the same wire."}</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The analogy as one picture: one cable (<code>clk</code> is not drawn), one stencil per board matching the <code>master</code>, <code>slave</code> and <code>monitor</code> modports, and a class object that holds a handle to the cable because it has no connector of its own. Colour marks the side, not the stencil: amber for bench-side views and class code, violet for the DUT's view. The numbered notes mark where the analogy breaks: note 1 is about every stencil, note 2 goes around them, and note 3 is drawn on <code>master</code>, the view two boards could share.</figcaption>
 </figure>
 
@@ -103,67 +143,104 @@ Two words from earlier lessons appear throughout. **Elaboration** is the step af
 
 In [F4A](/curriculum/T1_Foundational/F4A_Modules_and_Packages/index) every signal travels through its own port: declared in the DUT's header, declared again in the bench, and connected by name in the top module. For a bus with an address, write data, read data, a read/write flag, a VALID/READY pair, an error flag and a few control fields, that is twelve declarations in each module and twelve connections in each instance. Add one signal and you edit every one of those places; swap two names in one connection list and the bench may still compile.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 340 328" role="img" aria-labelledby="f4b-twelve-title f4b-twelve-desc" style={{ width: "100%", maxWidth: 520 }}>
+<figure className="not-prose my-6">
+<div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 538 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Twelve wires against one interface</span></div>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 328" role="img" aria-labelledby="f4b-twelve-title f4b-twelve-desc" className="mx-auto block h-auto w-full">
     <title id="f4b-twelve-title">{"Twelve wires against one interface"}</title>
     <desc id="f4b-twelve-desc">{"Before: a bench and mem_slave joined by twelve separate lines, clk, rst_n, addr, wdata, rdata, rw, valid, ready, err, size, prot and last, meaning twelve declarations in each module and twelve connections in each instance. The addr and wdata lines cross: both are 32 bits wide, so the swap still compiles. After: bench, mem_if and mem_slave joined by one thick line per user, and adding a signal means editing only mem_if."}</desc>
-    <text x="8" y="14" fontSize="10.5" fontWeight="600" fill="currentColor">{"Before: one port per wire"}</text>
-    <rect x="8" y="24" width="62" height="163" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="39" y="109" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"bench"}</text>
-    <rect x="270" y="24" width="62" height="163" rx="0" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="301" y="109" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"mem_slave"}</text>
-    <text x="150" y="37" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"clk"}</text>
-    <line x1="70" y1="34" x2="128" y2="34" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="34" x2="270" y2="34" stroke="currentColor" strokeWidth="1" />
-    <text x="150" y="50" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"rst_n"}</text>
-    <line x1="70" y1="47" x2="128" y2="47" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="47" x2="270" y2="47" stroke="currentColor" strokeWidth="1" />
-    <text x="150" y="63" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"addr"}</text>
-    <line x1="70" y1="60" x2="128" y2="60" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="60" x2="270" y2="73" stroke="rgb(244,63,94)" strokeWidth="1.5" />
-    <text x="150" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"wdata"}</text>
-    <line x1="70" y1="73" x2="128" y2="73" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="73" x2="270" y2="60" stroke="rgb(244,63,94)" strokeWidth="1.5" />
-    <text x="150" y="89" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"rdata"}</text>
-    <line x1="70" y1="86" x2="128" y2="86" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="86" x2="270" y2="86" stroke="currentColor" strokeWidth="1" />
-    <text x="150" y="102" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"rw"}</text>
-    <line x1="70" y1="99" x2="128" y2="99" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="99" x2="270" y2="99" stroke="currentColor" strokeWidth="1" />
-    <text x="150" y="115" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"valid"}</text>
-    <line x1="70" y1="112" x2="128" y2="112" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="112" x2="270" y2="112" stroke="currentColor" strokeWidth="1" />
-    <text x="150" y="128" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"ready"}</text>
-    <line x1="70" y1="125" x2="128" y2="125" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="125" x2="270" y2="125" stroke="currentColor" strokeWidth="1" />
-    <text x="150" y="141" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"err"}</text>
-    <line x1="70" y1="138" x2="128" y2="138" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="138" x2="270" y2="138" stroke="currentColor" strokeWidth="1" />
-    <text x="150" y="154" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"size"}</text>
-    <line x1="70" y1="151" x2="128" y2="151" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="151" x2="270" y2="151" stroke="currentColor" strokeWidth="1" />
-    <text x="150" y="167" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"prot"}</text>
-    <line x1="70" y1="164" x2="128" y2="164" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="164" x2="270" y2="164" stroke="currentColor" strokeWidth="1" />
-    <text x="150" y="180" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"last"}</text>
-    <line x1="70" y1="177" x2="128" y2="177" stroke="currentColor" strokeWidth="1" />
-    <line x1="174" y1="177" x2="270" y2="177" stroke="currentColor" strokeWidth="1" />
-    <text x="222" y="66.5" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"✕"}</text>
-    <text x="8" y="203" fontSize="10.5" fill="currentColor">{"12 declarations in each module, 12 connections in each instance"}</text>
-    <text x="8" y="218" fontSize="10.5" fill="currentColor">{"✕ addr and wdata swapped: both are 32 bits, so it still compiles"}</text>
-    <line x1="8" y1="230" x2="332" y2="230" stroke="currentColor" strokeWidth="1" strokeOpacity="0.25" />
-    <text x="8" y="248" fontSize="10.5" fontWeight="600" fill="currentColor">{"After: one interface, one connection per user"}</text>
-    <rect x="8" y="258" width="72" height="44" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="44" y="284" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"bench"}</text>
-    <rect x="124" y="258" width="92" height="44" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgb(6,182,212)" />
-    <text x="170" y="277" fontSize="10.5" textAnchor="middle" fontWeight="600" fontFamily="ui-monospace, monospace" fill="currentColor">{"mem_if"}</text>
-    <text x="170" y="291" fontSize="10.5" textAnchor="middle" fill="currentColor">{"10 signals inside"}</text>
-    <rect x="260" y="258" width="72" height="44" rx="0" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="296" y="284" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"mem_slave"}</text>
-    <line x1="80" y1="280" x2="124" y2="280" stroke="currentColor" strokeWidth="4" />
-    <line x1="216" y1="280" x2="260" y2="280" stroke="currentColor" strokeWidth="4" />
-    <text x="8" y="320" fontSize="10.5" fill="currentColor">{"Add a signal: edit one place, mem_if."}</text>
+    <defs>
+      <linearGradient id="f4b-twelve-indigo" x1="0" y1="0" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-twelve-amber" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-twelve-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-twelve-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f4b-twelve-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="368"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f4b-twelve-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="368"><feGaussianBlur stdDeviation="3" /></filter>
+    </defs>
+    <rect x="2" y="2" width="336" height="224" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="2" y="232" width="336" height="94" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <g className="fig-fx fig-fx-blur" filter="url(#f4b-twelve-shadow)" aria-hidden="true">
+      <rect x="11" y="27" width="60" height="163" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="269" y="27" width="66" height="163" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="11" y="258" width="70" height="44" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="121" y="258" width="100" height="44" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="263" y="258" width="72" height="44" rx="3" className="fig-shadow" stroke="none" />
+    </g>
+    <text x="10" y="17" fontSize="11" fontWeight="700" fill="currentColor">{"Before: one port per wire"}</text>
+    <rect x="10" y="24" width="60" height="163" rx="8" className="fill-card" stroke="none" />
+    <rect x="10" y="24" width="60" height="163" rx="8" fill="url(#f4b-twelve-amber)" stroke="none" className="fig-fx" />
+    <rect x="10" y="24" width="60" height="163" rx="8" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="11.3" y="25.3" width="57.4" height="160.4" rx="6.8" fill="none" stroke="url(#f4b-twelve-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="40" y="109" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"bench"}</text>
+    <rect x="268" y="24" width="66" height="163" rx="3" className="fill-card" stroke="none" />
+    <rect x="268" y="24" width="66" height="163" rx="3" fill="url(#f4b-twelve-violet)" stroke="none" className="fig-fx" />
+    <rect x="268" y="24" width="66" height="163" rx="3" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="269.3" y="25.3" width="63.4" height="160.4" rx="1.8" fill="none" stroke="url(#f4b-twelve-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="301" y="109" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"mem_slave"}</text>
+    <g stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.2">
+      <line x1="70" y1="34" x2="128" y2="34" /><line x1="174" y1="34" x2="268" y2="34" />
+      <line x1="70" y1="47" x2="128" y2="47" /><line x1="174" y1="47" x2="268" y2="47" />
+      <line x1="70" y1="60" x2="128" y2="60" />
+      <line x1="70" y1="73" x2="128" y2="73" />
+      <line x1="70" y1="86" x2="128" y2="86" /><line x1="174" y1="86" x2="268" y2="86" />
+      <line x1="70" y1="99" x2="128" y2="99" /><line x1="174" y1="99" x2="268" y2="99" />
+      <line x1="70" y1="112" x2="128" y2="112" /><line x1="174" y1="112" x2="268" y2="112" />
+      <line x1="70" y1="125" x2="128" y2="125" /><line x1="174" y1="125" x2="268" y2="125" />
+      <line x1="70" y1="138" x2="128" y2="138" /><line x1="174" y1="138" x2="268" y2="138" />
+      <line x1="70" y1="151" x2="128" y2="151" /><line x1="174" y1="151" x2="268" y2="151" />
+      <line x1="70" y1="164" x2="128" y2="164" /><line x1="174" y1="164" x2="268" y2="164" />
+      <line x1="70" y1="177" x2="128" y2="177" /><line x1="174" y1="177" x2="268" y2="177" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f4b-twelve-glow)" aria-hidden="true">
+      <line x1="174" y1="60" x2="268" y2="73" className="stroke-fig-rose" strokeWidth="5" />
+      <line x1="174" y1="73" x2="268" y2="60" className="stroke-fig-rose" strokeWidth="5" />
+    </g>
+    <line x1="174" y1="60" x2="268" y2="73" className="stroke-fig-rose" strokeWidth="2" />
+    <line x1="174" y1="73" x2="268" y2="60" className="stroke-fig-rose" strokeWidth="2" />
+    <text x="150" y="37.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"clk"}</text>
+    <text x="150" y="50.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"rst_n"}</text>
+    <text x="150" y="63.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"addr"}</text>
+    <text x="150" y="76.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"wdata"}</text>
+    <text x="150" y="89.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"rdata"}</text>
+    <text x="150" y="102.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"rw"}</text>
+    <text x="150" y="115.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"valid"}</text>
+    <text x="150" y="128.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"ready"}</text>
+    <text x="150" y="141.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"err"}</text>
+    <text x="150" y="154.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"size"}</text>
+    <text x="150" y="167.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"prot"}</text>
+    <text x="150" y="180.8" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"last"}</text>
+    <circle cx="221" cy="56" r="7.5" className="fill-card" stroke="none" />
+    <text x="221" y="60.2" fontSize="12" textAnchor="middle" fontWeight="700" className="fill-fig-rose-text">{"✕"}</text>
+    <text x="10" y="204" fontSize="11" fill="currentColor">{"12 declarations in each module, 12 connections in each instance"}</text>
+    <text x="10" y="219" fontSize="11" fill="currentColor">{"✕ addr and wdata swapped: both are 32 bits, so it still compiles"}</text>
+    <text x="10" y="248" fontSize="11" fontWeight="700" fill="currentColor">{"After: one interface, one connection per user"}</text>
+    <g className="fig-fx stroke-fig-indigo fig-trace" strokeWidth="9" aria-hidden="true">
+      <line x1="80" y1="277" x2="120" y2="277" />
+      <line x1="220" y1="277" x2="262" y2="277" />
+    </g>
+    <line x1="80" y1="277" x2="120" y2="277" className="stroke-fig-indigo" strokeWidth="4" />
+    <line x1="220" y1="277" x2="262" y2="277" className="stroke-fig-indigo" strokeWidth="4" />
+    <rect x="10" y="255" width="70" height="44" rx="8" className="fill-card" stroke="none" />
+    <rect x="10" y="255" width="70" height="44" rx="8" fill="url(#f4b-twelve-amber)" stroke="none" className="fig-fx" />
+    <rect x="10" y="255" width="70" height="44" rx="8" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="11.3" y="256.3" width="67.4" height="41.4" rx="6.8" fill="none" stroke="url(#f4b-twelve-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="45" y="281" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"bench"}</text>
+    <rect x="120" y="255" width="100" height="44" rx="8" className="fill-card" stroke="none" />
+    <rect x="120" y="255" width="100" height="44" rx="8" fill="url(#f4b-twelve-indigo)" stroke="none" className="fig-fx" />
+    <rect x="120" y="255" width="100" height="44" rx="8" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="121.3" y="256.3" width="97.4" height="41.4" rx="6.8" fill="none" stroke="url(#f4b-twelve-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="170" y="273" fontSize="11" textAnchor="middle" fontWeight="700" fontFamily="ui-monospace, monospace" fill="currentColor">{"mem_if"}</text>
+    <text x="170" y="288" fontSize="11" textAnchor="middle" fill="currentColor">{"10 signals inside"}</text>
+    <rect x="262" y="255" width="72" height="44" rx="3" className="fill-card" stroke="none" />
+    <rect x="262" y="255" width="72" height="44" rx="3" fill="url(#f4b-twelve-violet)" stroke="none" className="fig-fx" />
+    <rect x="262" y="255" width="72" height="44" rx="3" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="263.3" y="256.3" width="69.4" height="41.4" rx="1.8" fill="none" stroke="url(#f4b-twelve-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="298" y="281" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"mem_slave"}</text>
+    <text x="10" y="317" fontSize="11" fill="currentColor">{"Add a signal: edit one place, mem_if."}</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The bus from this lesson's Kata, with its real signal names. After the refactor, <code>clk</code> and <code>rst_n</code> are the interface's ports and the other ten signals live inside it.</figcaption>
 </figure>
 
@@ -481,63 +558,129 @@ The handle-type menu also offers a plain `virtual simple_bus_if` with no modport
 <details>
 <summary>Check your predictions: where each of the five cases ends up</summary>
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 340 300" role="img" aria-labelledby="f4b-fail-title f4b-fail-desc" style={{ width: "100%", maxWidth: 520 }}>
+<figure className="not-prose my-6">
+<div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 538 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Where each of the five cases ends up, and which link broke</span></div>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 300" role="img" aria-labelledby="f4b-fail-title f4b-fail-desc" className="mx-auto block h-auto w-full">
     <title id="f4b-fail-title">{"Where each of the five cases ends up, and which link broke"}</title>
     <desc id="f4b-fail-desc">{"A time axis split at time 0. Before time 0, at compile or elaboration, three cases fail with an error: 3, Direct drive via drv, not visible through drv; 4, Monitor handle drives, an input of monitor; 5, Read cb.valid, an output clockvar read. At run time: case 2, Assignment missing, stops with a fatal error at the first use of vif; case 1, Clocking drive, runs. Below, the path instance, handle, modport, signal, with what happens at each link. Instance: fine in all five cases. Handle: a handle of the wrong type is a compile error, section 25.9, and a null handle, case 2, is a fatal run-time error. Modport: a member not listed, case 3, a write to an input, case 4, or a read of an output clockvar, case 5, is a compile error. Signal: only case 1 reaches it and drives it."}</desc>
-    <rect x="166" y="30" width="80" height="134" rx="4" fill="rgba(139,92,246,0.08)" stroke="rgb(139,92,246)" />
-    <rect x="250" y="30" width="84" height="134" rx="4" fill="rgba(6,182,212,0.08)" stroke="rgb(6,182,212)" />
-    <text x="206" y="12" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"compile or"}</text>
-    <text x="206" y="24" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"elaboration"}</text>
-    <text x="292" y="12" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"run time:"}</text>
-    <text x="292" y="24" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"first use of vif"}</text>
+    <defs>
+      <linearGradient id="f4b-fail-rose" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-fail-focus" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-fail-emerald" x1="0" y1="0" x2="0" y2="1" className="text-fig-emerald-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-fail-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-fail-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f4b-fail-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="340"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f4b-fail-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="340"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="166" y="30" width="80" height="134" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="250" y="30" width="84" height="134" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="2" y="192" width="336" height="106" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <text x="206" y="12" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"compile or"}</text>
+    <text x="206" y="24" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"elaboration"}</text>
+    <text x="292" y="12" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"run time:"}</text>
+    <text x="292" y="24" fontSize="11" textAnchor="middle" fontWeight="700" fill="currentColor">{"first use of vif"}</text>
+    <g className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" strokeDasharray="1.5 2.5" aria-hidden="true">
+      <line x1="160" y1="45" x2="262" y2="45" />
+      <line x1="160" y1="71" x2="262" y2="71" />
+      <line x1="160" y1="97" x2="176" y2="97" />
+      <line x1="160" y1="123" x2="176" y2="123" />
+      <line x1="160" y1="149" x2="176" y2="149" />
+    </g>
     <line x1="248" y1="18" x2="248" y2="170" stroke="currentColor" strokeWidth="1.5" />
-    <text x="248" y="182" fontSize="10.5" textAnchor="middle" fill="currentColor">{"time 0"}</text>
-    <text x="8" y="44" fontSize="10.5" fontWeight="600" fill="currentColor">{"1. Clocking drive"}</text>
-    <text x="8" y="56" fontSize="10.5" fillOpacity="0.8" fill="currentColor">{"works: no bug"}</text>
-    <text x="292" y="49" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"✓ runs"}</text>
-    <text x="8" y="70" fontSize="10.5" fontWeight="600" fill="currentColor">{"2. Assignment missing"}</text>
-    <text x="8" y="82" fontSize="10.5" fillOpacity="0.8" fill="currentColor">{"null handle"}</text>
-    <text x="292" y="75" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"✕ fatal"}</text>
-    <text x="8" y="96" fontSize="10.5" fontWeight="600" fill="currentColor">{"3. Direct drive via drv"}</text>
-    <text x="8" y="108" fontSize="10.5" fillOpacity="0.8" fill="currentColor">{"not visible through drv"}</text>
-    <text x="206" y="101" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"✕ error"}</text>
-    <text x="8" y="122" fontSize="10.5" fontWeight="600" fill="currentColor">{"4. Monitor handle drives"}</text>
-    <text x="8" y="134" fontSize="10.5" fillOpacity="0.8" fill="currentColor">{"input of monitor"}</text>
-    <text x="206" y="127" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"✕ error"}</text>
-    <text x="8" y="148" fontSize="10.5" fontWeight="600" fill="currentColor">{"5. Read cb.valid"}</text>
-    <text x="8" y="160" fontSize="10.5" fillOpacity="0.8" fill="currentColor">{"output clockvar read"}</text>
-    <text x="206" y="153" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"✕ error"}</text>
-    <text x="8" y="206" fontSize="10.5" fontWeight="600" fill="currentColor">{"Which link broke? The path is always the same."}</text>
-    <rect x="8" y="214" width="72" height="24" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgb(6,182,212)" />
-    <text x="44" y="230" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"instance"}</text>
-    <rect x="92" y="214" width="72" height="24" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgb(6,182,212)" />
-    <text x="128" y="230" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"handle"}</text>
-    <rect x="176" y="214" width="72" height="24" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgb(6,182,212)" />
-    <text x="212" y="230" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport"}</text>
-    <rect x="260" y="214" width="72" height="24" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgb(6,182,212)" />
-    <text x="296" y="230" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"signal"}</text>
-    <line x1="80" y1="226" x2="85" y2="226" stroke="currentColor" strokeWidth="1.5" />
-    <polygon points="92,226 85,222 85,230" fill="currentColor" />
-    <line x1="164" y1="226" x2="169" y2="226" stroke="currentColor" strokeWidth="1.5" />
-    <polygon points="176,226 169,222 169,230" fill="currentColor" />
-    <line x1="248" y1="226" x2="253" y2="226" stroke="currentColor" strokeWidth="1.5" />
-    <polygon points="260,226 253,222 253,230" fill="currentColor" />
-    <text x="44" y="252" fontSize="10.5" textAnchor="middle" fill="currentColor">{"all 5 cases:"}</text>
-    <text x="44" y="265" fontSize="10.5" textAnchor="middle" fill="currentColor">{"the instance"}</text>
-    <text x="44" y="278" fontSize="10.5" textAnchor="middle" fill="currentColor">{"is fine"}</text>
-    <text x="128" y="252" fontSize="10.5" textAnchor="middle" fill="currentColor">{"wrong type §25.9:"}</text>
-    <text x="128" y="265" fontSize="10.5" textAnchor="middle" fill="currentColor">{"compile error"}</text>
-    <text x="128" y="278" fontSize="10.5" textAnchor="middle" fill="currentColor">{"null (case 2):"}</text>
-    <text x="128" y="291" fontSize="10.5" textAnchor="middle" fill="currentColor">{"fatal, run time"}</text>
-    <text x="212" y="252" fontSize="10.5" textAnchor="middle" fill="currentColor">{"not listed (3),"}</text>
-    <text x="212" y="265" fontSize="10.5" textAnchor="middle" fill="currentColor">{"input (4), or"}</text>
-    <text x="212" y="278" fontSize="10.5" textAnchor="middle" fill="currentColor">{"output read (5):"}</text>
-    <text x="212" y="291" fontSize="10.5" textAnchor="middle" fill="currentColor">{"compile error"}</text>
-    <text x="296" y="252" fontSize="10.5" textAnchor="middle" fill="currentColor">{"case 1 only:"}</text>
-    <text x="296" y="265" fontSize="10.5" textAnchor="middle" fill="currentColor">{"reached,"}</text>
-    <text x="296" y="278" fontSize="10.5" textAnchor="middle" fill="currentColor">{"driven"}</text>
+    <text x="248" y="182.5" fontSize="11" textAnchor="middle" fill="currentColor">{"time 0"}</text>
+    <g className="fig-fx fig-fx-blur" filter="url(#f4b-fail-shadow)" aria-hidden="true">
+      <rect x="263" y="39" width="60" height="18" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="264" y="69" width="60" height="18" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="177" y="91" width="60" height="18" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="177" y="117" width="60" height="18" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="177" y="143" width="60" height="18" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="9" y="217" width="72" height="24" rx="6" className="fig-shadow" stroke="none" />
+      <rect x="93" y="217" width="72" height="24" rx="6" className="fig-shadow" stroke="none" />
+      <rect x="177" y="217" width="72" height="24" rx="6" className="fig-shadow" stroke="none" />
+      <rect x="261" y="217" width="72" height="24" rx="6" className="fig-shadow" stroke="none" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f4b-fail-glow)" aria-hidden="true"><rect x="262" y="62" width="60" height="18" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="6" /></g>
+    <text x="8" y="44" fontSize="11" fontWeight="700" fill="currentColor">{"1. Clocking drive"}</text>
+    <text x="8" y="56" fontSize="11" fillOpacity="0.8" fill="currentColor">{"works: no bug"}</text>
+    <rect x="262" y="36" width="60" height="18" rx="5" className="fill-card" stroke="none" />
+    <rect x="262" y="36" width="60" height="18" rx="5" fill="url(#f4b-fail-emerald)" stroke="none" className="fig-fx" />
+    <rect x="262" y="36" width="60" height="18" rx="5" fill="none" className="stroke-fig-emerald" strokeWidth="1.5" />
+    <rect x="263.3" y="37.3" width="57.4" height="15.4" rx="3.8" fill="none" stroke="url(#f4b-fail-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="292" y="49" fontSize="11" textAnchor="middle" fontWeight="700" className="fill-fig-emerald-text">{"✓ runs"}</text>
+    <text x="8" y="70" fontSize="11" fontWeight="700" fill="currentColor">{"2. Assignment missing"}</text>
+    <text x="8" y="82" fontSize="11" fillOpacity="0.8" fill="currentColor">{"null handle"}</text>
+    <rect x="262" y="62" width="60" height="18" rx="5" className="fill-card" stroke="none" />
+    <rect x="262" y="62" width="60" height="18" rx="5" fill="url(#f4b-fail-focus)" stroke="none" className="fig-fx" />
+    <rect x="262" y="62" width="60" height="18" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="fatal-at-run-time" />
+    <rect x="263.5" y="63.5" width="57" height="15" rx="3.6" fill="none" stroke="url(#f4b-fail-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="292" y="75" fontSize="11" textAnchor="middle" fontWeight="700" className="fill-fig-rose-text">{"✕ fatal"}</text>
+    <text x="8" y="96" fontSize="11" fontWeight="700" fill="currentColor">{"3. Direct drive via drv"}</text>
+    <text x="8" y="108" fontSize="11" fillOpacity="0.8" fill="currentColor">{"not visible through drv"}</text>
+    <rect x="176" y="88" width="60" height="18" rx="5" className="fill-card" stroke="none" />
+    <rect x="176" y="88" width="60" height="18" rx="5" fill="url(#f4b-fail-rose)" stroke="none" className="fig-fx" />
+    <rect x="176" y="88" width="60" height="18" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="1.5" />
+    <rect x="177.3" y="89.3" width="57.4" height="15.4" rx="3.8" fill="none" stroke="url(#f4b-fail-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="206" y="101" fontSize="11" textAnchor="middle" fontWeight="700" className="fill-fig-rose-text">{"✕ error"}</text>
+    <text x="8" y="122" fontSize="11" fontWeight="700" fill="currentColor">{"4. Monitor handle drives"}</text>
+    <text x="8" y="134" fontSize="11" fillOpacity="0.8" fill="currentColor">{"input of monitor"}</text>
+    <rect x="176" y="114" width="60" height="18" rx="5" className="fill-card" stroke="none" />
+    <rect x="176" y="114" width="60" height="18" rx="5" fill="url(#f4b-fail-rose)" stroke="none" className="fig-fx" />
+    <rect x="176" y="114" width="60" height="18" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="1.5" />
+    <rect x="177.3" y="115.3" width="57.4" height="15.4" rx="3.8" fill="none" stroke="url(#f4b-fail-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="206" y="127" fontSize="11" textAnchor="middle" fontWeight="700" className="fill-fig-rose-text">{"✕ error"}</text>
+    <text x="8" y="148" fontSize="11" fontWeight="700" fill="currentColor">{"5. Read cb.valid"}</text>
+    <text x="8" y="160" fontSize="11" fillOpacity="0.8" fill="currentColor">{"output clockvar read"}</text>
+    <rect x="176" y="140" width="60" height="18" rx="5" className="fill-card" stroke="none" />
+    <rect x="176" y="140" width="60" height="18" rx="5" fill="url(#f4b-fail-rose)" stroke="none" className="fig-fx" />
+    <rect x="176" y="140" width="60" height="18" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="1.5" />
+    <rect x="177.3" y="141.3" width="57.4" height="15.4" rx="3.8" fill="none" stroke="url(#f4b-fail-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="206" y="153" fontSize="11" textAnchor="middle" fontWeight="700" className="fill-fig-rose-text">{"✕ error"}</text>
+    <text x="10" y="207" fontSize="11" fontWeight="700" fill="currentColor">{"Which link broke? The path is always the same."}</text>
+    <line x1="80" y1="226" x2="85" y2="226" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.5" />
+    <polygon points="92,226 85,222 85,230" fill="currentColor" fillOpacity="0.75" />
+    <line x1="164" y1="226" x2="169" y2="226" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.5" />
+    <polygon points="176,226 169,222 169,230" fill="currentColor" fillOpacity="0.75" />
+    <line x1="248" y1="226" x2="253" y2="226" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.5" />
+    <polygon points="260,226 253,222 253,230" fill="currentColor" fillOpacity="0.75" />
+    <rect x="8" y="214" width="72" height="24" rx="6" className="fill-card" stroke="none" />
+    <rect x="8" y="214" width="72" height="24" rx="6" fill="url(#f4b-fail-quiet)" stroke="none" className="fig-fx" />
+    <rect x="8" y="214" width="72" height="24" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.3" y="215.3" width="69.4" height="21.4" rx="4.8" fill="none" stroke="url(#f4b-fail-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="44" y="230" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"instance"}</text>
+    <rect x="92" y="214" width="72" height="24" rx="6" className="fill-card" stroke="none" />
+    <rect x="92" y="214" width="72" height="24" rx="6" fill="url(#f4b-fail-quiet)" stroke="none" className="fig-fx" />
+    <rect x="92" y="214" width="72" height="24" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="93.3" y="215.3" width="69.4" height="21.4" rx="4.8" fill="none" stroke="url(#f4b-fail-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="128" y="230" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"handle"}</text>
+    <rect x="176" y="214" width="72" height="24" rx="6" className="fill-card" stroke="none" />
+    <rect x="176" y="214" width="72" height="24" rx="6" fill="url(#f4b-fail-quiet)" stroke="none" className="fig-fx" />
+    <rect x="176" y="214" width="72" height="24" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="177.3" y="215.3" width="69.4" height="21.4" rx="4.8" fill="none" stroke="url(#f4b-fail-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="212" y="230" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport"}</text>
+    <rect x="260" y="214" width="72" height="24" rx="6" className="fill-card" stroke="none" />
+    <rect x="260" y="214" width="72" height="24" rx="6" fill="url(#f4b-fail-quiet)" stroke="none" className="fig-fx" />
+    <rect x="260" y="214" width="72" height="24" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="261.3" y="215.3" width="69.4" height="21.4" rx="4.8" fill="none" stroke="url(#f4b-fail-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="296" y="230" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"signal"}</text>
+    <text x="44" y="253" fontSize="11" textAnchor="middle" fill="currentColor">{"all 5 cases:"}</text>
+    <text x="44" y="266" fontSize="11" textAnchor="middle" fill="currentColor">{"the instance"}</text>
+    <text x="44" y="279" fontSize="11" textAnchor="middle" fill="currentColor">{"is fine"}</text>
+    <text x="128" y="253" fontSize="11" textAnchor="middle" fill="currentColor">{"wrong type §25.9:"}</text>
+    <text x="128" y="266" fontSize="11" textAnchor="middle" fill="currentColor">{"compile error"}</text>
+    <text x="128" y="279" fontSize="11" textAnchor="middle" fill="currentColor">{"null (case 2):"}</text>
+    <text x="128" y="292" fontSize="11" textAnchor="middle" fill="currentColor">{"fatal, run time"}</text>
+    <text x="212" y="253" fontSize="11" textAnchor="middle" fill="currentColor">{"not listed (3),"}</text>
+    <text x="212" y="266" fontSize="11" textAnchor="middle" fill="currentColor">{"input (4), or"}</text>
+    <text x="212" y="279" fontSize="11" textAnchor="middle" fill="currentColor">{"output read (5):"}</text>
+    <text x="212" y="292" fontSize="11" textAnchor="middle" fill="currentColor">{"compile error"}</text>
+    <text x="296" y="253" fontSize="11" textAnchor="middle" fill="currentColor">{"case 1 only:"}</text>
+    <text x="296" y="266" fontSize="11" textAnchor="middle" fill="currentColor">{"reached,"}</text>
+    <text x="296" y="279" fontSize="11" textAnchor="middle" fill="currentColor">{"driven"}</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Read the position on the axis: of the four bugs, only the missing assignment survives to run time. The vertical line is time 0; the first use of <code>vif</code> may itself be at time 0, as it is in <code>idle()</code> in Make It Work. Case numbers match the list above the visual.</figcaption>
 </figure>
 
@@ -763,37 +906,83 @@ vif = bus_if;   // bind before first use`}
   mistake="Treating a modport as storage, a virtual interface as a copy, or a null handle as something elaboration catches. A null handle compiles, and its first use is a fatal error at run time."
   inTestbench="The DUT connects through .slave and a monitor through .monitor. A class driver holds a .drv or .api handle that tb_top binds directly or, in UVM, stores with uvm_config_db for the driver to retrieve."
 >
-  <svg viewBox="0 0 320 234" role="img" aria-labelledby="f4b-recap-title f4b-recap-desc" style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 320 234" role="img" aria-labelledby="f4b-recap-title f4b-recap-desc" data-recap-picture="wide" style={{ display: "block", width: "100%", maxWidth: 360, marginLeft: "clamp(0px, (100% - 440px) * 9999, (100% - 360px) / 2)" }}>
     <title id="f4b-recap-title">{"One instance, many views, one handle"}</title>
     <desc id="f4b-recap-desc">{"Three views, master, slave and monitor, connect to one bus_if with one set of signals. A class object holds vif, a dotted handle to the instance, not a copy; a null handle at its first use is a fatal run-time error. Below, VALID rises on its own and holds until READY is also 1 at a clock edge, where the transfer happens."}</desc>
-    <text x="8" y="12" fontSize="10.5" fontWeight="600" fill="currentColor">{"Many views, no copies"}</text>
-    <rect x="8" y="18" width="88" height="22" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="52" y="33" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".master"}</text>
-    <line x1="52" y1="40" x2="52" y2="58" stroke="currentColor" strokeWidth="1" />
-    <rect x="116" y="18" width="88" height="22" rx="0" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="160" y="33" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".slave"}</text>
-    <line x1="160" y1="40" x2="160" y2="58" stroke="currentColor" strokeWidth="1" />
-    <rect x="224" y="18" width="88" height="22" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="268" y="33" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".monitor"}</text>
-    <line x1="268" y1="40" x2="268" y2="58" stroke="currentColor" strokeWidth="1" />
-    <rect x="8" y="58" width="304" height="28" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgb(6,182,212)" />
-    <text x="160" y="76" fontSize="10.5" textAnchor="middle" fontWeight="600" fill="currentColor">{"bus_if: one instance, one set of signals"}</text>
+    <defs>
+      <linearGradient id="f4b-recap-indigo" x1="0" y1="0" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-recap-amber" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-recap-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-recap-rose" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-recap-level" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+      <linearGradient id="f4b-recap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f4b-recap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="274"><feGaussianBlur stdDeviation="2.4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#f4b-recap-shadow)" aria-hidden="true">
+      <rect x="9" y="21" width="88" height="22" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="117" y="21" width="88" height="22" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="225" y="21" width="88" height="22" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="9" y="61" width="304" height="28" rx="8" className="fig-shadow" stroke="none" />
+      <rect x="9" y="119" width="136" height="34" rx="10" className="fig-shadow" stroke="none" />
+      <rect x="163" y="119" width="150" height="34" rx="4" className="fig-shadow" stroke="none" opacity="0.6" />
+    </g>
+    <text x="8" y="12" fontSize="11.5" fontWeight="700" fill="currentColor">{"Many views, no copies"}</text>
+    <g className="stroke-fig-generic" strokeWidth="1.5">
+      <line x1="52" y1="40" x2="52" y2="58" />
+      <line x1="160" y1="40" x2="160" y2="58" />
+      <line x1="268" y1="40" x2="268" y2="58" />
+    </g>
+    <rect x="8" y="18" width="88" height="22" rx="8" className="fill-card" stroke="none" />
+    <rect x="8" y="18" width="88" height="22" rx="8" fill="url(#f4b-recap-amber)" stroke="none" className="fig-fx" />
+    <rect x="8" y="18" width="88" height="22" rx="8" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="9.3" y="19.3" width="85.4" height="19.4" rx="6.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="52" y="33.2" fontSize="11.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".master"}</text>
+    <rect x="116" y="18" width="88" height="22" rx="3" className="fill-card" stroke="none" />
+    <rect x="116" y="18" width="88" height="22" rx="3" fill="url(#f4b-recap-violet)" stroke="none" className="fig-fx" />
+    <rect x="116" y="18" width="88" height="22" rx="3" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="117.3" y="19.3" width="85.4" height="19.4" rx="1.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="160" y="33.2" fontSize="11.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".slave"}</text>
+    <rect x="224" y="18" width="88" height="22" rx="8" className="fill-card" stroke="none" />
+    <rect x="224" y="18" width="88" height="22" rx="8" fill="url(#f4b-recap-amber)" stroke="none" className="fig-fx" />
+    <rect x="224" y="18" width="88" height="22" rx="8" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="225.3" y="19.3" width="85.4" height="19.4" rx="6.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="268" y="33.2" fontSize="11.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{".monitor"}</text>
+    <rect x="8" y="58" width="304" height="28" rx="8" className="fill-card" stroke="none" />
+    <rect x="8" y="58" width="304" height="28" rx="8" fill="url(#f4b-recap-indigo)" stroke="none" className="fig-fx" />
+    <rect x="8" y="58" width="304" height="28" rx="8" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="9.3" y="59.3" width="301.4" height="25.4" rx="6.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="160" y="76" fontSize="11.5" textAnchor="middle" fontWeight="700" fill="currentColor">{"bus_if: one instance, one set of signals"}</text>
     <line x1="76" y1="116" x2="76" y2="95" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3" />
     <polygon points="76,87 72,94 80,94" fill="currentColor" />
-    <text x="82" y="105" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"vif"}</text>
-    <rect x="8" y="116" width="136" height="34" rx="10" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="76" y="130" fontSize="10.5" textAnchor="middle" fill="currentColor">{"class object"}</text>
-    <text x="76" y="143" fontSize="10.5" textAnchor="middle" fill="currentColor">{"a handle, not a copy"}</text>
-    <rect x="162" y="116" width="150" height="34" rx="4" fill="rgba(244,63,94,0.1)" stroke="rgb(244,63,94)" strokeDasharray="3 2" />
-    <text x="237" y="130" fontSize="10.5" textAnchor="middle" fill="currentColor">{"✕ null at first use:"}</text>
-    <text x="237" y="143" fontSize="10.5" textAnchor="middle" fill="currentColor">{"fatal at run time"}</text>
-    <text x="8" y="172" fontSize="10.5" fontWeight="600" fill="currentColor">{"VALID rises alone and holds"}</text>
-    <text x="8" y="191" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"VALID"}</text>
-    <polyline points="60,192 90,192 90,182 230,182 230,192 300,192" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <text x="8" y="211" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"READY"}</text>
-    <polyline points="60,212 190,212 190,202 230,202 230,212 300,212" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <line x1="214" y1="180" x2="214" y2="216" stroke="rgb(16,185,129)" strokeWidth="1.5" strokeDasharray="3 2" />
-    <text x="214" y="228" fontSize="10.5" textAnchor="middle" fill="currentColor">{"✓ both 1 at an edge: transfer"}</text>
+    <text x="83" y="106" fontSize="11.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"vif"}</text>
+    <rect x="8" y="116" width="136" height="34" rx="10" className="fill-card" stroke="none" />
+    <rect x="8" y="116" width="136" height="34" rx="10" fill="url(#f4b-recap-amber)" stroke="none" className="fig-fx" />
+    <rect x="8" y="116" width="136" height="34" rx="10" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect x="9.3" y="117.3" width="133.4" height="31.4" rx="8.8" fill="none" stroke="url(#f4b-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="76" y="130" fontSize="11.5" textAnchor="middle" fill="currentColor">{"class object"}</text>
+    <text x="76" y="144" fontSize="11.5" textAnchor="middle" fill="currentColor">{"a handle, not a copy"}</text>
+    <rect x="162" y="116" width="150" height="34" rx="4" className="fill-card" stroke="none" />
+    <rect x="162" y="116" width="150" height="34" rx="4" fill="url(#f4b-recap-rose)" stroke="none" className="fig-fx" />
+    <rect x="162" y="116" width="150" height="34" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="1.5" strokeDasharray="3 2" />
+    <text x="237" y="130" fontSize="11.5" textAnchor="middle" fill="currentColor">{"✕ null at first use:"}</text>
+    <text x="237" y="144" fontSize="11.5" textAnchor="middle" fill="currentColor">{"fatal at run time"}</text>
+    <text x="8" y="168" fontSize="11.5" fontWeight="700" fill="currentColor">{"VALID rises alone and holds"}</text>
+    <rect x="4" y="174" width="312" height="44" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <line x1="10" y1="196" x2="310" y2="196" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.35" />
+    <text x="10" y="191" fontSize="11.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"VALID"}</text>
+    <text x="10" y="212" fontSize="11.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"READY"}</text>
+    <rect x="90" y="181" width="140" height="11" fill="url(#f4b-recap-level)" stroke="none" className="fig-fx" />
+    <rect x="190" y="201" width="40" height="11" fill="url(#f4b-recap-level)" stroke="none" className="fig-fx" />
+    <line x1="90" y1="181" x2="230" y2="181" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+    <line x1="190" y1="201" x2="230" y2="201" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+    <polyline points="60,192 90,192" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+    <polyline points="90,192 90,181 230,181" fill="none" className="stroke-fig-cyan" strokeWidth="2" strokeLinejoin="round" />
+    <polyline points="230,181 230,192 300,192" fill="none" className="stroke-fig-slate" strokeWidth="2" strokeLinejoin="round" />
+    <polyline points="60,212 190,212" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+    <polyline points="190,212 190,201 230,201" fill="none" className="stroke-fig-cyan" strokeWidth="2" strokeLinejoin="round" />
+    <polyline points="230,201 230,212 300,212" fill="none" className="stroke-fig-slate" strokeWidth="2" strokeLinejoin="round" />
+    <line x1="214" y1="176" x2="214" y2="217" className="stroke-fig-emerald" strokeWidth="1.75" strokeDasharray="3 2" />
+    <text x="214" y="230.5" fontSize="11.5" textAnchor="middle" fill="currentColor">{"✓ both 1 at an edge: transfer"}</text>
   </svg>
 </VisualRecap>
 
@@ -1106,42 +1295,88 @@ All of these are in IEEE 1800-2023 §25.9:
 - **Same interface only.** Every name in a modport must be declared by that interface, not by an enclosing one, and a modport "shall not implicitly declare new ports" (§25.5).
 - **Modport expressions** (§25.5.4) export a slice or an expression under a new port name: `modport A (output .P(r[3:0]), input .Q(x), R);`. Two modports can each own a different half of one vector this way.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 340 140" role="img" aria-labelledby="f4b-modexpr-title f4b-modexpr-desc" style={{ width: "100%", maxWidth: 520 }}>
+<figure className="not-prose my-6">
+<div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 538 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Two modports, each owning half of one vector</span></div>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 143" role="img" aria-labelledby="f4b-modexpr-title f4b-modexpr-desc" className="mx-auto block h-auto w-full">
     <title id="f4b-modexpr-title">{"Two modports, each owning half of one vector"}</title>
     <desc id="f4b-modexpr-desc">{"The eight bits of one vector r. Modport B exports r[7:4] under the port name P, and instance u2 writes 2, binary 0010, there. Modport A exports r[3:0] under the same port name P, and instance u1 writes x, which is 1, binary 0001, there. The display prints 00100001."}</desc>
-    <text x="8" y="14" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport B: output .P(r[7:4])"}</text>
-    <text x="8" y="26" fontSize="10.5" fill="currentColor">{"u2 runs i.P = i.Q with .Q(2): 0010"}</text>
-    <line x1="20" y1="32" x2="161" y2="32" stroke="rgb(139,92,246)" strokeWidth="2" />
-    <line x1="167" y1="84" x2="308" y2="84" stroke="rgb(245,158,11)" strokeWidth="2" />
-    <rect x="20" y="38" width="33" height="26" rx="3" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="36.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="36.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[7]"}</text>
-    <rect x="56" y="38" width="33" height="26" rx="3" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="72.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="72.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[6]"}</text>
-    <rect x="92" y="38" width="33" height="26" rx="3" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="108.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"1"}</text>
-    <text x="108.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[5]"}</text>
-    <rect x="128" y="38" width="33" height="26" rx="3" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" />
-    <text x="144.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="144.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[4]"}</text>
-    <rect x="164" y="38" width="33" height="26" rx="3" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="180.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="180.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[3]"}</text>
-    <rect x="200" y="38" width="33" height="26" rx="3" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="216.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="216.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[2]"}</text>
-    <rect x="236" y="38" width="33" height="26" rx="3" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="252.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"0"}</text>
-    <text x="252.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[1]"}</text>
-    <rect x="272" y="38" width="33" height="26" rx="3" fill="rgba(245,158,11,0.14)" stroke="rgb(245,158,11)" />
-    <text x="288.5" y="55" fontSize="12" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"1"}</text>
-    <text x="288.5" y="76" fontSize="10.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[0]"}</text>
-    <text x="8" y="100" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport A: output .P(r[3:0])"}</text>
-    <text x="8" y="112" fontSize="10.5" fill="currentColor">{"u1 runs i.P = i.Q with .Q(x), x = 1: 0001"}</text>
-    <text x="8" y="132" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">{"$display(\"%b\", i1.r) prints 00100001"}</text>
+    <defs>
+      <linearGradient id="f4b-modexpr-indigo" x1="0" y1="0" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="f4b-modexpr-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="f4b-modexpr-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="183"><feGaussianBlur stdDeviation="2" /></filter>
+    </defs>
+    <rect x="11" y="34" width="153" height="53" rx="8" className="fig-well" stroke="none" />
+    <rect x="176" y="34" width="153" height="53" rx="8" className="fig-well" stroke="none" />
+    <text x="8" y="12" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport B: output .P(r[7:4])"}</text>
+    <text x="8" y="25" fontSize="11" fill="currentColor">{"u2 runs i.P = i.Q with .Q(2): 0010"}</text>
+    <path d="M12,33.5 V30 H163 V33.5" fill="none" stroke="currentColor" strokeOpacity="0.85" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M177,87.5 V91 H328 V87.5" fill="none" stroke="currentColor" strokeOpacity="0.85" strokeWidth="2" strokeLinejoin="round" />
+    <g className="fig-fx fig-fx-blur" filter="url(#f4b-modexpr-shadow)" aria-hidden="true">
+      <rect x="18" y="42" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="54" y="42" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="90" y="42" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="126" y="42" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="183" y="42" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="219" y="42" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="255" y="42" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+      <rect x="291" y="42" width="33" height="26" rx="3" className="fig-shadow" stroke="none" />
+    </g>
+    <rect x="17" y="40" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="17" y="40" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="17" y="40" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="18.3" y="41.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="33.5" y="57.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="33.5" y="78" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[7]"}</text>
+    <rect x="53" y="40" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="53" y="40" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="53" y="40" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="54.3" y="41.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="69.5" y="57.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="69.5" y="78" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[6]"}</text>
+    <rect x="89" y="40" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="89" y="40" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="89" y="40" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="90.3" y="41.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="105.5" y="57.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"1"}</text>
+    <text x="105.5" y="78" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[5]"}</text>
+    <rect x="125" y="40" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="125" y="40" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="125" y="40" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="126.3" y="41.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="141.5" y="57.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="141.5" y="78" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[4]"}</text>
+    <rect x="182" y="40" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="182" y="40" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="182" y="40" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="183.3" y="41.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="198.5" y="57.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="198.5" y="78" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[3]"}</text>
+    <rect x="218" y="40" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="218" y="40" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="218" y="40" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="219.3" y="41.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="234.5" y="57.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="234.5" y="78" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[2]"}</text>
+    <rect x="254" y="40" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="254" y="40" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="254" y="40" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="255.3" y="41.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="270.5" y="57.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"0"}</text>
+    <text x="270.5" y="78" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[1]"}</text>
+    <rect x="290" y="40" width="33" height="26" rx="3" className="fill-card" stroke="none" />
+    <rect x="290" y="40" width="33" height="26" rx="3" fill="url(#f4b-modexpr-indigo)" stroke="none" className="fig-fx" />
+    <rect x="290" y="40" width="33" height="26" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.5" />
+    <rect x="291.3" y="41.3" width="30.4" height="23.4" rx="1.8" fill="none" stroke="url(#f4b-modexpr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="306.5" y="57.2" fontSize="12" textAnchor="middle" fontWeight="500" fontFamily="ui-monospace, monospace" className="fill-fig-indigo-text">{"1"}</text>
+    <text x="306.5" y="78" fontSize="11" textAnchor="middle" fontFamily="ui-monospace, monospace" fill="currentColor">{"r[0]"}</text>
+    <text x="8" y="105" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"modport A: output .P(r[3:0])"}</text>
+    <text x="8" y="118" fontSize="11" fill="currentColor">{"u1 runs i.P = i.Q with .Q(x), x = 1: 0001"}</text>
+    <text x="8" y="137" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"$display(\"%b\", i1.r) prints 00100001"}</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The §25.5.4 example, drawn. Module <code>M</code> runs <code>initial i.P = i.Q;</code> for both instances, <code>M u1 (i1.A);</code> and <code>M u2 (i1.B);</code>. The name <code>.P</code> means a different slice through each modport, and <code>.Q</code> a different expression.</figcaption>
 </figure>
 

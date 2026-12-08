@@ -306,5 +306,45 @@
     "element": "aria-label",
     "value": "Container lab: delete while walking",
     "reason": "The lesson embeds this lab four times. Each embed's region now has its own accessible name, so a screen-reader user can tell the four apart; the visible titles and every other string are unchanged."
+  },
+  {
+    "gate": "G1",
+    "lesson": "F2C_Procedural_Code_and_Flow_Control",
+    "base": "f233a78af1bb070923b69e646a94f66696a4cb00",
+    "owner": "reviewer",
+    "figure": "EventRegionGame",
+    "line": 415,
+    "value": "old",
+    "reason": "Redesigned; the gate is wrong. The opening view is a start screen (a paragraph and Start Challenge) and held no drawing before or after the redraw; the redrawn ladder is behind Start Challenge (review F1.1, F3.1)."
+  },
+  {
+    "gate": "G2",
+    "lesson": "F3A_Simulation_Semantics",
+    "base": "e582148c41f2b958804eeda96168a50a4ac93fa1",
+    "owner": "reviewer",
+    "figure": "Inside the time-0 slot: what is ordered and what is not",
+    "element": "composition 2: words[4]",
+    "value": "All enabled, no implied ",
+    "reason": "The phone composition wraps its labels into tspans; the joined words are unchanged (review RC.1)."
+  },
+  {
+    "gate": "G2",
+    "lesson": "F4C_Clocking_Blocks",
+    "base": "e582148c41f2b958804eeda96168a50a4ac93fa1",
+    "owner": "reviewer",
+    "figure": "One variable, two clocking blocks",
+    "element": "composition 1: words[20]",
+    "value": "◆",
+    "reason": "The legend's diamond now sits in its own tspan; the joined words are unchanged (review RC.1)."
+  },
+  {
+    "gate": "G2",
+    "lesson": "F4C_Clocking_Blocks",
+    "base": "e582148c41f2b958804eeda96168a50a4ac93fa1",
+    "owner": "reviewer",
+    "figure": "One variable, two clocking blocks",
+    "element": "composition 2: words[20]",
+    "value": "◆",
+    "reason": "The legend's diamond now sits in its own tspan; the joined words are unchanged (review RC.1)."
   }
 ]

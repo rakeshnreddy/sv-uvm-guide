@@ -12,7 +12,7 @@ const plan = path.join(root, "docs/planning/site-design-refresh-2026-11-10");
 const kinds = ["hand-drawn", "kit", "interactive"];
 const statuses = ["done", "kit-drawn", "new look", "old look"];
 const rules = [
-  "A reports/<slug>.released-baseline.json file marks a lesson as released. So does the explicit list (the F1A_The_Cost_of_Bugs index; F2A_Core_Data_Types/operators-and-expressions, released 2026-11-23 before its baseline file existed; and the F2B_Dynamic_Structures index, released 2026-12-06 on the same terms). Every visual in a released lesson is done.",
+  "A reports/<slug>.released-baseline.json file marks a lesson as released. So does the explicit list (the F1A_The_Cost_of_Bugs index; F2A_Core_Data_Types/operators-and-expressions, released 2026-11-23 before its baseline file existed; the F2B_Dynamic_Structures index, released 2026-12-06 on the same terms; and the F2C_Procedural_Code_and_Flow_Control index, released at checkpoint 39 on the same terms). Every visual in a released lesson is done.",
   "Other kit figures are kit-drawn. hasFocus records an explicit focus prop. Whether the caption calls for one needs review.",
   "An interactive has the new look when its source uses a fig-* class, a Tailwind figure utility or a --fig-* variable. A thin wrapper inherits the look of the component it renders, one level deep.",
   "A hand-drawn figure has the new look when its own class, style or paint attributes use those tokens. This includes the gate’s HTML pictures as well as SVG drawings.",
@@ -24,6 +24,7 @@ const releasedLessons = new Set([
   "T1_Foundational/F1A_The_Cost_of_Bugs/index",
   "T1_Foundational/F2A_Core_Data_Types/operators-and-expressions",
   "T1_Foundational/F2B_Dynamic_Structures/index",
+  "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
 ]);
 const token = /\bfig-[a-z][\w-]*/;
 const parseTsx = (text) => ts.createSourceFile("source.tsx", text, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);

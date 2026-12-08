@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
+import { FigureDepthDefs, ObjectBody, ObjectRim, ObjectShadow, shadowFilter } from "@/components/visual-system/figure-depth";
 import { HintLadder } from "@/components/visual-system/HintLadder";
 import { PlaybackControls } from "@/components/visual-system/PlaybackControls";
 import { PredictionPrompt } from "@/components/visual-system/PredictionPrompt";
@@ -55,6 +56,7 @@ import {
   type TreeCheckpoint,
   type WrapperVariant,
 } from "@/lib/sv-process-tree-scenarios";
+import { useSvgFontSize } from "@/hooks/useSvgFontSize";
 import { cn } from "@/lib/utils";
 
 import ProcessTreeView, { VERDICT_TEXT, type TreeMark } from "./fork-join/ProcessTreeView";
@@ -72,14 +74,88 @@ export const PROCESS_MODEL_ASSUMPTIONS = [
   "Not modelled: #0 and the Inactive region, intra-assignment delays, process::kill/suspend, typed-mailbox mismatches.",
 ];
 
+/*
+ * A process is neutral; its state carries the colour (visual-language.md): running is
+ * "executing now" (cyan ▶), finished a match (emerald ✓), killed an error (rose ✕).
+ * Ready, blocked and not started have no protected meaning, so they stay neutral and
+ * are told apart by glyph and word. Only the lanes draw blocked in amber, because
+ * their caption says so ("amber while blocked").
+ */
 const stateMeta: Record<ThreadState, { glyph: string; text: string; className: string }> = {
   pending: { glyph: "◌", text: "not started", className: "text-muted-foreground" },
-  ready: { glyph: "●", text: "ready", className: "text-sky-700 dark:text-sky-300" },
-  running: { glyph: "▶", text: "running", className: "text-cyan-700 dark:text-cyan-300" },
-  blocked: { glyph: "⏸", text: "blocked", className: "text-amber-700 dark:text-amber-300" },
-  done: { glyph: "✓", text: "finished", className: "text-emerald-700 dark:text-emerald-300" },
-  killed: { glyph: "✕", text: "killed", className: "text-rose-700 dark:text-rose-300" },
+  ready: { glyph: "●", text: "ready", className: "text-foreground" },
+  running: { glyph: "▶", text: "running", className: "text-fig-cyan-text" },
+  blocked: { glyph: "⏸", text: "blocked", className: "text-foreground" },
+  done: { glyph: "✓", text: "finished", className: "text-fig-emerald-text" },
+  killed: { glyph: "✕", text: "killed", className: "text-fig-rose-text" },
 };
+
+/** A lit object in HTML (DESIGN.md section 14): the body gradient in its hue, the lit rim, the soft shadow. */
+export const htmlObject = {
+  cyan: "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  emerald:
+    "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  rose: "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  amber: "bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  /** Neutral glass: a part with no role. */
+  quiet:
+    "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+} as const;
+
+/** Where a region sits on the time-slot ladder the lesson draws (Active, NBA, Postponed). */
+const regionRung: Partial<Record<StepRegion, number>> = { active: 0, nba: 1, postponed: 2 };
+
+/**
+ * The region badge as a rung of the time-slot ladder: Active and NBA belong to the
+ * active region set (cyan, solid), Postponed is read-only (slate, dashed). A small
+ * three-rung ladder in front of the words shows which rung the step is on, so the
+ * badge visibly changes rung as the learner steps. Other steps (time advance, end)
+ * are neutral and have no rung.
+ */
+export function RegionRungBadge({ region, children }: { region?: StepRegion; children: React.ReactNode }) {
+  const rung = region === undefined ? undefined : regionRung[region];
+  const readOnly = region === "postponed";
+  return (
+    <span
+      data-region-rung={rung ?? "none"}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5",
+        rung === undefined
+          ? "border-fig-generic text-muted-foreground"
+          : readOnly
+            ? "border-dashed border-fig-slate bg-fig-slate-fill text-fig-slate-text"
+            : "border-fig-cyan bg-fig-cyan-fill text-fig-cyan-text",
+      )}
+    >
+      {rung === undefined ? null : (
+        <span aria-hidden className="inline-flex flex-col gap-[2px]">
+          {[0, 1, 2].map((r) => (
+            <span
+              key={r}
+              className={cn(
+                "block w-3 rounded-[1px]",
+                // The other rungs: thin neutral lines; the step's rung: a thick bar in its region's colour.
+                r !== rung ? "my-px h-px bg-fig-generic" : readOnly ? "h-[3px] bg-fig-slate" : "h-[3px] bg-fig-cyan",
+              )}
+            />
+          ))}
+        </span>
+      )}
+      {children}
+    </span>
+  );
+}
+
+/** The step's kind: cyan for a step that runs now, rose for a disable. */
+export const kindChipClass = (kill: boolean) =>
+  kill ? "border border-fig-rose bg-fig-rose-fill text-fig-rose-text" : "border border-fig-cyan bg-fig-cyan-fill text-fig-cyan-text";
+
+/** Scheduler choice (visual-language.md: amber, badge and option list). */
+export const choiceChipClass = "border border-fig-amber bg-fig-amber-fill text-fig-amber-text";
+
+/** A process chip inside the always-dark code panel: neutral code colours; the running one is solid and bold, the others quiet. */
+export const codeChipClass = (running: boolean) =>
+  running ? "border-code-foreground bg-code-foreground/15 font-semibold text-code-foreground" : "border-code-border text-code-muted";
 
 const kindLabels: Record<StepKind, string> = {
   start: "Start",
@@ -118,17 +194,10 @@ export function ProcessNarration({ step }: { step: TraceStep }) {
   return (
     <div aria-live="polite" className="rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span
-          className={cn(
-            "rounded px-1.5 py-0.5 font-semibold",
-            step.kind === "kill" ? "bg-rose-500/15 text-rose-800 dark:text-rose-200" : "bg-cyan-500/15 text-cyan-800 dark:text-cyan-200",
-          )}
-        >
-          {kindLabels[step.kind]}
-        </span>
-        <span className="rounded border border-border/70 px-1.5 py-0.5 text-muted-foreground">{regionLabels[step.region]}</span>
+        <span className={cn("rounded px-1.5 py-0.5 font-semibold", kindChipClass(step.kind === "kill"))}>{kindLabels[step.kind]}</span>
+        <RegionRungBadge region={step.region}>{regionLabels[step.region]}</RegionRungBadge>
         {step.choice ? (
-          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-800 dark:text-amber-200" title="The standard leaves this order open">
+          <span className={cn("rounded px-1.5 py-0.5", choiceChipClass)} title="The standard leaves this order open">
             Scheduler choice: {step.choice.picked} of {step.choice.options.join(", ")}
           </span>
         ) : null}
@@ -168,7 +237,7 @@ export function ThreadTable({ step, lines }: { step: TraceStep; lines: CodeTrace
             const meta = stateMeta[p.state];
             const where = p.blockedOn ?? (alive(p.state) ? lineText(p.lineKey) : undefined);
             return (
-              <tr key={p.pid} className={cn("border-t border-border/50", step.pid === p.pid && "bg-cyan-500/10")}>
+              <tr key={p.pid} className={cn("border-t border-border/50", step.pid === p.pid && "bg-fig-cyan-fill")}>
                 <th scope="row" className="whitespace-nowrap px-2 py-1.5 font-mono font-medium text-foreground [font-variant-ligatures:none]">
                   <span style={{ paddingLeft: `${p.depth * 10}px` }}>
                     {p.depth > 0 ? <span aria-hidden className="mr-1 text-muted-foreground">└</span> : null}
@@ -199,12 +268,31 @@ function niceTicks(max: number): number[] {
 }
 
 /** One lane per process over simulation time; lanes grow as playback advances. */
-export function ProcessLanes({ result, index, className }: { result: SimResult; index: number; className?: string }) {
+export function ProcessLanes({
+  result,
+  index,
+  className,
+  focal = false,
+}: {
+  result: SimResult;
+  index: number;
+  className?: string;
+  /** Declare the dashed cursor as the figure's focal part (`data-fig-focus`). Off by default. */
+  focal?: boolean;
+}) {
+  const id = `lanes-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const svgRef = useRef<SVGSVGElement>(null);
+  // Rule 2: text keeps about 13 px however wide the lanes are drawn, and never exceeds 12 units, so at the
+  // 620 px minimum (a phone, which scrolls) every label keeps the size and position it had.
+  const fontSize = useSvgFontSize(svgRef, 620, { px: 13, min: 8, max: 12 });
   const lanes = useMemo(() => processLanes(result, index), [result, index]);
   const step = result.trace[index];
   const maxTime = Math.max(result.endTime, 1);
   const x0 = 132;
-  const x1 = 610;
+  // The time axis ends 24 units before the drawing's edge: the mark after a bar that ends at the run's last
+  // time (✓, ✕, ⏸) is 5 units past the bar and up to 12 wide, and must not be cut by the edge.
+  const x1 = 596;
+  const trackEnd = 616;
   const rowH = 26;
   const top = 26;
   const xOf = (t: number) => x0 + (t / maxTime) * (x1 - x0);
@@ -217,28 +305,80 @@ export function ProcessLanes({ result, index, className }: { result: SimResult; 
     })
     .join("; ");
   return (
-    <figure className={cn("fig-stage rounded-xl border border-fig-generic bg-[hsl(var(--fig-well))] p-2", className)}>
+    // The frame is a hairline (border-border): below sm the lanes scroll sideways and labels pass under it.
+    <figure
+      className={cn(
+        "fig-stage rounded-xl border border-border bg-[hsl(var(--fig-well))] p-2",
+        className,
+      )}
+    >
       <div className="fig-stage !p-0 overflow-x-auto">
         <svg
+          ref={svgRef}
           viewBox={`0 0 620 ${height}`}
           role="img"
           aria-label={`Process lanes up to t = ${step.time} ns: ${summary}.`}
           className="min-w-[620px] w-full text-foreground"
         >
+          <defs>
+            <FigureDepthDefs id={id} hues={["tier"]} width={620} height={height} />
+            {/* A bar is a solid mark with no text: its state colour, shaded toward its base (fig-stop-shade). */}
+            <linearGradient id={`${id}-shade`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" className="fig-stop-none" />
+              <stop offset="1" className="fig-stop-shade" />
+            </linearGradient>
+          </defs>
+          {/* Each process runs along a recessed track: the lane's well. */}
+          {lanes.map((lane, i) => {
+            const y = top + i * rowH + rowH / 2;
+            return (
+              <rect
+                key={`track-${lane.pid}`}
+                aria-hidden
+                x={x0 - 3}
+                y={y - 8}
+                width={trackEnd - x0 + 3}
+                height={16}
+                rx={8}
+                className="fig-fx fig-well stroke-fig-generic"
+                strokeOpacity={0.45}
+                strokeWidth={1}
+              />
+            );
+          })}
+          {/* One blurred pass for every shadow: the process plates sit on the panel. A bar casts none: it lies in its
+              recessed track, and a shadow under it would be the ground its state colour is read against (in light
+              mode that took the bar under 3:1). Its depth is the shade toward its base and its rim. */}
+          <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
+            {lanes.map((lane, i) => (
+              <ObjectShadow key={lane.pid} x={4 + lane.depth * 9} y={top + i * rowH + rowH / 2 - 10} w={x0 - 10 - lane.depth * 9} h={20} rx={6} />
+            ))}
+          </g>
           {niceTicks(maxTime).map((t) => (
             <g key={t}>
               {t !== step.time ? (
-                <line x1={xOf(t)} x2={xOf(t)} y1={top - 6} y2={height - 6} className="stroke-fig-generic" strokeWidth={1} />
+                <line x1={xOf(t)} x2={xOf(t)} y1={top - 6} y2={height - 6} className="stroke-fig-generic" strokeOpacity={0.7} strokeWidth={1} />
               ) : null}
-              <text x={xOf(t)} y={top - 10} fontSize={12} textAnchor="middle" fill="currentColor">
+              <text x={xOf(t)} y={top - 10} fontSize={fontSize} textAnchor="middle" fill="currentColor">
                 {t}
               </text>
             </g>
           ))}
-          <text x={8} y={top - 10} fontSize={12} fill="currentColor">
+          <text x={8} y={top - 10} fontSize={fontSize} fill="currentColor">
             t (ns) →
           </text>
-          <line x1={xOf(step.time)} x2={xOf(step.time)} y1={top - 4} y2={height - 4} strokeDasharray="4 3" className="stroke-fig-cyan-text" strokeWidth={2} />
+          {/* The current step: a lit cyan band (executing now) under the dashed cursor. */}
+          <line aria-hidden x1={xOf(step.time)} x2={xOf(step.time)} y1={top - 4} y2={height - 4} className="fig-fx fig-trace stroke-fig-cyan" strokeWidth={8} />
+          <line
+            x1={xOf(step.time)}
+            x2={xOf(step.time)}
+            y1={top - 4}
+            y2={height - 4}
+            strokeDasharray="4 3"
+            className="stroke-fig-cyan-text"
+            strokeWidth={2}
+            data-fig-focus={focal ? "lanes-cursor" : undefined}
+          />
           {lanes.map((lane, i) => {
             const y = top + i * rowH + rowH / 2;
             const state = stateOf(lane.pid);
@@ -247,12 +387,20 @@ export function ProcessLanes({ result, index, className }: { result: SimResult; 
             const barClass =
               state === "killed" ? "fill-fig-rose" : state === "done" ? "fill-fig-emerald" : state === "blocked" ? "fill-fig-amber" : "fill-fig-cyan";
             const focused = step.pid === lane.pid;
+            const plateX = 4 + lane.depth * 9;
+            const plateW = x0 - 10 - lane.depth * 9;
+            const barX = started === undefined ? 0 : xOf(started);
+            const barW = started === undefined ? 0 : Math.max(3, xOf(barEnd) - xOf(started));
             return (
               <g key={lane.pid}>
+                {/* The process: a neutral glass plate carrying its name. Its state is drawn on the lane. */}
+                <ObjectBody id={id} hue="tier" x={plateX} y={y - 10} w={plateW} h={20} rx={6} />
+                <rect x={plateX} y={y - 10} width={plateW} height={20} rx={6} fill="none" className="stroke-fig-generic" strokeWidth={focused ? 1.5 : 1} />
+                <ObjectRim id={id} x={plateX} y={y - 10} w={plateW} h={20} rx={6} />
                 <text
-                  x={8 + lane.depth * 9}
+                  x={10 + lane.depth * 9}
                   y={y + 4}
-                  fontSize={12}
+                  fontSize={fontSize}
                   fill="currentColor"
                   fontWeight={focused ? 600 : 400}
                   className="font-mono [font-variant-ligatures:none]"
@@ -266,24 +414,26 @@ export function ProcessLanes({ result, index, className }: { result: SimResult; 
                     {started > lane.created ? (
                       <line x1={xOf(lane.created)} x2={xOf(started)} y1={y} y2={y} strokeDasharray="3 3" className="stroke-fig-generic" strokeWidth={2} />
                     ) : null}
-                    <rect x={xOf(started)} y={y - 4} width={Math.max(3, xOf(barEnd) - xOf(started))} height={8} rx={3} className={barClass} />
+                    <rect x={barX} y={y - 6} width={barW} height={12} rx={4} className={cn("fig-solid", barClass)} />
+                    <rect aria-hidden x={barX} y={y - 6} width={barW} height={12} rx={4} fill={`url(#${id}-shade)`} className="fig-fx" />
+                    {barW > 6 ? <ObjectRim id={id} x={barX} y={y - 6} w={barW} h={12} rx={4} /> : null}
                   </>
                 )}
                 {lane.marks
                   .filter((m) => m.kind === "print")
                   .map((m, k) => (
-                    <circle key={k} cx={xOf(m.time)} cy={y} r={3} className="fill-background stroke-fig-cyan" strokeWidth={1.5} />
+                    <circle key={k} cx={xOf(m.time)} cy={y} r={4.5} className="fig-solid fill-fig-cyan stroke-background" strokeWidth={1.5} />
                   ))}
                 {state === "done" ? (
-                  <text x={xOf(lane.end) + 5} y={y + 4} fontSize={12} className="fill-fig-emerald-text">
+                  <text x={xOf(lane.end) + 5} y={y + 4} fontSize={fontSize} className="fill-fig-emerald-text">
                     ✓
                   </text>
                 ) : state === "killed" ? (
-                  <text x={xOf(lane.end) + 5} y={y + 4} fontSize={12} className="fill-fig-rose-text">
+                  <text x={xOf(lane.end) + 5} y={y + 4} fontSize={fontSize} className="fill-fig-rose-text">
                     ✕
                   </text>
                 ) : state === "blocked" ? (
-                  <text x={xOf(lane.end) + 5} y={y + 4} fontSize={12} className="fill-fig-amber-text">
+                  <text x={xOf(lane.end) + 5} y={y + 4} fontSize={fontSize} className="fill-fig-amber-text">
                     ⏸
                   </text>
                 ) : null}
@@ -340,9 +490,9 @@ export function IpcPanel({ step }: { step: TraceStep }) {
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-1" aria-label={`${s.keys} key${s.keys === 1 ? "" : "s"} free`}>
             <span className="text-xs text-muted-foreground">Keys free:</span>
-            {s.keys === 0 ? <span className="text-xs font-semibold text-rose-700 dark:text-rose-300">none</span> : null}
+            {s.keys === 0 ? <span className="text-xs font-semibold text-fig-rose-text">none</span> : null}
             {Array.from({ length: Math.min(s.keys, 8) }).map((_, i) => (
-              <span key={i} aria-hidden className="rounded border border-amber-500/60 bg-amber-500/15 px-1 text-xs">
+              <span key={i} aria-hidden className={cn("rounded border border-fig-generic px-1 text-xs", htmlObject.quiet)}>
                 ⚿
               </span>
             ))}
@@ -371,7 +521,7 @@ export function IpcPanel({ step }: { step: TraceStep }) {
                   key={i}
                   className={cn(
                     "flex h-8 min-w-8 items-center justify-center rounded border px-1 font-mono text-xs",
-                    i < m.items.length ? "border-indigo-400/70 bg-indigo-500/15 text-foreground" : "border-dashed border-border text-muted-foreground",
+                    i < m.items.length ? "border-fig-indigo bg-fig-indigo-fill text-foreground" : "border-dashed border-fig-generic text-muted-foreground",
                   )}
                 >
                   {i < m.items.length ? formatVal(m.items[i]) : "·"}
@@ -408,6 +558,12 @@ interface ProcessTraceViewProps {
   treeView?: boolean;
   /** Tree view only: a "what to notice" line, shown once every pause has been answered (it would give answers away). */
   notice?: string;
+  /**
+   * Declare the figure's focal part (`data-fig-focus`): with the tree, the node the step is about
+   * (at a pause, the caller); otherwise, or while no node is current, the lanes' dashed cursor.
+   * Off by default.
+   */
+  focal?: boolean;
 }
 
 type CheckpointAnswer = { picked: number[]; skipped: boolean };
@@ -421,9 +577,9 @@ function marksFor(cp: TreeCheckpoint): Record<number, TreeMark> {
 }
 
 const verdictClass: Record<NodeVerdict, string> = {
-  hit: "text-success",
-  missed: "text-danger",
-  extra: "text-danger",
+  hit: "text-fig-emerald-text",
+  missed: "text-fig-rose-text",
+  extra: "text-fig-rose-text",
   clear: "text-muted-foreground",
 };
 
@@ -444,9 +600,9 @@ function TreeCheckpointPrompt({
   onSkip: () => void;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4" role="group" aria-label="Predict before the statement runs">
+    <div className={cn("rounded-xl border border-fig-amber p-4", htmlObject.amber)} role="group" aria-label="Predict before the statement runs">
       <p className="text-sm font-semibold text-foreground">
-        <span className="mr-2 rounded bg-muted px-1.5 py-0.5 text-label text-foreground">Predict</span>
+        <span className="mr-2 rounded border border-fig-amber bg-fig-amber-fill px-1.5 py-0.5 text-label text-fig-amber-text">Predict</span>
         Playback paused before <code className="font-mono [font-variant-ligatures:none]">{checkpoint.statement}</code>
       </p>
       <p className="mt-2 text-sm text-foreground">{checkpointQuestion(checkpoint)}</p>
@@ -506,8 +662,15 @@ function TreeCheckpointFeedback({
     onFocused?.();
   }, [focusOnMount, onFocused]);
   return (
-    <div className="rounded-xl border border-border bg-card p-4 text-sm" role="group" aria-label="Your prediction, revealed">
-      <p ref={headingRef} tabIndex={-1} className={cn("rounded outline-none", answer.skipped ? "text-foreground" : grade.correct ? "text-success" : "text-danger")}>
+    <div
+      className={cn(
+        "rounded-xl border p-4 text-sm",
+        answer.skipped ? cn("border-fig-generic", htmlObject.quiet) : grade.correct ? cn("border-fig-emerald", htmlObject.emerald) : cn("border-fig-rose", htmlObject.rose),
+      )}
+      role="group"
+      aria-label="Your prediction, revealed"
+    >
+      <p ref={headingRef} tabIndex={-1} className={cn("rounded outline-none", answer.skipped ? "text-foreground" : grade.correct ? "text-fig-emerald-text" : "text-fig-rose-text")}>
         <strong>{headline.lead} </strong>
         {headline.text}
       </p>
@@ -537,7 +700,16 @@ function TreeCheckpointFeedback({
 }
 
 /** Synchronised code, narration, thread table, lanes, IPC state and output for one model run. */
-export function ProcessTraceView({ prepared, result, resetKey, watch, codeLabel = "Code under simulation", treeView = false, notice }: ProcessTraceViewProps) {
+export function ProcessTraceView({
+  prepared,
+  result,
+  resetKey,
+  watch,
+  codeLabel = "Code under simulation",
+  treeView = false,
+  notice,
+  focal = false,
+}: ProcessTraceViewProps) {
   const playback = usePlayback(result.trace.length, resetKey);
   const checkpoints = useMemo(() => (treeView ? findTreeCheckpoints(result, prepared) : []), [treeView, result, prepared]);
   const [answers, setAnswers] = useState<Record<string, CheckpointAnswer>>({});
@@ -593,10 +765,7 @@ export function ProcessTraceView({ prepared, result, resetKey, watch, codeLabel 
         {here.map((p) => (
           <span
             key={p.pid}
-            className={cn(
-              "rounded-full border px-1.5 font-sans text-xs leading-4",
-              p.state === "running" ? "border-cyan-300 bg-cyan-400/20 text-cyan-100" : "border-code-border text-code-muted",
-            )}
+            className={cn("rounded-full border px-1.5 font-sans text-xs leading-4", codeChipClass(p.state === "running"))}
           >
             <span aria-hidden>{stateMeta[p.state].glyph} </span>
             {p.label}
@@ -617,10 +786,17 @@ export function ProcessTraceView({ prepared, result, resetKey, watch, codeLabel 
     setFocusFeedbackId(gate.id);
   };
 
+  const tree = treeView ? processTree(step) : [];
+  // One focal part per figure: with the tree, the node the step is about (the caller at a pause).
+  const treeFocusPid = focal && treeView ? (predicting ? predicting.callerPid : step.pid) : undefined;
+  const treeHasFocus = treeFocusPid !== undefined && tree.some((n) => n.pid === treeFocusPid);
+  const cursorFocal = focal && !treeHasFocus;
+
   const treePanel = treeView ? (
     <div className="min-w-0 space-y-3">
       <ProcessTreeView
-        tree={processTree(step)}
+        tree={tree}
+        focusPid={treeHasFocus ? treeFocusPid : undefined}
         time={step.time}
         currentPid={step.pid}
         callerPid={focus?.callerPid}
@@ -673,7 +849,7 @@ export function ProcessTraceView({ prepared, result, resetKey, watch, codeLabel 
         // Stacked at every width: side by side, a lesson column squeezes both SVGs below the 12 px text minimum.
         <div className="space-y-4">
           {treePanel}
-          <ProcessLanes result={result} index={index} className="min-w-0" />
+          <ProcessLanes result={result} index={index} className="min-w-0" focal={cursorFocal} />
         </div>
       ) : null}
       <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))]">
@@ -693,7 +869,7 @@ export function ProcessTraceView({ prepared, result, resetKey, watch, codeLabel 
           <IpcPanel step={step} />
         </div>
       </div>
-      {treePanel ? null : <ProcessLanes result={result} index={index} />}
+      {treePanel ? null : <ProcessLanes result={result} index={index} focal={cursorFocal} />}
       <ProcessLog step={step} />
     </div>
   );
@@ -1112,9 +1288,7 @@ function ExploreMode({ scenarios, initial, treeView = false }: { scenarios: Expl
             <p
               className={cn(
                 "rounded-lg border px-3 py-2 text-sm font-medium",
-                exploration.deterministic
-                  ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-                  : "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200",
+                exploration.deterministic ? cn("border-fig-emerald text-fig-emerald-text", htmlObject.emerald) : cn("border-fig-rose text-fig-rose-text", htmlObject.rose),
               )}
             >
               <span aria-hidden>{exploration.deterministic ? "✓ " : "⚠ "}</span>
@@ -1159,6 +1333,7 @@ function ExploreMode({ scenarios, initial, treeView = false }: { scenarios: Expl
             watch={scenario.vars?.map((d) => d.name)}
             treeView={treeView}
             notice={treeMode ? preset.notice : undefined}
+            focal
           />
         </div>
   );
@@ -1182,7 +1357,7 @@ function ExploreMode({ scenarios, initial, treeView = false }: { scenarios: Expl
         />
       ) : null}
       {treeMode ? (
-        <p className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground">
+        <p className={cn("rounded-lg border border-fig-generic px-3 py-2 text-sm text-muted-foreground", htmlObject.quiet)}>
           Step through the run. Playback pauses before each {treeStatements}, so you can predict which processes it reaches before the model shows it.
         </p>
       ) : (
@@ -1215,12 +1390,18 @@ function OrderPicker({
   name: string;
 }) {
   return (
-    <fieldset className="rounded-xl border border-amber-500/40 bg-amber-500/[0.05] p-3">
-      <legend className="px-1 text-xs font-semibold text-amber-800 dark:text-amber-200">When processes are ready together, this simulator runs…</legend>
+    <fieldset className="rounded-xl border border-fig-amber bg-fig-amber-fill p-3">
+      <legend className="px-1 text-xs font-semibold text-fig-amber-text">When processes are ready together, this simulator runs…</legend>
       <div className="flex flex-wrap gap-2">
         {(["declaration", "reverse"] as const).map((o) => (
-          <label key={o} className={cn("flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm", order === o ? "border-amber-500 bg-amber-500/15" : "border-border/70")}>
-            <input type="radio" name={name} checked={order === o} onChange={() => setOrder(o)} className="size-5 shrink-0 accent-amber-500" />
+          <label
+            key={o}
+            className={cn(
+              "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm",
+              order === o ? cn("border-2 border-fig-amber px-[11px] py-[5px] font-semibold", htmlObject.amber) : "border-fig-generic",
+            )}
+          >
+            <input type="radio" name={name} checked={order === o} onChange={() => setOrder(o)} className="size-5 shrink-0 accent-[hsl(var(--fig-amber))]" />
             {labels[o]}
           </label>
         ))}
@@ -1311,8 +1492,13 @@ function DebugMode() {
         aria-pressed={chosen}
         aria-label={`Suspect line: ${line.text.trim()}`}
         className={cn(
-          "inline-flex min-h-6 items-center rounded-md border px-2 py-0.5 font-sans text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
-          chosen ? (entry.culprit ? "border-emerald-300 bg-emerald-400/20 text-emerald-100" : "border-rose-300 bg-rose-400/20 text-rose-100") : "border-cyan-400/50 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/20",
+          "inline-flex min-h-6 items-center rounded-md border px-2 py-0.5 font-sans text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          // Inside the always-dark code panel: code colours only; the glyph and word carry the verdict.
+          chosen
+            ? entry.culprit
+              ? "border-code-foreground bg-code-foreground/20 font-semibold text-code-foreground"
+              : "border-dashed border-code-muted text-code-muted"
+            : "border-code-muted bg-code-foreground/5 text-code-foreground hover:bg-code-foreground/15",
         )}
       >
         {chosen ? (entry.culprit ? "✓ culprit" : "✕ not it") : "suspect"}
@@ -1322,7 +1508,8 @@ function DebugMode() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-rose-500/40 bg-rose-500/[0.06] p-3 text-sm">
+      {/* The picture of this tab: the failing run, an error, drawn as a lit rose plate on its stage. */}
+      <div data-fig-art className={cn("fig-stage !p-3 rounded-xl border border-fig-rose text-sm", htmlObject.rose)}>
         <p className="font-semibold text-foreground">Symptom</p>
         <p className="mt-1 text-muted-foreground">
           The coverage monitor should report every 10 ns until the test ends. After the first transfer it goes silent — and the test still passes.
@@ -1339,7 +1526,7 @@ function DebugMode() {
       <CodeTrace label="Find the line that kills the monitor" lines={lines} renderLineControl={renderSuspect} />
       <div aria-live="polite" className="text-sm">
         {suspectInfo ? (
-          <p className={suspectInfo.culprit ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+          <p className={suspectInfo.culprit ? "text-fig-emerald-text" : "text-fig-rose-text"}>
             <strong>{suspectInfo.culprit ? "Found it. " : "Not this one. "}</strong>
             {suspectInfo.feedback}
           </p>
@@ -1360,9 +1547,18 @@ function DebugMode() {
             {FIXES.map((f) => (
               <label
                 key={f.id}
-                className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}
+                className={cn(
+                  "flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm",
+                  fixId === f.id ? cn("border-2 border-fig-cyan p-[11px]", htmlObject.cyan) : cn("border-fig-generic", htmlObject.quiet),
+                )}
               >
-                <input type="radio" name="disable-fork-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+                <input
+                  type="radio"
+                  name="disable-fork-fix"
+                  checked={fixId === f.id}
+                  onChange={() => setFixId(f.id)}
+                  className="size-5 shrink-0 mt-px accent-[hsl(var(--fig-cyan))]"
+                />
                 <span className="font-mono text-xs [font-variant-ligatures:none]">{f.label}</span>
               </label>
             ))}
@@ -1374,7 +1570,7 @@ function DebugMode() {
         <div className="space-y-3" aria-live="polite">
           <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
             {fixRuns.map((run) => (
-              <div key={String(run.concurrent)} className="rounded-xl border border-border/70 p-3">
+              <div key={String(run.concurrent)} className={cn("rounded-xl border border-fig-generic p-3", htmlObject.quiet)}>
                 <p className="text-label text-muted-foreground">
                   {run.concurrent ? "Two concurrent calls: xfer(1, 15) ∥ xfer(2, 30)" : "One call: xfer(1, 15)"}
                 </p>
@@ -1382,7 +1578,7 @@ function DebugMode() {
                   {criteria.map((cr) => {
                     const ok = run.grade[cr.key];
                     return (
-                      <li key={cr.key} className={ok ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+                      <li key={cr.key} className={ok ? "text-fig-emerald-text" : "text-fig-rose-text"}>
                         <span aria-hidden>{ok ? "✓ " : "✕ "}</span>
                         <span className="sr-only">{ok ? "passes: " : "fails: "}</span>
                         {cr.label}
@@ -1403,9 +1599,7 @@ function DebugMode() {
           <p
             className={cn(
               "rounded-lg border px-3 py-2 text-sm",
-              fixRuns.every((r) => r.grade.passed)
-                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100"
-                : "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-100",
+              fixRuns.every((r) => r.grade.passed) ? cn("border-fig-emerald text-fig-emerald-text", htmlObject.emerald) : cn("border-fig-rose text-fig-rose-text", htmlObject.rose),
             )}
           >
             <strong>{fixRuns.every((r) => r.grade.passed) ? "Passes both runs. " : "Code review: "}</strong>
@@ -1475,6 +1669,7 @@ export default function ForkJoinVisualizer({ scenario: scenarioProp, scenarios: 
   const [tab, setTab] = useState<"explore" | "debug">(scenarios ? "explore" : mode);
   return (
     <VisualFrame
+      className="fig-panel"
       label="Fork-join process visualizer"
       eyebrow={tab === "debug" ? "Debug it" : "Processes over time"}
       title={tab === "debug" ? "disable fork killed the wrong threads" : "Which processes run, wait and die — and when"}

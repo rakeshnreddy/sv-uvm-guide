@@ -15,35 +15,107 @@ sources:
 - **The Analogy:** A time slot is a stage play with a strict act order. Actors who enter in the same act may speak in any order, and if the plot depends on who speaks first, the script is broken. *Where it breaks:* a real play never returns to an earlier act, but the scheduler goes back to Active many times in the same instant (the §4.5 loop), and it may even pause an actor in mid-speech to let another one speak (§4.7).
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 340 212" role="img" aria-labelledby="f3c-edge-title f3c-edge-desc" style={{ width: "100%", maxWidth: 480, height: "auto" }}>
+<div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 516 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>One clock edge, one time stamp</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 340 212" role="img" aria-labelledby="f3c-edge-title f3c-edge-desc" className="mx-auto hidden h-auto w-full sm:block">
   <title id="f3c-edge-title">One clock edge, one time stamp</title>
   <desc id="f3c-edge-desc">A ladder read top to bottom in scheduler order, all at one simulation time. Preponed, dashed and read-only, holds a photo of the old values. In Active every flop reads its inputs and a blocking assignment writes at once; a read and a write of one variable in this region make the order decide the result. In NBA a nonblocking assignment writes. An arrow labelled delta loops from NBA back to Active: when an update wakes a process the scheduler returns to Active at the same time stamp. Postponed, dashed and read-only, is where $strobe prints the settled values.</desc>
   <defs>
+    <linearGradient id="f3c-edge-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3c-edge-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="252"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3c-edge-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="252"><feGaussianBlur stdDeviation="4.5" /></filter>
     <marker id="f3c-edge-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
+      <path d="M0,0 L8,4 L0,8 z" className="fill-fig-cyan" />
     </marker>
   </defs>
+  <rect x="1" y="16" width="338" height="194" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3c-edge-shadow)" aria-hidden="true"><rect x="31" y="24" width="302" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="31" y="54" width="302" height="80" rx="5" className="fig-shadow" stroke="none" /><rect x="31" y="140" width="302" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="31" y="186" width="302" height="24" rx="5" className="fig-shadow" stroke="none" /></g>
   <text x="30" y="11" fontSize="10" fill="currentColor" fillOpacity="0.8">scheduler order, top to bottom · $time never changes</text>
-  <rect x="30" y="18" width="304" height="24" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-  <text x="38" y="34" fontSize="11" fill="currentColor">Preponed · a photo of the old values</text>
-  <g className="text-cyan-600 dark:text-cyan-400">
-    <rect x="30" y="48" width="304" height="78" rx="8" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-    <rect x="30" y="132" width="304" height="24" rx="8" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-    <path d="M30 144 H12 V87 H28" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="5 3" markerEnd="url(#f3c-edge-arrow)" />
-  </g>
-  <text x="38" y="64" fontSize="11" fontWeight="600" fill="currentColor">Active</text>
-  <text x="38" y="79" fontSize="11" fill="currentColor">▼ every flop reads its inputs</text>
-  <text x="38" y="94" fontSize="11" fill="currentColor">◆ a blocking = writes at once</text>
-  <g className="text-rose-600 dark:text-rose-400">
-    <rect x="38" y="101" width="288" height="19" rx="4" fill="currentColor" fillOpacity="0.14" stroke="currentColor" />
-  </g>
-  <text x="44" y="114" fontSize="10.5" fill="currentColor">✕ a read and a write here: order decides</text>
-  <text x="38" y="148" fontSize="11" fill="currentColor">NBA · ◆ a nonblocking {"<="} writes here</text>
-  <text x="2" y="120" fontSize="12" fontWeight="600" fill="currentColor">Δ</text>
-  <text x="30" y="171" fontSize="10" fill="currentColor" fillOpacity="0.85">↺ Δ: woken logic returns to Active, same $time</text>
-  <rect x="30" y="180" width="304" height="24" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-  <text x="38" y="196" fontSize="11" fill="currentColor">Postponed · $strobe prints settled values</text>
+  <rect x="30" y="21" width="302" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="30" y="21" width="302" height="24" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="31.3" y="22.3" width="299.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="40" y="36.96" fontSize="11" fill="currentColor">Preponed · a photo of the old values</text>
+  <rect x="30" y="51" width="302" height="80" rx="5" className="fill-card" stroke="none" />
+  <rect x="30" y="51" width="302" height="80" rx="5" fill="url(#f3c-edge-cyan)" stroke="none" className="fig-fx" />
+  <rect x="30" y="51" width="302" height="80" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="31.3" y="52.3" width="299.4" height="77.4" rx="3.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="40" y="66" fontSize="11" fontWeight="600" fill="currentColor">Active</text>
+  <text x="40" y="81" fontSize="11" fill="currentColor">▼ every flop reads its inputs</text>
+  <text x="40" y="96" fontSize="11" fill="currentColor">◆ a blocking = writes at once</text>
+  <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f3c-edge-glow)" aria-hidden="true"><rect x="37" y="102" width="288" height="22" rx="4" className="fill-fig-rose" stroke="none" /></g>
+  <rect x="37" y="102" width="288" height="22" rx="4" className="fill-card" stroke="none" />
+  <rect x="37" y="102" width="288" height="22" rx="4" fill="url(#f3c-edge-rose-lit)" stroke="none" className="fig-fx" />
+  <rect x="37" y="102" width="288" height="22" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="1.5" data-fig-focus="race-cell" />
+  <rect x="38.3" y="103.3" width="285.4" height="19.4" rx="2.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="44" y="116.78" fontSize="10.5" fill="currentColor">✕ a read and a write here: order decides</text>
+  <rect x="30" y="137" width="302" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="30" y="137" width="302" height="24" rx="5" fill="url(#f3c-edge-cyan)" stroke="none" className="fig-fx" />
+  <rect x="30" y="137" width="302" height="24" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="31.3" y="138.3" width="299.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="40" y="152.96" fontSize="11" fill="currentColor">NBA · ◆ a nonblocking {"<="} writes here</text>
+  <path d="M30 149 H15 V91 H28" className="fig-fx fig-trace stroke-fig-cyan" strokeWidth="5" />
+  <path d="M30 149 H15 V91 H28" fill="none" className="stroke-fig-cyan" strokeWidth="1.6" strokeDasharray="5 3" markerEnd="url(#f3c-edge-arrow)" />
+  <text x="2" y="124" fontSize="12" fontWeight="600" fill="currentColor">Δ</text>
+  <text x="30" y="177" fontSize="10" fill="currentColor" fillOpacity="0.85">↺ Δ: woken logic returns to Active, same $time</text>
+  <rect x="30" y="183" width="302" height="24" rx="5" className="fill-card" stroke="none" />
+  <rect x="30" y="183" width="302" height="24" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="31.3" y="184.3" width="299.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-edge-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="40" y="198.96" fontSize="11" fill="currentColor">Postponed · $strobe prints settled values</text>
 </svg>
+<svg viewBox="0 0 332 242" role="img" aria-labelledby="f3c-edge-title-s f3c-edge-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3c-edge-title-s">One clock edge, one time stamp</title>
+  <desc id="f3c-edge-desc-s">A ladder read top to bottom in scheduler order, all at one simulation time. Preponed, dashed and read-only, holds a photo of the old values. In Active every flop reads its inputs and a blocking assignment writes at once; a read and a write of one variable in this region make the order decide the result. In NBA a nonblocking assignment writes. An arrow labelled delta loops from NBA back to Active: when an update wakes a process the scheduler returns to Active at the same time stamp. Postponed, dashed and read-only, is where $strobe prints the settled values.</desc>
+  <defs>
+    <linearGradient id="f3c-edge-s-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-s-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-edge-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3c-edge-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="282"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3c-edge-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="282"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3c-edge-s-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L8,4 L0,8 z" className="fill-fig-cyan" />
+    </marker>
+  </defs>
+  <rect x="1" y="20" width="330" height="220" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3c-edge-s-shadow)" aria-hidden="true"><rect x="29" y="29" width="300" height="27" rx="5" className="fig-shadow" stroke="none" /><rect x="29" y="62" width="300" height="92" rx="5" className="fig-shadow" stroke="none" /><rect x="29" y="160" width="300" height="27" rx="5" className="fig-shadow" stroke="none" /><rect x="29" y="213" width="300" height="27" rx="5" className="fig-shadow" stroke="none" /></g>
+  <text x="2" y="13" fontSize="11" fill="currentColor" fillOpacity="0.8">scheduler order, top to bottom · $time never changes</text>
+  <rect x="28" y="26" width="300" height="27" rx="5" className="fill-card" stroke="none" />
+  <rect x="28" y="26" width="300" height="27" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="29.3" y="27.3" width="297.4" height="24.4" rx="3.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="38" y="43.64" fontSize="11.5" fill="currentColor">Preponed · a photo of the old values</text>
+  <rect x="28" y="59" width="300" height="92" rx="5" className="fill-card" stroke="none" />
+  <rect x="28" y="59" width="300" height="92" rx="5" fill="url(#f3c-edge-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="28" y="59" width="300" height="92" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="29.3" y="60.3" width="297.4" height="89.4" rx="3.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="38" y="76" fontSize="11.5" fontWeight="600" fill="currentColor">Active</text>
+  <text x="38" y="93" fontSize="11.5" fill="currentColor">▼ every flop reads its inputs</text>
+  <text x="38" y="110" fontSize="11.5" fill="currentColor">◆ a blocking = writes at once</text>
+  <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f3c-edge-s-glow)" aria-hidden="true"><rect x="35" y="118" width="286" height="26" rx="4" className="fill-fig-rose" stroke="none" /></g>
+  <rect x="35" y="118" width="286" height="26" rx="4" className="fill-card" stroke="none" />
+  <rect x="35" y="118" width="286" height="26" rx="4" fill="url(#f3c-edge-s-rose-lit)" stroke="none" className="fig-fx" />
+  <rect x="35" y="118" width="286" height="26" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="1.5" data-fig-focus="race-cell" />
+  <rect x="36.3" y="119.3" width="283.4" height="23.4" rx="2.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="42" y="135.14" fontSize="11.5" fill="currentColor">✕ a read and a write here: order decides</text>
+  <rect x="28" y="157" width="300" height="27" rx="5" className="fill-card" stroke="none" />
+  <rect x="28" y="157" width="300" height="27" rx="5" fill="url(#f3c-edge-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="28" y="157" width="300" height="27" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="29.3" y="158.3" width="297.4" height="24.4" rx="3.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="38" y="174.64" fontSize="11.5" fill="currentColor">NBA · ◆ a nonblocking {"<="} writes here</text>
+  <path d="M28 170.5 H14 V105 H26" className="fig-fx fig-trace stroke-fig-cyan" strokeWidth="5" />
+  <path d="M28 170.5 H14 V105 H26" fill="none" className="stroke-fig-cyan" strokeWidth="1.6" strokeDasharray="5 3" markerEnd="url(#f3c-edge-s-arrow)" />
+  <text x="1" y="140" fontSize="13" fontWeight="600" fill="currentColor">Δ</text>
+  <text x="28" y="202" fontSize="11" fill="currentColor" fillOpacity="0.85">↺ Δ: woken logic returns to Active, same $time</text>
+  <rect x="28" y="210" width="300" height="27" rx="5" className="fill-card" stroke="none" />
+  <rect x="28" y="210" width="300" height="27" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="29.3" y="211.3" width="297.4" height="24.4" rx="3.8" fill="none" stroke="url(#f3c-edge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="38" y="227.64" fontSize="11.5" fill="currentColor">Postponed · $strobe prints settled values</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">One clock edge, one time stamp. The axis is scheduler order, not time, so a waveform draws all of this at one instant. Dashed rungs are read-only. This page starts with these four rungs; the full ladder follows below, and the clocking-block rung, Re-NBA, is taught in F4C.</figcaption>
 </figure>
 
@@ -317,18 +389,48 @@ endinterface
   mistake="Driving DUT inputs with = right after @(posedge clk). It passes on one simulator and fails on another, and the waveform looks innocent because everything happens at one time stamp."
   inTestbench="Most UVM drivers and monitors touch the DUT only through vif.<clocking_block> (practice). A useful code-review rule: no raw vif.signal = value at a clock edge."
 >
-  <svg viewBox="0 0 320 182" role="img" aria-label="Within one time slot: clocking-block inputs are sampled in Preponed, every flop reads din in Active, the design writes q in NBA, the @(cb) event is triggered in Observed so the testbench resumes after it, and the testbench drives din in Re-NBA." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="8" y="10" width="300" height="24" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="4 3" />
-    <text x="16" y="27" fontSize="11" fill="currentColor">Preponed · cb inputs sampled (#1step)</text>
-    <rect x="8" y="40" width="300" height="24" rx="8" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="16" y="57" fontSize="11" fill="currentColor">▼ Active · every flop reads din</text>
-    <rect x="8" y="70" width="300" height="24" rx="8" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="16" y="87" fontSize="11" fill="currentColor">◆ NBA · design writes q</text>
-    <rect x="8" y="100" width="300" height="24" rx="8" fill="rgba(14,165,233,0.12)" stroke="rgb(14,165,233)" />
-    <text x="16" y="117" fontSize="11" fill="currentColor">Observed · @(cb) triggered; TB resumes next</text>
-    <rect x="8" y="130" width="300" height="24" rx="8" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="16" y="147" fontSize="11" fill="currentColor">◆ Re-NBA · testbench drives din</text>
-    <text x="16" y="174" fontSize="10" fill="currentColor" fillOpacity="0.7">Every read finishes before the writes land → no race</text>
+  <svg viewBox="0 0 320 182" role="img" aria-label="Within one time slot: clocking-block inputs are sampled in Preponed, every flop reads din in Active, the design writes q in NBA, the @(cb) event is triggered in Observed so the testbench resumes after it, and the testbench drives din in Re-NBA." data-recap-picture="wide" style={{ display: "block", width: "100%", maxWidth: 360, marginLeft: "clamp(0px, (100% - 440px) * 9999, (100% - 360px) / 2)" }}>
+    <defs>
+        <linearGradient id="f3c-cbrecap-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="f3c-cbrecap-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="f3c-cbrecap-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="f3c-cbrecap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+        <filter id="f3c-cbrecap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="222"><feGaussianBlur stdDeviation="2.4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#f3c-cbrecap-shadow)" aria-hidden="true"><rect x="13" y="7" width="304" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="13" y="35" width="304" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="13" y="67" width="304" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="13" y="95" width="304" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="13" y="123" width="304" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="13" y="155" width="304" height="26" rx="5" className="fig-shadow" stroke="none" /></g>
+    <rect x="3" y="4" width="4" height="52" rx="2" className="fill-fig-generic" stroke="none" />
+    <rect x="3" y="64" width="4" height="24" rx="2" className="fill-fig-generic" stroke="none" />
+    <rect x="3" y="120" width="4" height="24" rx="2" className="fill-fig-generic" stroke="none" />
+    <rect x="12" y="4" width="304" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="12" y="4" width="304" height="24" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+    <rect x="13.3" y="5.3" width="301.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-cbrecap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="20" y="20.14" fontSize="11.5" fill="currentColor">Preponed · cb inputs sampled (#1step)</text>
+    <rect x="12" y="32" width="304" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="12" y="32" width="304" height="24" rx="5" fill="url(#f3c-cbrecap-cyan)" stroke="none" className="fig-fx" />
+    <rect x="12" y="32" width="304" height="24" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="13.3" y="33.3" width="301.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-cbrecap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="20" y="48.14" fontSize="11.5" fill="currentColor">▼ Active · every flop reads din</text>
+    <line x1="3" y1="60" x2="316" y2="60" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="2 2.5" />
+    <rect x="12" y="64" width="304" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="12" y="64" width="304" height="24" rx="5" fill="url(#f3c-cbrecap-cyan)" stroke="none" className="fig-fx" />
+    <rect x="12" y="64" width="304" height="24" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="13.3" y="65.3" width="301.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-cbrecap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="20" y="80.14" fontSize="11.5" fill="currentColor">◆ NBA · design writes q</text>
+    <rect x="12" y="92" width="304" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="12" y="92" width="304" height="24" rx="5" fill="hsl(var(--fig-info-fill))" stroke="none" className="fig-fx" />
+    <rect x="12" y="92" width="304" height="24" rx="5" fill="none" className="stroke-info" strokeWidth="1.5" />
+    <rect x="13.3" y="93.3" width="301.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-cbrecap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="20" y="108.14" fontSize="11.5" fill="currentColor">Observed · @(cb) triggered; TB resumes next</text>
+    <rect x="12" y="120" width="304" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="12" y="120" width="304" height="24" rx="5" fill="url(#f3c-cbrecap-violet)" stroke="none" className="fig-fx" />
+    <rect x="12" y="120" width="304" height="24" rx="5" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="13.3" y="121.3" width="301.4" height="21.4" rx="3.8" fill="none" stroke="url(#f3c-cbrecap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="20" y="136.14" fontSize="11.5" fill="currentColor">◆ Re-NBA · testbench drives din</text>
+    <rect x="12" y="152" width="304" height="26" rx="5" className="fill-card" stroke="none" />
+    <rect x="12" y="152" width="304" height="26" rx="5" fill="url(#f3c-cbrecap-quiet)" stroke="none" className="fig-fx" />
+    <rect x="12" y="152" width="304" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="13.3" y="153.3" width="301.4" height="23.4" rx="3.8" fill="none" stroke="url(#f3c-cbrecap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="20" y="169.14" fontSize="11.5" fill="currentColor" fillOpacity="0.85">Every read finishes before the writes land → no race</text>
   </svg>
 </VisualRecap>
 
@@ -414,37 +516,141 @@ Both orders are correct behavior (§4.8). Nothing is scheduled after t = 1, so t
 Every real fix does the same thing: it moves a write, or a read, to a place where the other process cannot see it on that edge. The picture shows where each testbench drive style writes `din`, relative to the flop's read at a rising edge. Before you read the caption, find the one write that shares a region with the read.
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 360 336" role="img" aria-labelledby="f3c-drive-title f3c-drive-desc" style={{ width: "100%", maxWidth: 520, height: "auto" }}>
+<div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 536 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Where each testbench drive style writes din, relative to the flop's read at a rising edge</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 336" role="img" aria-labelledby="f3c-drive-title f3c-drive-desc" className="mx-auto hidden h-auto w-full sm:block">
   <title id="f3c-drive-title">Where each testbench drive style writes din, relative to the flop's read at a rising edge</title>
   <desc id="f3c-drive-desc">At 10 ns, the falling edge, a blocking write of din after @(negedge clk) happens in its own time slot. At 15 ns, the rising edge: clocking-block inputs are sampled in Preponed; in Active the flop reads din, and a blocking write of din after @(posedge clk) shares that region, so it races; a nonblocking write lands in NBA, after the read; the @(cb) event is triggered in Observed and the driver resumes after it; a clocking-block drive lands in Re-NBA; Postponed shows the settled values. Writes made at or after the rising edge are captured at the next rising edge.</desc>
   <defs>
-    <marker id="f3c-drive-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
+    <linearGradient id="f3c-drive-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-drive-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-drive-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-drive-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-drive-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3c-drive-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="376"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3c-drive-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="376"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3c-drive-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9" fill="none" className="stroke-fig-generic" strokeWidth="1.6" />
     </marker>
   </defs>
-  <rect x="8" y="6" width="344" height="46" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.5" />
-  <text x="16" y="23" fontSize="11" fill="currentColor">t = 10 ns · falling edge, a time slot of its own</text>
-  <text x="16" y="42" fontSize="11" fill="currentColor">◆ @(negedge clk) din = v; ✓ another time slot</text>
-  <path d="M180 52 V70" stroke="currentColor" strokeWidth="1.2" fill="none" markerEnd="url(#f3c-drive-arrow)" />
-  <text x="190" y="66" fontSize="10" fill="currentColor" fillOpacity="0.8">time advances to 15 ns</text>
-  <text x="8" y="88" fontSize="11" fontWeight="600" fill="currentColor">t = 15 ns · rising edge: the flop reads din here</text>
-  <rect x="8" y="96" width="344" height="24" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 3" />
-  <text x="16" y="112" fontSize="11" fill="currentColor">Preponed · ▼ cb inputs sampled (#1step)</text>
-  <rect x="8" y="124" width="344" height="40" rx="8" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-  <text x="16" y="140" fontSize="11" fill="currentColor">Active · ▼ flop reads din {"(q <= din)"}</text>
-  <text x="16" y="157" fontSize="11" fill="currentColor">◆ @(posedge clk) din = v; ✕ race</text>
-  <rect x="8" y="168" width="344" height="24" rx="8" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-  <text x="16" y="184" fontSize="11" fill="currentColor">NBA · ◆ @(posedge clk) din {"<="} v; ✓</text>
-  <rect x="8" y="196" width="344" height="24" rx="8" fill="rgba(14,165,233,0.12)" stroke="rgb(14,165,233)" />
-  <text x="16" y="212" fontSize="11" fill="currentColor">Observed · @(cb) triggered; driver resumes next</text>
-  <rect x="8" y="224" width="344" height="24" rx="8" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-  <text x="16" y="240" fontSize="11" fill="currentColor">Re-NBA · ◆ cb.din {"<="} v; ✓ (F4C)</text>
-  <rect x="8" y="252" width="344" height="24" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 3" />
-  <text x="16" y="268" fontSize="11" fill="currentColor">Postponed · $strobe sees the settled values</text>
-  <text x="8" y="294" fontSize="10" fill="currentColor" fillOpacity="0.8">▼ read · ◆ write · ✓ deterministic · ✕ race</text>
-  <text x="8" y="310" fontSize="10" fill="currentColor" fillOpacity="0.8">The flop captures writes made at or after this edge</text>
-  <text x="8" y="324" fontSize="10" fill="currentColor" fillOpacity="0.8">at the next rising edge; the falling-edge write at this one.</text>
+  <rect x="4" y="2" width="352" height="48" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="4" y="70" width="352" height="207" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3c-drive-shadow)" aria-hidden="true"><rect x="11" y="28" width="340" height="22" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="95" width="340" height="22" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="121" width="340" height="50" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="175" width="340" height="22" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="201" width="340" height="22" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="227" width="340" height="22" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="253" width="340" height="22" rx="5" className="fig-shadow" stroke="none" /></g>
+  <text x="14" y="19" fontSize="11" fill="currentColor">t = 10 ns · falling edge, a time slot of its own</text>
+  <rect x="10" y="25" width="340" height="22" rx="5" className="fill-card" stroke="none" />
+  <rect x="10" y="25" width="340" height="22" rx="5" fill="url(#f3c-drive-quiet)" stroke="none" className="fig-fx" />
+  <rect x="10" y="25" width="340" height="22" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="11.3" y="26.3" width="337.4" height="19.4" rx="3.8" fill="none" stroke="url(#f3c-drive-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="18" y="39.96" fontSize="11" fill="currentColor">◆ @(negedge clk) din = v; ✓ another time slot</text>
+  <path d="M180.0 52 V66" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3c-drive-arrow)" />
+  <text x="190" y="62.6" fontSize="10" fill="currentColor" fillOpacity="0.8">time advances to 15 ns</text>
+  <text x="14" y="86" fontSize="11" fontWeight="600" fill="currentColor">t = 15 ns · rising edge: the flop reads din here</text>
+  <rect x="10" y="92" width="340" height="22" rx="5" className="fill-card" stroke="none" />
+  <rect x="10" y="92" width="340" height="22" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="11.3" y="93.3" width="337.4" height="19.4" rx="3.8" fill="none" stroke="url(#f3c-drive-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="18" y="106.96" fontSize="11" fill="currentColor">Preponed · ▼ cb inputs sampled (#1step)</text>
+  <rect x="10" y="118" width="340" height="50" rx="5" className="fill-card" stroke="none" />
+  <rect x="10" y="118" width="340" height="50" rx="5" fill="url(#f3c-drive-cyan)" stroke="none" className="fig-fx" />
+  <rect x="10" y="118" width="340" height="50" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="11.3" y="119.3" width="337.4" height="47.4" rx="3.8" fill="none" stroke="url(#f3c-drive-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="18" y="133" fontSize="11" fill="currentColor">Active · ▼ flop reads din {"(q <= din)"}</text>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3c-drive-glow)" aria-hidden="true"><rect x="16" y="139" width="328" height="23" rx="4" className="fill-fig-rose" stroke="none" /></g>
+  <rect x="16" y="139" width="328" height="23" rx="4" className="fill-card" stroke="none" />
+  <rect x="16" y="139" width="328" height="23" rx="4" fill="url(#f3c-drive-rose-lit)" stroke="none" className="fig-fx" />
+  <rect x="16" y="139" width="328" height="23" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="race-write" />
+  <rect x="17.3" y="140.3" width="325.4" height="20.4" rx="2.8" fill="none" stroke="url(#f3c-drive-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="24" y="154.46" fontSize="11" fontWeight="600" fill="currentColor">◆ @(posedge clk) din = v; ✕ race</text>
+  <rect x="10" y="172" width="340" height="22" rx="5" className="fill-card" stroke="none" />
+  <rect x="10" y="172" width="340" height="22" rx="5" fill="url(#f3c-drive-cyan)" stroke="none" className="fig-fx" />
+  <rect x="10" y="172" width="340" height="22" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="11.3" y="173.3" width="337.4" height="19.4" rx="3.8" fill="none" stroke="url(#f3c-drive-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="18" y="186.96" fontSize="11" fill="currentColor">NBA · ◆ @(posedge clk) din {"<="} v; ✓</text>
+  <rect x="10" y="198" width="340" height="22" rx="5" className="fill-card" stroke="none" />
+  <rect x="10" y="198" width="340" height="22" rx="5" fill="hsl(var(--fig-info-fill))" stroke="none" className="fig-fx" />
+  <rect x="10" y="198" width="340" height="22" rx="5" fill="none" className="stroke-info" strokeWidth="1.5" />
+  <rect x="11.3" y="199.3" width="337.4" height="19.4" rx="3.8" fill="none" stroke="url(#f3c-drive-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="18" y="212.96" fontSize="11" fill="currentColor">Observed · @(cb) triggered; driver resumes next</text>
+  <rect x="10" y="224" width="340" height="22" rx="5" className="fill-card" stroke="none" />
+  <rect x="10" y="224" width="340" height="22" rx="5" fill="url(#f3c-drive-violet)" stroke="none" className="fig-fx" />
+  <rect x="10" y="224" width="340" height="22" rx="5" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+  <rect x="11.3" y="225.3" width="337.4" height="19.4" rx="3.8" fill="none" stroke="url(#f3c-drive-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="18" y="238.96" fontSize="11" fill="currentColor">Re-NBA · ◆ cb.din {"<="} v; ✓ (F4C)</text>
+  <rect x="10" y="250" width="340" height="22" rx="5" className="fill-card" stroke="none" />
+  <rect x="10" y="250" width="340" height="22" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="11.3" y="251.3" width="337.4" height="19.4" rx="3.8" fill="none" stroke="url(#f3c-drive-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="18" y="264.96" fontSize="11" fill="currentColor">Postponed · $strobe sees the settled values</text>
+  <text x="10" y="292" fontSize="10" fill="currentColor" fillOpacity="0.8">▼ read · ◆ write · ✓ deterministic · ✕ race</text>
+  <text x="10" y="306" fontSize="10" fill="currentColor" fillOpacity="0.8">The flop captures writes made at or after this edge</text>
+  <text x="10" y="320" fontSize="10" fill="currentColor" fillOpacity="0.8">at the next rising edge; the falling-edge write at this one.</text>
 </svg>
+<svg viewBox="0 0 332 368" role="img" aria-labelledby="f3c-drive-title-s f3c-drive-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="f3c-drive-title-s">Where each testbench drive style writes din, relative to the flop's read at a rising edge</title>
+  <desc id="f3c-drive-desc-s">At 10 ns, the falling edge, a blocking write of din after @(negedge clk) happens in its own time slot. At 15 ns, the rising edge: clocking-block inputs are sampled in Preponed; in Active the flop reads din, and a blocking write of din after @(posedge clk) shares that region, so it races; a nonblocking write lands in NBA, after the read; the @(cb) event is triggered in Observed and the driver resumes after it; a clocking-block drive lands in Re-NBA; Postponed shows the settled values. Writes made at or after the rising edge are captured at the next rising edge.</desc>
+  <defs>
+    <linearGradient id="f3c-drive-s-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-drive-s-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-drive-s-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-drive-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="f3c-drive-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="f3c-drive-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="408"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="f3c-drive-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="408"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="f3c-drive-s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9" fill="none" className="stroke-fig-generic" strokeWidth="1.6" />
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="328" height="56" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="2" y="80" width="328" height="233" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur" filter="url(#f3c-drive-s-shadow)" aria-hidden="true"><rect x="9" y="31" width="316" height="25" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="108" width="316" height="25" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="137" width="316" height="58" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="199" width="316" height="25" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="228" width="316" height="25" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="257" width="316" height="25" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="286" width="316" height="25" rx="5" className="fig-shadow" stroke="none" /></g>
+  <text x="12" y="21" fontSize="11.5" fill="currentColor">t = 10 ns · falling edge, a time slot of its own</text>
+  <rect x="8" y="28" width="316" height="25" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="28" width="316" height="25" rx="5" fill="url(#f3c-drive-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="28" width="316" height="25" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="9.3" y="29.3" width="313.4" height="22.4" rx="3.8" fill="none" stroke="url(#f3c-drive-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="16" y="44.64" fontSize="11.5" fill="currentColor">◆ @(negedge clk) din = v; ✓ another time slot</text>
+  <path d="M166.0 60 V76" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#f3c-drive-s-arrow)" />
+  <text x="176" y="71.96" fontSize="11" fill="currentColor" fillOpacity="0.8">time advances to 15 ns</text>
+  <text x="12" y="98" fontSize="11" fontWeight="600" fill="currentColor">t = 15 ns · rising edge: the flop reads din here</text>
+  <rect x="8" y="105" width="316" height="25" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="105" width="316" height="25" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="9.3" y="106.3" width="313.4" height="22.4" rx="3.8" fill="none" stroke="url(#f3c-drive-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="16" y="121.64" fontSize="11.5" fill="currentColor">Preponed · ▼ cb inputs sampled (#1step)</text>
+  <rect x="8" y="134" width="316" height="58" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="134" width="316" height="58" rx="5" fill="url(#f3c-drive-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="8" y="134" width="316" height="58" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="9.3" y="135.3" width="313.4" height="55.4" rx="3.8" fill="none" stroke="url(#f3c-drive-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="16" y="151" fontSize="11.5" fill="currentColor">Active · ▼ flop reads din {"(q <= din)"}</text>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3c-drive-s-glow)" aria-hidden="true"><rect x="14" y="159" width="304" height="27" rx="4" className="fill-fig-rose" stroke="none" /></g>
+  <rect x="14" y="159" width="304" height="27" rx="4" className="fill-card" stroke="none" />
+  <rect x="14" y="159" width="304" height="27" rx="4" fill="url(#f3c-drive-s-rose-lit)" stroke="none" className="fig-fx" />
+  <rect x="14" y="159" width="304" height="27" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="race-write" />
+  <rect x="15.3" y="160.3" width="301.4" height="24.4" rx="2.8" fill="none" stroke="url(#f3c-drive-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="22" y="176.64" fontSize="11.5" fontWeight="600" fill="currentColor">◆ @(posedge clk) din = v; ✕ race</text>
+  <rect x="8" y="196" width="316" height="25" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="196" width="316" height="25" rx="5" fill="url(#f3c-drive-s-cyan)" stroke="none" className="fig-fx" />
+  <rect x="8" y="196" width="316" height="25" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="9.3" y="197.3" width="313.4" height="22.4" rx="3.8" fill="none" stroke="url(#f3c-drive-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="16" y="212.64" fontSize="11.5" fill="currentColor">NBA · ◆ @(posedge clk) din {"<="} v; ✓</text>
+  <rect x="8" y="225" width="316" height="25" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="225" width="316" height="25" rx="5" fill="hsl(var(--fig-info-fill))" stroke="none" className="fig-fx" />
+  <rect x="8" y="225" width="316" height="25" rx="5" fill="none" className="stroke-info" strokeWidth="1.5" />
+  <rect x="9.3" y="226.3" width="313.4" height="22.4" rx="3.8" fill="none" stroke="url(#f3c-drive-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="16" y="241.64" fontSize="11.5" fill="currentColor">Observed · @(cb) triggered; driver resumes next</text>
+  <rect x="8" y="254" width="316" height="25" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="254" width="316" height="25" rx="5" fill="url(#f3c-drive-s-violet)" stroke="none" className="fig-fx" />
+  <rect x="8" y="254" width="316" height="25" rx="5" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+  <rect x="9.3" y="255.3" width="313.4" height="22.4" rx="3.8" fill="none" stroke="url(#f3c-drive-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="16" y="270.64" fontSize="11.5" fill="currentColor">Re-NBA · ◆ cb.din {"<="} v; ✓ (F4C)</text>
+  <rect x="8" y="283" width="316" height="25" rx="5" className="fill-card" stroke="none" />
+  <rect x="8" y="283" width="316" height="25" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="9.3" y="284.3" width="313.4" height="22.4" rx="3.8" fill="none" stroke="url(#f3c-drive-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="16" y="299.64" fontSize="11.5" fill="currentColor">Postponed · $strobe sees the settled values</text>
+  <text x="8" y="330" fontSize="11" fill="currentColor" fillOpacity="0.8">▼ read · ◆ write · ✓ deterministic · ✕ race</text>
+  <text x="8" y="346" fontSize="11" fill="currentColor" fillOpacity="0.8">The flop captures writes made at or after this edge</text>
+  <text x="8" y="362" fontSize="11" fill="currentColor" fillOpacity="0.8">at the next rising edge; the falling-edge write at this one.</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Only the blocking write right after the rising edge shares the Active region with the flop's read of din, so only it races. The nonblocking write lands in NBA, the clocking-block drive in Re-NBA (§14.16), and the falling-edge write in another time slot: all three are out of the read's reach on that edge.</figcaption>
 </figure>
 
@@ -493,39 +699,129 @@ Every real fix does the same thing: it moves a write, or a read, to a place wher
    *See it:* the two ladders below.
 
    <figure className="not-prose my-6">
-   <svg viewBox="0 0 340 200" role="img" aria-labelledby="f3c-zero-title f3c-zero-desc" style={{ width: "100%", maxWidth: 480, height: "auto" }}>
+   <div className="glass-liquid fig-panel not-prose">
+   <div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Why #0 is not a fix</span></div>
+   <div className="fig-stage">
+   <svg viewBox="0 0 340 200" role="img" aria-labelledby="f3c-zero-title f3c-zero-desc" className="mx-auto hidden h-auto w-full max-w-[480px] sm:block">
      <title id="f3c-zero-title">Why #0 is not a fix</title>
      <desc id="f3c-zero-desc">Two region ladders for one time slot. Left, with one #0: the flop reads din in Active, the driver's #0 din = 7 runs alone in Inactive, and the flop's q update lands in NBA, so the result is deterministic for now. Right, after someone adds a second #0: Inactive now holds both the driver's write and a monitor's #0 read of din, in either order, so the race has moved, not gone.</desc>
+     <defs>
+       <linearGradient id="f3c-zero-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+       <filter id="f3c-zero-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="240"><feGaussianBlur stdDeviation="2.4" /></filter>
+       <filter id="f3c-zero-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="240"><feGaussianBlur stdDeviation="4.5" /></filter>
+     </defs>
+     <rect x="3" y="18" width="164" height="158" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+     <rect x="173" y="18" width="164" height="158" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+     <g className="fig-fx fig-fx-blur" filter="url(#f3c-zero-shadow)" aria-hidden="true"><rect x="9" y="27" width="154" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="179" y="27" width="154" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="67" width="154" height="66" rx="5" className="fig-shadow" stroke="none" /><rect x="179" y="71" width="154" height="66" rx="5" className="fig-shadow" stroke="none" /><rect x="9" y="137" width="154" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="179" y="137" width="154" height="36" rx="5" className="fig-shadow" stroke="none" /></g>
      <text x="6" y="12" fontSize="10.5" fontWeight="600" fill="currentColor">One #0</text>
-     <text x="174" y="12" fontSize="10.5" fontWeight="600" fill="currentColor">Someone adds a second #0</text>
-     <g className="text-cyan-600 dark:text-cyan-400">
-       <rect x="6" y="20" width="160" height="36" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-       <rect x="174" y="20" width="160" height="36" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-       <rect x="6" y="62" width="160" height="64" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-       <rect x="6" y="132" width="160" height="36" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-       <rect x="174" y="132" width="160" height="36" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-     </g>
-     <g className="text-rose-600 dark:text-rose-400">
-       <rect x="174" y="62" width="160" height="64" rx="6" fill="currentColor" fillOpacity="0.14" stroke="currentColor" />
-     </g>
-     <text x="12" y="34" fontSize="10" fontWeight="600" fill="currentColor">Active</text>
-     <text x="12" y="49" fontSize="10" fill="currentColor">▼ flop reads din</text>
-     <text x="180" y="34" fontSize="10" fontWeight="600" fill="currentColor">Active</text>
-     <text x="180" y="49" fontSize="10" fill="currentColor">▼ flop reads din</text>
-     <text x="12" y="76" fontSize="10" fontWeight="600" fill="currentColor">Inactive</text>
-     <text x="12" y="91" fontSize="10" fill="currentColor">◆ #0 din = 7;</text>
-     <text x="12" y="106" fontSize="10" fill="currentColor">nothing else here</text>
-     <text x="180" y="76" fontSize="10" fontWeight="600" fill="currentColor">Inactive</text>
-     <text x="180" y="91" fontSize="10" fill="currentColor">◆ #0 din = 7;</text>
-     <text x="180" y="106" fontSize="10" fill="currentColor">▼ #0 monitor reads din</text>
-     <text x="180" y="120" fontSize="10" fill="currentColor">✕ in either order</text>
-     <text x="12" y="146" fontSize="10" fontWeight="600" fill="currentColor">NBA</text>
-     <text x="12" y="161" fontSize="10" fill="currentColor">◆ the flop's q update</text>
-     <text x="180" y="146" fontSize="10" fontWeight="600" fill="currentColor">NBA</text>
-     <text x="180" y="161" fontSize="10" fill="currentColor">◆ the flop's q update</text>
-     <text x="6" y="186" fontSize="10.5" fill="currentColor">✓ deterministic, for now</text>
-     <text x="174" y="186" fontSize="10.5" fill="currentColor">✕ race moved, not removed</text>
+     <text x="176" y="12" fontSize="10.5" fontWeight="600" fill="currentColor">Someone adds a second #0</text>
+     <rect x="8" y="24" width="154" height="36" rx="5" className="fill-card" stroke="none" />
+     <rect x="8" y="24" width="154" height="36" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="8" y="24" width="154" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="9.3" y="25.3" width="151.4" height="33.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <rect x="178" y="24" width="154" height="36" rx="5" className="fill-card" stroke="none" />
+     <rect x="178" y="24" width="154" height="36" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="178" y="24" width="154" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="179.3" y="25.3" width="151.4" height="33.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="15" y="38" fontSize="10" fontWeight="600" fill="currentColor">Active</text>
+     <text x="15" y="53" fontSize="10" fill="currentColor">▼ flop reads din</text>
+     <text x="185" y="38" fontSize="10" fontWeight="600" fill="currentColor">Active</text>
+     <text x="185" y="53" fontSize="10" fill="currentColor">▼ flop reads din</text>
+     <rect x="8" y="64" width="154" height="66" rx="5" className="fill-card" stroke="none" />
+     <rect x="8" y="64" width="154" height="66" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="8" y="64" width="154" height="66" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="9.3" y="65.3" width="151.4" height="63.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3c-zero-glow)" aria-hidden="true"><rect x="178" y="64" width="154" height="66" rx="5" className="fill-fig-rose" stroke="none" /></g>
+     <rect x="178" y="64" width="154" height="66" rx="5" className="fill-card" stroke="none" />
+     <rect x="178" y="64" width="154" height="66" rx="5" fill="url(#f3c-zero-rose-lit)" stroke="none" className="fig-fx" />
+     <rect x="178" y="64" width="154" height="66" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="moved-race" />
+     <rect x="179.3" y="65.3" width="151.4" height="63.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="15" y="78" fontSize="10" fontWeight="600" fill="currentColor">Inactive</text>
+     <text x="15" y="93" fontSize="10" fill="currentColor">◆ #0 din = 7;</text>
+     <text x="15" y="108" fontSize="10" fill="currentColor" fillOpacity="0.8">nothing else here</text>
+     <text x="185" y="78" fontSize="10" fontWeight="600" fill="currentColor">Inactive</text>
+     <text x="185" y="93" fontSize="10" fill="currentColor">◆ #0 din = 7;</text>
+     <text x="185" y="108" fontSize="10" fill="currentColor">▼ #0 monitor reads din</text>
+     <text x="185" y="123" fontSize="10" fontWeight="600" fill="currentColor">✕ in either order</text>
+     <rect x="8" y="134" width="154" height="36" rx="5" className="fill-card" stroke="none" />
+     <rect x="8" y="134" width="154" height="36" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="8" y="134" width="154" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="9.3" y="135.3" width="151.4" height="33.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <rect x="178" y="134" width="154" height="36" rx="5" className="fill-card" stroke="none" />
+     <rect x="178" y="134" width="154" height="36" rx="5" fill="url(#f3c-zero-cyan)" stroke="none" className="fig-fx" />
+     <rect x="178" y="134" width="154" height="36" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="179.3" y="135.3" width="151.4" height="33.4" rx="3.8" fill="none" stroke="url(#f3c-zero-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="15" y="148" fontSize="10" fontWeight="600" fill="currentColor">NBA</text>
+     <text x="15" y="163" fontSize="10" fill="currentColor">◆ the flop's q update</text>
+     <text x="185" y="148" fontSize="10" fontWeight="600" fill="currentColor">NBA</text>
+     <text x="185" y="163" fontSize="10" fill="currentColor">◆ the flop's q update</text>
+     <text x="6" y="192" fontSize="10.5" className="fill-fig-emerald-text">✓ deterministic, for now</text>
+     <text x="176" y="192" fontSize="10.5" fontWeight="600" className="fill-fig-rose-text">✕ race moved, not removed</text>
    </svg>
+   <svg viewBox="0 0 332 230" role="img" aria-labelledby="f3c-zero-title-s f3c-zero-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+     <title id="f3c-zero-title-s">Why #0 is not a fix</title>
+     <desc id="f3c-zero-desc-s">Two region ladders for one time slot. Left, with one #0: the flop reads din in Active, the driver's #0 din = 7 runs alone in Inactive, and the flop's q update lands in NBA, so the result is deterministic for now. Right, after someone adds a second #0: Inactive now holds both the driver's write and a monitor's #0 read of din, in either order, so the race has moved, not gone.</desc>
+     <defs>
+       <linearGradient id="f3c-zero-s-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-s-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+       <linearGradient id="f3c-zero-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+       <filter id="f3c-zero-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="270"><feGaussianBlur stdDeviation="2.4" /></filter>
+       <filter id="f3c-zero-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="270"><feGaussianBlur stdDeviation="4.5" /></filter>
+     </defs>
+     <rect x="1" y="22" width="163" height="182" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+     <rect x="168" y="22" width="163" height="182" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+     <g className="fig-fx fig-fx-blur" filter="url(#f3c-zero-s-shadow)" aria-hidden="true"><rect x="7" y="31" width="153" height="42" rx="5" className="fig-shadow" stroke="none" /><rect x="174" y="31" width="153" height="42" rx="5" className="fig-shadow" stroke="none" /><rect x="7" y="78" width="153" height="76" rx="5" className="fig-shadow" stroke="none" /><rect x="174" y="82" width="153" height="76" rx="5" className="fig-shadow" stroke="none" /><rect x="7" y="159" width="153" height="42" rx="5" className="fig-shadow" stroke="none" /><rect x="174" y="159" width="153" height="42" rx="5" className="fig-shadow" stroke="none" /></g>
+     <text x="4" y="14" fontSize="12" fontWeight="600" fill="currentColor">One #0</text>
+     <text x="171" y="14" fontSize="12" fontWeight="600" fill="currentColor">Someone adds a second #0</text>
+     <rect x="6" y="28" width="153" height="42" rx="5" className="fill-card" stroke="none" />
+     <rect x="6" y="28" width="153" height="42" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="6" y="28" width="153" height="42" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="7.3" y="29.3" width="150.4" height="39.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <rect x="173" y="28" width="153" height="42" rx="5" className="fill-card" stroke="none" />
+     <rect x="173" y="28" width="153" height="42" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="173" y="28" width="153" height="42" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="174.3" y="29.3" width="150.4" height="39.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="13" y="44" fontSize="12" fontWeight="600" fill="currentColor">Active</text>
+     <text x="13" y="61" fontSize="12" fill="currentColor">▼ flop reads din</text>
+     <text x="180" y="44" fontSize="12" fontWeight="600" fill="currentColor">Active</text>
+     <text x="180" y="61" fontSize="12" fill="currentColor">▼ flop reads din</text>
+     <rect x="6" y="75" width="153" height="76" rx="5" className="fill-card" stroke="none" />
+     <rect x="6" y="75" width="153" height="76" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="6" y="75" width="153" height="76" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="7.3" y="76.3" width="150.4" height="73.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f3c-zero-s-glow)" aria-hidden="true"><rect x="173" y="75" width="153" height="76" rx="5" className="fill-fig-rose" stroke="none" /></g>
+     <rect x="173" y="75" width="153" height="76" rx="5" className="fill-card" stroke="none" />
+     <rect x="173" y="75" width="153" height="76" rx="5" fill="url(#f3c-zero-s-rose-lit)" stroke="none" className="fig-fx" />
+     <rect x="173" y="75" width="153" height="76" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="moved-race" />
+     <rect x="174.3" y="76.3" width="150.4" height="73.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="13" y="91" fontSize="12" fontWeight="600" fill="currentColor">Inactive</text>
+     <text x="13" y="108" fontSize="12" fill="currentColor">◆ #0 din = 7;</text>
+     <text x="13" y="125" fontSize="12" fill="currentColor" fillOpacity="0.8">nothing else here</text>
+     <text x="180" y="91" fontSize="12" fontWeight="600" fill="currentColor">Inactive</text>
+     <text x="180" y="108" fontSize="12" fill="currentColor">◆ #0 din = 7;</text>
+     <text x="180" y="125" fontSize="12" fill="currentColor">▼ #0 monitor reads din</text>
+     <text x="180" y="142" fontSize="12" fontWeight="600" fill="currentColor">✕ in either order</text>
+     <rect x="6" y="156" width="153" height="42" rx="5" className="fill-card" stroke="none" />
+     <rect x="6" y="156" width="153" height="42" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="6" y="156" width="153" height="42" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="7.3" y="157.3" width="150.4" height="39.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <rect x="173" y="156" width="153" height="42" rx="5" className="fill-card" stroke="none" />
+     <rect x="173" y="156" width="153" height="42" rx="5" fill="url(#f3c-zero-s-cyan)" stroke="none" className="fig-fx" />
+     <rect x="173" y="156" width="153" height="42" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+     <rect x="174.3" y="157.3" width="150.4" height="39.4" rx="3.8" fill="none" stroke="url(#f3c-zero-s-rim)" strokeWidth="1" className="fig-fx" />
+     <text x="13" y="172" fontSize="12" fontWeight="600" fill="currentColor">NBA</text>
+     <text x="13" y="189" fontSize="12" fill="currentColor">◆ the flop's q update</text>
+     <text x="180" y="172" fontSize="12" fontWeight="600" fill="currentColor">NBA</text>
+     <text x="180" y="189" fontSize="12" fill="currentColor">◆ the flop's q update</text>
+     <text x="4" y="222" fontSize="12" className="fill-fig-emerald-text">✓ deterministic, for now</text>
+     <text x="171" y="222" fontSize="12" fontWeight="600" className="fill-fig-rose-text">✕ race moved, not removed</text>
+   </svg>
+   </div>
+   </div>
    <figcaption className="mt-2 text-sm text-muted-foreground">The left ladder is why a #0 fix passes today. The right ladder is the next engineer's edit: the same drive now races a monitor in Inactive of the same slot (§4.4.2.3), and nothing in the code warned either of them.</figcaption>
    </figure>
 
@@ -577,40 +873,66 @@ always_ff @(posedge clk)             // one writer for cnt
   mistake="Answering a test that flips between simulators with #0, or by editing the DUT. Prove the order dependence by reordering, then move the write or the read out of the other process's reach."
   inTestbench="Review for one writer per variable and always_ff in design code. In the bench, no raw vif.signal = value at a clock edge, and monitors read clocking-block inputs after @(cb)."
 >
-  <svg viewBox="0 0 320 240" role="img" aria-labelledby="f3c-recap-title f3c-recap-desc" style={{ width: "100%", maxWidth: 360, height: "auto" }}>
+  <svg viewBox="0 0 320 240" role="img" aria-labelledby="f3c-recap-title f3c-recap-desc" data-recap-picture="wide" style={{ display: "block", width: "100%", maxWidth: 360, marginLeft: "clamp(0px, (100% - 440px) * 9999, (100% - 360px) / 2)" }}>
     <title id="f3c-recap-title">Where reads and writes land in one time slot, and the three parts of a race</title>
     <desc id="f3c-recap-desc">A ladder in scheduler order at one time stamp. Preponed is read-only and holds the photo that clocking-block inputs read. In Active every flop reads; a blocking write that another process reads here makes the order decide. In NBA nonblocking assignments write, and an arrow labelled delta loops back to Active. In Observed the @(cb) event is triggered. In Re-NBA clocking-block drives land. Postponed is read-only and $strobe prints settled values there. Below the ladder: a race is one time slot plus a shared variable plus a result the order decides; remove any one part and the race is gone.</desc>
     <defs>
-      <marker id="f3c-recap-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
-      </marker>
+        <linearGradient id="f3c-recap-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="f3c-recap-violet" x1="0" y1="0" x2="0" y2="1" className="text-fig-violet-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="f3c-recap-rose-lit" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="f3c-recap-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="f3c-recap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+        <filter id="f3c-recap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="280"><feGaussianBlur stdDeviation="2.4" /></filter>
+        <filter id="f3c-recap-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="280"><feGaussianBlur stdDeviation="4.5" /></filter>
+        <marker id="f3c-recap-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L8,4 L0,8 z" className="fill-fig-cyan" />
+        </marker>
     </defs>
-    <rect x="24" y="4" width="290" height="22" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-    <text x="30" y="19" fontSize="10.5" fill="currentColor">Preponed · ▼ the photo cb inputs read</text>
-    <g className="text-cyan-600 dark:text-cyan-400">
-      <rect x="24" y="32" width="290" height="50" rx="8" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-      <rect x="24" y="88" width="290" height="22" rx="8" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-      <path d="M24 99 H9 V57 H22" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="5 3" markerEnd="url(#f3c-recap-arrow)" />
-    </g>
-    <g className="text-rose-600 dark:text-rose-400">
-      <rect x="30" y="56" width="278" height="20" rx="4" fill="currentColor" fillOpacity="0.14" stroke="currentColor" />
-    </g>
-    <g className="text-sky-600 dark:text-sky-400">
-      <rect x="24" y="116" width="290" height="22" rx="8" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-    </g>
-    <g className="text-violet-600 dark:text-violet-400">
-      <rect x="24" y="144" width="290" height="22" rx="8" fill="currentColor" fillOpacity="0.1" stroke="currentColor" />
-    </g>
-    <text x="30" y="49" fontSize="10.5" fill="currentColor">Active · ▼ every flop reads</text>
-    <text x="35" y="70" fontSize="10" fill="currentColor">✕ an = write another process reads: order decides</text>
-    <text x="30" y="103" fontSize="10.5" fill="currentColor">NBA · ◆ {"<="} writes</text>
-    <text x="0" y="84" fontSize="11" fontWeight="600" fill="currentColor">Δ</text>
-    <text x="30" y="131" fontSize="10.5" fill="currentColor">Observed · @(cb) triggered</text>
-    <text x="30" y="159" fontSize="10.5" fill="currentColor">Re-NBA · ◆ clocking-block drive (F4C)</text>
-    <rect x="24" y="172" width="290" height="22" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 3" />
-    <text x="30" y="187" fontSize="10.5" fill="currentColor">Postponed · $strobe prints settled values</text>
-    <text x="24" y="213" fontSize="10.5" fontWeight="600" fill="currentColor">Race = one slot + shared variable + order</text>
-    <text x="24" y="228" fontSize="10.5" fontWeight="600" fill="currentColor">decides. Remove any one: no race.</text>
+    <rect x="1" y="1" width="318" height="189" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <g className="fig-fx fig-fx-blur" filter="url(#f3c-recap-shadow)" aria-hidden="true"><rect x="25" y="8" width="290" height="23" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="34" width="290" height="51" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="88" width="290" height="23" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="114" width="290" height="23" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="140" width="290" height="23" rx="5" className="fig-shadow" stroke="none" /><rect x="25" y="166" width="290" height="23" rx="5" className="fig-shadow" stroke="none" /><rect x="2" y="199" width="318" height="41" rx="5" className="fig-shadow" stroke="none" /></g>
+    <rect x="24" y="5" width="290" height="23" rx="5" className="fill-card" stroke="none" />
+    <rect x="24" y="5" width="290" height="23" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+    <rect x="25.3" y="6.3" width="287.4" height="20.4" rx="3.8" fill="none" stroke="url(#f3c-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="32" y="20.64" fontSize="11.5" fill="currentColor">Preponed · ▼ the photo cb inputs read</text>
+    <rect x="24" y="31" width="290" height="51" rx="5" className="fill-card" stroke="none" />
+    <rect x="24" y="31" width="290" height="51" rx="5" fill="url(#f3c-recap-cyan)" stroke="none" className="fig-fx" />
+    <rect x="24" y="31" width="290" height="51" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="25.3" y="32.3" width="287.4" height="48.4" rx="3.8" fill="none" stroke="url(#f3c-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="32" y="45.5" fontSize="11.5" fill="currentColor">Active · ▼ every flop reads</text>
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f3c-recap-glow)" aria-hidden="true"><rect x="30" y="51.5" width="278" height="25" rx="4" className="fill-fig-rose" stroke="none" /></g>
+    <rect x="30" y="51.5" width="278" height="25" rx="4" className="fill-card" stroke="none" />
+    <rect x="30" y="51.5" width="278" height="25" rx="4" fill="url(#f3c-recap-rose-lit)" stroke="none" className="fig-fx" />
+    <rect x="30" y="51.5" width="278" height="25" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="1.5" data-fig-focus="race-cell" />
+    <rect x="31.3" y="52.8" width="275.4" height="22.4" rx="2.8" fill="none" stroke="url(#f3c-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="37" y="68.14" fontSize="11.5" fill="currentColor">✕ an = write another process reads: order decides</text>
+    <rect x="24" y="85" width="290" height="23" rx="5" className="fill-card" stroke="none" />
+    <rect x="24" y="85" width="290" height="23" rx="5" fill="url(#f3c-recap-cyan)" stroke="none" className="fig-fx" />
+    <rect x="24" y="85" width="290" height="23" rx="5" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="25.3" y="86.3" width="287.4" height="20.4" rx="3.8" fill="none" stroke="url(#f3c-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="32" y="100.64" fontSize="11.5" fill="currentColor">NBA · ◆ {"<="} writes</text>
+    <path d="M24 96.5 H13 V42 H22" className="fig-fx fig-trace stroke-fig-cyan" strokeWidth="5" />
+    <path d="M24 96.5 H13 V42 H22" fill="none" className="stroke-fig-cyan" strokeWidth="1.6" strokeDasharray="5 3" markerEnd="url(#f3c-recap-arrow)" />
+    <text x="2" y="74" fontSize="12" fontWeight="600" fill="currentColor">Δ</text>
+    <rect x="24" y="111" width="290" height="23" rx="5" className="fill-card" stroke="none" />
+    <rect x="24" y="111" width="290" height="23" rx="5" fill="hsl(var(--fig-info-fill))" stroke="none" className="fig-fx" />
+    <rect x="24" y="111" width="290" height="23" rx="5" fill="none" className="stroke-info" strokeWidth="1.5" />
+    <rect x="25.3" y="112.3" width="287.4" height="20.4" rx="3.8" fill="none" stroke="url(#f3c-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="32" y="126.64" fontSize="11.5" fill="currentColor">Observed · @(cb) triggered</text>
+    <rect x="24" y="137" width="290" height="23" rx="5" className="fill-card" stroke="none" />
+    <rect x="24" y="137" width="290" height="23" rx="5" fill="url(#f3c-recap-violet)" stroke="none" className="fig-fx" />
+    <rect x="24" y="137" width="290" height="23" rx="5" fill="none" className="stroke-fig-violet" strokeWidth="1.5" />
+    <rect x="25.3" y="138.3" width="287.4" height="20.4" rx="3.8" fill="none" stroke="url(#f3c-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="32" y="152.64" fontSize="11.5" fill="currentColor">Re-NBA · ◆ clocking-block drive (F4C)</text>
+    <rect x="24" y="163" width="290" height="23" rx="5" className="fill-card" stroke="none" />
+    <rect x="24" y="163" width="290" height="23" rx="5" fill="none" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+    <rect x="25.3" y="164.3" width="287.4" height="20.4" rx="3.8" fill="none" stroke="url(#f3c-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="32" y="178.64" fontSize="11.5" fill="currentColor">Postponed · $strobe prints settled values</text>
+    <rect x="1" y="196" width="318" height="41" rx="5" className="fill-card" stroke="none" />
+    <rect x="1" y="196" width="318" height="41" rx="5" fill="url(#f3c-recap-quiet)" stroke="none" className="fig-fx" />
+    <rect x="1" y="196" width="318" height="41" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="2.3" y="197.3" width="315.4" height="38.4" rx="3.8" fill="none" stroke="url(#f3c-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="32" y="212.5" fontSize="11.5" fontWeight="600" fill="currentColor">Race = one slot + shared variable + order</text>
+    <text x="32" y="229" fontSize="11.5" fontWeight="600" fill="currentColor">decides. Remove any one: no race.</text>
   </svg>
 </VisualRecap>
 

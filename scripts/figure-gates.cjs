@@ -9,6 +9,7 @@ const path = require("node:path");
 const { parseArgs } = require("node:util");
 const {
   inspectSource,
+  addedPaints,
   compareWords,
   loadEmbeds,
   literalColours,
@@ -19,7 +20,7 @@ const { inspectBrowser } = require("./figure-gates/browser.cjs");
 const { allWidths, auditGates, auditResults, requireServer, selectVisuals } =
   require("./figure-gates/audit.cjs");
 const { git, files, repoAt, run } = require("./figure-gates/repository.cjs");
-const { matchException, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline } = require("./figure-gates/released.cjs");
+const { matchException, oldLooks, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline } = require("./figure-gates/released.cjs");
 
 const plan = "docs/planning/site-design-refresh-2026-11-10";
 const fixedTests = [
@@ -499,25 +500,35 @@ async function main() {
     if (entry) known.push({ ...entry, measured: value });
     return Boolean(entry);
   }
+  const split = (figure, element, value) => acknowledge("G2", { figure, label: element }, value);
   const words = v.only
     ? compareWords(
       await inspectSource(scopedBefore[0]?.raw || "", loaders),
       await inspectSource(scopedVisuals[0].raw, loaders),
+      split,
     )
-    : compareWords(original, current);
+    : compareWords(original, current, split);
   G.G2 = result(
     !words.length,
     `${scopedVisuals.length} source instances, ${words.length} differences`,
     words,
   );
   const literal = [];
-  for (const i of scopedVisuals)
-    for (const m of literalColours(i.raw)) {
+  for (const index of indexes) {
+    const i = current.visuals[index];
+    const was = original.visuals.length === current.visuals.length ? original.visuals[index] : null;
+    // A lesson visual is compared with the same visual in the base: only
+    // paints it did not have before are new.
+    const { added, kept } = i.kind === "kit" ? { added: literalColours(i.raw), kept: [] }
+      : addedPaints(i.raw, was?.tag === i.tag ? was.raw : null);
+    for (const m of kept) existingPalette.push({ file: lesson, ...m, line: i.line + m.line - 1 });
+    for (const m of added) {
       const finding = { file: lesson, ...m, line: i.line + m.line - 1 };
       if (i.kind === "kit")
         kitNotes.push({ ...finding, gate: "G7", value: m.token });
       else literal.push(finding);
     }
+  }
   const components = [...related].filter(
     (f) => f.startsWith("src/components/") && fs.existsSync(f),
   );
@@ -651,15 +662,7 @@ async function main() {
             value: row.kitColours.join(", "),
           });
       }
-    const old = [
-      ...new Set(
-        matrix.flatMap((s) =>
-          s.rows
-            .filter((r) => r.look === "old")
-            .map((r) => r.name + " @" + (r.line || "DOM")),
-        ),
-      ),
-    ];
+    const old = oldLooks(matrix, (row) => acknowledge("G1", { figure: row.name, line: row.line }, "old"));
     G.G1 = result(
       !old.length && matrix.length === allWidths.length * 2,
       `${current.visuals.length} source instances, ${matrix[0].rows.length} rendered; ${old.length} old` +

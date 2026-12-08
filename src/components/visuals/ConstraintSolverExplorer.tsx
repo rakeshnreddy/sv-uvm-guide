@@ -142,6 +142,34 @@ const INSIGHT: Record<ExplorerMode, string> = {
   hole: "§18.6.3: randomize() fails only when no combination satisfies every constraint. Here IPV6 can never be satisfied, so the solver quietly never picks it: a coverage hole, not a failure. Force it inline to turn the hole into a failure you can debug.",
 };
 
+/**
+ * The value each technique's question asks about (the prediction names it: "How likely is length == 8?").
+ * Its row in the revealed distribution is the focal part.
+ */
+const FOCUS_VALUE: Record<ExplorerMode, number> = {
+  size: 8, // length == 8
+  dist: 8, // length == 8
+  soft: 16, // length == 16
+  order: 1, // kind == JUMBO
+  hole: 1, // proto == IPV6
+};
+
+// Figure look (DESIGN.md section 14): lit objects in their role's hue, neutral glass for parts with no role.
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part sits higher: shadow offset 7 instead of 3. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/**
+ * A probability bar is a solid mark with no text on it, in the hue of a multi-bit value (indigo), shaded toward
+ * its base: at rest at 40%, the asked value's bar at full strength. The outline keeps 3:1 in both.
+ */
+const barRest = "bg-[linear-gradient(180deg,hsl(var(--fig-indigo)/0.45),hsl(var(--fig-indigo)/0.3))]";
+const barFocal = "bg-[linear-gradient(180deg,hsl(var(--fig-indigo)),hsl(var(--fig-indigo)/0.75))]";
+/** A part at rest takes 40% of its hue's body alphas. */
+const emeraldRest = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+const cyanFull = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+
 const pct = (p: number) => formatPercent(p);
 const frac = (p: number) => (p === 0 || p === 1 ? pct(p) : `${pct(p)} (${toFraction(p)})`);
 
@@ -274,7 +302,7 @@ function questionFor(mode: ExplorerMode, c: Controls, r: SolveResult): Question 
   };
 }
 
-function DistributionRows({ setup, result }: { setup: ModeSetup; result: SolveResult }) {
+function DistributionRows({ setup, result, focus }: { setup: ModeSetup; result: SolveResult; focus?: number }) {
   const probs = marginal(result, setup.rowVar);
   const maxP = Math.max(...setup.rowValues.map((v) => probs.get(v) ?? 0), 0.0001);
   const completions = (value: number) => result.solutions.find((s) => s.values[setup.rowVar] === value)?.elementCompletions;
@@ -294,6 +322,11 @@ function DistributionRows({ setup, result }: { setup: ModeSetup; result: SolveRe
       <caption className="mb-2 text-left text-sm font-semibold text-foreground">
         P({setup.rowVar}) — exact. Dot size and the number both show probability; ✕ means never generated.
       </caption>
+      {/* table-fixed takes its column widths from the first row (the sr-only head), so the label column is sized here. */}
+      <colgroup>
+        <col className="w-20" />
+        <col />
+      </colgroup>
       <thead className="sr-only">
         <tr>
           <th scope="col">{setup.rowVar}</th>
@@ -304,26 +337,49 @@ function DistributionRows({ setup, result }: { setup: ModeSetup; result: SolveRe
         {setup.rowValues.map((v) => {
           const pr = probs.get(v) ?? 0;
           const note = extra(v);
+          const focal = v === focus;
           return (
             <tr key={v} className="border-t border-border/40">
-              <th scope="row" className="w-20 py-1 pr-2 text-left font-mono font-medium [font-variant-ligatures:none]">
+              <th scope="row" className={cn("w-20 py-1 pr-2 text-left font-mono font-medium [font-variant-ligatures:none]", focal && "font-semibold text-foreground")}>
                 {valueText(setup.cls, setup.rowVar, v)}
               </th>
               <td className="py-1">
                 <div className="flex items-center gap-2">
                   {pr > 0 ? (
                     <span aria-hidden className="inline-flex w-5 shrink-0 justify-center">
-                      <span className="inline-block rounded-full bg-violet-500" style={{ width: `${6 + 12 * Math.sqrt(pr / maxP)}px`, height: `${6 + 12 * Math.sqrt(pr / maxP)}px` }} />
+                      <span className="inline-block rounded-full bg-fig-indigo" style={{ width: `${6 + 12 * Math.sqrt(pr / maxP)}px`, height: `${6 + 12 * Math.sqrt(pr / maxP)}px` }} />
                     </span>
                   ) : (
-                    <span aria-hidden className="inline-flex w-5 shrink-0 justify-center text-rose-600 dark:text-rose-300">
+                    <span aria-hidden className="inline-flex w-5 shrink-0 justify-center text-fig-rose-text">
                       ✕
                     </span>
                   )}
-                  <div className="h-2.5 min-w-0 flex-1">
-                    <div className="h-2.5 rounded-sm bg-violet-500/50" style={{ width: `${(pr / maxP) * 100}%` }} />
+                  {/*
+                    The track keeps one width in every row (a 1 px border, clear), so equal probabilities draw equal bars.
+                    The asked value is the focal part: its bar at full strength with a 2 px outline, raised; when it is
+                    never generated, its track stays empty and a dashed ring round its "never" marks it. The ring is
+                    not bar-shaped, so a 0% value never reads as a short bar beside a small real one on a phone.
+                  */}
+                  <div className="h-2.5 min-w-0 flex-1 rounded-sm border border-transparent">
+                    {pr > 0 ? (
+                      <div
+                        data-fig-focus={focal ? "asked-value" : undefined}
+                        className={cn("h-full rounded-[1px] border-fig-indigo bg-clip-padding", focal ? ["border-2", barFocal, focalRim] : ["border", barRest, rim])}
+                        style={{ width: `${(pr / maxP) * 100}%` }}
+                      />
+                    ) : null}
                   </div>
-                  <span className="w-24 shrink-0 text-right font-mono tabular-nums">{pr > 0 ? frac(pr) : "never"}</span>
+                  <span className="w-24 shrink-0 text-right font-mono tabular-nums">
+                    {pr > 0 ? (
+                      frac(pr)
+                    ) : focal ? (
+                      <span data-fig-focus="asked-value" className="inline-block rounded-full border-2 border-dashed border-fig-indigo px-1.5 leading-3">
+                        never
+                      </span>
+                    ) : (
+                      "never"
+                    )}
+                  </span>
                 </div>
                 {note ? <div className="pl-7 text-xs text-muted-foreground">{note}</div> : null}
               </td>
@@ -360,7 +416,7 @@ function OrderGrid({ setup, result }: { setup: ModeSetup; result: SolveResult })
                   <div className="flex items-center justify-center gap-1.5">
                     {pr !== undefined ? (
                       <>
-                        <span aria-hidden className="inline-block rounded-full bg-violet-500" style={{ width: `${size}px`, height: `${size}px` }} />
+                        <span aria-hidden className="inline-block rounded-full bg-fig-indigo" style={{ width: `${size}px`, height: `${size}px` }} />
                         <span className="font-mono tabular-nums">{pct(pr)}</span>
                       </>
                     ) : (
@@ -388,7 +444,7 @@ function ToggleButton({ pressed, onClick, children }: { pressed: boolean; onClic
       onClick={onClick}
       className={cn(
         "inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [font-variant-ligatures:none]",
-        pressed ? "border-cyan-500 bg-cyan-500/15 text-foreground" : "border-dashed border-border text-muted-foreground hover:bg-muted",
+        pressed ? ["border-fig-cyan text-foreground", cyanFull, rim] : "border-dashed border-border text-muted-foreground hover:bg-muted",
       )}
     >
       <span aria-hidden>{pressed ? "✓" : "+"}</span>
@@ -408,6 +464,7 @@ export const ConstraintSolverExplorer = ({ initialMode = "size" }: { initialMode
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Constraint solver space explorer"
       eyebrow="Experiment"
       title="Constraint Solver Space Explorer"
@@ -478,7 +535,11 @@ export const ConstraintSolverExplorer = ({ initialMode = "size" }: { initialMode
       <PredictionPrompt resetKey={resetKey} question={question.text} options={question.options}>
         <div className="space-y-3">
           {result.status === "unsat" ? (
-            <div className="space-y-2 rounded-lg border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-sm text-rose-900 dark:text-rose-100" aria-live="polite">
+            <div
+              data-fig-focus="conflict"
+              className={cn("space-y-2 rounded-lg border-2 border-fig-rose bg-clip-padding px-[11px] py-[7px] text-sm text-foreground", roseFull, focalRim)}
+              aria-live="polite"
+            >
               <p className="font-medium">✕ randomize() returns 0 on every call. Minimal conflict:</p>
               <ul className="list-disc space-y-1 pl-5 font-mono [font-variant-ligatures:none]">
                 {result.core.map((m) => (
@@ -488,15 +549,21 @@ export const ConstraintSolverExplorer = ({ initialMode = "size" }: { initialMode
             </div>
           ) : (
             <>
-              <p className="rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-800 dark:text-emerald-200" aria-live="polite">
+              <p className={cn("rounded-lg border border-fig-emerald px-3 py-2 text-sm font-medium text-fig-emerald-text", emeraldRest, rim)} aria-live="polite">
                 ✓ randomize() succeeds on every call ({result.solutions.length} legal combinations).
                 {result.droppedSoft.length > 0 ? ` Discarded soft: ${result.droppedSoft.map((d) => d.clause.source).join(" ")}` : ""}
               </p>
-              {mode === "order" ? <OrderGrid setup={setup} result={result} /> : null}
-              <DistributionRows setup={mode === "order" ? { ...setup, rowVar: "kind", rowValues: [0, 1] } : setup} result={result} />
+              <div data-fig-art="" className="fig-stage -mx-2 space-y-3 rounded-lg !px-2 !py-0 bg-[hsl(var(--fig-well))]">
+                {mode === "order" ? <OrderGrid setup={setup} result={result} /> : null}
+                <DistributionRows
+                  setup={mode === "order" ? { ...setup, rowVar: "kind", rowValues: [0, 1] } : setup}
+                  result={result}
+                  focus={FOCUS_VALUE[mode]}
+                />
+              </div>
             </>
           )}
-          <p className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 px-3 py-2 text-xs text-foreground">
+          <p className={cn("rounded-lg border border-fig-generic px-3 py-2 text-xs text-foreground", quietBody, rim)}>
             <strong>LRM: </strong>
             {INSIGHT[mode]}
           </p>

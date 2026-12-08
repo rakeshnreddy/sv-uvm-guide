@@ -13,6 +13,8 @@ import {
   usePlayback,
   type CycleMarker,
 } from "@/components/visual-system";
+import { FigureDepthDefs, depthFill, glowFilter, rimStroke, shadowFilter } from "@/components/visual-system/figure-depth";
+import { useSvgFontSize } from "@/hooks/useSvgFontSize";
 import {
   DETECTOR_ASSUMPTIONS,
   DETECTOR_PRESETS,
@@ -82,6 +84,10 @@ const primaryBtn =
   "inline-flex h-10 items-center rounded-lg bg-amber-500 px-4 text-sm font-semibold text-slate-950 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 const linkBtn = "-ml-2 inline-flex min-h-10 items-center rounded-md px-2 text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+/** Lit top rim and a soft shadow: a card or bit drawn as an object on the panel (DESIGN.md section 14). */
+const bitRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const cardRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_10px_-6px_hsl(var(--fig-obj-shadow))]";
+
 function PredictChip() {
   return (
     <span className="mr-2 rounded bg-warning-subtle px-1.5 py-0.5 text-label text-warning">
@@ -92,7 +98,7 @@ function PredictChip() {
 
 function Verdict({ ok, children }: { ok: boolean | null; children: React.ReactNode }) {
   return (
-    <p className={cn("font-medium", ok === null ? "text-foreground" : ok ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+    <p className={cn("font-medium", ok === null ? "text-foreground" : ok ? "text-fig-emerald-text" : "text-fig-rose-text")}>
       {ok === null ? null : <span aria-hidden>{ok ? "✓ " : "✕ "}</span>}
       {children}
     </p>
@@ -121,10 +127,10 @@ function ChoiceGroup<T extends string>({
             key={o.value}
             className={cn(
               "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 font-mono text-sm [font-variant-ligatures:none] focus-within:ring-2 focus-within:ring-ring",
-              value === o.value ? "border-amber-500/70 bg-amber-500/10" : "border-border/70 bg-background/50",
+              value === o.value ? "border-fig-amber bg-fig-amber-fill" : "border-border/70 bg-background/50",
             )}
           >
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="size-5 shrink-0 accent-amber-500" />
+            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="size-5 shrink-0 accent-fig-amber" />
             {o.label}
           </label>
         ))}
@@ -146,30 +152,61 @@ interface BubbleLayout {
   y: number;
 }
 
-const R = 30;
-const TOP = 96;
+/**
+ * Geometry of the detector diagram, in viewBox units. The states are neutral glass circles in a row, self-loops
+ * above, returns below (as the lesson's hand-drawn state diagram of the same machine). Text is sized with
+ * useSvgFontSize so it renders at about 11.5 px; FONT_MAX is the largest size the layout leaves room for, and the
+ * drawing never renders narrower than the width at which text would need more (the well scrolls sideways there).
+ */
+const R = 34;
+const TOP = 84;
+const FONT_MAX = 12;
+const MARGIN_LEFT = 30;
+const MARGIN_RIGHT = 4;
+/** Depth of a return arc that skips a state; the second such arc (Moore) dips lower so the two do not run together. */
+const LONG_DEPTH = [92, 104];
+const SIN35 = Math.sin((35 * Math.PI) / 180);
+const COS35 = Math.cos((35 * Math.PI) / 180);
 
 /**
- * The 4-state Moore diagram is wider, so it is drawn tighter and with larger text: at 390 px
- * its viewBox scales by about 0.8, and these sizes keep labels near the 3-state diagram's.
+ * The 3-state Mealy machine has room for wide gaps. The 4-state Moore machine is drawn tighter (smaller circles,
+ * shorter arrows, a narrower margin for "reset") so that all four states fit a phone column with text at 11 px.
  */
 function diagramLayout(stateCount: number) {
-  return stateCount > 3 ? { spacing: 100, name: 11.5, small: 10, arc: 12 } : { spacing: 116, name: 10, small: 8.5, arc: 11 };
+  const four = stateCount > 3;
+  const r = four ? 33 : R;
+  const gap = four ? 18 : 34;
+  const left = four ? 23 : MARGIN_LEFT;
+  // The four-state machine keeps 3 units on the right: enough for a current state's 3-unit ring and its glow.
+  const width = left + stateCount * 2 * r + (stateCount - 1) * gap + (four ? 3 : MARGIN_RIGHT);
+  // Smallest rendered width (px): 11.5 px text for the Mealy machine, the 11 px floor for the wider Moore machine.
+  const minPx = Math.ceil((width * (four ? 11 : 11.5)) / FONT_MAX);
+  return { r, gap, left, spacing: 2 * r + gap, width, minPx };
 }
 
-function arcPath(arc: DetectorArc, pos: Record<string, BubbleLayout>, index: Record<string, number>) {
+function arcPath(arc: DetectorArc, pos: Record<string, BubbleLayout>, index: Record<string, number>, longRank: number, fs: number, r: number) {
   const a = pos[arc.from];
   const b = pos[arc.to];
   if (arc.from === arc.to) {
-    return { d: `M ${a.x - 12} ${a.y - R + 3} C ${a.x - 30} ${a.y - R - 44}, ${a.x + 30} ${a.y - R - 44}, ${a.x + 12} ${a.y - R + 3}`, lx: a.x, ly: a.y - R - 38 };
+    return { d: `M ${a.x - 12} ${a.y - r + 3} C ${a.x - 30} ${a.y - r - 44}, ${a.x + 30} ${a.y - r - 44}, ${a.x + 12} ${a.y - r + 3}`, lx: a.x, ly: a.y - r - 38 };
   }
   const dist = index[arc.to] - index[arc.from];
-  if (dist === 1) return { d: `M ${a.x + R} ${a.y} L ${b.x - R - 2} ${b.y}`, lx: (a.x + b.x) / 2, ly: a.y - 8 };
-  const depth = 30 + 28 * (Math.abs(dist) - 1) + index[arc.from] * 10;
-  const sign = dist < 0 ? 1 : -1;
-  const y0 = a.y + sign * (R - 2);
-  const d = `M ${a.x - 6} ${y0} C ${a.x - 10} ${y0 + sign * depth}, ${b.x + 10} ${y0 + sign * depth}, ${b.x + 6} ${b.y + sign * (R + 1)}`;
-  return { d, lx: (a.x + b.x) / 2, ly: y0 + sign * (depth * 0.75 + 12) };
+  // A step to the neighbour: its label sits above the arrow, a little higher in the tight layout, where the two
+  // circles leave more room for "▶ 1".
+  if (dist === 1) return { d: `M ${a.x + r} ${a.y} L ${b.x - r - 1} ${b.y}`, lx: (a.x + b.x) / 2, ly: a.y - (r < R ? 13 : 11) };
+  if (dist === -1) {
+    // A return to the neighbour: lower left of one circle to lower right of the other, shallow, label under it.
+    const y0 = a.y + r * COS35;
+    const x0 = a.x - r * SIN35;
+    const x1 = b.x + (r + 1) * SIN35;
+    const y1 = b.y + (r + 1) * COS35;
+    const c = y0 + 30;
+    return { d: `M ${x0} ${y0} C ${x0 - 5} ${c}, ${x1 + 5} ${c}, ${x1} ${y1}`, lx: (a.x + b.x) / 2, ly: y0 + 22.5 + fs + 1 };
+  }
+  // A return that skips states: bottom to bottom, deep, under the neighbour returns.
+  const depth = LONG_DEPTH[Math.min(longRank, LONG_DEPTH.length - 1)];
+  const y0 = a.y + r;
+  return { d: `M ${a.x} ${y0} C ${a.x} ${y0 + depth}, ${b.x} ${y0 + depth}, ${b.x} ${b.y + r + 1}`, lx: (a.x + b.x) / 2, ly: y0 + depth * 0.75 + fs + 1 };
 }
 
 function DetectorDiagram({
@@ -182,19 +219,26 @@ function DetectorDiagram({
   taken: DetectorArc | null;
 }) {
   const id = useId().replace(/:/g, "");
+  const svgRef = useRef<SVGSVGElement>(null);
   const m = detectorMachine(style);
   const arcs = detectorArcs(m);
   const moore = mooreOutputStates(m);
   const index: Record<string, number> = {};
   const pos: Record<string, BubbleLayout> = {};
   const layout = diagramLayout(m.states.length);
+  const r = layout.r;
   m.states.forEach((s, i) => {
     index[s] = i;
-    pos[s] = { x: 56 + i * layout.spacing, y: TOP };
+    pos[s] = { x: layout.left + r + i * layout.spacing, y: TOP };
   });
-  const width = 56 * 2 + (m.states.length - 1) * layout.spacing;
-  const height = 232;
+  const fs = useSvgFontSize(svgRef, layout.width, { min: 8, max: FONT_MAX });
+  const longArcs = arcs.filter((a) => Math.abs(index[a.to] - index[a.from]) > 1);
+  const longRank = (a: DetectorArc) => longArcs.findIndex((x) => x.from === a.from && x.din === a.din);
+  const deepest = longArcs.length ? LONG_DEPTH[Math.min(longArcs.length - 1, LONG_DEPTH.length - 1)] : 40;
+  const height = TOP + r + deepest * 0.75 + FONT_MAX + 6;
   const isTaken = (a: DetectorArc) => Boolean(taken && taken.from === a.from && taken.din === a.din);
+  const paths = arcs.map((arc) => ({ arc, p: arcPath(arc, pos, index, longRank(arc), fs, r), t: isTaken(arc) }));
+  const resetEnd = { x: pos[m.states[0]].x - (r + 1) * COS35, y: TOP - (r + 1) * SIN35 };
   const label = [
     `State diagram of the ${style === "mealy" ? "Mealy" : "Moore"} 101 detector with ${m.states.length} states.`,
     current ? `Current state ${current}.` : "",
@@ -203,68 +247,109 @@ function DetectorDiagram({
   ]
     .filter(Boolean)
     .join(" ");
+  // The four-state layout is trimmed (minimum width 316 px) so that it and the well's 8 px of padding fit the
+  // narrow column at 768 px (325 px) without a sideways scroll.
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block h-auto w-full max-w-[520px] text-foreground">
-      <defs>
-        <marker id={`${id}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" className="fill-muted-foreground" />
-        </marker>
-        <marker id={`${id}-t`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" className="fill-cyan-500" />
-        </marker>
-      </defs>
-      <line x1={4} y1={TOP} x2={pos[m.states[0]].x - R - 2} y2={TOP} className="stroke-muted-foreground" strokeWidth={1.5} markerEnd={`url(#${id}-a)`} />
-      <text x={2} y={TOP - 8} fontSize={layout.small} className="fill-muted-foreground">
-        reset
-      </text>
-      {arcs.map((arc) => {
-        const p = arcPath(arc, pos, index);
-        const t = isTaken(arc);
-        return (
-          <g key={`${arc.from}-${arc.din}`}>
-            <path
-              d={p.d}
-              fill="none"
-              strokeWidth={t ? 3 : 1.5}
-              className={cn("transition-colors duration-200 motion-reduce:transition-none", t ? "stroke-cyan-500" : "stroke-muted-foreground/70")}
-              markerEnd={`url(#${id}-${t ? "t" : "a"})`}
-            />
-            <text x={p.lx} y={p.ly} fontSize={layout.arc} textAnchor="middle" className={t ? "fill-cyan-700 font-bold dark:fill-cyan-300" : "fill-foreground"}>
-              {t ? "▶ " : ""}
-              {arc.din}
-              {arc.detected ? " / det=1" : ""}
-            </text>
+    <div data-fig-art className="fig-stage overflow-x-auto rounded-xl border border-fig-generic bg-[hsl(var(--fig-well))] !p-1 shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow)/0.35)]">
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${layout.width} ${height}`}
+        role="img"
+        aria-label={label}
+        className="block h-auto w-full max-w-[520px] text-foreground"
+        style={{ minWidth: layout.minPx }}
+      >
+        <defs>
+          <FigureDepthDefs id={id} hues={["tier", "cyan"]} width={layout.width} height={height} />
+          <marker id={`${id}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
+          </marker>
+          <marker id={`${id}-t`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-cyan" />
+          </marker>
+        </defs>
+
+        {/* One shadow pass: every state rests on the stage; the current state sits higher. */}
+        <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
+          {m.states.map((s) => (
+            <circle key={s} cx={pos[s].x} cy={pos[s].y + (s === current ? 7 : 3)} r={r - 1} className="fig-shadow" />
+          ))}
+        </g>
+        {/* One glow pass: the current state, soft so its outline keeps its contrast. */}
+        {current ? (
+          <g aria-hidden className="fig-fx fig-fx-blur" filter={glowFilter(id)}>
+            <circle cx={pos[current].x} cy={pos[current].y} r={r + 2} className="fig-glow-soft fill-fig-cyan" />
           </g>
-        );
-      })}
-      {m.states.map((s) => {
-        const now = s === current;
-        return (
-          <g key={s}>
-            <circle
-              cx={pos[s].x}
-              cy={pos[s].y}
-              r={R}
-              strokeWidth={now ? 3 : 1.5}
-              className={cn("transition-colors duration-200 motion-reduce:transition-none", now ? "fill-cyan-500/15 stroke-cyan-500" : "fill-background stroke-foreground/70")}
-            />
-            <text x={pos[s].x} y={pos[s].y + 4} fontSize={layout.name} textAnchor="middle" className="fill-foreground font-mono">
-              {s}
-            </text>
-            {moore.includes(s) ? (
-              <text x={pos[s].x} y={pos[s].y + 17} fontSize={layout.small} textAnchor="middle" className="fill-muted-foreground">
-                det=1
+        ) : null}
+
+        <line x1={2} y1={TOP - 26} x2={resetEnd.x} y2={resetEnd.y} className="stroke-fig-generic" strokeWidth={1.5} markerEnd={`url(#${id}-a)`} />
+        <text x={2} y={TOP - 32} fontSize={fs} className="fill-muted-foreground">
+          reset
+        </text>
+
+        {/* The taken arc is a lit trace: a cyan band under its line. */}
+        {paths
+          .filter(({ t }) => t)
+          .map(({ arc, p }) => (
+            <path key={`band-${arc.from}-${arc.din}`} aria-hidden d={p.d} className="fig-fx fig-trace stroke-fig-cyan" strokeWidth={7} />
+          ))}
+        {paths.map(({ arc, p, t }) => (
+          <path
+            key={`${arc.from}-${arc.din}`}
+            d={p.d}
+            fill="none"
+            strokeWidth={t ? 2.5 : 1.5}
+            className={t ? "stroke-fig-cyan" : "stroke-fig-generic"}
+            markerEnd={`url(#${id}-${t ? "t" : "a"})`}
+          />
+        ))}
+
+        {/* Arc labels before the states, in the order the arcs are listed (no label meets a state). */}
+        {paths.map(({ arc, p, t }) => (
+          <text key={`l-${arc.from}-${arc.din}`} x={p.lx} y={p.ly} fontSize={fs} textAnchor="middle" className={t ? "fill-fig-cyan-text font-bold" : "fill-foreground"}>
+            {t ? "▶ " : ""}
+            {arc.din}
+            {arc.detected ? " / det=1" : ""}
+          </text>
+        ))}
+        {m.states.map((s) => {
+          const now = s === current;
+          const { x, y } = pos[s];
+          return (
+            <g key={s}>
+              <g aria-hidden className="fig-fx">
+                <circle cx={x} cy={y} r={r} className="fill-card" stroke="none" />
+                <circle cx={x} cy={y} r={r} fill={depthFill(id, now ? "cyan" : "tier")} stroke="none" />
+              </g>
+              <circle
+                cx={x}
+                cy={y}
+                r={r}
+                fill="none"
+                strokeWidth={now ? 3 : 1.5}
+                className={now ? "stroke-fig-cyan" : "stroke-fig-generic"}
+                data-fig-focus={now ? "current-state" : undefined}
+              />
+              <circle aria-hidden cx={x} cy={y} r={r - (now ? 2.25 : 1.5)} fill="none" stroke={rimStroke(id)} strokeWidth={1} className="fig-fx pointer-events-none" />
+              <text x={x} y={y + fs * 0.36} fontSize={fs} textAnchor="middle" className="fill-foreground font-mono [font-variant-ligatures:none]">
+                {s}
               </text>
-            ) : null}
-            {now ? (
-              <text x={pos[s].x} y={pos[s].y - 10} fontSize={layout.small} textAnchor="middle" className="fill-cyan-700 font-semibold dark:fill-cyan-300">
-                now
-              </text>
-            ) : null}
-          </g>
-        );
-      })}
-    </svg>
+              {moore.includes(s) ? (
+                <text x={x} y={y + fs * 0.36 + fs * 1.15} fontSize={fs} textAnchor="middle" className="fill-muted-foreground">
+                  det=1
+                </text>
+              ) : null}
+              {now ? (
+                <text x={x} y={y - fs * 0.8} fontSize={fs} textAnchor="middle" className="fill-fig-cyan-text font-semibold">
+                  now
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+
+      </svg>
+    </div>
   );
 }
 
@@ -310,11 +395,11 @@ function DetectorTable({
                 const text = cellText(m, row, din, seeds);
                 const now = currentCell !== null && currentCell.state === row && currentCell.din === din;
                 return (
-                  <td key={din} aria-current={now ? "true" : undefined} className={cn("py-1.5 pr-2 font-mono", now && "bg-cyan-500/15 font-semibold")}>
+                  <td key={din} aria-current={now ? "true" : undefined} className={cn("py-1.5 pr-2 font-mono", now && "bg-fig-cyan-fill font-semibold")}>
                     {now ? <span aria-hidden>▶ </span> : null}
                     {text.main}
                     {text.warning ? (
-                      <span className="mt-0.5 block font-sans text-xs text-rose-700 dark:text-rose-300">
+                      <span className="mt-0.5 block font-sans text-xs text-fig-rose-text">
                         <span aria-hidden>⚠ </span>
                         {text.warning}
                       </span>
@@ -326,7 +411,7 @@ function DetectorTable({
           ))}
         </tbody>
       </table>
-      {!seeds ? <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">⚠ An unassigned output {LATCH_NOTE}.</p> : null}
+      {!seeds ? <p className="mt-1 text-xs text-fig-rose-text">⚠ An unassigned output {LATCH_NOTE}.</p> : null}
     </div>
   );
 }
@@ -411,7 +496,7 @@ function DetectorStepper({ preset, className }: { preset?: string; className?: s
       summary="At each edge, predict the next state and detected from the code, then reveal: the taken arc, the case item that ran and one new waveform column."
       fidelity="model"
       assumptions={DETECTOR_ASSUMPTIONS}
-      className={className}
+      className={cn("fig-panel", className)}
     >
       <p role="status" aria-live="polite" className="sr-only" data-testid="fsm-live">
         {live}
@@ -446,8 +531,10 @@ function DetectorStepper({ preset, className }: { preset?: string; className?: s
               onClick={() => applyStream(din.map((x, j) => (j === i ? ((1 - x) as Bit) : x)), "custom")}
               className={cn(
                 "h-10 w-9 rounded-md border font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                b === 1 ? "border-cyan-500/70 bg-cyan-500/15 text-foreground" : "border-border/70 text-muted-foreground",
-                pending?.edge === i && "ring-2 ring-amber-400",
+                bitRim,
+                // A 1 is a solid cyan key (logic 1, pressed); a 0 is a quiet key with slate text (logic 0), so the two states differ by 3:1.
+                b === 1 ? "border-fig-cyan-text bg-fig-cyan-text font-semibold text-background dark:border-fig-cyan dark:bg-fig-cyan" : "border-fig-generic bg-card text-fig-slate-text",
+                pending?.edge === i && "ring-2 ring-fig-amber",
               )}
             >
               {b}
@@ -531,12 +618,12 @@ function DetectorStepper({ preset, className }: { preset?: string; className?: s
       </div>
 
       {seedsOff ? (
-        <div className="space-y-2 rounded-xl border border-rose-500/40 bg-rose-500/[0.06] p-3 text-sm">
+        <div className="space-y-2 rounded-xl border border-fig-rose/50 bg-fig-rose-fill p-3 text-sm">
           <p className="font-semibold text-foreground">{latchSummary(run.machine, false)}</p>
           <p className="text-muted-foreground">{SEEDS_OFF_STEPPING_NOTE}</p>
         </div>
       ) : predicting && pending && review === null ? (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/[0.06] p-3" aria-label={`Prediction for edge ${pending.edge}`} role="group">
+        <div className={cn("rounded-xl border border-fig-amber/60 bg-fig-amber-fill p-3", cardRim)} aria-label={`Prediction for edge ${pending.edge}`} role="group">
           <p className="mb-2 text-sm font-semibold text-foreground">
             <PredictChip />
             Edge {pending.edge} (bit {pending.edge + 1} of {n}): what does the always_comb compute?
@@ -574,7 +661,7 @@ function DetectorStepper({ preset, className }: { preset?: string; className?: s
       ) : null}
 
       {!seedsOff && grade && focusEdge !== null && review === null ? (
-        <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm" data-testid="fsm-feedback">
+        <div className={cn("space-y-2 rounded-xl border border-fig-generic bg-card p-3 text-sm", cardRim)} data-testid="fsm-feedback">
           <Verdict ok={grade.predicted ? grade.nextCorrect && grade.detectedCorrect : null}>{grade.headline}</Verdict>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
             {grade.sentences.map((s) => (
@@ -619,7 +706,7 @@ function DetectorStepper({ preset, className }: { preset?: string; className?: s
       ) : null}
 
       {review !== null && focus ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/[0.06] p-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-fig-cyan/60 bg-fig-cyan-fill p-2 text-sm">
           <span>Reviewing: {describeDetectorEdge(focus)}</span>
           <button type="button" className={btn} onClick={() => setReview(null)}>
             Back to stepping

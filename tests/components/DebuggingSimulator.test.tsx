@@ -65,4 +65,22 @@ describe("DebuggingSimulator (hang triage)", () => {
     fireEvent.click(screen.getByRole("button", { name: /is_grabbed/ }));
     expect(screen.getByText(/current_grabber\(\) = uvm_test_top\.env\.agt\.sqr\.irq_seq/)).toBeInTheDocument();
   });
+
+  it("declares one focal part, moved by the state: the symptom line, the owner's faulty line, then the verdict", () => {
+    const { container } = render(<DebuggingSimulator scenario="all" />);
+    const focal = () => [...container.querySelectorAll("[data-fig-focus]")];
+    expect(focal()).toHaveLength(1);
+    expect(focal()[0]).toHaveAttribute("data-fig-focus", "symptom");
+    expect(focal()[0]).toHaveTextContent("[PH_TIMEOUT] Explicit timeout of 1000 hit");
+    fireEvent.click(screen.getByRole("radio", { name: "The test passes in 0 ns" }));
+    expect(focal()).toHaveLength(1);
+    expect(focal()[0]).toHaveTextContent("UVM Report Summary");
+    fireEvent.click(screen.getByRole("button", { name: "uvm_test_top (the test)" }));
+    expect(focal()).toHaveLength(1);
+    expect(focal()[0]).toHaveAttribute("data-fig-focus", "fault-line");
+    expect(within(focal()[0] as HTMLElement).getByText("The owner's code")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: /Add a 100 ns drain time/ }));
+    expect(focal()).toHaveLength(1);
+    expect(focal()[0]).toHaveAttribute("data-fig-focus", "verdict");
+  });
 });

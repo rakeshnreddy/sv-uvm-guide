@@ -272,7 +272,25 @@ function lastKey(steps: SqrStep[], index: number, field: "seqCode" | "drvCode"):
   return undefined;
 }
 
-export function QueueChips({ queue, lockList }: { queue: QueueEntryView[]; lockList: string[] }) {
+// Figure look (DESIGN.md section 14): lit objects in their role's hue, neutral glass for parts with no role.
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part sits higher: shadow offset 7 instead of 3. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const cyanFull = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+/** A part at rest takes 40% of its hue's body alphas. */
+const cyanRest = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+const roseRest = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const emeraldFull = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
+const amberRest = "bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const indigoRest = "bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+
+/** `look="fig"` draws the part in the figure look; without it the part renders exactly as before. */
+type SharedLook = "fig";
+
+export function QueueChips({ queue, lockList, look }: { queue: QueueEntryView[]; lockList: string[]; look?: SharedLook }) {
+  if (look === "fig") return <QueueChipsFig queue={queue} lockList={lockList} />;
   return (
     <div className="space-y-1.5">
       <p className="text-label text-muted-foreground">Arbitration queue (front → back)</p>
@@ -308,8 +326,55 @@ export function QueueChips({ queue, lockList }: { queue: QueueEntryView[]; lockL
   );
 }
 
-export function UvmLog({ lines, label = "UVM log" }: { lines: UvmLogLine[]; label?: string }) {
+/**
+ * The arbitration queue in the figure look: a request or a lock is neutral glass (told apart by its word), and an
+ * entry the lock list blocks is a dashed rose outline with its "blocked" mark.
+ */
+function QueueChipsFig({ queue, lockList }: { queue: QueueEntryView[]; lockList: string[] }) {
   return (
+    <div className="space-y-1.5">
+      <p className="text-label text-muted-foreground">Arbitration queue (front → back)</p>
+      {queue.length === 0 ? (
+        <p className="text-xs text-muted-foreground">empty</p>
+      ) : (
+        <ol className="flex flex-wrap gap-1.5" aria-label="Arbitration queue, front first">
+          {queue.map((e, i) => {
+            const blocked = lockList.length > 0 && !lockList.includes(e.seqId);
+            return (
+              <li
+                key={`${e.kind}-${e.seqId}-${i}`}
+                className={cn(
+                  "rounded-md border px-1.5 py-0.5 font-mono text-xs text-foreground [font-variant-ligatures:none]",
+                  blocked ? ["border-dashed border-fig-rose", roseRest] : ["border-fig-generic", quietBody],
+                  rim,
+                )}
+              >
+                {e.kind === "LOCK" ? (e.grab ? "⚑ GRAB " : "🔒 LOCK ") : "REQ "}
+                {e.seqId} p{e.priority}
+                <span className="text-muted-foreground"> @{e.queuedAt}</span>
+                {blocked ? <span className="ml-1 text-fig-rose-text">⊘ blocked</span> : null}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <p className="text-xs text-muted-foreground">
+        lock_list:{" "}
+        <span className="font-mono text-foreground [font-variant-ligatures:none]">{lockList.length ? lockList.map((id) => `🔒 ${id}`).join(", ") : "empty"}</span>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The UVM log in the figure look: the same always-dark code screen, recessed in a well that reaches 8 px past it on
+ * each side and 4 px above and below; the negative margins take that room back, so nothing reflows. The margins
+ * only hold where the parent spaces its children with `gap` (a `space-y-*` parent overrides the top margin).
+ */
+const logWell = "-mx-2 -my-1 rounded-2xl px-2 py-1 bg-[hsl(var(--fig-well))]";
+
+export function UvmLog({ lines, label = "UVM log", look }: { lines: UvmLogLine[]; label?: string; look?: SharedLook }) {
+  const screen = (
     <figure className="overflow-hidden rounded-xl border border-border/70 bg-code-surface text-code-foreground">
       <figcaption className="border-b border-code-border px-3 py-1.5 text-label text-code-muted">{label}</figcaption>
       {lines.length === 0 ? (
@@ -331,6 +396,7 @@ export function UvmLog({ lines, label = "UVM log" }: { lines: UvmLogLine[]; labe
       )}
     </figure>
   );
+  return look === "fig" ? <div className={logWell}>{screen}</div> : screen;
 }
 
 function statusGlyph(status: string): string {
@@ -341,12 +407,20 @@ function statusGlyph(status: string): string {
   return "○";
 }
 
+/**
+ * A call that carries the transaction item itself (data flow, indigo): the item handed to the sequencer
+ * (send_request), the item handed to the driver, and a response.
+ */
+function carriesItem(m: { from: Lane; to: Lane; label: string }): boolean {
+  return m.label.startsWith("send_request(") || m.label.startsWith("rsp(") || (m.from === "sqr" && m.to === "drv");
+}
+
 function MessageChart({ steps, index }: { steps: SqrStep[]; index: number }) {
   const rows = steps.slice(0, index + 1).filter((s) => s.message);
   const recent = rows.slice(-7);
   return (
-    <div className="rounded-xl border border-border bg-card p-3">
-      <div className="grid grid-cols-3 gap-1 border-b border-border/60 pb-1 text-center text-label text-muted-foreground">
+    <div className="rounded-xl border border-fig-generic bg-[hsl(var(--fig-well))] p-3 shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow))]">
+      <div className="grid grid-cols-3 gap-1 border-b border-fig-generic pb-1 text-center text-label text-muted-foreground">
         <span>Sequence</span>
         <span>Sequencer</span>
         <span>Driver</span>
@@ -363,13 +437,18 @@ function MessageChart({ steps, index }: { steps: SqrStep[]; index: number }) {
             const hi = Math.max(a, b);
             const forward = b > a;
             const current = s.index === recent[recent.length - 1]?.index;
+            const item = carriesItem(m);
             return (
               <li key={s.index} className="grid grid-cols-3 gap-1 text-xs">
                 <span
                   style={{ gridColumn: lo === hi ? `${lo} / ${lo + 1}` : `${lo} / ${hi + 1}` }}
                   className={cn(
                     "flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono [font-variant-ligatures:none]",
-                    current ? "border-cyan-500 bg-cyan-500/15 text-foreground" : "border-border/60 text-muted-foreground",
+                    current
+                      ? ["border-fig-cyan text-foreground", cyanFull, rim]
+                      : item
+                        ? ["border-fig-indigo text-fig-indigo-text", indigoRest, rim]
+                        : ["border-fig-generic text-muted-foreground", quietBody, rim],
                   )}
                 >
                   <span className="sr-only">
@@ -386,6 +465,39 @@ function MessageChart({ steps, index }: { steps: SqrStep[]; index: number }) {
           })}
         </ol>
       )}
+    </div>
+  );
+}
+
+/**
+ * SEQ, SQR and DRV are testbench parts: an amber role tag (amber = testbench), told apart by its word and position.
+ * 11 px (it was 9 px); its 17 px line keeps the title line at the height the 9 px tag gave it.
+ */
+const laneTag = "mr-1 rounded-full border border-fig-amber px-1.5 text-[11px] leading-[17px] text-fig-amber-text";
+
+/**
+ * active: executing now (cyan, focal); error: the part that reports a protocol error now (rose, focal);
+ * active-rest / error-rest: the same once the verdict is focal, or a sequence left hung (40%); rest: a testbench
+ * part at rest, an amber object at 40%. A state's hue wins over the role's.
+ */
+type LaneState = "active" | "error" | "active-rest" | "error-rest" | "rest";
+
+function LaneCard({ lane, state, children }: { lane: Lane; state: LaneState; children: React.ReactNode }) {
+  const focal = state === "active" || state === "error";
+  return (
+    <div
+      data-fig-focus={focal ? `${laneNames[lane].toLowerCase()}-${state === "error" ? "error" : "executing"}` : undefined}
+      className={cn(
+        "rounded-xl bg-clip-padding",
+        focal ? ["border-2 p-[11px]", focalRim] : ["border p-3", rim],
+        state === "active" && ["border-fig-cyan", cyanFull],
+        state === "error" && ["border-fig-rose", roseFull],
+        state === "active-rest" && ["border-fig-cyan", cyanRest],
+        state === "error-rest" && ["border-fig-rose", roseRest],
+        state === "rest" && ["border-fig-amber", amberRest],
+      )}
+    >
+      {children}
     </div>
   );
 }
@@ -421,12 +533,21 @@ function HandshakeTrace({
   const seqView = step.sequences[0];
   const logSoFar = steps.slice(0, step.index + 1).flatMap((s) => (s.log ? [s.log] : []));
   const atEnd = playback.index >= steps.length - 1;
+  const failed = outcome.kind !== "complete";
+  /** This step reports a protocol error: the part that acts in it is the part in error. */
+  const erring = step.log?.severity === "ERROR" || step.log?.severity === "FATAL";
+  // The focal part: the part executing now (cyan), or the part in error (rose); once the run is over, the verdict.
+  const laneState = (lane: Lane): LaneState => {
+    if (step.actor === lane) return atEnd ? (erring ? "error-rest" : "active-rest") : erring ? "error" : "active";
+    if (lane === "seq" && atEnd && failed && seqView.status.startsWith("wait")) return "error-rest";
+    return "rest";
+  };
 
   return (
     <div className="space-y-4">
       {copy.fixLabel ? (
         <label className="flex min-h-10 items-center gap-2 text-sm">
-          <input type="checkbox" checked={fixed} onChange={(e) => setFixed(e.target.checked)} className="h-4 w-4 accent-emerald-500" />
+          <input type="checkbox" checked={fixed} onChange={(e) => setFixed(e.target.checked)} className="h-4 w-4 accent-[hsl(var(--fig-emerald))]" />
           <span>
             Apply the fix: <strong>{copy.fixLabel}</strong>
           </span>
@@ -435,7 +556,7 @@ function HandshakeTrace({
 
       <PlaybackControls playback={playback} stepCount={steps.length} stepNoun="Handshake step" describeStep={(i) => steps[i]?.what ?? ""} />
 
-      <div className="rounded-xl border border-border bg-card p-3" aria-live="polite">
+      <div className={cn("rounded-xl border border-fig-generic p-3", quietBody, rim)} aria-live="polite">
         <p className="text-label text-muted-foreground">
           t = {step.time} ns · step {step.index + 1} of {steps.length}
         </p>
@@ -446,57 +567,59 @@ function HandshakeTrace({
         </p>
       </div>
 
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]">
-        <div className={cn("rounded-xl border p-3", step.actor === "seq" ? "border-cyan-500" : "border-border/70")}>
-          <p className="text-label text-muted-foreground">
-            <span className="mr-1 rounded-full border border-amber-500/60 px-1.5 text-[9px] text-amber-800 dark:text-amber-200">SEQ</span>
-            burst_seq
-          </p>
-          <p className="mt-1 text-sm text-foreground">
-            <span aria-hidden className="mr-1">
-              {statusGlyph(seqView.status)}
-            </span>
-            {seqView.where}
-          </p>
-          {seqLine ? <p className="mt-1 truncate font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">{seqLine.trim()}</p> : null}
-          <p className="mt-1 text-xs text-muted-foreground">response queue: {step.responses.A ?? 0}/8</p>
+      <div data-fig-art="" className="fig-stage !p-0 flex flex-col gap-4">
+        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]">
+          <LaneCard lane="seq" state={laneState("seq")}>
+            <p className="text-label text-muted-foreground">
+              <span className={laneTag}>SEQ</span>
+              burst_seq
+            </p>
+            <p className="mt-1 text-sm text-foreground">
+              <span aria-hidden className="mr-1">
+                {statusGlyph(seqView.status)}
+              </span>
+              {seqView.where}
+            </p>
+            {seqLine ? <p className="mt-1 font-mono text-xs text-muted-foreground [overflow-wrap:anywhere] [font-variant-ligatures:none]">{seqLine.trim()}</p> : null}
+            <p className="mt-1 text-xs text-muted-foreground">response queue: {step.responses.A ?? 0}/8</p>
+          </LaneCard>
+          <LaneCard lane="sqr" state={laneState("sqr")}>
+            <p className="mb-1 text-label text-muted-foreground">
+              <span className={laneTag}>SQR</span>
+              sequencer
+            </p>
+            <QueueChips queue={step.queue} lockList={step.lockList} look="fig" />
+            <p className="mt-1 text-xs text-muted-foreground">
+              request FIFO: <span className={cn("font-mono", step.fifo ? "text-fig-indigo-text" : "text-foreground")}>{step.fifo ? `[${step.fifo}]` : "[ ]"}</span>
+            </p>
+          </LaneCard>
+          <LaneCard lane="drv" state={laneState("drv")}>
+            <p className="text-label text-muted-foreground">
+              <span className={laneTag}>DRV</span>
+              bus_driver
+            </p>
+            <p className="mt-1 text-sm text-foreground">
+              <span aria-hidden className="mr-1">
+                {statusGlyph(step.driver.status)}
+              </span>
+              {step.driver.where}
+            </p>
+            {drvLine ? <p className="mt-1 font-mono text-xs text-muted-foreground [overflow-wrap:anywhere] [font-variant-ligatures:none]">{drvLine.trim()}</p> : null}
+          </LaneCard>
         </div>
-        <div className={cn("rounded-xl border p-3", step.actor === "sqr" ? "border-cyan-500" : "border-border/70")}>
-          <p className="mb-1 text-label text-muted-foreground">
-            <span className="mr-1 rounded-full border border-amber-500/60 px-1.5 text-[9px] text-amber-800 dark:text-amber-200">SQR</span>
-            sequencer
-          </p>
-          <QueueChips queue={step.queue} lockList={step.lockList} />
-          <p className="mt-1 text-xs text-muted-foreground">
-            request FIFO: <span className="font-mono text-foreground">{step.fifo ? `[${step.fifo}]` : "[ ]"}</span>
-          </p>
-        </div>
-        <div className={cn("rounded-xl border p-3", step.actor === "drv" ? "border-cyan-500" : "border-border/70")}>
-          <p className="text-label text-muted-foreground">
-            <span className="mr-1 rounded-full border border-amber-500/60 px-1.5 text-[9px] text-amber-800 dark:text-amber-200">DRV</span>
-            bus_driver
-          </p>
-          <p className="mt-1 text-sm text-foreground">
-            <span aria-hidden className="mr-1">
-              {statusGlyph(step.driver.status)}
-            </span>
-            {step.driver.where}
-          </p>
-          {drvLine ? <p className="mt-1 truncate font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">{drvLine.trim()}</p> : null}
-        </div>
+
+        <MessageChart steps={steps} index={playback.index} />
+
+        <UvmLog lines={logSoFar} look="fig" />
       </div>
-
-      <MessageChart steps={steps} index={playback.index} />
-
-      <UvmLog lines={logSoFar} />
 
       {atEnd ? (
         <p
+          data-fig-focus={failed ? "handshake-failure" : "handshake-complete"}
           className={cn(
-            "rounded-lg border px-3 py-2 text-sm font-medium",
-            outcome.kind === "complete"
-              ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-              : "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200",
+            "rounded-lg border-2 bg-clip-padding px-[11px] py-[7px] text-sm font-medium text-foreground",
+            failed ? ["border-fig-rose", roseFull] : ["border-fig-emerald", emeraldFull],
+            focalRim,
           )}
         >
           {outcome.kind === "complete" ? "✓ " : "✕ "}
@@ -535,6 +658,7 @@ export const AnimatedUvmSequenceDriverHandshakeDiagram: React.FC<{ initialPreset
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Sequence, sequencer and driver handshake"
       eyebrow="Synchronized trace"
       title="The sequence ↔ driver handshake"

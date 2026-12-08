@@ -1,11 +1,27 @@
 # Figure review queue
 
-- Last finished lesson · F2B Dynamic Structures, released on 2026-12-06 in checkpoint 38 (`e99453a6`)
-- Last release · checkpoint 38 (2026-12-06): Dynamic Structures in the new look; 18 reviewed Antigravity commits (kit overlap test in CI, the G7 shade-only rule, kit requests in 16 lessons); the figure tracker; 15 more end-to-end spec files in CI; two gate changes (G2 records a reviewer-accepted accessible name; G12 skips a declared strike-through bar)
-- Lesson in progress · F2C index (cloud batch 2, branch `figures/f2c-index-draw`): drawn in the cloud, all 5 jobs drawn on 2026-12-06; not captured on the Mac, not reviewed, not released
-- Also drawn and not reviewed · cloud batch 1 (branch `claude/sleepy-wozniak-ui21rs`): nine shared components in the new look, complete. Status files: `cloud/batch-1-status.md` and `cloud/batch-2-status.md` on those branches
-- Working tree · The main tree is on `curriculum-quality-program`. Counts per lesson and per kind: `figure-tracker.md` (174 of 1796 visuals done, 488 in the old look)
-- Lessons finished in this window · 1 (F2B Dynamic Structures)
+- Last finished lesson · the F2C index (Procedural Code and Flow Control), in checkpoint 39 (the commit titled 'Checkpoint 39'); before it F2B Dynamic Structures, checkpoint 38 (`e99453a6`, 2026-12-06)
+- Last release · checkpoint 39: the F2C index in the new look (cloud batch 2); nine shared components in the new look, 61 embeds in 35 lessons (cloud batch 1); 39 hand-drawn figures in F3A, F3B, F3C, F4B and F4C (cloud batch 3); one sequencer-model text fix; seven Antigravity diagram-spacing commits (KIT-REQUESTS-17 to 22 and 24; 23 withdrawn); the PROJECT_GUIDE rewrite
+- Reviewed · all of the above, independently, on 2026-12-07: 12 reviewers, 54 findings (11 faults, 33 minor, 10 kit notes); every fault fixed and checked closed. Per part: `reports/F2C_Procedural_Code_and_Flow_Control.md`, `cloud/batch-1.md` and `cloud/batch-3.md` (last section of each)
+- Waiting · the Codex commit `edc57d3a` on `codex/backlog-2026-12-07` (KIT-OVERLAP-COMPONENTS-1; flagged by its own reviewer, not reviewed by Claude, not in checkpoint 39); the later passes listed under "Still waiting" below; the remaining backlog task set (about 97 tasks, not started)
+- Working tree · Counts per lesson and per kind: `figure-tracker.md` (200 of 1796 visuals done, 1084 kit-drawn, 137 new look, 375 old look)
+- Lessons finished in this window · 2 (F2B Dynamic Structures, the F2C index)
+
+## Still waiting (after checkpoint 39)
+
+- **Codex lane.** `edc57d3a` (KIT-OVERLAP-COMPONENTS-1) on `codex/backlog-2026-12-07`: its own reviewer flagged it; it needs a Claude review before any merge. No Codex or Antigravity work until the reset on 2026-12-13 (owner, 2026-12-08).
+- **Old-look visuals left for later passes.** The traffic-light `FsmEdgeStepper` in the F2C flow-control sub-lesson; `EventRegionGame`'s sorter mode in F3B; the fixed/open cards figure in F3B (`figure@785`) and the rules cards figure in F3C (`figure@1131`); the interactives and kit figures of F3A, F3B, F3C, F4B and F4C.
+- **Backlog set.** About 97 tasks, not started.
+- **Gate rulings on the re-gate of 2026-12-08 (lead, 2026-12-08).** Each is written in the report it belongs to: the type error (G9) and the 13 missed process-view embeds in `reports/F2C_Procedural_Code_and_Flow_Control.md`; `VIPReuseVisualizer` and `CoverageCrossExplorerVisualizer@931` in `cloud/batch-1.md`; the F3A `always @*` description in `cloud/batch-3.md`. The one ruling with no report of its own: the eight kit diagrams of KIT-REQUESTS-17 to 22 and 24 (two of them in B-AXI-3, `@22` and `@635`), G2: accepted. Only `gapX`, `cellWidth` and `gapY` changed; G2 counts those props as prose; an independent reviewer checked each rendered diagram at four widths in both themes on 2026-12-07.
+- **Follow-ups from the re-gate** (not part of checkpoint 39):
+  - The capture tool's shot of an element taller than the viewport gives tiled frames and blocks a long page for about 25 s.
+  - The gate's word collector should skip subtrees that are not rendered (`display: none`).
+  - G2 should not count layout props of kit diagrams (`gapX`, `cellWidth`, `gapY`) as prose.
+  - The heights tool should fail fast when `--lessons` lacks the tier path.
+  - A G1 exception for the two `EventRegionGame` quiz embeds in F3B when that lesson gets a whole-lesson gate.
+  - Kit text under 11 px at desktop width (a kit-wide decision).
+  - The gate's KNOWN line prints "undefined" for G1 entries.
+  - Heights: `InterviewQuestionPlayground` on the I-SV-3B index at phone width is 27 px shorter than reserved; not a component or lesson of this work.
 
 Checkpoint 32 is in `origin/curriculum-quality-program` at `669f7d7b`.
 
@@ -221,6 +237,20 @@ things changed so that the gates pass. Light `--fig-cyan` went from 34% to 33.5%
 value at 390 dark went up to 2.72:1 and was acknowledged again at that value. The unchanged "tape-out" label in
 `ShiftLeftTimeline` got two exception rows, because it is now measured at a different sub-pixel position. 22
 exception rows for the old cost chart were no longer used and were removed.
+
+**Kit notes from the checkpoint 39 review (2026-12-07).** Listed here once; the three report sections point here.
+Not faults of the lessons; they go to the kit backlog.
+
+- F1.3 (F2C visual 5): kit timing figure: the lost-stage × sits above the clock, not on the row the caption names; tick labels 10 px on a phone.
+- F1.4 (F2C visual 4 and every process view): `ValueChip` draws an `int` holding 0 or 1 as a bit.
+- F2.2 (F2C visuals 18, 26 and the waveform in 19): kit timing waveform: phone labels under 11 px, crowded state labels.
+- F2.3 (F2C visual 14): the kit tree cannot raise the caption's focal part among parts in a state.
+- F2.4 (F2C visual 20): kit sequence diagram: faint amber call lines in light mode, labels cut on a phone.
+- F3.4 (F2C visual 18 and the waveform in 19, `CycleWaveform`): at 390 bus labels clipped, text under 11 px, faint grid.
+- F4.5 (`ConstraintSolverExplorer`, `ConstraintSolverHeatmapVisualizer`): the prediction card is still in literal palette colours.
+- F6.2 (`AnalysisBroadcastVisualizer` call trace, @407 and @473): still the kit's block diagram; about 6 px text and cut off on a phone.
+- F10.4 (`AnalysisBroadcastVisualizer`, `VIPReuseVisualizer`, F2C visuals 14 and 15): resting kit parts drawn at full role strength.
+- F10.5 (every interactive with a prediction): the prediction card's frame wraps the revealed drawing, a box inside a box.
 
 **Open after the kit fixes.** One line each:
 

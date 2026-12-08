@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDetailsForEmptyEmbeds } from "../../scripts/figure-gates/browser.cjs";
 import {
+  addedPaints,
   changedLineColours,
   changedLineMap,
   classifyLineColours,
@@ -497,4 +498,56 @@ it("accepts a changed accessible name in an interactive embed only where a revie
   expect(onlyAcceptedNames({ ...renamed, aria: [...renamed.aria, [["aria-hidden", "true"]]] }, was, accepted)).toBe(false);
   expect(onlyAcceptedNames({ ...was, aria: [[["aria-label", "Lab"]], [["aria-checked", "true"]]] }, was, accepted)).toBe(false);
   expect(onlyAcceptedNames(undefined, was, accepted)).toBe(false);
+});
+
+it("accepts a drawing string split into tspans only where a reviewer recorded it and the joined words are unchanged", async () => {
+  const base = await inspectSource(draw('<text>{"All enabled, no order"}</text><text>{"end"}</text>'));
+  const split = await inspectSource(draw('<text><tspan>{"All enabled, "}</tspan><tspan>{"no order"}</tspan></text><text>{"end"}</text>'));
+  const reworded = await inspectSource(draw('<text><tspan>{"All enabled, "}</tspan><tspan>{"no orders"}</tspan></text><text>{"end"}</text>'));
+  const seen: string[] = [];
+  const accept = (figure: string, element: string, value: string) => {
+    seen.push(`${figure}|${element}|${value}`);
+    return element === "composition 1: words[0]" && value === "All enabled, ";
+  };
+  expect(compareWords(base, split)).toHaveLength(1);
+  expect(compareWords(base, split, accept)).toEqual([]);
+  expect(seen).toEqual(["figure|composition 1: words[0]|All enabled, "]);
+  expect(compareWords(base, reworded, accept)).toHaveLength(1);
+  expect(compareWords(base, split, () => false)).toHaveLength(1);
+});
+
+it("G7 reports only the literal paints a lesson visual did not have in the base", () => {
+  const before = '<div className="bg-emerald-100 text-amber-700">\n<span className="bg-emerald-100" /></div>';
+  const moved = "\n\n" + before;
+  expect(addedPaints(moved, before).added).toEqual([]);
+  expect(addedPaints(moved, before).kept).toHaveLength(3);
+  const more = before.replace("<span", '<span data-x="1" className="text-rose-500" /><span');
+  expect(addedPaints(more, before).added.map((m: { token: string }) => m.token)).toEqual(["text-rose-500"]);
+  const third = before.replace("<span", '<i className="bg-emerald-100" /><span');
+  expect(addedPaints(third, before).added.map((m: { token: string }) => m.token)).toEqual(["bg-emerald-100"]);
+  expect(addedPaints(before, null).added).toHaveLength(3);
+});
+
+it("G1 drops an old-look visual only where a reviewer exception names it", async () => {
+  const { matchException, oldLooks } = await import("../../scripts/figure-gates/released.cjs");
+  const exception = { gate: "G1", lesson: "F2C", base: "b", figure: "EventRegionGame", line: 415, value: "old" };
+  const view = (theme: string) => ({ theme, rows: [
+    { name: "EventRegionGame", line: 415, look: "old" },
+    { name: "EventRegionGame", line: 1642, look: "old" },
+    { name: "ForkJoinVisualizer", line: 478, look: "new" },
+  ] });
+  const matrix = [view("dark"), view("light")];
+  const asked: number[] = [];
+  const acknowledged = (row: { name: string; line: number }) => {
+    asked.push(row.line);
+    return Boolean(matchException([exception], {
+      gate: "G1", lesson: "F2C", bases: ["b"], finding: { figure: row.name, line: row.line }, value: "old",
+    }));
+  };
+  expect(oldLooks(matrix)).toEqual(["EventRegionGame @415", "EventRegionGame @1642"]);
+  expect(oldLooks(matrix, acknowledged)).toEqual(["EventRegionGame @1642"]);
+  expect(asked).toEqual([415, 1642]);
+  expect(matchException([exception], {
+    gate: "G1", lesson: "F2C", bases: ["other"], finding: { figure: "EventRegionGame", line: 415 }, value: "old",
+  })).toBeNull();
 });

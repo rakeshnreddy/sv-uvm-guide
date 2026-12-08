@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ARB_MODES,
   arbitrationScenario,
   buildHookTrace,
   childHookSequence,
@@ -8,13 +9,19 @@ import {
   DEFAULT_DRIVER,
   driverSource,
   firstContestedDecision,
+  fixedHandshakeScenario,
   handshakeScenario,
   runVirtualSequence,
   sampleDecisionWinners,
   simulateSequencer,
+  type ArbitrationPresetId,
+  type ChildStartStyle,
+  type DriverCompletion,
+  type HandshakePresetId,
   type SeqOp,
   type SequencerScenario,
   type SequenceSpec,
+  type VseqDispatch,
 } from "@/lib/uvm-sequencer-model";
 
 const items = (n: number): SeqOp[] => Array.from({ length: n }, () => ({ kind: "item" as const }));
@@ -317,5 +324,121 @@ describe("uvm-sequencer-model: virtual sequence corner case", () => {
     const run = runVirtualSequence({ dispatch: "fork_join_none", dataHandleAssigned: false });
     expect(run.outcome.kind).toBe("killed");
     expect(run.events.some((e) => e.what.includes("also null"))).toBe(true);
+  });
+});
+
+/**
+ * Every string anywhere in a model result that shows a missing value
+ * ("undefined" or "NaN" interpolated into learner-facing text), with its path.
+ */
+function missingValueText(value: unknown, path: string): string[] {
+  if (typeof value === "string") return /\b(?:undefined|NaN)\b/.test(value) ? [`${path}: ${value}`] : [];
+  if (Array.isArray(value)) return value.flatMap((v, i) => missingValueText(v, `${path}[${i}]`));
+  if (value !== null && typeof value === "object") return Object.entries(value).flatMap(([k, v]) => missingValueText(v, `${path}.${k}`));
+  return [];
+}
+
+describe("uvm-sequencer-model: no trace text shows a missing value", () => {
+  const HANDSHAKE_PRESETS: HandshakePresetId[] = ["basic", "responses", "missing_item_done", "double_get", "rsp_no_id", "rsp_overflow", "response_hang"];
+  const ARBITRATION_PRESETS: ArbitrationPresetId[] = ["fifo", "strict_fifo", "weighted", "lock", "forgot_unlock", "grab_vs_lock"];
+  const START_STYLES: ChildStartStyle[] = ["start_with_parent", "uvm_do", "start_no_parent"];
+  const DISPATCHES: VseqDispatch[] = ["ordered", "fork_join", "fork_join_none"];
+
+  it("basic handshake: at the item_done() step the driver lane still names the item it drove (was 'driving undefined until t = undefined ns')", () => {
+    const run = simulateSequencer(handshakeScenario("basic"));
+    const done = run.steps.find((s) => s.drvCode === "item_done");
+    expect(done?.what).toBe("item_done(): A1 leaves the request FIFO; A's finish_item() returns.");
+    expect(done?.time).toBe(10);
+    expect(done?.driver).toEqual({ status: "driving", where: "driving A1 until t = 10 ns", item: "A1" });
+    // The driver's loop is back in get_next_item() by the next step.
+    expect(run.steps[(done?.index ?? 0) + 1].driver).toEqual({ status: "get", where: "blocked in get_next_item(): waiting for an item" });
+  });
+
+  it("a driver that is 'driving' always has an item, in every handshake preset", () => {
+    for (const id of HANDSHAKE_PRESETS) {
+      for (const scenario of [handshakeScenario(id), fixedHandshakeScenario(id)]) {
+        for (const step of simulateSequencer(scenario).steps) {
+          if (step.driver.status === "driving") expect(step.driver.item, `${id} step ${step.index + 1}: ${step.what}`).toMatch(/^A\d+$/);
+        }
+      }
+    }
+  });
+
+  it.each(HANDSHAKE_PRESETS)("handshake preset %s, with and without its fix applied", (id) => {
+    expect(missingValueText(simulateSequencer(handshakeScenario(id)), id)).toEqual([]);
+    expect(missingValueText(simulateSequencer(fixedHandshakeScenario(id)), `${id} (fixed)`)).toEqual([]);
+  });
+
+  it("every driver completion style, with and without set_id_info and the double get", () => {
+    const completions: DriverCompletion[] = ["item_done", "item_done_rsp", "put_response", "none"];
+    for (const completion of completions) {
+      for (const setIdInfo of [true, false]) {
+        for (const doubleGet of [false, true]) {
+          const scenario: SequencerScenario = {
+            ...handshakeScenario("responses"),
+            driver: { ...DEFAULT_DRIVER, completion, setIdInfo, doubleGet },
+            maxTimeNs: 60,
+          };
+          expect(missingValueText(simulateSequencer(scenario), `${completion} setIdInfo=${setIdInfo} doubleGet=${doubleGet}`)).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it.each(ARBITRATION_PRESETS)("arbitration preset %s under every arbitration mode (SequencerArbitrationSandbox)", (id) => {
+    for (const mode of ARB_MODES) {
+      for (const seed of [1, 2, 3]) {
+        expect(missingValueText(simulateSequencer({ ...arbitrationScenario(id), mode, seed }), `${id} ${mode} seed ${seed}`)).toEqual([]);
+      }
+    }
+  });
+
+  it("edited arbitration scenarios: every lock/grab shape on each of three sequences", () => {
+    const shapes: SeqOp[][] = [
+      items(1),
+      [{ kind: "lock" }, ...items(1), { kind: "unlock" }],
+      [{ kind: "lock" }, ...items(1), { kind: "wait", ns: 20 }],
+      [{ kind: "grab" }, ...items(1), { kind: "wait", ns: 20 }, { kind: "ungrab" }],
+      [{ kind: "grab" }],
+    ];
+    for (const a of shapes) {
+      for (const b of shapes) {
+        for (const c of shapes) {
+          for (const mode of ARB_MODES) {
+            const scenario: SequencerScenario = { mode, seed: 1, driver: { ...DEFAULT_DRIVER }, sequences: [seq("A", 100, 0, a), seq("B", 300, 1, b), seq("C", 100, 2, c)] };
+            expect(missingValueText(simulateSequencer(scenario), `${mode} ${JSON.stringify([a, b, c])}`)).toEqual([]);
+          }
+        }
+      }
+    }
+  });
+
+  it("start hook traces for every child start style (UvmSequenceHierarchyVisualizer)", () => {
+    for (const write of START_STYLES) {
+      for (const read of START_STYLES) {
+        for (const itemDetail of [false, true]) {
+          for (const rootLocks of [false, true]) {
+            const trace = buildHookTrace({
+              root: "top_seq",
+              children: [
+                { name: "write_seq", style: write, items: 1 },
+                { name: "read_seq", style: read, items: 1 },
+              ],
+              itemDetail,
+              rootLocks,
+            });
+            expect(missingValueText(trace, `${write}/${read} itemDetail=${itemDetail} rootLocks=${rootLocks}`)).toEqual([]);
+          }
+        }
+      }
+    }
+  });
+
+  it("virtual sequence runs for every dispatch, with and without the data handle (VirtualSequencerExplorer)", () => {
+    for (const dispatch of DISPATCHES) {
+      for (const dataHandleAssigned of [true, false]) {
+        expect(missingValueText(runVirtualSequence({ dispatch, dataHandleAssigned }), `${dispatch} assigned=${dataHandleAssigned}`)).toEqual([]);
+      }
+    }
   });
 });

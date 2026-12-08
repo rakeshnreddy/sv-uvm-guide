@@ -52,6 +52,20 @@ function matchException(exceptions, { gate, lesson, bases, finding, value }) {
   ) || null;
 }
 
+// G1's old-look visuals as "name @line", once each. `acknowledged(row)` is asked
+// once per visual: a reviewer's G1 exception (gate, lesson, base, figure,
+// line, value "old") removes that one visual and no other.
+/**
+ * @param {(row: { name: string, line: number }) => boolean} [acknowledged]
+ */
+function oldLooks(matrix, acknowledged = () => false) {
+  const rows = new Map();
+  for (const view of matrix)
+    for (const row of view.rows)
+      if (row.look === "old") rows.set(row.name + " @" + (row.line || "DOM"), row);
+  return [...rows].filter(([, row]) => !acknowledged(row)).map(([name]) => name);
+}
+
 // True when two captures of one embed's words differ only in accessible-name
 // values that a reviewer accepted (for example a region renamed so that two
 // embeds of one component stop sharing a name). `accepted(attribute, value)`
@@ -96,4 +110,4 @@ function writeReleasedBaseline(file, { lesson, base, head, gates, findings, deci
   return true;
 }
 
-module.exports = { matchException, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline };
+module.exports = { matchException, oldLooks, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline };

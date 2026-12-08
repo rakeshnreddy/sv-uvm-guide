@@ -3,74 +3,68 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: the stop on 2026-12-06 (current)
+## Start here: the stop after checkpoint 39, 2026-12-08 (current)
 
 The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
 
-**Usage.** The week started at 7% all-models and 13% Fable. It stood at 19% and 34% at 08:30 Pacific on
-2026-12-06, 44% and 54% at 17:15, and 53% and 66% at 20:10, when the work stopped. The line was 50% all-models, so
-the week ended 3 points over it: the closing of checkpoint 38 was planned at 1 to 2 points and, together with the
-two cloud batches finishing, took 9. Nothing more starts this week without the owner's word.
-Cloud sessions draw on the same weekly limit. Count a cloud batch as spending before it starts; it cannot be
-stopped or messaged from the lead session. With less than about 8 points of room, do not start a release from a
-long-context lead session: script it end to end, or run it in a fresh session.
+**Usage.** The week of 2026-12-06 ended its planned work at 53% all-models (line 50%). The owner then let the
+checkpoint 39 review run: its workflow of 37 agents was planned at 7M tokens and took the all-models meter from
+59% to 73%. At 01:10 on 2026-12-08 the meters read 73% all-models and 83% Fable. The lead's stop line was 65% and
+was overrun. The owner's other projects share the same limit. The next reset is 2026-12-13 05:00 UTC. Nothing more
+starts this week without the owner's word.
+Cloud sessions draw on the same weekly limit; count a cloud batch as spending before it starts.
 
-**Live: checkpoint 38, `e99453a6`** (CI run 47732616314 green). The laptop hibernated during the CI wait, which
-broke the release script's watch, so `main` was moved by hand after the run was confirmed green.
-- Dynamic Structures (the F2B index) in the new look: 27 of 31 visuals redrawn, 4 kit-drawn. Four independent
-  reviewers upheld the drawers' 65 decisions and raised 20 findings; the fixes, the lead's rulings and the gate
-  results are in `docs/planning/site-design-refresh-2026-11-10/reports/F2B_Dynamic_Structures.md` (last section).
-- The first 18 Antigravity commits, reviewed by Claude: the kit overlap test in CI, the G7 shade-only rule (with
-  Claude's fix), kit requests in 16 lessons. One of them was partly undone: the second-bench diagram of I-UVM-3C
-  keeps its released width, because the wider one cut the scoreboard off at desktop.
-- The figure tracker (`scripts/figure-tracker.cjs`, `figure-tracker.md`): 174 of 1796 visuals done, 488 old look.
-- End-to-end tests: 25 spec files run in CI (15 added). `docs/curriculum-quality/e2e-specs-2026-12-06.md`.
-- Gate: G2 records a reviewer-accepted accessible name of an interactive; G12 skips a bar declared with
-  `data-fig-strike`.
-- Measured cost of the Dynamic Structures review and fixes: 3.0M worker tokens (13 agents), then about 25 lead
-  turns for the rulings, the candidate and the release.
+**Lanes until the reset (owner, 2026-12-08).** Claude models only: no Codex and no Antigravity work until
+2026-12-13.
 
-**Drawn in the cloud, not reviewed, not released.** A cloud session sends no end note and cannot be messaged;
-read its branch.
-- Batch 1, branch `claude/sleepy-wozniak-ui21rs` (cut from `74244ead`): nine shared components in the new look.
-  Complete: all nine are committed and its own type check passes. Status: `docs/planning/site-design-refresh-2026-11-10/cloud/batch-1-status.md`
-  on that branch.
-- Batch 2, branch `figures/f2c-index-draw` (cut from `figures/f2c-index` at `f233a78a`): the F2C index, 26
-  visuals in 5 jobs. All five are drawn; it was still in its own closing checks at 19:50 Pacific. Status: `cloud/batch-2-status.md` on that branch.
-- Batch 3 (39 hand-drawn figures in F3A, F3B, F3C, F4B and F4C) is proposed and not started.
-- The cloud browser is a newer Chromium than the project's. Every capture and gate result from the cloud is
-  taken again on the Mac before review.
+**Live: checkpoint 39 (the commit titled 'Checkpoint 39').** Before it, checkpoint 38 (`e99453a6`).
+- The F2C index (Procedural Code and Flow Control) in the new look: cloud batch 2. The lesson is finished.
+- Nine shared components in the new look, 61 embeds in 35 lessons: cloud batch 1.
+- 39 hand-drawn figures in F3A, F3B, F3C, F4B and F4C: cloud batch 3.
+- One sequencer-model text fix; seven reviewed Antigravity diagram-spacing commits (KIT-REQUESTS-17 to 22 and 24;
+  23 withdrawn after review); the reviewed PROJECT_GUIDE rewrite of sections 4 to 11.
+- Independent review on 2026-12-07: 12 reviewers, 54 findings (11 faults, 33 minor, 10 kit notes). Every fault
+  was fixed and checked closed. Per part: the last section of
+  `docs/planning/site-design-refresh-2026-11-10/reports/F2C_Procedural_Code_and_Flow_Control.md`,
+  `cloud/batch-1.md` and `cloud/batch-3.md` in that folder; the kit notes are in `REVIEW-QUEUE.md`.
+- Gate: G1 takes a recorded exception (the F2C game's opening view); G7 compares a lesson visual's literal paints
+  with the same visual in the base; G2 accepts a recorded string split whose joined words are unchanged.
+- Re-gate of 2026-12-08: the lead ruled on every failure before the release (rulings in the three report sections;
+  the kit-diagram ruling and the follow-up list in `REVIEW-QUEUE.md`, "Still waiting"). The type error is fixed and
+  `CoverageCrossExplorerVisualizer@931` has its focal-part reason recorded.
+- The figure tracker: 200 of 1796 visuals done, 1084 kit-drawn, 137 new look, 375 old look.
 
-**Other lanes.**
-- Antigravity, branch `antigravity/backlog-2026-12-04`: the commits after the first 18 (KIT-REQUESTS-17 to 24
-  and the later tasks; 27 of 31 tasks done at the last look) are not reviewed. The next task set
-  (`agy-backlog-tasks-2026-12-06.json`, 95 tasks: kit focal parts and overlap coverage) is not launched; the
-  command is in `agy-backlog-2026-12-06.md`.
-- Codex is out of usage until 2026-12-10 01:49 Pacific. Its driver `codex-figures.py` passes its self-tests and
-  has not drawn a real figure yet.
+**Cost lesson.** The review used far more than its plan (7M tokens planned; 14 points of the all-models meter).
+Its checkers had no hard budget and the unattended workflow had no token ceiling. Give every checker a hard
+budget, give every unattended workflow a token ceiling that stops it, and read the meter at each stage boundary.
 
-**Next, in order** (planned costs from this week's measurements):
-1. F2C index to live: fetch batch 2, take the captures and the full gate on the Mac (scripts), review with two
-   lenses, fix, gate, release. About 3M worker tokens.
-2. Batch 1 to live: gate each component with `--only` in the lessons that embed it and capture them (scripts),
-   one review per component group, fix, release. About 2M worker tokens.
-3. Review the Antigravity commits after the first 18, then launch its next task set.
-4. Start cloud batch 3 when the owner says so.
-5. A released gate baseline for Operators and Expressions and for Dynamic Structures; the 21 px tablet finding
-   in F1B; the first real figure through the Codex driver.
-6. The rest of `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md`.
+**Waiting, not in checkpoint 39.**
+- Codex: `edc57d3a` on `codex/backlog-2026-12-07` (KIT-OVERLAP-COMPONENTS-1). Its own reviewer flagged it; Claude
+  has not reviewed it.
+- Old-look visuals left for later passes: the traffic-light `FsmEdgeStepper` in the F2C flow-control sub-lesson;
+  `EventRegionGame`'s sorter mode in F3B; the fixed/open cards figure in F3B and the rules cards figure in F3C; the
+  interactives and kit figures of the five Part C lessons.
+- The remaining backlog task set, about 97 tasks: not started.
+
+**Next, in order.**
+1. The follow-ups from the re-gate of 2026-12-08 (list in `REVIEW-QUEUE.md`, "Still waiting"). Claude only.
+2. Review `edc57d3a` (Claude), then decide whether it goes in.
+3. After the reset, and only with the owner's word on the lanes: the backlog set, then the later passes above, by
+   kind as in `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md`. Each stage states its planned
+   cost and has a hard ceiling.
+4. Released gate baselines for Operators and Expressions and Dynamic Structures; the 21 px tablet finding in F1B.
 
 **Open items.**
-- `TASKS.md` rows this release closes, waiting for the owner's edit: 6 (E2E-NON-CI), 8 (KIT-OVERLAP-CI),
-  17 (GATE-G7-SHADE-ONLY); 9 (KIT-REQUESTS) in part: 16 of 24 lessons, and in I-UVM-3C the `config_db` label
-  still sits on a container border (it is back in `tests/lib/diagram-kit-known-issues.json`; it needs a via
-  point or a kit placement rule, not a wider diagram).
-- The live site answered some plain requests with HTTP 503 and Cloudflare error 1102 (the Worker passed its
-  resource limit) while an end-to-end run loaded it: about 1 request in 6. This belongs to the owner's Workers
-  plan item.
-- Six notes for the diagram kit from the Dynamic Structures review are in that lesson's report.
-- Branches whose work is in checkpoint 38 and that the owner may delete: `figures/dynamic-structures`,
-  `integrate/agy-batch-1`, `codex/figure-tracker`, `fix/e2e-non-ci`, `release/checkpoint-38-rc`.
+- `TASKS.md` rows waiting for the owner's edit: 10 (PROJECT-GUIDE-4-11) is done in this release; 9
+  (KIT-REQUESTS) is done in part (16 lessons in checkpoint 38, KIT-REQUESTS-17 to 22 and 24 in this one; 23
+  withdrawn, its known issue stays listed); 5
+  (FIGURES-NEW-LOOK) needs its text brought up to date; 6, 8 and 17 from checkpoint 38 are still open in the file.
+- The capture tool shoots an element taller than the viewport through Chromium's beyond-viewport path, which
+  resizes the page to 1x1 and costs about 25 s per shot on a very long page; some of those images come back
+  tiled. Do not judge tiled captures.
+- The live site answered some requests with HTTP 503 under load (Workers plan item, owner).
+- Branches whose work is in checkpoint 39 and that the owner may delete: `release/checkpoint-39-rc`,
+  `figures/f2c-index`, `figures/f2c-index-draw`, `claude/sleepy-wozniak-ui21rs`, `claude/happy-planck-moc1ma`.
 
 ## The stop on 2026-12-04, for the week that started at the reset (superseded by the block above)
 

@@ -62,6 +62,32 @@ function PromptText({ text }: { text: string }) {
   );
 }
 
+/**
+ * The ladder's rungs (DESIGN.md section 14): each a lit plate in its region
+ * family's encoding (visual-language.md section 2), all at rest (40%) until an
+ * answer. Read-only regions are slate and dashed, the active set cyan, Observed
+ * sky (the info hue: the figure tokens have no sky role) and the reactive set
+ * violet. After an answer the correct rung is a full emerald object, raised,
+ * with ✓; a wrong pick a full rose object with ✕; the rest dimmed. No rung is
+ * focal before an answer: marking one would give the answer away.
+ */
+const rungRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const rungRaised = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+const RUNG_REST: Record<RegionFamily, string> = {
+  readOnly:
+    "border-dashed border-fig-slate bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-slate-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  activeSet:
+    "border-fig-cyan bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  observed: "border-info bg-[linear-gradient(180deg,hsl(var(--info)/0.16),hsl(var(--info)/0.05))]",
+  reactiveSet:
+    "border-fig-violet bg-[linear-gradient(180deg,hsl(var(--fig-violet-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-violet-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+};
+const emeraldObject =
+  "border-fig-emerald bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
+const roseObject = "border-fig-rose bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+
+type RegionFamily = (typeof regionGuideById)[RegionId]["family"];
+
 function RegionButton({
   region,
   state,
@@ -81,30 +107,22 @@ function RegionButton({
       onClick={onPick}
       disabled={disabled}
       className={cn(
-        "relative flex min-h-[3.25rem] flex-col items-start rounded-lg border px-3 py-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
+        "relative flex w-full min-h-10 flex-wrap items-baseline gap-x-3 rounded-lg border bg-card py-2 pl-3 pr-8 text-left transition-[filter,opacity] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
         readOnly ? "border-dashed" : "border-solid",
-        guide.family === "reactiveSet"
-          ? "border-violet-500/50 bg-violet-500/[0.06]"
-          : guide.family === "activeSet"
-            ? "border-cyan-500/50 bg-cyan-500/[0.06]"
-            : guide.family === "observed"
-              ? "border-sky-500/50 bg-sky-500/[0.06]"
-              : "border-slate-400/60 bg-slate-500/[0.06]",
-        state === "idle" && "hover:bg-muted",
-        state === "correct" && "border-emerald-500 bg-emerald-500/15",
-        state === "wrong" && "border-rose-500 bg-rose-500/15",
-        state === "dim" && "opacity-50",
+        state === "correct" ? cn(emeraldObject, rungRaised) : state === "wrong" ? cn(roseObject, rungRaised) : cn(RUNG_REST[guide.family], rungRim),
+        state === "idle" && "hover:brightness-110",
+        state === "dim" && "opacity-60",
       )}
     >
-      <span className="text-sm font-semibold text-foreground">{REGION_LABELS[region]}</span>
-      <span className="text-xs leading-tight text-muted-foreground">{guide.tag}</span>
+      <span className="w-24 shrink-0 text-sm font-semibold text-foreground sm:w-28">{REGION_LABELS[region]}</span>
+      <span className="min-w-0 flex-1 text-xs leading-tight text-muted-foreground">{guide.tag}</span>
       {state === "correct" ? (
-        <span className="absolute right-2 top-1.5 text-emerald-700 dark:text-emerald-300" aria-label="correct answer">
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-base font-semibold text-fig-emerald-text" aria-label="correct answer">
           ✓
         </span>
       ) : null}
       {state === "wrong" ? (
-        <span className="absolute right-2 top-1.5 text-rose-700 dark:text-rose-300" aria-label="your answer, incorrect">
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-base font-semibold text-fig-rose-text" aria-label="your answer, incorrect">
           ✕
         </span>
       ) : null}
@@ -157,6 +175,7 @@ function RegionQuiz() {
   return (
     <VisualFrame
       label="Event region game"
+      className="fig-panel"
       eyebrow="Game · retrieval practice"
       title="Event Region Scheduler"
       summary="Place each event on the time-slot ladder. Every answer is computed by the same scheduler model as the F3B and F3C visuals."
@@ -172,7 +191,7 @@ function RegionQuiz() {
           <button
             type="button"
             onClick={() => setStarted(true)}
-            className="inline-flex h-10 items-center rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Start Challenge
           </button>
@@ -191,7 +210,7 @@ function RegionQuiz() {
               const right = q.type === "region" ? REGION_LABELS[q.answer] : "the model's log order";
               return (
                 <li key={q.id} className="flex gap-2">
-                  <span aria-hidden className={a?.correct ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+                  <span aria-hidden className={a?.correct ? "text-fig-emerald-text" : "text-fig-rose-text"}>
                     {a?.correct ? "✓" : "✕"}
                   </span>
                   <span>
@@ -224,16 +243,21 @@ function RegionQuiz() {
           </p>
 
           {question.type === "region" ? (
-            <div role="group" aria-label="Scheduling regions, in time-slot order" className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,140px),1fr))]">
-              {REGION_ORDER.map((region) => (
-                <RegionButton
-                  key={region}
-                  region={region}
-                  disabled={Boolean(current)}
-                  onPick={() => pick(region)}
-                  state={!current ? "idle" : region === question.answer ? "correct" : region === current.picked ? "wrong" : "dim"}
-                />
-              ))}
+            <div className="fig-stage relative rounded-xl bg-[hsl(var(--fig-well))] !px-3 sm:!px-4">
+              {/* The ladder's two rails (structure, decoration only): the rungs run between them, top to bottom in time-slot order. */}
+              <span aria-hidden className="fig-fx pointer-events-none absolute inset-y-2 left-1 w-[3px] rounded-full bg-fig-generic opacity-50 sm:left-1.5" />
+              <span aria-hidden className="fig-fx pointer-events-none absolute inset-y-2 right-1 w-[3px] rounded-full bg-fig-generic opacity-50 sm:right-1.5" />
+              <div role="group" aria-label="Scheduling regions, in time-slot order" className="relative grid gap-1.5">
+                {REGION_ORDER.map((region) => (
+                  <RegionButton
+                    key={region}
+                    region={region}
+                    disabled={Boolean(current)}
+                    onPick={() => pick(region)}
+                    state={!current ? "idle" : region === question.answer ? "correct" : region === current.picked ? "wrong" : "dim"}
+                  />
+                ))}
+              </div>
             </div>
           ) : (
             <div role="group" aria-label="Possible logs" className="grid gap-2">
@@ -244,15 +268,15 @@ function RegionQuiz() {
                   disabled={Boolean(current)}
                   onClick={() => pick(o.id)}
                   className={cn(
-                    "rounded-lg border border-border/70 px-3 py-2 text-left font-mono text-xs [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
-                    !current && "hover:bg-muted",
-                    current && o.correct && "border-emerald-500 bg-emerald-500/15",
-                    current && !o.correct && current.picked === o.id && "border-rose-500 bg-rose-500/15",
-                    current && !o.correct && current.picked !== o.id && "opacity-50",
+                    "rounded-lg border bg-card px-3 py-2 text-left font-mono text-xs [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
+                    !current && ["border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] hover:brightness-110", rungRim],
+                    current && o.correct && [emeraldObject, rungRaised],
+                    current && !o.correct && current.picked === o.id && [roseObject, rungRaised],
+                    current && !o.correct && current.picked !== o.id && ["border-fig-generic opacity-60", rungRim],
                   )}
                 >
-                  {current && o.correct ? <span aria-label="correct answer">✓ </span> : null}
-                  {current && !o.correct && current.picked === o.id ? <span aria-label="your answer, incorrect">✕ </span> : null}
+                  {current && o.correct ? <span className="text-fig-emerald-text" aria-label="correct answer">✓ </span> : null}
+                  {current && !o.correct && current.picked === o.id ? <span className="text-fig-rose-text" aria-label="your answer, incorrect">✕ </span> : null}
                   {o.label}
                 </button>
               ))}
@@ -264,10 +288,10 @@ function RegionQuiz() {
               aria-live="polite"
               className={cn(
                 "space-y-2 rounded-lg border p-3 text-sm",
-                current.correct ? "border-emerald-500/50 bg-emerald-500/10" : "border-rose-500/50 bg-rose-500/10",
+                current.correct ? "border-fig-emerald/60 bg-fig-emerald-fill" : "border-fig-rose/60 bg-fig-rose-fill",
               )}
             >
-              <p className={cn("font-semibold", current.correct ? "text-emerald-800 dark:text-emerald-200" : "text-rose-800 dark:text-rose-200")}>
+              <p className={cn("font-semibold", current.correct ? "text-fig-emerald-text" : "text-fig-rose-text")}>
                 {current.correct
                   ? "Correct!"
                   : question.type === "region"

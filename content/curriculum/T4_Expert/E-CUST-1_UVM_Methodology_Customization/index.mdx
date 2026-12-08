@@ -699,9 +699,9 @@ A traced log excerpt for the first row (uvm-core 2020.3.1 message IDs and texts;
   <ArchitectureDiagram
     title="The three parts of a custom task phase"
     caption="Dashed arrows are execution order and calls; the plain line joins the IMP to its exec_task method. (1) One load_fw_phase_c object, returned by get(). (2) Its exec_task, forked once per component, casts and calls soc_env. (3) One add() puts one load_fw node into uvm_sched after reset."
-    cellWidth={150}
+    cellWidth={144}
     cellHeight={52}
-    gapX={56}
+    gapX={68}
     gapY={36}
     nodes={[
       { id: "rc-imp", label: "load_fw_phase_c", sublabel: "(1) singleton IMP, get()", col: 0, row: 0 },

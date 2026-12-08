@@ -98,6 +98,18 @@ describe("CoverageCrossExplorerVisualizer", () => {
     expect(screen.getAllByText(/✕ Error \(sample \d+\): illegal cross bin addr_x_op\.ill_low_READ/).length).toBeGreaterThan(0);
   });
 
+  it("raises the rarest bin only when it is the one rarest bin", () => {
+    const { container, unmount } = render(<CoverageCrossExplorerVisualizer />);
+    fireEvent.click(screen.getByRole("button", { name: /reveal without predicting/i }));
+    // Uniform stimulus: every cross bin ties at the same probability, so no cell is singled out.
+    expect(container.querySelectorAll('[data-fig-focus="rarest-bin"]')).toHaveLength(0);
+    unmount();
+
+    const biased = render(<CoverageCrossExplorerVisualizer initialStimulus="biased" />);
+    fireEvent.click(screen.getByRole("button", { name: /reveal without predicting/i }));
+    expect(biased.container.querySelectorAll('[data-fig-focus="rarest-bin"]')).toHaveLength(1);
+  });
+
   it("changing the bins re-asks the prediction", () => {
     render(<CoverageCrossExplorerVisualizer />);
     lockIn(/About 25 samples/);

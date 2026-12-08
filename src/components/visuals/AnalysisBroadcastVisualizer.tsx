@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { BlockDiagram, type DiagramEdge, type DiagramNode, type DiagramPort } from "@/components/visual-system/BlockDiagram";
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
@@ -8,6 +8,7 @@ import { PlaybackControls } from "@/components/visual-system/PlaybackControls";
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
+import { FigureDepthDefs, ObjectBody, ObjectGlow, ObjectRim, ObjectShadow, glowFilter, shadowFilter } from "@/components/visual-system/figure-depth";
 import { usePlayback } from "@/components/visual-system/usePlayback";
 import {
   analysisImp,
@@ -50,10 +51,23 @@ const fmt = (t: Record<string, number>) => Object.entries(t).map(([k, v]) => `${
 const NODES: DiagramNode[] = [
   { id: "env", label: "env", kind: "env", x: 10, y: 10, w: 540, h: 240, container: true },
   { id: "agt", label: "agt", sublabel: "bus_agent (mon inside)", kind: "agent", x: 30, y: 100, w: 150, h: 60 },
-  { id: "scb", label: "scb", sublabel: "bus_scoreboard", kind: "scoreboard", x: 360, y: 30, w: 170, h: 50 },
-  { id: "cov", label: "cov", sublabel: "bus_coverage", kind: "subscriber", x: 360, y: 105, w: 170, h: 50 },
-  { id: "log", label: "log", sublabel: "txn_logger", kind: "subscriber", x: 360, y: 180, w: 170, h: 50 },
+  // The subscribers are 214 wide (they were 170), so the imp label at the left edge ("analysis_export", 9 px from the
+  // port) ends before the centred part label starts; the rows, the heights and the drawing's size are as before.
+  { id: "scb", label: "scb", sublabel: "bus_scoreboard", kind: "scoreboard", x: 326, y: 30, w: 214, h: 50 },
+  { id: "cov", label: "cov", sublabel: "bus_coverage", kind: "subscriber", x: 326, y: 105, w: 214, h: 50 },
+  { id: "log", label: "log", sublabel: "txn_logger", kind: "subscriber", x: 326, y: 180, w: 214, h: 50 },
 ];
+
+// Figure look (DESIGN.md section 14): lit objects in their role's hue, neutral glass for parts with no role.
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The focal part sits higher: shadow offset 7 instead of 3. */
+const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
+const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A part at rest takes 40% of its hue's body alphas. */
+const emeraldRest = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+/** A recessed well (containers, screens): the call stack and the timeline sit lower than the panel. */
+const well = "bg-[hsl(var(--fig-well))]";
 
 const CALL_PREDICTION: PredictionOption[] = [
   {
@@ -156,6 +170,7 @@ export default function AnalysisBroadcastVisualizer({ section: initialSection = 
   const [section, setSection] = useState<Section>(initialSection);
   return (
     <VisualFrame
+      className="fig-panel"
       label="Analysis port broadcast"
       eyebrow="Watch it run"
       title="What ap.write(t) really does"
@@ -224,6 +239,10 @@ function CallTrace() {
     state: step.current === imp ? "active" : step.current ? "dim" : "normal",
   }));
   const nodes = NODES.map((n) => ({ ...n, state: step.current?.startsWith(`${n.id}.`) ? ("active" as const) : ("normal" as const) }));
+  // On a call step the kit's active state marks the executing subscriber (raised, in cyan). On the enter and return
+  // steps no part is in a state and the monitor (in agt) is the one running, so it is named as the focal part
+  // (paint only: the kit changes no text or accessible name for it).
+  const focusId = step.current ? null : "agt";
 
   const codeLines: CodeTraceLine[] = [
     { text: "// bus_env::connect_phase", owner: "testbench" },
@@ -250,12 +269,13 @@ function CallTrace() {
             nodes={nodes}
             ports={ports}
             edges={edges}
-            tokens={step.current ? [{ edgeId: step.current, t: 0.75, label: "t", tone: "data" }] : []}
+            tokens={step.current ? [{ edgeId: step.current, t: 0.85, label: "t", tone: "data" }] : []}
             showLegend
+            focusId={focusId}
           />
           <PlaybackControls playback={playback} stepCount={trace.steps.length} stepNoun="Call" describeStep={(i) => trace.steps[i]?.what ?? ""} />
           <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
-            <div className="rounded-xl border border-border bg-card p-3 text-[15px]" aria-live="polite">
+            <div className={cn("rounded-xl border border-fig-generic p-3 text-[15px]", quietBody, rim)} aria-live="polite">
               <p className="mb-1 text-label text-muted-foreground">
                 t = {step.time} ns · step {playback.index + 1} of {trace.steps.length}
               </p>
@@ -268,11 +288,12 @@ function CallTrace() {
                 {step.why}
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-3">
+            <div className={cn("rounded-xl border border-fig-generic p-3", well)}>
               <p className="mb-1 text-label text-muted-foreground">Call stack (one process)</p>
               <ol className="space-y-0.5 font-mono text-xs [font-variant-ligatures:none]" aria-label="Call stack">
                 {step.callStack.map((frame, i) => (
-                  <li key={frame} style={{ paddingLeft: `${i * 10}px` }}>
+                  // The innermost frame is the one executing now (cyan).
+                  <li key={frame} style={{ paddingLeft: `${i * 10}px` }} className={i === step.callStack.length - 1 ? "text-fig-cyan-text" : undefined}>
                     {i > 0 ? "└ " : ""}
                     {frame}
                   </li>
@@ -280,7 +301,7 @@ function CallTrace() {
               </ol>
             </div>
           </div>
-          <div className="rounded-xl border border-border bg-card p-3 text-sm">
+          <div className={cn("rounded-xl border border-fig-generic p-3 text-sm", quietBody, rim)}>
             <p className="font-semibold text-foreground">
               Call order: {trace.order.map((imp) => endpointFullName(TOPO, TOPO.endpoints.find((e) => e.id === imp)!)).join(" → ")}
             </p>
@@ -289,11 +310,11 @@ function CallTrace() {
               <code className="font-mono">connect()</code> calls are in. Treat the order as unspecified: no subscriber may depend on another having seen the item.
             </p>
             <label className="mt-3 flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={mutate} onChange={(e) => setMutate(e.target.checked)} className="size-5 shrink-0 accent-rose-500" />
+              <input type="checkbox" checked={mutate} onChange={(e) => setMutate(e.target.checked)} className="size-5 shrink-0 accent-fig-rose" />
               Bug: cov.write() clears <code className="font-mono">t.data</code> after sampling coverage
             </label>
             <p
-              className={cn("mt-2 font-mono text-xs [font-variant-ligatures:none]", scbSaw.data === TXN.data ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}
+              className={cn("mt-2 font-mono text-xs [font-variant-ligatures:none]", scbSaw.data === TXN.data ? "text-fig-emerald-text" : "text-fig-rose-text")}
               aria-live="polite"
             >
               {scbSaw.data === TXN.data
@@ -350,14 +371,20 @@ function SlowSubscriber() {
           <SegmentedControl label="chk implementation" value={choice} onChange={setChoice} options={SLOW_CHOICES} />
           <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
             <CodeTrace label="chk code" lines={SLOW_CODE[choice]} activeKey={verdict.compiles ? undefined : "bad"} />
+            {/*
+              A compile error is the part in error, so it is the focal part: rose at full strength, a 2 px outline (its
+              padding 1 px less, so the box keeps its size) and the deeper shadow. The FIFO version compiles: an emerald
+              object at rest, and the timeline below carries the focal part.
+            */}
             <div
               aria-live="polite"
+              data-fig-focus={verdict.compiles ? undefined : "compile-error"}
               className={cn(
-                "rounded-xl border p-3 text-sm",
-                verdict.compiles ? "border-emerald-500/50 bg-emerald-500/5" : "border-rose-500/50 bg-rose-500/5",
+                "rounded-xl text-sm",
+                verdict.compiles ? ["border border-fig-emerald p-3", emeraldRest, rim] : ["border-2 border-fig-rose bg-clip-padding p-[11px]", roseFull, focalRim],
               )}
             >
-              <p className={cn("font-semibold", verdict.compiles ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+              <p className={cn("font-semibold", verdict.compiles ? "text-fig-emerald-text" : "text-fig-rose-text")}>
                 {verdict.compiles ? "✓ " : "✕ "}
                 {verdict.message}
               </p>
@@ -396,76 +423,232 @@ function SlowSubscriber() {
   );
 }
 
+/**
+ * The width the timeline is drawn at, in CSS px, so its viewBox is that width and its text keeps its size (DESIGN.md
+ * section 14: text in a drawing must not scale with it). Before it is measured, the old 560-unit drawing width.
+ */
+function useDrawnWidth(ref: React.RefObject<HTMLElement | null>): number {
+  const [width, setWidth] = useState(560);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const w = Math.round(el.getBoundingClientRect().width);
+      if (w > 0) setWidth(w);
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+}
+
+const END_LABEL = "test ends";
+
+/**
+ * The monitor's writes, the FIFO's backlog and the checker's work on one time axis, drawn on a screen (a well). The
+ * drawing is laid out in CSS px at the width it is shown at: row names sit above their lanes, so the time axis takes
+ * the whole width, and every label is at least 11.5 px (at 560 px and wider, the size the old drawing had there).
+ * The focal part is the one the state names: the unchecked items when the test ends too early (rose, raised), else
+ * the FIFO's backlog, which is what lets the monitor never wait (indigo, full strength).
+ */
 function FifoTimeline({ sim, endOfTest }: { sim: ReturnType<typeof simulateAnalysisFifo>; endOfTest: number }) {
-  const x0 = 70;
-  const x1 = 540;
+  const id = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const W = useDrawnWidth(box);
   const tMax = 120;
+  // Text: the old sizes scaled with a 560-unit drawing; never below 11.5 px, never below what they were.
+  const k = W / 560;
+  const big = Math.max(11.5, 10 * k);
+  const small = Math.max(11.5, 9 * k);
+  const x0 = 14;
+  const x1 = W - 14;
   const x = (t: number) => x0 + ((x1 - x0) * t) / tMax;
   const label = `Timeline 0 to ${tMax} ns. Monitor writes at ${WRITES.join(", ")} ns. Checker busy ${sim.items
     .map((it) => `#${it.id} ${it.startedAt}-${it.doneAt} ns`)
     .join(", ")}. FIFO peaks at ${sim.maxUsed}. Test ends at ${endOfTest} ns.`;
   const steps = sim.occupancy;
+  const unchecked = sim.uncheckedAtEnd.length > 0;
+  const step = 14 * Math.max(1, k * 0.9);
+
+  // Vertical layout, top to bottom: the write lane, the FIFO lane, the chk lane, the axis.
+  const writeName = big + 4;
+  const writeIds = writeName + small + 6;
+  const diamondY = writeIds + 4;
+  const writeLane = { top: writeIds - small - 2, bottom: diamondY + 16 };
+  const fifoName = writeLane.bottom + big + 12;
+  const fifoBase = fifoName + 6 + small + 4 + sim.maxUsed * step;
+  const fifoLane = { top: fifoName + 6, bottom: fifoBase + 4 };
+  const chkName = fifoLane.bottom + big + 12;
+  const boxH = small + 12;
+  const boxY = chkName + 8;
+  const chkLane = { top: boxY - 4, bottom: boxY + boxH + 4 };
+  const gridBottom = chkLane.bottom + 2;
+  const tickY = gridBottom + small + 4;
+  const axisY = tickY + small + 4;
+  const H = Math.ceil(axisY + 5);
+  const lanes = [writeLane, fifoLane, chkLane];
+  const endX = x(endOfTest);
+  // "test ends" sits right of its line, or left of it where it would leave the drawing.
+  const endLabelLeft = endX + 4 + END_LABEL.length * small * 0.58 > W;
+  const lastDone = sim.items[sim.items.length - 1].doneAt;
+  const fifoFocus = !unchecked;
+  // Every lane label, placed once: drawn in its lane, and cut out of the end-of-test line so the line breaks around it.
+  const laneLabels: { key: string; x: number; y: number; text: string; anchor?: "middle" }[] = [
+    ...sim.items.map((it) => ({ key: `w${it.id}`, x: x(it.writtenAt), y: writeIds, text: `#${it.id}`, anchor: "middle" as const })),
+    ...steps
+      .filter((o) => o.used > 0)
+      .map((o) => ({ key: `o${o.t}`, x: x(o.t) + 4, y: fifoBase - o.used * step - 4, text: String(o.used) })),
+    ...sim.items.map((it) => ({
+      key: `c${it.id}`,
+      x: x(it.startedAt) + 5,
+      y: boxY + boxH / 2 + small * 0.35,
+      text: `#${it.id} ${sim.uncheckedAtEnd.includes(it.id) ? "✕" : "✓"}`,
+    })),
+  ];
+  const endMask = `${id}-end-mask`;
+
   return (
-    <figure className="rounded-xl border border-border bg-card p-2">
-      <div className="overflow-x-auto">
-        <svg viewBox="0 0 560 190" className="block h-auto w-full min-w-[300px]" role="img" aria-label={label}>
+    <figure className={cn("fig-stage rounded-xl border border-fig-generic", well)}>
+      <div ref={box} className="overflow-x-auto">
+        <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
+          <defs>
+            <FigureDepthDefs id={id} hues={["indigo", "emerald", "rose"]} width={W} height={H} />
+            {/* Luminance mask (not painted): the line shows where white, and is cut where a lane label sits. */}
+            <mask id={endMask} maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
+              <rect x={0} y={0} width={W} height={H} fill="white" />
+              {laneLabels.map((l) => (
+                <text key={l.key} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={small} fill="black" stroke="black" strokeWidth={6} strokeLinejoin="round">
+                  {l.text}
+                </text>
+              ))}
+            </mask>
+          </defs>
+          {/* Each lane is a recessed strip, so the three rows read as one screen. */}
+          <g aria-hidden className="fig-fx">
+            {lanes.map((lane) => (
+              <rect key={lane.top} x={x0 - 6} y={lane.top} width={x1 - x0 + 12} height={lane.bottom - lane.top} rx={6} className="fig-well" />
+            ))}
+          </g>
           {[0, 20, 40, 60, 80, 100, 120].map((t) => (
             <g key={t}>
-              <line x1={x(t)} x2={x(t)} y1={20} y2={160} className="stroke-border" strokeWidth={0.6} />
-              <text x={x(t)} y={176} textAnchor="middle" className="fill-muted-foreground text-[10px]">
+              {lanes.map((lane) => (
+                <line key={lane.top} x1={x(t)} x2={x(t)} y1={lane.top} y2={lane.bottom} className="stroke-border" strokeWidth={0.6} />
+              ))}
+              <text x={x(t)} y={tickY} textAnchor="middle" className="fill-muted-foreground" fontSize={small}>
                 {t}
               </text>
             </g>
           ))}
-          <text x={x1} y={188} textAnchor="end" className="fill-muted-foreground text-[10px]">
+          <text x={x1} y={axisY} textAnchor="end" className="fill-muted-foreground" fontSize={small}>
             simulation time, ns
           </text>
-          <text x={4} y={38} className="fill-foreground text-[10px] font-semibold">mon write()</text>
+
+          <text x={x0 - 4} y={writeName} className="fill-foreground font-semibold" fontSize={big}>mon write()</text>
           {sim.items.map((it) => (
             <g key={`w${it.id}`}>
-              <path d={`M${x(it.writtenAt)},28 l6,6 l-6,6 l-6,-6 z`} className="fill-cyan-500" />
-              <text x={x(it.writtenAt)} y={24} textAnchor="middle" className="fill-foreground text-[9px]">
+              <path d={`M${x(it.writtenAt)},${diamondY} l6,6 l-6,6 l-6,-6 z`} className="fill-fig-cyan" />
+              <text x={x(it.writtenAt)} y={writeIds} textAnchor="middle" className="fill-foreground" fontSize={small}>
                 #{it.id}
               </text>
             </g>
           ))}
-          <text x={4} y={84} className="fill-foreground text-[10px] font-semibold">FIFO used()</text>
-          {steps.map((o, i) => {
-            const next = steps[i + 1]?.t ?? sim.items[sim.items.length - 1].doneAt;
-            return (
-              <g key={`o${o.t}`}>
-                <rect x={x(o.t)} y={100 - o.used * 14} width={Math.max(0, x(next) - x(o.t))} height={o.used * 14} className="fill-indigo-500/30 stroke-indigo-500" strokeWidth={0.8} />
-                {o.used > 0 ? (
-                  <text x={x(o.t) + 4} y={96 - o.used * 14} className="fill-foreground text-[9px]">
-                    {o.used}
-                  </text>
-                ) : null}
-              </g>
-            );
-          })}
-          <text x={4} y={134} className="fill-foreground text-[10px] font-semibold">chk busy</text>
-          {sim.items.map((it) => {
-            const unchecked = sim.uncheckedAtEnd.includes(it.id);
-            return (
-              <g key={`c${it.id}`}>
-                <rect
-                  x={x(it.startedAt)}
-                  y={120}
-                  width={x(it.doneAt) - x(it.startedAt) - 2}
-                  height={22}
-                  rx={4}
-                  className={unchecked ? "fill-rose-500/15 stroke-rose-500" : "fill-emerald-500/15 stroke-emerald-500"}
-                  strokeDasharray={unchecked ? "4 3" : undefined}
-                />
-                <text x={x(it.startedAt) + 5} y={135} className="fill-foreground text-[9px]">
-                  #{it.id} {unchecked ? "✕" : "✓"}
-                </text>
-              </g>
-            );
-          })}
-          <line x1={x(endOfTest)} x2={x(endOfTest)} y1={14} y2={160} className="stroke-amber-500" strokeWidth={1.6} strokeDasharray="6 4" />
-          <text x={x(endOfTest) + 4} y={14} className="fill-amber-700 text-[9.5px] font-semibold dark:fill-amber-300">
-            test ends
+
+          <text x={x0 - 4} y={fifoName} className="fill-foreground font-semibold" fontSize={big}>FIFO used()</text>
+          {/* The backlog is data waiting (indigo): a lit object, at full strength and raised when it is the focal part. */}
+          <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
+            {steps.map((o, i) => {
+              const next = steps[i + 1]?.t ?? lastDone;
+              const w = Math.max(0, x(next) - x(o.t));
+              return o.used > 0 ? <ObjectShadow key={o.t} x={x(o.t)} y={fifoBase - o.used * step} w={w} h={o.used * step} rx={1} rise={fifoFocus ? 5 : 2} /> : null;
+            })}
+          </g>
+          <g data-fig-focus={fifoFocus ? "fifo-backlog" : undefined}>
+            {steps.map((o, i) => {
+              const next = steps[i + 1]?.t ?? lastDone;
+              const w = Math.max(0, x(next) - x(o.t));
+              const y = fifoBase - o.used * step;
+              return (
+                <g key={`o${o.t}`}>
+                  {o.used > 0 ? <ObjectBody id={id} hue="indigo" x={x(o.t)} y={y} w={w} h={o.used * step} rx={1} level={fifoFocus ? "full" : "rest"} /> : null}
+                  <rect x={x(o.t)} y={y} width={w} height={o.used * step} className="fill-none stroke-fig-indigo" strokeWidth={fifoFocus ? 1.6 : 1} />
+                  {o.used > 0 ? <ObjectRim id={id} x={x(o.t)} y={y} w={w} h={o.used * step} rx={1} /> : null}
+                  {o.used > 0 ? (
+                    <text x={x(o.t) + 4} y={y - 4} className="fill-foreground" fontSize={small}>
+                      {o.used}
+                    </text>
+                  ) : null}
+                </g>
+              );
+            })}
+          </g>
+
+          <text x={x0 - 4} y={chkName} className="fill-foreground font-semibold" fontSize={big}>chk busy</text>
+          <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
+            {sim.items.map((it) => (
+              <ObjectShadow key={it.id} x={x(it.startedAt)} y={boxY} w={x(it.doneAt) - x(it.startedAt) - 2} h={boxH} rx={4} rise={sim.uncheckedAtEnd.includes(it.id) ? 7 : 3} />
+            ))}
+          </g>
+          {unchecked ? (
+            <g aria-hidden className="fig-fx fig-fx-blur" filter={glowFilter(id)}>
+              {sim.items
+                .filter((it) => sim.uncheckedAtEnd.includes(it.id))
+                .map((it) => (
+                  <ObjectGlow key={it.id} hue="rose" x={x(it.startedAt)} y={boxY} w={x(it.doneAt) - x(it.startedAt) - 2} h={boxH} rx={4} soft />
+                ))}
+            </g>
+          ) : null}
+          {/* A checked item is an emerald object at rest; an item the test ends before is rose at full strength, dashed. */}
+          {[false, true].map((late) => (
+            <g key={String(late)} data-fig-focus={late && unchecked ? "unchecked-items" : undefined}>
+              {sim.items
+                .filter((it) => sim.uncheckedAtEnd.includes(it.id) === late)
+                .map((it) => {
+                  const w = x(it.doneAt) - x(it.startedAt) - 2;
+                  return (
+                    <g key={`c${it.id}`}>
+                      <ObjectBody id={id} hue={late ? "rose" : "emerald"} x={x(it.startedAt)} y={boxY} w={w} h={boxH} rx={4} level={late ? "full" : "rest"} />
+                      <rect
+                        x={x(it.startedAt)}
+                        y={boxY}
+                        width={w}
+                        height={boxH}
+                        rx={4}
+                        className={late ? "fill-none stroke-fig-rose" : "fill-none stroke-fig-emerald"}
+                        strokeWidth={late ? 2 : 1.2}
+                        strokeDasharray={late ? "4 3" : undefined}
+                      />
+                      <ObjectRim id={id} x={x(it.startedAt)} y={boxY} w={w} h={boxH} rx={4} />
+                      <text x={x(it.startedAt) + 5} y={boxY + boxH / 2 + small * 0.35} className="fill-foreground" fontSize={small}>
+                        #{it.id} {late ? "✕" : "✓"}
+                      </text>
+                    </g>
+                  );
+                })}
+            </g>
+          ))}
+
+          {/* The end of the test is a testbench decision (amber), a dashed line across every lane. */}
+          <line
+            x1={endX}
+            x2={endX}
+            y1={writeLane.top - 2}
+            y2={gridBottom}
+            className="stroke-fig-amber"
+            strokeWidth={1.6}
+            strokeDasharray="6 4"
+            mask={`url(#${endMask})`}
+          />
+          <text
+            x={endLabelLeft ? endX - 4 : endX + 4}
+            y={writeName}
+            textAnchor={endLabelLeft ? "end" : "start"}
+            className="fill-fig-amber-text font-semibold"
+            fontSize={small}
+          >
+            {END_LABEL}
           </text>
         </svg>
       </div>
