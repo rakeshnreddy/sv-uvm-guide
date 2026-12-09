@@ -29,10 +29,10 @@ describe("InteractiveCode editor theme", () => {
     expect(new Set(seen.themes)).toEqual(new Set([SITE_MONACO_THEME.dark]));
   });
 
-  it("frames the example on the card surface and the editor on the code surface, with no glass panel", () => {
+  it("frames the example in the figure panel (no backdrop blur) and the editor on the code surface", () => {
     render(<InteractiveCode code="module a; endmodule" fileName="a.sv" />);
     const root = screen.getByTestId("interactive-code");
-    expect(root).toHaveClass("bg-card", "text-card-foreground", "shadow-card");
+    expect(root).toHaveClass("glass-liquid", "fig-panel", "text-card-foreground");
     expect(root.className).not.toMatch(/backdrop-blur|bg-white|border-white|slate-|shadow-md/);
     expect(root.querySelector(".code-section")).toHaveClass("bg-code-surface", "border-code-border");
     expect(screen.getByText("a.sv")).toHaveClass("text-code-muted", "text-label");
