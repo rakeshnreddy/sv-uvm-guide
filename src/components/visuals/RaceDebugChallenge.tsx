@@ -26,20 +26,24 @@ const quiet =
 /** The chosen fix: a lit cyan object (cyan means selected). */
 const cyanLit =
   "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] " + rim;
-/** A part in a state, at rest (40% of its hue over an opaque card base); the outline keeps the full stroke. */
-const restLook = {
-  ok:
-    "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] " +
-    rim,
-  error:
-    "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] " +
-    rim,
-} as const;
 /** The focal part at full strength: raised (shadow offset 7) and glowing; emerald for a pass, rose for an error. */
 const focalLook = {
   ok: "border-fig-emerald ring-1 ring-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_0_hsl(var(--fig-obj-highlight)),0_7px_16px_-6px_hsl(var(--fig-obj-shadow)),0_0_18px_-4px_hsl(var(--fig-emerald)/var(--fig-glow))]",
   error:
     "border-fig-rose ring-1 ring-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_0_hsl(var(--fig-obj-highlight)),0_7px_16px_-6px_hsl(var(--fig-obj-shadow)),0_0_18px_-4px_hsl(var(--fig-rose)/var(--fig-glow))]",
+} as const;
+/**
+ * A run card holds a UVM log line, so it is the dark code screen in both themes (code, logs and traces stay dark).
+ * The run's state is its frame, not its text: an emerald or rose outline and a 3 px rule in the same hue beside the
+ * log line; the text stays the code screen's own ink (the figure text hues follow the page theme and are too dark
+ * on the screen in light mode). The failing run, while focal, is raised (shadow offset 7), ringed and glowing.
+ */
+const runScreen = "bg-code-surface text-code-foreground";
+const runLook = {
+  ok: "border-fig-emerald shadow-[0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  error: "border-fig-rose shadow-[0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  focal:
+    "border-fig-rose ring-1 ring-fig-rose shadow-[0_7px_16px_-6px_hsl(var(--fig-obj-shadow)),0_0_18px_-4px_hsl(var(--fig-rose)/var(--fig-glow))]",
 } as const;
 /** The code stays the dark code screen in both themes, set into the panel with an inset shadow. */
 const codeScreen = "shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow)),0_2px_6px_-4px_hsl(var(--fig-obj-shadow))]";
@@ -152,13 +156,14 @@ export default function RaceDebugChallenge() {
               data-fig-focus={focal ? "symptom" : undefined}
               className={cn(
                 "rounded-xl border p-3 font-mono text-xs [font-variant-ligatures:none]",
-                pass ? restLook.ok : focal ? focalLook.error : restLook.error,
+                runScreen,
+                pass ? runLook.ok : focal ? runLook.focal : runLook.error,
               )}
             >
-              <p className="mb-1 font-sans text-label text-muted-foreground">
+              <p className="mb-1 font-sans text-label text-code-muted">
                 Run order: {o.runs[0].executionOrder.map(labelOf).join(" → ")}
               </p>
-              <p className={pass ? "text-fig-emerald-text" : "text-fig-rose-text"}>
+              <p className={cn("-ml-2 border-l-[3px] pl-[5px]", pass ? "border-fig-emerald" : "border-fig-rose")}>
                 {pass ? "UVM_INFO  [SCB] match: q=3" : `UVM_ERROR [SCB] mismatch: expected q=3, actual q=${o.finalValues.q}`}
               </p>
             </div>
