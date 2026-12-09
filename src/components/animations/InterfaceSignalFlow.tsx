@@ -87,6 +87,50 @@ const stepTitles: Record<FlowStep["id"], string> = {
   signal: "Signal on bus_if, seen by the DUT",
 };
 
+/*
+ * Figure look (DESIGN.md sections 13 and 14). Every class here is paint: the boxes keep their borders, padding
+ * and text, so no state changes size. A path step is an object (body gradient in its state's hue over the card,
+ * lit rim, soft shadow); the focal step (where the path breaks, or the signal when it is reached) sits higher,
+ * takes an outer 1 px ring in its hue (2.5 px of outline in all, without moving the layout) and a glow.
+ */
+const OBJECT_DEPTH = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const STEP_LOOK = {
+  pending:
+    "border-fig-generic bg-[linear-gradient(hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom))),linear-gradient(hsl(var(--card)),hsl(var(--card)))] " +
+    OBJECT_DEPTH,
+  ok:
+    "border-fig-emerald bg-[linear-gradient(hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4))),linear-gradient(hsl(var(--card)),hsl(var(--card)))] " +
+    OBJECT_DEPTH,
+  error:
+    "border-fig-rose bg-[linear-gradient(hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom))),linear-gradient(hsl(var(--card)),hsl(var(--card)))] " +
+    OBJECT_DEPTH,
+  "not-reached": "border-dashed border-fig-generic bg-transparent opacity-70",
+} as const;
+const FOCAL_LOOK = {
+  ok:
+    "bg-[linear-gradient(hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom))),linear-gradient(hsl(var(--card)),hsl(var(--card)))] shadow-[0_0_0_1px_hsl(var(--fig-emerald)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--fig-emerald)/var(--fig-glow))]",
+  error:
+    "shadow-[0_0_0_1px_hsl(var(--fig-rose)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--fig-rose)/var(--fig-glow))]",
+} as const;
+/** The revealed verdict: a pass or a failure at full strength. */
+const VERDICT_LOOK = {
+  ok:
+    "border-fig-emerald bg-[linear-gradient(hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom))),linear-gradient(hsl(var(--card)),hsl(var(--card)))] " +
+    OBJECT_DEPTH,
+  error: STEP_LOOK.error,
+} as const;
+const GLYPH_LOOK = {
+  pending: "text-muted-foreground",
+  ok: "text-fig-emerald-text",
+  error: "text-fig-rose-text",
+  "not-reached": "text-muted-foreground",
+} as const;
+/**
+ * A recessed well that keeps its box: the negative margin gives back exactly what the padding takes. A direct
+ * child of the frame takes `!mt-2 !-mb-2` (its top edge keeps 8 px clear of the part above), because the frame's `space-y-4` sets both vertical margins.
+ */
+const WELL = "-m-2 rounded-xl bg-[hsl(var(--fig-well))] p-2 shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+
 const flowLabels: Partial<Record<FlowStep["id"], string>> = {
   handle: "handle points to",
   modport: "access limited by",
@@ -94,10 +138,14 @@ const flowLabels: Partial<Record<FlowStep["id"], string>> = {
 };
 
 function FlowChain({ steps, revealed }: { steps: FlowStep[]; revealed: boolean }) {
+  // The focal step, named by the state: the link that fails, or the signal itself when every link holds.
+  const errorAt = steps.findIndex((s) => s.status === "error");
+  const focalAt = !revealed ? -1 : errorAt >= 0 ? errorAt : steps.every((s) => s.status === "ok") ? steps.length - 1 : -1;
   return (
-    <ol aria-label="Signal path from the class to the pins" className="space-y-1">
+    <ol aria-label="Signal path from the class to the pins" className={cn("space-y-1", WELL)}>
       {steps.map((s, i) => {
         const status = revealed ? s.status : "pending";
+        const focal = i === focalAt && (status === "ok" || status === "error");
         return (
           <li key={s.id}>
             {i > 0 ? (
@@ -107,17 +155,16 @@ function FlowChain({ steps, revealed }: { steps: FlowStep[]; revealed: boolean }
               </div>
             ) : null}
             <div
+              data-fig-focus={focal ? "path-step" : undefined}
               aria-label={`${stepTitles[s.id]}: ${status === "pending" ? "predict first" : status === "ok" ? "ok" : status === "error" ? "fails here" : "not reached"}`}
               className={cn(
                 "rounded-lg border px-3 py-2 text-sm",
-                status === "ok" && "border-emerald-500/60 bg-emerald-500/10",
-                status === "error" && "border-rose-500/70 bg-rose-500/10",
-                status === "not-reached" && "border-dashed border-border/70 opacity-70",
-                status === "pending" && "border-border/70 bg-background/50",
+                STEP_LOOK[status],
+                focal && (status === "ok" || status === "error") && FOCAL_LOOK[status],
               )}
             >
               <p className="flex items-center gap-2 font-semibold text-foreground">
-                <span aria-hidden className="w-4 text-center">
+                <span aria-hidden className={cn("w-4 text-center", GLYPH_LOOK[status])}>
                   {status === "ok" ? "✓" : status === "error" ? "✕" : status === "not-reached" ? "○" : "·"}
                 </span>
                 {stepTitles[s.id]}
@@ -125,7 +172,7 @@ function FlowChain({ steps, revealed }: { steps: FlowStep[]; revealed: boolean }
               {revealed ? (
                 <p className="mt-1 pl-6 text-xs text-muted-foreground [font-variant-ligatures:none]">
                   {s.text}
-                  {s.clause ? <span className="opacity-80"> ({s.clause})</span> : null}
+                  {s.clause ? <span className="text-muted-foreground"> ({s.clause})</span> : null}
                 </p>
               ) : null}
             </div>
@@ -138,7 +185,7 @@ function FlowChain({ steps, revealed }: { steps: FlowStep[]; revealed: boolean }
 
 const MATRIX_SIGNALS = ["clk", "addr", "data", "rw", "valid", "ready"];
 
-function DirectionMatrix() {
+function DirectionMatrix({ selected }: { selected: string | null }) {
   const modports = decl.modports;
   const cell = (modport: string, signal: string) => {
     const view = viewOf(decl, modport);
@@ -150,7 +197,7 @@ function DirectionMatrix() {
     return { text: `◆ ${prefix}inout`, aria: `${prefix}inout` };
   };
   return (
-    <div className="overflow-x-auto">
+    <div className={cn("overflow-x-auto", WELL, "!mt-2 !-mb-2")}>
       <table className="min-w-[300px] w-full border-collapse text-left text-xs">
         <caption className="mb-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Direction per modport, seen from the module or handle using it</caption>
         <thead>
@@ -159,7 +206,7 @@ function DirectionMatrix() {
               Signal
             </th>
             {modports.map((m) => (
-              <th key={m.name} scope="col" className="px-2 py-1.5 font-mono font-semibold [font-variant-ligatures:none]">
+              <th key={m.name} scope="col" className={cn("px-2 py-1.5 font-mono font-semibold [font-variant-ligatures:none]", m.name === selected && "rounded-t-md bg-fig-cyan-fill text-fig-cyan-text")}>
                 {m.name}
               </th>
             ))}
@@ -174,7 +221,7 @@ function DirectionMatrix() {
               {modports.map((m) => {
                 const c = cell(m.name, signal);
                 return (
-                  <td key={m.name} aria-label={`${m.name} ${signal}: ${c.aria}`} className={cn("px-2 py-1.5 font-mono [font-variant-ligatures:none]", c.text === "—" && "text-muted-foreground")}>
+                  <td key={m.name} aria-label={`${m.name} ${signal}: ${c.aria}`} className={cn("px-2 py-1.5 font-mono [font-variant-ligatures:none]", c.text === "—" && "text-muted-foreground", m.name === selected && "bg-fig-cyan-fill")}>
                     {c.text}
                   </td>
                 );
@@ -219,6 +266,7 @@ const InterfaceSignalFlow = () => {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Interface signal flow"
       eyebrow="Experiment · spot the bug"
       title="From a class to the pins: interface, modport, virtual interface"
@@ -249,7 +297,7 @@ const InterfaceSignalFlow = () => {
                 }}
                 className={cn(
                   "min-h-9 rounded-full border px-3 py-1.5 text-xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active ? "border-cyan-500 bg-cyan-500/15 font-semibold text-foreground" : "border-border/70 text-muted-foreground hover:bg-muted",
+                  active ? cn("border-fig-cyan bg-fig-cyan-fill font-semibold text-foreground", OBJECT_DEPTH) : "border-border/70 text-muted-foreground hover:bg-muted",
                 )}
               >
                 {p.label}
@@ -315,7 +363,7 @@ const InterfaceSignalFlow = () => {
           aria-live="polite"
           className={cn(
             "rounded-lg border px-3 py-2 text-sm",
-            verdict.outcome === "legal" ? "border-emerald-500/50 bg-emerald-500/10" : "border-rose-500/50 bg-rose-500/10",
+            verdict.outcome === "legal" ? VERDICT_LOOK.ok : VERDICT_LOOK.error,
           )}
         >
           <p className="font-semibold text-foreground">
@@ -334,7 +382,7 @@ const InterfaceSignalFlow = () => {
         </div>
       </PredictionPrompt>
 
-      <DirectionMatrix />
+      <DirectionMatrix selected={setup.modport} />
     </VisualFrame>
   );
 };
