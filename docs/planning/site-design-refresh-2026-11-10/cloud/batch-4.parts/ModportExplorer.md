@@ -156,3 +156,25 @@ None new. `PredictionPrompt` is a kit part and was not touched.
 - The `G14` REVIEW notes ("No drawing isolated…") at 1440 in both themes. They were not failures, and I did not
   change anything for them.
 - There is no BEFORE capture of the `slave`, `monitor` and `drv` views or of a legal verdict (see Heights).
+
+### Review fixes
+
+- **Fault (art): output rows were amber.** Amber is protected for testbench and Z, and no protected hue means
+  "drives". In the `slave` view the driving module is the DUT, so its output `ready` showed in the testbench hue.
+  - Fix: direction now carries no hue, as in the lesson's cable figure (filled dot for what a module drives, hollow
+    dot for what it reads). An output chip is filled ink (`bg-foreground text-background`) with a solid ink arrow
+    (`stroke-foreground` / `fill-foreground`). An input chip is hollow (transparent, a 1 px inset ring in
+    `foreground/45`) with the lighter `fig-generic` arrow. Every row body is the neutral glass at rest; the amber
+    body constants are gone.
+  - The focal row keeps its cyan outline, glow and trace band. No amber is left in the component's own paint (the
+    amber "Lock in prediction" button belongs to the kit's `PredictionPrompt`).
+  - The ring is inset, so no size changed.
+- **Heights.** The capture tool's 24 AFTER states (390 and 1440, both themes) match the earlier AFTER heights in all
+  24 (default 2153 / 1401, the reserved heights). Extra captures of the `slave` view: 2153 / 1401 in both themes;
+  `drv` (first statement): 2161 / 1445. There is no BEFORE capture of `drv` with that statement.
+- **Looked at:** the AFTER default sheet; the 1440 default at full size in both themes; `slave` at 1440 dark and
+  `drv` at 390 light at full size.
+- **Checks:** `ModportExplorer.test.tsx` 7 of 7 pass; eslint clean on the component and its test.
+- **Gate** (`--only 'ModportExplorer@394'`, base `42ed5f9d`): `PASS — every required gate passed`. G2 0 differences;
+  G5 80 texts (min 5.84:1), 52 marks (min 4.02:1), 0 below floor; G6 0; G7 0 new literal paints; G11 to G17 0
+  findings. The two G14 REVIEW notes at 1440 ("No drawing isolated…") are unchanged from the first round.
