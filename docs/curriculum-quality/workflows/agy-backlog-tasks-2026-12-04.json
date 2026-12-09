@@ -1618,7 +1618,7 @@
       "profile": "full",
       "backlog_row": 11,
       "commit_subject": "Derive local folders in workflow scripts instead of hard-coding them",
-      "what": "TASKS.md row 11, part 1 of 2 (scripts). These scripts hard-code absolute folders on the owner's machine (the repository checkout, the Claude project folder with the primary sources, scratch folders under /private/tmp, the UVM library under Downloads). Replace every such literal with a value computed at run time, keeping behaviour identical on the owner's machine: the repository root from the script's own location (Node: path.resolve(__dirname or import.meta.url, '../../..') as appropriate; Python: Path(__file__).resolve().parents[N]; shell: `git rev-parse --show-toplevel`), the home folder from os.homedir() / Path.home() / $HOME, the Claude project folder as <home>/.claude/projects/<repo path with / replaced by ->, and other folders from an environment variable or argument with a clear error when unset. Some .js files here are Claude Workflow scripts that are not run by node directly: keep their exported shape and their `${ROOT}`-style template use; where a script cannot know its location, take the folder from its args object and fall back to an environment variable. docs/curriculum-quality/workflows/gemini-lesson.py reads `const CONTEXT = `...`` out of visual-enrichment.js and replaces ${ROOT} and ${SRC} in it: keep that working. Change nothing else in these files.",
+      "what": "TASKS.md row 11, part 1 of 2 (scripts). These scripts hard-code absolute folders on the owner's machine (the repository checkout, the Claude project folder with the primary sources, scratch folders under /private/tmp, the UVM library under Downloads). Replace every such literal with a value computed at run time, keeping behaviour identical on the owner's machine: the repository root from the script's own location (Node: path.resolve(__dirname or import.meta.url, '../../..') as appropriate; Python: Path(__file__).resolve().parents[N]; shell: `git rev-parse --show-toplevel`), the home folder from os.homedir() / Path.home() / $HOME, the Claude project folder as <home>/.claude/projects/<repo path with / replaced by ->, and other folders from an environment variable or argument with a clear error when unset. Some .js files here are Claude Workflow scripts that are not run by node directly: keep their exported shape and their `${ROOT}`-style template use; where a script cannot know its location, take the folder from its args object and fall back to an environment variable. docs/curriculum-quality/workflows/gemini-lesson.py reads `const CONTEXT = `...`` out of visual-enrichment.js and replaces ${ROOT} and ${SRC} in it: keep that working. Change nothing else in these files. Widened by the lead on 2026-12-09 after a first attempt stopped: a Claude Workflow script has no filesystem, Node or environment access, so it cannot fall back to an environment variable. Such a script takes its folders from its args only (args.root, args.sources, and args.home or args.scratch where it needs them) and throws a clear error that names the missing key when one is absent. The scripts that build those args, make-workflow-args.py and make-sweep-args.py, are now in this task: they compute the folders at run time (Path(__file__), Path.home()) and put them in the args they print, so the launch commands documented in RESTART.md keep working unchanged; a Workflow script that receives a bare array today keeps accepting it only if it needs no folder, otherwise its args builder and the documented command change together (RESTART.md is not in this task: report the exact new command instead of editing it). gemini-lesson.py is in this task too: it computes the Claude project folder from the repository path and the home folder.",
       "read_first": [
         "docs/curriculum-quality/workflows/checkpoint-release.sh",
         "docs/curriculum-quality/workflows/compile-fix.js",
@@ -1656,7 +1656,10 @@
         "docs/curriculum-quality/workflows/visual-enrichment.js",
         "docs/no-login/no-login-implement.js",
         "docs/proposals/jev-experiments/exp1_compile_errors.py",
-        "docs/proposals/jev-experiments/exp2_rerank.mts"
+        "docs/proposals/jev-experiments/exp2_rerank.mts",
+        "docs/curriculum-quality/workflows/make-workflow-args.py",
+        "docs/curriculum-quality/workflows/make-sweep-args.py",
+        "docs/curriculum-quality/workflows/gemini-lesson.py"
       ],
       "forbidden": [],
       "done_means": [
@@ -1684,7 +1687,10 @@
             "docs/curriculum-quality/workflows/visual-enrichment.js",
             "docs/no-login/no-login-implement.js",
             "docs/proposals/jev-experiments/exp1_compile_errors.py",
-            "docs/proposals/jev-experiments/exp2_rerank.mts"
+            "docs/proposals/jev-experiments/exp2_rerank.mts",
+            "docs/curriculum-quality/workflows/make-workflow-args.py",
+            "docs/curriculum-quality/workflows/make-sweep-args.py",
+            "docs/curriculum-quality/workflows/gemini-lesson.py"
           ]
         },
         {
@@ -1707,7 +1713,10 @@
             "docs/curriculum-quality/workflows/make-6a-run.py",
             "docs/curriculum-quality/workflows/make-finish-held.py",
             "docs/curriculum-quality/workflows/plan_verdicts.py",
-            "docs/proposals/jev-experiments/exp1_compile_errors.py"
+            "docs/proposals/jev-experiments/exp1_compile_errors.py",
+            "docs/curriculum-quality/workflows/make-workflow-args.py",
+            "docs/curriculum-quality/workflows/make-sweep-args.py",
+            "docs/curriculum-quality/workflows/gemini-lesson.py"
           ]
         },
         {
