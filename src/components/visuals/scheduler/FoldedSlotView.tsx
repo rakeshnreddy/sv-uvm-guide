@@ -15,11 +15,20 @@ interface FoldedSlotViewProps {
   className?: string;
 }
 
+// Figure look (DESIGN.md section 14). The event kinds carry no protected meaning, so their glyph tiles are neutral
+// glass told apart by the glyph (▶ evaluation, ◆ update); the current event is the one lit cyan object (active).
+const quiet =
+  "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]";
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const currentLit =
+  "border-fig-cyan bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_12px_-2px_hsl(var(--fig-cyan)/var(--fig-glow))]";
+const well = "bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+
 const glyphStyle: Record<FoldedEvent["kind"], string> = {
-  start: "border-border/70 text-muted-foreground",
-  evaluate: "border-cyan-500/70 bg-cyan-500/10 text-cyan-800 dark:text-cyan-200",
-  update: "border-amber-500/70 bg-amber-500/10 text-amber-800 dark:text-amber-200",
-  end: "border-border/70 text-muted-foreground",
+  start: cn(quiet, "text-muted-foreground"),
+  evaluate: cn(quiet, "text-foreground"),
+  update: cn(quiet, "text-foreground"),
+  end: cn(quiet, "text-muted-foreground"),
 };
 
 const kindName: Record<FoldedEvent["kind"], string> = {
@@ -46,11 +55,11 @@ export function FoldedSlotView({ folded, index, watch, onSelect, className }: Fo
   return (
     <div className={cn("min-w-0 space-y-3", className)}>
       <div className="flex flex-wrap gap-2">
-        <p className="rounded-lg border border-border/70 bg-background/60 px-3 py-1.5 font-mono text-sm [font-variant-ligatures:none]" aria-label={`$time is ${timeText} for every event of this slot`}>
+        <p className={cn("rounded-lg border px-3 py-1.5 font-mono text-sm [font-variant-ligatures:none]", quiet)} aria-label={`$time is ${timeText} for every event of this slot`}>
           <span className="text-muted-foreground">$time</span> <span className="font-semibold text-foreground">{timeText}</span>
         </p>
         <p
-          className="rounded-lg border border-border/70 bg-background/60 px-3 py-1.5 font-mono text-sm [font-variant-ligatures:none]"
+          className={cn("rounded-lg border px-3 py-1.5 font-mono text-sm [font-variant-ligatures:none]", quiet)}
           aria-label={`Δ ${current.delta}, model count. ${DELTA_NOTE}`}
           title={DELTA_NOTE}
         >
@@ -58,7 +67,7 @@ export function FoldedSlotView({ folded, index, watch, onSelect, className }: Fo
         </p>
       </div>
 
-      <section aria-label={`This time slot, t = ${timeText}`} className="rounded-xl border-2 border-dashed border-border/80 p-2 sm:p-3">
+      <section aria-label={`This time slot, t = ${timeText}`} className={cn("rounded-xl border-2 border-dashed border-fig-generic p-2 sm:p-3", well)}>
         <p className="mb-2 text-label text-muted-foreground">This time slot · t = {timeText}</p>
         <ol className="space-y-1">
           {folded.events.map((event) => {
@@ -81,7 +90,7 @@ export function FoldedSlotView({ folded, index, watch, onSelect, className }: Fo
                   aria-label={name}
                   className={cn(
                     "flex w-full min-w-0 items-start gap-2 rounded-lg border px-2 py-1.5 text-left text-sm transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    isCurrent ? "border-cyan-500 bg-cyan-500/10 ring-1 ring-cyan-500/60" : "border-border/60 hover:bg-muted/60",
+                    isCurrent ? currentLit : "border-border/60 hover:bg-muted/60",
                     isFuture && "opacity-55",
                   )}
                 >
@@ -94,7 +103,7 @@ export function FoldedSlotView({ folded, index, watch, onSelect, className }: Fo
                       <span className="mt-0.5 inline-block rounded bg-warning-subtle px-1 text-label text-warning">Scheduler choice</span>
                     ) : null}
                     {event.printed.map((line, i) => (
-                      <span key={i} className="mt-0.5 block whitespace-pre-wrap break-words font-mono text-[12px] text-emerald-700 dark:text-emerald-300 [font-variant-ligatures:none]">
+                      <span key={i} className="mt-0.5 block whitespace-pre-wrap break-words font-mono text-[12px] text-muted-foreground [font-variant-ligatures:none]">
                         prints {line}
                       </span>
                     ))}
@@ -107,13 +116,13 @@ export function FoldedSlotView({ folded, index, watch, onSelect, className }: Fo
         </ol>
       </section>
 
-      <div aria-live="polite" className="rounded-xl border border-border bg-card p-3">
+      <div aria-live="polite" className={cn("rounded-xl border border-border bg-card p-3", rim)}>
         <p className="text-label text-muted-foreground">
           {current.index === 0 ? "Entering the slot" : `Event ${current.index} of ${folded.events.length - 1}`} · {kindName[current.kind]}
         </p>
         {current.movedBefore ? <p className="mt-2 text-sm text-muted-foreground [font-variant-ligatures:none]">↺ {current.movedBefore}</p> : null}
         {current.choice ? (
-          <p className="mt-2 text-sm text-amber-800 dark:text-amber-200 [font-variant-ligatures:none]">
+          <p className="mt-2 text-sm text-warning [font-variant-ligatures:none]">
             <strong>Scheduler choice: </strong>
             {current.choice.what}
           </p>

@@ -72,6 +72,29 @@ interface TimeSlotTraceVisualizerProps {
 /** The site's label style (sentence case, no tracking), for the labels inside the model. */
 export const TRACE_LABEL_CLASS = "text-label text-muted-foreground";
 
+// Figure look (DESIGN.md section 14): quiet glass around the model, lit objects inside it, one focal part.
+/** An object at rest: the lit rim and a soft shadow (offset 3). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A plain choice or note with no state: neutral glass, no hue. */
+const quiet =
+  "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]";
+/** The selected choice: a lit cyan object (cyan means active), raised a little. */
+const cyanLit =
+  "border-fig-cyan bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] " + rim;
+/** A tray or screen that sits lower than the parts around it. Drawn with shadows, so no box grows. */
+const well = "bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** A well with no border of its own (the ladder's): its edge is an inset hairline. */
+const wellRing = "bg-[hsl(var(--fig-well))] shadow-[inset_0_0_0_1px_hsl(var(--glass-border)),inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/**
+ * The focal part, the verdict every lesson's words turn on (race or deterministic): a lit object at full strength,
+ * raised (shadow offset 7) and glowing, emerald when every order ends the same way, rose for a race (an error).
+ */
+const verdictLook = {
+  deterministic:
+    "border-fig-emerald bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_0_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-emerald)/calc(var(--fig-glow)*0.6))]",
+  race: "border-fig-rose bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_0_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]",
+} as const;
+
 /** The query parameter that names the scenario a visualizer opens on (`?scenario=shift-nba`). */
 export const SCENARIO_QUERY_PARAM = "scenario";
 
@@ -186,20 +209,20 @@ export default function TimeSlotTraceVisualizer({
   const orderChooser =
     orderings.length > 1 ? (
       folded ? (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/[0.05] p-3">
-          <p className="mb-2 text-xs font-semibold text-amber-800 dark:text-amber-200">Scheduler choice: when processes are ready together, this simulator runs…</p>
+        <div className={cn("rounded-xl border border-fig-generic p-3", well)}>
+          <p className="mb-2 text-xs font-semibold text-foreground">Scheduler choice: when processes are ready together, this simulator runs…</p>
           <SegmentedControl label="Scheduler choice" options={orderings.map((o) => ({ value: o.key, label: o.label }))} value={ordering?.key ?? ""} onChange={setOrderKey} />
         </div>
       ) : (
-        <fieldset className="rounded-xl border border-amber-500/40 bg-amber-500/[0.05] p-3">
-          <legend className="px-1 text-xs font-semibold text-amber-800 dark:text-amber-200">When processes are ready together, this simulator runs…</legend>
+        <fieldset className={cn("rounded-xl border border-fig-generic p-3", well)}>
+          <legend className="px-1 text-xs font-semibold text-foreground">When processes are ready together, this simulator runs…</legend>
           <div className="flex flex-wrap gap-2">
             {orderings.map((o) => (
               <label
                 key={o.key}
-                className={cn("flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm", o.key === ordering?.key ? "border-amber-500 bg-amber-500/15" : "border-border/70")}
+                className={cn("flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm", o.key === ordering?.key ? cn(cyanLit, "text-foreground") : quiet)}
               >
-                <input type="radio" name={`order-${scenarioId}`} checked={o.key === ordering?.key} onChange={() => setOrderKey(o.key)} className="size-5 shrink-0 accent-amber-500" />
+                <input type="radio" name={`order-${scenarioId}`} checked={o.key === ordering?.key} onChange={() => setOrderKey(o.key)} className="size-5 shrink-0 accent-[hsl(var(--fig-cyan))]" />
                 {o.label}
               </label>
             ))}
@@ -220,18 +243,14 @@ export default function TimeSlotTraceVisualizer({
   const body = (
     <div className="space-y-4">
       {controlsPlacement === "top" ? controls : null}
-      {modelNote ? <p className="rounded-lg border border-border/70 bg-background/50 px-3 py-2 text-xs text-muted-foreground">Model limit: {modelNote}</p> : null}
+      {modelNote ? <p className={cn("rounded-lg border px-3 py-2 text-xs text-muted-foreground", quiet)}>Model limit: {modelNote}</p> : null}
       {orderChooser}
 
       <p
-        className={cn(
-          "rounded-lg border px-3 py-2 text-sm font-medium",
-          exploration.deterministic
-            ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-            : "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200",
-        )}
+        data-fig-focus="verdict"
+        className={cn("rounded-lg border px-3 py-2 text-sm font-medium text-foreground", exploration.deterministic ? verdictLook.deterministic : verdictLook.race)}
       >
-        <span aria-hidden>{exploration.deterministic ? "✓ " : "⚠ "}</span>
+        <span aria-hidden className={exploration.deterministic ? "text-fig-emerald-text" : "text-fig-rose-text"}>{exploration.deterministic ? "✓ " : "⚠ "}</span>
         {raceVerdict}
       </p>
 
@@ -262,7 +281,7 @@ export default function TimeSlotTraceVisualizer({
             {values}
           </div>
           <div className="flex min-w-0 flex-col gap-2">
-            <div className="w-full overflow-x-auto">
+            <div className={cn("w-full overflow-x-auto rounded-xl", wellRing)}>
               <RegionLadder currentRegion={step.kind === "slot-start" ? "preponed" : step.kind === "slot-end" ? "postponed" : step.region} sourceRegion={step.sourceRegion} counts={counts} className="mx-auto" />
             </div>
             <p className="text-center text-xs text-muted-foreground">
@@ -286,7 +305,7 @@ export default function TimeSlotTraceVisualizer({
       />
 
       {run.log.length > 0 ? (
-        <div className="rounded-lg border border-border/70 bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]" aria-label="Simulation log">
+        <div className="rounded-lg border border-border/70 bg-code-surface p-3 font-mono text-xs text-code-foreground shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))] [font-variant-ligatures:none]" aria-label="Simulation log">
           {step.log.length === 0 ? <span className="text-code-muted">(no output yet)</span> : step.log.map((l, i) => <div key={i} className="whitespace-pre-wrap break-words">{l}</div>)}
         </div>
       ) : null}
@@ -296,7 +315,7 @@ export default function TimeSlotTraceVisualizer({
   );
 
   return (
-    <section aria-label="Time slot trace" className="glass-liquid not-prose my-8 space-y-4 p-3 sm:p-4 md:p-6">
+    <section aria-label="Time slot trace" className="glass-liquid fig-panel not-prose my-8 space-y-4 p-3 sm:p-4 md:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl">
           <p className={TRACE_LABEL_CLASS}>Step through one clock edge</p>
@@ -317,7 +336,7 @@ export default function TimeSlotTraceVisualizer({
               onClick={() => selectScenario(p.id)}
               className={cn(
                 "rounded-full border px-3 py-1.5 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [font-variant-ligatures:none]",
-                p.id === scenarioId ? "border-cyan-500 bg-cyan-500/15 text-foreground" : "border-border/70 text-muted-foreground hover:bg-muted",
+                p.id === scenarioId ? cn(cyanLit, "text-foreground") : "border-fig-generic text-muted-foreground hover:bg-muted",
               )}
             >
               {p.label}
