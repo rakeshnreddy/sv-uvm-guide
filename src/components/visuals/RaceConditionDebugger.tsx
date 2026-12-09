@@ -30,6 +30,39 @@ import { SCHEDULER_MODEL_ASSUMPTIONS } from "./TimeSlotTraceVisualizer";
 
 type BenchId = "shift" | "handoff" | "nba-writers";
 
+// Figure look (DESIGN.md section 14): quiet glass around the experiment, lit objects inside it, one focal part.
+/** An object at rest: the lit rim and a soft shadow (offset 3). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A card with no state of its own: neutral glass, no hue. */
+const quiet =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
+/** The selected bench: a lit cyan object (cyan means active). */
+const cyanLit =
+  "border-fig-cyan bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] " + rim;
+/** A tray that sits lower than the parts around it. Drawn with shadows, so no box grows. */
+const well = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/**
+ * A part in a state, at rest (40% of its hue over an opaque card base): emerald matches the hardware reference, rose
+ * differs from it. The outline keeps the full stroke so it holds 3:1 in light mode.
+ */
+const restLook = {
+  match:
+    "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] " +
+    rim,
+  mismatch:
+    "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] " +
+    rim,
+} as const;
+/**
+ * The focal part, the verdict the lessons' words turn on (does the result change with the order?): a lit object at
+ * full strength, raised (shadow offset 7) and glowing, emerald when every order agrees, rose for a race (an error).
+ */
+const verdictLook = {
+  deterministic:
+    "border-fig-emerald bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_0_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-emerald)/calc(var(--fig-glow)*0.6))]",
+  race: "border-fig-rose bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_0_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]",
+} as const;
+
 interface Bench {
   id: BenchId;
   label: string;
@@ -168,7 +201,7 @@ export default function RaceConditionDebugger({ bench: initialBench = "shift" }:
   const groups = useMemo(() => (nbaBench ? traceOutcomeGroups(scenario, exploration) : []), [nbaBench, scenario, exploration]);
 
   return (
-    <section aria-label="Race condition debugger" className="glass-liquid not-prose my-8 space-y-4 p-3 sm:p-4 md:p-6">
+    <section aria-label="Race condition debugger" className="glass-liquid fig-panel not-prose my-8 space-y-4 p-3 sm:p-4 md:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl">
           <p className="text-label text-muted-foreground">Experiment</p>
@@ -190,7 +223,7 @@ export default function RaceConditionDebugger({ bench: initialBench = "shift" }:
             onClick={() => switchBench(b.id)}
             className={cn(
               "rounded-full border px-3 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              b.id === benchId ? "border-cyan-500 bg-cyan-500/15 text-foreground" : "border-border/70 text-muted-foreground hover:bg-muted",
+              b.id === benchId ? cn(cyanLit, "text-foreground") : "border-fig-generic text-muted-foreground hover:bg-muted",
             )}
           >
             {b.label}
@@ -228,12 +261,12 @@ export default function RaceConditionDebugger({ bench: initialBench = "shift" }:
           {showAdvanced ? "Hide" : "Show"} advanced experiment: #0 delays
         </button>
         {showAdvanced ? (
-          <div className="mt-2 flex flex-wrap gap-3 rounded-lg border border-border/70 p-3 text-sm">
+          <div className={cn("mt-2 flex flex-wrap gap-3 rounded-lg border p-3 text-sm", well)}>
             {scenario.processes.map((p) => (
               <label key={p.id} className="flex items-center gap-2">
                 <input
                   type="checkbox"
-                  className="size-5 shrink-0 accent-amber-500"
+                  className="size-5 shrink-0 accent-[hsl(var(--fig-cyan))]"
                   checked={p.body[0]?.kind === "delay0"}
                   onChange={(e) => setScenario((s) => withZeroDelay(s, p.id, e.target.checked))}
                 />
@@ -284,12 +317,8 @@ export default function RaceConditionDebugger({ bench: initialBench = "shift" }:
         ) : (
           <div className="space-y-4">
             <div
-              className={cn(
-                "rounded-lg border px-3 py-2 text-sm font-medium",
-                exploration.deterministic
-                  ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-                  : "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200",
-              )}
+              data-fig-focus="verdict"
+              className={cn("rounded-lg border px-3 py-2 text-sm font-medium text-foreground", exploration.deterministic ? verdictLook.deterministic : verdictLook.race)}
             >
               {exploration.deterministic
                 ? `✓ Deterministic: all ${exploration.runCount} legal orderings agree.`
@@ -300,7 +329,7 @@ export default function RaceConditionDebugger({ bench: initialBench = "shift" }:
               {exploration.outcomes.map((o, i) => {
                 const faithful = outcomeMatchesExpected(o.finalValues);
                 return (
-                  <div key={o.signature} className="rounded-xl border border-border bg-card p-3">
+                  <div key={o.signature} className={cn("rounded-xl border p-3", faithful ? restLook.match : restLook.mismatch)}>
                     <p className="text-label text-muted-foreground">Outcome {i + 1}</p>
                     <p className="mt-1 text-sm text-foreground">
                       {o.runs.map((r) => r.executionOrder.map(labelOf).join(" → ")).join(" · ")}
@@ -310,7 +339,7 @@ export default function RaceConditionDebugger({ bench: initialBench = "shift" }:
                         <ValueChip key={s} name={s} value={o.finalValues[s]} />
                       ))}
                     </div>
-                    <p className={cn("mt-2 text-xs font-medium", faithful ? comparisonStyles.match.className : comparisonStyles.mismatch.className)}>
+                    <p className={cn("mt-2 text-xs font-medium", faithful ? "text-fig-emerald-text" : "text-fig-rose-text")}>
                       {faithful ? comparisonStyles.match.glyph : comparisonStyles.mismatch.glyph}{" "}
                       {faithful ? "Matches real flip-flop hardware" : "Differs from real flip-flop hardware"} ({comparisonStyles.expected.tag}{" "}
                       {Object.entries(expected).map(([k, v]) => `${k}=${formatValue(v)}`).join(", ")})
@@ -320,7 +349,7 @@ export default function RaceConditionDebugger({ bench: initialBench = "shift" }:
               })}
             </div>
             <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">Hardware reference: </strong>
+              <strong className="text-fig-teal-text">Hardware reference: </strong>
               {bench.expectedWhy}
             </p>
 
@@ -335,7 +364,7 @@ export default function RaceConditionDebugger({ bench: initialBench = "shift" }:
                 </ul>
               </div>
             ) : exploration.deterministic && !exploration.outcomes.every((o) => outcomeMatchesExpected(o.finalValues)) ? (
-              <p className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100">
+              <p className={cn("rounded-lg border px-3 py-2 text-sm text-foreground", restLook.mismatch)}>
                 Deterministic is not the same as correct: every order agrees, but the result does not match what real flops would do. #0 changed <em>when</em> a process
                 reads, not whether the code models hardware.
               </p>
@@ -346,13 +375,13 @@ export default function RaceConditionDebugger({ bench: initialBench = "shift" }:
                 <p className="text-sm font-semibold text-foreground">Compare two executions — they split at step {runs.diverge + 1}</p>
                 <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
                   {[runs.r1, runs.r2].map((r, idx) => (
-                    <div key={idx} className="space-y-2 rounded-xl border border-border bg-card p-3">
+                    <div key={idx} className={cn("space-y-2 rounded-xl border p-3", quiet)}>
                       <p className="text-label text-muted-foreground">
                         Run {idx + 1}: {r.executionOrder.map(labelOf).join(" → ")}
                       </p>
                       <ol className="space-y-1 text-xs">
                         {r.trace.slice(runs.diverge, runs.diverge + 3).map((s) => (
-                          <li key={s.index} className={cn("rounded px-2 py-1 [font-variant-ligatures:none]", s.index === runs.diverge ? "bg-amber-500/15 text-foreground" : "text-muted-foreground")}>
+                          <li key={s.index} className={cn("rounded px-2 py-1 [font-variant-ligatures:none]", s.index === runs.diverge ? "bg-fig-cyan-fill text-foreground shadow-[inset_2px_0_hsl(var(--fig-cyan))]" : "text-muted-foreground")}>
                             <span className="font-mono">#{s.index + 1}</span> {s.what}
                           </li>
                         ))}

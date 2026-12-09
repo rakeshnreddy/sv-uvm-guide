@@ -3,20 +3,35 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 40, 2026-12-09 (current)
+## Start here: after checkpoint 41, 2026-12-09 (current)
 
 The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
 
 **Usage.** On 2026-12-09 the owner lifted the stop line for the rest of this week's Claude allowance ("no limits on
 usage", valid until the allowance is used up or resets). It does not turn on paid extra usage. The meters read 80%
-all-models and 90% Fable at the start of that day's work and 87% and 93% at the checkpoint 40 release. The next
+all-models and 90% Fable at the start of that day's work, 87% and 93% at the checkpoint 40 release, and 95% and
+100% after figures batch 4; the session went on with Opus once Fable's share was used up. The next
 reset is 2026-12-13 05:00 UTC; ask the owner for the new week's line then. Cloud sessions and the owner's other
 projects draw on the same limit.
 
 **Lanes until the reset (owner, 2026-12-08).** Claude models only: no Codex and no Antigravity work until
 2026-12-13.
 
-**Live: checkpoint 40 (`7d27cca2`).** Before it, checkpoint 39 (`eeaa782c`).
+**Live: checkpoint 41 (the commit titled 'Checkpoint 41').** Five interactives in the new figure look from figures
+batch 4: `ClockingBlockSkewVisualizer`, `ModportExplorer`, `InterfaceSignalFlow`, `RaceConditionDebugger` and
+`RaceDebugChallenge` (7 embeds in F3B, F3C, F4B, F4C and I-SV-3A), each passing the gate on every embed, reviewed
+on rendered pages by three Opus reviewers who drew nothing, and with every review fault on them closed. Write-up:
+`docs/planning/site-design-refresh-2026-11-10/cloud/batch-4.md` (the lead's decision is its first section).
+Batch 4 was planned at about 4.5 points of the all-models meter and took about 8 (3.4M worker tokens by the
+workflow counter, 18 agents, 5.9 hours): the counter undercounts long agents again.
+
+**Held on branch `figures/batch-4`** (pushed, head `d73a2604`): `TimeSlotTraceVisualizer`,
+`SVSchedulerRegionVisualizer`, `TimeSlotRegionMap` and `TestbenchDriveComparison` wait for the shared drawings they
+are built on, `scheduler/RegionLadder.tsx` and `scheduler/RegionStrip.tsx`, which the batch did not restyle (the
+work orders came from the tracker, which lists embeds, not the parts inside them). `InteractiveCode` waits for a
+ruling on its Monaco gate findings (G14 on every embed), which needs a gate run on the base.
+
+**Checkpoint 40 (`7d27cca2`).** Before it, checkpoint 39 (`eeaa782c`).
 - Kit focal parts: 26 `<ArchitectureDiagram>` figures in 23 Tier 2 to Tier 4 lessons name their focal part; 91
   lessons were judged. 14 of them show a new focal part on the page; in the other 12 the named part already has a
   state, which the kit draws instead. Report:
@@ -45,12 +60,19 @@ stages inside Workflows, a meter reading at each stage boundary, scripts check a
 - The open follow-ups from the re-gate of 2026-12-08 (list in `REVIEW-QUEUE.md`, "Still waiting").
 
 **Next, in order.**
-1. The later figure passes above, by kind as in `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md`.
-   Each stage states its planned cost and runs in bounded stages.
-2. Released gate baselines for Operators and Expressions (`TASKS.md` row 7) and Dynamic Structures; the 21 px
+1. Restyle `scheduler/RegionLadder.tsx` and `scheduler/RegionStrip.tsx` on `figures/batch-4`, gate the 16 embeds of
+   the four components that use them, review, then release those four; run the gate on the base for the seven
+   `InteractiveCode` embeds and rule on the Monaco findings. The script is
+   `tools/figure-workflows/figures-batch-4.js` under the Claude project folder (it takes `args.components`).
+   Before writing work orders, list the parts each component imports, not only its embeds.
+2. Stage B of batch 4: `RunEndingExplorer`, `TimescaleLab`, `RegionTraceExercise`, `DeferredReportVisualizer`,
+   `LoopTracer`, the traffic-light `FsmEdgeStepper`, `EventRegionGame`'s sorter mode and the four hand-drawn
+   figures (F3C `figure@1131`, F3B `figure@785`, flow-control `svg@243` and `svg@531`). Then the rest of the later
+   figure passes, by kind as in `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md`.
+3. Released gate baselines for Operators and Expressions (`TASKS.md` row 7) and Dynamic Structures; the 21 px
    tablet finding in F1B (row 15).
-3. The open follow-ups in `REVIEW-QUEUE.md`.
-4. `TASKS.md` rows 12 (flashcard files of removed modules) and 16 (the stream-agent lab step: build or drop, the
+4. The open follow-ups in `REVIEW-QUEUE.md`.
+5. `TASKS.md` rows 12 (flashcard files of removed modules) and 16 (the stream-agent lab step: build or drop, the
    owner's choice).
 
 **Open items.**
@@ -62,6 +84,7 @@ stages inside Workflows, a meter reading at each stage boundary, scripts check a
   resizes the page to 1x1 and costs about 25 s per shot on a very long page; some of those images come back
   tiled. Do not judge tiled captures.
 - The live site answered some requests with HTTP 503 under load (Workers plan item, owner).
+- `figures/batch-4` (worktree `sv-uvm-guide-b4` beside the main folder) is still in use: do not delete it.
 - Branches whose work is released and that the owner may delete, with their worktrees: `claude/backlog-lane-1` to
   `claude/backlog-lane-4` (checkpoint 40), `codex/backlog-2026-12-07` (adopted in checkpoint 40),
   `release/checkpoint-39-rc`, `figures/f2c-index`, `figures/f2c-index-draw`, `claude/sleepy-wozniak-ui21rs`,

@@ -7,8 +7,9 @@
 - Working tree · Counts per lesson and per kind: `figure-tracker.md` (200 of 1796 visuals done, 1084 kit-drawn, 137 new look, 375 old look)
 - Lessons finished in this window · 2 (F2B Dynamic Structures, the F2C index)
 
-## Still waiting (after checkpoint 40)
+## Still waiting (after checkpoint 41)
 
+- **Figures batch 4, held on `figures/batch-4`.** `TimeSlotTraceVisualizer`, `SVSchedulerRegionVisualizer`, `TimeSlotRegionMap` and `TestbenchDriveComparison` wait for the shared `scheduler/RegionLadder.tsx` and `scheduler/RegionStrip.tsx` (review fault R1); `InteractiveCode` waits for a ruling on its Monaco gate findings. The minor review findings of the whole batch are listed in `cloud/batch-4.md`, "Independent review". Released in checkpoint 41: the other five components.
 - **Old-look visuals left for later passes.** The traffic-light `FsmEdgeStepper` in the F2C flow-control sub-lesson; `EventRegionGame`'s sorter mode in F3B; the fixed/open cards figure in F3B (`figure@785`) and the rules cards figure in F3C (`figure@1131`); the interactives and kit figures of F3A, F3B, F3C, F4B and F4C.
 - **Gate rulings on the re-gate of 2026-12-08 (lead, 2026-12-08).** Each is written in the report it belongs to: the type error (G9) and the 13 missed process-view embeds in `reports/F2C_Procedural_Code_and_Flow_Control.md`; `VIPReuseVisualizer` and `CoverageCrossExplorerVisualizer@931` in `cloud/batch-1.md`; the F3A `always @*` description in `cloud/batch-3.md`. The ruling on the eight kit diagrams of KIT-REQUESTS-17 to 22 and 24 is no longer needed: since checkpoint 40, G2 leaves numeric layout props out of the compared words, and those lessons compare equal.
 - **Follow-ups from the re-gate, still open:**

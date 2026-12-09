@@ -7,14 +7,17 @@ itself; the structure stays.
 
 Current for the week that starts at the reset on 2026-12-13 05:00 UTC (2026-12-12 21:00 Pacific).
 
-Facts after checkpoint 40 (2026-12-09):
+Facts after checkpoint 41 (2026-12-09):
 - Usage: on 2026-12-09 the owner lifted the stop line for the rest of that week's Claude allowance (no paid extra
-  usage). The meters read 87% all-models and 93% Fable at the checkpoint 40 release. Ask the owner for the line of
+  usage). The meters read 95% all-models and 100% Fable after figures batch 4 (the session went on with Opus). Ask the owner for the line of
   the new week. Cloud sessions and the owner's other projects draw on the same limit.
 - Checkpoint 40 (the commit titled 'Checkpoint 40') is live: focal parts named in 26 kit diagrams of 23 Tier 2 to
   Tier 4 lessons (91 lessons judged), container-overlap tests for every diagram component, three gate and tool
   follow-ups, and local folders taken out of the workflow scripts. Before it, checkpoint 39 (`eeaa782c`). Details
   are in the Start here block of `RESTART.md`.
+- Checkpoint 41 (the commit titled 'Checkpoint 41') is live: five interactives of figures batch 4. The other five
+  are held on `figures/batch-4` until the shared `RegionLadder` and `RegionStrip` are restyled and the Monaco
+  findings of `InteractiveCode` are ruled on (`cloud/batch-4.md`, first section).
 - Waiting: the old-look visuals left for later passes (list in `RESTART.md`); the open follow-ups in
   `REVIEW-QUEUE.md`; `TASKS.md` rows 7, 12, 15 and 16.
 - Lanes: Claude models only until the reset on 2026-12-13 (owner, 2026-12-08). After it, Codex and Antigravity
@@ -38,12 +41,12 @@ this project: every earlier session is archived, and what they knew is written d
    git fetch origin
    git checkout curriculum-quality-program
    git merge --ff-only origin/curriculum-quality-program
-   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 40 is in it:
-   git log --oneline --grep 'Checkpoint 40' -1
+   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 41 is in it:
+   git log --oneline --grep 'Checkpoint 41' -1
    Check the machine before anything heavy: df -h / and sysctl vm.swapusage, and that no dev server is running.
 
 2. Read, in this order:
-   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: after checkpoint 40". It is
+   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: after checkpoint 41". It is
      current; the older blocks are history.
    - docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md (the plan by kind, the lanes and models).
    - docs/curriculum-quality/closure-report-2026-12-04.md (what the programme delivered and the decisions taken).
@@ -70,7 +73,9 @@ this project: every earlier session is archived, and what they knew is written d
 4. Work in this order, using multi-agent workflows (I opt in). Use the lanes of PLAN-2026-12-06.md: local
    workers, cloud sessions, Codex and Antigravity, with the cheapest model that does each job well, and count
    cloud sessions against the line.
-   a. The later passes left in the old look: the Flow Control traffic light, EventRegionGame's sorter mode in
+   a. Finish figures batch 4 (branch figures/batch-4): restyle the shared RegionLadder and RegionStrip, gate,
+      review and release the four components that use them; rule on InteractiveCode's Monaco findings.
+      Then stage B of the batch and the other later passes left in the old look: the Flow Control traffic light, EventRegionGame's sorter mode in
       F3B, the F3B and F3C card figures, the interactives and kit figures of F3A, F3B, F3C, F4B and F4C.
    b. Released gate baselines for Operators and Expressions and Dynamic Structures; the 21 px tablet finding in
       F1B.

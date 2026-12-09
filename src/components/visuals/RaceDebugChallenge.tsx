@@ -14,6 +14,40 @@ import { SCHEDULER_MODEL_ASSUMPTIONS } from "./TimeSlotTraceVisualizer";
 
 const EXPECTED_Q = 3;
 
+// Figure look (DESIGN.md section 14): quiet glass around the exercise, lit objects inside it, one focal part.
+// The words around the embed: "You will meet this race as a scoreboard error that only some runs show. Find the
+// culprit line, then choose a fix." Before a fix is chosen the focal part is that error, the failing run; once a fix
+// is chosen it is the model's grade of the fix. Paint only: no box changes size.
+/** An object at rest: the lit rim and a soft shadow (offset 3). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A part with no state of its own (an unchosen fix): neutral glass, no hue. */
+const quiet =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
+/** The chosen fix: a lit cyan object (cyan means selected). */
+const cyanLit =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] " + rim;
+/** The focal part at full strength: raised (shadow offset 7) and glowing; emerald for a pass, rose for an error. */
+const focalLook = {
+  ok: "border-fig-emerald ring-1 ring-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_0_hsl(var(--fig-obj-highlight)),0_7px_16px_-6px_hsl(var(--fig-obj-shadow)),0_0_18px_-4px_hsl(var(--fig-emerald)/var(--fig-glow))]",
+  error:
+    "border-fig-rose ring-1 ring-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_0_hsl(var(--fig-obj-highlight)),0_7px_16px_-6px_hsl(var(--fig-obj-shadow)),0_0_18px_-4px_hsl(var(--fig-rose)/var(--fig-glow))]",
+} as const;
+/**
+ * A run card holds a UVM log line, so it is the dark code screen in both themes (code, logs and traces stay dark).
+ * The run's state is its frame, not its text: an emerald or rose outline and a 3 px rule in the same hue beside the
+ * log line; the text stays the code screen's own ink (the figure text hues follow the page theme and are too dark
+ * on the screen in light mode). The failing run, while focal, is raised (shadow offset 7), ringed and glowing.
+ */
+const runScreen = "bg-code-surface text-code-foreground";
+const runLook = {
+  ok: "border-fig-emerald shadow-[0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  error: "border-fig-rose shadow-[0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  focal:
+    "border-fig-rose ring-1 ring-fig-rose shadow-[0_7px_16px_-6px_hsl(var(--fig-obj-shadow)),0_0_18px_-4px_hsl(var(--fig-rose)/var(--fig-glow))]",
+} as const;
+/** The code stays the dark code screen in both themes, set into the panel with an inset shadow. */
+const codeScreen = "shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow)),0_2px_6px_-4px_hsl(var(--fig-obj-shadow))]";
+
 const suspects: { stmtId: string; verdict: "culprit" | "innocent"; feedback: string }[] = [
   {
     stmtId: "dut1",
@@ -100,7 +134,7 @@ export default function RaceDebugChallenge() {
   ];
 
   return (
-    <section aria-label="Race debugging challenge" className="glass-liquid not-prose my-8 space-y-4 p-3 sm:p-4 md:p-6">
+    <section aria-label="Race debugging challenge" className="glass-liquid fig-panel not-prose my-8 space-y-4 p-3 sm:p-4 md:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl">
           <p className="text-label text-muted-foreground">Debug it</p>
@@ -115,12 +149,21 @@ export default function RaceDebugChallenge() {
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
         {exploration.outcomes.map((o) => {
           const pass = o.finalValues.q === EXPECTED_Q;
+          const focal = !pass && !fixResult;
           return (
-            <div key={o.signature} className={cn("rounded-xl border p-3 font-mono text-xs [font-variant-ligatures:none]", pass ? "border-emerald-500/40" : "border-rose-500/50")}>
-              <p className="mb-1 font-sans text-label text-muted-foreground">
+            <div
+              key={o.signature}
+              data-fig-focus={focal ? "symptom" : undefined}
+              className={cn(
+                "rounded-xl border p-3 font-mono text-xs [font-variant-ligatures:none]",
+                runScreen,
+                pass ? runLook.ok : focal ? runLook.focal : runLook.error,
+              )}
+            >
+              <p className="mb-1 font-sans text-label text-code-muted">
                 Run order: {o.runs[0].executionOrder.map(labelOf).join(" → ")}
               </p>
-              <p className={pass ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+              <p className={cn("-ml-2 border-l-[3px] pl-[5px]", pass ? "border-fig-emerald" : "border-fig-rose")}>
                 {pass ? "UVM_INFO  [SCB] match: q=3" : `UVM_ERROR [SCB] mismatch: expected q=3, actual q=${o.finalValues.q}`}
               </p>
             </div>
@@ -134,6 +177,7 @@ export default function RaceDebugChallenge() {
           label="Suspect code"
           lines={lines}
           activeKey={suspect ?? undefined}
+          className={codeScreen}
           renderLineControl={(line) =>
             suspects.some((s) => s.stmtId === line.key) ? (
               <button
@@ -152,7 +196,7 @@ export default function RaceDebugChallenge() {
           }
         />
         {suspect ? (
-          <p aria-live="polite" className={cn("mt-2 text-sm", found ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+          <p aria-live="polite" className={cn("mt-2 text-sm", found ? "text-fig-emerald-text" : "text-fig-rose-text")}>
             <strong>{found ? "Found it. " : "Not this one. "}</strong>
             {suspects.find((s) => s.stmtId === suspect)?.feedback}
           </p>
@@ -186,10 +230,10 @@ export default function RaceDebugChallenge() {
                 key={f.id}
                 className={cn(
                   "flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm",
-                  fixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70",
+                  fixId === f.id ? cyanLit : quiet,
                 )}
               >
-                <input type="radio" name="race-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+                <input type="radio" name="race-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-[hsl(var(--fig-cyan))]" />
                 <span className="font-mono text-[13px] [font-variant-ligatures:none]">{f.label}</span>
               </label>
             ))}
@@ -197,10 +241,8 @@ export default function RaceDebugChallenge() {
           {fixResult ? (
             <div
               aria-live="polite"
-              className={cn(
-                "mt-3 space-y-2 rounded-xl border p-3 text-sm",
-                fixResult.faithful && fixResult.fix.reviewOk ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10",
-              )}
+              data-fig-focus="verdict"
+              className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", fixResult.faithful && fixResult.fix.reviewOk ? focalLook.ok : focalLook.error)}
             >
               <p className="font-medium text-foreground">
                 Model: {fixResult.result.deterministic ? `deterministic across ${fixResult.result.runCount} orders` : "still a race"} · flop captures{" "}
@@ -214,7 +256,7 @@ export default function RaceDebugChallenge() {
                 {fixResult.fix.review}
               </p>
               {fixResult.fix.id === "cb" ? (
-                <pre className="overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-[12px] text-code-foreground [font-variant-ligatures:none]">{`// The same fix inside a UVM driver
+                <pre className="overflow-x-auto rounded-lg bg-code-surface shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))] p-3 font-mono text-[12px] text-code-foreground [font-variant-ligatures:none]">{`// The same fix inside a UVM driver
 task run_phase(uvm_phase phase);
   forever begin
     seq_item_port.get_next_item(req);

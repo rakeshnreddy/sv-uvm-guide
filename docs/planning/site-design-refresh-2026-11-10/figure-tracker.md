@@ -13,8 +13,8 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | hand-drawn | 52 | 0 | 39 | 217 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
-| interactive | 109 | 0 | 98 | 158 | 365 |
-| All | 200 | 1084 | 137 | 375 | 1796 |
+| interactive | 109 | 0 | 105 | 151 | 365 |
+| All | 200 | 1084 | 144 | 368 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -36,11 +36,11 @@
 | F2D_Reusable_Code_and_Parallelism/tasks-functions | 3 | 11 | 8 | 9 | open |
 | F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 11 | open |
 | F3A_Simulation_Semantics/index | 14 | 4 | 13 | 9 | open |
-| F3B_Scheduling_Regions/index | 9 | 6 | 12 | 9 | open |
-| F3C_Delta_Cycles_and_Race_Conditions/index | 6 | 11 | 6 | 6 | open |
+| F3B_Scheduling_Regions/index | 9 | 6 | 12 | 8 | open |
+| F3C_Delta_Cycles_and_Race_Conditions/index | 6 | 11 | 6 | 4 | open |
 | F4A_Modules_and_Packages/index | 0 | 15 | 1 | 0 | finished |
-| F4B_Interfaces_and_Modports/index | 5 | 17 | 4 | 4 | open |
-| F4C_Clocking_Blocks/index | 7 | 9 | 3 | 3 | open |
+| F4B_Interfaces_and_Modports/index | 5 | 17 | 4 | 2 | open |
+| F4C_Clocking_Blocks/index | 7 | 9 | 3 | 2 | open |
 
 ## T2_Intermediate
 
@@ -58,7 +58,7 @@
 | I-SV-2B_Advanced_Constrained_Randomization/index | 6 | 6 | 0 | 6 | open |
 | I-SV-2B_Advanced_Constrained_Randomization/randomization-methods | 9 | 7 | 1 | 10 | open |
 | I-SV-2B_Advanced_Constrained_Randomization/solver-debug | 5 | 6 | 3 | 5 | open |
-| I-SV-3A_Functional_Coverage_Fundamentals/coverage-options | 1 | 5 | 2 | 3 | open |
+| I-SV-3A_Functional_Coverage_Fundamentals/coverage-options | 1 | 5 | 2 | 2 | open |
 | I-SV-3A_Functional_Coverage_Fundamentals/index | 12 | 4 | 2 | 13 | open |
 | I-SV-3B_Advanced_Functional_Coverage/closure-workflow | 4 | 4 | 1 | 4 | open |
 | I-SV-3B_Advanced_Functional_Coverage/coverage-apis | 0 | 5 | 0 | 0 | finished |
@@ -181,13 +181,11 @@
 | AxiIdOrderingVisualizer | 2 | 2 |
 | BridgeTranslationExplorer | 2 | 2 |
 | CallbackTimingVisualizer | 2 | 1 |
-| ClockingBlockSkewVisualizer | 2 | 2 |
 | ConfigDbExplorer | 2 | 2 |
 | CovergroupBuilder | 2 | 2 |
 | DeferredReportVisualizer | 2 | 2 |
 | PowerDomainVisualizer | 2 | 2 |
 | RALPredictorVisualizer | 2 | 2 |
-| RaceConditionDebugger | 2 | 2 |
 | RalRegisterMapVisualizer | 2 | 2 |
 | RegionTraceExercise | 2 | 1 |
 | TemporalLogicExplorer | 2 | 2 |
@@ -204,12 +202,9 @@
 | FormalVsSimulationVisualizer | 1 | 1 |
 | GenerateElaborationVisualizer | 1 | 1 |
 | InteractiveUvmArchitectureDiagram | 1 | 1 |
-| InterfaceSignalFlow | 1 | 1 |
 | MethodologyPhaseVisualizer | 1 | 1 |
-| ModportExplorer | 1 | 1 |
 | ProtocolAnalogyExplorer | 1 | 1 |
 | PssIntentMapVisualizer | 1 | 1 |
-| RaceDebugChallenge | 1 | 1 |
 | ReadmemLoader | 1 | 1 |
 | TLMPortConnector | 1 | 1 |
 | TlmConnectionBuilderVisualizer | 1 | 1 |

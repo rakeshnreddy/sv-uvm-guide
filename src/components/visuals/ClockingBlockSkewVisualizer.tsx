@@ -6,6 +6,7 @@ import { CodeTrace } from "@/components/visual-system/CodeTrace";
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
+import { depthFill, FigureDepthDefs, glowFilter, rimStroke } from "@/components/visual-system/figure-depth";
 import {
   DEFAULT_SCENARIO,
   comparePoints,
@@ -82,11 +83,20 @@ const showValue = (read: { value: ClockValue; candidates: ClockValue[]; race: bo
 // Timeline
 // ---------------------------------------------------------------------------
 
-const LABEL_W = 66;
-const PX = 13;
-const MARK_H = 34;
-const ROW_H = 38;
-const AXIS_H = 30;
+/*
+ * The drawing is laid out at one fixed scale (1 viewBox unit = 1 CSS px), so its text stays at 11 px and its
+ * four edges fit the narrowest column (about 313 px at a 390 px phone) without a sideways scroll. The heights
+ * are the old drawing's rendered heights: it was 598 units wide, shown at 520 px, so every vertical size is
+ * the old one times 520 / 598, and the box keeps its height in every state.
+ */
+const K = 520 / 598;
+const LABEL_W = 54;
+const PX = 6.075;
+const MARK_H = 29;
+const ROW_H = 38 * K;
+const AXIS_H = 64 * K - MARK_H;
+const MONO_ADVANCE = 0.62; // em: the advance of one monospace glyph, with room to spare
+const VALUE_PX = 11;
 
 interface TimelineProps {
   scenario: ClockingScenario;
@@ -108,6 +118,18 @@ function segmentsOf(trace: SignalTrace, end: number) {
   return segs;
 }
 
+/** Where a value label starts: 6 units into its segment, moved past any vertical line that would run through it. */
+function valueX(x0: number, x1: number, text: string, lines: number[]) {
+  const w = text.length * VALUE_PX * MONO_ADVANCE;
+  let p = x0 + 6;
+  for (let tries = 0; tries < 6; tries += 1) {
+    const hit = lines.find((l) => l > p - 4 && l < p + w + 4);
+    if (hit === undefined) break;
+    p = hit + 4;
+  }
+  return p + w <= x1 - 3 ? p : x0 + 6;
+}
+
 function Timeline({ scenario, run, showClockvar }: TimelineProps) {
   const id = useId();
   const { clock } = scenario;
@@ -119,7 +141,7 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
     ...(showClockvar ? [{ name: "cb.dout", trace: run.clockvar }] : []),
     { name: "din", trace: run.din },
   ];
-  const width = x(end) + 12;
+  const width = x(end) + 8;
   const height = MARK_H + rows.length * ROW_H + AXIS_H;
   const rowTop = (i: number) => MARK_H + i * ROW_H;
   const doutRow = 1;
@@ -132,6 +154,10 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
     if (s.region === "observed") return x(s.time) + 4;
     return x(s.time);
   };
+  const edgeLines = run.edges.map((e) => x(e.time));
+  const sampleLines = run.edges.map((e) => sampleX(e.edge));
+  const focalX = sampleX(q);
+  const dropEnd = rowTop(doutRow) + ROW_H - 6;
 
   const ariaLabel = [
     `Timeline from 0 to ${end} ${clock.unit}. Rising edges at ${run.edges.map((e) => e.time).join(", ")} ${clock.unit}.`,
@@ -142,15 +168,38 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
   ].join(" ");
 
   return (
-    <figure className="min-w-0 rounded-xl border border-border bg-card p-2">
+    <figure className="fig-stage min-w-0 rounded-xl border border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-2 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_1px_4px_hsl(var(--fig-obj-shadow)/0.3)]">
       <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={ariaLabel} className="block w-full min-w-[520px]">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label={ariaLabel}
+          preserveAspectRatio="xMidYMid meet"
+          // Layout rounds a height down to 1/64 px; rounding up keeps the scale at exactly 1, so the text stays 11 px.
+          style={{ width, height: Math.ceil(height * 64) / 64, maxWidth: "100%" }}
+          className="mx-auto block"
+          data-fig-art
+        >
           <defs>
             <pattern id={`${id}-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="6" height="6" fill="rgba(244,63,94,0.12)" />
-              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(244,63,94,0.7)" strokeWidth="2" />
+              <rect width="6" height="6" className="fill-fig-rose-fill" />
+              <line x1="0" y1="0" x2="0" y2="6" className="stroke-fig-rose" strokeWidth="2" />
             </pattern>
+            <FigureDepthDefs id={id} hues={["indigo"]} width={width} height={height} />
           </defs>
+
+          {/* The screen: a well behind the traces, the names on a faint column, hairline rules between rows. */}
+          <rect x={LABEL_W - 4} y={MARK_H} width={width - LABEL_W + 2} height={rows.length * ROW_H} rx={6} className="fig-fx fig-well" stroke="none" />
+          <rect x={2} y={MARK_H} width={LABEL_W - 8} height={rows.length * ROW_H} rx={6} className="fig-fx fill-foreground/[0.035]" stroke="none" />
+          {rows.slice(1).map((row, i) => (
+            <line key={`rule-${row.name}`} x1={4} x2={width - 4} y1={rowTop(i + 1)} y2={rowTop(i + 1)} className="fig-fx stroke-border/70" strokeWidth={1} />
+          ))}
+
+          {/* The focal part's glow: the photo the question asks about, at the edge you predict. */}
+          <g className="fig-fx fig-fx-blur" filter={glowFilter(id)}>
+            <circle cx={focalX} cy={8} r={6} className="fig-glow fill-fig-violet" />
+          </g>
+          <line x1={focalX} x2={focalX} y1={MARK_H - 1} y2={dropEnd} className="fig-fx fig-trace stroke-fig-violet" strokeWidth={5} />
 
           {/* Edge guides; the question edge is solid cyan. */}
           {run.edges.map((e) => (
@@ -158,9 +207,9 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
               key={`g-${e.edge}`}
               x1={x(e.time)}
               x2={x(e.time)}
-              y1={MARK_H - 6}
+              y1={MARK_H}
               y2={MARK_H + rows.length * ROW_H}
-              className={e.edge === q ? "stroke-cyan-500" : "stroke-muted-foreground/30"}
+              className={e.edge === q ? "stroke-fig-cyan" : "fig-fx stroke-muted-foreground/25"}
               strokeWidth={e.edge === q ? 2 : 1}
               strokeDasharray={e.edge === q ? undefined : "3 3"}
             />
@@ -169,22 +218,24 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
           {/* ▼ sample markers with a dashed drop line into the dout row. */}
           {run.edges.map((e) => {
             const sx = sampleX(e.edge);
+            const focal = e.edge === q;
             return (
-              <g key={`s-${e.edge}`}>
+              <g key={`s-${e.edge}`} data-fig-focus={focal ? "question-sample" : undefined}>
                 <title>{`Edge ${e.edge} input sample: ${describePoint(e.sample.at, clock.unit)}`}</title>
-                <text x={sx} y={14} textAnchor="middle" className="fill-violet-600 text-[13px] font-bold dark:fill-violet-300">
+                <text x={sx} y={12} textAnchor="middle" className="fill-fig-violet-text text-[13px] font-bold">
                   ▼
                 </text>
-                <text x={sx} y={27} textAnchor="middle" className="fill-muted-foreground font-mono text-[9px]">
+                <text x={sx} y={24} textAnchor="middle" className={cn("font-mono text-[11px]", focal ? "fill-fig-violet-text font-semibold" : "fill-muted-foreground")}>
                   {e.sample.at.region === "preponed" ? "1step" : e.sample.at.region === "observed" ? "#0" : `${e.sample.at.time}`}
                 </text>
                 <line
                   x1={sx}
                   x2={sx}
-                  y1={MARK_H - 4}
-                  y2={rowTop(doutRow) + ROW_H - 6}
-                  className="stroke-violet-500/70"
-                  strokeDasharray="2 2"
+                  y1={MARK_H - 1}
+                  y2={dropEnd}
+                  className="stroke-fig-violet"
+                  strokeWidth={focal ? 1.5 : 1}
+                  strokeDasharray={focal ? undefined : "2 2"}
                 />
               </g>
             );
@@ -195,6 +246,7 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
             const hi = top + 8;
             const lo = top + ROW_H - 10;
             const mid = (hi + lo) / 2;
+            const lines = i <= doutRow ? [...edgeLines, ...sampleLines] : edgeLines;
             return (
               <g key={row.name}>
                 <text x={6} y={mid} dominantBaseline="middle" className="fill-foreground font-mono text-[11px] [font-variant-ligatures:none]">
@@ -211,7 +263,7 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
                       return `${d} L${x(end)},${lo}`;
                     })()}
                     fill="none"
-                    className="stroke-slate-400"
+                    className="stroke-muted-foreground/80"
                     strokeWidth={1.5}
                   />
                 ) : (
@@ -219,20 +271,36 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
                     const x0 = x(seg.from);
                     const x1 = x(seg.to);
                     const unknown = seg.value === "X";
+                    const clockvar = row.name === "cb.dout";
+                    const shape = `M${x0 + 3},${hi} L${x1 - 3},${hi} L${x1},${mid} L${x1 - 3},${lo} L${x0 + 3},${lo} L${x0},${mid} Z`;
+                    const label = formatClockValue(seg.value);
+                    const lx = valueX(x0, x1, label, lines);
                     return (
                       <g key={s}>
                         {unknown ? (
                           <rect x={x0 + 1} y={hi} width={Math.max(0, x1 - x0 - 2)} height={lo - hi} fill={`url(#${id}-hatch)`} />
                         ) : (
-                          <path
-                            d={`M${x0 + 3},${hi} L${x1 - 3},${hi} L${x1},${mid} L${x1 - 3},${lo} L${x0 + 3},${lo} L${x0},${mid} Z`}
-                            className={row.name === "cb.dout" ? "fill-sky-500/10 stroke-sky-500" : "fill-indigo-500/5 stroke-indigo-400"}
-                            strokeWidth={1.3}
-                          />
+                          <>
+                            {clockvar ? null : <path d={shape} fill={depthFill(id, "indigo", "rest")} stroke="none" className="fig-fx" />}
+                            <path d={shape} className={clockvar ? "fill-fig-info-fill stroke-info" : "fill-fig-indigo-fill stroke-fig-indigo"} strokeWidth={1.5} strokeLinejoin="round" />
+                            {clockvar ? null : (
+                              <path d={`M${x0 + 3.5},${hi + 1.5} H${x1 - 3.5}`} stroke={rimStroke(id)} strokeWidth={1} fill="none" className="fig-fx" />
+                            )}
+                          </>
                         )}
-                        {x1 - x0 > 14 ? (
-                          <text x={x0 + 6} y={mid} dominantBaseline="middle" className="fill-foreground font-mono text-[10.5px]">
-                            {formatClockValue(seg.value)}
+                        {/* The old drawing showed a value where its segment was over 14 of its units (13 per ns) wide. */}
+                        {/* An X sits on a card chip, so it reads over the hatch. */}
+                        {unknown && (seg.to - seg.from) * 13 > 14 ? (
+                          <rect x={lx - 2.5} y={mid - 7} width={label.length * VALUE_PX * MONO_ADVANCE + 5} height={14} rx={3} className="fig-fx fill-card" stroke="none" />
+                        ) : null}
+                        {(seg.to - seg.from) * 13 > 14 ? (
+                          <text
+                            x={lx}
+                            y={mid}
+                            dominantBaseline="middle"
+                            className={cn("font-mono text-[11px] font-medium", unknown || clockvar ? "fill-foreground" : "fill-fig-indigo-text")}
+                          >
+                            {label}
                           </text>
                         ) : null}
                       </g>
@@ -247,7 +315,7 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
           {run.drive ? (
             <g>
               <title>{`Drive lands at ${describePoint(run.drive.at, clock.unit)}`}</title>
-              <text x={x(run.drive.at.time) + 3} y={rowTop(dinRow) + 7} textAnchor="middle" className="fill-amber-600 text-[12px] font-bold dark:fill-amber-300">
+              <text x={x(run.drive.at.time) + 5} y={rowTop(dinRow) + 6} textAnchor="middle" className="fill-fig-amber-text text-[12px] font-bold">
                 ◆
               </text>
               {run.drive.capturedAtEdge <= clock.edges ? (
@@ -257,7 +325,7 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
                     x={x(edgeTime(clock, run.drive.capturedAtEdge)) + 9}
                     y={rowTop(dinRow) + ROW_H - 1}
                     textAnchor="middle"
-                    className="fill-emerald-600 text-[11px] font-bold dark:fill-emerald-400"
+                    className="fill-fig-emerald-text text-[11px] font-bold"
                   >
                     ✓
                   </text>
@@ -269,10 +337,10 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
           {/* Axis */}
           {run.edges.map((e) => (
             <g key={`ax-${e.edge}`}>
-              <text x={x(e.time)} y={height - 17} textAnchor="middle" className={cn("font-mono text-[10px]", e.edge === q ? "fill-cyan-700 font-bold dark:fill-cyan-300" : "fill-muted-foreground")}>
+              <text x={x(e.time)} y={height - 14} textAnchor="middle" className={cn("font-mono text-[11px]", e.edge === q ? "fill-fig-cyan-text font-bold" : "fill-muted-foreground")}>
                 edge {e.edge}
               </text>
-              <text x={x(e.time)} y={height - 5} textAnchor="middle" className="fill-muted-foreground font-mono text-[9.5px]">
+              <text x={x(e.time)} y={height - 2} textAnchor="middle" className="fill-muted-foreground font-mono text-[11px]">
                 {e.time} {clock.unit}
               </text>
             </g>
@@ -339,6 +407,7 @@ export default function ClockingBlockSkewVisualizer() {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Clocking block skew timeline"
       eyebrow="Experiment"
       title="When does a clocking block sample and drive?"
@@ -376,11 +445,11 @@ export default function ClockingBlockSkewVisualizer() {
           {showAdvanced ? "Hide" : "Show"} advanced: ## and default clocking
         </button>
         {showAdvanced ? (
-          <div className="mt-2 space-y-2 rounded-lg border border-border/70 p-3 text-sm">
+          <div className="mt-2 space-y-2 rounded-lg border border-fig-generic bg-card/60 p-3 text-sm shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]">
             <p className="text-xs font-semibold text-foreground">Drive statement at edge {scenario.driveEdge}</p>
             <SegmentedControl label="Drive statement form" mono options={DRIVE_FORMS.map((o) => ({ value: o.id, label: o.label }))} value={driveForm} onChange={setDriveForm} />
             <label className="flex items-center gap-2">
-              <input type="checkbox" className="size-5 shrink-0 accent-amber-500" checked={hasDefaultClocking} onChange={(e) => setHasDefaultClocking(e.target.checked)} />
+              <input type="checkbox" className="size-5 shrink-0 accent-fig-amber" checked={hasDefaultClocking} onChange={(e) => setHasDefaultClocking(e.target.checked)} />
               Declare <code className="font-mono [font-variant-ligatures:none]">cb</code> as <code className="font-mono">default clocking</code>
             </label>
           </div>
@@ -392,7 +461,7 @@ export default function ClockingBlockSkewVisualizer() {
         <div className="min-w-0 space-y-2">
           <Timeline scenario={scenario} run={run} showClockvar={revealed} />
           {run.driveError ? (
-            <p role="alert" className="rounded-lg border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-sm text-rose-800 dark:text-rose-200">
+            <p role="alert" className="rounded-lg border border-fig-rose bg-fig-rose-fill px-3 py-2 text-sm text-fig-rose-text shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_10px_-6px_hsl(var(--fig-obj-shadow))]">
               ✕ {run.driveError.error} ({run.driveError.clause}). <code className="font-mono">cb.din &lt;= ##1 v;</code> needs no default clocking: its ## counts
               cycles of cb itself (§14.16).
             </p>
@@ -412,7 +481,7 @@ export default function ClockingBlockSkewVisualizer() {
       >
         <RevealSignal onChange={setRevealed} />
         <div className="space-y-4" aria-live="polite">
-          <p className="rounded-lg border border-sky-500/50 bg-sky-500/10 px-3 py-2 text-sm text-foreground">
+          <p className="rounded-lg border border-info/60 bg-fig-info-fill px-3 py-2 text-sm text-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_10px_-6px_hsl(var(--fig-obj-shadow))]">
             <strong>cb.dout = {formatClockValue(correct)}</strong> at edge {q.edge}. Sample point: {describePoint(q.sample.at, unit)} ({q.sample.clause}).{" "}
             {q.afterCb.why}
             {run.driveError ? " (This assumes you fix the compile error in the drive line first.)" : ""}
@@ -432,17 +501,17 @@ export default function ClockingBlockSkewVisualizer() {
               </thead>
               <tbody>
                 {run.edges.map((e) => (
-                  <tr key={e.edge} className={cn("border-b border-border/40", e.edge === q.edge && "bg-cyan-500/10")}>
+                  <tr key={e.edge} className={cn("border-b border-border/40", e.edge === q.edge && "bg-fig-cyan-fill")}>
                     <th scope="row" className="py-1 pr-2 font-medium">
                       {e.edge} ({e.time} {unit})
                     </th>
                     <td className="py-1 pr-2">{describePoint(e.sample.at, unit)}</td>
                     <td className="py-1 pr-2 font-mono">✓ {formatClockValue(e.afterCb.value)}</td>
-                    <td className={cn("py-1 pr-2 font-mono", e.afterPosedge.race && "text-rose-700 dark:text-rose-300")}>
+                    <td className={cn("py-1 pr-2 font-mono", e.afterPosedge.race && "text-fig-rose-text")}>
                       {e.afterPosedge.race ? "⚠ " : ""}
                       {showValue(e.afterPosedge)}
                     </td>
-                    <td className={cn("py-1 pr-2 font-mono", e.raw.race && "text-rose-700 dark:text-rose-300")}>
+                    <td className={cn("py-1 pr-2 font-mono", e.raw.race && "text-fig-rose-text")}>
                       {e.raw.race ? "⚠ " : ""}
                       {showValue(e.raw)}
                     </td>
@@ -468,7 +537,7 @@ export default function ClockingBlockSkewVisualizer() {
             </li>
           </ul>
 
-          <div className="space-y-1 rounded-lg border border-amber-500/40 bg-amber-500/[0.06] px-3 py-2 text-sm">
+          <div className="space-y-1 rounded-lg border border-fig-amber bg-fig-amber-fill px-3 py-2 text-sm shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_10px_-6px_hsl(var(--fig-obj-shadow))]">
             <p className="font-semibold text-foreground">◆ The drive at edge {scenario.driveEdge}</p>
             {run.drive ? (
               <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
@@ -478,7 +547,7 @@ export default function ClockingBlockSkewVisualizer() {
                 ))}
               </ul>
             ) : (
-              <p className="text-rose-700 dark:text-rose-300">✕ No drive: the code does not compile ({run.driveError?.clause}).</p>
+              <p className="text-fig-rose-text">✕ No drive: the code does not compile ({run.driveError?.clause}).</p>
             )}
             <p className="text-muted-foreground">
               Compare a racy <code className="font-mono [font-variant-ligatures:none]">@(posedge clk) din = 8&apos;hA5;</code>: the DUT may capture it at edge{" "}
