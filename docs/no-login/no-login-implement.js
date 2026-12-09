@@ -11,7 +11,11 @@ export const meta = {
   ],
 }
 
-const ROOT = '/Users/Rakesh/Projects/sv-uvm-guide'
+// ARGS: { root }. A Workflow script cannot read the environment or its own location, so the local folders come
+// in args: root = the repository checkout.
+const A = typeof args !== 'undefined' && args && !Array.isArray(args) ? args : {}
+for (const key of ['root']) if (!A[key]) throw new Error(`args.${key} is missing: pass { root }`)
+const ROOT = A.root
 const CONTEXT = `Repo ${ROOT}: Next.js 14 App Router site (TypeScript, Tailwind, Vitest, Playwright; Prisma/NextAuth present but no database or real sign-in on the deploy) teaching SystemVerilog/UVM, deployed to Cloudflare Workers via OpenNext as prerendered pages. Owner decision (2026-10-18): "do not block anything for login; we can eventually implement it and guard it as required; the initial site should work completely." Design documents: docs/no-login/design.json (architecture, featureDecisions, workPackages), docs/no-login/critiques.json (gaps that MUST be addressed), docs/no-login/area-maps.json (current behaviour and tests per feature). The site deploys from the owner's machine after integration, so nothing you do is live until then.
 Rules for every agent: never run git add/commit/stash/checkout/reset/restore; never run npm run generate:*, next build, cf:* scripts, next dev or any server; keep the code style of the surrounding files; keep accessibility (labels, focus, keyboard, contrast) and 390 px layouts; no new runtime dependencies unless the plan says so; never touch content/curriculum/** lessons, content/flashcards/** decks or content/interview-questions/**, except flashcard card ids if your package explicitly owns that task.`
 

@@ -85,6 +85,36 @@ describe("figure gate word proof", () => {
     ).not.toEqual([]);
   });
 
+  it("leaves numeric layout props of kit diagrams out of the compared prose, and nothing else", async () => {
+    const lesson = [
+      "Intro",
+      "",
+      '<ArchitectureDiagram title="Bus" caption="Two blocks." cellWidth={130} gapX={48} nodes={[{ id: "a", label: "A" }]} />',
+      "",
+      '<SequenceDiagram title="Handshake" caption="One message." columnWidth={140} participants={[]} messages={[]} />',
+      "",
+      '<TimingDiagram title="Clock" caption="Edges." edges={4} cycleWidth={52} signals={[]} />',
+      "",
+    ].join("\n");
+    const base = await inspectSource(lesson);
+    const respaced = lesson
+      .replace("cellWidth={130}", "cellWidth={153}")
+      .replace("gapX={48}", 'gapX="61" gapY={-4} cellHeight={56}')
+      .replace("columnWidth={140}", "columnWidth={130}")
+      .replace("cycleWidth={52}", "cycleWidth={60}");
+    expect(compareWords(base, await inspectSource(respaced))).toEqual([]);
+    // Words, non-numeric values, other numeric props and prose outside a kit still count.
+    for (const changed of [
+      lesson.replace('caption="Two blocks."', 'caption="Two parts."'),
+      lesson.replace('title="Handshake"', 'title="Hand shake"'),
+      lesson.replace('label: "A"', 'label: "B"'),
+      lesson.replace("gapX={48}", "gapX={wide}"),
+      lesson.replace("edges={4}", "edges={5}"),
+      lesson.replace("Intro", "Intro gapX={48}"),
+    ])
+      expect(compareWords(base, await inspectSource(changed))).not.toEqual([]);
+  });
+
   it("detects a dangling phone aria reference and stray visible words in the panel", async () => {
     const svg =
       '<svg role="img" aria-labelledby="n"><title id="n">Title</title><text>9</text></svg>';
@@ -550,4 +580,18 @@ it("G1 drops an old-look visual only where a reviewer exception names it", async
   expect(matchException([exception], {
     gate: "G1", lesson: "F2C", bases: ["other"], finding: { figure: "EventRegionGame", line: 415 }, value: "old",
   })).toBeNull();
+});
+
+it("prints a known G1 exception with its figure and line, and no undefined field", async () => {
+  const { knownLine } = await import("../../scripts/figure-gates/released.cjs");
+  const exceptions = (await import("../../scripts/figure-gates.exceptions.json")).default as Array<{ gate: string; figure?: string; line?: number }>;
+  const g1 = exceptions.find((e) => e.gate === "G1");
+  if (!g1) throw new Error("no G1 exception recorded");
+  const line = knownLine({ ...g1, measured: "old" });
+  expect(line).toBe(`KNOWN G1 ${g1?.figure} @${g1?.line}: old (reviewer)`);
+  expect(line).not.toMatch(/undefined|null/);
+  expect(knownLine({ gate: "G5", figure: "Graph", width: 1440, theme: "dark", element: "rect bar", measured: 2.67 }))
+    .toBe("KNOWN G5 Graph dark 1440 rect bar: 2.67 (reviewer)");
+  expect(knownLine({ gate: "G7", file: "src/x.tsx", line: 282, element: "border-cyan-500", measured: "border-cyan-500" }))
+    .toBe("KNOWN G7 src/x.tsx @282 border-cyan-500: border-cyan-500 (reviewer)");
 });

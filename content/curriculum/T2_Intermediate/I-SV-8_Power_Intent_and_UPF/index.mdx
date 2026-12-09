@@ -129,6 +129,7 @@ The island is powered by the never-switched supply, and its inputs from the swit
 
 <ArchitectureDiagram
   title="Carving an always-on island out of u_cpu"
+  focus="wake"
   caption="The box is the instance u_cpu. -elements {u_cpu} puts u_cpu and everything below it in PD_CPU, but -elements {u_cpu/u_wake} is more specific, so u_wake goes to PD_WAKE, powered by the never-switched SS_AON. The solid arrow is data from the switched part of the CPU into the island: it passes through iso_wake (clamp 0, enabled by cpu_iso_en), so while cpu_iso_en is active the island reads 0, not X, even when PD_CPU is off."
   cellWidth={130}
   gapX={80}

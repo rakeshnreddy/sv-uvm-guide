@@ -14,6 +14,27 @@ const kits = {
   SequenceDiagram: "sequence",
   TimingDiagram: "timing",
 };
+// Kit props that only size or space the drawing. A number in one of them is
+// not a word a learner reads, so G2 leaves it out of the compared prose. A
+// prop that holds text (title, caption, labels, notes) is never listed here.
+const kitLayoutProps = new Set([
+  "cellWidth",
+  "cellHeight",
+  "gapX",
+  "gapY",
+  "cycleWidth",
+  "columnWidth",
+]);
+// True when a kit attribute is a layout prop whose value is a plain number:
+// gapX={48}, gapX="48" or gapX={-4}. Any other value stays in the prose.
+function layoutNumber(a) {
+  if (!kitLayoutProps.has(a.name)) return false;
+  if (typeof a.value === "string") return /^-?\d+(?:\.\d+)?$/.test(a.value.trim());
+  const expression = a.value?.data?.estree?.body?.[0]?.expression;
+  if (expression?.type === "UnaryExpression" && expression.operator === "-")
+    return expression.argument?.type === "Literal" && typeof expression.argument.value === "number";
+  return expression?.type === "Literal" && typeof expression.value === "number";
+}
 const pictures = new Set([
   "img",
   "picture",
@@ -383,7 +404,7 @@ async function inspectSource(source, loaders = new Map()) {
       // Remove only permitted keys inside their actual JSX attributes / object data.
       for (const a of n.attributes || []) {
         if (
-          (kind === "kit" && a.name === "focus") ||
+          (kind === "kit" && (a.name === "focus" || layoutNumber(a))) ||
           (kind === "interactive" &&
             /^placeholder(?:Mid|Mobile|Tablet)?Height$/.test(a.name))
         ) {
@@ -539,4 +560,5 @@ module.exports = {
   changedLineMap,
   loadEmbeds,
   norm,
+  kitLayoutProps,
 };

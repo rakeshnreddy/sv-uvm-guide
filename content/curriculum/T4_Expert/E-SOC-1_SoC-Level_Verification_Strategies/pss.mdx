@@ -186,6 +186,7 @@ Picture the two simulation benches before you read the consequences. Look for th
 
 <ArchitectureDiagram
   title="Subsystem bench: the SystemVerilog target has an active sequencer"
+  focus="cpu"
   cellWidth={150}
   gapX={64}
   caption="The generated virtual sequence starts its sequences on cpu_sqr, the sequencer of the CPU BFM, an active AXI master agent. The BFM's writes cross the interconnect and the AXI-to-APB bridge to the DMA's APB register port. The DMA's APB agent is passive: its monitor only watches, and its analysis port feeds the register predictor. The scoreboards on the AXI side are left out of the picture. Solid arrows: data; dotted arrow: start(); plain line: observation."
@@ -208,6 +209,7 @@ Picture the two simulation benches before you read the consequences. Look for th
 
 <ArchitectureDiagram
   title="SoC bench: the RTL CPU drives, and cpu_sqr was never built"
+  focus="sqr"
   cellWidth={150}
   gapX={64}
   caption="The RTL CPU sits where the CPU BFM was and runs the generated C test with the product driver; its register writes reach the DMA through the interconnect and the bridge (not drawn). No agent drives that port, so cpu_sqr was never built and the generated virtual sequence has nothing to start its sequences on: run the C target here. The passive APB monitor feeds the mailbox decoder, which reports the firmware's FW_PASS or FW_FAIL, and the register predictor, which keeps the mirror following the firmware's writes. Solid arrows: data; dotted arrow: start(); plain line: observation."

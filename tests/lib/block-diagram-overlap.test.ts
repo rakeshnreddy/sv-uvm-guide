@@ -8,29 +8,52 @@
  * Covered React components:
  * - src/components/visuals/FileReadCursorVisualizer.tsx (exported BENCH_LAYOUT and benchDiagram)
  * - src/components/visuals/SelfCheckBenchLab.tsx (exported ANATOMY_NODES, ANATOMY_EDGES, ANATOMY_GRID in src/lib/selfcheck-bench-model.ts)
+ * - src/components/diagrams/AnimatedUvmTestbenchDiagram.tsx (exported animatedTestbenchDiagram)
+ * - src/components/diagrams/UvmVirtualSequencerDiagram.tsx (exported VARIANTS and virtualSequencerDiagram)
+ * - src/components/visuals/VIPReuseVisualizer.tsx (exported agentDiagramLayout, both the wide and the tall shape)
+ * - src/components/visualizers/PssIntentMapVisualizer.tsx (exported scheduleDiagram)
+ * - src/components/curriculum/interactives/TLMPortConnector.tsx (exported NODES and PORTS)
+ * - src/components/visualizers/TlmConnectionBuilderVisualizer.tsx (exported tlmBuilderDiagram)
+ * - src/components/exercises/ScoreboardConnectorExercise.tsx (exported scoreboardConnectorDiagram)
+ * - src/components/visuals/AnalysisBroadcastVisualizer.tsx (exported NODES)
+ * - src/components/visuals/CallbackTimingVisualizer.tsx (exported callbackTopologyDiagram)
+ * - src/components/visuals/MultiAgentCoordinationVisualizer.tsx (exported coordinationTopologyDiagram)
+ * - src/components/visuals/RALPredictorVisualizer.tsx (exported ralPathDiagram)
+ * - src/components/visuals/ScoreboardMatchingVisualizer.tsx (exported scoreboardTopologyDiagram; emits no container nodes)
+ * - src/components/curriculum/f1/CounterBenchLab.tsx (exported counterAnatomyDiagram)
  *
- * Uncovered React components (node specs not reachable without editing src/):
- * - src/components/curriculum/f1/CounterBenchLab.tsx: nodes are constructed inline inside unexported AnatomyDiagram with hardcoded coordinates.
- * - src/components/curriculum/interactives/TLMPortConnector.tsx: module-local NODES constant is not exported.
- * - src/components/diagrams/AnimatedUvmTestbenchDiagram.tsx: AGENT_GEOM, agentNodes, and nodes are private to the component module.
- * - src/components/diagrams/UvmVirtualSequencerDiagram.tsx: module-local AGENT_NODES and VARIANTS constants are not exported.
- * - src/components/exercises/ScoreboardConnectorExercise.tsx: pixel geometry BOXES and nodes assembly are private to the component module (SCB_TOPOLOGY has no coordinates).
- * - src/components/visualizers/PssIntentMapVisualizer.tsx: scheduleDiagram is private to the component module and not exported (also emits no container nodes).
- * - src/components/visualizers/TlmConnectionBuilderVisualizer.tsx: pixel geometry LAYOUTS and nodes assembly are private to the component module (TLM_BUILDER_SCENARIOS has no coordinates).
- * - src/components/visuals/AnalysisBroadcastVisualizer.tsx: module-local NODES constant is not exported.
- * - src/components/visuals/CallbackTimingVisualizer.tsx: nodes are constructed inline inside unexported CallbackTopology.
- * - src/components/visuals/MultiAgentCoordinationVisualizer.tsx: nodes are constructed inline inside unexported CoordinationTopology.
- * - src/components/visuals/RALPredictorVisualizer.tsx: nodes are constructed inline inside unexported PathDiagram.
- * - src/components/visuals/ScoreboardMatchingVisualizer.tsx: nodes are constructed inline inside unexported ScoreboardTopology (also emits no container nodes).
- * - src/components/visuals/VIPReuseVisualizer.tsx: nodes are constructed inline inside unexported AgentDiagram.
+ * Uncovered React components (node specs not reachable without editing src/): none.
  */
 import { describe, expect, it } from 'vitest';
 
+import { counterAnatomyDiagram } from '@/components/curriculum/f1/CounterBenchLab';
+import { NODES as TLM_PORT_NODES } from '@/components/curriculum/interactives/TLMPortConnector';
+import { animatedTestbenchDiagram } from '@/components/diagrams/AnimatedUvmTestbenchDiagram';
+import { VARIANTS, virtualSequencerDiagram } from '@/components/diagrams/UvmVirtualSequencerDiagram';
+import { scoreboardConnectorDiagram } from '@/components/exercises/ScoreboardConnectorExercise';
 import type { DiagramNode } from '@/components/visual-system/BlockDiagram';
 import { containerOverlapWarnings, layoutGridDiagram, type GridDiagramSpec } from '@/components/visual-system/diagram-layout';
+import { NODES as BROADCAST_NODES } from '@/components/visuals/AnalysisBroadcastVisualizer';
+import { callbackTopologyDiagram } from '@/components/visuals/CallbackTimingVisualizer';
 import { BENCH_LAYOUT, benchDiagram } from '@/components/visuals/FileReadCursorVisualizer';
+import { coordinationTopologyDiagram } from '@/components/visuals/MultiAgentCoordinationVisualizer';
+import { ralPathDiagram } from '@/components/visuals/RALPredictorVisualizer';
+import { scoreboardTopologyDiagram } from '@/components/visuals/ScoreboardMatchingVisualizer';
+import { agentDiagramLayout, type AgentDiagramShape } from '@/components/visuals/VIPReuseVisualizer';
+import { scheduleDiagram } from '@/components/visualizers/PssIntentMapVisualizer';
+import { tlmBuilderDiagram } from '@/components/visualizers/TlmConnectionBuilderVisualizer';
+import { BENCH_DUT_IDS, COMPARE_FORM_IDS, HOLE_FILL_EDGE, LESSON_CHECKS, RUN_LENGTHS, runBench } from '@/lib/counter-bench-model';
+import { PSS_SCENARIOS, resolveScenario } from '@/lib/pss-scenario-model';
+import { EXPLICIT_ENV, I2C_BLOCK, TRAFFIC, TRAFFIC_KINDS, applyOp, initialState, predictionPath, type PredictorWiring } from '@/lib/ral-model';
+import { SCB_GIVEN, gradeWiring } from '@/lib/scoreboard-connector-exercise';
+import { MUTANTS, POLICIES, endOfTestLabels, runScoreboard, type DutOrdering, type EndOfTest } from '@/lib/scoreboard-model';
 import { ANATOMY_EDGES, ANATOMY_GRID, ANATOMY_NODES } from '@/lib/selfcheck-bench-model';
 import type { DiagramEdgeId } from '@/lib/sv-file-io-model';
+import { buildTestbench, type ActiveMode } from '@/lib/uvm-agent-model';
+import { locationLabels, runCallbackScenario, targetLabels, type CbLocation, type CbOrdering, type CbTarget, type LogCbTiming } from '@/lib/uvm-callback-model';
+import { TLM_BUILDER_SCENARIOS, elaborate } from '@/lib/uvm-tlm-model';
+import { buildAgent, DEFAULT_AGENT_CONFIG, type Level } from '@/lib/vip-agent-model';
+import { variantLabels, type VseqVariant } from '@/lib/vseq-coordination-model';
 
 import { CURRICULUM, extractKitDiagrams, mdxFiles } from './diagram-kit-mdx';
 
@@ -117,5 +140,198 @@ describe('BlockDiagram container-overlap CI gate', () => {
     expect(layout.problems).toEqual([]);
     expect(layout.nodes.some((n) => n.container)).toBe(true);
     expect(containerOverlapWarnings(layout.nodes)).toEqual([]);
+  });
+
+  it('has no container-overlap warnings for every AnimatedUvmTestbenchDiagram build', () => {
+    const modes: ActiveMode[] = ['UVM_ACTIVE', 'UVM_PASSIVE'];
+    for (const inMode of modes) {
+      for (const outMode of modes) {
+        for (const callsSuperBuild of [false, true]) {
+          for (const guardsConnect of [false, true]) {
+            const tb = buildTestbench(
+              { name: 'in_agt', configured: inMode === 'UVM_ACTIVE' ? null : inMode, callsSuperBuild, guardsConnect },
+              { name: 'out_agt', configured: outMode, callsSuperBuild, guardsConnect },
+            );
+            const { nodes } = animatedTestbenchDiagram(tb);
+            const input = `inMode=${inMode} outMode=${outMode} callsSuperBuild=${callsSuperBuild} guardsConnect=${guardsConnect}`;
+            expect(nodes.some((n) => n.container), input).toBe(true);
+            expect(containerOverlapWarnings(nodes), input).toEqual([]);
+          }
+        }
+      }
+    }
+  });
+
+  it('has no container-overlap warnings for every UvmVirtualSequencerDiagram selection', () => {
+    for (const variant of Object.keys(VARIANTS) as (keyof typeof VARIANTS)[]) {
+      expect(VARIANTS[variant].nodes.length, variant).toBeGreaterThan(0);
+      for (const { id } of VARIANTS[variant].nodes) {
+        const { nodes } = virtualSequencerDiagram(variant, id);
+        const input = `variant=${variant} selected=${id}`;
+        expect(nodes.some((n) => n.container), input).toBe(true);
+        expect(containerOverlapWarnings(nodes), input).toEqual([]);
+      }
+    }
+  });
+
+  // AgentBuildConfig has three inputs (level, callsSuperBuild, guardedConnect); the active/passive mode is not an
+  // input of its own: buildAgent derives it from the level and callsSuperBuild. The component draws both shapes.
+  it('has no container-overlap warnings for every VIPReuseVisualizer build in both shapes', () => {
+    const levels: Level[] = ['block', 'soc'];
+    const shapes: AgentDiagramShape[] = ['wide', 'tall'];
+    const modes = new Set<string>();
+    for (const level of levels) {
+      for (const callsSuperBuild of [false, true]) {
+        for (const guardedConnect of [false, true]) {
+          const result = buildAgent({ ...DEFAULT_AGENT_CONFIG, level, callsSuperBuild, guardedConnect });
+          modes.add(result.isActive);
+          for (const shape of shapes) {
+            const { nodes } = agentDiagramLayout(result, shape);
+            const input = `level=${level} callsSuperBuild=${callsSuperBuild} guardedConnect=${guardedConnect} shape=${shape}`;
+            expect(nodes.some((n) => n.container), input).toBe(true);
+            expect(containerOverlapWarnings(nodes), input).toEqual([]);
+          }
+        }
+      }
+    }
+    expect([...modes].sort()).toEqual(['UVM_ACTIVE', 'UVM_PASSIVE']);
+  });
+
+  it('keeps every PssIntentMapVisualizer schedule free of containers and overlap warnings', () => {
+    for (const [id, scenario] of Object.entries(PSS_SCENARIOS)) {
+      const res = resolveScenario(scenario);
+      const { nodes } = scheduleDiagram(res);
+      if (res.feasible) expect(nodes.length, id).toBeGreaterThan(0);
+      expect(nodes.some((n) => n.container), id).toBe(false);
+      expect(containerOverlapWarnings(nodes), id).toEqual([]);
+    }
+  });
+  // TLMPortConnector draws the same NODES for every connect_phase choice and step; only ports and edges change.
+  it('has no container-overlap warnings in TLMPortConnector NODES', () => {
+    expect(TLM_PORT_NODES.some((n) => n.container)).toBe(true);
+    expect(containerOverlapWarnings(TLM_PORT_NODES)).toEqual([]);
+  });
+
+  it('has no container-overlap warnings for every TlmConnectionBuilderVisualizer scenario', () => {
+    expect(TLM_BUILDER_SCENARIOS.length).toBeGreaterThan(0);
+    for (const scenario of TLM_BUILDER_SCENARIOS) {
+      // Build mode starts empty and can reach the solution; debug mode shows the broken wiring.
+      for (const [name, wiring] of [['empty', []], ['solution', scenario.solution], ['broken', scenario.broken]] as const) {
+        for (const checkRelationships of [false, true]) {
+          const { connections } = elaborate(scenario.topo, [...wiring], { checkRelationships });
+          const { nodes } = tlmBuilderDiagram(scenario, connections, null, []);
+          const input = `scenario=${scenario.id} wiring=${name} checkRelationships=${checkRelationships}`;
+          expect(nodes.some((n) => n.container), input).toBe(true);
+          expect(containerOverlapWarnings(nodes), input).toEqual([]);
+        }
+      }
+    }
+  });
+
+  // One topology: the parts are the same for every wiring; only ports and lines change.
+  it('has no container-overlap warnings in ScoreboardConnectorExercise', () => {
+    for (const learner of [[], SCB_GIVEN]) {
+      const live = gradeWiring(learner);
+      const statusByKey = new Map(live.connections.map((c) => [c.key, c.status]));
+      const { nodes } = scoreboardConnectorDiagram([...SCB_GIVEN, ...learner], statusByKey, null, [], undefined);
+      expect(nodes.some((n) => n.container)).toBe(true);
+      expect(containerOverlapWarnings(nodes)).toEqual([]);
+    }
+  });
+
+  // AnalysisBroadcastVisualizer changes only node states per step, never geometry.
+  it('has no container-overlap warnings in AnalysisBroadcastVisualizer NODES', () => {
+    expect(BROADCAST_NODES.some((n) => n.container)).toBe(true);
+    expect(containerOverlapWarnings(BROADCAST_NODES)).toEqual([]);
+  });
+  it('has no container-overlap warnings for every CallbackTimingVisualizer configuration', () => {
+    const locations = Object.keys(locationLabels) as CbLocation[];
+    const targets = Object.keys(targetLabels) as CbTarget[];
+    const orderings: CbOrdering[] = ['UVM_APPEND', 'UVM_PREPEND'];
+    const logCbs: LogCbTiming[] = ['none', 'base-build', 'start-of-sim'];
+    for (const location of locations) {
+      for (const target of targets) {
+        for (const ordering of orderings) {
+          for (const logCb of logCbs) {
+            for (const disableAt20ns of [false, true]) {
+              const { nodes } = callbackTopologyDiagram(runCallbackScenario({ location, target, ordering, logCb, disableAt20ns }));
+              const input = `location=${location} target=${target} ordering=${ordering} logCb=${logCb} disableAt20ns=${disableAt20ns}`;
+              expect(nodes.some((n) => n.container), input).toBe(true);
+              expect(containerOverlapWarnings(nodes), input).toEqual([]);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('has no container-overlap warnings for every MultiAgentCoordinationVisualizer variant', () => {
+    const variants = Object.keys(variantLabels) as VseqVariant[];
+    expect(variants).toContain('passive-irq-seq');
+    for (const variant of variants) {
+      const { nodes } = coordinationTopologyDiagram(variant);
+      expect(nodes.some((n) => n.container), variant).toBe(true);
+      expect(containerOverlapWarnings(nodes), variant).toEqual([]);
+    }
+  });
+
+  it('has no container-overlap warnings for every RALPredictorVisualizer env, traffic and beat', () => {
+    const wirings: PredictorWiring[] = ['connected', 'unconnected', 'absent'];
+    for (const autoPredict of [false, true]) {
+      for (const predictor of wirings) {
+        for (const traffic of TRAFFIC_KINDS) {
+          const env = { ...EXPLICIT_ENV, autoPredict, predictor };
+          const op = TRAFFIC[traffic].op;
+          const step = applyOp(I2C_BLOCK, env, initialState(I2C_BLOCK), op);
+          const regName = 'reg' in op ? op.reg : 'CTRL';
+          for (const beat of [null, ...predictionPath(I2C_BLOCK, env, step)]) {
+            const { nodes } = ralPathDiagram(env, regName, beat);
+            const input = `autoPredict=${autoPredict} predictor=${predictor} traffic=${traffic} beat=${beat?.what ?? 'none'}`;
+            expect(nodes.some((n) => n.container), input).toBe(true);
+            expect(containerOverlapWarnings(nodes), input).toEqual([]);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps every ScoreboardMatchingVisualizer topology free of containers and overlap warnings', () => {
+    const duts: DutOrdering[] = ['in-order', 'cross-id'];
+    const ends = Object.keys(endOfTestLabels) as EndOfTest[];
+    for (const policy of POLICIES) {
+      for (const dut of duts) {
+        for (const mutant of MUTANTS) {
+          for (const endOfTest of ends) {
+            for (const checkPhase of [false, true]) {
+              const result = runScoreboard({ policy, dut, mutant, endOfTest, checkPhase });
+              for (const step of [undefined, ...result.steps]) {
+                const { nodes } = scoreboardTopologyDiagram(policy, step);
+                const input = `policy=${policy} dut=${dut} mutant=${mutant} endOfTest=${endOfTest} checkPhase=${checkPhase}`;
+                expect(nodes.length, input).toBeGreaterThan(0);
+                expect(nodes.some((n) => n.container), input).toBe(false);
+                expect(containerOverlapWarnings(nodes), input).toEqual([]);
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+  it('has no container-overlap warnings for every CounterBenchLab anatomy run', () => {
+    const lengths = [...new Set<number>([...RUN_LENGTHS, LESSON_CHECKS])];
+    for (const dut of BENCH_DUT_IDS) {
+      for (const form of COMPARE_FORM_IDS) {
+        for (const checks of lengths) {
+          // The lab offers no second reset or one at any edge 1 to checks - 1; HOLE_FILL_EDGE is the mutation table's.
+          const edges = Array.from({ length: checks - 1 }, (_, i) => i + 1);
+          for (const midResetAt of [...new Set<number | null>([null, ...edges, HOLE_FILL_EDGE])]) {
+            const { nodes } = counterAnatomyDiagram(runBench({ dut, form, checks, midResetAt: midResetAt !== null && midResetAt < checks ? midResetAt : null }));
+            const input = `dut=${dut} form=${form} checks=${checks} midResetAt=${String(midResetAt)}`;
+            expect(nodes.some((n) => n.container), input).toBe(true);
+            expect(containerOverlapWarnings(nodes), input).toEqual([]);
+          }
+        }
+      }
+    }
   });
 });

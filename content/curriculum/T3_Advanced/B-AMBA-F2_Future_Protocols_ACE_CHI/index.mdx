@@ -623,6 +623,7 @@ Where does the golden value come from? Not from the ACE port: a store to a Uniqu
 
 <ArchitectureDiagram
   title="Where the coherency checker sits"
+  focus="chk"
   caption="Each port monitor publishes through its analysis port (ap); the checker has one analysis imp per port and, after every update, runs the global checks in the line model. The monitor on the interconnect's memory port, which tells the model when memory is written, is left out. A per-port checker cannot see UD in one cache next to SC in another."
   cellWidth={200}
   cellHeight={80}
@@ -702,6 +703,7 @@ else if (dirty_n == 0 && !ic_owes && memory != golden)
 >
   <ArchitectureDiagram
     title="Where the duty to update memory sits after a ReadShared snoop"
+    focus="ra"
     caption="After the ReadShared trace: A keeps the dirty copy (SD) and owes memory; B holds a clean shared copy (SC) that is newer than memory; memory is stale, which is legal while A owes the update. The interconnect owes nothing here."
     cellWidth={130}
     gapX={48}

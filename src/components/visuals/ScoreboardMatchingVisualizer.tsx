@@ -221,7 +221,11 @@ function ScoreboardLanes({ result, current }: { result: SbResult; current?: SbSt
 /* Topology                                                                   */
 /* ------------------------------------------------------------------------- */
 
-function ScoreboardTopology({ policy, step }: { policy: MatchPolicy; step?: SbStep }) {
+/** The scoreboard's surroundings for one policy and step: the boxes stay put; the scoreboard's state, the active line and the token follow the step. */
+export function scoreboardTopologyDiagram(
+  policy: MatchPolicy,
+  step?: SbStep,
+): { nodes: DiagramNode[]; ports: DiagramPort[]; edges: DiagramEdge[]; tokens: DiagramToken[] } {
   const nodes: DiagramNode[] = [
     { id: "in_mon", label: "req_mon", kind: "monitor", x: 16, y: 16, w: 130, h: 48 },
     { id: "dut", label: "DUT", sublabel: "tagged requests", kind: "dut", x: 245, y: 16, w: 150, h: 48 },
@@ -257,6 +261,11 @@ function ScoreboardTopology({ policy, step }: { policy: MatchPolicy; step?: SbSt
     step?.item && (step.kind === "exp" || step.kind === "act")
       ? [{ edgeId: step.kind, t: 0.55, label: `#${step.item.seq}`, tone: step.error ? "error" : step.kind === "exp" ? "control" : "data" }]
       : [];
+  return { nodes, ports, edges, tokens };
+}
+
+function ScoreboardTopology({ policy, step }: { policy: MatchPolicy; step?: SbStep }) {
+  const { nodes, ports, edges, tokens } = scoreboardTopologyDiagram(policy, step);
   return <BlockDiagram title={`Scoreboard topology. ${step ? step.what : ""}`} width={640} height={196} minWidth={480} nodes={nodes} ports={ports} edges={edges} tokens={tokens} showLegend />;
 }
 

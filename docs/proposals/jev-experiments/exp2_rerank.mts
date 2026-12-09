@@ -1,8 +1,8 @@
 // Experiment 2: rerank the real lexical search's top 15 with one Noul per candidate (cookbook: re-ranking).
 import fs from "node:fs";
-import * as engine from "/Users/Rakesh/Projects/sv-uvm-guide/src/components/search/search-engine";
+import * as engine from "../../../src/components/search/search-engine";
 const { searchCurriculum } = engine as any;
-const raw = JSON.parse(fs.readFileSync("/Users/Rakesh/Projects/sv-uvm-guide/src/generated/search-index.json", "utf8"));
+const raw = JSON.parse(fs.readFileSync(new URL("../../../src/generated/search-index.json", import.meta.url), "utf8"));
 const rawDocs: any[] = Array.isArray(raw) ? raw : (Object.values(raw).find((v) => Array.isArray(v)) as any[]);
 const builderName = Object.keys(engine).find((k) => /build|prepare|create|hydrate|toSearch|fromIndex|index/i.test(k) && typeof (engine as any)[k] === "function");
 console.log("builder:", builderName, "| raw doc keys:", Object.keys(rawDocs[0]).join(","));

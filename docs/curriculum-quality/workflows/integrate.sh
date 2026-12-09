@@ -5,7 +5,8 @@
 # the worktree, regenerates lab registry + curriculum data, runs the full suite,
 # and prints failures. Does NOT commit; see integrate-commit.sh.
 set -e
-MAIN=/Users/Rakesh/Projects/sv-uvm-guide
+# The checkout this script is in (run it from the main tree), unless MAIN is set.
+MAIN=${MAIN:-$(cd "$(dirname "$0")" && git rev-parse --show-toplevel)}
 SCR=${SCR:?set SCR to your session scratchpad directory}
 WT=$SCR/wt-int
 LIST=$1

@@ -13,8 +13,12 @@ export const meta = {
 // args (optional): { only: ['page:resources', 'lab:constructs-1', ...] } to run a subset.
 // The lead runs on Fable; every agent names its model so no worker inherits it (owner rule, 2026-11-10).
 const WORKER = 'opus'
-const ROOT = '/Users/Rakesh/Projects/sv-uvm-guide'
-const SRC = '/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources'
+// ARGS: { root, sources, only? }. A Workflow script cannot read the environment or its own location, so the local folders come
+// in args: root = the repository checkout, sources = <claude-project>/sources.
+const A = typeof args !== 'undefined' && args && !Array.isArray(args) ? args : {}
+for (const key of ['root', 'sources']) if (!A[key]) throw new Error(`args.${key} is missing: pass { root, sources, only? }`)
+const ROOT = A.root
+const SRC = A.sources
 
 const CONTEXT = `Repo ${ROOT}: Next.js 14 site (TypeScript, Tailwind, Vitest) teaching SystemVerilog, UVM and AMBA from junior to expert, deployed as prerendered pages on Cloudflare Workers; every push to main deploys. Owner decisions: nothing is blocked by login (docs/no-login/: learner data lives in the browser through src/lib/learner-store; client switches only via SITE_FEATURES / ACCOUNTS_ENABLED); no placeholder content may be visible to learners; visuals follow docs/visual-learning/visual-language.md; lessons follow docs/curriculum-quality/README.md, plan.md and curriculum-spine.md (module intent cards, milestones M0-M8 in src/lib/learning-paths.ts MILESTONES, terminology §5).
 Primary sources (copyrighted; read in place; long single lines, search with Python) in ${SRC}/: t1_lrm_clean.txt IEEE 1800-2023, uvm_lrm.txt IEEE 1800.2-2020, ahb5.txt IHI0033C, arm_ahb.txt IHI0033B.b, arm_axi.txt IHI0022E, arm_apb.txt IHI0024C, arm_axis.txt IHI0051A. Never invent clause numbers, APIs, flags, dates or URLs; verify external links and historical facts with WebFetch of official pages and cite them.

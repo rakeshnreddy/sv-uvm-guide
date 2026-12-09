@@ -71,7 +71,8 @@ function outcomeOptions(r: CbResult): PredictionOption[] {
   return (["only-agt0", "both", "neither", "null-access"] as CbOutcome[]).map((id) => ({ id, label: outcomeText[id], correct: id === o, feedback: fb(id) }));
 }
 
-function CallbackTopology({ result }: { result: CbResult }) {
+/** The component tree after build: the same boxes for every run; the drivers' queues, badges and states follow the result. */
+export function callbackTopologyDiagram(result: CbResult): { nodes: DiagramNode[]; edges: DiagramEdge[] } {
   const corrupted = (d: string) => result.runs.some((r) => r.driver === d && r.corrupted);
   const q = (d: string) => result.queues.find((x) => x.driver === d)!;
   const drvNode = (d: string, x: number): DiagramNode => {
@@ -104,6 +105,12 @@ function CallbackTopology({ result }: { result: CbResult }) {
     { id: "e0", from: "sqr0", to: DRIVERS[0], style: "data", label: "req" },
     { id: "e1", from: "sqr1", to: DRIVERS[1], style: "data", label: "req" },
   ];
+  return { nodes, edges };
+}
+
+function CallbackTopology({ result }: { result: CbResult }) {
+  const q = (d: string) => result.queues.find((x) => x.driver === d)!;
+  const { nodes, edges } = callbackTopologyDiagram(result);
   return (
     <BlockDiagram
       title={`Component tree after build. agt0.drv queue: ${q(DRIVERS[0]).queue.join(", ") || "empty"} (${q(DRIVERS[0]).source}). agt1.drv queue: ${q(DRIVERS[1]).queue.join(", ") || "empty"} (${q(DRIVERS[1]).source}).`}

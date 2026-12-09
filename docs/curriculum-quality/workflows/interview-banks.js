@@ -9,8 +9,12 @@ export const meta = {
   ],
 }
 
-const ROOT = '/Users/Rakesh/Projects/sv-uvm-guide'
-const AUDIT = '/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources'
+// ARGS: { root, sources, reviewOnly? }. A Workflow script cannot read the environment or its own location, so the local folders come
+// in args: root = the repository checkout, sources = <claude-project>/sources.
+const A = typeof args !== 'undefined' && args && !Array.isArray(args) ? args : {}
+for (const key of ['root', 'sources']) if (!A[key]) throw new Error(`args.${key} is missing: pass { root, sources, reviewOnly? }`)
+const ROOT = A.root
+const AUDIT = A.sources
 
 const BANKS = [
   { id: 'B-SV', file: 'systemverilog.json', verdict: 'major', title: 'SystemVerilog Interview Question Bank',

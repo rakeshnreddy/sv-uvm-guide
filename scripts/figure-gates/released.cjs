@@ -81,6 +81,19 @@ function onlyAcceptedNames(now, was, accepted) {
   });
 }
 
+// The console line for one acknowledged finding. A G1 exception names only a
+// figure and its line (no element, theme or width), so absent fields are left
+// out instead of printed as "undefined".
+/**
+ * @param {{ gate: string, figure?: string, file?: string, line?: number, width?: number,
+ *   theme?: string, element?: string, measured?: unknown }} entry
+ */
+function knownLine({ gate, figure, file, line, width, theme, element, measured }) {
+  const where = [figure ?? file, line == null ? null : "@" + line, theme, width, element]
+    .filter((part) => part != null && part !== "").join(" ");
+  return `KNOWN ${gate} ${where}: ${measured} (reviewer)`;
+}
+
 function releaseStatus(gates, findings, baseline, visual) {
   const byKey = new Map(baseline.map(finding => [key(finding), finding]));
   const seen = new Set(findings.map(key));
@@ -110,4 +123,4 @@ function writeReleasedBaseline(file, { lesson, base, head, gates, findings, deci
   return true;
 }
 
-module.exports = { matchException, oldLooks, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline };
+module.exports = { knownLine, matchException, oldLooks, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline };

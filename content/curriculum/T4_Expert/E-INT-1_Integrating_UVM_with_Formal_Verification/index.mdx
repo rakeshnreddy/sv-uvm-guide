@@ -461,6 +461,7 @@ So every counterexample needs **triage**: deciding whether it shows a design bug
 
 <ArchitectureDiagram
   title="Counterexample triage: every outcome"
+  focus="check"
   caption="Follow the dashed arrows from the top. The only question that splits the paths is whether every environment-driven input in the trace is legal by the specification. Illegal: the CEX is spurious, so add the rule as an assumption and re-run until the CEX disappears. All legal: replay it; if it reproduces it is a design bug, and if it does not, fix the replay (reset alignment, X, driver timing) before deciding anything, then replay again."
   cellWidth={120}
   gapX={40}

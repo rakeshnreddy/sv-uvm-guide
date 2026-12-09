@@ -594,6 +594,7 @@ The picture below is the setup that Make It Work tests: one `initial` block crea
 
 <ArchitectureDiagram
   title="Hierarchical seeding in the Make It Work example"
+  focus="s"
   caption="The initial block's RNG hands out draws in creation order: draw 1 seeds a, draw 2 seeds s, draw 3 seeds b. s (highlighted green) then calls srandom(42) in its new(), so its stream no longer depends on draw 2: it is the one protected stream."
   legend={false}
   cellWidth={130}

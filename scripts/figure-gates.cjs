@@ -20,7 +20,7 @@ const { inspectBrowser } = require("./figure-gates/browser.cjs");
 const { allWidths, auditGates, auditResults, requireServer, selectVisuals } =
   require("./figure-gates/audit.cjs");
 const { git, files, repoAt, run } = require("./figure-gates/repository.cjs");
-const { matchException, oldLooks, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline } = require("./figure-gates/released.cjs");
+const { knownLine, matchException, oldLooks, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline } = require("./figure-gates/released.cjs");
 
 const plan = "docs/planning/site-design-refresh-2026-11-10";
 const fixedTests = [
@@ -792,19 +792,7 @@ async function main() {
     console.log(`cleared ${finding.gate} ${finding.visual} ${finding.theme} ${finding.width} ${finding.label}`);
   for (const finding of decisions)
     console.log(`REVIEW G14 ${finding.figure} @${finding.line} ${finding.theme} ${finding.width}: ${finding.reason}${finding.crop ? " — " + finding.crop : ""}`);
-  for (const {
-    gate,
-    figure,
-    file,
-    line,
-    width,
-    theme,
-    element,
-    measured,
-  } of known)
-    console.log(
-      `KNOWN ${gate} ${figure ?? file} ${line ?? ""} ${theme ?? ""} ${width ?? ""} ${element}: ${measured} (reviewer)`,
-    );
+  for (const entry of known) console.log(knownLine(entry));
   for (const note of kitNotes)
     console.log(
       `KIT NOTE ${note.gate} ${note.figure ?? note.file} @${note.line ?? "DOM"} ${note.theme ?? ""} ${note.width ?? ""} ${note.label ?? ""}: ${note.value ?? "unmeasured"}`,

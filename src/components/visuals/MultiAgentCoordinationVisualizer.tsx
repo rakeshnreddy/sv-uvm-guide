@@ -68,7 +68,8 @@ function outcomeOptions(r: VcResult): PredictionOption[] {
   }));
 }
 
-function CoordinationTopology({ variant }: { variant: VseqVariant }) {
+/** The environment for one variant: irq_agt has no sequencer or driver when it is passive, and v_sqr's handle to it is null. */
+export function coordinationTopologyDiagram(variant: VseqVariant): { nodes: DiagramNode[]; edges: DiagramEdge[] } {
   const passive = irqPassive(variant);
   const nodes: DiagramNode[] = [
     { id: "env", label: "env", kind: "env", x: 6, y: 6, w: 628, h: 228, container: true },
@@ -95,6 +96,12 @@ function CoordinationTopology({ variant }: { variant: VseqVariant }) {
     { id: "data", from: "data_sqr", to: "data_drv", style: "data" },
   ];
   if (!passive) edges.push({ id: "irq", from: "irq_sqr", to: "irq_drv", style: "data" });
+  return { nodes, edges };
+}
+
+function CoordinationTopology({ variant }: { variant: VseqVariant }) {
+  const passive = irqPassive(variant);
+  const { nodes, edges } = coordinationTopologyDiagram(variant);
   return (
     <BlockDiagram
       title={`Environment: virtual sequencer with handles to apb, data and irq sequencers.${passive ? " irq_agt is passive, so it has no sequencer and v_sqr.irq_sqr is null." : ""}`}

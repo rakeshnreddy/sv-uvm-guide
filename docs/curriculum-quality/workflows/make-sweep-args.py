@@ -6,17 +6,32 @@
 
 Lessons, their order, tier, module and title come from src/lib/curriculum-data.tsx (written by
 scripts/generate-curriculum-data.ts from the manifest and each lesson's frontmatter), so the list is exactly the
-lesson pages the site serves. --exclude-from and --only-from take repository-relative lesson paths, one per line
+lesson pages the site serves. The args also carry sources (the primary source texts) and uvm (the uvm-core library),
+which final-sweep-v2.js takes from its args. --exclude-from and --only-from take repository-relative lesson paths, one per line
 (blank lines and lines starting with # are ignored). The lesson count goes to stderr.
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+def claude_project():
+    """<home>/.claude/projects/ followed by the main checkout's path with every / replaced by -. git names the main
+    checkout, so a linked worktree of the repository gives the same folder."""
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=Path(__file__).resolve().parent,
+                            capture_output=True, text=True, check=True).stdout.strip()
+    return Path.home() / ".claude/projects" / str(Path(common).parent).replace("/", "-")
+
+
+SOURCES = str(claude_project() / "sources")
+# The uvm-core 2020.3.1 library: UVM_HOME when set (checkpoint-release.sh uses the same variable), else <home>/Downloads.
+UVM = os.environ.get("UVM_HOME") or str(Path.home() / "Downloads/1800.2-2020.3.1")
 
 
 def read_list(path):
@@ -78,7 +93,8 @@ def main():
     if on_disk - served:
         print(f"warning: MDX files the site does not serve (left out): {sorted(on_disk - served)}", file=sys.stderr)
 
-    print(json.dumps({"root": str(root), "snap": str(snap), "label": args.label, "lessons": lessons}, ensure_ascii=False, indent=1))
+    print(json.dumps({"root": str(root), "sources": SOURCES, "uvm": UVM, "snap": str(snap), "label": args.label, "lessons": lessons},
+                     ensure_ascii=False, indent=1))
     counts = {}
     for l in lessons:
         counts[l["tier"]] = counts.get(l["tier"], 0) + 1

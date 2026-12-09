@@ -516,6 +516,7 @@ Error messages differ between simulators. Read them for the assertion name and t
 
 <ArchitectureDiagram
   title="Where a data-integrity check lives in a testbench"
+  focus="chk"
   caption="The assertion and its ticket counters sit beside the pins, in the interface or in a checker bound to the DUT, and name the cycle where the data went wrong. The picture shows the interface case; a bound checker would sit beside the interface, and the monitor would still sample the interface pins, never the checker. The monitor turns the same pins into transactions for the scoreboard, which checks the end-to-end result."
   nodes={[
     { id: "dut", label: "pipe_fifo", sublabel: "DUT", kind: "dut", col: 0, row: 0 },

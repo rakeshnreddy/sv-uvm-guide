@@ -20,10 +20,25 @@ registers the clean ones. Fixers and reviewers run on Opus and the integrator on
 """
 import argparse
 import json
+import os
 import re
+import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+def claude_project():
+    """<home>/.claude/projects/ followed by the main checkout's path with every / replaced by -. git names the main
+    checkout, so a linked worktree of the repository gives the same folder."""
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=Path(__file__).resolve().parent,
+                            capture_output=True, text=True, check=True).stdout.strip()
+    return Path.home() / ".claude/projects" / str(Path(common).parent).replace("/", "-")
+
+
+SOURCES = str(claude_project() / "sources")
+# The uvm-core 2020.3.1 library: UVM_HOME when set (checkpoint-release.sh uses the same variable), else <home>/Downloads.
+UVM = os.environ.get("UVM_HOME") or str(Path.home() / "Downloads/1800.2-2020.3.1")
 TEMPLATE = r"""export const meta = {
   name: 'finish-held-components',
   description: 'Build or finish interactive components on fixed worker models: build or fix, review each data group, regression-check, register the clean ones',
@@ -229,10 +244,10 @@ def main():
     backlog = {c["id"]: c for c in json.loads((data_dir / "components-backlog-2026-10-28.json").read_text())["components"]}
     text = (HERE / "visual-components.js").read_text()
     context = re.search(r"const CONTEXT = `(.*?)`\n", text, re.S).group(1)
-    context = context.replace("${ROOT}", args.worktree).replace("${SRC}", str(Path.home() / ".claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources"))
+    context = context.replace("${ROOT}", args.worktree).replace("${SRC}", SOURCES).replace("${UVM}", UVM)
     context += ("\nQUALITY BAR (the owner's requirements): accuracy against the primary sources with the clause named; completeness; a path from "
                 "junior to expert; visuals that teach and read at 390 px; easy navigation. Record uncertainty and simulator limits rather than "
-                "inventing a citation. The Accellera uvm-core 2020.3.1 reference implementation is in /Users/Rakesh/Downloads/1800.2-2020.3.1 (read-only).")
+                "inventing a citation. The Accellera uvm-core 2020.3.1 reference implementation is in " + UVM + " (read-only).")
     open_by_id = {r["id"]: r.get("open", []) for r in json.loads(Path(args.findings).read_text())["results"]} if args.findings else {}
     saved = json.loads(Path(args.resume).read_text()) if args.resume else None
     fix_done, mid_edit = set(filter(None, args.fix_done.split(","))), set(filter(None, args.mid_edit.split(",")))

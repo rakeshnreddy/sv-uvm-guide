@@ -545,6 +545,7 @@ Two more facts about the shape of a UVM bench, which [I-UVM-1A](/curriculum/T2_I
 
 <ArchitectureDiagram
   title="Where UVM sits: a SystemVerilog library compiled with your bench"
+  focus="pkg"
   cellWidth={160}
   gapX={82}
   caption={"Read it bottom up. Your simulator implements IEEE 1800-2023 SystemVerilog. uvm_pkg is ordinary SystemVerilog source (uvm-core 2020.3.1) that implements the API IEEE 1800.2-2020 defines, and it is compiled with your bench. Your classes extend its base classes. Nothing in UVM is a language extension or a simulator mode."}

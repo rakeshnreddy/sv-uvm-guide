@@ -1560,6 +1560,7 @@ One good set of four rows (any four with a clause, a stimulus, a check and a cov
 
 <ArchitectureDiagram
   title="Kata 9: what an OKAY exclusive write means"
+  focus="k9-q"
   caption="Start at the top: the exclusive write got OKAY, so it was not an exclusive success. The response to the earlier exclusive read decides what happened to memory. Read EXOKAY: the slave supports exclusives, so the write failed and memory was not updated (IHI0022E §A7.2.2, §A7.2.3). Read OKAY: the slave does not support exclusives, so the write was performed and memory was updated (§A7.2.5). An error response to the read is outside this kata."
   legend={false}
   nodes={[

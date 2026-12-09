@@ -212,7 +212,8 @@ function CheckTable({ run, upTo }: { run: BenchRun; upTo: number }) {
 // Anatomy diagram with the broken part in its error state
 // ---------------------------------------------------------------------------
 
-function AnatomyDiagram({ run }: { run: BenchRun }) {
+/** The bench's parts at fixed places; the broken ones (from the run) are in error and badged. */
+export function counterAnatomyDiagram(run: BenchRun): { nodes: DiagramNode[]; edges: DiagramEdge[] } {
   const broken = brokenParts(run);
   const isBroken = (p: BenchPart) => broken.some((b) => b.part === p);
   const dut = BENCH_DUTS[run.config.dut];
@@ -247,6 +248,12 @@ function AnatomyDiagram({ run }: { run: BenchRun }) {
     { id: "e6", from: "chk", to: "sum", style: "data", state: form.op ? "normal" : "dim" },
     { id: "e7", from: "cov", to: "sum", style: "data" },
   ];
+  return { nodes, edges };
+}
+
+function AnatomyDiagram({ run }: { run: BenchRun }) {
+  const broken = brokenParts(run);
+  const { nodes, edges } = counterAnatomyDiagram(run);
   const description = broken.length ? `Broken: ${broken.map((b) => `${b.part}: ${b.reason}`).join(" ")}` : "Nothing is broken: the DUT is correct and the compare can fail.";
   return (
     <div className="space-y-1">

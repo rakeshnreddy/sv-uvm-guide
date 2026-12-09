@@ -577,6 +577,7 @@ A **sequence** generates the items, and the sequencer passes them to the driver 
 
 <ArchitectureDiagram
   title="The Make It Work hierarchy under mock_test"
+  focus="drv1"
   caption="mock_test is created as uvm_test_top. Its build_phase registers the instance override before it creates env (a my_env, drawn here only as the env segment of each agent's path). Both agents run the same my_agent code, which asks the factory for a base_driver named drv; the override for uvm_test_top.env.agt1.drv turns only agent 1's driver into a mock_driver."
   cellWidth={170}
   cellHeight={72}
@@ -908,6 +909,7 @@ What each place shows for one `width_driver #(16)` built through a type override
 
 <ArchitectureDiagram
   title="The factory is one service held by uvm_coreservice_t"
+  focus="fac"
   caption="uvm_coreservice_t is a singleton that holds UVM's global services, among them the factory (a uvm_default_factory unless someone installs another), the report server and uvm_root. uvm_factory::get() and set() are wrappers that go through it, so every caller reaches the same factory object, and the overrides live inside that object. Install a custom factory before any override is registered."
   cellWidth={180}
   gapX={40}

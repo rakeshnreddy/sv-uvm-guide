@@ -557,6 +557,7 @@ out_agt.ap.connect(scb.act_imp);
 
 <ArchitectureDiagram
   title="Two-input scoreboard with uvm_analysis_imp_decl"
+  focus="scb"
   caption="in_agt.ap reaches exp_imp, which calls scb.write_exp(); out_agt.ap reaches act_imp, which calls scb.write_act(). Both are zero-time function calls into one component, so an in-order compare can run inside write_act()."
   cellWidth={140}
   gapX={90}

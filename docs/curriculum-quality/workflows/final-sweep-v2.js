@@ -9,14 +9,17 @@ export const meta = {
     { title: 'Delta check', detail: 'accuracy of everything that differs from the first snapshot, read-only', model: 'opus' },
   ],
 }
-// ARGS: { root, snap, label, lessons: [{ file, tier, module, title }] } from make-sweep-args.py.
+// ARGS: { root, sources, uvm, snap, label, lessons: [{ file, tier, module, title }] } from make-sweep-args.py.
+// A Workflow script cannot read the environment or its own location, so every local folder comes in args.
 // The main loop runs on Fable; every agent here names its model, so no worker inherits it.
 const A = typeof args !== 'undefined' && args ? args : null
-if (!A || !A.root || !A.snap || !A.lessons || !A.lessons.length) throw new Error('args must be { root, snap, label, lessons }: build them with make-sweep-args.py')
+if (!A || !A.root || !A.snap || !A.lessons || !A.lessons.length) throw new Error('args must be { root, sources, uvm, snap, label, lessons }: build them with make-sweep-args.py')
+for (const key of ['sources', 'uvm']) if (!A[key]) throw new Error(`args.${key} is missing: build the args with make-sweep-args.py`)
 const ROOT = A.root
 const SNAP = A.snap
 const LABEL = A.label || 'final-sweep-v2'
-const SRC = '/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources'
+const SRC = A.sources
+const UVM = A.uvm
 const MODEL = { review: 'opus', fix: 'opus', check: 'opus', delta: 'opus' }
 const MAX_FIX_ROUNDS = 2
 
@@ -31,7 +34,7 @@ QUALITY BAR (the owner's requirements; every agent applies them):
 3. Junior to expert: the core path stays readable for a junior, with depth in the expert sections, and no term is used before it is defined.
 4. Visuals: they teach, not decorate; they are accessible and readable at 390 px.
 5. Easy navigation: heading anchors, links, the template order and in-page reveals keep working, so a learner can find any rule again quickly.
-More sources: PSS 3.0 is accellera_pss30.txt and CHI E.b is arm_chi_eb.txt in the same folder. The Accellera uvm-core 2020.3.1 reference implementation is in /Users/Rakesh/Downloads/1800.2-2020.3.1 (read-only): use it for behaviour the standard leaves to the implementation, and say so in the text. Other standards (IEEE 1801, SCE-MI, RISC-V, cocotb/pyuvm docs) via WebFetch of official pages; never invent clause numbers.`
+More sources: PSS 3.0 is accellera_pss30.txt and CHI E.b is arm_chi_eb.txt in the same folder. The Accellera uvm-core 2020.3.1 reference implementation is in ${UVM} (read-only): use it for behaviour the standard leaves to the implementation, and say so in the text. Other standards (IEEE 1801, SCE-MI, RISC-V, cocotb/pyuvm docs) via WebFetch of official pages; never invent clause numbers.`
 
 const GUARD = (role) => `TREE RULES: ${role} Nobody runs next build, npm run build, npm run cf:build, npm ci, a dev server or the Playwright test runner (npx playwright, npm run test:e2e, or any file under tests/e2e/). Nobody commits, pushes or stashes. Nobody edits TASKS.md. The primary source texts are copyrighted: read them only where they are listed above, and never copy them into the repository beyond a short quotation with its clause number.`
 const READONLY = GUARD('You are READ-ONLY: do not create, edit or delete any file in the repository.')

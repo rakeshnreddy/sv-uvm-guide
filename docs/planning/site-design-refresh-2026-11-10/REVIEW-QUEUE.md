@@ -7,21 +7,18 @@
 - Working tree · Counts per lesson and per kind: `figure-tracker.md` (200 of 1796 visuals done, 1084 kit-drawn, 137 new look, 375 old look)
 - Lessons finished in this window · 2 (F2B Dynamic Structures, the F2C index)
 
-## Still waiting (after checkpoint 39)
+## Still waiting (after checkpoint 40)
 
-- **Codex lane.** `edc57d3a` (KIT-OVERLAP-COMPONENTS-1) on `codex/backlog-2026-12-07`: its own reviewer flagged it; it needs a Claude review before any merge. No Codex or Antigravity work until the reset on 2026-12-13 (owner, 2026-12-08).
 - **Old-look visuals left for later passes.** The traffic-light `FsmEdgeStepper` in the F2C flow-control sub-lesson; `EventRegionGame`'s sorter mode in F3B; the fixed/open cards figure in F3B (`figure@785`) and the rules cards figure in F3C (`figure@1131`); the interactives and kit figures of F3A, F3B, F3C, F4B and F4C.
-- **Backlog set.** About 97 tasks, not started.
-- **Gate rulings on the re-gate of 2026-12-08 (lead, 2026-12-08).** Each is written in the report it belongs to: the type error (G9) and the 13 missed process-view embeds in `reports/F2C_Procedural_Code_and_Flow_Control.md`; `VIPReuseVisualizer` and `CoverageCrossExplorerVisualizer@931` in `cloud/batch-1.md`; the F3A `always @*` description in `cloud/batch-3.md`. The one ruling with no report of its own: the eight kit diagrams of KIT-REQUESTS-17 to 22 and 24 (two of them in B-AXI-3, `@22` and `@635`), G2: accepted. Only `gapX`, `cellWidth` and `gapY` changed; G2 counts those props as prose; an independent reviewer checked each rendered diagram at four widths in both themes on 2026-12-07.
-- **Follow-ups from the re-gate** (not part of checkpoint 39):
+- **Gate rulings on the re-gate of 2026-12-08 (lead, 2026-12-08).** Each is written in the report it belongs to: the type error (G9) and the 13 missed process-view embeds in `reports/F2C_Procedural_Code_and_Flow_Control.md`; `VIPReuseVisualizer` and `CoverageCrossExplorerVisualizer@931` in `cloud/batch-1.md`; the F3A `always @*` description in `cloud/batch-3.md`. The ruling on the eight kit diagrams of KIT-REQUESTS-17 to 22 and 24 is no longer needed: since checkpoint 40, G2 leaves numeric layout props out of the compared words, and those lessons compare equal.
+- **Follow-ups from the re-gate, still open:**
   - The capture tool's shot of an element taller than the viewport gives tiled frames and blocks a long page for about 25 s.
-  - The gate's word collector should skip subtrees that are not rendered (`display: none`).
-  - G2 should not count layout props of kit diagrams (`gapX`, `cellWidth`, `gapY`) as prose.
-  - The heights tool should fail fast when `--lessons` lacks the tier path.
+  - The gate's word collector should skip subtrees that are not rendered (`display: none`). The stored bases hold rendered words, so the bases of the lessons it touches must be captured again in the same change.
   - A G1 exception for the two `EventRegionGame` quiz embeds in F3B when that lesson gets a whole-lesson gate.
   - Kit text under 11 px at desktop width (a kit-wide decision).
-  - The gate's KNOWN line prints "undefined" for G1 entries.
-  - Heights: `InterviewQuestionPlayground` on the I-SV-3B index at phone width is 27 px shorter than reserved; not a component or lesson of this work.
+  - Heights: `InterviewQuestionPlayground` on the I-SV-3B index at phone width is 27 px shorter than reserved.
+- **Closed in checkpoint 40 (2026-12-09):** G2 no longer counts `gapX`, `gapY`, `cellWidth`, `cellHeight`, `cycleWidth` and `columnWidth` of kit diagrams as prose when their value is a number; the gate's KNOWN line names the figure and line of a G1 entry; the heights tool exits at once when a `--lessons` path matches no lesson; the Codex commit `edc57d3a` was reviewed by Claude and adopted (its `VIPReuseVisualizer` part dropped, because that file had changed); the kit focal parts of the 91 Tier 2 to Tier 4 lessons (`reports/kit-focus-2026-12-09.md`).
+- **`TASKS.md` rows checked on 2026-12-09 and not done:** 7 (no released baseline for Operators and Expressions), 12 (the three flashcard files of removed modules still exist; nothing in `src`, `scripts` or `tests` names them), 15 (the F1B tablet height, at the next F1B unfreeze), 16 (the stream-agent lab step is not built).
 
 Checkpoint 32 is in `origin/curriculum-quality-program` at `669f7d7b`.
 

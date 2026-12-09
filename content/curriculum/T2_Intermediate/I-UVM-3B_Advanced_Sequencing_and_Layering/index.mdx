@@ -196,6 +196,7 @@ Here is the two-agent bench you will build in Make It Work. A configuration agen
 
 <ArchitectureDiagram
   title="A virtual sequence driving two agents"
+  focus="vseq"
   cellWidth={140}
   gapX={88}
   caption="top_vseq runs ctrl and thr on cfg_agt.sqr, and data on data_agt.sqr. The test gives the virtual sequence its two sequencer handles and starts it with vseq.start(null). No sequencer sees both agents; only the code in top_vseq.body() does."

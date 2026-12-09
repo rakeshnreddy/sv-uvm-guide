@@ -4,12 +4,12 @@
    "id": "expression-lab-extensions",
    "status": "escalate",
    "files": [
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/lib/sv-expression-model.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/lib/sv-expression-model.test.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/components/visuals/OperatorExplorer.tsx",
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/components/visuals/SignednessVisualizer.tsx",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/components/OperatorExplorer.test.tsx",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/components/SignednessVisualizer.test.tsx"
+    "<repo>/src/lib/sv-expression-model.ts",
+    "<repo>/tests/lib/sv-expression-model.test.ts",
+    "<repo>/src/components/visuals/OperatorExplorer.tsx",
+    "<repo>/src/components/visuals/SignednessVisualizer.tsx",
+    "<repo>/tests/components/OperatorExplorer.test.tsx",
+    "<repo>/tests/components/SignednessVisualizer.test.tsx"
    ],
    "mdxUsage": "<OperatorExplorer family=\"conditional\" />\n<OperatorExplorer family=\"concat\" />\n<OperatorExplorer family=\"bitcount\" initialPreset=\"bitcount-x\" />  (F1B 'Expert: $onehot and X': use this form, see notes)\n<OperatorExplorer initialPreset=\"bitcount-x-guarded\" />  (new preset: the guarded form on 01x0, one click)\n<OperatorExplorer initialPreset=\"cond-tristate\" />\n<OperatorExplorer initialPreset=\"concat-target\" />\n<OperatorExplorer initialPreset=\"concat-sign-extend\" />\n<SignednessVisualizer scenario=\"part-select\" />\n<SignednessVisualizer scenario=\"ashr-unsigned-context\" />\n<SignednessVisualizer scenario=\"x-arith\" />\n<SignednessVisualizer scenario=\"lost-carry\" initialVariant=\"size-cast\" />\n<SignednessVisualizer scenario=\"casts\" />\n<SignednessVisualizer scenario=\"literal-sign\" />",
    "open": [
@@ -37,12 +37,12 @@
    "id": "packed-layout-explorer",
    "status": "escalate",
    "files": [
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/lib/sv-aggregate-layout-model.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/lib/sv-aggregate-layout-model.test.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/lib/sv-aggregate-scenarios.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/lib/sv-aggregate-scenarios.test.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/components/visuals/PackedLayoutExplorer.tsx",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/components/PackedLayoutExplorer.test.tsx"
+    "<repo>/src/lib/sv-aggregate-layout-model.ts",
+    "<repo>/tests/lib/sv-aggregate-layout-model.test.ts",
+    "<repo>/src/lib/sv-aggregate-scenarios.ts",
+    "<repo>/tests/lib/sv-aggregate-scenarios.test.ts",
+    "<repo>/src/components/visuals/PackedLayoutExplorer.tsx",
+    "<repo>/tests/components/PackedLayoutExplorer.test.tsx"
    ],
    "mdxUsage": "<PackedLayoutExplorer /> or <PackedLayoutExplorer mode=\"struct\" preset=\"cmd_t\" />; struct presets: cmd_t, ctrl_reg_t, frame_t, pkt_hdr_t, reversed, narrow-assign, enum-field, e.g. <PackedLayoutExplorer mode=\"struct\" preset=\"pkt_hdr_t\" />. Union: <PackedLayoutExplorer mode=\"union\" preset=\"word_u\" /> (also cmd_u, nest_u). Tagged: <PackedLayoutExplorer mode=\"tagged\" />. Mutation: <PackedLayoutExplorer mode=\"mutation\" />. Debug: <PackedLayoutExplorer mode=\"debug\" preset=\"swapped-fields\" /> (also idle-without-reset, empty-name, empty-name-struct, two-typedefs, rand-packed-member).",
    "open": [
@@ -78,10 +78,10 @@
    "id": "timescale-lab",
    "status": "escalate",
    "files": [
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/lib/sv-timescale-model.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/lib/sv-timescale-model.test.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/components/visuals/TimescaleLab.tsx",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/components/TimescaleLab.test.tsx"
+    "<repo>/src/lib/sv-timescale-model.ts",
+    "<repo>/tests/lib/sv-timescale-model.test.ts",
+    "<repo>/src/components/visuals/TimescaleLab.tsx",
+    "<repo>/tests/components/TimescaleLab.test.tsx"
    ],
    "mdxUsage": "Rounding, default preset table-2.75: <TimescaleLab mode=\"rounding\" />. Other rounding presets: <TimescaleLab mode=\"rounding\" preset=\"table-1.26-ns\" /> (also table-1.26-10ns, table-2.5, table-0.4, table-5ns, spine-1.55, literal-2.1ns, tie-2.85, xz, negative). <TimescaleLab mode=\"two-modules\" />. Read-time, default preset 20.3.1: <TimescaleLab mode=\"read-time\" />. <TimescaleLab mode=\"read-time\" preset=\"make-it-work\" />. <TimescaleLab mode=\"read-time\" preset=\"uvm-stamp\" />. <TimescaleLab mode=\"read-time\" preset=\"f2d-printing-time\" />. <TimescaleLab mode=\"which-unit\" />. <TimescaleLab mode=\"global-precision\" />. <TimescaleLab mode=\"cross-scope\" />",
    "open": [
@@ -112,10 +112,10 @@
    "id": "subroutine-lab",
    "status": "escalate",
    "files": [
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/lib/sv-subroutine-model.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/lib/sv-subroutine-model.test.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/components/visuals/SubroutineLab.tsx",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/components/SubroutineLab.test.tsx"
+    "<repo>/src/lib/sv-subroutine-model.ts",
+    "<repo>/tests/lib/sv-subroutine-model.test.ts",
+    "<repo>/src/components/visuals/SubroutineLab.tsx",
+    "<repo>/tests/components/SubroutineLab.test.tsx"
    ],
    "mdxUsage": "<SubroutineLab mode=\"lifetime\" /> (send, default)\n<SubroutineLab mode=\"lifetime\" preset=\"initializers\" />\n<SubroutineLab mode=\"recursion\" /> (fact, default)\n<SubroutineLab mode=\"recursion\" preset=\"sum_to\" />\n<SubroutineLab mode=\"directions\" /> (show_dirs, default)\n<SubroutineLab mode=\"directions\" preset=\"pulse\" />\n<SubroutineLab mode=\"formals\" /> (split, default)\n<SubroutineLab mode=\"formals\" preset=\"wait_cycles\" />\n<SubroutineLab mode=\"formals\" preset=\"wait_cycles_ok\" />\n<SubroutineLab mode=\"formals\" preset=\"add\" />\n<SubroutineLab mode=\"debug\" />",
    "open": [
@@ -143,10 +143,10 @@
    "id": "decision-lab",
    "status": "escalate",
    "files": [
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/lib/sv-decision-model.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/lib/sv-decision-model.test.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/components/visuals/DecisionLab.tsx",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/components/DecisionLab.test.tsx"
+    "<repo>/src/lib/sv-decision-model.ts",
+    "<repo>/tests/lib/sv-decision-model.test.ts",
+    "<repo>/src/components/visuals/DecisionLab.tsx",
+    "<repo>/tests/components/DecisionLab.test.tsx"
    ],
    "mdxUsage": "<DecisionLab mode='qualifiers' /> (flow-control '### unique, unique0 and priority'; optional preset= any DECISION_PRESETS id: lesson-decoder, casez-overlap, unique-if, one-hot, priority-encoder, lrm-unique-case, lrm-priority-casez, lrm-unique0-case, kata-c-1, kata-c-2, kata-c-3, kata-c-4, lrm-priority-inside)\n<DecisionLab mode='compare' preset='casex-vs-inside' /> (flow-control '### case inside' and Push Further)\n<DecisionLab mode='compare' preset='opcode-decoder' /> (operators-and-expressions '### Set membership')\n<DecisionLab mode='compare' preset='wildcard-item' /> (available, not required by the spec)",
    "open": [
@@ -172,10 +172,10 @@
    "id": "selfcheck-bench-lab",
    "status": "escalate",
    "files": [
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/lib/selfcheck-bench-model.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/lib/selfcheck-bench-model.test.ts",
-    "/Users/Rakesh/Projects/sv-uvm-guide/src/components/visuals/SelfCheckBenchLab.tsx",
-    "/Users/Rakesh/Projects/sv-uvm-guide/tests/components/SelfCheckBenchLab.test.tsx"
+    "<repo>/src/lib/selfcheck-bench-model.ts",
+    "<repo>/tests/lib/selfcheck-bench-model.test.ts",
+    "<repo>/src/components/visuals/SelfCheckBenchLab.tsx",
+    "<repo>/tests/components/SelfCheckBenchLab.test.tsx"
    ],
    "mdxUsage": "'### One checked transaction, edge by edge' and '### Expected values: a model and a queue' (one or both, as the integrator decides): <SelfCheckBenchLab mode=\"step\" preset=\"gaps\" /> (changed from smoke: both Predict prompts and the trace table use +TEST=gaps).\n'### Anatomy of a self-checking testbench' (smoke stays only here): <SelfCheckBenchLab mode=\"step\" preset=\"smoke\" focus=\"anatomy\" />\n'### Directed tests from a plan' and '### Prove it can fail': <SelfCheckBenchLab mode=\"matrix\" />\n'### Common bugs and how to debug them': <SelfCheckBenchLab mode=\"debug\" />\nOptional step-mode start points: bug={2}, bug=\"extra-stage\", preset=\"hold\". With no preset, step mode now opens on gaps, and focus=\"anatomy\" opens on smoke.",
    "open": [

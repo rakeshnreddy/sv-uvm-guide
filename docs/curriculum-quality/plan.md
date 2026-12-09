@@ -255,7 +255,7 @@ Status, 2026-10-18: every wave is integrated and deployed. The owner set the ord
      prompts and a summary visual, without removing content.
    - **Review:** two lenses (accuracy of the visuals; pedagogy, accessibility and 390 px), with up to 2 fix rounds.
    - **Output:** a list of new interactive components that lessons need, which feeds a component-build workflow.
-   - Run it in batches with args, for example `{ "tiers": ["T1_Foundational"] }`, then T2, T3 and T4. Integrate each batch
+   - Run it in batches with args, for example `{ "root": "<repo>", "sources": "<sources>", "tiers": ["T1_Foundational"] }`, then T2, T3 and T4. Integrate each batch
      in a clean worktree and deploy at each checkpoint.
    - **New interactive components (owner question, 2026-10-25: "is the flow adding 2D/3D and interactive
      visualizations instead of large text blocks?").** The author step above embeds only components that exist, and
@@ -273,7 +273,7 @@ Status, 2026-10-18: every wave is integrated and deployed. The owner set the ord
 
      Its per-lesson plans, including the static diagrams and tables to add, feed the 6a author step, which then
      embeds the new components. First run: `wf_d75ad03e-524`.
-   - **6a extras (owner, 2026-10-25), run with `docs/curriculum-quality/workflows/phase6a-extras.js`:**
+   - **6a extras (owner, 2026-10-25), run with `docs/curriculum-quality/workflows/phase6a-extras.js` and args `{ "root": "<repo>", "sources": "<sources>" }`:**
      - **Hidden pages:** bring back the five hidden pages with real, verified content: /resources (a checked link
        library), /history (a cited timeline of SV and UVM), /projects (milestone M0–M8 capstone briefs), /knowledge-hub (a
        concept map derived from the manifest and spine; it also feeds ConceptLink) and /assessment (a self-assessment
@@ -288,7 +288,7 @@ Status, 2026-10-18: every wave is integrated and deployed. The owner set the ord
 3. **Phase 6b: closure sweep (resumed first by the owner on 2026-10-25, ahead of 6a).**
    - Curriculum-wide accuracy, completeness and consistency critics, in rounds, until two consecutive rounds find nothing
      new. Each serious finding is checked by three skeptics.
-   - Script: `docs/curriculum-quality/workflows/phase6-closure-sweep.js`. The paused run is `wf_010d0167-550`; resume steps
+   - Script: `docs/curriculum-quality/workflows/phase6-closure-sweep.js`, run with args `{ "root": "<repo>", "sources": "<sources>" }`. The paused run is `wf_010d0167-550`; resume steps
      are in RESTART.md.
 4. **Closure checks.**
    - Junior, practitioner and expert route walk-throughs, where agents follow each route and report gaps.

@@ -77,7 +77,7 @@
  * A lesson slug is its path under content/curriculum without .mdx, e.g.
  * T1_Foundational/F2A_Core_Data_Types/index. Default: every lesson.
  * Exit status: 0 when every instance is within the tolerance, 1 when any is
- * over it, 2 on a usage error. A page that fails twice is recorded under
+ * over it, 2 on a usage error (a --lessons entry with no lesson file is one). A page that fails twice is recorded under
  * "failedPages" and the run carries on.
  */
 "use strict";
@@ -155,10 +155,14 @@ function normalizeLesson(value) {
 function selectLessons(opts) {
   const lessons = allLessons();
   if (opts.lessons) {
-    return opts.lessons.map(normalizeLesson).map((slug) => {
-      if (!fs.existsSync(path.join(CONTENT, `${slug}.mdx`))) console.error(`warning: no lesson file for ${slug}`);
-      return slug;
-    });
+    const slugs = opts.lessons.map(normalizeLesson);
+    const missing = opts.lessons.filter((_, i) => !fs.existsSync(path.join(CONTENT, `${slugs[i]}.mdx`)));
+    if (missing.length) {
+      for (const value of missing) console.error(`no lesson file for --lessons ${value} (looked for content/curriculum/${normalizeLesson(value)}.mdx)`);
+      console.error("expected form: the lesson's path under content/curriculum with its tier folder, e.g. T1_Foundational/F2A_Core_Data_Types/index (or the .mdx path)");
+      process.exit(2);
+    }
+    return slugs;
   }
   if (opts.tiers) {
     const tiers = opts.tiers.map((t) => t.toLowerCase());
@@ -454,10 +458,11 @@ const round4 = (n) => Math.round(n * 10000) / 10000;
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  // Check the lesson list before loading a browser: a wrong path fails at once.
+  const lessons = selectLessons(opts);
   let chromium;
   try { ({ chromium } = require("playwright")); } catch { console.error("playwright not found: run with NODE_PATH=<repo>/node_modules"); process.exit(2); }
   const registry = loadRegistry();
-  const lessons = selectLessons(opts);
   const jobs = [];
   for (const lesson of lessons) for (const band of opts.bands) jobs.push({ lesson, band });
   console.log(`measuring ${lessons.length} lessons x ${opts.bands.length} bands (${jobs.length} pages) against ${opts.base}, tolerance ${opts.tolerance}px, concurrency ${opts.concurrency}`);

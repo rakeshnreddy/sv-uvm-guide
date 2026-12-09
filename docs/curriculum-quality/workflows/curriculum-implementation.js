@@ -9,7 +9,17 @@ export const meta = {
   ],
 }
 
-const ROOT = '/Users/Rakesh/Projects/sv-uvm-guide'
+// ARGS: { root, groups, home?, sources? }. A Workflow script cannot read the environment or its own location, so the
+// repository checkout comes in as args.root; groups come from an args file (next-run-review-args.json, author-args-w5-w6.json).
+const A = typeof args !== 'undefined' && args ? args : {}
+if (!A.root) throw new Error('args.root is missing: pass the repository checkout as args.root beside args.groups')
+const ROOT = A.root
+// The args files write local folders as placeholders (defined in docs/curriculum-quality/README.md); they are filled
+// in below. args.home and args.sources override the values that follow from ROOT, whose first two segments are the
+// home folder (/<Users or home>/<name>).
+const HOME = A.home || ROOT.split('/').slice(0, 3).join('/')
+const CLAUDE_PROJECT = `${HOME}/.claude/projects/${ROOT.replace(/\//g, '-')}`
+const SOURCES = A.sources || `${CLAUDE_PROJECT}/sources`
 
 const AUTHOR_SCHEMA = {
   type: 'object',
@@ -117,7 +127,7 @@ function authorPrompt(g) {
 
 const LENSES = {
   accuracy: `ACCURACY lens. For every page, deck and lab in scope:
-- verify every normative claim, code block, quiz answer key, flashcard and diagram against the primary sources (IEEE 1800-2023 text at /Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/t1_lrm_clean.txt, which is one huge line, so search it with Python slicing; uvm-core 2020.3.1 on GitHub via WebFetch; the Arm texts in the same audit folder);
+- verify every normative claim, code block, quiz answer key, flashcard and diagram against the primary sources (IEEE 1800-2023 text at ${SOURCES}/t1_lrm_clean.txt, which is one huge line, so search it with Python slicing; uvm-core 2020.3.1 on GitHub via WebFetch; the Arm texts in the same audit folder);
 - confirm every S1/S2 issue from the analysis and verify reports is resolved correctly;
 - look for new errors introduced by the rewrite;
 - check code by inspection: legal syntax, declared names, real APIs, and behaviour that matches the prose and the "Expected output".
@@ -193,7 +203,12 @@ async function runGroup(g) {
   }
 }
 
-const groups = args.groups
+// Fill the folder placeholders of the args files (HOME, CLAUDE_PROJECT and SOURCES are set at the top).
+const fill = (value) => typeof value !== 'string' ? value : value
+  .replaceAll('<sources>', SOURCES).replaceAll('<claude-project>', CLAUDE_PROJECT)
+  .replaceAll('<repo>', ROOT).replaceAll('<home>', HOME)
+if (!Array.isArray(A.groups)) throw new Error('args.groups is missing: pass the groups array of an args file (next-run-review-args.json) as args.groups')
+const groups = JSON.parse(JSON.stringify(A.groups), (key, value) => fill(value))
 log(`Implementing ${groups.length} group(s): ${groups.map((g) => g.id).join(', ')}`)
 const results = await parallel(groups.map((g) => () => runGroup(g)))
 return results.filter(Boolean).map((r) => ({

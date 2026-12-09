@@ -7,7 +7,7 @@ import { CodeTrace } from "@/components/visual-system/CodeTrace";
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
-import { agentClassSource, buildTestbench, testConfigSource, type ActiveMode, type AgentBuild, type AgentSetup } from "@/lib/uvm-agent-model";
+import { agentClassSource, buildTestbench, testConfigSource, type ActiveMode, type AgentBuild, type AgentSetup, type TestbenchBuild } from "@/lib/uvm-agent-model";
 import { cn } from "@/lib/utils";
 
 const PREDICTION: PredictionOption[] = [
@@ -94,18 +94,8 @@ function agentEdges(a: AgentBuild, g: AgentGeom): DiagramEdge[] {
   return edges;
 }
 
-/** env topology with an input-side and an output-side agent: what exists in active vs passive mode. */
-export default function AnimatedUvmTestbenchDiagram() {
-  const [inMode, setInMode] = useState<ActiveMode>("UVM_ACTIVE");
-  const [outMode, setOutMode] = useState<ActiveMode>("UVM_PASSIVE");
-  const [skipSuper, setSkipSuper] = useState(false);
-  const [noGuard, setNoGuard] = useState(false);
-
-  const inSetup: AgentSetup = { name: "in_agt", configured: inMode === "UVM_ACTIVE" ? null : inMode, callsSuperBuild: !skipSuper, guardsConnect: !noGuard };
-  const outSetup: AgentSetup = { name: "out_agt", configured: outMode, callsSuperBuild: !skipSuper, guardsConnect: !noGuard };
-  const tb = buildTestbench(inSetup, outSetup);
+export function animatedTestbenchDiagram(tb: TestbenchBuild) {
   const [inAgt, outAgt] = tb.agents;
-
   const nodes: DiagramNode[] = [
     { id: "env", label: "env", kind: "env", x: 10, y: 10, w: 640, h: 330, container: true },
     ...agentNodes(inAgt, AGENT_GEOM.in_agt),
@@ -125,6 +115,22 @@ export default function AnimatedUvmTestbenchDiagram() {
       { id: "out-scb", from: "out_agt.ap", to: "scb.act_imp", style: "data", label: "write()" },
     );
   }
+  return { nodes, ports, edges };
+}
+
+/** env topology with an input-side and an output-side agent: what exists in active vs passive mode. */
+export default function AnimatedUvmTestbenchDiagram() {
+  const [inMode, setInMode] = useState<ActiveMode>("UVM_ACTIVE");
+  const [outMode, setOutMode] = useState<ActiveMode>("UVM_PASSIVE");
+  const [skipSuper, setSkipSuper] = useState(false);
+  const [noGuard, setNoGuard] = useState(false);
+
+  const inSetup: AgentSetup = { name: "in_agt", configured: inMode === "UVM_ACTIVE" ? null : inMode, callsSuperBuild: !skipSuper, guardsConnect: !noGuard };
+  const outSetup: AgentSetup = { name: "out_agt", configured: outMode, callsSuperBuild: !skipSuper, guardsConnect: !noGuard };
+  const tb = buildTestbench(inSetup, outSetup);
+  const [inAgt, outAgt] = tb.agents;
+
+  const { nodes, ports, edges } = animatedTestbenchDiagram(tb);
   const describe = (a: AgentBuild) =>
     `${a.name} ${a.effectiveMode === "UVM_ACTIVE" ? "active" : "passive"}: ${(["sqr", "drv", "mon"] as const).filter((c) => a.built[c]).join(", ")}`;
 

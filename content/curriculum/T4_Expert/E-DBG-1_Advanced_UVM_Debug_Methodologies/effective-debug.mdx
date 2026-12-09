@@ -109,6 +109,7 @@ UVM_FATAL @ 1000000: reporter [PH_TIMEOUT] Explicit timeout of 1000000 hit, indi
 
 <ArchitectureDiagram
   title="One bad read, five log lines"
+  focus="first"
   caption="Time runs down the rows, in the order the lines appear in the log; the timeout, last of all, sits in the right column so that its arrow from the lead has room. Each dashed arrow means 'explains' or 'led to': the lead warning and the first failure are two symptoms of the same read; the later MISMATCH lines and the ORPHAN line are the same queue slip seen again; the timeout comes from something that stayed blocked after the bad read. Only the box marked 'debug this' is worth debugging first; the dimmed boxes are consequences."
   cellWidth={170}
   gapX={40}

@@ -16,7 +16,7 @@
 | interactive | 109 | 0 | 98 | 158 | 365 |
 | All | 200 | 1084 | 137 | 375 | 1796 |
 
-16 of 1123 kit figures declare a focus, including released figures.
+42 of 1123 kit figures declare a focus, including released figures.
 
 ## T1_Foundational
 

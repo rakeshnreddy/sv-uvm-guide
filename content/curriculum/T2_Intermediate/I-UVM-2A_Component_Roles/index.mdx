@@ -145,6 +145,7 @@ Three things in the picture are worth saying out loud:
 
 <ArchitectureDiagram
   title="The pitfall drawn: a scoreboard inside in_agt"
+  focus="scb"
   caption="Compare it with the full bench above. Inside in_agt, scb receives only in_agt's own stream, the bytes that went in. out_agt's monitor publishes on its ap, but in_agt connects only what it contains, so the bytes that came out never reach scb, unless the env reaches inside in_agt to wire them, which ties the agent to this one bench. In the env, scb sits where both streams are visible. in_agt's sqr and drv are left out of this picture."
   cellWidth={140}
   nodes={[

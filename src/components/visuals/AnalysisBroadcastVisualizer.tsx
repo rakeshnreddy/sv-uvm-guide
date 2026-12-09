@@ -48,7 +48,7 @@ const WRITE_TIME = 10;
 const hex = (n: number) => `0x${n.toString(16)}`;
 const fmt = (t: Record<string, number>) => Object.entries(t).map(([k, v]) => `${k}=${hex(v)}`).join(" ");
 
-const NODES: DiagramNode[] = [
+export const NODES: DiagramNode[] = [
   { id: "env", label: "env", kind: "env", x: 10, y: 10, w: 540, h: 240, container: true },
   { id: "agt", label: "agt", sublabel: "bus_agent (mon inside)", kind: "agent", x: 30, y: 100, w: 150, h: 60 },
   // The subscribers are 214 wide (they were 170), so the imp label at the left edge ("analysis_export", 9 px from the

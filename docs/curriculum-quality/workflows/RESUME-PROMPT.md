@@ -7,20 +7,23 @@ itself; the structure stays.
 
 Current for the week that starts at the reset on 2026-12-13 05:00 UTC (2026-12-12 21:00 Pacific).
 
-Facts at the stop after checkpoint 39 (2026-12-08):
-- Usage: the week of 2026-12-06 stood at 53% all-models at its planned stop (line 50%); the checkpoint 39 review
-  then took it from 59% to 73%. At 01:10 on 2026-12-08 the meters read 73% all-models and 83% Fable; the lead's
-  stop line was 65% and was overrun. Cloud sessions and the owner's other projects draw on the same limit.
-- Checkpoint 39 (the commit titled 'Checkpoint 39') is live: the F2C index, nine shared components, 39 hand-drawn
-  figures in F3A, F3B, F3C, F4B and F4C, seven Antigravity diagram-spacing commits and the PROJECT_GUIDE rewrite,
-  all independently reviewed. Details are in the Start here block of `RESTART.md`.
-- Waiting: the Codex commit `edc57d3a` on `codex/backlog-2026-12-07` (flagged by its own reviewer, not reviewed by
-  Claude); the old-look visuals left for later passes (list in `RESTART.md`); the backlog set of about 97 tasks,
-  not started.
+Facts after checkpoint 40 (2026-12-09):
+- Usage: on 2026-12-09 the owner lifted the stop line for the rest of that week's Claude allowance (no paid extra
+  usage). The meters read 87% all-models and 93% Fable at the checkpoint 40 release. Ask the owner for the line of
+  the new week. Cloud sessions and the owner's other projects draw on the same limit.
+- Checkpoint 40 (the commit titled 'Checkpoint 40') is live: focal parts named in 26 kit diagrams of 23 Tier 2 to
+  Tier 4 lessons (91 lessons judged), container-overlap tests for every diagram component, three gate and tool
+  follow-ups, and local folders taken out of the workflow scripts. Before it, checkpoint 39 (`eeaa782c`). Details
+  are in the Start here block of `RESTART.md`.
+- Waiting: the old-look visuals left for later passes (list in `RESTART.md`); the open follow-ups in
+  `REVIEW-QUEUE.md`; `TASKS.md` rows 7, 12, 15 and 16.
 - Lanes: Claude models only until the reset on 2026-12-13 (owner, 2026-12-08). After it, Codex and Antigravity
   only with the owner's word.
-- Cost lesson: the review ran far past its 7M-token plan. Every checker gets a hard budget and every unattended
-  workflow a token ceiling.
+- Cost facts: a lesson pass with a Sonnet draft and an Opus judge cost about 0.18M worker tokens per lesson, and 91
+  lessons about 6 points of the all-models meter. The checkpoint 39 review ran far past its plan; bounded stages
+  inside Workflows with a meter reading at each boundary held the plan on 2026-12-09.
+- The Workflow scripts under `docs/curriculum-quality/workflows` take their folders from `args` ("Folders in args"
+  in `RESTART.md`).
 - The order of work is `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md` (by kind) and the
   "Next, in order" list of the Start here block.
 - Worktrees may be gone. Recreate what you need from the branches; the only dev server runs on port 3210.
@@ -35,13 +38,12 @@ this project: every earlier session is archived, and what they knew is written d
    git fetch origin
    git checkout curriculum-quality-program
    git merge --ff-only origin/curriculum-quality-program
-   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 39 is in it:
-   git log --oneline --grep 'Checkpoint 39' -1
-   Confirm the Codex branch: git ls-remote --heads origin codex/backlog-2026-12-07
+   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 40 is in it:
+   git log --oneline --grep 'Checkpoint 40' -1
    Check the machine before anything heavy: df -h / and sysctl vm.swapusage, and that no dev server is running.
 
 2. Read, in this order:
-   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: the stop after checkpoint 39". It is
+   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: after checkpoint 40". It is
      current; the older blocks are history.
    - docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md (the plan by kind, the lanes and models).
    - docs/curriculum-quality/closure-report-2026-12-04.md (what the programme delivered and the decisions taken).
@@ -68,16 +70,15 @@ this project: every earlier session is archived, and what they knew is written d
 4. Work in this order, using multi-agent workflows (I opt in). Use the lanes of PLAN-2026-12-06.md: local
    workers, cloud sessions, Codex and Antigravity, with the cheapest model that does each job well, and count
    cloud sessions against the line.
-   a. The follow-ups from the checkpoint 39 re-gate (the lead ruled on every failure before the release): the
-      list "Still waiting" in docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md. Claude only.
-   b. Review the Codex commit edc57d3a on codex/backlog-2026-12-07 (KIT-OVERLAP-COMPONENTS-1); release it only
-      if it is clean.
-   c. Ask me once whether Codex and Antigravity work again this week. Then start the backlog set (about 97
-      tasks) in the lanes I allow, with a token ceiling per run. List for me which TASKS.md rows that closes.
-   d. The later passes left in the old look: the Flow Control traffic light, EventRegionGame's sorter mode in
+   a. The later passes left in the old look: the Flow Control traffic light, EventRegionGame's sorter mode in
       F3B, the F3B and F3C card figures, the interactives and kit figures of F3A, F3B, F3C, F4B and F4C.
-   e. Released gate baselines for Operators and Expressions and Dynamic Structures; the 21 px tablet finding in
-      F1B; one real figure through docs/curriculum-quality/workflows/codex-figures.py when Codex is allowed.
+   b. Released gate baselines for Operators and Expressions and Dynamic Structures; the 21 px tablet finding in
+      F1B.
+   c. The open follow-ups in docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md, "Still waiting".
+   d. TASKS.md row 12 (flashcard files of removed modules); ask me about row 16 (the stream-agent lab step:
+      build or drop).
+   e. Ask me once whether Codex and Antigravity work again this week; one real figure through
+      docs/curriculum-quality/workflows/codex-figures.py when Codex is allowed.
    f. Then the rest of PLAN-2026-12-06.md, as far as the line allows.
    A lesson is released in the new look only when every visual in it is redesigned and independently reviewed on
    the rendered page. A gate pass alone is not a review. Figure work changes no words and no behaviour of a

@@ -1079,6 +1079,7 @@ In uvm-core 2020.3.1 every prediction decision is taken at the root map, whichev
 
 <ArchitectureDiagram
   title="A hierarchical model: where predictor.map must point"
+  focus="rm-root"
   cellWidth={130}
   spreadAnchors={true}
   caption="ral.default_map is the root map: it holds the address table built by lock_model() and the auto-predict setting that every access reads. periph.default_map is a sub-map added to it: it has no address table, and a set_auto_predict() on it is stored and ignored. A predictor bound to the sub-map finds no register for any address."

@@ -230,6 +230,7 @@ A flat profile tells you *which* routine is hot; a **call tree** (most profilers
 
 <ArchitectureDiagram
   title="From a hot library row back to the TB line that causes it"
+  focus="gm"
   caption="A simplified call tree: intermediate uvm-core frames are omitted. Read upward from the hot row. In this profile almost all uvm_is_match calls come from lookup_name (uvm-core also calls it from other places, such as the factory, uvm_component and uvm_root), so lookup_name's total (24%) is about its own 13% plus uvm_is_match's 11%. lookup_name is called by uvm_config_db#(int)::get, and that by the TB function get_max_id inside pkt_mon::run_phase, once per item: that TB call is the line to change. run_test sits at the root with a total near 100% only because everything runs under it. Same illustrative numbers as the flat profile above."
   cellWidth={250}
   cellHeight={56}

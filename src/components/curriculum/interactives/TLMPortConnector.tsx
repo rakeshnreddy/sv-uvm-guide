@@ -121,7 +121,7 @@ const PREDICTIONS: Record<PullConnectChoice, { question: string; options: Predic
   },
 };
 
-const NODES: DiagramNode[] = [
+export const NODES: DiagramNode[] = [
   { id: "agt", label: "agt", kind: "agent", x: 10, y: 10, w: 540, h: 150, container: true },
   { id: "sqr", label: "sqr", sublabel: "bus_sequencer", kind: "sequencer", x: 40, y: 60, w: 150, h: 60 },
   { id: "drv", label: "drv", sublabel: "bus_driver", kind: "driver", x: 370, y: 60, w: 150, h: 60 },
@@ -129,7 +129,7 @@ const NODES: DiagramNode[] = [
   { id: "vif", label: "vif", sublabel: "bus_if → DUT pins", kind: "interface", x: 370, y: 185, w: 150, h: 46 },
 ];
 
-const PORTS: DiagramPort[] = [
+export const PORTS: DiagramPort[] = [
   { id: "sqr.seq_item_export", nodeId: "sqr", side: "right", offset: 0.5, kind: "imp", label: "seq_item_export" },
   { id: "drv.seq_item_port", nodeId: "drv", side: "left", offset: 0.5, kind: "port", label: "seq_item_port" },
 ];

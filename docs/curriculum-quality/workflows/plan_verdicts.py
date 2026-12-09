@@ -1,6 +1,6 @@
 """Rebuild plan.md §2's verdict table from the analysis and verify reports."""
 import pathlib, re
-root = pathlib.Path('/Users/Rakesh/Projects/sv-uvm-guide')
+root = pathlib.Path(__file__).resolve().parents[3]  # the checkout this script is in
 adir = root / 'docs/curriculum-quality/analysis'
 plan = root / 'docs/curriculum-quality/plan.md'
 

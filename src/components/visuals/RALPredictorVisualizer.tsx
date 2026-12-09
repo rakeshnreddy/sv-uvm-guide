@@ -79,7 +79,15 @@ const NODE_FOR: Record<PathBeat["node"], string> = {
   cpu: "cpu",
 };
 
-function PathDiagram({ env, regName, beat }: { env: RalEnv; regName: string; beat: PathBeat | null }) {
+/**
+ * The register access path for one env (auto_predict, predictor wiring), register and beat of the path: the boxes
+ * stay put; their states, the active line and the token follow the beat.
+ */
+export function ralPathDiagram(
+  env: RalEnv,
+  regName: string,
+  beat: PathBeat | null,
+): { nodes: DiagramNode[]; ports: DiagramPort[]; edges: DiagramEdge[]; tokens: DiagramToken[] } {
   const activeNode = beat ? NODE_FOR[beat.node] : null;
   const activeEdge = beat?.edge ? EDGE_FOR[beat.edge] : null;
   const predAbsent = env.predictor === "absent";
@@ -134,7 +142,11 @@ function PathDiagram({ env, regName, beat }: { env: RalEnv; regName: string; bea
       : [];
   // The token names the payload, so the edge's own label steps aside while it is there.
   const shownEdges = edges.map((e) => (tokens.some((t) => t.edgeId === e.id) ? { ...e, label: undefined } : e));
+  return { nodes, ports, edges: shownEdges, tokens };
+}
 
+function PathDiagram({ env, regName, beat }: { env: RalEnv; regName: string; beat: PathBeat | null }) {
+  const { nodes, ports, edges: shownEdges, tokens } = ralPathDiagram(env, regName, beat);
   return (
     <div>
       <BlockDiagram

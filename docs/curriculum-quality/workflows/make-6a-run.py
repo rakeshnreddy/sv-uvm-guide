@@ -19,6 +19,7 @@ The shared context comes from visual-enrichment.js so the two cannot drift.
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -27,14 +28,26 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data"
 ROOT = str(HERE.parent.parent.parent)
-SRC = str(Path.home() / ".claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources")
-QUALITY = """QUALITY BAR (the owner's requirements; every agent applies them):
+
+
+def claude_project():
+    """<home>/.claude/projects/ followed by the main checkout's path with every / replaced by -. git names the main
+    checkout, so a linked worktree of the repository gives the same folder."""
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=Path(__file__).resolve().parent,
+                            capture_output=True, text=True, check=True).stdout.strip()
+    return Path.home() / ".claude/projects" / str(Path(common).parent).replace("/", "-")
+
+
+SRC = str(claude_project() / "sources")
+# The uvm-core 2020.3.1 library: UVM_HOME when set (checkpoint-release.sh uses the same variable), else <home>/Downloads.
+UVM = os.environ.get("UVM_HOME") or str(Path.home() / "Downloads/1800.2-2020.3.1")
+QUALITY = f"""QUALITY BAR (the owner's requirements; every agent applies them):
 1. Accuracy: every normative SystemVerilog, UVM or AMBA claim matches the primary sources. Cite the clause. Record uncertainty and simulator limitations instead of inventing a citation.
 2. Completeness: nothing the lesson taught is lost, and every core concept has a visual.
 3. Junior to expert: the core path stays readable for a junior, with depth in the expert sections, and no term is used before it is defined.
 4. Visuals: they teach, not decorate; they are accessible and readable at 390 px.
 5. Easy navigation: heading anchors, links, the template order and in-page reveals keep working, so a learner can find any rule again quickly.
-More sources: PSS 3.0 is accellera_pss30.txt and CHI E.b is arm_chi_eb.txt in the same folder. The Accellera uvm-core 2020.3.1 reference implementation is in /Users/Rakesh/Downloads/1800.2-2020.3.1 (read-only): use it for behaviour the standard leaves to the implementation, and say so in the text."""
+More sources: PSS 3.0 is accellera_pss30.txt and CHI E.b is arm_chi_eb.txt in the same folder. The Accellera uvm-core 2020.3.1 reference implementation is in {UVM} (read-only): use it for behaviour the standard leaves to the implementation, and say so in the text."""
 
 
 def main():

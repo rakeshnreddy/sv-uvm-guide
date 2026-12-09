@@ -3,68 +3,67 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: the stop after checkpoint 39, 2026-12-08 (current)
+## Start here: after checkpoint 40, 2026-12-09 (current)
 
 The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
 
-**Usage.** The week of 2026-12-06 ended its planned work at 53% all-models (line 50%). The owner then let the
-checkpoint 39 review run: its workflow of 37 agents was planned at 7M tokens and took the all-models meter from
-59% to 73%. At 01:10 on 2026-12-08 the meters read 73% all-models and 83% Fable. The lead's stop line was 65% and
-was overrun. The owner's other projects share the same limit. The next reset is 2026-12-13 05:00 UTC. Nothing more
-starts this week without the owner's word.
-Cloud sessions draw on the same weekly limit; count a cloud batch as spending before it starts.
+**Usage.** On 2026-12-09 the owner lifted the stop line for the rest of this week's Claude allowance ("no limits on
+usage", valid until the allowance is used up or resets). It does not turn on paid extra usage. The meters read 80%
+all-models and 90% Fable at the start of that day's work and 87% and 93% at the checkpoint 40 release. The next
+reset is 2026-12-13 05:00 UTC; ask the owner for the new week's line then. Cloud sessions and the owner's other
+projects draw on the same limit.
 
 **Lanes until the reset (owner, 2026-12-08).** Claude models only: no Codex and no Antigravity work until
 2026-12-13.
 
-**Live: checkpoint 39 (the commit titled 'Checkpoint 39').** Before it, checkpoint 38 (`e99453a6`).
-- The F2C index (Procedural Code and Flow Control) in the new look: cloud batch 2. The lesson is finished.
-- Nine shared components in the new look, 61 embeds in 35 lessons: cloud batch 1.
-- 39 hand-drawn figures in F3A, F3B, F3C, F4B and F4C: cloud batch 3.
-- One sequencer-model text fix; seven reviewed Antigravity diagram-spacing commits (KIT-REQUESTS-17 to 22 and 24;
-  23 withdrawn after review); the reviewed PROJECT_GUIDE rewrite of sections 4 to 11.
-- Independent review on 2026-12-07: 12 reviewers, 54 findings (11 faults, 33 minor, 10 kit notes). Every fault
-  was fixed and checked closed. Per part: the last section of
-  `docs/planning/site-design-refresh-2026-11-10/reports/F2C_Procedural_Code_and_Flow_Control.md`,
-  `cloud/batch-1.md` and `cloud/batch-3.md` in that folder; the kit notes are in `REVIEW-QUEUE.md`.
-- Gate: G1 takes a recorded exception (the F2C game's opening view); G7 compares a lesson visual's literal paints
-  with the same visual in the base; G2 accepts a recorded string split whose joined words are unchanged.
-- Re-gate of 2026-12-08: the lead ruled on every failure before the release (rulings in the three report sections;
-  the kit-diagram ruling and the follow-up list in `REVIEW-QUEUE.md`, "Still waiting"). The type error is fixed and
-  `CoverageCrossExplorerVisualizer@931` has its focal-part reason recorded.
-- The figure tracker: 200 of 1796 visuals done, 1084 kit-drawn, 137 new look, 375 old look.
+**Live: checkpoint 40 (the commit titled 'Checkpoint 40').** Before it, checkpoint 39 (`eeaa782c`).
+- Kit focal parts: 26 `<ArchitectureDiagram>` figures in 23 Tier 2 to Tier 4 lessons name their focal part; 91
+  lessons were judged. Report: `docs/planning/site-design-refresh-2026-11-10/reports/kit-focus-2026-12-09.md`.
+- Container-overlap tests for the 13 diagram components that had none (`tests/lib/block-diagram-overlap.test.ts`);
+  no overlap found. The Codex commit `edc57d3a` was reviewed and adopted in it.
+- Gate and tools: G2 leaves numeric layout props of kit diagrams out of the compared words; the KNOWN line names
+  G1 entries; the heights tool fails fast on a `--lessons` path that matches no lesson; the backlog driver has a
+  check-only mode (`agy-backlog.py --check-task <id> [--report-file <json>]`).
+- Local folders are out of the workflow scripts and of the doc and data files they read (`TASKS.md` row 11). The
+  Workflow scripts take their folders from `args`; see "Folders in args" below.
+- Every part had an independent Claude Opus reviewer before the release, except the corrected launch commands in
+  this file and in `plan.md` and two small script changes (`compile-fix-args.mjs`, `make-gemini-review.py`), which
+  the lead read.
 
-**Cost lesson.** The review used far more than its plan (7M tokens planned; 14 points of the all-models meter).
-Its checkers had no hard budget and the unattended workflow had no token ceiling. Give every checker a hard
-budget, give every unattended workflow a token ceiling that stops it, and read the meter at each stage boundary.
+**Cost of 2026-12-09, planned and measured.** 91 lessons with a Sonnet draft and an Opus judge each: planned at 9
+points of the all-models meter, measured at about 6 (16.5M worker tokens by the workflow counter, 184 agents, 61
+minutes in two stages). The overlap tests, the tool follow-ups and the local-paths work: about 1M worker tokens.
+The whole day took the all-models meter from 80% to 87% and Fable from 90% to 93%. Working rule that held: bounded
+stages inside Workflows, a meter reading at each stage boundary, scripts check and agents judge.
 
-**Waiting, not in checkpoint 39.**
-- Codex: `edc57d3a` on `codex/backlog-2026-12-07` (KIT-OVERLAP-COMPONENTS-1). Its own reviewer flagged it; Claude
-  has not reviewed it.
+**Waiting, not in checkpoint 40.**
 - Old-look visuals left for later passes: the traffic-light `FsmEdgeStepper` in the F2C flow-control sub-lesson;
   `EventRegionGame`'s sorter mode in F3B; the fixed/open cards figure in F3B and the rules cards figure in F3C; the
   interactives and kit figures of the five Part C lessons.
-- The remaining backlog task set, about 97 tasks: not started.
+- The open follow-ups from the re-gate of 2026-12-08 (list in `REVIEW-QUEUE.md`, "Still waiting").
 
 **Next, in order.**
-1. The follow-ups from the re-gate of 2026-12-08 (list in `REVIEW-QUEUE.md`, "Still waiting"). Claude only.
-2. Review `edc57d3a` (Claude), then decide whether it goes in.
-3. After the reset, and only with the owner's word on the lanes: the backlog set, then the later passes above, by
-   kind as in `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md`. Each stage states its planned
-   cost and has a hard ceiling.
-4. Released gate baselines for Operators and Expressions and Dynamic Structures; the 21 px tablet finding in F1B.
+1. The later figure passes above, by kind as in `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md`.
+   Each stage states its planned cost and runs in bounded stages.
+2. Released gate baselines for Operators and Expressions (`TASKS.md` row 7) and Dynamic Structures; the 21 px
+   tablet finding in F1B (row 15).
+3. The open follow-ups in `REVIEW-QUEUE.md`.
+4. `TASKS.md` rows 12 (flashcard files of removed modules) and 16 (the stream-agent lab step: build or drop, the
+   owner's choice).
 
 **Open items.**
-- `TASKS.md` rows waiting for the owner's edit: 10 (PROJECT-GUIDE-4-11) is done in this release; 9
-  (KIT-REQUESTS) is done in part (16 lessons in checkpoint 38, KIT-REQUESTS-17 to 22 and 24 in this one; 23
-  withdrawn, its known issue stays listed); 5
-  (FIGURES-NEW-LOOK) needs its text brought up to date; 6, 8 and 17 from checkpoint 38 are still open in the file.
+- `TASKS.md` rows waiting for the owner's edit: 8 (KIT-OVERLAP-CI) and 11 (LOCAL-PATHS-SCRIPTS) are done with this
+  release; 10 (PROJECT-GUIDE-4-11) was done in checkpoint 39; 9 (KIT-REQUESTS) is done except KIT-REQUESTS-23,
+  withdrawn after review, whose known issue stays listed; 5 (FIGURES-NEW-LOOK) needs its text brought up to date;
+  6 and 17 from checkpoint 38 are still open in the file.
 - The capture tool shoots an element taller than the viewport through Chromium's beyond-viewport path, which
   resizes the page to 1x1 and costs about 25 s per shot on a very long page; some of those images come back
   tiled. Do not judge tiled captures.
 - The live site answered some requests with HTTP 503 under load (Workers plan item, owner).
-- Branches whose work is in checkpoint 39 and that the owner may delete: `release/checkpoint-39-rc`,
-  `figures/f2c-index`, `figures/f2c-index-draw`, `claude/sleepy-wozniak-ui21rs`, `claude/happy-planck-moc1ma`.
+- Branches whose work is released and that the owner may delete, with their worktrees: `claude/backlog-lane-1` to
+  `claude/backlog-lane-4` (checkpoint 40), `codex/backlog-2026-12-07` (adopted in checkpoint 40),
+  `release/checkpoint-39-rc`, `figures/f2c-index`, `figures/f2c-index-draw`, `claude/sleepy-wozniak-ui21rs`,
+  `claude/happy-planck-moc1ma`.
 
 ## The stop on 2026-12-04, for the week that started at the reset (superseded by the block above)
 
@@ -643,8 +642,15 @@ the component worktree with `git worktree add <path> origin/components/finish-he
 2. **Embed the finished components** in T1 where the backlog planned them: DecisionLab (F2C flow-control, F2A operators) and
    SelfCheckBenchLab (F2E). Their S3 notes, including one on F2C flow-control wording, are under `released` in the
    findings file; re-check them while embedding.
-3. **The next components batch**, then 6a for T2 to T4 plus `phase6a-extras.js`, starting with I-SV-1.
+3. **The next components batch**, then 6a for T2 to T4 plus `phase6a-extras.js` (args: `{"root": "<repo>", "sources": "<sources>"}`), starting with I-SV-1.
 4. **A final 6b sweep, run fresh**, then the closure checks.
+
+**Folders in args.** The Workflow scripts take their local folders from `args` and stop when one is missing. To print
+root, sources and uvm, run this from the main checkout:
+`python3 docs/curriculum-quality/workflows/make-workflow-args.py components 0 | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps({k: d[k] for k in ('root','sources','uvm')}))"`.
+Below, `<repo>`, `<sources>` and `<uvm-core>` stand for those three values. Run the args builders
+(`make-workflow-args.py`, `make-sweep-args.py`) and `integrate.sh` / `integrate-commit.sh` from the main checkout:
+each treats the checkout it sits in as the main tree.
 
 **What the Gemini trial showed (2026-11-02):**
 
@@ -785,9 +791,9 @@ Each file is a few very long lines, so search it with Python. Every path in the 
    or resumed run is still active.
 3. **Lesson review pass** (the 21 groups; each author step is skipped through `priorAuthor`):
    ask Claude to run the Workflow tool with `scriptPath: docs/curriculum-quality/workflows/curriculum-implementation.js`
-   and `args` set to the JSON in `next-run-review-args.json`. Each group gets accuracy, completeness and visuals reviews,
+   and `args` set to the JSON in `next-run-review-args.json` plus `"root": "<repo>"`. Each group gets accuracy, completeness and visuals reviews,
    then up to 3 fix rounds. To stay within usage, run it in two halves: the W5 groups first, then the W6 six.
-4. **Interview-bank review pass:** run `docs/curriculum-quality/workflows/interview-banks.js` with `args: {"reviewOnly": true}`.
+4. **Interview-bank review pass:** run `docs/curriculum-quality/workflows/interview-banks.js` with `args: {"root": "<repo>", "sources": "<sources>", "reviewOnly": true}`.
 5. **Integrate each group that comes back clean** in a clean worktree. Never generate or build in the main tree while agents run:
    ```bash
    SCR=<this session's scratchpad dir> bash docs/curriculum-quality/workflows/integrate.sh <file-list> --prep <prep.sh>
@@ -803,7 +809,7 @@ Each file is a few very long lines, so search it with Python. Every path in the 
      on the commit and curl the live site. Fallback: the local `npm run cf:deploy` described in the runbook.
    - Load-related timeouts in `feature-gating`, `expert-index` and `tests/qa/*` pass when the file is run alone.
 6. **Escalated groups:** read the `open` findings and fix them yourself or with a targeted agent, then integrate.
-   `author-args-w5-w6.json` has the full author briefs, for any group that must be re-authored.
+   `author-args-w5-w6.json` has the full author briefs, for any group that must be re-authored (add `"root": "<repo>"` to it as args).
 
 ## Lead follow-ups (do while or after the reviews run)
 
@@ -888,7 +894,7 @@ and the working tree was clean.
 - **Same Claude session:** `Workflow({scriptPath: "<session>/workflows/scripts/phase6-closure-sweep-wf_010d0167-550.js",
   resumeFromRunId: "wf_010d0167-550"})`. Finished agents replay from the cache. There were none, so it starts at round 1.
 - **New session:** resume ids do not carry across sessions. Run `docs/curriculum-quality/workflows/phase6-closure-sweep.js`
-  (identical to the paused script) with the Workflow tool's `scriptPath`, and no args. Because nothing had finished, this is the
+  (identical to the paused script) with the Workflow tool's `scriptPath`, and `args: {"root": "<repo>", "sources": "<sources>"}`. Because nothing had finished, this is the
   same as continuing.
 - **Before starting:** let the sweep be the only thing editing lesson MDX, decks and lab files, since its fixers edit them
   in the main tree. Integrate its fixes in a clean worktree. Deploy only from a clean tree.
@@ -900,13 +906,13 @@ and the working tree was clean.
 
 1. **No-login mode:** finish design → implement → review, then push, deploy and fast-forward `main` (see plan §5 item 1).
 2. **Phase 6a: visual enrichment.** Run `docs/curriculum-quality/workflows/visual-enrichment.js` with the Workflow tool's
-   `scriptPath`, one tier per run: `args: {"tiers": ["T1_Foundational"]}`, then T2_Intermediate, T3_Advanced and
+   `scriptPath`, one tier per run: `args: {"root": "<repo>", "sources": "<sources>", "tiers": ["T1_Foundational"]}`, then T2_Intermediate, T3_Advanced and
    T4_Expert. Integrate each batch in a clean worktree (prep: none; the diagram known-issues list must stay empty) and
    deploy at the checkpoint. Its `newComponentRequests` output seeds a component-build workflow.
 3. **Phase 6b:** resume the paused closure sweep (section above), so that it reviews the enriched lessons too.
 4. **Closure checks:** plan §5 item 4.
 - 2026-10-18: no-login design done (`docs/no-login/`). Implementation running: run `wf_d9f39553-dd9`, script saved as
-  `docs/no-login/no-login-implement.js`. Its steps:
+  `docs/no-login/no-login-implement.js` (args: `{"root": "<repo>"}`). Its steps:
   1. **Revise:** turn the design and both critiques into final packages with disjoint file ownership.
   2. **Foundation:** build the shared pieces first.
   3. **Packages:** build the rest in parallel, each with two-lens reviews and fix rounds.
@@ -929,7 +935,7 @@ and the working tree was clean.
   ends. Then integrate in a clean worktree and fast-forward `main` to deploy.
 - 2026-10-25: the owner approved Verilator, and adding the hidden pages and missing labs to 6a. The extras workflow is
   saved as `docs/curriculum-quality/workflows/phase6a-extras.js` (run it after the 6b sweep, with or after
-  visual-enrichment.js). Verilator via Homebrew is blocked: /opt/homebrew is owned by macOS user "chaitra". Options: the
+  visual-enrichment.js; args: `{"root": "<repo>", "sources": "<sources>"}`, plus `"only"` when needed). Verilator via Homebrew is blocked: /opt/homebrew is owned by macOS user "chaitra". Options: the
   owner runs `brew install verilator` from that account, or a no-admin build into ~/.local (autoconf 2.72, bison 3.8.2,
   verilator 5.052 from source).
 - 2026-10-25: CI enabled on every push to `curriculum-quality-program` (6df00f99; docs-only pushes skipped). It runs the
@@ -947,7 +953,8 @@ and the working tree was clean.
     `url` on lesson sources.
   - **Next, after the 6b sweep integrates and before 6a: the compile fix pass.**
     1. Run `UVM_HOME=<uvm-core> node scripts/compile-sv.mjs --report <scratch>/sv-report.json`.
-    2. Then `node docs/curriculum-quality/workflows/compile-fix-args.mjs <scratch>/sv-report.json > <scratch>/args.json`.
+    2. Then `node docs/curriculum-quality/workflows/compile-fix-args.mjs <scratch>/sv-report.json > <scratch>/args.json`
+       (it prints `{root, sources, uvm, scratch, groups}`; set UVM_HOME=<uvm-core> if uvm-core is elsewhere).
     3. Run `docs/curriculum-quality/workflows/compile-fix.js` with the Workflow tool's `scriptPath` and those args.
     4. Update the "known" list from its report: remove fixed units, and replace each to-verify reason with the verdict.
     5. Run `npm run test:sv`, then integrate.
@@ -1008,7 +1015,7 @@ the wind-down at about 62 %.
 1. **Finish 6b.** The run `wf_010d0167-550` (script `phase6-closure-sweep.js`) was stopped during round 3's read-only
    critique.
    - In this same session, resume it with `resumeFromRunId`: rounds 1 and 2 replay from cache, and round 3 runs live.
-   - In a new session, rerun the saved script fresh. Its critics start at round 1 with no "seen" list, but rounds 1 and
+   - In a new session, rerun the saved script fresh, with `args: {"root": "<repo>", "sources": "<sources>"}`. Its critics start at round 1 with no "seen" list, but rounds 1 and
      2 are fixed, so they look for what remains. It stops after two rounds with no new confirmed finding (at most 5).
 2. **Compile-fix pass.** Follow the 2026-10-25 entry above. There are 60 known compile failures, minus any that 6b
    fixed (`npm run test:sv` lists them).
@@ -1016,10 +1023,11 @@ the wind-down at about 62 %.
    lesson audit, with 70 of 112 audits done.
    - In this same session, resume it with `resumeFromRunId`.
    - In a new session, run `docs/curriculum-quality/workflows/visual-components.js` with
-     `args = visual-components-args.json` (the 112 lessons). Its audits run again.
+     `args = {"root": "<repo>", "sources": "<sources>", "uvm": "<uvm-core>", "lessons": <visual-components-args.json>}`
+     (the 112 lessons). Its audits run again.
    - Then save the `lessonPlans` output for step 4.
-4. **Phase 6a.** Run visual-enrichment.js per tier, embedding the new components and adding the static visuals from
-   the lesson plans. Run phase6a-extras.js for the hidden pages and labs. Release after each tier.
+4. **Phase 6a.** Run visual-enrichment.js per tier (args: `{"root": "<repo>", "sources": "<sources>", "tiers": [...]}`), embedding the new components and adding the static visuals from
+   the lesson plans. Run phase6a-extras.js (args: `{"root": "<repo>", "sources": "<sources>"}`) for the hidden pages and labs. Release after each tier.
 5. **Closure checks** (plan §5 item 4).
 
 ## Weekly pause, 2026-10-27 (owner: "work till 75% weekly usage")
@@ -1042,7 +1050,8 @@ Plan next week's runs for that, and run one workflow at a time when the budget i
 1. **6b sweep, round 3 onward** (run `wf_010d0167-550`).
    - The session copy of the script has `MAX_ROUNDS = 3`. Raise it to 5 first. Then resume with `resumeFromRunId`:
      rounds 1 and 2 and the finished round-3 critics replay from cache.
-   - In a new session, rerun `docs/curriculum-quality/workflows/phase6-closure-sweep.js` (MAX_ROUNDS 5) fresh.
+   - In a new session, rerun `docs/curriculum-quality/workflows/phase6-closure-sweep.js` (MAX_ROUNDS 5) fresh, with
+     `args: {"root": "<repo>", "sources": "<sources>"}`.
 2. **Interactive components** (run `wf_d75ad03e-524`). It was stopped after 76 of 112 lesson audits, all cached.
    - Resume it with `resumeFromRunId` and `args = visual-components-args.json`.
    - The session copy builds only the top 8 components (`BUILD_CAP = 8`); raise the cap if the budget allows. The
@@ -1145,7 +1154,8 @@ not wasted, because 6a adds content and removes none.
     result, which reportedly does not match what lab.json Step 7 asks the learner to compare.
 - **Do not resume `wf_010d0167-550` after 6a.** Its cache keys hash the prompts, which name files but not their
   contents, so a resume would replay critic results for the pre-6a text. Run
-  `docs/curriculum-quality/workflows/phase6-closure-sweep.js` fresh, with MAX_ROUNDS 5.
+  `docs/curriculum-quality/workflows/phase6-closure-sweep.js` fresh, with MAX_ROUNDS 5 and
+  `args: {"root": "<repo>", "sources": "<sources>"}`.
 
 **Resume next week, in this order.** Pause at the owner's threshold, and start the wind-down about 3 % before it.
 0. **Fix the flaky account-mode test above**, so that releases stop depending on reruns. Then check the 4 S2
@@ -1155,9 +1165,10 @@ not wasted, because 6a adds content and removes none.
    - In this session's copy, set `STOP_AFTER_AUDITS = false`, then resume. The catalog and 98 audits replay, and 14
      audits run live. Then come the Backlog phase, Build (`BUILD_CAP = 8`; raise it if the budget allows), Review
      and Integrate.
-   - In a new session, run `docs/curriculum-quality/workflows/visual-components.js`. It has no stop flag and no cap,
+   - In a new session, run `docs/curriculum-quality/workflows/visual-components.js` with
+     `args = {"root": "<repo>", "sources": "<sources>", "uvm": "<uvm-core>", "lessons": <visual-components-args.json>}`. It has no stop flag and no cap,
      and all its audits run again.
-2. **Phase 6a.** Run visual-enrichment.js per tier and phase6a-extras.js. Include the arbiter and lab fixes listed
+2. **Phase 6a.** Run visual-enrichment.js per tier and phase6a-extras.js, each with `"root": "<repo>"` and `"sources": "<sources>"` in its args. Include the arbiter and lab fixes listed
    above. Release after each tier.
 3. **Phase 6b: final closure sweep** over the enriched lessons. Run it fresh (see above), with MAX_ROUNDS 5.
 4. **Closure checks** (plan §5 item 4).
@@ -1242,7 +1253,7 @@ It is on branch `backup/wip-2026-10-28-scenario-sorter` (`d173bb49`) and was rem
 1. Finish 6a on T1, in small module batches. Include the components track's lesson plans in `extraContext`,
    and never embed a component that is not on `main`.
 2. Fix and re-review the ScenarioSorter branch; build the next components batch (raise `BUILD_CAP`).
-3. Phase 6a for T2–T4, plus `phase6a-extras.js` (hidden pages, coming-soon labs; the arbiter RTL is now fixed).
+3. Phase 6a for T2–T4, plus `phase6a-extras.js` (hidden pages, coming-soon labs; the arbiter RTL is now fixed), each with `"root": "<repo>"` and `"sources": "<sources>"` in its args.
 4. Final 6b sweep, run fresh, then closure checks.
 
 **Burn rates this session:**

@@ -83,7 +83,7 @@ function lanes(res: PssResolution): Map<string, number> {
   return lane;
 }
 
-function scheduleDiagram(res: PssResolution) {
+export function scheduleDiagram(res: PssResolution) {
   const laneOf = lanes(res);
   const laneCount = Math.max(1, ...Array.from(laneOf.values()).map((l) => l + 1));
   const nodes: DiagramNode[] = res.instances.map((inst) => ({

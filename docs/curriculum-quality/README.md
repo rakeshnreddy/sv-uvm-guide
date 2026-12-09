@@ -1,5 +1,7 @@
 # Curriculum quality program (2026-10-03)
 
+**Folder placeholders.** In these docs and data files, `<repo>` is the repository checkout, `<home>` is your home folder, `<claude-project>` is `<home>/.claude/projects/` followed by the checkout's path with every `/` replaced by `-`, `<sources>` is `<claude-project>/sources`, and `<scratch>` is a Claude session's temporary folder under `/private/tmp`.
+
 **Goal.** The best site for learning SystemVerilog and UVM, serving everyone from a junior engineer to an absolute expert. Every lesson achieves its intent: a learner who finishes it can explain, predict, write, debug and transfer what it teaches, and nothing on the page is wrong or missing. Each lesson gets one of four verdicts (rewrite, major update, minor update, or no change), and the program does whatever that verdict requires.
 
 ## Quality requirements (non-negotiable)
@@ -39,11 +41,11 @@ Verify every normative claim against a primary source. Write "unverified" rather
 
 | Topic | Source | Where |
 |---|---|---|
-| SystemVerilog language | IEEE 1800-2023 | Extracted text, one huge line: `/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/t1_lrm_clean.txt`. Search with Python: `t=open(p,encoding='latin-1').read(); i=t.find('16.14.2 '); print(t[i:i+3000])` |
-| UVM | IEEE 1800.2-2020 and the uvm-core 2020.3.1 reference implementation | `/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/uvm_lrm.txt`; `github.com/accellera-official/uvm-core` (WebFetch the `.svh` source when unsure) |
-| AXI, ACE | Arm IHI0022E | `/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/arm_axi.txt` (AXI-Stream IHI0051A: `arm_axis.txt`) |
-| AHB | Arm IHI0033C (and B.b) | `/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/ahb5.txt` (IHI0033C), `arm_ahb.txt` (B.b) |
-| APB, CHI, PSS, UPF, other | Arm IHI0024 (`/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/arm_apb.txt`), Arm IHI0050, Accellera PSS 2.x/3.0, IEEE 1801 | Web (Arm developer, Accellera); cite the section only if verified |
+| SystemVerilog language | IEEE 1800-2023 | Extracted text, one huge line: `<sources>/t1_lrm_clean.txt`. Search with Python: `t=open(p,encoding='latin-1').read(); i=t.find('16.14.2 '); print(t[i:i+3000])` |
+| UVM | IEEE 1800.2-2020 and the uvm-core 2020.3.1 reference implementation | `<sources>/uvm_lrm.txt`; `github.com/accellera-official/uvm-core` (WebFetch the `.svh` source when unsure) |
+| AXI, ACE | Arm IHI0022E | `<sources>/arm_axi.txt` (AXI-Stream IHI0051A: `arm_axis.txt`) |
+| AHB | Arm IHI0033C (and B.b) | `<sources>/ahb5.txt` (IHI0033C), `arm_ahb.txt` (B.b) |
+| APB, CHI, PSS, UPF, other | Arm IHI0024 (`<sources>/arm_apb.txt`), Arm IHI0050, Accellera PSS 2.x/3.0, IEEE 1801 | Web (Arm developer, Accellera); cite the section only if verified |
 
 Prior evidence, which may already be fixed, so re-check the current file:
 

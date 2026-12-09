@@ -26,6 +26,7 @@ import {
   elaborate,
   endpointFullName,
   goalStatus,
+  type BuilderScenario,
   type BuilderScenarioId,
   type ConnectResult,
   type TlmConnection,
@@ -316,6 +317,53 @@ export const TLM_BUILDER_ASSUMPTIONS = [
 
 type Mode = "build" | "debug";
 
+/**
+ * The drawing for one scenario: parts and their pixel boxes from LAYOUTS, the scenario's ports (the selected one
+ * active, the two ends of a refused connect in error) and one line per elaborated connection.
+ */
+export function tlmBuilderDiagram(
+  scenario: BuilderScenario,
+  connections: TlmConnection[],
+  selected: string | null,
+  errorEnds: string[],
+): { nodes: DiagramNode[]; ports: DiagramPort[]; edges: DiagramEdge[] } {
+  const { topo } = scenario;
+  const layout = LAYOUTS[scenario.id];
+  const nodes: DiagramNode[] = topo.components
+    .filter((c) => layout.boxes[c.id])
+    .map((c) => {
+      const box = layout.boxes[c.id];
+      return {
+        id: c.id,
+        label: c.name,
+        sublabel: box.container ? undefined : (box.sublabel ?? c.cls),
+        kind: NODE_KIND[c.kind] ?? "generic",
+        x: box.x,
+        y: box.y,
+        w: box.w,
+        h: box.h,
+        container: box.container,
+      };
+    });
+  const ports: DiagramPort[] = topo.endpoints.map((ep) => ({
+    id: ep.id,
+    nodeId: ep.owner,
+    side: layout.ports[ep.id]?.side ?? "left",
+    offset: layout.ports[ep.id]?.offset ?? 0.5,
+    kind: portKindOf(ep),
+    label: ep.handle,
+    state: selected === ep.id ? "active" : errorEnds.includes(ep.id) ? "error" : "normal",
+  }));
+  const edges: DiagramEdge[] = connections.map((c) => ({
+    id: `${c.from}->${c.to}`,
+    from: c.from,
+    to: c.to,
+    style: "causal",
+    label: methodLabel(topo.endpoints.find((e) => e.id === c.from) as TlmEndpoint),
+  }));
+  return { nodes, ports, edges };
+}
+
 export function TlmConnectionBuilderVisualizer() {
   const [scenarioId, setScenarioId] = useState<BuilderScenarioId>("agent");
   const [mode, setMode] = useState<Mode>("build");
@@ -369,38 +417,7 @@ export function TlmConnectionBuilderVisualizer() {
 
   // Diagram
   const errorEnds = last && !last.accepted ? [last.from, last.to] : [];
-  const nodes: DiagramNode[] = topo.components
-    .filter((c) => layout.boxes[c.id])
-    .map((c) => {
-      const box = layout.boxes[c.id];
-      return {
-        id: c.id,
-        label: c.name,
-        sublabel: box.container ? undefined : (box.sublabel ?? c.cls),
-        kind: NODE_KIND[c.kind] ?? "generic",
-        x: box.x,
-        y: box.y,
-        w: box.w,
-        h: box.h,
-        container: box.container,
-      };
-    });
-  const ports: DiagramPort[] = topo.endpoints.map((ep) => ({
-    id: ep.id,
-    nodeId: ep.owner,
-    side: layout.ports[ep.id]?.side ?? "left",
-    offset: layout.ports[ep.id]?.offset ?? 0.5,
-    kind: portKindOf(ep),
-    label: ep.handle,
-    state: selected === ep.id ? "active" : errorEnds.includes(ep.id) ? "error" : "normal",
-  }));
-  const edges: DiagramEdge[] = elaboration.connections.map((c) => ({
-    id: `${c.from}->${c.to}`,
-    from: c.from,
-    to: c.to,
-    style: "causal",
-    label: methodLabel(topo.endpoints.find((e) => e.id === c.from) as TlmEndpoint),
-  }));
+  const { nodes, ports, edges } = tlmBuilderDiagram(scenario, elaboration.connections, selected, errorEnds);
   const diagramTitle = `${scenario.title}: ${elaboration.connections.length} connection${elaboration.connections.length === 1 ? "" : "s"}. ${
     elaboration.connections.map((c) => connectStatement(topo, c.from, c.to).code).join(" ") || "No connections yet."
   }`;

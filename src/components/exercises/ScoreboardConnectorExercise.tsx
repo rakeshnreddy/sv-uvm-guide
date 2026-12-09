@@ -117,6 +117,48 @@ function buttonClass(variant: "primary" | "plain" = "plain") {
 
 // ── Component ───────────────────────────────────────────────────────────────
 
+/**
+ * The drawing: the env's parts at their BOXES, every endpoint (the selected one active, the two ends of a refused
+ * connect in error) and one line per recorded connection (a wrong stream in error, the last one made active).
+ */
+export function scoreboardConnectorDiagram(
+  recorded: TlmConnection[],
+  statusByKey: ReadonlyMap<string, ScbConnectionStatus>,
+  selected: string | null,
+  errorEnds: string[],
+  lastKey: string | undefined,
+): { nodes: DiagramNode[]; ports: DiagramPort[]; edges: DiagramEdge[] } {
+  const nodes: DiagramNode[] = SCB_TOPOLOGY.components
+    .filter((c) => BOXES[c.id])
+    .map((c) => {
+      const box = BOXES[c.id];
+      return { id: c.id, label: c.name, sublabel: box.sublabel, kind: nodeKind(c.id, c.kind), x: box.x, y: box.y, w: box.w, h: box.h, container: box.container };
+    });
+  const ports: DiagramPort[] = SCB_TOPOLOGY.endpoints.map((ep) => ({
+    id: ep.id,
+    nodeId: ep.owner,
+    side: PORT_PLACES[ep.id]?.side ?? "left",
+    offset: PORT_PLACES[ep.id]?.offset ?? 0.5,
+    kind: portKindOf(ep),
+    label: ep.handle,
+    state: selected === ep.id ? "active" : errorEnds.includes(ep.id) ? "error" : "normal",
+  }));
+  const edges: DiagramEdge[] = recorded.map((c) => {
+    const key = connectionKey(c);
+    const wrong = statusByKey.get(key) === "wrong";
+    const method = methodLabel(SCB_TOPOLOGY.endpoints.find((e) => e.id === c.from) as TlmEndpoint);
+    return {
+      id: key,
+      from: c.from,
+      to: c.to,
+      style: "causal",
+      label: wrong ? `✕ ${method}` : method,
+      state: wrong ? "error" : key === lastKey ? "active" : "normal",
+    };
+  });
+  return { nodes, ports, edges };
+}
+
 const ScoreboardConnectorExercise: React.FC = () => {
   const [learner, setLearner] = useState<TlmConnection[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -174,34 +216,7 @@ const ScoreboardConnectorExercise: React.FC = () => {
   const recorded = [...SCB_GIVEN, ...learner];
   const errorEnds = last && !last.recorded ? [last.result.from, last.result.to] : [];
   const lastKey = last?.recorded ? connectionKey({ from: last.result.from, to: last.result.to }) : undefined;
-  const nodes: DiagramNode[] = SCB_TOPOLOGY.components
-    .filter((c) => BOXES[c.id])
-    .map((c) => {
-      const box = BOXES[c.id];
-      return { id: c.id, label: c.name, sublabel: box.sublabel, kind: nodeKind(c.id, c.kind), x: box.x, y: box.y, w: box.w, h: box.h, container: box.container };
-    });
-  const ports: DiagramPort[] = SCB_TOPOLOGY.endpoints.map((ep) => ({
-    id: ep.id,
-    nodeId: ep.owner,
-    side: PORT_PLACES[ep.id]?.side ?? "left",
-    offset: PORT_PLACES[ep.id]?.offset ?? 0.5,
-    kind: portKindOf(ep),
-    label: ep.handle,
-    state: selected === ep.id ? "active" : errorEnds.includes(ep.id) ? "error" : "normal",
-  }));
-  const edges: DiagramEdge[] = recorded.map((c) => {
-    const key = connectionKey(c);
-    const wrong = statusByKey.get(key) === "wrong";
-    const method = methodLabel(SCB_TOPOLOGY.endpoints.find((e) => e.id === c.from) as TlmEndpoint);
-    return {
-      id: key,
-      from: c.from,
-      to: c.to,
-      style: "causal",
-      label: wrong ? `✕ ${method}` : method,
-      state: wrong ? "error" : key === lastKey ? "active" : "normal",
-    };
-  });
+  const { nodes, ports, edges } = scoreboardConnectorDiagram(recorded, statusByKey, selected, errorEnds, lastKey);
   const diagramTitle = `bus_env: ${learner.length} connect() call${learner.length === 1 ? "" : "s"} made. ${
     learner.map((c) => `${endpointRef(c.from)} to ${endpointRef(c.to)}${statusByKey.get(connectionKey(c)) === "wrong" ? " (wrong stream)" : ""}`).join("; ") ||
     "No checking-side connections yet."

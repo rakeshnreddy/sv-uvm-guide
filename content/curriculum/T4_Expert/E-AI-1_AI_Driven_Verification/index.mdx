@@ -147,6 +147,7 @@ Every ML closure technique sits in the same loop: run tests, read the coverage d
 
 <ArchitectureDiagram
   title="The ML-guided closure loop and the part it must not touch"
+  focus="plan"
   caption="Follow the loop clockwise from the generator: its knobs (dist weights, sequence choices) shape the stimulus for the regression runs, the runs fill the coverage database and logs (bins hit, pass/fail), and a learning model (a CDG model, an RL policy, a genetic algorithm or a test selector) trains on them and proposes new knob settings or a test subset. The verification plan, coverage model and checkers (top) define what is checked and counted. Engineers own them; the model reads them and never edits them."
   cellWidth={128}
   gapX={112}

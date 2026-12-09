@@ -51,6 +51,7 @@ Here is the two-agent bench this lesson uses. A configuration agent, `cfg_agt`, 
 
 <ArchitectureDiagram
   title="A virtual sequencer holding handles to two agent sequencers"
+  focus="vsqr"
   cellWidth={130}
   gapX={142}
   caption="The test starts vseq on env.vsqr. vsqr holds two plain handles, cfg_sqr and data_sqr, which soc_env.connect_phase copies from cfg_agt.sqr and data_agt.sqr. vsqr has no driver: each driver pulls items only from its own agent's sqr, and no item ever passes through vsqr."

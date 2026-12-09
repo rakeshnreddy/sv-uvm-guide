@@ -14,7 +14,7 @@
    "analysis": [
     "docs/curriculum-quality/analysis/L32.md"
    ],
-   "notes": "Verified verdict: major. The analysis covers B-AMBA-1 and B-AMBA-2; handle only B-AMBA-1. Cover gap G26 (AXI4-Lite rules, AXI4-Stream, AXI5 atomics awareness) where the spine places it. A new module B-APB-1 follows B-AMBA-2; APB depth belongs there. Sources: Arm AMBA specifications. AHB (IHI0033C) text is at /Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/ahb5.txt; verify AXI facts against Arm IHI0022 on developer.arm.com (WebFetch https://developer.arm.com/documentation/ihi0022/latest and its sub-pages), APB against IHI0024 and AXI-Stream against IHI0051 the same way. Cite document and section only where you verified them. Keep the AMBA 'Reinforce the essentials' section (e2e pin) and any frontmatter sources: field. Remove any duplicate H1. Your deck is B-AMBA-1_Protocol_Families_and_Tradeoffs."
+   "notes": "Verified verdict: major. The analysis covers B-AMBA-1 and B-AMBA-2; handle only B-AMBA-1. Cover gap G26 (AXI4-Lite rules, AXI4-Stream, AXI5 atomics awareness) where the spine places it. A new module B-APB-1 follows B-AMBA-2; APB depth belongs there. Sources: Arm AMBA specifications. AHB (IHI0033C) text is at <sources>/ahb5.txt; verify AXI facts against Arm IHI0022 on developer.arm.com (WebFetch https://developer.arm.com/documentation/ihi0022/latest and its sub-pages), APB against IHI0024 and AXI-Stream against IHI0051 the same way. Cite document and section only where you verified them. Keep the AMBA 'Reinforce the essentials' section (e2e pin) and any frontmatter sources: field. Remove any duplicate H1. Your deck is B-AMBA-1_Protocol_Families_and_Tradeoffs."
   },
   {
    "id": "L32b",
@@ -30,7 +30,7 @@
    "analysis": [
     "docs/curriculum-quality/analysis/L32.md"
    ],
-   "notes": "Verified verdict: major. The analysis covers B-AMBA-1 and B-AMBA-2; handle only B-AMBA-2. Sources and pins as for L32a: verify AXI against Arm IHI0022 on developer.arm.com via WebFetch, AHB against /Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/ahb5.txt; keep the 'Reinforce the essentials' section and the duplicate-H1 removal. Next in the curriculum is the new B-APB-1. Your deck is B-AMBA-2_Protocol_Intuition_and_Memory_Hooks."
+   "notes": "Verified verdict: major. The analysis covers B-AMBA-1 and B-AMBA-2; handle only B-AMBA-2. Sources and pins as for L32a: verify AXI against Arm IHI0022 on developer.arm.com via WebFetch, AHB against <sources>/ahb5.txt; keep the 'Reinforce the essentials' section and the duplicate-H1 removal. Next in the curriculum is the new B-APB-1. Your deck is B-AMBA-2_Protocol_Intuition_and_Memory_Hooks."
   },
   {
    "id": "N06",
@@ -44,7 +44,7 @@
    ],
    "labs": [],
    "analysis": [],
-   "spec": "The lead created a placeholder index.mdx and a registered one-card deck content/flashcards/B-APB-1_APB_Protocol_and_Verification.json; the module is in the manifest after B-AMBA-2 (prerequisites A-UVM-7 and B-AMBA-2; milestones M5, M7) and on the AMBA route step. Replace both completely, keep the deck id and the title prefix 'B-APB-1: ' (agreed title 'B-APB-1: APB Protocol & Verification'). Your spec is the intent card 'B-APB-1_APB_Protocol_and_Verification (proposed)' in docs/curriculum-quality/curriculum-spine.md §4.2 and gap G10 in §4.1: follow its objectives, must-cover list and misconceptions exactly: setup and access phases, PREADY wait states, PSLVERR, APB3/APB4/APB5 signals (PPROT, PSTRB, wake-up and user signals at the right versions), a complete APB UVM agent (driver, monitor, sequence, adapter for RAL), protocol assertions, and the kata (an APB agent with random PREADY waits checked by assertions, worked solution in <details>). Verify every protocol rule against Arm IHI0024 (AMBA APB Protocol Specification) on developer.arm.com via WebFetch, citing version and section only where verified; verify UVM code against IEEE 1800.2-2020 (/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/uvm_lrm.txt). Pictures: a TimingDiagram of a write with one wait state and a read with an error response, and an ArchitectureDiagram of the agent. Quiz of at least 5, deck of at least 10."
+   "spec": "The lead created a placeholder index.mdx and a registered one-card deck content/flashcards/B-APB-1_APB_Protocol_and_Verification.json; the module is in the manifest after B-AMBA-2 (prerequisites A-UVM-7 and B-AMBA-2; milestones M5, M7) and on the AMBA route step. Replace both completely, keep the deck id and the title prefix 'B-APB-1: ' (agreed title 'B-APB-1: APB Protocol & Verification'). Your spec is the intent card 'B-APB-1_APB_Protocol_and_Verification (proposed)' in docs/curriculum-quality/curriculum-spine.md §4.2 and gap G10 in §4.1: follow its objectives, must-cover list and misconceptions exactly: setup and access phases, PREADY wait states, PSLVERR, APB3/APB4/APB5 signals (PPROT, PSTRB, wake-up and user signals at the right versions), a complete APB UVM agent (driver, monitor, sequence, adapter for RAL), protocol assertions, and the kata (an APB agent with random PREADY waits checked by assertions, worked solution in <details>). Verify every protocol rule against Arm IHI0024 (AMBA APB Protocol Specification) on developer.arm.com via WebFetch, citing version and section only where verified; verify UVM code against IEEE 1800.2-2020 (<sources>/uvm_lrm.txt). Pictures: a TimingDiagram of a write with one wait state and a read with an error response, and an ArchitectureDiagram of the agent. Quiz of at least 5, deck of at least 10."
   },
   {
    "id": "L33a",
@@ -60,7 +60,7 @@
    "analysis": [
     "docs/curriculum-quality/analysis/L33.md"
    ],
-   "notes": "Verified verdict: major (9 S2). The analysis covers B-AHB-1 and B-AHB-2; handle only B-AHB-1. Topic ownership: the 1KB burst boundary rule belongs to B-AHB-1. Verify every AHB rule against the AHB5 specification text (Arm IHI0033C) at /Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/ahb5.txt (search with Python), citing sections you verified. Keep the frontmatter sources: field (pinned). Remove any duplicate H1. Your deck is B-AHB-1_AHB_Design_Timing_Mechanics."
+   "notes": "Verified verdict: major (9 S2). The analysis covers B-AHB-1 and B-AHB-2; handle only B-AHB-1. Topic ownership: the 1KB burst boundary rule belongs to B-AHB-1. Verify every AHB rule against the AHB5 specification text (Arm IHI0033C) at <sources>/ahb5.txt (search with Python), citing sections you verified. Keep the frontmatter sources: field (pinned). Remove any duplicate H1. Your deck is B-AHB-1_AHB_Design_Timing_Mechanics."
   },
   {
    "id": "L33b",
@@ -76,7 +76,7 @@
    "analysis": [
     "docs/curriculum-quality/analysis/L33.md"
    ],
-   "notes": "Verified verdict: major (7 S2). The analysis covers B-AHB-1 and B-AHB-2; handle only B-AHB-2. Verify against /Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/ahb5.txt (Arm IHI0033C). Keep the frontmatter sources: field (pinned). Remove any duplicate H1. Your deck is B-AHB-2_AHB_Pitfalls_and_Deadlocks."
+   "notes": "Verified verdict: major (7 S2). The analysis covers B-AHB-1 and B-AHB-2; handle only B-AHB-2. Verify against <sources>/ahb5.txt (Arm IHI0033C). Keep the frontmatter sources: field (pinned). Remove any duplicate H1. Your deck is B-AHB-2_AHB_Pitfalls_and_Deadlocks."
   },
   {
    "id": "L34",
@@ -94,7 +94,7 @@
    "analysis": [
     "docs/curriculum-quality/analysis/L34.md"
    ],
-   "notes": "Verified verdict: major (R7 to 1: the environment is never assembled and two debug patterns are inaccurate); lab ahb-checker-lab major (LAB-01 scope extended to the BROKEN_MODE switch; LAB-V01 added). Cover the AHB stimulus agent with random HREADY and error injection (gap G11, application). Verify against /Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/ahb5.txt and IEEE 1800.2-2020 (uvm_lrm.txt in the same folder). Remove any duplicate H1. Your deck is B-AHB-3_AHB_Verification."
+   "notes": "Verified verdict: major (R7 to 1: the environment is never assembled and two debug patterns are inaccurate); lab ahb-checker-lab major (LAB-01 scope extended to the BROKEN_MODE switch; LAB-V01 added). Cover the AHB stimulus agent with random HREADY and error injection (gap G11, application). Verify against <sources>/ahb5.txt and IEEE 1800.2-2020 (uvm_lrm.txt in the same folder). Remove any duplicate H1. Your deck is B-AHB-3_AHB_Verification."
   },
   {
    "id": "L35",
@@ -194,7 +194,7 @@
    "analysis": [
     "docs/curriculum-quality/analysis/L38.md"
    ],
-   "notes": "Verified verdict: REWRITE (XL). The analysis covers B-AXI-5 and B-AXI-6; handle only B-AXI-6 and the axi-scoreboard-lab. This module feeds milestone M6 (out-of-order, ID-aware protocol verification): cover an ID-aware out-of-order scoreboard, a reordering responder agent with random READY back-pressure and error injection (gap G11 application), protocol checkers, coverage and performance measurement (latency, bandwidth, outstanding transactions). Verify against Arm IHI0022 on developer.arm.com via WebFetch and IEEE 1800.2-2020 (/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/uvm_lrm.txt). Remove any duplicate H1. Your deck is B-AXI-6_AXI_Verification_Performance."
+   "notes": "Verified verdict: REWRITE (XL). The analysis covers B-AXI-5 and B-AXI-6; handle only B-AXI-6 and the axi-scoreboard-lab. This module feeds milestone M6 (out-of-order, ID-aware protocol verification): cover an ID-aware out-of-order scoreboard, a reordering responder agent with random READY back-pressure and error injection (gap G11 application), protocol checkers, coverage and performance measurement (latency, bandwidth, outstanding transactions). Verify against Arm IHI0022 on developer.arm.com via WebFetch and IEEE 1800.2-2020 (<sources>/uvm_lrm.txt). Remove any duplicate H1. Your deck is B-AXI-6_AXI_Verification_Performance."
   },
   {
    "id": "L39",
@@ -212,7 +212,7 @@
    "analysis": [
     "docs/curriculum-quality/analysis/L39.md"
    ],
-   "notes": "Verified verdict: major (now 1 S1, 10 S2); lab ahb-axi-bridge-debug raised to major by the new S2 L39-LAB-V01 (the AXI master waits for AWREADY before WVALID, which the specification does not require). Verify AHB against /Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/ahb5.txt and AXI against Arm IHI0022 on developer.arm.com via WebFetch. Keep the frontmatter sources: field (pinned). Remove any duplicate H1. Your deck is B-AMBA-F1_Bridges_and_System_Integration."
+   "notes": "Verified verdict: major (now 1 S1, 10 S2); lab ahb-axi-bridge-debug raised to major by the new S2 L39-LAB-V01 (the AXI master waits for AWREADY before WVALID, which the specification does not require). Verify AHB against <sources>/ahb5.txt and AXI against Arm IHI0022 on developer.arm.com via WebFetch. Keep the frontmatter sources: field (pinned). Remove any duplicate H1. Your deck is B-AMBA-F1_Bridges_and_System_Integration."
   },
   {
    "id": "L40a",
@@ -244,7 +244,7 @@
    "analysis": [
     "docs/curriculum-quality/analysis/L40.md"
    ],
-   "notes": "Verified verdict: major. The analysis covers B-AMBA-F2 and B-AMBA-F3; handle only B-AMBA-F3. Add a link to the AMBA interview bank at /interview-prep#amba-protocol-interview-question-bank (NB1/NB4 lead request). Every interview answer must be correct against the Arm specifications (AHB text at /Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources/ahb5.txt; AXI via WebFetch of Arm IHI0022). Remove any duplicate H1. Your deck is B-AMBA-F3_Interview_Debug_Clinic."
+   "notes": "Verified verdict: major. The analysis covers B-AMBA-F2 and B-AMBA-F3; handle only B-AMBA-F3. Add a link to the AMBA interview bank at /interview-prep#amba-protocol-interview-question-bank (NB1/NB4 lead request). Every interview answer must be correct against the Arm specifications (AHB text at <sources>/ahb5.txt; AXI via WebFetch of Arm IHI0022). Remove any duplicate H1. Your deck is B-AMBA-F3_Interview_Debug_Clinic."
   },
   {
    "id": "L45b",

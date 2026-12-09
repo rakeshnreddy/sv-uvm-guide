@@ -23,7 +23,17 @@ import time
 from pathlib import Path
 
 MODEL = "gemini-4-argon-high"
-SOURCES = str(Path.home() / ".claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources")
+
+
+def claude_project():
+    """<home>/.claude/projects/ followed by the main checkout's path with every / replaced by -. git names the main
+    checkout, so a linked worktree of the repository gives the same folder."""
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=Path(__file__).resolve().parent,
+                            capture_output=True, text=True, check=True).stdout.strip()
+    return Path.home() / ".claude/projects" / str(Path(common).parent).replace("/", "-")
+
+
+SOURCES = str(claude_project() / "sources")
 SCRIPT = Path(__file__).resolve().parent / "visual-enrichment.js"
 SCHEMA = {
     "type": "object",

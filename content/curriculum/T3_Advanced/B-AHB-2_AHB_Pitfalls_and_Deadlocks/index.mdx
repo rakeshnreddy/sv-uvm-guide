@@ -968,6 +968,7 @@ These come from how the decoder, multiplexor and slaves are wired together, not 
 
 <ArchitectureDiagram
   title="Retiming the multiplexor select to the data phase"
+  focus="sel"
   cellWidth={170}
   legend={false}
   caption="Solid arrows carry data; dotted arrows carry the select. The decoder turns HADDR into HSELx. The register mux_sel copies it only at an edge where HREADY is high, so the multiplexor keeps routing the slave whose data phase is still in progress (§2.4 Note). The dashed path, labelled BUG, takes the select straight from the decoder: it follows the address phase, so a waited transfer gets the next slave's HREADYOUT, HRESP and HRDATA. Not drawn: HSELx to each slave, and HREADY back to every slave."

@@ -12,18 +12,24 @@ export const meta = {
   ],
 }
 
-const ROOT = '/Users/Rakesh/Projects/sv-uvm-guide'
-const SRC = '/Users/Rakesh/.claude/projects/-Users-Rakesh-Projects-sv-uvm-guide/sources'
-// args: the lesson list (an array) for a full run; or { backlog, skip, buildCap } to build straight from a saved
-// backlog (docs/curriculum-quality/data/components-backlog-*.json, prepared by make-workflow-args.py), which
-// skips the Catalog, Audit and Backlog phases.
-const SAVED = args && !Array.isArray(args) && args.backlog ? args : null
-const LESSONS = Array.isArray(args) ? args : []
+// ARGS: { root, sources, uvm, lessons } for a full run (lessons = the lesson list, such as visual-components-args.json);
+// or { root, sources, uvm, backlog, skip, buildCap } to build straight from a saved backlog
+// (docs/curriculum-quality/data/components-backlog-*.json, prepared by make-workflow-args.py components), which skips
+// the Catalog, Audit and Backlog phases. A Workflow script cannot read the environment or its own location, so the local
+// folders come in args: root = the repository checkout, sources = <claude-project>/sources, uvm = the uvm-core 2020.3.1
+// library; make-workflow-args.py components puts all three in the args it prints.
+const A = typeof args !== 'undefined' && args && !Array.isArray(args) ? args : {}
+for (const key of ['root', 'sources', 'uvm']) if (!A[key]) throw new Error(`args.${key} is missing: pass { root, sources, uvm, lessons } or { root, sources, uvm, backlog, skip, buildCap }`)
+const ROOT = A.root
+const SRC = A.sources
+const UVM = A.uvm
+const SAVED = A.backlog ? A : null
+const LESSONS = Array.isArray(A.lessons) ? A.lessons : []
 
 const CONTEXT = `Repo ${ROOT}: Next.js 14 site teaching SystemVerilog, UVM and AMBA from junior to expert. Lessons are MDX under content/curriculum/ (rendered by src/app/(learning)/curriculum/[...slug]/page.tsx).
 Owner request: lessons are long blocks of text that bore learners. Add visual elements, 2D and 3D visualizations and interactive visualizations that make concepts easier to understand and remember and keep attention, without removing content.
 How interactives work here: a pure, tested model in src/lib/<name>-model.ts (tests in tests/lib/<name>-model.test.ts) holds the semantics; a client component (src/components/visuals/<Name>.tsx or src/components/curriculum/interactives/<Name>.tsx, tests in tests/components/<Name>.test.tsx with Testing Library) renders it; lessons embed it by MDX tag after it is registered in src/components/mdx/lazy-mdx-interactives.ts and the loader map in src/components/mdx/LazyMdxInteractive.tsx (lazy-loaded, so heavy code such as three/@react-three/fiber/drei stays out of the initial bundle). Libraries available: three, @react-three/fiber, @react-three/drei, d3, framer-motion, gsap, Tailwind. Established interaction style: predict-then-reveal (hide the answer until the learner commits a prediction, then explain), step-through with a scrubber, presets for each lesson use, keyboard operable, prefers-reduced-motion respected, readable at 390 px, light and dark themes via the existing tokens. Visual rules: docs/visual-learning/visual-language.md (and concept-visual-map.md). Example components to copy patterns from: src/components/visuals/AxiChannelHandshakeVisualizer.tsx (+ src/lib/axi-channel-model.ts), src/components/visuals/EventRegionGame.tsx, src/components/curriculum/f2/SystemVerilog3DVisualizer.tsx (the existing 3D one).
-Accuracy is non-negotiable: every behaviour a visual shows must match the primary sources in ${SRC}/ (t1_lrm_clean.txt = IEEE 1800-2023, uvm_lrm.txt = IEEE 1800.2-2020, ahb5.txt = Arm IHI0033C, arm_ahb.txt = IHI0033B.b, arm_axi.txt = IHI0022E, arm_apb.txt = IHI0024C, arm_axis.txt = IHI0051A; each is a few very long lines, so search with Python slicing; copyrighted, never copy them into the repo) or uvm-core 2020.3.1 at /Users/Rakesh/Downloads/1800.2-2020.3.1/src. Never invent clause numbers.
+Accuracy is non-negotiable: every behaviour a visual shows must match the primary sources in ${SRC}/ (t1_lrm_clean.txt = IEEE 1800-2023, uvm_lrm.txt = IEEE 1800.2-2020, ahb5.txt = Arm IHI0033C, arm_ahb.txt = IHI0033B.b, arm_axi.txt = IHI0022E, arm_apb.txt = IHI0024C, arm_axis.txt = IHI0051A; each is a few very long lines, so search with Python slicing; copyrighted, never copy them into the repo) or uvm-core 2020.3.1 at ${UVM}/src. Never invent clause numbers.
 Another workflow is editing lesson .mdx files, flashcard decks and lab files right now: never edit content/, and never run git add/commit/stash/checkout/reset, generators, builds or servers.`
 
 const READONLY = 'You are READ-ONLY: do not create, edit or delete any file.'

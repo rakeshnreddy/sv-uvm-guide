@@ -2,7 +2,8 @@
 # Usage: integrate-commit.sh "<message>"  (after integrate.sh): copies every changed
 # worktree file back to main and commits exactly those paths, then pushes.
 set -e
-MAIN=/Users/Rakesh/Projects/sv-uvm-guide
+# The checkout this script is in (run it from the main tree), unless MAIN is set.
+MAIN=${MAIN:-$(cd "$(dirname "$0")" && git rev-parse --show-toplevel)}
 SCR=${SCR:?set SCR to your session scratchpad directory}
 WT=$SCR/wt-int
 cd $WT

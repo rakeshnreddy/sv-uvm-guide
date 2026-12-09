@@ -1,7 +1,7 @@
 """Experiment 1: can Jev tell a Verilator limitation from a bug in the code, from the error lines and nearby code?
 Labels: units fixed in the compile-fix pass = code_bug; units confirmed as limitations by the probe pass = limitation."""
-import json, os, re, subprocess, sys, urllib.request
-S = os.environ["SCR"]; ROOT = "/Users/Rakesh/Projects/sv-uvm-guide"; BASE = "7fc2a1d8"  # commit before any fix
+import json, os, pathlib, re, subprocess, sys, urllib.request
+S = os.environ["SCR"]; ROOT = str(pathlib.Path(__file__).resolve().parents[3]); BASE = "7fc2a1d8"  # commit before any fix
 key = os.environ["TYPESAFE_API_KEY"]
 def load(p):
     d = json.load(open(p)); return d["result"] if isinstance(d, dict) and "result" in d else d
