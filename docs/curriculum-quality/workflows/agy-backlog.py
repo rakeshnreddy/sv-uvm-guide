@@ -1695,6 +1695,10 @@ def main():
                         help="which CLI does the model calls: agy (Antigravity) or codex (OpenAI Codex, sandboxed)")
     parser.add_argument("--codex-effort", default="high", help="reasoning effort for --cli codex")
     parser.add_argument("--only")
+    parser.add_argument("--check-task", help="run one task's checks on the worktree's uncommitted change and exit: no model "
+                                             "call, no commit (for work done by an agent outside this driver)")
+    parser.add_argument("--report-file", help="with --check-task: a JSON file with the executor's report, for example "
+                                              '{"figures": [...]} for a judge task')
     parser.add_argument("--retry", help="comma-separated task ids whose status is cleared before the run")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--print-briefs", action="store_true")
@@ -1711,6 +1715,17 @@ def main():
     args.state_dir = args.state_dir or str(Path.home() / ".claude" / "projects" / str(repo).replace("/", "-")
                                            / "tools" / "agy-backlog")
     driver = Driver(args)
+    if args.check_task:
+        task = next((t for t in driver.tasks if t["id"] == args.check_task), None)
+        if task is None:
+            sys.exit(f"no task {args.check_task} in {args.tasks}")
+        driver.cur_report = json.loads(Path(args.report_file).read_text()) if args.report_file else None
+        results = driver.run_checks(task, driver.git("rev-parse", "HEAD").strip())
+        for name, ok, out in results:
+            print(("PASS " if ok else "FAIL ") + name)
+            if not ok:
+                print(out[-3000:])
+        sys.exit(0 if all(ok for _, ok, _ in results) else 1)
     if args.list:
         driver.list_units()
         return
