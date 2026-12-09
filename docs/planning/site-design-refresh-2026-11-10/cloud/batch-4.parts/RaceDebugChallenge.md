@@ -125,3 +125,26 @@ state is the first operated state, so it does not measure the fix grade.
 - While writing the extra-capture script I ran it once outside `scripts/browser-slot.sh` (one headless browser,
   about a minute, swap at 5.9 GB); every other browser job went through the slot wrapper.
 - Captures are not committed (`test-results/design-previews/batch-4/RaceDebugChallenge/{before,after,after-extra}`).
+
+### Review fixes
+
+Commit `f8d0cd01`. One fault from review, fixed.
+
+- **Run cards held log lines off the code screen (fault, art).** The two run cards ("UVM_INFO [SCB] match: q=3",
+  "UVM_ERROR [SCB] mismatch: …") were light tinted cards with emerald and rose mono text in light mode. They are now
+  the dark code screen in both themes (`bg-code-surface`, `text-code-foreground`, the "Run order" label in
+  `text-code-muted`). The run's state moved from the text to the frame: an emerald or rose outline and a 3 px rule in
+  the same hue beside the log line. The failing run, while focal (before a fix is chosen), keeps the ring, the deeper
+  shadow (offset 7) and the rose glow; at rest it has the outline and the offset-3 shadow. The log text is no longer
+  hued: the figure text hues follow the page theme, and their light values are too dark on the screen. This
+  overturns the decision listed above ("The two run cards keep the panel's surface …").
+- No word, aria value, role, test id or behaviour changed; no padding, border width or text size changed (the rule
+  sits in the card's own padding with a matching negative margin).
+- Checks: `tests/components/scheduler-visuals.test.tsx` and `tests/components/lazy-mdx-heights.test.ts` 47 of 47;
+  eslint clean on the component; `npx tsc --noEmit -p .` exit 0.
+- Captures (`after-fix/`, `--states all`, 390 and 1440, both themes, 32 captures): every height equals the earlier
+  AFTER capture (default 761 at 390, 623 at 1440). Extra Playwright captures of the `#0` in the DUT fix
+  (`after-fix-extra/`): 1264 (390) and 935 (1440) in both themes, the same as before the fix. I looked at the
+  default contact sheet, the light compare sheet, a full-size crop at 390 light and the fix state at 1440 light.
+- Gate, `--only RaceDebugChallenge@1062`, base `42ed5f9d`: PASS, every required gate passed (G5 24 texts min
+  8.57:1, 16 marks min 3.81:1). Two REVIEW lines from G14 as before (no drawing to isolate).
