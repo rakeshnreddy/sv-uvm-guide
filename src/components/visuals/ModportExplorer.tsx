@@ -38,8 +38,10 @@ const flowText: Record<ViewSignal["flow"], string> = {
 };
 
 // Figure look (DESIGN.md section 14). The lesson's own picture of the cable marks what a stencil drives (a filled
-// dot) and what it only reads (a hollow dot), with no hue. Here the same split: what the module drives (output) is
-// the kit's drive tone, amber (the ◆ of the clocking-block timeline); what it only reads (input) is neutral glass.
+// dot) and what it only reads (a hollow dot), with no hue. Here the same split, also with no hue: no protected hue
+// means "drives" (amber is testbench and Z, violet is design, and the driving module may be either), so what the
+// module drives (output) is a filled ink chip and a solid ink arrow, and what it only reads (input) is a hollow chip
+// and a lighter generic arrow.
 // The focal part is the signal the statement under test touches: its row is raised, with the cyan selection outline,
 // a glow and a lit trace under its arrow. Every other row rests.
 const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
@@ -47,9 +49,6 @@ const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hs
 const focalRim =
   "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-cyan)/var(--fig-glow))]";
 const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
-/** A part at rest takes 40% of its hue's body alphas. */
-const amberRest = "bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))]";
-const amberFull = "bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))]";
 const emeraldFull = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
 const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
 /** The module's view is a container: a recessed well on the card. */
@@ -60,13 +59,13 @@ function FlowArrow({ flow, focal }: { flow: ViewSignal["flow"]; focal: boolean }
   // Module on the left, interface on the right: input points left, output points right.
   const left = flow === "into-module" || flow === "both";
   const right = flow === "out-of-module" || flow === "both";
-  const tone = flow === "into-module" ? "stroke-fig-generic" : "stroke-fig-amber";
+  const tone = flow === "into-module" ? "stroke-fig-generic" : "stroke-foreground";
   return (
     <svg viewBox="0 0 64 14" className="h-3.5 w-16 shrink-0" aria-hidden>
       {focal ? <line x1={left ? 9 : 2} x2={right ? 55 : 62} y1="7" y2="7" strokeWidth="6" className="fig-fx fig-trace stroke-fig-cyan" /> : null}
       <line x1={left ? 8 : 2} x2={right ? 56 : 62} y1="7" y2="7" strokeWidth="2" className={tone} />
       {left ? <polygon points="0,7 9,2 9,12" className="fill-fig-generic" /> : null}
-      {right ? <polygon points="64,7 55,2 55,12" className="fill-fig-amber" /> : null}
+      {right ? <polygon points="64,7 55,2 55,12" className="fill-foreground" /> : null}
     </svg>
   );
 }
@@ -148,14 +147,14 @@ export const ModportExplorer = () => {
                   className={cn(
                     "flex min-w-0 items-center gap-2 rounded-md bg-card",
                     focal
-                      ? ["border-2 border-fig-cyan bg-clip-padding px-[7px] py-[5px]", drives ? amberFull : quietBody, focalRim]
-                      : ["border border-border/60 px-2 py-1.5", drives ? amberRest : quietBody, rim],
+                      ? ["border-2 border-fig-cyan bg-clip-padding px-[7px] py-[5px]", quietBody, focalRim]
+                      : ["border border-border/60 px-2 py-1.5", quietBody, rim],
                   )}
                 >
                   <span
                     className={cn(
                       "w-14 shrink-0 rounded px-1.5 py-0.5 text-center font-mono text-xs font-semibold",
-                      drives ? "bg-fig-amber-fill text-fig-amber-text" : "bg-muted text-foreground",
+                      drives ? "bg-foreground text-background" : "bg-transparent text-foreground ring-1 ring-inset ring-foreground/45",
                     )}
                   >
                     {s.dir}
