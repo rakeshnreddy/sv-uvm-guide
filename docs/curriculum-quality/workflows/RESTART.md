@@ -16,9 +16,11 @@ projects draw on the same limit.
 **Lanes until the reset (owner, 2026-12-08).** Claude models only: no Codex and no Antigravity work until
 2026-12-13.
 
-**Live: checkpoint 40 (the commit titled 'Checkpoint 40').** Before it, checkpoint 39 (`eeaa782c`).
+**Live: checkpoint 40 (`7d27cca2`).** Before it, checkpoint 39 (`eeaa782c`).
 - Kit focal parts: 26 `<ArchitectureDiagram>` figures in 23 Tier 2 to Tier 4 lessons name their focal part; 91
-  lessons were judged. Report: `docs/planning/site-design-refresh-2026-11-10/reports/kit-focus-2026-12-09.md`.
+  lessons were judged. 14 of them show a new focal part on the page; in the other 12 the named part already has a
+  state, which the kit draws instead. Report:
+  `docs/planning/site-design-refresh-2026-11-10/reports/kit-focus-2026-12-09.md`.
 - Container-overlap tests for the 13 diagram components that had none (`tests/lib/block-diagram-overlap.test.ts`);
   no overlap found. The Codex commit `edc57d3a` was reviewed and adopted in it.
 - Gate and tools: G2 leaves numeric layout props of kit diagrams out of the compared words; the KNOWN line names

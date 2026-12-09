@@ -18,6 +18,7 @@
   - Kit text under 11 px at desktop width (a kit-wide decision).
   - Heights: `InterviewQuestionPlayground` on the I-SV-3B index at phone width is 27 px shorter than reserved.
 - **Closed in checkpoint 40 (2026-12-09):** G2 no longer counts `gapX`, `gapY`, `cellWidth`, `cellHeight`, `cycleWidth` and `columnWidth` of kit diagrams as prose when their value is a number; the gate's KNOWN line names the figure and line of a G1 entry; the heights tool exits at once when a `--lessons` path matches no lesson; the Codex commit `edc57d3a` was reviewed by Claude and adopted (its `VIPReuseVisualizer` part dropped, because that file had changed); the kit focal parts of the 91 Tier 2 to Tier 4 lessons (`reports/kit-focus-2026-12-09.md`).
+- **Kit note from the focal-parts pass (2026-12-09).** `focus` on a node that carries a state is drawn as the state, not as a focal part (`BlockDiagram.tsx`, by rule 1 of `DESIGN.md` section 14). 12 of the 26 attributes set in checkpoint 40 are of that kind and change nothing on the page (`reports/kit-focus-2026-12-09.md`). Open question for the kit: should `scripts/check-mdx.mjs` say so when a focus names a node in a state?
 - **`TASKS.md` rows checked on 2026-12-09 and not done:** 7 (no released baseline for Operators and Expressions), 12 (the three flashcard files of removed modules still exist; nothing in `src`, `scripts` or `tests` names them), 15 (the F1B tablet height, at the next F1B unfreeze), 16 (the stream-agent lab step is not built).
 
 Checkpoint 32 is in `origin/curriculum-quality-program` at `669f7d7b`.
