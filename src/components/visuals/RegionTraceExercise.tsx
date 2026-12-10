@@ -221,7 +221,7 @@ function TraceScrubber({ onAnnounce }: { onAnnounce: (text: string) => void }) {
         {/* Wide screens: the whole listing beside the ladder. Below lg the excerpt above stands in for it. */}
         <Listing lines={listing} label="tb_top.sv, with the current step's line marked" activeKey={row.codeKey} contextKeys={row.contextKeys} className="hidden lg:block" />
         <div className="space-y-3">
-          <div className="overflow-hidden rounded-xl border border-border bg-card p-2">
+          <div className="overflow-hidden rounded-xl border border-border bg-[hsl(var(--fig-well))] p-2">
             <RegionLadder currentRegion={row.region} title={`${SLOT_LABEL}, trace step ${row.step}`} />
           </div>
           <LogPanel lines={logSoFar} label="Log so far" />
