@@ -339,10 +339,12 @@ const FIG_PANEL =
 const CODE_SCREEN =
   'code-section relative mb-4 overflow-hidden rounded-lg border border-code-border bg-code-surface ' +
   'shadow-[0_0_0_3px_hsl(var(--fig-well)),0_10px_24px_-14px_hsl(var(--fig-obj-shadow))]';
+// The lit indicator sits in the strip's own left padding, so the file name keeps the place it had
+// before the restyle (a flex gap moved it 14 px right, over rows Monaco clips at the editor's top).
 const CODE_TITLE =
-  'flex items-center gap-2 border-b border-code-border px-4 py-1 font-mono text-label text-code-muted ' +
-  "before:size-1.5 before:shrink-0 before:rounded-[2px] before:bg-tier-current before:content-[''] " +
-  'before:shadow-[0_0_6px_hsl(var(--tier-current)/0.8)]';
+  'relative border-b border-code-border px-4 py-1 font-mono text-label text-code-muted ' +
+  "before:absolute before:left-[5px] before:top-[calc(50%_-_3px)] before:size-1.5 before:rounded-[2px] " +
+  "before:bg-tier-current before:content-[''] before:shadow-[0_0_6px_hsl(var(--tier-current)/0.8)]";
 const STEP_CARD =
   'explanation-section min-h-[100px] rounded-lg border-l-[3px] border-l-fig-cyan bg-card bg-[linear-gradient(hsl(var(--fig-cyan-fill)),hsl(var(--fig-cyan-fill)))] p-4 pl-[13px] ' +
   'shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)/0.45),inset_0_1px_hsl(var(--fig-obj-highlight)),0_8px_20px_-12px_hsl(var(--fig-obj-shadow)),0_0_18px_-6px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]';
