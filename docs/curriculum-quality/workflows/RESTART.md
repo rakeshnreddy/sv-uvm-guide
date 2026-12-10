@@ -3,7 +3,7 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 41, 2026-12-09 (current)
+## Start here: after checkpoint 42, 2026-12-10 (current)
 
 The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
 
@@ -17,7 +17,17 @@ projects draw on the same limit.
 **Lanes until the reset (owner, 2026-12-08).** Claude models only: no Codex and no Antigravity work until
 2026-12-13.
 
-**Live: checkpoint 41 (the commit titled 'Checkpoint 41').** Five interactives in the new figure look from figures
+**Live: checkpoint 42 (the commit titled 'Checkpoint 42').** The rest of figures batch 4 (stage '4b', write-up
+`docs/planning/site-design-refresh-2026-11-10/cloud/batch-4b.md`, lead's decision first): the shared scheduler
+parts `RegionLadder`, `RegionStrip` and `TraceNarration`, and `SVSchedulerRegionVisualizer`, `TimeSlotRegionMap`,
+`TestbenchDriveComparison` and `TimeSlotTraceVisualizer` (a G14 ruling for its 7 other embeds: the unchanged drawing
+is the kit's waveform). Still held on `figures/batch-4`: `InteractiveCode`, until the gate skips Monaco's hidden rows.
+The owner's line on 2026-12-10: work until the all-models meter is about 80% (the weekly meters were reset early on
+2026-12-09 and read 2% and 0% then). Batches 5 to 10 cover the 55 interactives still in the old look; the generic
+script is `tools/figure-workflows/figures-batch.js` under the Claude project folder (args: root, wt, tools, batch,
+branch, components; it lists each component's imports and restyles old-look shared parts first).
+
+**Checkpoint 41 (the commit titled 'Checkpoint 41').** Five interactives in the new figure look from figures
 batch 4: `ClockingBlockSkewVisualizer`, `ModportExplorer`, `InterfaceSignalFlow`, `RaceConditionDebugger` and
 `RaceDebugChallenge` (7 embeds in F3B, F3C, F4B, F4C and I-SV-3A), each passing the gate on every embed, reviewed
 on rendered pages by three Opus reviewers who drew nothing, and with every review fault on them closed. Write-up:

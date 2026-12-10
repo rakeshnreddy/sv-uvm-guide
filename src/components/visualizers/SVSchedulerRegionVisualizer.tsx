@@ -116,11 +116,78 @@ function PromptText({ text }: { text: string }) {
   );
 }
 
+/*
+ * Figure look (DESIGN.md sections 13 and 14). The region families keep the hues of the lesson's own picture and of
+ * the ladder: the active set cyan ("to Active"), the reactive set violet ("to Reactive"), Observed, between the
+ * two, the info hue, and the read-only rungs dashed and hollow. Their words ("active set", "reactive set",
+ * "read-only") say the same thing, so colour is never the only cue.
+ */
+/** A part at rest: its hue at 40% (rule 1), lit rim and a soft shadow (offset 3). */
+const REST_SHADOW = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const restBody = (hue: "cyan" | "violet") =>
+  `bg-[linear-gradient(180deg,hsl(var(--fig-${hue}-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-${hue}-body)/calc(var(--fig-obj-bottom)*0.4)))]`;
+const CYAN_REST_BODY = restBody("cyan");
+const VIOLET_REST_BODY = restBody("violet");
+/** A lit object at full strength in the active hue. */
+const CYAN_BODY = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+/** The same in the reactive set's hue, for a focal Reactive, Re-Inactive or Re-NBA row. */
+const VIOLET_BODY = "bg-[linear-gradient(180deg,hsl(var(--fig-violet-body)/var(--fig-obj-top)),hsl(var(--fig-violet-body)/var(--fig-obj-bottom)))]";
+/** Neutral glass for a part with no protected meaning. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A recessed well, drawn without a border so no box changes size: a 1 px inset hairline and an inner shadow. */
+const WELL = "bg-[hsl(var(--fig-well))] shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+/** The same well on a box that already has its border. */
+const WELL_BORDERED = "bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+
 const FAMILY_NAME_CLASS: Record<string, string> = {
-  readOnly: "border-dashed border-slate-400/60 text-slate-700 dark:text-slate-300",
-  activeSet: "border-cyan-600/70 text-cyan-900 dark:border-cyan-400/70 dark:text-cyan-100",
-  observed: "border-sky-600/70 text-sky-900 dark:border-sky-400/70 dark:text-sky-100",
-  reactiveSet: "border-violet-600/70 text-violet-900 dark:border-violet-400/70 dark:text-violet-100",
+  readOnly: "border-dashed border-fig-generic text-foreground",
+  activeSet: cn("border-fig-cyan text-fig-cyan-text", CYAN_REST_BODY, REST_SHADOW),
+  observed: cn("border-info bg-fig-info-fill text-foreground", REST_SHADOW),
+  reactiveSet: cn("border-fig-violet text-fig-violet-text", VIOLET_REST_BODY, REST_SHADOW),
+};
+
+/** The same families as a 3 px leading edge on a row of the region map, drawn as an inset shadow so nothing moves. */
+const FAMILY_ROW_EDGE: Record<string, string> = {
+  readOnly: "",
+  activeSet: "shadow-[inset_3px_0_hsl(var(--fig-cyan)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  observed: "shadow-[inset_3px_0_hsl(var(--info)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  reactiveSet: "shadow-[inset_3px_0_hsl(var(--fig-violet)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+};
+
+/**
+ * The focal row, the one that holds the step on screen, in its own family's hue (rule 1: a focal part keeps its
+ * own colour): the family outline and body at full strength, the same 3 px family edge, raised (offset 7) and a
+ * soft glow in that hue. A Reactive row stays violet; a read-only row stays dashed neutral glass with a neutral glow.
+ */
+const FOCAL_ROW: Record<string, string> = {
+  readOnly: cn(
+    "border-dashed border-fig-generic",
+    QUIET_BODY,
+    "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--muted-foreground)/var(--fig-glow))]",
+  ),
+  activeSet: cn(
+    "border-fig-cyan",
+    CYAN_BODY,
+    "shadow-[inset_3px_0_hsl(var(--fig-cyan)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-cyan)/var(--fig-glow))]",
+  ),
+  observed: cn(
+    "border-info",
+    "bg-[linear-gradient(180deg,hsl(var(--fig-info-fill)),hsl(var(--fig-info-fill)))]",
+    "shadow-[inset_3px_0_hsl(var(--info)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--info)/var(--fig-glow))]",
+  ),
+  reactiveSet: cn(
+    "border-fig-violet",
+    VIOLET_BODY,
+    "shadow-[inset_3px_0_hsl(var(--fig-violet)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-violet)/var(--fig-glow))]",
+  ),
+};
+
+/** The entry of the step on screen, inside the focal row: outlined, and its Δ written, in that row's family hue. */
+const CURRENT_ENTRY: Record<string, { chip: string; delta: string }> = {
+  readOnly: { chip: "border-foreground/70", delta: "text-foreground" },
+  activeSet: { chip: "border-fig-cyan", delta: "text-fig-cyan-text" },
+  observed: { chip: "border-info", delta: "text-foreground" },
+  reactiveSet: { chip: "border-fig-violet", delta: "text-fig-violet-text" },
 };
 
 /**
@@ -165,12 +232,21 @@ function LandingMap({
         const items = shownThrough === undefined ? grouped[region] : grouped[region].filter((l) => l.stepIndex <= shownThrough);
         const guide = regionGuideById[region];
         const readOnly = guide.family === "readOnly";
+        // The focal part: the rung that holds the step on screen, i.e. the region where that event was filed.
+        const holdsCurrent = items.some((l) => l.stepIndex === currentStep);
         return (
           <li
             key={region}
+            data-fig-focus={holdsCurrent ? "current-region" : undefined}
             className={cn(
               "flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-lg border px-2.5 py-2",
-              readOnly ? "border-dashed border-slate-400/60" : items.length === 0 ? "border-border/40" : "border-border/70",
+              holdsCurrent
+                ? cn("bg-card", FOCAL_ROW[guide.family])
+                : readOnly
+                ? "border-dashed border-fig-generic"
+                : items.length === 0
+                  ? cn("border-border/60", FAMILY_ROW_EDGE[guide.family])
+                  : cn("border-border/70", QUIET_BODY, FAMILY_ROW_EDGE[guide.family]),
             )}
           >
             <div className="w-32 shrink-0">
@@ -199,15 +275,15 @@ function LandingMap({
                       className={cn(
                         "inline-flex min-h-10 max-w-full items-center gap-1 rounded-md border px-2 py-1 text-left font-mono text-xs transition-colors motion-reduce:transition-none [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isCurrent
-                          ? "border-cyan-500 bg-cyan-500/15 text-foreground"
+                          ? cn("bg-card text-foreground", CURRENT_ENTRY[guide.family].chip, REST_SHADOW)
                           : isFuture
-                            ? "border-dashed border-border/70 text-muted-foreground"
-                            : "border-border/70 bg-background/60 text-foreground hover:bg-muted",
+                            ? "border-dashed border-fig-generic text-muted-foreground"
+                            : cn("border-fig-generic bg-card text-foreground hover:bg-muted", QUIET_BODY, REST_SHADOW),
                       )}
                     >
                       {isCurrent ? <span aria-hidden>▶</span> : null}
                       {/* Model time is written "Δ 2" (visual-language §3). */}
-                      <span className="shrink-0 rounded bg-muted px-1 text-xs text-muted-foreground">Δ {l.delta}</span>
+                      <span className={cn("shrink-0 rounded px-1 text-xs", isCurrent ? cn("bg-card/80", CURRENT_ENTRY[guide.family].delta) : "bg-muted text-muted-foreground")}>Δ {l.delta}</span>
                       <span className="min-w-0 break-words">{l.label}</span>
                     </button>
                   );
@@ -224,7 +300,7 @@ function LandingMap({
 /** What is queued on every rung at the current step: the facts a learner needs to say where the loop goes next. */
 function QueueChips({ step, className }: { step: TraceStep; className?: string }) {
   return (
-    <ol aria-label="Queued events by region" className={cn("space-y-1 rounded-lg border border-border/70 bg-background/40 p-2 text-xs", className)}>
+    <ol aria-label="Queued events by region" className={cn("space-y-1 rounded-lg border border-border/70 p-2 text-xs", WELL_BORDERED, className)}>
       {REGION_ORDER.filter((r) => r !== "preponed").map((region) => {
         const items = step.queues[region];
         return (
@@ -240,7 +316,7 @@ function QueueChips({ step, className }: { step: TraceStep; className?: string }
               </span>
             ) : (
               items.map((q, i) => (
-                <span key={`${i}-${q.label}`} className="rounded border border-border/70 bg-background/70 px-1.5 py-0.5 font-mono text-foreground [font-variant-ligatures:none]">
+                <span key={`${i}-${q.label}`} className={cn("rounded border border-fig-generic bg-card px-1.5 py-0.5 font-mono text-foreground [font-variant-ligatures:none]", QUIET_BODY, REST_SHADOW)}>
                   {q.label}
                 </span>
               ))
@@ -465,6 +541,7 @@ export const SVSchedulerRegionVisualizer = ({ scenario: initial = "comb-after-nb
         )
       }
       fidelity="model"
+      className="fig-panel"
       assumptions={revealed ? REGION_MAP_ASSUMPTIONS : REGION_MAP_ASSUMPTIONS_BEFORE_REVEAL}
     >
       <div data-testid="scheduler-visualizer" className="space-y-4">
@@ -485,7 +562,7 @@ export const SVSchedulerRegionVisualizer = ({ scenario: initial = "comb-after-nb
           </div>
           <div className="flex min-w-0 flex-col gap-2">
             {revealed ? (
-              <div className="w-full overflow-x-auto">
+              <div className={cn("w-full overflow-x-auto rounded-xl", WELL)}>
                 <RegionLadder currentRegion={currentRegion} sourceRegion={step.sourceRegion} counts={counts} className="mx-auto" />
               </div>
             ) : (
@@ -545,7 +622,11 @@ export const SVSchedulerRegionVisualizer = ({ scenario: initial = "comb-after-nb
               <button
                 type="button"
                 onClick={retryDecisions}
-                className="inline-flex h-10 items-center rounded-lg border border-border/70 bg-background/60 px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                className={cn(
+                  "inline-flex h-10 items-center rounded-lg border border-fig-generic bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                  QUIET_BODY,
+                  REST_SHADOW,
+                )}
               >
                 Try the decisions again
               </button>
@@ -609,7 +690,11 @@ export const SVSchedulerRegionVisualizer = ({ scenario: initial = "comb-after-nb
                     type="button"
                     aria-describedby={gateVerdictId}
                     onClick={continueStepping}
-                    className="mt-2 inline-flex h-10 items-center rounded-lg border border-cyan-500/50 bg-cyan-500/10 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-cyan-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                    className={cn(
+                      "mt-2 inline-flex h-10 items-center rounded-lg border border-fig-cyan bg-card px-4 text-sm font-semibold text-foreground transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                      CYAN_BODY,
+                      REST_SHADOW,
+                    )}
                   >
                     Continue stepping
                   </button>
@@ -620,7 +705,7 @@ export const SVSchedulerRegionVisualizer = ({ scenario: initial = "comb-after-nb
         ) : null}
 
         {revealed && run.log.length > 0 ? (
-          <div role="group" className="rounded-lg border border-border/70 bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]" aria-label="Simulation log">
+          <div role="group" className="rounded-lg border border-fig-generic bg-code-surface p-3 font-mono text-xs text-code-foreground shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)] [font-variant-ligatures:none]" aria-label="Simulation log">
             {step.log.length === 0 ? <span className="text-code-muted">(no output yet)</span> : step.log.map((l, i) => <div key={i}>{l}</div>)}
           </div>
         ) : null}

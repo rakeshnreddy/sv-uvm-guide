@@ -13,8 +13,8 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | hand-drawn | 52 | 0 | 39 | 217 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
-| interactive | 109 | 0 | 105 | 151 | 365 |
-| All | 200 | 1084 | 144 | 368 | 1796 |
+| interactive | 109 | 0 | 124 | 132 | 365 |
+| All | 200 | 1084 | 163 | 349 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -31,16 +31,16 @@
 | F2B_Dynamic_Structures/index | 15 | 4 | 12 | 0 | finished |
 | F2C_Procedural_Code_and_Flow_Control/flow-control | 2 | 5 | 9 | 6 | open |
 | F2C_Procedural_Code_and_Flow_Control/index | 4 | 6 | 16 | 0 | finished |
-| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 28 | open |
+| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 27 | open |
 | F2D_Reusable_Code_and_Parallelism/ipc | 4 | 9 | 9 | 11 | open |
 | F2D_Reusable_Code_and_Parallelism/tasks-functions | 3 | 11 | 8 | 9 | open |
-| F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 11 | open |
-| F3A_Simulation_Semantics/index | 14 | 4 | 13 | 9 | open |
-| F3B_Scheduling_Regions/index | 9 | 6 | 12 | 8 | open |
-| F3C_Delta_Cycles_and_Race_Conditions/index | 6 | 11 | 6 | 4 | open |
+| F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 9 | open |
+| F3A_Simulation_Semantics/index | 14 | 4 | 13 | 8 | open |
+| F3B_Scheduling_Regions/index | 9 | 6 | 12 | 2 | open |
+| F3C_Delta_Cycles_and_Race_Conditions/index | 6 | 11 | 6 | 1 | open |
 | F4A_Modules_and_Packages/index | 0 | 15 | 1 | 0 | finished |
-| F4B_Interfaces_and_Modports/index | 5 | 17 | 4 | 2 | open |
-| F4C_Clocking_Blocks/index | 7 | 9 | 3 | 2 | open |
+| F4B_Interfaces_and_Modports/index | 5 | 17 | 4 | 1 | open |
+| F4C_Clocking_Blocks/index | 7 | 9 | 3 | 0 | finished |
 
 ## T2_Intermediate
 
@@ -64,12 +64,12 @@
 | I-SV-3B_Advanced_Functional_Coverage/coverage-apis | 0 | 5 | 0 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/index | 3 | 6 | 1 | 3 | open |
 | I-SV-3B_Advanced_Functional_Coverage/linking-coverage | 2 | 5 | 0 | 2 | open |
-| I-SV-4A_SVA_Fundamentals/immediate-vs-concurrent | 2 | 5 | 1 | 3 | open |
+| I-SV-4A_SVA_Fundamentals/immediate-vs-concurrent | 2 | 5 | 1 | 2 | open |
 | I-SV-4A_SVA_Fundamentals/index | 4 | 12 | 2 | 5 | open |
 | I-SV-4B_Advanced_Temporal_Logic/index | 0 | 14 | 2 | 1 | open |
 | I-SV-4B_Advanced_Temporal_Logic/local-variables | 3 | 12 | 0 | 3 | open |
-| I-SV-4B_Advanced_Temporal_Logic/multi-clocking | 10 | 3 | 1 | 11 | open |
-| I-SV-4C_Checkers/index | 0 | 10 | 2 | 2 | open |
+| I-SV-4B_Advanced_Temporal_Logic/multi-clocking | 10 | 3 | 1 | 10 | open |
+| I-SV-4C_Checkers/index | 0 | 10 | 2 | 1 | open |
 | I-SV-5_Synchronization_and_IPC/events | 2 | 11 | 1 | 2 | open |
 | I-SV-5_Synchronization_and_IPC/index | 0 | 12 | 1 | 0 | finished |
 | I-SV-5_Synchronization_and_IPC/mailboxes | 2 | 5 | 1 | 3 | open |
@@ -154,7 +154,6 @@
 
 | Component | Old-look embeds | Lessons |
 | --- | ---: | ---: |
-| TimeSlotTraceVisualizer | 8 | 8 |
 | TimescaleLab | 8 | 2 |
 | InteractiveCode | 7 | 7 |
 | MailboxSemaphoreGame | 7 | 4 |
@@ -163,7 +162,6 @@
 | SubroutineLab | 6 | 1 |
 | AxiChannelHandshakeVisualizer | 4 | 3 |
 | SelfCheckBenchLab | 4 | 1 |
-| TimeSlotRegionMap | 4 | 4 |
 | AhbPipelineBurstVisualizer | 3 | 3 |
 | AxiDeadlockSimulator | 3 | 3 |
 | AxiMemoryMathVisualizer | 3 | 3 |
@@ -174,7 +172,6 @@
 | PolymorphismDispatchVisualizer | 3 | 2 |
 | PrintingLab | 3 | 1 |
 | RunEndingExplorer | 3 | 3 |
-| SVSchedulerRegionVisualizer | 3 | 2 |
 | TelemetryEventBusVisualizer | 3 | 3 |
 | UvmPhasingDiagram | 3 | 3 |
 | AnimatedUvmTestbenchDiagram | 2 | 2 |
@@ -187,9 +184,7 @@
 | PowerDomainVisualizer | 2 | 2 |
 | RALPredictorVisualizer | 2 | 2 |
 | RalRegisterMapVisualizer | 2 | 2 |
-| RegionTraceExercise | 2 | 1 |
 | TemporalLogicExplorer | 2 | 2 |
-| TestbenchDriveComparison | 2 | 2 |
 | UvmSequenceHierarchyVisualizer | 2 | 2 |
 | VirtualSequencerExplorer | 2 | 2 |
 | AmbaFamilyExplorer | 1 | 1 |
