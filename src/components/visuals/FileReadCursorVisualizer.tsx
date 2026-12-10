@@ -83,6 +83,61 @@ const PLUSARG_PRESETS: Record<string, { cmd: CmdlinePresetId; lookup: LookupId }
   "regression-scale": { cmd: "first-wins", lookup: "seed" },
 };
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14): quiet glass around the lab, lit objects inside it, one focal part per view.
+// Paint only: no class here adds a border, padding or margin, so no box changes size.
+// ---------------------------------------------------------------------------
+
+/** An object at rest: the lit rim and a soft shadow (offset 3). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A part with no role (an unread character, an option, a plusarg): neutral glass, no hue. */
+const quiet =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
+/** A tray that sits lower than the parts in it (the tape, the command line, the fixes). */
+const well = "border-fig-generic/40 bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** A readout with no role (the step narration): neutral glass, no rise. */
+const readout =
+  "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]";
+/** Parts in a state, at rest: 40% of the hue over an opaque card base, with the full stroke as outline. */
+const amberRest =
+  "border-fig-amber bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
+const cyanRest =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
+const emeraldRest =
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
+const roseRest =
+  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
+/** A selected control (cyan means active): a lit cyan object at full strength. */
+const cyanLit =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] " + rim;
+/**
+ * The characters this call consumes: cyan (active) at full strength with a soft glow. With the read cursor they are
+ * the two lit parts of the tape, so both take the soft glow.
+ */
+const consumedNow =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow)),0_0_10px_-3px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]";
+/**
+ * The read cursor (the testbench's own mark, so amber): an amber outline and a 1.5 px amber frame inside it, 2.5 px in
+ * all, drawn with a shadow, so the cell keeps its size. No ring and no glow outside the cell: the ▼ sits just above it.
+ * The cursor of the live run, the focal part of the cursor views, also rises (shadow offset 7).
+ */
+const cursorLook =
+  "border-fig-amber shadow-[inset_0_0_0_1.5px_hsl(var(--fig-amber)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const cursorRaised =
+  "shadow-[inset_0_0_0_1.5px_hsl(var(--fig-amber)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]";
+/** A plusarg the scan never reached: recessed, no fill of its own. */
+const notExamined = "border-fig-generic/40 bg-[hsl(var(--fig-well))] bg-none shadow-none";
+/** An unselected choice: an outline and no fill, so the selected one, which is filled, stands apart. */
+const unselected = "border-fig-generic bg-transparent";
+/** The comparison being made in a plusarg scan, the focal part of that view: cyan (active), raised and glowing. */
+const comparing =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]";
+/** Action buttons as lit objects; the outline is an inset shadow, so the button keeps the size it had with no border. */
+const amberButton =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] text-foreground shadow-[inset_0_0_0_1px_hsl(var(--fig-amber)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const cyanButton =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] text-foreground shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+
 const toTrace = (lines: CodeLine[]): CodeTraceLine[] => lines.map((l) => ({ text: l.text, key: l.key, owner: "testbench" }));
 
 // ---------------------------------------------------------------------------
@@ -110,7 +165,7 @@ function MultiPrediction({ questions, resetKey, children }: { questions: MultiQu
   }
   const complete = questions.every((q) => answers[q.id]);
   return (
-    <div className="rounded-xl border border-amber-500/40 bg-amber-500/[0.06] p-3 sm:p-4">
+    <div className="rounded-xl border border-fig-amber bg-[hsl(var(--fig-amber)/0.06)] p-3 shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))] sm:p-4">
       <p className="mb-3 text-sm font-semibold text-foreground">
         <span className="mr-2 rounded bg-warning-subtle px-1.5 py-0.5 text-label text-warning">Predict</span>
         Commit to an answer before you step through the run.
@@ -127,10 +182,11 @@ function MultiPrediction({ questions, resetKey, children }: { questions: MultiQu
                   <label
                     key={o.id}
                     className={cn(
-                      "flex min-h-10 cursor-pointer items-start gap-2 rounded-lg border border-border/70 bg-background/50 p-2.5 text-sm",
-                      answers[q.id] === o.id && !revealed && "border-amber-500/70 bg-amber-500/10",
-                      revealed && o.correct && "border-emerald-500/70 bg-emerald-500/10",
-                      revealed && committed && answers[q.id] === o.id && !o.correct && "border-rose-500/70 bg-rose-500/10",
+                      "flex min-h-10 cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm",
+                      quiet,
+                      answers[q.id] === o.id && !revealed && amberRest,
+                      revealed && o.correct && emeraldRest,
+                      revealed && committed && answers[q.id] === o.id && !o.correct && roseRest,
                       revealed && "cursor-default",
                     )}
                   >
@@ -139,7 +195,7 @@ function MultiPrediction({ questions, resetKey, children }: { questions: MultiQu
                       name={`${groupId}-${q.id}`}
                       checked={answers[q.id] === o.id}
                       onChange={() => setAnswers((a) => ({ ...a, [q.id]: o.id }))}
-                      className="size-5 shrink-0 mt-px accent-amber-500"
+                      className="size-5 shrink-0 mt-px accent-[hsl(var(--fig-amber))]"
                     />
                     <span className="min-w-0 flex-1 whitespace-pre-wrap break-words font-mono text-[13px] [font-variant-ligatures:none]">{o.label}</span>
                     {revealed && o.correct ? <span aria-label="correct answer">✓</span> : null}
@@ -152,7 +208,7 @@ function MultiPrediction({ questions, resetKey, children }: { questions: MultiQu
                 {revealed ? (
                   <>
                     {committed && chosen ? (
-                      <p className={chosen.correct ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+                      <p className={chosen.correct ? "text-fig-emerald-text" : "text-fig-rose-text"}>
                         <strong>{chosen.correct ? "Correct. " : "Not quite. "}</strong>
                         {chosen.feedback}
                       </p>
@@ -179,7 +235,7 @@ function MultiPrediction({ questions, resetKey, children }: { questions: MultiQu
               setCommitted(true);
               setRevealed(true);
             }}
-            className="inline-flex h-10 items-center rounded-lg bg-amber-500 px-4 text-sm font-semibold text-slate-950 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+            className={cn("inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40", amberButton)}
           >
             Lock in prediction
           </button>
@@ -208,6 +264,7 @@ function Tape({
   showEofCell = true,
   variant = "file",
   testId,
+  focal = false,
 }: {
   name: string;
   text: string;
@@ -220,6 +277,8 @@ function Tape({
   /** "line": the $fgets string buffer. $feof reads the file, not this string, and $sscanf has no read cursor on it. */
   variant?: "file" | "line";
   testId?: string;
+  /** The tape of the live run: its read cursor is the declared focal part (one per view). */
+  focal?: boolean;
 }) {
   const isLine = variant === "line";
   const rows: { ch: string; i: number }[][] = [[]];
@@ -236,20 +295,23 @@ function Tape({
     return (
       <span
         key={i}
+        data-fig-focus={cursor && focal ? "read-cursor" : undefined}
         data-state={off ? "unread-offending" : now ? "consumed-now" : done ? "consumed" : "unread"}
         className={cn(
           "relative inline-flex h-8 min-w-7 items-center justify-center rounded border px-1 font-mono text-[13px] [font-variant-ligatures:none] transition-colors duration-200 motion-reduce:transition-none",
-          now && "border-cyan-500 bg-cyan-500/20 font-bold text-foreground underline decoration-2 underline-offset-4",
-          done && "border-border/40 bg-muted/30 text-muted-foreground/70 line-through decoration-1",
-          !now && !done && !off && "border-border/70 bg-background/60 text-foreground",
-          off && "border-dashed border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-200",
+          now && cn(consumedNow, "font-bold text-foreground underline decoration-2 underline-offset-4"),
+          done && "border-fig-generic/30 bg-[hsl(var(--fig-well))] text-muted-foreground line-through decoration-1",
+          !now && !done && !off && cn(quiet, "text-foreground"),
           (ch === " " || ch === "\n") && !now && "text-muted-foreground",
-          cursor && "ring-2 ring-amber-500 ring-offset-1 ring-offset-background",
+          cursor && cursorLook,
+          cursor && focal && cursorRaised,
+          // Last, so a cursor on the character left unread keeps the dashed rose outline inside its amber frame.
+          off && "border-dashed border-fig-rose bg-fig-rose-fill text-fig-rose-text",
         )}
       >
         {CELL_GLYPH(ch)}
         {cursor ? (
-          <span aria-hidden className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs text-amber-600 dark:text-amber-300">
+          <span aria-hidden className="absolute -top-2 left-1/2 -translate-x-1/2 text-xs leading-[8px] text-fig-amber-text">
             ▼
           </span>
         ) : null}
@@ -257,7 +319,7 @@ function Tape({
     );
   };
   return (
-    <figure className="rounded-xl border border-border bg-card p-3" data-testid={testId}>
+    <figure className={cn("rounded-xl border p-3", well)} data-testid={testId}>
       <figcaption className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-xs text-muted-foreground">
         <span className="font-mono font-semibold text-foreground">{name}</span>
         {isLine ? (
@@ -277,14 +339,16 @@ function Tape({
               {row.map(({ ch, i }) => cell(ch, i))}
               {r === rows.length - 1 && showEofCell ? (
                 <span
+                  data-fig-focus={pos === text.length && focal ? "read-cursor" : undefined}
                   className={cn(
-                    "relative inline-flex h-8 items-center justify-center rounded border border-dashed border-slate-400/70 px-1.5 text-xs font-bold tracking-wider text-muted-foreground",
-                    pos === text.length && "ring-2 ring-amber-500 ring-offset-1 ring-offset-background",
+                    "relative inline-flex h-8 items-center justify-center rounded border border-dashed border-fig-generic px-1.5 text-xs font-bold tracking-wider text-muted-foreground",
+                    pos === text.length && cursorLook,
+                    pos === text.length && focal && cursorRaised,
                   )}
                 >
                   EOF
                   {pos === text.length ? (
-                    <span aria-hidden className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs text-amber-600 dark:text-amber-300">
+                    <span aria-hidden className="absolute -top-2 left-1/2 -translate-x-1/2 text-xs leading-[8px] text-fig-amber-text">
                       ▼
                     </span>
                   ) : null}
@@ -302,9 +366,19 @@ function Tape({
   );
 }
 
-function LogPanel({ lines, label = "Transcript", testId = "log" }: { lines: string[]; label?: string; testId?: string }) {
+/**
+ * focal: the log that lies in the debug view, its focal part: a full-strength outline (the background is clipped inside
+ * it, so the outline is read against the panel) and a raised shadow. Still the dark code screen in both themes.
+ */
+function LogPanel({ lines, label = "Transcript", testId = "log", focal = false }: { lines: string[]; label?: string; testId?: string; focal?: boolean }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-border/70 bg-code-surface text-code-foreground">
+    <figure
+      data-fig-focus={focal ? "symptom" : undefined}
+      className={cn(
+        "overflow-hidden rounded-xl border bg-code-surface text-code-foreground",
+        focal ? "border-fig-generic bg-clip-padding shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]" : "border-border/70",
+      )}
+    >
       <figcaption className="border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</figcaption>
       <ol className="space-y-0.5 px-3 py-2 font-mono text-[12px] leading-5 [font-variant-ligatures:none]" data-testid={testId}>
         {lines.length === 0 ? <li className="text-code-muted">(nothing printed yet)</li> : null}
@@ -321,7 +395,7 @@ function LogPanel({ lines, label = "Transcript", testId = "log" }: { lines: stri
 
 function Narration({ what, why, stepLabel }: { what: string; why: string; stepLabel: string }) {
   return (
-    <div className="rounded-xl border border-border/70 bg-muted/20 p-3 text-sm" aria-live="polite" data-testid="narration">
+    <div className={cn("rounded-xl border p-3 text-sm", readout)} aria-live="polite" data-testid="narration">
       <p className="text-label text-muted-foreground">{stepLabel}</p>
       <p className="mt-1 text-[15px] font-medium text-foreground">{what}</p>
       {why ? <p className="mt-1 text-muted-foreground">{why}</p> : null}
@@ -332,7 +406,7 @@ function Narration({ what, why, stepLabel }: { what: string; why: string; stepLa
 function ReturnChip({ value }: { value: string | null }) {
   if (value === null) return null;
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/70 bg-amber-500/10 px-2.5 py-0.5 font-mono text-sm text-amber-900 dark:text-amber-100" data-testid="return-chip">
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-sm text-fig-amber-text", amberRest)} data-testid="return-chip">
       <span className="text-label">Returned</span>
       <span className="font-semibold">{value}</span>
     </span>
@@ -369,7 +443,7 @@ function CursorMode({ preset }: { preset?: string }) {
       {run.file.contents !== null ? (
         <Tape name={run.file.name} text={run.file.contents} pos={0} consumed={null} consumedUpTo={0} offendingAt={null} eof={false} testId="tape-preview" />
       ) : (
-        <p className="rounded-xl border border-dashed border-rose-500/60 p-3 text-sm text-foreground">
+        <p className="rounded-xl border border-dashed border-fig-rose bg-fig-rose-fill p-3 text-sm text-foreground">
           <span className="font-mono">{run.file.name}</span>: there is no such file, so there is no tape to read.
         </p>
       )}
@@ -393,7 +467,7 @@ function CursorStepper({ run }: { run: ReturnType<typeof runCursor> }) {
       <PlaybackControls playback={playback} stepCount={run.steps.length} stepNoun="Call" describeStep={(i) => run.steps[i].what} />
       <Narration stepLabel={`Step ${playback.index + 1} of ${run.steps.length}`} what={step.what} why={step.why} />
       {guess !== undefined && step.returns !== null ? (
-        <p className={cn("text-sm", returnMatches(step, guess) ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")} data-testid="guess-feedback">
+        <p className={cn("text-sm", returnMatches(step, guess) ? "text-fig-emerald-text" : "text-fig-rose-text")} data-testid="guess-feedback">
           {returnMatches(step, guess) ? "✓ " : "✕ "}You predicted {guess}; the call returned {step.returns}.
         </p>
       ) : null}
@@ -401,7 +475,7 @@ function CursorStepper({ run }: { run: ReturnType<typeof runCursor> }) {
         <CodeTrace label="Executing" lines={toTrace(run.source)} activeKey={step.codeKey} />
         <div className="min-w-0 space-y-3">
           {run.file.contents !== null ? (
-            <Tape name={run.file.name} text={run.file.contents} pos={step.pos} consumed={step.consumed} consumedUpTo={step.consumedUpTo} offendingAt={step.offendingAt} eof={step.eof} testId="tape" />
+            <Tape name={run.file.name} text={run.file.contents} pos={step.pos} consumed={step.consumed} consumedUpTo={step.consumedUpTo} offendingAt={step.offendingAt} eof={step.eof} testId="tape" focal />
           ) : null}
           {step.line !== undefined ? (
             <Tape name="line (string)" text={step.line} pos={null} consumed={step.lineConsumed ?? null} consumedUpTo={0} offendingAt={step.lineOffendingAt ?? null} eof={false} showEofCell={false} variant="line" testId="line-tape" />
@@ -415,7 +489,7 @@ function CursorStepper({ run }: { run: ReturnType<typeof runCursor> }) {
         </div>
       </div>
       {nextChoices.length ? (
-        <div role="group" aria-label="Predict what the next call returns" className="rounded-lg border border-amber-500/40 bg-amber-500/[0.05] p-2.5 text-sm">
+        <div role="group" aria-label="Predict what the next call returns" className="rounded-lg border border-fig-amber bg-[hsl(var(--fig-amber)/0.05)] p-2.5 text-sm shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]">
           <p className="mb-1.5 text-xs font-medium text-foreground">Predict what the next call returns, then step forward:</p>
           <div className="flex flex-wrap gap-1.5">
             {nextChoices.map((c) => (
@@ -426,7 +500,7 @@ function CursorStepper({ run }: { run: ReturnType<typeof runCursor> }) {
                 onClick={() => setGuesses((g) => ({ ...g, [playback.index + 1]: c }))}
                 className={cn(
                   "min-h-10 min-w-10 rounded-lg border px-3 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  guesses[playback.index + 1] === c ? "border-amber-500 bg-amber-500/20 font-semibold" : "border-border/70 bg-background/60",
+                  guesses[playback.index + 1] === c ? cn(amberRest, "font-semibold") : unselected,
                 )}
               >
                 {c}
@@ -551,14 +625,16 @@ function BenchStepper({ run, compact = false }: { run: ReturnType<typeof runBenc
         <CodeTrace label="tb_top initial block" lines={toTrace(run.source)} activeKey={step.codeKey} />
         <div className="min-w-0 space-y-3">
           {compact ? null : (
-            <BlockDiagram
-              title={`Bench diagram${step.edge ? `: the ${EDGE_NAMES[step.edge]} arrow is active` : ""}`}
-              width={BENCH_LAYOUT.width}
-              height={BENCH_LAYOUT.height}
-              minWidth={300}
-              nodes={diagram.nodes}
-              edges={diagram.edges}
-            />
+            <div data-fig-focus="bench-diagram">
+              <BlockDiagram
+                title={`Bench diagram${step.edge ? `: the ${EDGE_NAMES[step.edge]} arrow is active` : ""}`}
+                width={BENCH_LAYOUT.width}
+                height={BENCH_LAYOUT.height}
+                minWidth={300}
+                nodes={diagram.nodes}
+                edges={diagram.edges}
+              />
+            </div>
           )}
           {run.fileText !== null && run.fileText !== undefined ? (
             <Tape name={run.config.file} text={run.fileText} pos={step.pos} consumed={step.consumed} consumedUpTo={step.pos ?? 0} offendingAt={step.offendingAt} eof={step.eof} testId="bench-tape" />
@@ -621,7 +697,7 @@ function DebugCasePanel({ caseId }: { caseId: DebugCaseId }) {
           {buggy.cmdline.join(" ")}
         </p>
       </div>
-      <LogPanel lines={buggy.log} label="The log (from the model)" testId="debug-log" />
+      <LogPanel lines={buggy.log} label="The log (from the model)" testId="debug-log" focal />
       <div>
         <p className="mb-2 text-sm font-medium text-foreground">Click the line you suspect.</p>
         <ol aria-label="Generated bench code: choose the suspect line" className="overflow-hidden rounded-xl border border-border/70 bg-code-surface py-1 font-mono text-[12px] text-code-foreground [font-variant-ligatures:none]">
@@ -641,14 +717,14 @@ function DebugCasePanel({ caseId }: { caseId: DebugCaseId }) {
                     suspect === i ? (fb?.correct ? "border-emerald-400 bg-emerald-400/15" : "border-rose-400 bg-rose-400/15") : "border-transparent",
                   )}
                 >
-                  <span aria-hidden className="w-6 shrink-0 text-right text-xs text-slate-400">
+                  <span aria-hidden className="w-6 shrink-0 text-right text-xs text-code-muted">
                     {i + 1}
                   </span>
                   <code className="min-w-0 flex-1 whitespace-pre-wrap break-words">{line.text}</code>
                 </button>
               ) : (
-                <div className="flex min-h-6 items-center gap-2 border-l-2 border-transparent px-2 text-slate-300">
-                  <span aria-hidden className="w-6 shrink-0 text-right text-xs text-slate-400">
+                <div className="flex min-h-6 items-center gap-2 border-l-2 border-transparent px-2 text-code-foreground/80">
+                  <span aria-hidden className="w-6 shrink-0 text-right text-xs text-code-muted">
                     {i + 1}
                   </span>
                   <code className="min-w-0 flex-1 whitespace-pre-wrap break-words">{line.text}</code>
@@ -660,7 +736,7 @@ function DebugCasePanel({ caseId }: { caseId: DebugCaseId }) {
       </div>
       <div aria-live="polite" data-testid="suspect-feedback">
         {fb ? (
-          <p className={cn("text-sm", fb.correct ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+          <p className={cn("text-sm", fb.correct ? "text-fig-emerald-text" : "text-fig-rose-text")}>
             <strong>{fb.correct ? "Found it. " : "Not the cause. "}</strong>
             {fb.text}
           </p>
@@ -672,13 +748,13 @@ function DebugCasePanel({ caseId }: { caseId: DebugCaseId }) {
           Skip to the fixes
         </button>
       ) : (
-        <div className="space-y-3 rounded-xl border border-border/70 bg-muted/10 p-3">
+        <div className={cn("space-y-3 rounded-xl border p-3", well)}>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-foreground">Choose a fix, then rerun the same bench model.</legend>
             <div className="grid gap-2">
               {c.fixes.map((f) => (
-                <label key={f.id} className={cn("flex min-h-10 cursor-pointer items-start gap-2 rounded-lg border border-border/70 bg-background/50 p-2.5 text-sm", fixId === f.id && "border-cyan-500/70 bg-cyan-500/10")}>
-                  <input type="radio" name={fixGroup} checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+                <label key={f.id} className={cn("flex min-h-10 cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm", quiet, fixId === f.id && cyanRest)}>
+                  <input type="radio" name={fixGroup} checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-[hsl(var(--fig-cyan))]" />
                   <span>{f.label}</span>
                 </label>
               ))}
@@ -688,7 +764,7 @@ function DebugCasePanel({ caseId }: { caseId: DebugCaseId }) {
             type="button"
             disabled={!fixId}
             onClick={() => setRerunId(fixId)}
-            className="inline-flex h-10 items-center rounded-lg bg-cyan-500 px-4 text-sm font-semibold text-slate-950 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+            className={cn("inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40", cyanButton)}
           >
             Rerun with this fix
           </button>
@@ -701,7 +777,7 @@ function DebugCasePanel({ caseId }: { caseId: DebugCaseId }) {
           <div className="space-y-2" aria-live="polite" data-testid="rerun-verdict">
             {fix && verdict ? (
               <>
-                <p className={cn("text-sm font-medium", verdict.honesty === "honest" ? "text-emerald-700 dark:text-emerald-300" : verdict.honesty === "lies" ? "text-rose-700 dark:text-rose-300" : "text-amber-800 dark:text-amber-200")} data-testid="verdict">
+                <p className={cn("text-sm font-medium", verdict.honesty === "honest" ? "text-fig-emerald-text" : verdict.honesty === "lies" ? "text-fig-rose-text" : "text-fig-amber-text")} data-testid="verdict">
                   {verdict.honesty === "honest" ? "✓ " : verdict.honesty === "lies" ? "✕ " : "◐ "}
                   {verdict.text}
                 </p>
@@ -747,19 +823,19 @@ function PlusargsMode({ preset }: { preset?: string }) {
                 type="button"
                 onClick={() => setTokens(p.tokens)}
                 aria-pressed={tokens.join(" ") === p.tokens.join(" ")}
-                className={cn("min-h-10 rounded-full border px-3 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", tokens.join(" ") === p.tokens.join(" ") ? "border-cyan-500 bg-cyan-500/15 font-semibold" : "border-border/70 text-muted-foreground")}
+                className={cn("min-h-10 rounded-full border px-3 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", tokens.join(" ") === p.tokens.join(" ") ? cn(cyanLit, "font-semibold text-foreground") : cn(unselected, "text-muted-foreground"))}
               >
                 {p.label}
               </button>
             ))}
           </div>
         </div>
-        <div className="rounded-xl border border-border bg-card p-3">
+        <div className={cn("rounded-xl border p-3", well)}>
           <p className="mb-2 text-xs font-semibold text-muted-foreground">Command line, searched left to right</p>
           <ol className="flex flex-wrap gap-2" aria-label="Plusargs on the command line" data-testid="tokens">
             {tokens.length === 0 ? <li className="text-sm text-muted-foreground">(no plusargs)</li> : null}
             {tokens.map((t, i) => (
-              <li key={`${t}-${i}`} className="inline-flex items-center gap-1 rounded-lg border border-border/70 bg-muted/30 pl-2 font-mono text-sm">
+              <li key={`${t}-${i}`} className={cn("inline-flex items-center gap-1 rounded-lg border pl-2 font-mono text-sm", quiet)}>
                 <span>{t}</span>
                 {i > 0 ? (
                   <button type="button" aria-label={`Move ${t} left`} onClick={() => setTokens((ts) => ts.map((x, j) => (j === i - 1 ? ts[i] : j === i ? ts[i - 1] : x)))} className="h-10 w-8 rounded text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -825,7 +901,7 @@ function PlusargScan({ tokens, lookupId, numericType }: { tokens: string[]; look
           const examined = s !== undefined && i <= playback.index;
           const isCurrent = current?.tokenIndex === i;
           return (
-            <li key={`${t}-${i}`} className={cn("min-w-0 rounded-lg border p-2", isCurrent ? "border-cyan-500 bg-cyan-500/10" : "border-border/70", s === undefined && "opacity-60")} data-testid={`scan-token-${i}`}>
+            <li key={`${t}-${i}`} data-fig-focus={isCurrent || (atResult && examined && s?.matches) ? "comparison" : undefined} className={cn("min-w-0 rounded-lg border p-2", isCurrent ? comparing : examined && s?.matches ? emeraldRest : quiet, s === undefined && notExamined)} data-testid={`scan-token-${i}`}>
               <div className="font-mono text-sm [font-variant-ligatures:none]">
                 <span className="text-muted-foreground">+</span>
                 {[...t.slice(1)].map((ch, k) => {
@@ -833,7 +909,7 @@ function PlusargScan({ tokens, lookupId, numericType }: { tokens: string[]; look
                   const bad = examined && s?.mismatchAt === k;
                   const rest = examined && s?.matches && k >= query.length;
                   return (
-                    <span key={k} className={cn(matched && "bg-emerald-500/20 font-semibold text-emerald-800 underline dark:text-emerald-200", bad && "bg-rose-500/20 text-rose-700 line-through dark:text-rose-200", rest && "bg-amber-500/20 text-amber-900 dark:text-amber-100")}>
+                    <span key={k} className={cn(matched && "bg-fig-emerald-fill font-semibold text-fig-emerald-text underline", bad && "bg-fig-rose-fill text-fig-rose-text line-through", rest && "bg-fig-amber-fill text-fig-amber-text")}>
                       {ch}
                     </span>
                   );
@@ -843,7 +919,7 @@ function PlusargScan({ tokens, lookupId, numericType }: { tokens: string[]; look
                 <div className="mt-1 font-mono text-sm [font-variant-ligatures:none]" aria-hidden>
                   <span className="invisible">+</span>
                   {[...query].map((ch, k) => (
-                    <span key={k} className={cn("rounded-sm border border-dashed border-cyan-500/60 px-[1px]", current && current.mismatchAt === k && "border-solid border-rose-500")}>
+                    <span key={k} className={cn("rounded-sm border border-dashed border-fig-cyan px-[1px]", current && current.mismatchAt === k && "border-solid border-fig-rose")}>
                       {ch}
                     </span>
                   ))}
@@ -927,7 +1003,7 @@ const MODE_META: Record<FileReadMode, { label: string; eyebrow: string; title: s
 export default function FileReadCursorVisualizer({ mode = "cursor", preset, className }: FileReadCursorVisualizerProps) {
   const meta = MODE_META[mode] ?? MODE_META.cursor;
   return (
-    <VisualFrame label={meta.label} eyebrow={meta.eyebrow} title={meta.title} summary={meta.summary} fidelity="model" assumptions={meta.assumptions} className={className}>
+    <VisualFrame label={meta.label} eyebrow={meta.eyebrow} title={meta.title} summary={meta.summary} fidelity="model" assumptions={meta.assumptions} className={cn("fig-panel", className)}>
       {mode === "bench" ? <BenchMode /> : mode === "debug" ? <DebugMode preset={preset} /> : mode === "plusargs" ? <PlusargsMode preset={preset} /> : <CursorMode preset={preset} />}
     </VisualFrame>
   );
