@@ -85,7 +85,32 @@ const textButtonClass =
 /** A selected item: raised surface with a 2 px accent marker on its leading edge (DESIGN.md section 2, rule 3). */
 const selectedClass = "border-l-2 border-l-primary bg-muted";
 const selectClass = "h-10 min-w-0 rounded-md border border-input bg-card px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const panel = "rounded-xl border border-border bg-card p-3";
+/** The lit rim and a soft shadow under an object (offset 3). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role (the primary colour over the card, no hue), outlined in the secondary neutral. */
+const quiet =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
+/** A tray that sits lower than the parts on it: a group of controls, a screen. */
+const well = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+const panel = "rounded-xl border p-3";
+/**
+ * The focal part of the format lab, the printed text: neutral glass (the text has no role), raised (shadow offset 7),
+ * with the heavier outline (the 1 px border and a 1.5 px ring) and a soft glow in its own neutral.
+ */
+const focalPanel =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+/** A part in a state, at full strength and raised (shadow offset 7): emerald ok, rose error. */
+const stateLook = {
+  correct:
+    "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]",
+  wrong:
+    "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]",
+} as const;
+/** Match and mismatch marks: the glyphs of the kit, in the emerald and rose text colours. */
+const matchText = "text-fig-emerald-text";
+const mismatchText = "text-fig-rose-text";
+/** A code or log screen keeps the dark code surface in both themes; it sits lower, so it carries the well's shade. */
+const screen = "bg-code-surface bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))]";
 const touchButtons = "[@media(pointer:coarse)]:[&_button]:min-h-10";
 const frameClass = "[@media(pointer:coarse)]:[&_summary]:min-h-10";
 
@@ -122,10 +147,10 @@ function Verdict({ correct, tone, children }: { correct: boolean; tone?: Verdict
       data-tone={t}
       className={cn(
         "rounded-lg border p-3 text-sm text-foreground",
-        t === "correct" ? "border-success/50 bg-success-subtle" : t === "wrong" ? "border-danger/50 bg-danger-subtle" : "border-border bg-muted",
+        t === "correct" ? stateLook.correct : t === "wrong" ? stateLook.wrong : quiet,
       )}
     >
-      <strong className={t === "correct" ? "text-success" : t === "wrong" ? "text-danger" : "text-foreground"}>
+      <strong className={t === "correct" ? matchText : t === "wrong" ? mismatchText : "text-foreground"}>
         <span aria-hidden>{t === "correct" ? "✓ " : t === "wrong" ? "✕ " : "◐ "}</span>
         {t === "correct" ? "Correct. " : t === "wrong" ? "Not quite. " : ""}
       </strong>
@@ -134,7 +159,20 @@ function Verdict({ correct, tone, children }: { correct: boolean; tone?: Verdict
   );
 }
 
-const bitCue = (bit: FourStateBit) => (bit === "0" ? valueStyles.zero : bit === "1" ? valueStyles.one : bit === "x" ? valueStyles.unknown : valueStyles.highz);
+/**
+ * The four values as lit objects at rest (40% of their body hue), in their protected hues: slate 0, cyan 1, rose x
+ * (with its hatch), amber z (with its dashed outline). The cue words are the kit's (visual-language valueStyles).
+ */
+const bitLook: Record<FourStateBit, string> = {
+  "0": "border-fig-slate text-fig-slate-text bg-card bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-slate-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim,
+  "1": "border-fig-cyan text-fig-cyan-text bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim,
+  x: "border-fig-rose text-fig-rose-text bg-card bg-[repeating-linear-gradient(135deg,hsl(var(--fig-rose)/0.22)_0_4px,transparent_4px_8px),linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim,
+  z: "border-dashed border-fig-amber text-fig-amber-text bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim,
+};
+const bitCue = (bit: FourStateBit) => {
+  const kit = bit === "0" ? valueStyles.zero : bit === "1" ? valueStyles.one : bit === "x" ? valueStyles.unknown : valueStyles.highz;
+  return { cue: kit.cue, className: bitLook[bit] };
+};
 
 // ---------------------------------------------------------------------------
 // Format mode
@@ -164,7 +202,7 @@ function CharCells({ text, grade, testId, label }: { text: string; grade?: Guess
                 {c === " " ? SPACE_GLYPH : c}
               </span>
               {cell ? (
-                <span className={cn("text-xs", cell.match ? comparisonStyles.match.className : comparisonStyles.mismatch.className)}>
+                <span className={cn("text-xs", cell.match ? matchText : mismatchText)}>
                   {cell.match ? comparisonStyles.match.glyph : comparisonStyles.mismatch.glyph}
                 </span>
               ) : null}
@@ -184,7 +222,7 @@ function GroupBrackets({ result }: { result: FormatResult }) {
     .map((g) => `bits ${g.hi === g.lo ? g.hi : `${g.hi} to ${g.lo}`} (${bitsText(g.bits)}) print ${g.char}, ${RULE_NAME[g.rule]}`)
     .join("; ");
   return (
-    <figure className={cn(panel, "space-y-1")} data-testid="group-brackets">
+    <figure className={cn(panel, well, "space-y-1")} data-testid="group-brackets">
       <figcaption className="text-label text-muted-foreground">
         {result.spec.radix === "d" ? "Decimal decides the whole value at once" : result.spec.radix === "b" ? "Binary prints each bit" : `Groups of ${result.spec.radix === "h" ? 4 : 3} bits, counted from bit 0`}
       </figcaption>
@@ -203,7 +241,7 @@ function GroupBrackets({ result }: { result: FormatResult }) {
         {result.groups.map((g) => (
           <span
             key={`g${g.hi}`}
-            className="flex min-w-0 flex-col items-center border-t-2 border-muted-foreground pt-1 text-center"
+            className="flex min-w-0 flex-col items-center border-t-2 border-fig-generic pt-1 text-center"
             style={{ gridColumn: `${w - g.hi} / span ${g.hi - g.lo + 1}` }}
           >
             <span className={cn("text-base font-semibold text-foreground", mono)}>{g.char}</span>
@@ -283,7 +321,7 @@ function FormatLab({ preset }: { preset?: string }) {
       summary="Choose a width, set each bit to 0, 1, x or z, and pick a format specifier. Type the exact text, spaces included, then check it against the rules of §21.2.1.2 and §21.2.1.3."
       fidelity="model"
       assumptions={FORMAT_ASSUMPTIONS}
-      className={frameClass}
+      className={cn("fig-panel", frameClass)}
     >
       <div className={cn("space-y-3", touchButtons)}>
         <div className="space-y-1">
@@ -347,7 +385,7 @@ function FormatLab({ preset }: { preset?: string }) {
         ]}
       />
 
-      <div className={cn(panel, "space-y-3")}>
+      <div className={cn(panel, well, "space-y-3")}>
         <label htmlFor={inputId} className="block text-sm font-medium text-foreground">
           Predict: type exactly what prints
         </label>
@@ -389,7 +427,7 @@ function FormatLab({ preset }: { preset?: string }) {
             What <code className={mono}>{spec}</code> prints for {literalText(bits)}
           </RevealHeading>
           {grade ? <Verdict correct={grade.correct}>{grade.sentence}</Verdict> : <p className="text-sm text-foreground">{gradeGuess(result, result.text).sentence}</p>}
-          <div className={cn(panel, "space-y-2")}>
+          <div className={cn(panel, focalPanel, "space-y-2")} data-fig-focus="printed-text">
             <p className="text-label text-muted-foreground">Printed text{grade ? ", with your cells marked" : ""}</p>
             <CharCells text={result.text} grade={grade ?? undefined} testId="answer-cells" label="Printed text" />
           </div>
@@ -449,8 +487,25 @@ export function markerLevels(lines: readonly { time: number }[]): number[] {
   return levels;
 }
 
-/** Slot axis, lanes for a and b, and, after the reveal, the watch lists and print markers. */
-function MonitorTimeline({ run, revealed }: { run: MonitorRun; revealed: boolean }) {
+/** A value of a or b (4-bit vectors): an indigo object at rest (multi-bit values). */
+const laneValue =
+  "border-fig-indigo text-fig-indigo-text bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
+/** A watch list is a testbench part: amber. At rest at 40% of its body; as the focal part at full strength, raised, 2 px outline, soft glow. */
+const bandLook = {
+  rest: "border-fig-amber bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim,
+  focal:
+    "border-2 border-fig-amber bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-amber)/calc(var(--fig-glow)*0.6))]",
+} as const;
+/** A print marker: a neutral glass chip; its border style (dashed, solid, dotted) says when it printed. */
+const markerLook =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
+
+/**
+ * Slot axis, lanes for a and b, and, after the reveal, the watch lists and print markers. The timeline is a screen
+ * (a well). With `focal`, the $monitor row of watch lists is the visual's focal part (the one active list, replaced by a
+ * second $monitor call); the $fmonitor row beside it rests.
+ */
+function MonitorTimeline({ run, revealed, focal = false }: { run: MonitorRun; revealed: boolean; focal?: boolean }) {
   const reduced = usePrefersReducedMotion();
   const lane = (signal: "a" | "b") =>
     run.slots
@@ -468,7 +523,7 @@ function MonitorTimeline({ run, revealed }: { run: MonitorRun; revealed: boolean
   const rowLabel = "w-16 shrink-0 text-xs text-muted-foreground";
   const track = "relative h-9 flex-1";
   return (
-    <figure className={cn(panel, "space-y-2")} data-testid="monitor-timeline">
+    <figure className={cn(panel, well, "space-y-2")} data-testid="monitor-timeline">
       <figcaption className="text-label text-muted-foreground">The run, 0 to {FINISH_TIME} ns</figcaption>
       <p className="sr-only" data-testid="timeline-summary">
         {summary}.
@@ -491,7 +546,7 @@ function MonitorTimeline({ run, revealed }: { run: MonitorRun; revealed: boolean
               {lane(signal).map((x) => (
                 <span
                   key={x.time}
-                  className={cn("absolute top-1 -translate-x-1/2 whitespace-nowrap rounded border border-border bg-muted px-1 text-xs text-foreground", mono)}
+                  className={cn("absolute top-1 -translate-x-1/2 whitespace-nowrap rounded border px-1 text-xs", laneValue, mono)}
                   style={{ left: pct(x.time) }}
                 >
                   {x.values.join("→")}
@@ -505,17 +560,19 @@ function MonitorTimeline({ run, revealed }: { run: MonitorRun; revealed: boolean
             {(["$monitor", "$fmonitor"] as const).map((task) => {
               const bands = run.bands.filter((b) => b.task === task);
               if (bands.length === 0) return null;
+              const lit = focal && task === "$monitor";
               return (
                 <div key={task} className="flex items-center gap-2">
                   <span className={cn(rowLabel, mono)}>{task === "$fmonitor" ? FILE_NAME : "$monitor"}</span>
-                  <div className={track}>
+                  <div className={track} data-fig-focus={lit ? "monitor-list" : undefined}>
                     {bands.map((b) => (
                       <span
                         key={b.listId}
                         data-testid={`band-${b.listId}`}
                         className={cn(
-                          "absolute top-1 flex h-7 items-center overflow-hidden rounded border bg-muted px-1 text-xs text-foreground",
-                          b.listId === "list1" ? "border-solid border-muted-foreground" : "border-dashed border-muted-foreground",
+                          "absolute top-1 flex h-7 items-center overflow-hidden rounded border px-1 text-xs text-foreground",
+                          lit ? bandLook.focal : bandLook.rest,
+                          b.listId === "list1" ? "border-solid" : "border-dashed",
                           !reduced && "transition-[left,width] duration-300 motion-reduce:transition-none",
                         )}
                         style={{ left: pct(b.from), width: pct(b.to - b.from) }}
@@ -532,7 +589,7 @@ function MonitorTimeline({ run, revealed }: { run: MonitorRun; revealed: boolean
                 <span className={rowLabel}>$monitor flag</span>
                 <div className={track}>
                   {run.offRanges.map((r) => (
-                    <span key={r.from} className="absolute top-1 flex h-7 items-center overflow-hidden rounded border border-dotted border-muted-foreground bg-card px-1 text-xs text-muted-foreground" style={{ left: pct(r.from), width: pct(r.to - r.from) }}>
+                    <span key={r.from} className="absolute top-1 flex h-7 items-center overflow-hidden rounded border border-dotted border-muted-foreground bg-[hsl(var(--fig-well))] px-1 text-xs text-muted-foreground shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]" style={{ left: pct(r.from), width: pct(r.to - r.from) }}>
                       off
                     </span>
                   ))}
@@ -552,7 +609,8 @@ function MonitorTimeline({ run, revealed }: { run: MonitorRun; revealed: boolean
                         <span
                           key={`${l.time}-${l.listId}`}
                           className={cn(
-                            "absolute -translate-x-1/2 rounded border bg-card px-1 text-xs font-medium text-foreground",
+                            "absolute -translate-x-1/2 rounded border px-1 text-xs font-medium text-foreground",
+                            markerLook,
                             l.timing === "postponed" ? "border-dashed border-muted-foreground" : l.timing === "immediate" ? "border-solid border-foreground" : "border-dotted border-muted-foreground",
                             levels[i] === 1 ? "top-5" : "top-0",
                           )}
@@ -580,9 +638,20 @@ function MonitorTimeline({ run, revealed }: { run: MonitorRun; revealed: boolean
   );
 }
 
-function LogPanel({ lines, label, testId }: { lines: PrintedLine[]; label: string; testId: string }) {
+/**
+ * The log of the bench as written, in the debug case: the visual's focal part, in its error state (it does not show a
+ * change that happened): a rose outline with a 1.5 px ring, raised, with a soft rose glow. The screen stays dark.
+ */
+const focalLog =
+  "border-fig-rose bg-clip-padding shadow-[0_0_0_1.5px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]";
+
+function LogPanel({ lines, label, testId, focal = false }: { lines: PrintedLine[]; label: string; testId: string; focal?: boolean }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-code-border bg-code-surface text-code-foreground" data-testid={testId}>
+    <figure
+      className={cn("overflow-hidden rounded-xl border text-code-foreground", screen, focal ? focalLog : "border-code-border")}
+      data-testid={testId}
+      data-fig-focus={focal ? "symptom-log" : undefined}
+    >
       <figcaption className="border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</figcaption>
       <pre className={cn("whitespace-pre-wrap break-words px-3 py-2 text-xs leading-5", mono)}>
         {lines.length ? lines.map((l) => (l.timing === "not-defined" ? `${l.text}   (not defined by the standard)` : l.text)).join("\n") : "(nothing printed)"}
@@ -622,7 +691,7 @@ function MonitorControls({ config, onChange }: { config: MonitorConfig; onChange
     </div>
   );
   return (
-    <div className={cn(panel, "space-y-3")} role="group" aria-label="Change the bench">
+    <div className={cn(panel, well, "space-y-3")} role="group" aria-label="Change the bench">
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))]">
         {timeSelect(ids.second, "Second call", "secondCallTime", SECOND_CALL_TIMES, "Deleted")}
         {timeSelect(ids.off, "$monitoroff", "monitorOffTime", TOGGLE_TIMES, "Not used")}
@@ -697,13 +766,13 @@ function MonitorLab() {
       summary="One $monitor list is active at a time. Predict what each time slot prints, then check. Change the bench and predict again."
       fidelity="model"
       assumptions={MONITOR_ASSUMPTIONS}
-      className={frameClass}
+      className={cn("fig-panel", frameClass)}
     >
       <MonitorControls config={config} onChange={change} />
       <CodeTrace label="tb_top" lines={run.source.map((l) => ({ key: l.key, text: l.text }))} />
-      <MonitorTimeline run={run} revealed={revealed} />
+      <MonitorTimeline run={run} revealed={revealed} focal />
 
-      <div className={cn(panel, "space-y-3")}>
+      <div className={cn(panel, well, "space-y-3")}>
         <p className="text-sm font-medium text-foreground">Predict: what does each slot print?</p>
         <ol className="space-y-3" aria-label="Time slots">
           {run.slots.map((s, i) => {
@@ -740,7 +809,7 @@ function MonitorLab() {
                   <div className="space-y-1 text-sm" data-testid={`${id}-reveal`}>
                     <p className="text-foreground">
                       {checked ? (
-                        <span className={g.correct ? comparisonStyles.match.className : comparisonStyles.mismatch.className}>
+                        <span className={g.correct ? matchText : mismatchText}>
                           <span aria-hidden>{g.correct ? comparisonStyles.match.glyph : comparisonStyles.mismatch.glyph} </span>
                           {g.correct ? "Right: " : "Answer: "}
                         </span>
@@ -838,9 +907,9 @@ function MonitorDebug() {
       }
       fidelity="model"
       assumptions={MONITOR_ASSUMPTIONS}
-      className={frameClass}
+      className={cn("fig-panel", frameClass)}
     >
-      <LogPanel lines={run.log} label="The log" testId="log-symptom" />
+      <LogPanel lines={run.log} label="The log" testId="log-symptom" focal />
       <CodeTrace label="tb_top" lines={source.map((l) => ({ key: l.key, text: l.text }))} activeKey={huntDone ? "second-call" : undefined} />
       <div className="space-y-2">
         <p className="text-sm font-semibold text-foreground">Which line stops a from printing?</p>
@@ -894,7 +963,7 @@ function MonitorDebug() {
                 {fix.sentence}
               </Verdict>
               {fix.gapNote ? (
-                <p className="rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground" data-testid="fix-gap-note">
+                <p className={cn("rounded-lg border p-3 text-sm text-muted-foreground", quiet)} data-testid="fix-gap-note">
                   <span className="font-medium text-foreground">Not part of this bug: </span>
                   {fix.gapNote}
                 </p>
