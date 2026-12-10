@@ -10,6 +10,7 @@ import { PredictionPrompt, type PredictionOption } from "@/components/visual-sys
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { StepWaveform } from "@/components/visual-system/StepWaveform";
 import { ValueChip } from "@/components/visual-system/ValueChip";
+import { FigureDepthDefs, ObjectBody, ObjectRim, ObjectShadow, shadowFilter } from "@/components/visual-system/figure-depth";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
 import { usePlayback, usePrefersReducedMotion } from "@/components/visual-system/usePlayback";
 import {
@@ -78,6 +79,7 @@ import {
   type SubroutineRun,
   type Value,
 } from "@/lib/sv-subroutine-model";
+import { useSvgFontSize } from "@/hooks/useSvgFontSize";
 import { cn } from "@/lib/utils";
 
 /* ========================================================================= */
@@ -106,7 +108,47 @@ const code = "rounded bg-muted px-1 font-mono text-[0.95em] [font-variant-ligatu
 const button =
   "inline-flex min-h-10 items-center justify-center rounded-lg border border-border/70 bg-background/60 px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 const lineControlClass =
-  "min-h-10 rounded-md border border-input bg-code-surface px-1.5 font-mono text-xs sm:h-7 sm:min-h-0 text-code-foreground [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400";
+  "min-h-10 rounded-md border border-input bg-code-surface px-1.5 font-mono text-xs sm:h-7 sm:min-h-0 text-code-foreground [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground";
+
+/* ========================================================================= */
+/* Figure look (DESIGN.md section 14)                                         */
+/* ========================================================================= */
+
+// Quiet glass around the lab, lit objects inside it, one focal part. Every class is written out in full so Tailwind
+// finds it. Depth is drawn with shadows and gradients only, so no box grows.
+/** The lit rim and a soft shadow under an object (offset 3). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A card with no state of its own: neutral glass, no hue. */
+const quiet =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
+/** A tray that sits lower than the parts on it: a container of parts, a screen, an editing tray. */
+const well = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** The storage tray when it is the lab's focal part: a heavier outline (the 1 px border and a 1.5 px ring) and a soft glow, in the neutral, since storage has no role. */
+const focalWell =
+  "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+/** A part in a state, at full strength (the state's hue wins): cyan active, emerald ok, rose error. */
+const stateLook = {
+  active:
+    "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] " + rim,
+  ok: "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] " + rim,
+  error: "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] " + rim,
+} as const;
+/**
+ * Storage boxes hold the kit ValueChips, whose cyan "just changed" cue is drawn for a plain card. So in light mode the
+ * box keeps the plain card under the chips (any tint drops the cue under 3:1) and takes its depth from the lit rim and
+ * the shadow; in dark mode it also takes the quiet gradient. The box of the call that is executing is active: the cyan
+ * outline with a cyan hairline inside it.
+ */
+const boxBody = "bg-card dark:bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const quietBox = "border-fig-generic " + boxBody + " " + rim;
+const activeBox =
+  "border-fig-cyan " + boxBody + " shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-cyan)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The formal the learner asked about: a lit cyan object (selected), raised (shadow offset 7), with a heavier outline and the glow. */
+const focalChosen =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_0_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-cyan)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]";
+/** The log the kata is read from: the dark code screen, raised, with a heavier rose outline and the glow (its lines are wrong: rose means error). */
+const focalLog =
+  "border-fig-rose shadow-[0_0_0_1.5px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]";
 
 /* ========================================================================= */
 /* Line controls rendered inside the code                                     */
@@ -122,7 +164,7 @@ function LifetimeSwitch({ sub, lifetime, onChange }: { sub: string; lifetime: Li
       aria-label={`${sub} is automatic`}
       data-testid={`lifetime-${sub}`}
       onClick={() => onChange(automatic ? "static" : "automatic")}
-      className={cn(lineControlClass, "inline-flex items-center gap-1", automatic ? "border-cyan-400/70 bg-cyan-500/20" : "border-amber-400/60 bg-amber-500/15")}
+      className={cn(lineControlClass, "inline-flex items-center gap-1", automatic ? "border-code-foreground bg-code-foreground/15" : "border-code-border")}
     >
       <span aria-hidden>{automatic ? "●" : "○"}</span>
       automatic
@@ -152,7 +194,7 @@ function LineSelect<T extends string>({
       data-testid={testId}
       value={value}
       onChange={(e) => onChange(e.target.value as T)}
-      className={cn(lineControlClass, invalid && "border-rose-400 bg-rose-500/20 text-rose-100")}
+      className={cn(lineControlClass, invalid && "border-code-foreground bg-fig-rose-fill text-code-foreground dark:border-fig-rose")}
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
@@ -172,7 +214,7 @@ function OperatorSwitch({ nba, onChange, invalid, name }: { nba: boolean; onChan
       aria-label={`${name} uses a nonblocking assignment`}
       aria-invalid={invalid || undefined}
       onClick={() => onChange(!nba)}
-      className={cn(lineControlClass, invalid && "border-rose-400 bg-rose-500/20 text-rose-100")}
+      className={cn(lineControlClass, invalid && "border-code-foreground bg-fig-rose-fill text-code-foreground dark:border-fig-rose")}
     >
       {nba ? "<=" : "="}
     </button>
@@ -186,7 +228,7 @@ function OperatorSwitch({ nba, onChange, invalid, name }: { nba: boolean; onChan
 function IssueList({ issues, testId = "issues" }: { issues: CompileIssue[]; testId?: string }) {
   if (!issues.length) return null;
   return (
-    <div role="alert" data-testid={testId} className="rounded-xl border border-rose-500/60 bg-rose-500/10 p-3 text-sm text-rose-900 dark:text-rose-100">
+    <div role="alert" data-testid={testId} className={cn("rounded-xl border p-3 text-sm text-foreground", stateLook.error)}>
       <ul className="space-y-1">
         {issues.map((issue, i) => (
           <li key={i} className="[font-variant-ligatures:none]">
@@ -240,12 +282,12 @@ const kindLabels: Record<SubStep["kind"], string> = {
 
 function Narration({ step }: { step: SubStep }) {
   return (
-    <div data-testid="narration" className="rounded-xl border border-border bg-card p-4">
+    <div data-testid="narration" className={cn("rounded-xl border p-4", quiet)}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-bold text-cyan-800 dark:text-cyan-200">{kindLabels[step.kind]}</span>
+        <span className="rounded bg-fig-cyan-fill px-1.5 py-0.5 font-bold text-fig-cyan-text">{kindLabels[step.kind]}</span>
         {step.clause ? <span className="rounded border border-border/70 px-1.5 py-0.5 text-muted-foreground">{step.clause}</span> : null}
         {step.choice ? (
-          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-800 dark:text-amber-200" title="The standard leaves this order open (§4.7)">
+          <span className="rounded bg-fig-amber-fill px-1.5 py-0.5 text-fig-amber-text" title="The standard leaves this order open (§4.7)">
             Scheduler choice: {step.choice.picked} of {step.choice.options.join(", ")}
           </span>
         ) : null}
@@ -270,14 +312,14 @@ function boxTitle(box: StorageBox, run: SubroutineRun): string {
 }
 
 /** Where every variable of the subroutines lives right now. */
-function StoragePanel({ step, run }: { step: SubStep; run: SubroutineRun }) {
+function StoragePanel({ step, run, focal = false }: { step: SubStep; run: SubroutineRun; focal?: boolean }) {
   const summary = step.boxes.length
     ? step.boxes
         .map((b) => `${boxTitle(b, run)}${b.alive ? "" : " (dropped)"}: ${[...b.vars.map((x) => `${x.name} = ${formatValue(x.value)}`), ...b.refs.map((r) => `${r.name} is ${r.target}`)].join(", ")}`)
         .join("; ")
     : "no subroutine storage exists";
   return (
-    <section aria-label="Subroutine storage" data-testid="storage" className="rounded-xl border border-border bg-card p-3">
+    <section aria-label="Subroutine storage" data-testid="storage" data-fig-focus={focal ? "storage" : undefined} className={cn("rounded-xl border p-3", focal ? focalWell : well)}>
       <p className="text-label text-muted-foreground">Storage at t = {step.time} ns</p>
       <p className="sr-only">{summary}</p>
       {step.boxes.length === 0 ? (
@@ -291,26 +333,32 @@ function StoragePanel({ step, run }: { step: SubStep; run: SubroutineRun }) {
               data-alive={box.alive}
               className={cn(
                 "min-w-0 rounded-lg border p-2 transition-opacity duration-200 motion-reduce:transition-none",
-                box.owner === "static" ? "border-amber-500/60 bg-amber-500/[0.07]" : "border-cyan-500/50 bg-cyan-500/[0.06]",
+                // Static and automatic storage have no protected meaning: both are neutral glass, told apart by ▣ / ▢ and the title.
+                // The copy the executing call is using now is active (cyan).
+                box.alive && step.activationId !== undefined && box.activations.includes(step.activationId) ? activeBox : quietBox,
                 !box.alive && "border-dashed opacity-50",
               )}
             >
               <p className="flex flex-wrap items-center gap-1 text-xs font-semibold text-foreground">
                 <span aria-hidden>{box.owner === "static" ? "▣" : "▢"}</span>
                 {boxTitle(box, run)}
-                {!box.alive ? <span className="rounded bg-rose-500/15 px-1 text-label text-rose-800 dark:text-rose-200">{box.vars.length ? "dropped at return" : "ended at return"}</span> : null}
+                {!box.alive ? <span className="rounded bg-muted px-1 text-label text-foreground">{box.vars.length ? "dropped at return" : "ended at return"}</span> : null}
               </p>
               {box.owner === "static" && box.activations.length > 1 ? (
-                <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-200">shared by {box.activations.length} activations at once</p>
+                <p className="mt-0.5 text-xs text-fig-amber-text">shared by {box.activations.length} activations at once</p>
               ) : null}
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {box.vars.map((x) => (
-                  <ValueChip key={x.name} name={x.name} value={x.type === "string" && x.value !== "X" ? `"${x.value}"` : x.value} changed={x.changed} />
+                  <ValueChip key={x.name} name={x.name} value={x.type === "string" && x.value !== "X" ? `"${x.value}"` : x.value} changed={x.changed}
+                    // The kit's "just changed" cue is a literal cyan that drops under 3:1 on its own chip fill in light
+                    // mode; recolour only that cue (the chip's last, aria-hidden child) with the cyan text token.
+                    className={x.changed ? "[&>span[aria-hidden]:last-child]:text-fig-cyan-text" : undefined}
+                  />
                 ))}
                 {box.refs.map((r) => (
                   <span
                     key={r.name}
-                    className="inline-flex items-center gap-1 rounded-md border border-violet-500/60 bg-violet-500/10 px-2 py-0.5 font-mono text-xs text-violet-900 dark:text-violet-100"
+                    className="inline-flex items-center gap-1 rounded-md border border-fig-generic bg-background/60 px-2 py-0.5 font-mono text-xs text-foreground"
                   >
                     <span aria-hidden className="inline-flex items-center gap-1">
                       {r.name} ≡ {r.target}
@@ -340,9 +388,19 @@ function ticks(max: number): number[] {
 
 /** One lane per call over simulation time, grown up to the current step. */
 function CallLanes({ run, step }: { run: SubroutineRun; step: SubStep }) {
+  if (!step.activations.some((a) => a.kind === "task")) return null;
+  // The drawing measures its own width, so it mounts with the svg.
+  return <CallLanesChart run={run} step={step} />;
+}
+
+function CallLanesChart({ run, step }: { run: SubroutineRun; step: SubStep }) {
   const reduced = usePrefersReducedMotion();
+  const id = `sub-lanes-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const svgRef = useRef<SVGSVGElement>(null);
+  // Text keeps about 12 px however wide the lanes are drawn: at 390 px (380 px of drawing, which scrolls) that is
+  // 12.5 units, the most the label column holds; on a wide screen it never drops under 7.5 units.
+  const fontSize = useSvgFontSize(svgRef, 420, { px: 12, min: 7.5, max: 12.5 });
   const acts = step.activations.filter((a) => a.kind === "task");
-  if (acts.length === 0) return null;
   // Ordinals count per subroutine, so a bench with several tasks names the task in the lane.
   const severalTasks = new Set(run.activations.filter((a) => a.kind === "task").map((a) => a.sub)).size > 1;
   const laneLabel = (a: (typeof acts)[number]) => (severalTasks ? `${a.sub} ${a.ordinal}` : `call ${a.ordinal}`);
@@ -357,18 +415,31 @@ function CallLanes({ run, step }: { run: SubroutineRun; step: SubStep }) {
     .map((a) => `${laneLabel(a)}, ${a.label}, ${a.endTime !== undefined && a.endTime <= step.time ? `ran from ${a.startTime} to ${a.endTime} ns` : `started at ${a.startTime} ns and is still running`}`)
     .join("; ");
   return (
-    <figure className="rounded-xl border border-border bg-card p-2">
+    // A recessed screen (a well) holds the lanes; the hairline frame lets labels pass under it while the lanes scroll on a phone.
+    <figure className="fig-stage rounded-xl border border-border bg-[hsl(var(--fig-well))] p-2 shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]">
       <ScrollFrame label="call lanes">
-        <svg viewBox={`0 0 ${x1 + 20} ${height}`} role="img" aria-label={`Call lanes up to t = ${step.time} ns: ${summary}.`} className="w-full min-w-[380px] text-foreground">
+        <svg ref={svgRef} viewBox={`0 0 ${x1 + 20} ${height}`} role="img" aria-label={`Call lanes up to t = ${step.time} ns: ${summary}.`} className="w-full min-w-[380px] text-foreground">
+          <defs>
+            <FigureDepthDefs id={id} hues={["tier"]} width={x1 + 20} height={height} />
+            {/* A bar is a solid mark with no text: its state colour, shaded toward its base (fig-stop-shade). */}
+            <linearGradient id={`${id}-shade`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" className="fig-stop-none" />
+              <stop offset="1" className="fig-stop-shade" />
+            </linearGradient>
+          </defs>
+          {/* Each call runs along a recessed track. */}
+          {acts.map((a, i) => (
+            <rect key={`track-${a.id}`} x={x0 - 3} y={top + i * rowH + rowH / 2 - 8} width={x1 - x0 + 14} height={16} rx={8} className="fig-fx fig-well stroke-fig-generic" strokeOpacity={0.45} strokeWidth={1} />
+          ))}
           {ticks(maxTime).map((t) => (
             <g key={t}>
-              <line x1={xOf(t)} x2={xOf(t)} y1={top - 6} y2={height - 4} className="stroke-border" strokeWidth={1} />
-              <text x={xOf(t)} y={top - 10} fontSize={10} textAnchor="middle" fill="currentColor" fillOpacity={0.6}>
+              <line x1={xOf(t)} x2={xOf(t)} y1={top - 6} y2={height - 4} className="stroke-fig-generic" strokeOpacity={0.5} strokeWidth={1} />
+              <text x={xOf(t)} y={top - 10} fontSize={fontSize} textAnchor="middle" fill="currentColor" fillOpacity={0.8}>
                 {t}
               </text>
             </g>
           ))}
-          <text x={6} y={top - 10} fontSize={10} fill="currentColor" fillOpacity={0.6}>
+          <text x={6} y={top - 10} fontSize={fontSize} fill="currentColor" fillOpacity={0.8}>
             t (ns) →
           </text>
           {acts.map((a, i) => {
@@ -376,34 +447,42 @@ function CallLanes({ run, step }: { run: SubroutineRun; step: SubStep }) {
             const end = a.endTime !== undefined && a.endTime <= step.time ? a.endTime : step.time;
             const started = a.startTime <= step.time;
             const prints = step.log.filter((l) => l.activationId === a.id);
+            const barW = Math.max(3, xOf(end) - xOf(a.startTime));
             return (
               <g key={a.id}>
-                <text x={6} y={y + 4} fontSize={11} fill="currentColor" className="font-mono [font-variant-ligatures:none]" fontWeight={step.activationId === a.id ? 700 : 400}>
+                <text x={6} y={y + 4} fontSize={fontSize} fill="currentColor" className="font-mono [font-variant-ligatures:none]" fontWeight={step.activationId === a.id ? 700 : 400}>
                   {laneLabel(a)}
                 </text>
                 {started ? (
-                  <rect
-                    data-testid="lane-bar"
-                    x={xOf(a.startTime)}
-                    y={y - 5}
-                    width={Math.max(3, xOf(end) - xOf(a.startTime))}
-                    height={10}
-                    rx={3}
-                    className={cn(a.endTime !== undefined && a.endTime <= step.time ? "fill-emerald-500/60" : "fill-cyan-500/70", !reduced && "transition-all duration-200")}
-                  />
+                  <>
+                    {/* Running is cyan (active), returned is emerald (ok); the ✓ after the bar says the same without colour. */}
+                    <rect
+                      data-testid="lane-bar"
+                      x={xOf(a.startTime)}
+                      y={y - 5}
+                      width={barW}
+                      height={10}
+                      rx={3}
+                      className={cn("fig-solid", a.endTime !== undefined && a.endTime <= step.time ? "fill-fig-emerald" : "fill-fig-cyan", !reduced && "transition-all duration-200")}
+                    />
+                    <rect x={xOf(a.startTime)} y={y - 5} width={barW} height={10} rx={3} fill={`url(#${id}-shade)`} className={cn("fig-fx", !reduced && "transition-all duration-200")} />
+                    {barW > 6 ? <ObjectRim id={id} x={xOf(a.startTime)} y={y - 5} w={barW} h={10} rx={3} /> : null}
+                  </>
                 ) : null}
                 {prints.map((l, k) => (
-                  <circle key={k} cx={xOf(l.time)} cy={y} r={3.5} className="fill-background stroke-cyan-600 dark:stroke-cyan-300" strokeWidth={1.5} />
+                  <circle key={k} cx={xOf(l.time)} cy={y} r={3.5} className="fig-solid fill-fig-cyan stroke-background" strokeWidth={1.5} />
                 ))}
                 {a.endTime !== undefined && a.endTime <= step.time ? (
-                  <text x={xOf(a.endTime) + 5} y={y + 4} fontSize={11} className="fill-emerald-700 dark:fill-emerald-300">
+                  <text x={xOf(a.endTime) + 5} y={y + 4} fontSize={fontSize} className="fill-fig-emerald-text">
                     ✓
                   </text>
                 ) : null}
               </g>
             );
           })}
-          <line x1={xOf(step.time)} x2={xOf(step.time)} y1={top - 4} y2={height - 4} strokeDasharray="4 3" className="stroke-cyan-600 dark:stroke-cyan-300" strokeWidth={1.5} />
+          {/* The current step: a lit cyan band (executing now) under the dashed cursor. */}
+          <line x1={xOf(step.time)} x2={xOf(step.time)} y1={top - 4} y2={height - 4} className="fig-fx fig-trace stroke-fig-cyan" strokeWidth={7} />
+          <line x1={xOf(step.time)} x2={xOf(step.time)} y1={top - 4} y2={height - 4} strokeDasharray="4 3" className="stroke-fig-cyan-text" strokeWidth={1.5} />
         </svg>
       </ScrollFrame>
       <figcaption className="px-1 pt-1 text-xs text-muted-foreground">Horizontal axis: simulation time (ns). Bar = the call is active; ● = it printed; ✓ = it returned. The dashed cursor marks the current step.</figcaption>
@@ -412,9 +491,9 @@ function CallLanes({ run, step }: { run: SubroutineRun; step: SubStep }) {
 }
 
 /** `emphasizeLast` tints the newest line of a log that grows; a finished log has no line to single out. */
-function LogPanel({ lines, label = "Simulation output", testId = "log", emphasizeLast = true }: { lines: { time?: number; text: string }[]; label?: string; testId?: string; emphasizeLast?: boolean }) {
+function LogPanel({ lines, label = "Simulation output", testId = "log", emphasizeLast = true, focal = false }: { lines: { time?: number; text: string }[]; label?: string; testId?: string; emphasizeLast?: boolean; focal?: boolean }) {
   return (
-    <div data-testid={testId} className="rounded-lg border border-border/70 bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]">
+    <div data-testid={testId} data-fig-focus={focal ? "log" : undefined} className={cn("rounded-lg border bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]", focal ? focalLog : "border-border/70")}>
       <p className="mb-1 font-sans text-label text-code-muted">{label}</p>
       {lines.length === 0 ? (
         <span className="text-code-muted">(no output yet)</span>
@@ -475,6 +554,8 @@ interface TraceViewProps {
   keyAlias?: Record<string, string>;
   /** Extra views that read the same step. */
   children?: (step: SubStep, index: number) => React.ReactNode;
+  /** The storage tray is the lab's focal part (one per lab). */
+  focalStorage?: boolean;
 }
 
 /** Rendered only inside a prompt's reveal, so it reports a commit and a skip alike, and clears when the prompt re-arms. */
@@ -486,7 +567,7 @@ function RevealSignal({ revealKey, onChange }: { revealKey: string; onChange: (k
   return null;
 }
 
-function TraceView({ bench, run, issues = [], issuesTestId, resetKey, controls, codeLabel = "Code under simulation", stepNoun = "Step", lanes = false, storage = true, prediction, keyAlias, children }: TraceViewProps) {
+function TraceView({ bench, run, issues = [], issuesTestId, resetKey, controls, codeLabel = "Code under simulation", stepNoun = "Step", lanes = false, storage = true, prediction, keyAlias, children, focalStorage = false }: TraceViewProps) {
   const stepCount = run?.trace.length ?? 1;
   const playback = usePlayback(stepCount, resetKey);
   const index = Math.min(playback.index, stepCount - 1);
@@ -506,7 +587,7 @@ function TraceView({ bench, run, issues = [], issuesTestId, resetKey, controls, 
         <Narration step={step} />
         {lanes ? <CallLanes run={run} step={step} /> : null}
         <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
-          {storage ? <StoragePanel step={step} run={run} /> : null}
+          {storage ? <StoragePanel step={step} run={run} focal={focalStorage} /> : null}
           <LogPanel lines={step.log} />
         </div>
         {children ? children(step, index) : null}
@@ -689,7 +770,7 @@ function LifetimeSendLab() {
               setDebugPrints(e.target.checked);
               setSelected(0);
             }}
-            className="size-5 shrink-0 accent-cyan-500"
+            className="size-5 shrink-0 accent-[hsl(var(--fig-cyan))]"
           />
           Add the enter/use debug prints
         </label>
@@ -704,6 +785,7 @@ function LifetimeSendLab() {
         controls={controls}
         stepNoun="Simulation step"
         lanes
+        focalStorage
         prediction={{
           resetKey,
           question: "What does call 1 print at t = 10 ns?",
@@ -810,7 +892,7 @@ function LifetimeInitializersLab() {
           <code className={code}>static int total = 0;</code> beside <code className={code}>automatic int this_call = 0;</code>
         </h4>
         <p className="text-sm text-muted-foreground">The static total is initialized once, at time 0, and keeps counting; the automatic this_call is initialized again at the start of every call. Watch the two boxes side by side.</p>
-        <TraceView bench={callsBench} run={callsRun} resetKey="count-calls" stepNoun="Simulation step" />
+        <TraceView bench={callsBench} run={callsRun} resetKey="count-calls" stepNoun="Simulation step" focalStorage />
       </section>
       <section aria-label="Initializer rule" className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground">Pick the qualifier: which declarations compile?</h4>
@@ -818,10 +900,10 @@ function LifetimeInitializersLab() {
         <p
           role="status"
           data-testid="initializer-verdict"
-          className={cn("rounded-xl border p-3 text-sm [font-variant-ligatures:none]", verdict.ok ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100" : "border-rose-500/60 bg-rose-500/10 text-rose-900 dark:text-rose-100")}
+          className={cn("rounded-xl border p-3 text-sm text-foreground [font-variant-ligatures:none]", verdict.ok ? stateLook.ok : stateLook.error)}
         >
           <span aria-hidden>{verdict.ok ? "✓ " : "✕ "}</span>
-          <code className={code}>{verdict.source}</code> {verdict.message} <span className="text-muted-foreground">({verdict.clause})</span>
+          <code className={code}>{verdict.source}</code> {verdict.message} <span className="text-foreground/80">({verdict.clause})</span>
         </p>
       </section>
     </div>
@@ -909,7 +991,7 @@ function RecursionTable({ run, index }: { run: SubroutineRun; index: number }) {
   const sharedStatic = run.activations[0]?.lifetime === "static";
   const local = rows[0].restAfter !== undefined && run.benchId.startsWith("sum-to") ? "partial" : "rest";
   return (
-    <ScrollFrame label="recursion trace table" className="rounded-xl border border-border/70">
+    <ScrollFrame label="recursion trace table" className={cn("rounded-xl border", quiet)}>
       <table className="w-full text-left text-xs" data-testid="recursion-table">
         <caption className="sr-only">Trace of the recursion, one row per entry and per return; the base case's entry and return share one row</caption>
         <thead className="bg-muted/40 text-label text-muted-foreground">
@@ -935,7 +1017,7 @@ function RecursionTable({ run, index }: { run: SubroutineRun; index: number }) {
           {rows.map((row) => {
             const isCurrent = active?.step === row.step;
             return (
-              <tr key={row.step} aria-current={isCurrent ? "step" : undefined} className={cn("border-t border-border/50 transition-colors motion-reduce:transition-none", isCurrent && "bg-cyan-500/15")}>
+              <tr key={row.step} aria-current={isCurrent ? "step" : undefined} className={cn("border-t border-border/50 transition-colors motion-reduce:transition-none", isCurrent && "bg-fig-cyan-fill shadow-[inset_3px_0_hsl(var(--fig-cyan))]")}>
                 <td className="px-2 py-1.5 font-mono">{row.step}</td>
                 <td className="whitespace-nowrap px-2 py-1.5 font-mono [font-variant-ligatures:none]">{row.running}</td>
                 <td className="px-2 py-1.5 [font-variant-ligatures:none]">{row.does}</td>
@@ -975,6 +1057,7 @@ function RecursionLab({ preset }: { preset: RecursionPreset }) {
         controls={{ "sub:recursive": <LifetimeSwitch sub={fn} lifetime={lifetime} onChange={setLifetime} /> }}
         keyAlias={keyAlias}
         stepNoun="Call step"
+        focalStorage
         prediction={{
           question: (
             <>
@@ -1101,15 +1184,22 @@ function directionOptions(summary: DirSummary, directions: Record<DirName, Direc
 }
 
 /** Caller and task storage side by side with the copy arrows of the current step. */
-function DirectionsDiagram({ step, directions, lifetime }: { step: SubStep; directions: Record<DirName, Direction>; lifetime: Lifetime }) {
-  const rowH = 34;
-  const top = 36;
-  // 520 units drawn at 470 px or wider: never below 0.9 scale (visual-language.md), so the labels stay readable at 390 px and the frame scrolls.
+function DirectionsDiagram({ step, directions, lifetime, focal = false }: { step: SubStep; directions: Record<DirName, Direction>; lifetime: Lifetime; focal?: boolean }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  // 520 units drawn at 470 px or wider: never below 0.9 scale (visual-language.md), and the frame scrolls on a phone.
+  // The small labels keep 11 px at that scale (12.4 units); from about 580 px of drawing they are 10 units, as before.
+  // Every vertical offset grows with them (k), so the rows make room for the larger text only where it is larger.
   const width = 520;
+  const small = useSvgFontSize(svgRef, width, { px: 11.2, min: 10, max: 12.5 });
+  const big = Math.min(small + 2, 13);
+  const k = small / 10;
+  const rowH = 34 * k;
+  const top = 36;
   const height = top + DIR_FORMALS.length * rowH + 12;
   const callerX = 16;
   const taskX = 316;
   const boxW = 188;
+  const boxH = DIR_FORMALS.length * rowH + 8;
   const box = step.boxes.find((b) => b.sub === "show_dirs" && b.alive) ?? step.boxes.find((b) => b.sub === "show_dirs");
   // The task's storage is drawn whenever this step has a box for it: a static task's box always exists, with its values.
   const hasStorage = Boolean(box);
@@ -1120,6 +1210,7 @@ function DirectionsDiagram({ step, directions, lifetime }: { step: SubStep; dire
   const uid = useId().replace(/:/g, "");
   const arrowQuiet = `sub-arrow-quiet-${uid}`;
   const arrowLit = `sub-arrow-lit-${uid}`;
+  const depth = `sub-dirs-${uid}`;
   const taskTitle = running ? `Task: show_dirs (${lifetime})` : hasStorage ? `Task: no call open (${lifetime})` : "Task: not running";
   const formalSummary = (f: DirName) => {
     const dir = directions[f];
@@ -1127,27 +1218,42 @@ function DirectionsDiagram({ step, directions, lifetime }: { step: SubStep; dire
     return `${f} (${dir}) = ${box ? formatValue(box.vars.find((x) => x.name === f)?.value) : "no storage"}`;
   };
   const summary = DIR_FORMALS.map((f) => `${DIR_ACTUALS[f]} = ${formatValue(step.globals[DIR_ACTUALS[f]])}, ${formalSummary(f)}`).join("; ");
+  // The two storage areas are concepts with no role: neutral glass objects on a recessed screen. A copy lights up cyan
+  // (active) on the step that performs it; a ref is one neutral band across both, dashed when it is a const ref.
   return (
-    <figure className="rounded-xl border border-border bg-card p-2">
+    <figure data-fig-focus={focal ? "copies" : undefined} className={cn("fig-stage rounded-xl border p-2", focal ? focalWell : well)}>
       <ScrollFrame label="caller and task storage">
-        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Caller and task storage at t = ${step.time} ns: ${summary}.`} className="w-full min-w-[470px] text-foreground">
+        <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Caller and task storage at t = ${step.time} ns: ${summary}.`} className="w-full min-w-[470px] text-foreground">
           <defs>
+            <FigureDepthDefs id={depth} hues={["tier"]} width={width} height={height} />
             {/* A marker takes its colour from where it is defined, not from the arrow using it, so each colour has its own. */}
             <marker id={arrowQuiet} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 z" className="fill-muted-foreground" />
+              <path d="M0,0 L8,4 L0,8 z" className="fill-fig-generic" />
             </marker>
             <marker id={arrowLit} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 z" className="fill-cyan-600 dark:fill-cyan-300" />
+              <path d="M0,0 L8,4 L0,8 z" className="fill-fig-cyan" />
             </marker>
           </defs>
-          <text x={callerX} y={16} fontSize={12} fontWeight={700} fill="currentColor">
+          <g className="fig-fx fig-fx-blur" filter={shadowFilter(depth)}>
+            <ObjectShadow x={callerX} y={top - 8} w={boxW} h={boxH} rx={8} />
+            {hasStorage ? <ObjectShadow x={taskX} y={top - 8} w={boxW} h={boxH} rx={8} /> : null}
+          </g>
+          <text x={callerX} y={16} fontSize={big} fontWeight={700} fill="currentColor">
             Caller: initial block (module variables)
           </text>
-          <text x={taskX} y={16} fontSize={12} fontWeight={700} fill="currentColor">
+          <text x={taskX} y={16} fontSize={big} fontWeight={700} fill="currentColor">
             {taskTitle}
           </text>
-          <rect x={callerX} y={top - 8} width={boxW} height={DIR_FORMALS.length * rowH + 8} rx={8} className="fill-amber-500/[0.06] stroke-amber-500/60" />
-          {hasStorage ? <rect x={taskX} y={top - 8} width={boxW} height={DIR_FORMALS.length * rowH + 8} rx={8} className={cn(lifetime === "static" ? "fill-amber-500/[0.08] stroke-amber-500/70" : "fill-cyan-500/[0.06] stroke-cyan-500/60")} /> : null}
+          <ObjectBody id={depth} hue="tier" x={callerX} y={top - 8} w={boxW} h={boxH} rx={8} />
+          <rect x={callerX} y={top - 8} width={boxW} height={boxH} rx={8} fill="none" className="stroke-fig-generic" strokeWidth={1.5} />
+          <ObjectRim id={depth} x={callerX} y={top - 8} w={boxW} h={boxH} rx={8} />
+          {hasStorage ? (
+            <>
+              <ObjectBody id={depth} hue="tier" x={taskX} y={top - 8} w={boxW} h={boxH} rx={8} />
+              <rect x={taskX} y={top - 8} width={boxW} height={boxH} rx={8} fill="none" className="stroke-fig-generic" strokeWidth={1.5} />
+              <ObjectRim id={depth} x={taskX} y={top - 8} w={boxW} h={boxH} rx={8} />
+            </>
+          ) : null}
           {DIR_FORMALS.map((f, i) => {
             const y = top + i * rowH + rowH / 2;
             const actual = DIR_ACTUALS[f];
@@ -1157,54 +1263,59 @@ function DirectionsDiagram({ step, directions, lifetime }: { step: SubStep; dire
             const callerValue = step.globals[actual];
             const showIn = (dir === "input" || dir === "inout") && running;
             const showOut = (dir === "output" || dir === "inout") && running;
+            const valueY = y + big * 0.35;
+            const below = y + 17 * k;
             return (
               <g key={f}>
                 {isRef && running ? (
                   <>
-                    <rect x={callerX + 8} y={y - 12} width={taskX + boxW - callerX - 16} height={24} rx={6} className="fill-violet-500/10 stroke-violet-500/70" strokeDasharray={dir === "const ref" ? "4 3" : undefined} />
-                    <text x={callerX + 16} y={y + 4} fontSize={12} className="font-mono [font-variant-ligatures:none]" fill="currentColor">
+                    <ObjectBody id={depth} hue="tier" x={callerX + 8} y={y - 12 * k} w={taskX + boxW - callerX - 16} h={24 * k} rx={6} />
+                    <rect x={callerX + 8} y={y - 12 * k} width={taskX + boxW - callerX - 16} height={24 * k} rx={6} fill="none" className="stroke-fig-generic" strokeWidth={1.5} strokeDasharray={dir === "const ref" ? "4 3" : undefined} />
+                    <text x={callerX + 16} y={valueY} fontSize={big} className="font-mono [font-variant-ligatures:none]" fill="currentColor">
                       {actual} = {formatValue(callerValue)}
                     </text>
-                    <text x={(callerX + taskX + boxW) / 2} y={y + 4} fontSize={10} textAnchor="middle" fill="currentColor" fillOpacity={0.75}>
+                    <text x={(callerX + taskX + boxW) / 2} y={y + small * 0.35} fontSize={small} textAnchor="middle" fill="currentColor" fillOpacity={0.8}>
                       one variable, two names ({dir})
                     </text>
-                    <text x={taskX + boxW - 16} y={y + 4} fontSize={12} textAnchor="end" className="font-mono [font-variant-ligatures:none]" fill="currentColor">
+                    <text x={taskX + boxW - 16} y={valueY} fontSize={big} textAnchor="end" className="font-mono [font-variant-ligatures:none]" fill="currentColor">
                       {f}
                     </text>
                   </>
                 ) : (
                   <>
-                    <text x={callerX + 12} y={y + 4} fontSize={12} className="font-mono [font-variant-ligatures:none]" fill="currentColor">
+                    <text x={callerX + 12} y={valueY} fontSize={big} className="font-mono [font-variant-ligatures:none]" fill="currentColor">
                       {actual} = {formatValue(callerValue)}
                     </text>
                     {hasStorage && !isRef ? (
-                      <text x={taskX + 12} y={y + 4} fontSize={12} className="font-mono [font-variant-ligatures:none]" fill="currentColor">
+                      <text x={taskX + 12} y={valueY} fontSize={big} className="font-mono [font-variant-ligatures:none]" fill="currentColor">
                         {dir} {f} = {formatValue(formalValue)}
                       </text>
                     ) : null}
                     {showIn ? (
-                      <g className={cn(copyIn ? "text-cyan-600 dark:text-cyan-300" : "text-muted-foreground")} fill="currentColor" stroke="currentColor">
-                        <line x1={callerX + boxW + 4} y1={y - 4} x2={taskX - 6} y2={y - 4} strokeWidth={copyIn ? 2 : 1} markerEnd={`url(#${copyIn ? arrowLit : arrowQuiet})`} />
-                        <text x={(callerX + boxW + taskX) / 2} y={y - 8} fontSize={10} textAnchor="middle" stroke="none">
+                      <g className={cn(copyIn ? "text-fig-cyan" : "text-fig-generic")} fill="currentColor" stroke="currentColor">
+                        {copyIn ? <line x1={callerX + boxW + 4} y1={y - 4 * k} x2={taskX - 10} y2={y - 4 * k} className="fig-fx fig-trace" strokeWidth={6} /> : null}
+                        <line x1={callerX + boxW + 4} y1={y - 4 * k} x2={taskX - 6} y2={y - 4 * k} strokeWidth={copyIn ? 2 : 1.5} markerEnd={`url(#${copyIn ? arrowLit : arrowQuiet})`} />
+                        <text x={(callerX + boxW + taskX) / 2} y={y - 8 * k} fontSize={small} textAnchor="middle" stroke="none" className={copyIn ? "fill-fig-cyan-text" : undefined}>
                           copy in at the call
                         </text>
                       </g>
                     ) : null}
                     {showOut && copyOut ? (
-                      <g className="text-cyan-600 dark:text-cyan-300" fill="currentColor" stroke="currentColor">
-                        <line x1={taskX - 4} y1={y + 6} x2={callerX + boxW + 6} y2={y + 6} strokeWidth={2} markerEnd={`url(#${arrowLit})`} />
-                        <text x={(callerX + boxW + taskX) / 2} y={y + 17} fontSize={10} textAnchor="middle" stroke="none">
+                      <g className="text-fig-cyan" fill="currentColor" stroke="currentColor">
+                        <line x1={taskX - 4} y1={y + 6 * k} x2={callerX + boxW + 10} y2={y + 6 * k} className="fig-fx fig-trace" strokeWidth={6} />
+                        <line x1={taskX - 4} y1={y + 6 * k} x2={callerX + boxW + 6} y2={y + 6 * k} strokeWidth={2} markerEnd={`url(#${arrowLit})`} />
+                        <text x={(callerX + boxW + taskX) / 2} y={below} fontSize={small} textAnchor="middle" stroke="none" className="fill-fig-cyan-text">
                           copy out at the return
                         </text>
                       </g>
                     ) : null}
                     {showOut && !copyOut ? (
-                      <text x={(callerX + boxW + taskX) / 2} y={y + 17} fontSize={10} textAnchor="middle" fill="currentColor" fillOpacity={0.6}>
+                      <text x={(callerX + boxW + taskX) / 2} y={below} fontSize={small} textAnchor="middle" fill="currentColor" fillOpacity={0.8}>
                         no copy out yet
                       </text>
                     ) : null}
                     {dir === "input" && running ? (
-                      <text x={(callerX + boxW + taskX) / 2} y={y + 17} fontSize={10} textAnchor="middle" fill="currentColor" fillOpacity={0.6}>
+                      <text x={(callerX + boxW + taskX) / 2} y={below} fontSize={small} textAnchor="middle" fill="currentColor" fillOpacity={0.8}>
                         never copied back
                       </text>
                     ) : null}
@@ -1289,7 +1400,7 @@ function ShowDirsLab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-4">
         <label className="flex min-h-10 items-center gap-2 text-sm text-foreground">
-          <input type="checkbox" checked={calls === 2} onChange={(e) => setCalls(e.target.checked ? 2 : 1)} className="size-5 shrink-0 accent-cyan-500" />
+          <input type="checkbox" checked={calls === 2} onChange={(e) => setCalls(e.target.checked ? 2 : 1)} className="size-5 shrink-0 accent-[hsl(var(--fig-cyan))]" />
           Call show_dirs a second time after the join
         </label>
         <button type="button" className={button} onClick={() => load({ lifetime: "automatic", directions: DEFAULT_DIRECTIONS, calls: 1 })}>
@@ -1316,7 +1427,7 @@ function ShowDirsLab() {
                 options: directionOptions(summary, directions),
                 intro:
                   calls === 2 && summary.afterSecond ? (
-                    <p data-testid="second-call-note" className="rounded-lg border border-border/70 bg-background/50 p-3 text-sm text-foreground [font-variant-ligatures:none]">
+                    <p data-testid="second-call-note" className={cn("rounded-lg border p-3 text-sm text-foreground [font-variant-ligatures:none]", quiet)}>
                       Second call, after t = 20 ns: {valuesText(summary.afterSecond)}. {secondCallText(directions, lifetime, summary)}
                     </p>
                   ) : undefined,
@@ -1324,7 +1435,7 @@ function ShowDirsLab() {
             : undefined
         }
       >
-        {(step) => <DirectionsDiagram step={step} directions={directions} lifetime={lifetime} />}
+        {(step) => <DirectionsDiagram step={step} directions={directions} lifetime={lifetime} focal />}
       </TraceView>
     </div>
   );
@@ -1629,11 +1740,11 @@ function ResolutionStrip({ resolved, chosen, clause }: { resolved: readonly Reso
   return (
     <ol role="list" aria-label="Resolved formals" data-testid="resolution-strip" className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))]">
       {resolved.map((f) => (
-        <li key={f.name} data-testid={`resolved-${f.name}`} className={cn("rounded-lg border p-2 text-xs", f.name === chosen ? "border-cyan-500 bg-cyan-500/[0.08]" : "border-border/70 bg-background/50")}>
+        <li key={f.name} data-testid={`resolved-${f.name}`} data-fig-focus={f.name === chosen ? "chosen-formal" : undefined} className={cn("rounded-lg border p-2 text-xs", f.name === chosen ? focalChosen : quiet)}>
           <p className="font-mono text-sm font-semibold text-foreground [font-variant-ligatures:none]">
             {f.direction} {f.type} {f.name}
           </p>
-          <p className="mt-1 text-muted-foreground">
+          <p className={cn("mt-1", f.name === chosen ? "text-foreground/80" : "text-muted-foreground")}>
             direction: {sourceLabel(f.directionSource, clause)}
             {f.directionFrom ? (
               <>
@@ -1642,7 +1753,7 @@ function ResolutionStrip({ resolved, chosen, clause }: { resolved: readonly Reso
               </>
             ) : null}
           </p>
-          <p className="text-muted-foreground">
+          <p className={f.name === chosen ? "text-foreground/80" : "text-muted-foreground"}>
             type: {sourceLabel(f.typeSource, clause)}
             {f.typeFrom ? (
               <>
@@ -1692,7 +1803,7 @@ function FormalsLab({ preset: initial }: { preset: FormalsPreset }) {
         }
         options={returnOptions(resolved, returnType)}
       >
-        <div data-testid="return-type-strip" className="rounded-xl border border-border bg-card p-3 text-sm [font-variant-ligatures:none]">
+        <div data-testid="return-type-strip" className={cn("rounded-xl border p-3 text-sm [font-variant-ligatures:none]", quiet)}>
           <p className="text-muted-foreground">
             Resolved return type: <code className={code}>{ret.type}</code> ({ret.source === "implicit" ? "no return type written, so a one-bit logic, §13.4" : "written"}).
           </p>
@@ -1717,7 +1828,7 @@ function FormalsLab({ preset: initial }: { preset: FormalsPreset }) {
         }
         options={waitOptions(signature.name, first, waitIssues)}
       >
-        <div data-testid="wait-cycles-strip" className="rounded-xl border border-border bg-card p-3 text-sm [font-variant-ligatures:none]">
+        <div data-testid="wait-cycles-strip" className={cn("rounded-xl border p-3 text-sm [font-variant-ligatures:none]", quiet)}>
           {waitIssues.length ? (
             <IssueList issues={waitIssues} testId="wait-cycles-issues" />
           ) : (
@@ -1756,7 +1867,7 @@ function FormalsLab({ preset: initial }: { preset: FormalsPreset }) {
         />
       </ControlCaption>
       <CodeTrace label="The signature as written" lines={[{ text: sigText, key: "sig" }]} />
-      <div role="group" aria-label="Edit the formals" className="rounded-xl border border-border/70">
+      <div role="group" aria-label="Edit the formals" className={cn("rounded-xl border", well)}>
         <ScrollFrame label="formals table">
           <table className="w-full text-left text-xs">
             <caption className="sr-only">Each formal's written direction and type; blank means not written</caption>
@@ -1871,7 +1982,7 @@ function DebugLab() {
   const allFound = KATA_SYMPTOMS.every((s) => suspects[s.id] === s.suspect);
   return (
     <div className="space-y-5">
-      <LogPanel label="The log of the bench as written" lines={KATA_BUGGY_LOG.map((text) => ({ text }))} testId="buggy-log" emphasizeLast={false} />
+      <LogPanel label="The log of the bench as written" lines={KATA_BUGGY_LOG.map((text) => ({ text }))} testId="buggy-log" emphasizeLast={false} focal />
       <CodeTrace label="The bench, with your fixes as you pick them" lines={benchLines} />
       <section aria-label="Step 1: name the suspect line for each symptom" className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground">1. For each wrong or missing line, pick the declaration at fault</h4>
@@ -1880,10 +1991,10 @@ function DebugLab() {
           const pickedLine = KATA_SUSPECTS.find((l) => l.key === pickedKey);
           const right = pickedKey === symptom.suspect;
           return (
-            <div key={symptom.id} data-testid={`symptom-${symptom.id}`} className="rounded-xl border border-border bg-card p-3">
+            <div key={symptom.id} data-testid={`symptom-${symptom.id}`} className={cn("rounded-xl border p-3", quiet)}>
               <p className="text-sm text-foreground [font-variant-ligatures:none]">
-                <span className="font-mono text-rose-700 dark:text-rose-300">{symptom.observed}</span> <span className="text-muted-foreground">(expected</span>{" "}
-                <span className="font-mono text-emerald-700 dark:text-emerald-300">{symptom.expected}</span>
+                <span className="font-mono text-fig-rose-text">{symptom.observed}</span> <span className="text-muted-foreground">(expected</span>{" "}
+                <span className="font-mono text-fig-teal-text">{symptom.expected}</span>
                 <span className="text-muted-foreground">)</span>
               </p>
               <div role="group" aria-label={`Suspect line for ${symptom.observed}`} className="mt-2 grid gap-1.5 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
@@ -1897,7 +2008,7 @@ function DebugLab() {
                       onClick={() => setSuspects((prev) => ({ ...prev, [symptom.id]: line.key }))}
                       className={cn(
                         "min-h-10 rounded-lg border px-2 py-1 text-left font-mono text-xs [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        isPicked && right ? "border-emerald-500 bg-emerald-500/15" : isPicked ? "border-rose-500 bg-rose-500/15" : "border-border/70 hover:bg-muted",
+                        isPicked && right ? "border-fig-emerald bg-fig-emerald-fill" : isPicked ? "border-fig-rose bg-fig-rose-fill" : "border-border/70 hover:bg-muted",
                       )}
                     >
                       {line.label}
@@ -1907,7 +2018,7 @@ function DebugLab() {
               </div>
               <div aria-live="polite" data-testid={`suspect-live-${symptom.id}`}>
                 {pickedLine ? (
-                  <p className={cn("mt-2 text-sm", right ? "text-emerald-800 dark:text-emerald-200" : "text-rose-800 dark:text-rose-200")}>
+                  <p className={cn("mt-2 text-sm", right ? "text-fig-emerald-text" : "text-fig-rose-text")}>
                     <strong>{right ? "Found it. " : "Not this one. "}</strong>
                     {right ? `${symptom.why} (${symptom.clause})` : pickedLine.feedback[symptom.id]}
                   </p>
@@ -1920,7 +2031,7 @@ function DebugLab() {
       <section aria-label="Step 2: choose a fix for each subroutine" className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground">2. Choose the smallest fix for each subroutine, then rerun</h4>
         {KATA_SUBS.map((sub: KataSub) => (
-          <div key={sub} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3">
+          <div key={sub} className={cn("flex flex-wrap items-center gap-3 rounded-xl border p-3", quiet)}>
             <code className={cn(code, "text-sm")}>{sub}</code>
             <SegmentedControl<KataFix>
               label={`Fix for ${sub}`}
@@ -1936,7 +2047,7 @@ function DebugLab() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className={cn(button, "border-cyan-500/50 bg-cyan-500/10")}
+            className={cn(button, "border-fig-cyan bg-fig-cyan-fill")}
             onClick={() => {
               setGraded(gradeKata(fixes));
               setRunOpen(true);
@@ -1959,13 +2070,13 @@ function DebugLab() {
         </div>
         <div aria-live="polite" data-testid="grade-live">
           {graded ? (
-            <div data-testid="grade" className="space-y-2 rounded-xl border border-border bg-card p-3">
-              <p className={cn("text-sm font-semibold", graded.passed ? "text-emerald-800 dark:text-emerald-200" : "text-rose-800 dark:text-rose-200")}>
+            <div data-testid="grade" className={cn("space-y-2 rounded-xl border p-3", quiet)}>
+              <p className={cn("text-sm font-semibold", graded.passed ? "text-fig-emerald-text" : "text-fig-rose-text")}>
                 {graded.passed ? "Passes: the log matches the corrected log line for line." : graded.issues.length ? "Does not compile." : "Not yet: some lines still differ from the corrected log."}
               </p>
               <IssueList issues={graded.issues} testId="grade-issues" />
               {graded.notes.map((note) => (
-                <p key={note} className="text-sm text-amber-800 dark:text-amber-200">
+                <p key={note} className="text-sm text-fig-amber-text">
                   <span aria-hidden>⚠ </span>
                   {note}
                 </p>
@@ -1973,7 +2084,7 @@ function DebugLab() {
               <ol className="space-y-0.5 font-mono text-xs [font-variant-ligatures:none]">
                 {graded.lines.map((line, i) => (
                   <li key={i} className="flex flex-wrap gap-2">
-                    <span className={line.match ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+                    <span className={line.match ? "text-fig-emerald-text" : "text-fig-rose-text"}>
                       <span aria-hidden>{line.match ? "✓" : "✕"}</span>
                       <span className="sr-only">{line.match ? "matches" : "differs"}</span>
                     </span>
@@ -1982,7 +2093,7 @@ function DebugLab() {
                     {!line.match ? (
                       <>
                         <span className="text-muted-foreground">got</span>
-                        <span className="text-rose-700 dark:text-rose-300">{line.actual ?? "(nothing)"}</span>
+                        <span className="text-fig-rose-text">{line.actual ?? "(nothing)"}</span>
                       </>
                     ) : null}
                   </li>
@@ -1999,7 +2110,7 @@ function DebugLab() {
         {runOpen ? (
           <TraceView bench={bench} run={run} issues={issues} issuesTestId="bench-issues" resetKey={fixesKey} stepNoun="Simulation step" lanes />
         ) : (
-          <div data-testid="run-closed" className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground">
+          <div data-testid="run-closed" className={cn("flex flex-wrap items-center gap-3 rounded-xl border p-3 text-sm text-muted-foreground", well)}>
             <p className="min-w-0 flex-1 basis-60">The step-by-step run explains each bug as it happens, so it opens with your first rerun.</p>
             <button
               type="button"
@@ -2015,7 +2126,7 @@ function DebugLab() {
           </div>
         )}
       </section>
-      <details className="rounded-xl border border-border bg-card p-3 text-sm">
+      <details className={cn("rounded-xl border p-3 text-sm", quiet)}>
         <summary className="cursor-pointer font-medium text-foreground">Show the worked solution</summary>
         <p className="mt-2 text-muted-foreground">
           {allFound ? "You found all three declarations. " : ""}
@@ -2090,7 +2201,7 @@ export default function SubroutineLab({ mode = "lifetime", preset }: SubroutineL
   else if (mode === "formals") body = <FormalsLab preset={preset && preset in FORMAL_SIGNATURES ? (preset as FormalsPreset) : "split"} />;
   else body = <DebugLab />;
   return (
-    <VisualFrame label={`Subroutine lab: ${meta.title}`} eyebrow={meta.eyebrow} title={meta.title} summary={meta.summary} fidelity="model" assumptions={ASSUMPTIONS} className="min-w-0">
+    <VisualFrame label={`Subroutine lab: ${meta.title}`} eyebrow={meta.eyebrow} title={meta.title} summary={meta.summary} fidelity="model" assumptions={ASSUMPTIONS} className="fig-panel min-w-0">
       <div data-testid={`subroutine-lab-${mode}`} className="min-w-0 space-y-4">
         {body}
       </div>
