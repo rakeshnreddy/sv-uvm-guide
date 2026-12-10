@@ -21,6 +21,29 @@ export interface RegionMark {
   label: string;
 }
 
+// Figure look (DESIGN.md section 14). The slot is a rail of nine segments, one per region, left to right. A mark
+// stands on its region's segment: the DUT read (▼) in violet (design), the testbench write (◆) in amber (testbench),
+// each with its label above the rail; the segment under a mark is lit in the same hue. Where a read and a write share a
+// region the state wins (rose, error): the segment glows and a rose box holds both marks. That region is the strip's
+// one point. Region names sit under the rail in two staggered rows, so a five-letter name never meets its neighbour
+// in a column 25 px wide. Preponed and Postponed keep their dashed outline. Every paint is a pseudo-element, a
+// transform or a token colour: no word moves out of its list item and the strip keeps its height (64 px, 90 px with
+// two marks in one region).
+const SEGMENT = "before:absolute before:inset-x-0 before:bottom-[25px] before:h-1.5 before:rounded-[3px]";
+const segmentLook = {
+  plain:
+    "before:bg-[linear-gradient(180deg,hsl(var(--muted-foreground)/0.2),hsl(var(--muted-foreground)/0.34))] before:shadow-[inset_0_0_0_1px_hsl(var(--muted-foreground)/0.4)]",
+  sampling: "before:border before:border-dashed before:border-fig-generic",
+  read: "before:bg-fig-violet before:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)/0.6)]",
+  write: "before:bg-fig-amber before:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)/0.6)]",
+  collide:
+    "before:bg-fig-rose before:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)/0.6),0_0_10px_1px_hsl(var(--fig-rose)/var(--fig-glow))]",
+} as const;
+/** The box that holds a read and a write in one region: the rose soft fill with a rose outline, above the rail. */
+const COLLIDE_BOX =
+  "after:absolute after:-inset-x-2.5 after:top-0 after:bottom-[32px] after:-z-10 after:rounded-md after:border after:border-fig-rose after:bg-fig-rose-fill after:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)/0.5)]";
+const markInk = { read: "text-fig-violet-text", write: "text-fig-amber-text" } as const;
+
 /**
  * Horizontal ladder in miniature: where a read (▼) and a write (◆) land
  * within one time slot. Same-region read and write means order decides.
@@ -29,20 +52,32 @@ export function RegionStrip({ marks, className }: { marks: RegionMark[]; classNa
   return (
     <div className={cn("w-full", className)}>
       <ol className="grid grid-cols-9 gap-0.5" aria-label="Where reads and writes land in the time slot">
-        {REGION_ORDER.map((region) => {
+        {REGION_ORDER.map((region, index) => {
           const here = marks.filter((m) => m.region === region);
-          const collide = here.some((m) => m.kind === "read") && here.some((m) => m.kind === "write");
+          const read = here.some((m) => m.kind === "read");
+          const write = here.some((m) => m.kind === "write");
+          const collide = read && write;
+          const sampling = region === "preponed" || region === "postponed";
+          const segment = collide ? "collide" : read ? "read" : write ? "write" : sampling ? "sampling" : "plain";
           return (
             <li
               key={region}
               className={cn(
-                "flex min-h-[64px] flex-col items-center justify-start rounded-md border px-0.5 pt-1 text-center",
-                region === "preponed" || region === "postponed" ? "border-dashed border-slate-400/50" : "border-border/60",
-                collide && "border-rose-500 bg-rose-500/10",
+                "relative isolate flex min-h-[64px] flex-col items-center justify-end px-0.5 pb-3 pt-1 text-center",
+                SEGMENT,
+                segmentLook[segment],
+                collide && COLLIDE_BOX,
               )}
               aria-label={`${REGION_LABELS[region]}${here.length ? `: ${here.map((m) => `${m.kind} ${m.label}`).join(", ")}` : ""}${collide ? " — read and write in the same region" : ""}`}
             >
-              <span className="text-label text-muted-foreground" aria-hidden>
+              <span
+                className={cn(
+                  "order-last mt-[10px] whitespace-nowrap text-label leading-3",
+                  index % 2 === 0 && "translate-y-3",
+                  here.length ? "font-semibold text-foreground" : "text-muted-foreground",
+                )}
+                aria-hidden
+              >
                 {SHORT[region]}
               </span>
               {here.map((m) => (
@@ -50,8 +85,8 @@ export function RegionStrip({ marks, className }: { marks: RegionMark[]; classNa
                   key={`${m.kind}-${m.label}`}
                   aria-hidden
                   className={cn(
-                    "mt-1 text-xs font-semibold leading-tight [font-variant-ligatures:none]",
-                    m.kind === "read" ? "text-violet-700 dark:text-violet-300" : "text-amber-700 dark:text-amber-300",
+                    "mt-0.5 whitespace-nowrap text-xs font-semibold leading-3 [font-variant-ligatures:none]",
+                    markInk[m.kind],
                   )}
                 >
                   {m.kind === "read" ? "▼" : "◆"}

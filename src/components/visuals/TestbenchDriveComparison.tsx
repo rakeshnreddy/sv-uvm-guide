@@ -35,8 +35,11 @@ const verdictChip = {
   race: "bg-[hsl(var(--fig-rose-body)/var(--fig-obj-top))] text-fig-rose-text shadow-[inset_0_0_0_1px_hsl(var(--fig-rose)),0_0_10px_-2px_hsl(var(--fig-rose)/var(--fig-glow))]",
   deterministic: "bg-[hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.6))] text-fig-emerald-text shadow-[inset_0_0_0_1px_hsl(var(--fig-emerald)/0.6)]",
 } as const;
-/** The strip of scheduler regions sits lower than the card (a well), drawn with shadows so nothing grows. */
-const well = "rounded-lg bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/**
+ * The strip of scheduler regions sits lower than the card (a well), drawn with shadows so nothing grows. The 4 px at
+ * each side keep the rail and its end names off the well's edge; no vertical padding, so the height is unchanged.
+ */
+const well = "rounded-lg bg-[hsl(var(--fig-well))] px-1 shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
 /** The code stays the dark code screen in both themes, set into the card with an inset shadow. */
 const codeScreen = "shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow)),0_2px_6px_-4px_hsl(var(--fig-obj-shadow))]";
 /**
