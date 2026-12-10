@@ -52,6 +52,47 @@ const cellKey = eventMemoryCellKey;
 const mono = "font-mono [font-variant-ligatures:none]";
 const sectionTitle = "text-label text-muted-foreground";
 const panel = "rounded-xl border border-border bg-card p-3";
+
+/* Figure look (DESIGN.md section 14). Paint only: no rule here takes layout space. */
+/** The lit rim and a soft shadow under an object (offset 3). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A recessed tray or screen: the matrix and the lanes sit lower than the panel. */
+const well = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** A part with no role: neutral glass (the primary colour over the card), no hue. */
+const glass =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/**
+ * The verdict hues, by their protected meanings: passes is the pass band (emerald), blocks forever the fail band
+ * (rose). "Depends on order" has no protected meaning, so it is neutral glass; its ◐ carries it.
+ */
+const VERDICT_BODY: Readonly<Record<CellVerdict, { rest: string; full: string; ring: string; text: string }>> = {
+  passes: {
+    rest: "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+    full: "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]",
+    ring: "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-emerald)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]",
+    text: "text-fig-emerald-text",
+  },
+  blocks: {
+    rest: "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+    full: "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]",
+    ring: "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]",
+    text: "text-fig-rose-text",
+  },
+  depends: {
+    rest: glass,
+    full: glass,
+    ring: "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]",
+    text: "",
+  },
+};
+/**
+ * The cell the prediction asks about, before its reveal: the focal part of the matrix. Cyan (active) at full
+ * strength, a 2.5 px outline (1 px border and a 1.5 px ring), raised (shadow offset 7) and glowing.
+ */
+const askedCell =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-cyan)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.7))]";
+/** A cell not revealed yet: an empty slot, recessed, with a dashed outline. */
+const emptySlot = "border-dashed border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
 const buttonClass =
   "inline-flex min-h-10 items-center justify-center rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 /** The shared primitives size some buttons below 40 px: size them for touch from here. */
@@ -172,26 +213,34 @@ function Matrix({ matrix, revealed, selected, onSelect, refs }: MatrixProps) {
                     aria-label={`${WAIT_FORM_INFO[cell.form].waitCode}, ${WAITER_START_LABELS[cell.waiterStart]}: ${cellStatusText(cell, reveal)}`}
                     onClick={() => onSelect(cell.form, cell.waiterStart)}
                     onKeyDown={(e) => move(ri, ci, e)}
+                    data-fig-focus={isSelected && !reveal ? "asked-cell" : undefined}
                     className={cn(
-                      "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-border px-1 py-1.5 text-center text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                      // Revealed: a solid hairline; not revealed: a dashed one. Both on the card surface.
-                      reveal ? "border-solid" : "border-dashed",
-                      // The current cell: raised surface and a solid 2 px accent on the leading edge.
-                      isSelected
-                        ? "border-l-2 border-l-primary bg-muted text-foreground [border-left-style:solid]"
-                        : cn("bg-card", reveal ? "text-foreground" : "text-muted-foreground"),
+                      "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1.5 text-center text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                      // Not revealed: an empty slot (dashed, recessed). Revealed: a lit object in its verdict's hue,
+                      // at rest (40%). The current cell is raised with a 2.5 px outline: cyan before its reveal (the
+                      // asked cell, the matrix's focal part), its verdict's hue at full strength after.
+                      reveal
+                        ? cn(
+                            "text-foreground",
+                            isSelected
+                              ? cn(VERDICT_BODY[cell.verdict].full, VERDICT_BODY[cell.verdict].ring)
+                              : cn(VERDICT_BODY[cell.verdict].rest, rim),
+                          )
+                        : isSelected
+                          ? cn("text-foreground", askedCell)
+                          : cn("text-muted-foreground", emptySlot),
                     )}
                   >
                     {reveal ? (
                       <>
-                        <span aria-hidden className="text-sm leading-none">
+                        <span aria-hidden className={cn("text-sm leading-none", VERDICT_BODY[cell.verdict].text)}>
                           {VERDICT_ICONS[cell.verdict]}
                         </span>
                         <span className="leading-tight">{VERDICT_LABELS[cell.verdict]}</span>
                         {predicted ? (
                           <span
                             aria-hidden
-                            className={cn("leading-tight", predicted === cell.verdict ? "text-success" : "text-danger")}
+                            className={cn("leading-tight", predicted === cell.verdict ? "text-fig-emerald-text" : "text-fig-rose-text")}
                           >
                             {predicted === cell.verdict ? "✓ predicted" : "✕ predicted"}
                           </span>
@@ -222,6 +271,13 @@ function Matrix({ matrix, revealed, selected, onSelect, refs }: MatrixProps) {
 
 const pct = (t: number, end: number) => `${(Math.max(0, Math.min(t, end)) / end) * 100}%`;
 
+/**
+ * The notification memory, lit: cyan (active, the notification is still held) at full strength, a 2.5 px outline
+ * (the border and a 1.5 px ring in the same hue), raised and glowing. The focal part once a cell is revealed.
+ */
+const memoryLit =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-cyan)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.7))]";
+
 function Lanes({ cell, run }: { cell: CellOutcome; run: CellRun }) {
   const tl = cellTimeline(cell, run);
   const info = WAIT_FORM_INFO[cell.form];
@@ -235,7 +291,9 @@ function Lanes({ cell, run }: { cell: CellOutcome; run: CellRun }) {
     tl.memory.text,
   ].join(" ");
   return (
-    <figure className={cn(panel, "space-y-3 overflow-hidden")} aria-label="Process lanes for this run">
+    // A screen (a well): the lanes are the run's trace. Its one lit part, the focal part once a cell is revealed, is
+    // the notification memory: how long the notification is held, which is what the visual's title asks.
+    <figure className={cn(panel, well, "space-y-3 overflow-hidden")} aria-label="Process lanes for this run">
       <figcaption className={sectionTitle}>Lanes: simulation time in ns</figcaption>
       <p className="sr-only">{lanesText}</p>
       <div aria-hidden className="space-y-3">
@@ -247,9 +305,9 @@ function Lanes({ cell, run }: { cell: CellOutcome; run: CellRun }) {
           {tl.waiterStart > 0 ? <Segment from={0} to={tl.waiterStart} end={tl.axisEnd} kind="sleep" /> : null}
           <Segment from={tl.waiterStart} to={waitEnd} end={tl.axisEnd} kind="wait" />
           {tl.passTime !== undefined ? (
-            <Mark at={tl.passTime} end={tl.axisEnd} symbol="✓" text="passed" />
+            <Mark at={tl.passTime} end={tl.axisEnd} symbol="✓" text="passed" tone="text-fig-emerald-text" />
           ) : (
-            <Mark at={tl.endTime} end={tl.axisEnd} symbol="✕" text="still blocked" />
+            <Mark at={tl.endTime} end={tl.axisEnd} symbol="✕" text="still blocked" tone="text-fig-rose-text" />
           )}
         </Lane>
         <Lane label="Notification memory" detail={tl.memory.label}>
@@ -257,20 +315,27 @@ function Lanes({ cell, run }: { cell: CellOutcome; run: CellRun }) {
             // A time step has no width on the ns axis: draw it as a bracket around its tick.
             <span
               data-testid="memory-mark-time-step"
-              className="absolute inset-y-0 w-6 rounded-sm border-x-2 border-foreground/70 bg-foreground/20"
+              data-fig-focus="notification-memory"
+              className={cn("absolute inset-y-0 w-6 rounded-sm border-x-2", memoryLit)}
               style={{ left: `calc(${pct(tl.memory.from, tl.axisEnd)} - 12px)` }}
             />
           ) : instant ? (
-            <span data-testid="memory-mark-instant" className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground" style={{ left: pct(tl.memory.from, tl.axisEnd) }} />
+            <span
+              data-testid="memory-mark-instant"
+              data-fig-focus="notification-memory"
+              className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-fig-cyan shadow-[0_0_10px_0_hsl(var(--fig-cyan)/var(--fig-glow))]"
+              style={{ left: pct(tl.memory.from, tl.axisEnd) }}
+            />
           ) : (
             <span
               data-testid="memory-mark-span"
-              className="absolute inset-y-1 rounded-sm border border-foreground/50 bg-foreground/20"
+              data-fig-focus="notification-memory"
+              className={cn("absolute inset-y-1 rounded-sm border", memoryLit)}
               style={{ left: pct(tl.memory.from, tl.axisEnd), width: `calc(${pct(memoryEnd, tl.axisEnd)} - ${pct(tl.memory.from, tl.axisEnd)} + 4px)` }}
             />
           )}
         </Lane>
-        <div className="relative mx-2 h-5 border-t border-border">
+        <div className="relative mx-2 h-5 border-t border-muted-foreground/50">
           {tl.ticks.map((t) => (
             <span key={t} className={cn("absolute top-1 -translate-x-1/2 text-xs text-muted-foreground tabular-nums", mono)} style={{ left: pct(t, tl.axisEnd) }}>
               {t}
@@ -309,18 +374,20 @@ function Segment({ from, to, end, kind }: { from: number; to: number; end: numbe
   return kind === "sleep" ? (
     <span className="absolute top-1/2 border-t-2 border-dashed border-muted-foreground" style={{ left: pct(from, end), width }} />
   ) : (
-    <span className="absolute inset-y-1 rounded-sm border border-border bg-muted" style={{ left: pct(from, end), width: `calc(${width} + 4px)` }} />
+    // Blocked in the wait: a part with no role, neutral glass with its rim.
+    <span className={cn("absolute inset-y-1 rounded-sm border", glass, rim)} style={{ left: pct(from, end), width: `calc(${width} + 4px)` }} />
   );
 }
 
-function Mark({ at, end, symbol, text }: { at: number; end: number; symbol: string; text: string }) {
+/** tone: the symbol's protected hue (✓ passed is emerald, ✕ still blocked is rose); the ◆ notification stays neutral. */
+function Mark({ at, end, symbol, text, tone }: { at: number; end: number; symbol: string; text: string; tone?: string }) {
   const left = (Math.min(at, end) / end) * 100;
   return (
     <span
       className={cn("absolute top-1/2 flex -translate-y-1/2 items-center gap-1 whitespace-nowrap text-xs text-foreground", left > 60 ? "-translate-x-full flex-row-reverse" : "-translate-x-1")}
       style={{ left: `${left}%` }}
     >
-      <span className="rounded-sm bg-card px-0.5 text-sm leading-none">{symbol}</span>
+      <span className={cn("rounded-sm bg-card px-0.5 text-sm leading-none", tone)}>{symbol}</span>
       <span className={cn("rounded-sm bg-card px-0.5", mono)}>{text}</span>
     </span>
   );
@@ -331,7 +398,7 @@ function TimeStepOrder({ run }: { run: CellRun }) {
   const steps = timeStepOrder(run.result);
   if (!steps.length) return null;
   return (
-    <div className={cn(panel, "space-y-1")}>
+    <div className={cn(panel, glass, rim, "space-y-1")}>
       <p className={sectionTitle}>
         Inside the {TRIGGER_TIME} ns time step, in the order this run took
       </p>
@@ -349,7 +416,8 @@ function TimeStepOrder({ run }: { run: CellRun }) {
 
 function RunLog({ run }: { run: CellRun }) {
   return (
-    <div className="rounded-xl border border-code-border bg-code-surface p-3 text-xs text-code-foreground">
+    // The dark code screen in both themes; the inset shade says it sits lower, like the other screens.
+    <div className="rounded-xl border border-code-border bg-code-surface p-3 text-xs text-code-foreground shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]">
       <p className="mb-1 text-label text-code-muted">Log of this run</p>
       <ol className={cn("space-y-0.5", mono)} aria-label="Log of this run">
         {run.result.log.map((l, i) => (
@@ -420,15 +488,16 @@ function RevealedCell({ cell, reveal }: { cell: CellOutcome; reveal: Reveal }) {
   const right = reveal === cell.verdict;
   return (
     <div className="space-y-3">
-      <div className={cn(panel, "space-y-2 text-sm")}>
+      {/* The verdict, in its state's hue at rest: the lanes below carry the focal part. */}
+      <div className={cn(panel, VERDICT_BODY[cell.verdict].rest, rim, "space-y-2 text-sm")}>
         <h5 className="text-sm font-semibold text-foreground">
-          <span aria-hidden>{VERDICT_ICONS[cell.verdict]} </span>
+          <span aria-hidden className={VERDICT_BODY[cell.verdict].text}>{VERDICT_ICONS[cell.verdict]} </span>
           {VERDICT_LABELS[cell.verdict]}
         </h5>
         {reveal === "skipped" ? (
           <p className="text-muted-foreground">Revealed without a prediction.</p>
         ) : (
-          <p className={right ? "text-success" : "text-danger"}>
+          <p className={right ? "text-fig-emerald-text" : "text-fig-rose-text"}>
             <span aria-hidden>{right ? "✓ " : "✕ "}</span>
             Your prediction: {VERDICT_LABELS[reveal]}.
             {right ? null : <> {predictionFeedback(cell, reveal)}</>}
@@ -531,13 +600,14 @@ export default function EventMemoryMatrix({ preset = "late-arrival", className }
       summary={info.intro}
       fidelity="model"
       assumptions={[...EVENT_MEMORY_ASSUMPTIONS]}
-      className={cn(touchButtons, className)}
+      className={cn("fig-panel", touchButtons, className)}
     >
       <p role="status" aria-live="polite" className="sr-only" data-testid="matrix-status">
         {announcement}
       </p>
 
-      <div className={cn(panel, "space-y-2 px-1 sm:px-3")}>
+      {/* The matrix is the drawing: a recessed tray of cells (empty slots until revealed, then lit verdicts). */}
+      <div className={cn(panel, well, "space-y-2 px-1 sm:px-3")} data-fig-art="">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-2 sm:px-0">
           <p className={sectionTitle}>
             reset_gen notifies once, at {TRIGGER_TIME} ns. Pick a cell: a wait form and when the waiter starts.
@@ -605,7 +675,7 @@ export default function EventMemoryMatrix({ preset = "late-arrival", className }
       </div>
 
       {complete ? (
-        <div className={cn(panel, "space-y-1")} data-testid="matrix-takeaway">
+        <div className={cn(panel, glass, rim, "space-y-1")} data-testid="matrix-takeaway">
           <FocusOnMount className="text-label font-medium text-muted-foreground">The completed matrix</FocusOnMount>
           <p className="text-sm text-foreground">{matrixTakeaway(matrix)}</p>
         </div>
