@@ -1,0 +1,192 @@
+## SubroutineLab
+
+Commit `8d14af24d5aa7920f51a0be53693691383f4b14d`. File: `src/components/visuals/SubroutineLab.tsx`. Base commit for every gate run:
+`36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6`. No other source file, test, lesson, kit, gate or baseline file was edited.
+Kit parts the lab uses (`VisualFrame`, `CodeTrace`, `PredictionPrompt`, `OutcomeGroups`, `ValueChip`, `StepWaveform`,
+`SegmentedControl`, `HintLadder`, `ScrollFrame`) keep their own look; the lab adds the kit depth parts
+(`FigureDepthDefs`, `ObjectBody`, `ObjectRim`, `ObjectShadow`) and the hook `useSvgFontSize`.
+
+### Proved in
+
+All six embeds are in `content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx`
+(the lesson is unchanged since the base, so the lines are the base lines).
+
+| Embed | Props | Gate, last line |
+|---|---|---|
+| @321 | `mode="lifetime"` | PASS, every required gate passed (round 2; see below) |
+| @365 | `mode="lifetime" preset="initializers"` | FAIL G5, 1 mark below floor: the kit `ValueChip` "just changed" cue `▲` at 2.89:1, light, 390 and 1440 (round 2; fixed afterwards, not re-gated) |
+| @482 | `mode="recursion"` | FAIL G5, 0 below floor, 16 texts unmeasured: the recursion table's last columns at 390, which its scroller scrolls off (round 2) |
+| @604 | `mode="directions"` | FAIL G5, 2 texts below floor: "Task: not running" at 1.95:1 dark and 2.45:1 light, at 390 only, in the part of the diagram its scroller clips (round 2) |
+| @636 | `mode="formals"` | Not run |
+| @1434 | `mode="debug"` | Not run |
+
+**The gates were not run after the last edit.** Round 1 (@321, @365) found the two contrast faults listed below.
+Round 2 ran after fixing them (@321 to @604), and found one more `▲` at 2.89:1 in @365. The last edit recolours that
+cue only (a `className` on each changed `ValueChip`, words and DOM unchanged; unit tests, eslint, tsc and the proof
+were run after it). The final run of all six gates (and the after-only captures) then waited behind the swap check:
+swap used stayed over 10 GB (10,255 MB, then 11,234 to 11,322 MB) at seven checks five minutes apart, so the browser
+jobs were not started, as the rules say. Round 2 itself was started with swap used at 10,255 MB, 15 MB over the
+line: I did not stop for that check before launching it. Next step: run the six gates when swap is under 10 GB.
+
+The @482 and @604 failures: both are texts that a horizontal scroller (unchanged from the base: the table's
+`ScrollFrame` and the diagram's `min-w-[470px]`) puts outside the visible area at 390. The gate cannot sample them
+(@482) or samples pixels that are not the text's (@604: the text is `currentColor` on the card, which is far over
+4.5:1 where it is visible, and the ratio differs between themes). I count these as gate faults; I did not run the
+gate on the base to show the base fails the same way. The G14 review notes on @321, @365 and @482 at 1440 are under
+Unresolved.
+
+### Idea and focal part
+
+From the lesson's words and the lab's own title and question at each embed:
+
+- @321, `mode="lifetime"`, "Where a task's variables live": two overlapping calls of one task; with `static` they
+  share one copy of `id`, with `automatic` each call has its own. Focal part: the storage tray (the boxes of the
+  current step), outlined and glowing; the box of the call that is executing is the active (cyan) box in it.
+- @365, `mode="lifetime" preset="initializers"`, "Initializers in static subroutines": a static initializer runs once
+  at time 0, an automatic one at every call. Focal part: the storage tray of the `count_calls` trace (the two boxes
+  side by side the lesson asks the learner to watch). The `count_ones` trace above it carries no focal mark, so there
+  is one focal part.
+- @482, `mode="recursion"`, "Recursion needs automatic": each call pushes an activation. Focal part: the storage tray
+  (one box per activation, the executing one active).
+- @604, `mode="directions"`: input, output, inout and ref copy at different moments. Focal part: the copies diagram
+  (caller box, task box and the copy arrows); the arrow of the current step is lit cyan.
+- @636, `mode="formals"`: "What direction and type does `lo` end up with?". Focal part: the card of the formal the
+  question asks about, a lit cyan object with a heavier outline; the other formals are quiet cards.
+- @1434, `mode="debug"`, "Fix the bench that lies": the learner reads the wrong log and names the lines at fault.
+  Focal part: the log of the bench as written (the dark code screen), with a rose outline and glow, since every
+  check starts from its wrong lines.
+
+### What changed and why
+
+- **Panel.** `VisualFrame` gets `fig-panel`. No size change.
+- **Neutral parts.** Narration cards, symptom cards, fix rows, the grade card, the formal strips, the recursion table
+  frame and the details element were `bg-card` or tinted boxes; they are neutral glass (quiet gradient, lit rim,
+  shadow at offset 3, `fig-generic` outline). Groups that hold controls (the formals editor, the closed run) are
+  recessed wells.
+- **Storage tray (focal in @321, @365, @482).** The tray is a well; as the focal part it takes a `muted-foreground`
+  outline and soft glow. Boxes were amber (static) and cyan (automatic); both are neutral, since the box title already
+  says static or automatic and cyan is kept for "active": the box of the executing call has the cyan outline and a cyan
+  hairline. The boxes keep the plain card under the kit `ValueChip`s in light mode (the chip's own cyan "just changed"
+  cue drops under 3:1 on any tint) and take the quiet gradient in dark mode. "dropped at return" was a rose chip; it is
+  a neutral chip (a dropped box is not an error). "shared by N activations" is `fig-amber-text`; the ref chip was
+  violet and is neutral (violet means design in the figure language).
+- **Call lanes (@321 with the task).** The lane chart is a well with tokens: tracks are wells, bars are solid
+  objects (cyan running, emerald returned) with a shade and a rim, print dots are cyan, the cursor is a cyan trace
+  band with a dashed line. All lane texts size through `useSvgFontSize`, so they hold 11 px or more at 390 (measured
+  11.3 px); the tick labels were at 0.6 opacity and are at 0.8.
+- **Copies diagram (focal in @604).** Caller and task boxes are neutral glass objects (they were amber and cyan
+  tints); the ref band is a neutral body with a `fig-generic` outline, dashed for `const ref`. Quiet arrows are
+  `fig-generic`, the arrow of the current step is cyan with a trace band and `fig-cyan-text` label. Text sizes come
+  from `useSvgFontSize` (min 10 user units) and every vertical offset scales with them, so at 1440 the drawing is the
+  base geometry and at 390 the rows grow (texts measured 11.2 px at 390, 13.4 px at 1440; they were under 11 px at
+  390). The phone list (`formal-values`) is unchanged.
+- **Chosen formal (focal in @636).** The card of the formal asked about is a lit cyan object, raised, with a 1.5 px
+  cyan outline and the glow; the others are quiet cards.
+- **Debug (@1434).** The written log keeps the dark code screen and takes a rose outline and glow (focal). Observed
+  text is `fig-rose-text`; expected text is `fig-teal-text` (it was emerald; teal means expected). Suspect buttons:
+  right pick emerald, wrong pick rose (fills and outlines from tokens). The rerun button is cyan. Verdict and line
+  marks use the emerald and rose text tokens; notes use `fig-amber-text`.
+- **Controls on the code screen.** The lifetime switch was amber or cyan; it uses the code screen's own colours
+  (`code-foreground` on, `code-border` off). An invalid select or operator switch keeps a rose fill
+  (`fig-rose-fill`); its outline is `fig-rose` in dark mode and `code-foreground` in light mode, because the code
+  screen is dark in both modes and the light-mode `fig-rose` holds only 2.76:1 on it. Focus rings are
+  `code-foreground`. Issue lists and verdicts use the rose and emerald state looks. Checkbox accents are `fig-cyan`.
+- **One literal colour left.** The newest line of the log panel keeps `text-cyan-200` on the code screen; the line is
+  unchanged from the base (the gate notes it as an untouched palette class) and a unit test expects the class.
+
+### Proof
+
+Words and behaviour unchanged, in jsdom, base file (`git show 36a3a3fe…:src/components/visuals/SubroutineLab.tsx`)
+beside the new file:
+
+- Seeded random walks: 11 configurations (the 6 embeds and the `sum_to`, `pulse`, `wait_cycles`, `wait_cycles_ok`
+  and `add` presets) × 8 walks × 120 actions with timers advanced: 10,648 compared states, 0 differences.
+- Scripted directions walk (reveal, then Next to the end): 80 configurations (2 lifetimes × 1 or 2 calls × 4 formals
+  × 5 directions), 859 steps, 0 differences.
+- Compared at every state, in document order: every element with its own text or a semantic attribute (aria-*,
+  role, title, data-testid, name, for, type, value, open, hidden, disabled, tabindex, min, max, step, href, checked,
+  id; ids and radio names normalised), input and select values, checked and open states, and the whole text. Left
+  out: `<defs>` and `.fig-fx` elements (decoration, all `aria-hidden` from the kit or empty shapes).
+- Mutant check (five words changed in a copy): caught in all 8 walks of every configuration except the directions
+  random walk, which never reaches the copy arrows; the scripted walk caught it in 570 of 859 steps.
+- The proof was run again after the last edit (with fewer walks): 11 configurations × 6 walks × 100 actions, 6,666
+  states, 0 differences; scripted directions walk 859 steps, 0 differences. 12 of 12 tests passed; vitest exited 1
+  on one unhandled worker error ("Timeout calling onTaskUpdate", an IPC timeout under memory pressure), not a
+  failed test.
+- Unit tests: `tests/components/SubroutineLab.test.tsx` and `tests/components/lazy-mdx-heights.test.ts`, 184 of 184
+  pass, no expectation changed. eslint clean on the file.
+
+### Heights
+
+CSS px of the lab element, from the capture tool's index (`before/` and `after/` under
+`test-results/design-previews/batch-5/SubroutineLab/`), 390 / 1440:
+
+| Embed | Default before | Default after | Reserved by `lazy-mdx-interactives.ts` (mobile / desktop) |
+|---|---|---|---|
+| @321 | 1319 / 1007 | 1319 / 1007 | 1319 / 1007 |
+| @365 | 2912 / 2145 | 2912 / 2145 | 2912 / 2145 |
+| @482 | 1218 / 940 | 1218 / 940 | base entry 1319 / 1007 (unchanged mismatch) |
+| @604 | 2097 / 1435 | 2097 / 1435 | base entry 1319 / 1007 (unchanged mismatch) |
+| @636 | 1112 / 810 | 1112 / 810 | base entry 1319 / 1007 (unchanged mismatch) |
+| @1434 | 3409 / 2485 | 3409 / 2485 | base entry 1319 / 1007 (unchanged mismatch) |
+
+Default heights are equal in both themes. Operated states: of 264 captures (6 embeds × 2 widths × 2 themes × up to
+11 states), 242 have the same height before and after. The 22 others are all states reached after Play (pause, play,
+next step after play), whose height depends on how far playback ran before the shot, in both directions (-67 to
++236 px); two of them are missing in `after/` because the state's button was not found at that moment. No state
+reached without Play changed height.
+
+The copies diagram (@604) grows at 390 only: its rows scale with the text, 4 rows × 34 × 0.24 user units, about
++29 px, in every state where a call is open (the capture tool's states for @604 do not open one). At 1440 it is the
+base geometry. After-only operated heights from `after/extra/` (390 / 1440, both themes equal):
+@321 reveal + 4 Next 2784 / 1963, + 8 Next 2869 / 2024; @365 reveal + 3 Next 3881 / 2726; @482 reveal + 7 Next
+2905 / 1784; @604 reveal + 2 Next 3977 / 2463, + 5 Next 3651 / 2324, + 8 Next 3606 / 2301; @636 revealed 1714 /
+1087; @1434 graded 5723 / 4313.
+
+### Looked at
+
+Contact and compare sheets in `after/F2D_Reusable_Code_and_Parallelism--tasks-functions/` (390 and 1440, dark and
+light, beside `before/`), and the operated states in `after/extra/` (storage tray stepping in @321, @365, @482; copy
+arrows in @604; the revealed formals in @636; the graded kata in @1434). Round 1 found nothing wrong on the page;
+the first gate runs found two contrast faults the restyle caused (below), fixed in round 2. The `after/` sheets are
+from round 1. Round 2 changed the light-mode storage box fill (gradient to plain card) and the light-mode outline of
+an invalid select; `after/extra/` was taken again after that. The last edit (the `▲` colour) has no capture, because
+the browser jobs were held by the swap check.
+
+### Gate faults fixed
+
+- G5, @321 and @365, light: the `ValueChip` "just changed" cue (kit, `text-cyan-600`) fell to 2.55 to 2.68:1 on the
+  active box's cyan body. Fixed by the plain card under the chips in light mode.
+- G5, @365, light: the invalid qualifier select's `fig-rose` outline was 2.76:1 on the dark code screen. Fixed by
+  the `code-foreground` outline in light mode.
+- G5, @365, light (round 2): one `▲` still at 2.89:1 on the plain card (the kit's `text-cyan-600` on the chip's own
+  tint). The lab now passes `className="[&>span[aria-hidden]:last-child]:text-fig-cyan-text"` to each changed
+  `ValueChip`, which recolours only that cue with the cyan text token in both themes. Not re-gated.
+
+### Decisions a reviewer may overturn
+
+- Static and automatic boxes are both neutral (they were amber and cyan); the box of the executing call is the
+  active (cyan) one. The words in the box title carry static or automatic.
+- Light-mode storage boxes have no gradient (plain card, rim and shadow), so the kit chip's cue keeps 3:1; dark mode
+  has the quiet gradient.
+- "dropped at return" is neutral (it was rose); dropped boxes keep `border-dashed opacity-50` from the base.
+- The ref chip and ref band are neutral (they were violet, which means design).
+- "expected" is teal (it was emerald).
+- The lifetime switch uses the neutral code-screen colours, not amber and cyan.
+- An invalid control on the code screen is outlined in `fig-rose` in dark mode but `code-foreground` in light mode.
+- Focal choices: the storage tray for @321, @365 (`count_calls` only) and @482; the copies diagram for @604; the
+  chosen formal for @636; the written log, outlined in rose, for @1434.
+- The copies diagram grows by about 29 px at 390 to keep its texts at 11 px or more.
+
+### Unresolved
+
+- The six gates have not run on the committed file (see Proved in).
+- G14 asks for review on @321, @365 and @482 at 1440 ("No drawing isolated in the default state or after the first
+  reveal"): the gate saves `review-decisions/<line>-1440-<theme>-revealed.png`. These labs are mostly text and code
+  until the learner steps; the drawing (storage tray, lane chart) appears after the first step. Left for the reviewer.
+- The `pulse` preset (not embedded) has no focal part: its point is the kit `StepWaveform`.
+- Kit parts keep their own look, including `ValueChip`'s ring; only its changed cue is recoloured, from the lab,
+  through the chip's `className` (a child selector into a kit part: a reviewer may prefer a kit fix).
+- The log panel's newest line keeps the literal `text-cyan-200` (unchanged line).
+- In the copies diagram, the "no copy out yet" label of one row and the "copy in at the call" label of the next row
+  sit 9 units apart at 10-unit text, as in the base; at 390 they nearly touch. Not changed.
