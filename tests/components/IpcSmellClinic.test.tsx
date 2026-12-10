@@ -137,3 +137,32 @@ describe("IpcSmellClinic · kata", () => {
     expect(screen.getByText(/Both smells are gone: every one of the 12 orders prints all 5 lines/)).toBeInTheDocument();
   });
 });
+
+describe("IpcSmellClinic · focal part", () => {
+  const focal = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll("[data-fig-focus]")).map((e) => e.getAttribute("data-fig-focus"));
+
+  it("triage: the run's evidence is the one focal part, before and after the shape is named", () => {
+    const { container } = render(<IpcSmellClinic mode="triage" />);
+    expect(focal(container)).toEqual(["run-evidence"]);
+    lockIn(SMELLS[shuffledSmells(0)[0]].name);
+    fireEvent.click(screen.getByRole("button", { name: /apply fix and rerun/i }));
+    expect(focal(container)).toEqual(["run-evidence"]);
+  });
+
+  it("deadlock: none before the prediction, then the wait-for graph at every step", () => {
+    const { container } = render(<IpcSmellClinic mode="deadlock" />);
+    expect(focal(container)).toEqual([]);
+    lockIn(/Hangs/);
+    expect(focal(container)).toEqual(["wait-for-graph"]);
+    scrubToEnd();
+    expect(focal(container)).toEqual(["wait-for-graph"]);
+  });
+
+  it("kata: none before the prediction, then the smell status", () => {
+    const { container } = render(<IpcSmellClinic mode="kata" />);
+    expect(focal(container)).toEqual([]);
+    lockIn(/It depends on which process the scheduler runs first/);
+    expect(focal(container)).toEqual(["smell-status"]);
+  });
+});
