@@ -130,11 +130,10 @@ const CYAN_REST_BODY = restBody("cyan");
 const VIOLET_REST_BODY = restBody("violet");
 /** A lit object at full strength in the active hue. */
 const CYAN_BODY = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+/** The same in the reactive set's hue, for a focal Reactive, Re-Inactive or Re-NBA row. */
+const VIOLET_BODY = "bg-[linear-gradient(180deg,hsl(var(--fig-violet-body)/var(--fig-obj-top)),hsl(var(--fig-violet-body)/var(--fig-obj-bottom)))]";
 /** Neutral glass for a part with no protected meaning. */
 const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
-/** The focal part: raised (offset 7) with a soft glow in its own hue (rule 3). */
-const FOCAL_CYAN =
-  "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-cyan)/var(--fig-glow))]";
 /** A recessed well, drawn without a border so no box changes size: a 1 px inset hairline and an inner shadow. */
 const WELL = "bg-[hsl(var(--fig-well))] shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
 /** The same well on a box that already has its border. */
@@ -153,6 +152,42 @@ const FAMILY_ROW_EDGE: Record<string, string> = {
   activeSet: "shadow-[inset_3px_0_hsl(var(--fig-cyan)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
   observed: "shadow-[inset_3px_0_hsl(var(--info)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
   reactiveSet: "shadow-[inset_3px_0_hsl(var(--fig-violet)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+};
+
+/**
+ * The focal row, the one that holds the step on screen, in its own family's hue (rule 1: a focal part keeps its
+ * own colour): the family outline and body at full strength, the same 3 px family edge, raised (offset 7) and a
+ * soft glow in that hue. A Reactive row stays violet; a read-only row stays dashed neutral glass with a neutral glow.
+ */
+const FOCAL_ROW: Record<string, string> = {
+  readOnly: cn(
+    "border-dashed border-fig-generic",
+    QUIET_BODY,
+    "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--muted-foreground)/var(--fig-glow))]",
+  ),
+  activeSet: cn(
+    "border-fig-cyan",
+    CYAN_BODY,
+    "shadow-[inset_3px_0_hsl(var(--fig-cyan)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-cyan)/var(--fig-glow))]",
+  ),
+  observed: cn(
+    "border-info",
+    "bg-[linear-gradient(180deg,hsl(var(--fig-info-fill)),hsl(var(--fig-info-fill)))]",
+    "shadow-[inset_3px_0_hsl(var(--info)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--info)/var(--fig-glow))]",
+  ),
+  reactiveSet: cn(
+    "border-fig-violet",
+    VIOLET_BODY,
+    "shadow-[inset_3px_0_hsl(var(--fig-violet)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_-2px_hsl(var(--fig-violet)/var(--fig-glow))]",
+  ),
+};
+
+/** The entry of the step on screen, inside the focal row: outlined, and its Δ written, in that row's family hue. */
+const CURRENT_ENTRY: Record<string, { chip: string; delta: string }> = {
+  readOnly: { chip: "border-foreground/70", delta: "text-foreground" },
+  activeSet: { chip: "border-fig-cyan", delta: "text-fig-cyan-text" },
+  observed: { chip: "border-info", delta: "text-foreground" },
+  reactiveSet: { chip: "border-fig-violet", delta: "text-fig-violet-text" },
 };
 
 /**
@@ -206,7 +241,7 @@ function LandingMap({
             className={cn(
               "flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-lg border px-2.5 py-2",
               holdsCurrent
-                ? cn("border-fig-cyan bg-card", CYAN_BODY, FOCAL_CYAN, readOnly && "border-dashed")
+                ? cn("bg-card", FOCAL_ROW[guide.family])
                 : readOnly
                 ? "border-dashed border-fig-generic"
                 : items.length === 0
@@ -240,7 +275,7 @@ function LandingMap({
                       className={cn(
                         "inline-flex min-h-10 max-w-full items-center gap-1 rounded-md border px-2 py-1 text-left font-mono text-xs transition-colors motion-reduce:transition-none [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isCurrent
-                          ? cn("border-fig-cyan bg-card text-foreground", REST_SHADOW)
+                          ? cn("bg-card text-foreground", CURRENT_ENTRY[guide.family].chip, REST_SHADOW)
                           : isFuture
                             ? "border-dashed border-fig-generic text-muted-foreground"
                             : cn("border-fig-generic bg-card text-foreground hover:bg-muted", QUIET_BODY, REST_SHADOW),
@@ -248,7 +283,7 @@ function LandingMap({
                     >
                       {isCurrent ? <span aria-hidden>▶</span> : null}
                       {/* Model time is written "Δ 2" (visual-language §3). */}
-                      <span className={cn("shrink-0 rounded px-1 text-xs", isCurrent ? "bg-card/80 text-fig-cyan-text" : "bg-muted text-muted-foreground")}>Δ {l.delta}</span>
+                      <span className={cn("shrink-0 rounded px-1 text-xs", isCurrent ? cn("bg-card/80", CURRENT_ENTRY[guide.family].delta) : "bg-muted text-muted-foreground")}>Δ {l.delta}</span>
                       <span className="min-w-0 break-words">{l.label}</span>
                     </button>
                   );
