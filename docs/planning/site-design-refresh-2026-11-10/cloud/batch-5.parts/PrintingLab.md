@@ -183,3 +183,77 @@ changed" is what the code paints, not what was seen.
   before a reveal. `extra.cjs` takes them only on the current file.
 - Kit parts keep their own look: `CodeTrace`'s active line in @1442, the `SegmentedControl` pills, the fidelity badge
   and the kit `valueStyles` and `comparisonStyles` (the lab now uses only their words and glyphs).
+
+### Closing stage
+
+Commit `8570e524` ("Figures batch 5: PrintingLab closing fixes"). File: `src/components/visuals/PrintingLab.tsx` only. Base
+for every gate run: `36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6`. Rulings applied: R7, R8, R9, R10.
+
+**1. Captures of the batch's file, next to BEFORE.** The BEFORE folder of the batch held only its `index.json` (the
+images were gone), so BEFORE was taken again from the live site (it serves the base): `before-live/` (the capture tool,
+`--states all`, 124 images) and `before-live/extra/` (the operated states the tool does not reach, 28 images: the format
+lab revealed for each example and with a wrong guess checked, the monitor lab revealed and with a `$fmonitor` bench
+checked, the debug case solved and fixed). The batch's file before this stage: `after/` and `after/extra/`, the same
+states. All in `test-results/design-previews/batch-5/PrintingLab/`, 390 and 1440, both themes. Every state has the same
+CSS height before and after the batch (124 tool states and 28 extra states, 0 differ). Looked at: @1442 default 1440
+light, the format lab checked with a wrong guess (1440 dark), and the timeline of the revealed monitor lab at 390
+(light), each next to its BEFORE. Seen: the restyle reads as one figure per state, the rose symptom log is the one lit
+part of @1442, the amber `$monitor` row the lit part of @412's reveal; nothing I saw needed a fix beyond the rulings.
+
+**2. Rulings.**
+
+- R9: the lab's log panels are the plain dark code screen (`bg-code-surface`, the well tint removed), as in the base and
+  as `CodeTrace`'s screen beside them.
+- R10: the focal `$monitor` band keeps a 1 px border; its heavier line is a 1 px outline drawn just inside the border
+  (`outline-1 -outline-offset-2`, solid for the first list, dashed for the second), which takes no layout.
+- R8 and R7: the symptom log keeps its `figure` and `figcaption` (the caption names the figure, so it stays the figure's
+  direct child). The screen, the rose outline, the 1.5 px rose ring, the raise and the glow (the treatment
+  `SubroutineLab` gives its failing log) are on a plain `div` inside the figure, absolutely placed on the figure's own
+  box, behind the caption and the log body (both `relative`), with `data-fig-focus="symptom-log"`. The figure keeps a
+  transparent 1 px border, so the box and its content sit where they sat. No element with words or a role changed.
+- Found while gating (fixed): the first gate run after this change still failed G17 on @1442 (the outline now found,
+  measured 1.00:1, 16 views) and G5 (4 marks at 1.00:1). A pixel probe at 1440 in both themes showed why: with
+  `bg-clip-padding`, hiding the outline's colour leaves the rose ring showing through in its place, so the gate sees no
+  change. `bg-clip-padding` is gone (the screen runs under the outline, as in `SubroutineLab`); the probe then read the
+  dark screen under the hidden outline, and nothing painted changed (the edge pixels are the same rose as before).
+
+**3. The `$monitor` band text at 390.** Measured in the page (scratch Playwright script) for every second-call time,
+`$monitor` and `$fmonitor`, at 390 and 1440: the focal band's text area is 2 px wider than with `border-2`. Which lists
+are cut is the same as before: the 55.5 px bands at 390 (the first list when the second call is at 15 ns, the second at
+45 ns) and the second list at 55 ns (18.5 px at 390, 53.3 px at 1440) are cut; every other band shows its whole list.
+
+**4. Seen and left.** In the dashed focal band, the border's dashes and the inner outline's dashes do not line up (two
+1 px dashed lines on rectangles 2 px apart): at 4× zoom the edge is a doubled, slightly irregular dash; at 1:1 it
+reads as a heavier dashed line. R10 rules out `border-2`, so I left it. The `prints` label of the marker row sits below
+its markers; it does the same in the base.
+
+**Proof.** The batch's jsdom proof (base file against the new file, the same walks) run on the committed file: 12,501
+states, 0 differences (seeded 5,808, format 504, monitor 6,174, debug 15). Vitest again exits 1 on the same unhandled
+"Timeout calling onTaskUpdate"; the 5 proof tests pass. `tests/components/PrintingLab.test.tsx` and
+`tests/components/lazy-mdx-heights.test.ts`: 51 of 51 pass. `eslint --max-warnings 0` on the file: clean.
+`npx tsc --noEmit -p .`: 0 errors.
+
+**Heights** (default state, CSS px, measured in the page and by the capture tool, both themes):
+
+| Embed | 390 | 1440 | Reserved (mobile / desktop) |
+|---|---|---|---|
+| @153 | 1055 | 803 | 1055 / 803 |
+| @412 | 2161 | 1765 | 2161 / 1765 |
+| @1442 | 1300 | 1192 | 1300 / 1192 |
+
+Every captured state (124 tool states and 28 extra states, and the 36 states of @1442 taken again after the last edit)
+has the same height as BEFORE.
+
+**Gate**, each an unmodified run after the last edit (`node scripts/figure-gates.cjs …/index.mdx --base 36a3a3fe… --url
+http://127.0.0.1:3210 --only '<id>'`):
+
+| Embed | Last line | Notes |
+|---|---|---|
+| @153 | `PASS — every required gate passed` | G5 132 texts (min 6.22:1), 68 marks (min 4.25:1); two G14 REVIEW notes "No drawing isolated" (R2) |
+| @412 | `PASS — every required gate passed` | G5 312 texts (min 6.34:1), 36 marks (min 4.43:1); G17 8 views, 0 findings; two G14 REVIEW notes (R2) |
+| @1442 | `PASS — every required gate passed` | G5 8 texts (min 8.57:1), 4 marks (min 3.81:1); G17 16 views, 0 findings; two G14 REVIEW notes (R2) |
+
+**Looked at** (after the change; `close/`, `close/extra/` and `close/F2D_Reusable_Code_and_Parallelism-1442-final/`):
+the before|after sheets of @1442 (dark, and light after the last edit) and @153 (light); @1442's log at 390 in both
+themes; the debug case solved and fixed at 1440 light (the after-the-fix log is the plain screen, the fix timeline's
+band rests); the revealed monitor lab's `$monitor` row at 390 in both themes, and its dashed band at 4×.
