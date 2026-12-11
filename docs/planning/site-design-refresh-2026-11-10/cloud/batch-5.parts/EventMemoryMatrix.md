@@ -168,3 +168,82 @@ exists. Everything under "What changed" is what the code paints, not what was se
   the base report holds for this row, which I did not decode. The time-step bracket has borders only at its sides,
   so a focal-outline measurement there (not reached by the gate's reveal) might come back unmeasured.
 - The axis line uses `border-muted-foreground/50`; the tick labels and the lane labels are unchanged.
+
+### Closing stage (2026-12-10)
+
+Component commit `baf5470a` (`EventMemoryMatrix.tsx` only; the test file is unchanged). Base for every gate run:
+`36a3a3fe`. No lesson, kit, gate, exceptions or baseline file was edited. Machine at each browser job: swap used 9.6 GB,
+memory free 51 to 56%, disk free 16 GB; every job went through `scripts/browser-slot.sh`, one at a time.
+
+**1. AFTER captures of the batch's file, looked at next to BEFORE.** The `before/` folder held only `index.json` (the
+images were pruned), so BEFORE was taken again from the live site, which serves the base.
+
+- Capture tool, `EventMemoryMatrix@887`, 390 and 1440, both themes, `--states all` (default, assumptions open, nine
+  cells selected): BEFORE from the live site into `before-live/F2D_Reusable_Code_and_Parallelism--ipc/`, AFTER of the
+  batch's file (`5c841848`) from the worktree into `after/F2D_Reusable_Code_and_Parallelism--ipc/` with `--compare`;
+  44 captures each, 0 errors.
+- The six revealed states the capture tool never reaches, with the part write-up's scratch script
+  (`test-results/proof-emm/extra.cjs`, still there; it now takes the site from `EMM_URL`): BEFORE in
+  `before-live/extra/`, AFTER in `after/extra/`, 390 and 1440, both themes.
+- Looked at: the two before | after compare sheets (default, dark and light, 390 and 1440); before | after sheets of
+  all six revealed states at 1440 (dark and light side by side); the six revealed states at 390 in each theme.
+- Seen: the asked cell is the one lit cell (cyan, raised, glowing in dark, raised in light); the eleven dashed empty
+  slots read as slots and do not compete with it; revealed cells rest in their verdict hue and the selected one is
+  heavier; the memory mark (span, bracket, instant) is the lit part of the lanes; the run log stays the dark code
+  screen in both themes. One fault: in the waiter lane a wait of 0 ns (`wait (flag)` and `@(ev)` at 50 ns) draws its
+  4 px stub right after the ✓ or ✕ chip, and with the restyle's full-strength outline and rim it read as a bracket,
+  "passed ✓]" and "still blocked ✕]", at both widths and in both themes (item 4). In the base it was a faint
+  `bg-muted` block. The selected outcome card (kit `OutcomeGroups`) is also cyan and outlined in the order-dependent
+  state; that is the kit's look, not changed here.
+
+**2. R8 applied.** Each cell button now sits in a one-cell wrapper (`<div className="relative">` inside the `td`). The
+asked cell's 2.5 px cyan outline is a sibling span of the button in that wrapper (`pointer-events-none absolute
+inset-0 rounded-lg border-[2.5px] border-fig-cyan`), and it carries `data-fig-focus="asked-cell"`, rendered under the
+same condition as before (selected and not revealed). The button keeps every word and attribute; it drops only
+`data-fig-focus` and the 1.5 px cyan ring of its shadow (the span's outline replaces it), and keeps its cyan body, 1 px
+border, lit rim, raise and glow. The outline sits inside the button's box, so the keyboard focus ring outside the box
+is not covered. No layout: the wrapper is a block holding the same full-width button.
+
+**3. and 5. Heights** (CSS px of the visual, capture tool index; reserved by `lazy-mdx-interactives.ts`: mobile 1498,
+desktop 1188).
+
+| State | BEFORE (live) 390 / 1440 | AFTER, batch file 390 / 1440 | Close, final file 390 / 1440 |
+|---|---|---|---|
+| default (both themes) | 1498 / 1188 | 1498 / 1188 | 1498 / 1188 |
+| assumptions open (s01) | 1798 / 1344 | 1798 / 1344 | 1798 / 1344 |
+| a cell selected (s02 to s10) | 1750 to 1798 / 1324 to 1344 | same | same |
+| six revealed states (extra script) | 2446 to 2862 / 1981 to 2118 | equal to BEFORE in all 24 | equal to BEFORE in all 24 |
+
+The default state is 0 px from its reserved height at 390 and 1440 in both themes.
+
+**4. Fixed.** The wait segment of 0 ns keeps its glass fill but takes `border-transparent` and no rim, so it is a faint
+4 px block behind the chip again, as faint as the base's. Longer waits keep the outline and rim. Looked at after the
+fix: the lanes of `wait (flag)` at 50 ns and `@(ev)` at 50 ns at 390, both themes (no bracket); the default state's
+matrix crops at 390 and 1440, both themes (the asked cell's outline drawn inside the cell, cyan, glowing in dark).
+
+**Proof, words and behaviour.** The batch's jsdom proof (`test-results/proof-emm/proof.test.tsx`, base file
+`36a3a3fe` against the final file, the same three configurations, scripted walk and seeded walks) rerun on the
+committed file: 5,820 compared states, 0 differences. One change to the proof: a state line no longer carries the
+element's nesting depth, because the new wrapper puts every cell button one level deeper; elements are still compared
+in document order with their own text and every semantic attribute. Mutant run (three words changed on the base side):
+5,820 of 5,820 states differ.
+
+**Checks on the final file.** `tests/components/EventMemoryMatrix.test.tsx` and `tests/components/lazy-mdx-heights.test.ts`:
+48 of 48 pass. `eslint --max-warnings 0` on the component and its test: clean. `npx tsc --noEmit -p .`: 0 errors (run
+once, after the last edit).
+
+**Close captures** (final file): `close/F2D_Reusable_Code_and_Parallelism--ipc/` (capture tool, 44 captures, 0 errors,
+compare sheets against `before-live/`) and `close/extra/` (the six revealed states, 24 images), under
+`test-results/design-previews/batch-5/EventMemoryMatrix/`.
+
+**Gate**, one unmodified run after the last edit (`node scripts/figure-gates.cjs
+content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx --base 36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6
+--url http://127.0.0.1:3210 --only 'EventMemoryMatrix@887'`):
+
+| Embed | Last line |
+|---|---|
+| EventMemoryMatrix@887 | `PASS — every required gate passed` (G5 188 texts, min 6.01:1, 40 marks, min 4.07:1; G17 16 views, 0 findings) |
+
+The G17 failure of the batch (default focal part has no measurable outline, 8 views) is closed.
+
+**Not done.** Kit requests stay with the lead (R14): the `OutcomeGroups` time stamps (V16) were not touched.
