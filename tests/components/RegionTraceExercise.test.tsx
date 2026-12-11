@@ -161,6 +161,20 @@ describe("RegionTraceExercise, preset f3b-worked-example", () => {
     fireEvent.click(screen.getByRole("button", { name: "Lock in prediction" }));
     expect(screen.getByTestId("variant-outcome")).toHaveTextContent("The pass action prints 5 ACTION q=1");
   });
+
+  it("figure look: the trace row on screen is the one focal part, and none is declared before the reveal", () => {
+    const { container } = render(<RegionTraceExercise />);
+    expect(container.querySelector("section")).toHaveClass("fig-panel");
+    expect(container.querySelectorAll("[data-fig-focus]")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Reveal without predicting" }));
+    const focal = container.querySelectorAll("[data-fig-focus]");
+    expect(focal).toHaveLength(1);
+    expect(focal[0]).toHaveAttribute("data-fig-focus", "trace-row");
+    expect(focal[0]).toHaveClass("border-fig-cyan");
+    expect(focal[0]).toHaveTextContent(`Step ${workedTraceRows()[0].step}: ${REGION_LABELS[workedTraceRows()[0].region]}`);
+    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+    expect(container.querySelector("[data-fig-focus]")).toHaveTextContent(`Step ${workedTraceRows()[1].step}: ${REGION_LABELS[workedTraceRows()[1].region]}`);
+  });
 });
 
 describe("RegionTraceExercise, preset f3b-kata", () => {
@@ -265,5 +279,18 @@ describe("RegionTraceExercise, preset f3b-kata", () => {
     expect(screen.getByRole("button", { name: "Check my answers" })).toBeInTheDocument();
     expect(within(screen.getByRole("group", { name: /^L1: / })).getByRole("button", { name: /^Active$/ })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("radio", { name: "D y=0" })).not.toBeChecked();
+  });
+
+  it("figure look: a pressed region is cyan, a graded line takes its verdict's hue, and the kata declares no focal part", () => {
+    const { container } = render(<RegionTraceExercise preset="f3b-kata" />);
+    expect(container.querySelector("section")).toHaveClass("fig-panel");
+    const l1 = screen.getByRole("group", { name: /^L1: / });
+    const active = within(l1).getByRole("button", { name: /^Active$/ });
+    expect(active).not.toHaveClass("border-fig-cyan");
+    fireEvent.click(active);
+    expect(within(l1).getByRole("button", { name: /Active$/ })).toHaveClass("border-fig-cyan");
+    fireEvent.click(screen.getByRole("button", { name: "Check my answers" }));
+    expect(screen.getByRole("group", { name: /^L1: / })).toHaveClass("border-fig-rose");
+    expect(container.querySelectorAll("[data-fig-focus]")).toHaveLength(0);
   });
 });
