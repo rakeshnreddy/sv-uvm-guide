@@ -140,7 +140,7 @@ const focalQuiet =
   "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
 /** The same outline, ring, raise and glow around a dark code screen (the screen itself keeps its colours). */
 const focalScreen =
-  "border-fig-generic shadow-[0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+  "border-fig-generic shadow-[0_0_0_2px_hsl(var(--card)),0_0_0_3.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
 /** The value that crosses the scopes: a multi-bit value (indigo) at full strength, raised, with a 1.5 px ring and a glow. */
 const focalValue =
   "border-fig-indigo bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-indigo)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-indigo)/calc(var(--fig-glow)*0.6))]";
@@ -951,7 +951,8 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
           );
         })}
         {/* The cursor: now, on every ruler, in the cursor's cyan. */}
-        <line x1={marker} y1={10} x2={marker} y2={128} className="stroke-fig-cyan" strokeWidth={2} />
+        {/* Gaps where the cursor crosses the tick-label bands (rows at y 28 and 74, labels 15 below): the cursor never strikes through a number. */}
+        <line x1={marker} y1={10} x2={marker} y2={128} className="stroke-fig-cyan" strokeWidth={2} strokeDasharray="24 13 33 13 35" />
         <circle cx={marker} cy={28} r={4} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
         <circle cx={marker} cy={74} r={4} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
         <text x={marker} y={8} fontSize="9" textAnchor={pastMiddle ? "end" : "start"} fill="currentColor" fontWeight="600" data-testid="now-label">
