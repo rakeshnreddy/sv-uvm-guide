@@ -305,3 +305,79 @@ swap used 9.9 GB and 53 to 57% memory free before each:
 
 **Not done.** Kit requests and other follow-ups stay with the lead (R14: V26's ▲ override, V28, the gate change for
 text clipped by a scroller). The inout-row case above is open.
+
+### Closing review fixes (2026-12-10)
+
+Commit `87742e46` ("Figures batch 5: SubroutineLab closing review fixes"), one file:
+`src/components/visuals/SubroutineLab.tsx`, the copies diagram (`DirectionsDiagram`) only.
+
+**The fault** (closing review, @604, return step with the lesson's directions, 390 and 1440, both themes). Reproduced on
+the captures before the edit: both cyan copy-out arrowheads sat on the "co" of their own "copy out at the return"; at
+390 that label (9.67 em of Plex Sans at 12.4 units: 119.8 units) was wider than the 112-unit gap and crossed the caller
+box's right border and the task box's left border by 3.9 units each; the output row's "copy out at the return" and the
+inout row's "copy in at the call" stacked with no room between them.
+
+**What changed** (paint and layout inside the same svg; no word, attribute or behaviour; svg height unchanged: 195.7 px
+at 390, 247.0 px at 1440 in every step measured):
+
+- Arrowheads are 8 by 6 units (× k) in user space (`markerUnits="userSpaceOnUse"`), for the quiet and the lit arrow
+  alike. They were 8 marker units × the stroke: 16 by 16 units on a lit arrow, 12 by 12 on a quiet one.
+- Fixed slots, from the row's middle, in units × k: a row's first arrow (a copy-in, or an output's copy-out) at -3.5
+  under its label at -8.5; an inout's copy-out arrow at +3.5 with its label at +13.8; the label under a row's first
+  arrow ("never copied back", "no copy out yet", an output's "copy out at the return") at +9.5, so an output's label
+  changes in place on the return. Each label clears an arrowhead by 2 units × k (Plex Sans: ascender 0.74 em,
+  x-height 0.53 em, descender 0.2 em, measured in the page).
+- The gap between the boxes is `max(112, 9.7 × small + 8)` units: 112 (the base geometry) at 1440, 128.2 at 390, where
+  both boxes are 179.9 units wide instead of 188. Their contents (13-unit mono, at most "output b = 40") fit with room.
+
+**Measured after the edit** (svg units, from `getBBox` and the line and marker attributes at the return step, ink from
+the font metrics above; scratch script, not committed):
+
+| | 390 | 1440 |
+|---|---|---|
+| "copy out at the return" to the box borders | 4.2 / 4.2 (was -3.9 / -3.9) | 7.6 / 7.6 |
+| output row: arrowhead bottom to the label's x-height | 5.8 | 4.7 |
+| inout row: copy-out arrowhead bottom to the label's x-height | 2.5 | 2.0 |
+| output's "copy out at the return" to the inout's "copy in at the call" (ink) | 8.2 | 6.6 |
+| the same two, font boxes in CSS px (the reviewer's measure) | 3.9 px apart (was 0.5) | 3.5 px apart (was -0.5) |
+
+Before the return, "no copy out yet" of the output row and the next row's "copy in at the call" are 8.2 / 6.6 units
+apart (ink). Not measured on a page, from the slots alone: an inout row followed by an input or inout row (not the
+lesson's directions) now leaves 2.3 units × k of ink between the inout's "copy out at the return" and the next
+"copy in at the call"; with the earlier slots they overlapped.
+
+**Looked at** (captures in `test-results/design-previews/batch-5/SubroutineLab/close2/ret/`, every Next step at 390 and
+1440, both themes, and the return step scrolled at 390): the return step at 1440 dark and light and at 390 dark and
+light (unscrolled and scrolled): heads clear of the labels, the label inside the gap; the copy-in step (Next 2) at 390
+dark and 1440 light: the lit copy-in label sits above its trace band; Next 1 at 390 light (caller box alone, narrower).
+The default state of @604 does not show the diagram; the default sheet (`close2/defaults/`) was looked at.
+
+**Proof.** jsdom, the committed head (`9d821ab0`) beside the new file, same actions as the closing stage's proof:
+lifetime mode (28 states) and directions mode over 2 presets × 1 or 2 calls × 4 formals × 5 directions (1,360 states):
+0 differences. Mutant (one word changed in a copy): caught at the first return step. The scratch test was removed from
+`tests/`.
+
+**Unit tests, lint, types.** `tests/components/SubroutineLab.test.tsx` and `tests/components/lazy-mdx-heights.test.ts`:
+184 of 184 pass. eslint on the file: clean. `npx tsc --noEmit -p .`: exit 0.
+
+**Heights.** Default state, capture tool index (`close2/defaults/index.json`), both themes equal, 390 / 1440: @321
+1319 / 1007, @365 2912 / 2145, @482 1218 / 940, @604 2097 / 1435, @636 1112 / 810, @1434 3409 / 2485: 0 px from the
+reserves in `lazy-mdx-interactives.ts`.
+
+**Gates** (`node scripts/figure-gates.cjs content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx
+--base 36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6 --url http://127.0.0.1:3210 --only 'SubroutineLab@<line>'`), one run per
+embed on the committed file, one at a time through `scripts/browser-slot.sh`, swap used 9.7 GB and 41 to 60% memory
+free before each:
+
+| Embed | Last line | Notes |
+|---|---|---|
+| @321 | `PASS — every required gate passed` | two G14 REVIEW notes (R2) |
+| @365 | `PASS — every required gate passed` | two G14 REVIEW notes (R2) |
+| @482 | `FAIL — 1 of 11 gates failed` | G5: 224 texts (min 5.81:1), 24 marks (min 5.87:1), 0 below floor, 16 unmeasured: the recursion table's last columns at 390, accepted under R3 above (the edit does not touch the table); two G14 REVIEW notes (R2) |
+| @604 | `FAIL — 1 of 11 gates failed` | G5: 100 texts (min 5.78:1), 40 marks (min 6.51:1), 0 below floor, 2 unmeasured: "Task: not running" at 390, both themes. Before the edit the gate sampled it at 1.95 and 2.45:1; the task box now starts 8 units further right at 390 (324.1), so the whole title is in the part the scroller cuts off and the gate no longer samples it at all. Accepted under R3 above. G6: 0 phone texts under 11 px; G17 pass |
+| @636 | `PASS — every required gate passed` | two G14 REVIEW notes (R2) |
+| @1434 | `PASS — every required gate passed` | two G14 REVIEW notes (R2) |
+
+Not looked at after the edit: "Task: not running" with the frame scrolled at 390 (the closing stage measured it at
+14.81 and 15.25:1 when scrolled, 8 units further left). With the frame scrolled at the return step, "Task: show_dirs
+(automatic)" is fully visible on the well.
