@@ -144,3 +144,51 @@ pointer cell has the same edge, carries `data-fig-focus="load-pointer"`, and is 
 - No preset holds a z word, so the dashed amber cell was not seen rendered.
 - The 768 and 1280 bands were not measured.
 - Kit parts the lab shows keep their old look: `SegmentedControl` and the frame's fidelity badge and disclosure.
+
+### Closing stage (2026-12-10)
+
+Component commit `a8b78f5b` (`ReadmemLoader.tsx` and its test). Base for the gate run: `36a3a3fe`. No lesson, kit,
+gate, exceptions or baseline file was edited. Machine at each browser job: swap used 10.1 GB, memory free 59 to 63%, disk
+free 14 to 15 GB; every job went through `scripts/browser-slot.sh`, one at a time.
+
+**R4 applied (V3).** "Check my prediction" returns to the filled `bg-primary` button; its class string is now the
+base's, character for character (`bg-primary`, `text-primary-foreground`, `hover:bg-primary/90`). PrintingLab draws its
+own "Check my prediction" on the same page with the same fill and text colour, but with `px-4` and `font-semibold`
+where this button has `px-3` and `font-medium`, as in the base. I kept the base's padding and weight, because the hard
+rules allow paint only and a wider button could wrap the row at 390; the two buttons now share one look (filled
+primary) and differ by 4 px of padding and one weight step. Not changed: "Clear picks", "Reveal without predicting" and
+the step buttons stay the neutral glass buttons the batch made them (R4 names only this control); the lead may want them
+back to the base's `bg-muted`.
+
+**Unit test.** "marks the pointer and picked cells with a 2 px accent edge" now also expects "Check my prediction" to
+have `bg-primary` and `text-primary-foreground`. No expectation was removed.
+
+**Proof, words and behaviour.** A scratch jsdom test (not committed) rendered the batch-head file (`f62abae7`) beside
+the new one with the embed's props (none) and compared, after every action, every element's tag, own text and every
+attribute except `class`, `style` and `data-fig-*` (ids normalised), live input, select, details and button state, the
+whole text, and where each tree's own focus is. Ten seeded walks of 120 actions (clicks, keys, slider, file select),
+biased toward Reveal, Check and the step buttons: 1,210 states, **0 differences**. The same run's check (a word changed
+in the head copies, "Check my prediction" to "Check my predictions" here) reported 2,070 differences over the six
+configurations it walks.
+
+**AFTER captures** (`test-results/design-previews/batch-5/ReadmemLoader/close/`, not committed; a scratch Playwright
+script on the dev server): the default state at 390 (2x) and 1440, both themes. No BEFORE was retaken.
+
+**Looked at:** the whole default frame at 1440 dark and light, and the prediction panel with its buttons at 390 dark and
+light. Seen: "Check my prediction" is the filled primary button (light cyan with dark text in dark mode, deep teal with
+white text in light), the one filled button in the panel; "Clear picks" (disabled) and "Reveal without predicting" are
+quiet neutral buttons beside it; the memory well, the X cells and the two code screens are as the batch left them.
+
+**Heights** (CSS px of the frame; reserved: 1310 mobile, 776 desktop): default 1310 at 390 and 776 at 1440, in both
+themes, exactly on the reserve. Operated states were not measured again: the change is the button's fill and text colour
+only (the class string is the base's, so its box is the base's).
+
+**Gate** (`node scripts/figure-gates.cjs content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/index.mdx
+--base 36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6 --url http://127.0.0.1:3210 --only 'ReadmemLoader@940'`, an unmodified
+run after the last edit, first try, 31 s; log in `test-results/close-c3/logs/`, not committed):
+
+- **@940:** `PASS — every required gate passed`. G2 0 differences, G5 288 texts (min 5.38:1) and 204 marks (min 4.01:1),
+  G6, G7, G11 to G17 PASS (G17: the pointer cell's outline is measured, 8 views).
+
+**Checks.** `tests/components/ReadmemLoader.test.tsx` 25 of 25 and `lazy-mdx-heights` 28 of 28 pass. `eslint
+--max-warnings 0` on my files: clean. `npx tsc --noEmit -p .`: exit 0, no output (run once, after the gates).
