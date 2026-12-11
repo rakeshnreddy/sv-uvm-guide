@@ -162,3 +162,62 @@ None was run. The task named no embeds for this part. The two `IpcSmellClinic` e
   longer names could still place a label on a line of another edge. The label halo keeps it legible.
 - The capture tool's `--states all` sets were not retaken for this part. The `head-before`/`r3` element pairs cover
   the states that draw the graph.
+
+### Closing stage (2026-12-10)
+
+Commit `bebf6609` (`src/components/visuals/ipc/WaitForGraph.tsx` only; `IpcSmellClinic` was not edited). Base for every
+gate run: `36a3a3fe`. Machine at each browser job: swap used 10.1 GB, memory free 57 to 64%, disk free 14 to 15 GB;
+every job went through `scripts/browser-slot.sh`, one at a time.
+
+**R12 applied (V4).** The figure's screen is opaque: `bg-card` under the well tint, which is now a flat background
+image (`bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))]`) instead of a translucent background colour.
+In light mode the well tint is almost clear, so the drawing sits on the white card, not on the amber prediction card
+of `IpcSmellClinic`; in dark mode it is the well over the dark card. Border, inset shadow, padding and the user's ring
+(`className`) are unchanged.
+
+**R12 applied (V27).** When the label search finds no free spot, the fallback now clamps y to the box as well as x
+(`h / 2 + 1` to `height - h / 2 - 1`). In every graph the lessons reach, the search finds a spot, so no label moved: the
+proof below compares every SVG attribute, the label `x` and `y` included.
+
+**Proof, words and behaviour.** A scratch jsdom test (not committed) rendered `IpcSmellClinic` twice, once importing
+the batch-head part (`f62abae7`) and once the new one, in the three embed modes, and compared after every action every
+element's tag, own text and every attribute except `class`, `style` and `data-fig-*` (ids normalised; geometry
+attributes compared as they are), live control state, the whole text and each tree's own focus. Ten seeded walks of 120
+actions per mode, with timer advances for playback: 3,630 states, a wait-for graph on screen in 880 of them, **0
+differences**. The run's check (three words changed in the head copies, "held by*" to "held by" in this part) reported
+2,070 differences over all six configurations walked.
+
+**AFTER captures** (`test-results/design-previews/batch-5/WaitForGraph/close/`, not committed; a scratch Playwright
+script on the dev server, 390 at 2x and 1440, both themes): `IpcSmellClinic` @562 after "Hangs: both processes stay
+blocked forever" was locked in, at t = 0 ns (no cycle) and at the end (cycle closed at t = 5 ns); @581 in the two rounds
+that draw the graph in the page's first order (round 2, the circular wait; round 5, the leaked key), each after
+"Reveal". No BEFORE was retaken.
+
+**Looked at:** @562 at the end at 1440 light and dark (the whole result card); @581 rounds 2 and 5 at 1440 light and
+dark; @562 at t = 0 at 390 light; @581 round 5 at 390 light and round 2 at 390 dark. Seen: in light mode the graph now
+sits on a white surface inside the warm prediction card, as it did before the batch; the rose cycle, its glow and the
+neutral nodes are unchanged; at t = 0 the graph has only the neutral nodes on white with the user's neutral ring; in dark
+mode the screen is the well on the dark card. Every edge label sits beside its line, inside the box, at both widths.
+
+**Heights.** The part has no default state of its own. Frame heights of `IpcSmellClinic` (CSS px; reserved: deadlock
+1298 / 997, triage 1227 / 864, kata 1363 / 1065, mobile / desktop): default @562 1298 / 997, @581 1227 / 864, @1187
+1363 / 1065 in both themes, each exactly on its reserve. Operated @562: 2881 / 2047 at t = 0 and 3033 / 2067 at the end,
+equal in both themes. The figure's own height was not measured separately; the change is a background and a fallback
+that no reached graph uses, and the proof found every SVG attribute equal.
+
+**Gate** (`node scripts/figure-gates.cjs content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx
+--base 36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6 --url http://127.0.0.1:3210 --only '<id>'`, unmodified runs after the
+last edit, first try, 27 to 28 s each; logs in `test-results/close-c3/logs/`, not committed):
+
+- **IpcSmellClinic@562:** `FAIL — 1 of 11 gates failed`. G14 first drawing pixels 0.00% changed (floor 5.5%), dark and
+  light: the unchanged shared `ProcessLanes`, accepted by ruling R1. G2 0 differences, G5 88 texts (min 6.09:1) and 92
+  marks (min 3.22:1), G17 PASS (8 views), G6, G7 and the rest PASS.
+- **IpcSmellClinic@581:** `FAIL — 1 of 11 gates failed`. G14 first drawing pixels 0.00% changed, dark and light (R1).
+  G2 0 differences, G5 100 texts (min 5.95:1) and 56 marks (min 3.22:1), G17 PASS (16 views), the rest PASS.
+- **IpcSmellClinic@1187:** `PASS — every required gate passed`, with the two G14 REVIEW notes "No drawing isolated in
+  the default state or after the first reveal" (R2). It does not draw the graph.
+
+Same results as the wrap job's record for these three embeds.
+
+**Checks.** `tests/components/IpcSmellClinic.test.tsx` 12 of 12 and `lazy-mdx-heights` 28 of 28 pass. `eslint
+--max-warnings 0` on the part: clean. `npx tsc --noEmit -p .`: exit 0, no output (run once, after the gates).
