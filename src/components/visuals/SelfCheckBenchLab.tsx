@@ -429,7 +429,7 @@ function LogPanel({ lines, label = "Simulation log", shownPane, focal = false }:
   }, [count, shownPane]);
   return (
     <div className={cn("min-w-0 rounded-xl border text-code-foreground", focal ? "relative isolate border-transparent" : "overflow-hidden border-border/70 bg-code-surface")}>
-      {focal ? <div className={cn("pointer-events-none absolute -inset-px -z-10 rounded-xl border", focalLog)} data-fig-focus="symptom-log" /> : null}
+      {focal ? <div className={cn("pointer-events-none absolute inset-0 -z-10 rounded-xl border", focalLog)} data-fig-focus="symptom-log" /> : null}
       <p className="border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</p>
       <div
         ref={ref}
@@ -971,8 +971,9 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
           </li>
         ))}
       </ul>
-      <div className="relative isolate">
-        <div className={cn("pointer-events-none absolute -inset-1.5 -z-10 rounded-2xl border", focalPlate)} data-fig-focus="matrix" />
+      {/* The wrapper reaches 6 px past the matrix on every side (margins cancel the padding, so nothing moves) and holds the plate. */}
+      <div className="relative isolate -mx-1.5 -mb-1.5 !mt-2.5 px-1.5 pb-1.5 pt-1.5">
+        <div className={cn("pointer-events-none absolute inset-0 -z-10 rounded-2xl border", focalPlate)} data-fig-focus="matrix" />
         <MutationMatrix
           label={`Tests against mutants${holdCheck ? ", with the kata's hold check" : ""}`}
           rows={rows}
