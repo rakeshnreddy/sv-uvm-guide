@@ -162,18 +162,32 @@ describe("RegionTraceExercise, preset f3b-worked-example", () => {
     expect(screen.getByTestId("variant-outcome")).toHaveTextContent("The pass action prints 5 ACTION q=1");
   });
 
-  it("figure look: the trace row on screen is the one focal part, and none is declared before the reveal", () => {
+  it("figure look: the ladder's current rung is the one focal part, the step card rests, and none is declared before the reveal", () => {
     const { container } = render(<RegionTraceExercise />);
     expect(container.querySelector("section")).toHaveClass("fig-panel");
     expect(container.querySelectorAll("[data-fig-focus]")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Check my order" })).toHaveClass("bg-primary", "text-primary-foreground");
     fireEvent.click(screen.getByRole("button", { name: "Reveal without predicting" }));
-    const focal = container.querySelectorAll("[data-fig-focus]");
-    expect(focal).toHaveLength(1);
-    expect(focal[0]).toHaveAttribute("data-fig-focus", "trace-row");
-    expect(focal[0]).toHaveClass("border-fig-cyan");
-    expect(focal[0]).toHaveTextContent(`Step ${workedTraceRows()[0].step}: ${REGION_LABELS[workedTraceRows()[0].region]}`);
-    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
-    expect(container.querySelector("[data-fig-focus]")).toHaveTextContent(`Step ${workedTraceRows()[1].step}: ${REGION_LABELS[workedTraceRows()[1].region]}`);
+    const rows = workedTraceRows();
+    const focalRung = () => {
+      const focal = container.querySelectorAll("[data-fig-focus]");
+      expect(focal).toHaveLength(1);
+      expect(focal[0].tagName.toLowerCase()).toBe("g");
+      expect(focal[0]).toHaveAttribute("data-fig-focus", "ladder-rung");
+      return focal[0].getAttribute("aria-label") ?? "";
+    };
+    expect(focalRung()).toMatch(new RegExp(`^${REGION_LABELS[rows[0].region]}: .*, executing now$`));
+    // The step card is a readout at rest: the standard frame, no cyan outline.
+    const card = screen.getByText(`Step ${rows[0].step}: ${REGION_LABELS[rows[0].region]}`).parentElement as HTMLElement;
+    expect(card).toHaveClass("border-border");
+    expect(card).not.toHaveClass("border-fig-cyan");
+    expect(card).not.toHaveAttribute("data-fig-focus");
+    // The declaration follows the rung as the trace steps, forward and back.
+    const changes = rows.findIndex((r) => r.region !== rows[0].region);
+    for (let i = 0; i < changes; i++) fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+    expect(focalRung()).toMatch(new RegExp(`^${REGION_LABELS[rows[changes].region]}: .*, executing now$`));
+    fireEvent.click(screen.getByRole("button", { name: "Previous step" }));
+    expect(focalRung()).toMatch(new RegExp(`^${REGION_LABELS[rows[changes - 1].region]}: .*, executing now$`));
   });
 });
 

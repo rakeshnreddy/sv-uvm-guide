@@ -58,10 +58,11 @@ export interface RegionTraceExerciseProps {
 
 // ---------------------------------------------------------------------------
 // Figure look (DESIGN.md section 14): quiet glass around the exercise, lit objects inside it, one focal part. In the
-// worked example that is the trace row on screen (the step card), which the ladder's lit rung mirrors; the kata is a
-// worksheet of six equal lines and declares none (its pressed region toggles carry the active state). Paint only: no
-// class here adds a border, padding, margin or text size, so no box changes size. Code, logs and the step excerpt
-// stay the dark code screen in both themes.
+// worked example that is the ladder's current rung, the part the lesson's words point at ("watch which rung of the
+// region ladder each row runs on"); the step card that reads the row out rests beside it. The kata is a worksheet of six
+// equal lines and declares none (its pressed region toggles carry the active state). Paint only: no class here adds a
+// border, padding, margin or text size, so no box changes size. Code, logs and the step excerpt stay the dark code
+// screen in both themes. Action buttons are controls, not figure objects: "Check …" is the filled primary button.
 // ---------------------------------------------------------------------------
 
 /** An object at rest: the lit rim and a soft shadow (offset 3). */
@@ -75,12 +76,15 @@ const well = "bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--f
 /** The dark code screens (the logs) stay the code screen in both themes; they rest on the stage. */
 const codeScreen = "rounded-xl border border-code-border bg-code-surface shadow-[0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 /**
- * The focal part of the worked example: the trace row on screen. Cyan, because it is the step executing now (the
- * ladder draws its current rung in the same cyan). Full body strength, a cyan outline with a 1.5 px cyan frame inside it
- * (2.5 px in all, drawn as a shadow so the card keeps its size), raised (offset 7), with the glow.
+ * The step card (the trace row on screen) is a readout at rest: the standard frame, no rise and no glow. Its cyan is one
+ * thin accent edge on the left, drawn as an inset shadow so the card keeps its size, like the code line's thin mark.
  */
-const focalCard =
-  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_0_0_1.5px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]";
+const stepCard = cn("border-border bg-card", quietBody, "shadow-[inset_2px_0_hsl(var(--fig-cyan)),inset_0_1px_hsl(var(--fig-obj-highlight))]");
+/**
+ * The ladder's rung that is executing now carries the focal declaration. The shared ladder already lights it (cyan, raised,
+ * glowing) and names it "executing now"; it declares no focal part itself, so its user marks that rung.
+ */
+const CURRENT_RUNG = 'g[aria-label$=", executing now"]';
 /** A pressed region toggle (active, so cyan): the cyan outline and a 1 px frame, the cyan body at rest (40%), no glow. */
 const pressedToggle =
   "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
@@ -99,9 +103,9 @@ const secondaryButton = cn(
   quietBody,
   rim,
 );
-/** The one primary action, a lit cyan object; its outline is an inset shadow, so the button keeps the size it had with no border. */
+/** The one filled accent button of a view (a control, not a figure object). */
 const primaryButton =
-  "inline-flex min-h-10 items-center justify-center rounded-lg bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] px-4 py-2 text-sm font-medium text-foreground shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+  "inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 const textButton =
   "inline-flex min-h-10 items-center rounded-md px-2 text-sm text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 /** The shared primitives size some buttons below 40 px (segments): size them for touch from here. */
@@ -200,6 +204,13 @@ function TraceScrubber({ onAnnounce }: { onAnnounce: (text: string) => void }) {
   };
   const listing = useMemo(() => workedExampleListing(), []);
   const excerpt = useMemo(() => listingExcerpt(listing, row.codeKey, row.contextKeys), [listing, row]);
+  /** The focal declaration follows the ladder's current rung (a figure marker only: no word, role or name changes). */
+  const ladderRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const rung = ladderRef.current?.querySelector(CURRENT_RUNG);
+    rung?.setAttribute("data-fig-focus", "ladder-rung");
+    return () => rung?.removeAttribute("data-fig-focus");
+  }, [row.region]);
   return (
     <section aria-labelledby={`${uid}-rte-trace-title`} className="space-y-3">
       <h4 id={`${uid}-rte-trace-title`} className={sectionTitle}>
@@ -230,7 +241,7 @@ function TraceScrubber({ onAnnounce }: { onAnnounce: (text: string) => void }) {
           aria-valuetext={traceRowSummary(row)}
           className="h-10 w-full cursor-pointer accent-[hsl(var(--fig-cyan))]"
         />
-        <div className={cn("rounded-lg border p-3", focalCard)} data-fig-focus="trace-row">
+        <div className={cn("rounded-lg border p-3", stepCard)}>
           <p className="text-sm font-medium text-foreground">
             Step {row.step}: {REGION_LABELS[row.region]}
           </p>
@@ -261,7 +272,7 @@ function TraceScrubber({ onAnnounce }: { onAnnounce: (text: string) => void }) {
         {/* Wide screens: the whole listing beside the ladder. Below lg the excerpt above stands in for it. */}
         <Listing lines={listing} label="tb_top.sv, with the current step's line marked" activeKey={row.codeKey} contextKeys={row.contextKeys} className="hidden lg:block" />
         <div className="space-y-3">
-          <div className={cn("overflow-hidden rounded-xl border border-border p-2", well)}>
+          <div ref={ladderRef} className={cn("overflow-hidden rounded-xl border border-border p-2", well)}>
             <RegionLadder currentRegion={row.region} title={`${SLOT_LABEL}, trace step ${row.step}`} />
           </div>
           <LogPanel lines={logSoFar} label="Log so far" />
