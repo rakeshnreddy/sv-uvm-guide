@@ -87,10 +87,16 @@ const VERDICT_BODY: Readonly<Record<CellVerdict, { rest: string; full: string; r
 };
 /**
  * The cell the prediction asks about, before its reveal: the focal part of the matrix. Cyan (active) at full
- * strength, a 2.5 px outline (1 px border and a 1.5 px ring), raised (shadow offset 7) and glowing.
+ * strength, raised (shadow offset 7) and glowing. Its 2.5 px outline is `askedOutline`, drawn over the cell.
  */
 const askedCell =
-  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-cyan)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.7))]";
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.7))]";
+/**
+ * The asked cell's 2.5 px cyan outline. It sits in the cell's one-cell wrapper, over the cell button and inside its
+ * box (so the focus ring outside the button stays clear), takes no clicks and no layout, and carries the focal
+ * declaration: a mark inside a button is not a figure mark, so the outline is a sibling of the button.
+ */
+const askedOutline = "pointer-events-none absolute inset-0 rounded-lg border-[2.5px] border-fig-cyan";
 /** A cell not revealed yet: an empty slot, recessed, with a dashed outline. */
 const emptySlot = "border-dashed border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
 const buttonClass =
@@ -202,59 +208,62 @@ function Matrix({ matrix, revealed, selected, onSelect, refs }: MatrixProps) {
               const predicted = reveal && reveal !== "skipped" ? reveal : undefined;
               return (
                 <td key={key} className="p-0">
-                  <button
-                    type="button"
-                    ref={(el) => {
-                      refs.current[key] = el;
-                    }}
-                    tabIndex={active === key ? 0 : -1}
-                    onFocus={() => setActive(key)}
-                    aria-current={isSelected ? "true" : undefined}
-                    aria-label={`${WAIT_FORM_INFO[cell.form].waitCode}, ${WAITER_START_LABELS[cell.waiterStart]}: ${cellStatusText(cell, reveal)}`}
-                    onClick={() => onSelect(cell.form, cell.waiterStart)}
-                    onKeyDown={(e) => move(ri, ci, e)}
-                    data-fig-focus={isSelected && !reveal ? "asked-cell" : undefined}
-                    className={cn(
-                      "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1.5 text-center text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                      // Not revealed: an empty slot (dashed, recessed). Revealed: a lit object in its verdict's hue,
-                      // at rest (40%). The current cell is raised with a 2.5 px outline: cyan before its reveal (the
-                      // asked cell, the matrix's focal part), its verdict's hue at full strength after.
-                      reveal
-                        ? cn(
-                            "text-foreground",
-                            isSelected
-                              ? cn(VERDICT_BODY[cell.verdict].full, VERDICT_BODY[cell.verdict].ring)
-                              : cn(VERDICT_BODY[cell.verdict].rest, rim),
-                          )
-                        : isSelected
-                          ? cn("text-foreground", askedCell)
-                          : cn("text-muted-foreground", emptySlot),
-                    )}
-                  >
-                    {reveal ? (
-                      <>
-                        <span aria-hidden className={cn("text-sm leading-none", VERDICT_BODY[cell.verdict].text)}>
-                          {VERDICT_ICONS[cell.verdict]}
-                        </span>
-                        <span className="leading-tight">{VERDICT_LABELS[cell.verdict]}</span>
-                        {predicted ? (
-                          <span
-                            aria-hidden
-                            className={cn("leading-tight", predicted === cell.verdict ? "text-fig-emerald-text" : "text-fig-rose-text")}
-                          >
-                            {predicted === cell.verdict ? "✓ predicted" : "✕ predicted"}
+                  {/* A one-cell wrapper, so the asked cell's focal outline can be drawn over the button. */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      ref={(el) => {
+                        refs.current[key] = el;
+                      }}
+                      tabIndex={active === key ? 0 : -1}
+                      onFocus={() => setActive(key)}
+                      aria-current={isSelected ? "true" : undefined}
+                      aria-label={`${WAIT_FORM_INFO[cell.form].waitCode}, ${WAITER_START_LABELS[cell.waiterStart]}: ${cellStatusText(cell, reveal)}`}
+                      onClick={() => onSelect(cell.form, cell.waiterStart)}
+                      onKeyDown={(e) => move(ri, ci, e)}
+                      className={cn(
+                        "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1.5 text-center text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                        // Not revealed: an empty slot (dashed, recessed). Revealed: a lit object in its verdict's hue,
+                        // at rest (40%). The current cell is raised with a 2.5 px outline: cyan before its reveal (the
+                        // asked cell, the matrix's focal part), its verdict's hue at full strength after.
+                        reveal
+                          ? cn(
+                              "text-foreground",
+                              isSelected
+                                ? cn(VERDICT_BODY[cell.verdict].full, VERDICT_BODY[cell.verdict].ring)
+                                : cn(VERDICT_BODY[cell.verdict].rest, rim),
+                            )
+                          : isSelected
+                            ? cn("text-foreground", askedCell)
+                            : cn("text-muted-foreground", emptySlot),
+                      )}
+                    >
+                      {reveal ? (
+                        <>
+                          <span aria-hidden className={cn("text-sm leading-none", VERDICT_BODY[cell.verdict].text)}>
+                            {VERDICT_ICONS[cell.verdict]}
                           </span>
-                        ) : null}
-                      </>
-                    ) : (
-                      <>
-                        <span aria-hidden className="text-sm leading-none">
-                          ?
-                        </span>
-                        <span className="leading-tight">Predict</span>
-                      </>
-                    )}
-                  </button>
+                          <span className="leading-tight">{VERDICT_LABELS[cell.verdict]}</span>
+                          {predicted ? (
+                            <span
+                              aria-hidden
+                              className={cn("leading-tight", predicted === cell.verdict ? "text-fig-emerald-text" : "text-fig-rose-text")}
+                            >
+                              {predicted === cell.verdict ? "✓ predicted" : "✕ predicted"}
+                            </span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <>
+                          <span aria-hidden className="text-sm leading-none">
+                            ?
+                          </span>
+                          <span className="leading-tight">Predict</span>
+                        </>
+                      )}
+                    </button>
+                    {isSelected && !reveal ? <span data-fig-focus="asked-cell" className={askedOutline} /> : null}
+                  </div>
                 </td>
               );
             })}
@@ -374,8 +383,12 @@ function Segment({ from, to, end, kind }: { from: number; to: number; end: numbe
   return kind === "sleep" ? (
     <span className="absolute top-1/2 border-t-2 border-dashed border-muted-foreground" style={{ left: pct(from, end), width }} />
   ) : (
-    // Blocked in the wait: a part with no role, neutral glass with its rim.
-    <span className={cn("absolute inset-y-1 rounded-sm border", glass, rim)} style={{ left: pct(from, end), width: `calc(${width} + 4px)` }} />
+    // Blocked in the wait: a part with no role, neutral glass with its rim. A wait of 0 ns is only the 4 px stub:
+    // glass with no outline and no rim, so it does not read as a bracket after the ✓ or ✕ beside it.
+    <span
+      className={cn("absolute inset-y-1 rounded-sm border", glass, to <= from ? "border-transparent" : rim)}
+      style={{ left: pct(from, end), width: `calc(${width} + 4px)` }}
+    />
   );
 }
 
