@@ -2096,10 +2096,410 @@ them: 1 fault and 27 minor. The fault was fixed and checked closed. Several mino
   diff, a unit test and a fresh probe, not by a walk; forced colours and print were not tried; the 768 and 1280 bands
   were not measured.
 
+## Closing stage (2026-12-10)
+
+The lead ruled on the open questions of this write-up (R1 to R14, below). Six closing jobs carried the rulings out, each
+in its own component's files; an independent review then looked at the result on rendered pages (10 findings, numbered
+C1 to C10 here: 1 fault, 9 minor); one fix round closed the fault, and a checker who had not made the fix confirmed it
+on a fresh capture. This wrap job ran the gate once more on every embed, ran the checks and wrote this section. Same
+worktree and branch (`figures/batch-5`), base `36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6`, dev server on port 3210; head
+before this write-up `efea77ed`. **The gate record in this section replaces the one under Result**, and "Still open
+after the closing stage" below replaces "Gate failures left" and "Still open" above, which are kept as written.
+
+### The lead's rulings
+
+As given to the closing stage:
+
+```text
+R1. G14 'first drawing pixels 0.00% changed' where the unchanged drawing is the diagram kit or a shared part already
+    released in the new look (ProcessLanes in IpcSmellClinic and MailboxSemaphoreGame, RegionLadder in
+    RegionTraceExercise @1049, the kit BlockDiagram in FileReadCursorVisualizer @1382): accepted, as batch 4b's lead
+    accepted the kit StepWaveform. Do not change a component to satisfy it.
+R2. G14 REVIEW notes 'No drawing isolated in the default state or after the first reveal': accepted.
+R3. G5 on SubroutineLab @482 and @604 (text behind the base's scrollers at 390): accepted only if the same gate run
+    against the live site (the base) fails G5 on the same texts, or if the texts sit in the part the scroller cuts off
+    and read at 4.5:1 or better once the frame is scrolled to them (look at that at 390, both themes). Undo the
+    restyle's title growth at 390 (V21: 12 to 13 units) if it moves more of the copies diagram's title into the
+    cut-off part.
+R4. One look for action controls (V3, V6): buttons are controls, not figure objects. ReadmemLoader's 'Check my
+    prediction' returns to the filled bg-primary button exactly as PrintingLab draws its own on the same page.
+    FileReadCursorVisualizer's own 'Lock in prediction' takes the classes of the kit PredictionPrompt's lock button
+    (find it under src/components/visual-system), solid amber, so F2D shows one look for that control. Figure-object
+    styling stays on drawn parts.
+R5. One focal part (V2): in RegionTraceExercise the ladder's current rung is the focal part, as the lesson's words say
+    ('watch which rung of the region ladder each row runs on'). The step card goes to rest: no glow, no raise, the
+    standard frame, its cyan reduced to a thin accent at rest strength. The code line's cyan mark stays thin.
+R6. Focal weight in MailboxSemaphoreGame (V5, V25): the declared focal part (bucket and queue, or the mailbox slots)
+    carries the one strong treatment. Blocked process cards and message slots rest at 40% like every other part;
+    'blocked' reads through an amber ring or edge and the existing words, not a full-strength raised object. After a
+    fix is graded, data-fig-focus moves to the verdict together with the glow, so the declaration and the light sit
+    on the same part.
+R7. One treatment for the focal debug log of a kata (V23): the failing log carries the rose outline and ring that
+    SubroutineLab and PrintingLab use; FileReadCursorVisualizer's focal debug log takes the same treatment.
+R8. G17 'default focal part has no measurable outline' (FileReadCursorVisualizer @1542, PrintingLab @1442,
+    EventMemoryMatrix @887): fix in the component, not the gate. A focal log that is a <figure> keeps its element;
+    draw the outline on a plain div inside it that wraps the log body and carries the fig- outline and the
+    data-fig-focus, so no role changes. EventMemoryMatrix's asked cell: the pattern batch 1 used in
+    CoverageCrossExplorerVisualizer (read its section in cloud/batch-1.md), a one-cell wrapper around the cell button
+    carries the focal outline and data-fig-focus; no word or attribute of the button changes.
+R9. Code stays the dark code screen (V8): PrintingLab's log panels lose the fig-well tint and match every other dark
+    code screen on the page.
+R10. A focal outline takes no layout (V20): PrintingLab's $monitor band outline is drawn with an inset ring or outline,
+    not border-2, so no band text is cut sooner at 390.
+R11. G5 on the FileReadCursorVisualizer read-cursor glyph (@739, @1705, 1.44:1): not accepted; the restyle changed the
+    glyph's box (-top-2 leading-[8px]). Restore its line height, or find and fix the cause, until the gate measures it
+    at 3:1 or better.
+R12. WaitForGraph (V4, V27): the graph's screen is opaque, so in light mode the drawing sits on a neutral surface and
+    not on the amber prediction card; clamp y as well as x in the label fallback.
+R13. Small fixes now: SubroutineLab's key swatch matches the cyan print dot (V9); its two touching arrow labels at @604
+    (V7) are separated inside the same box if that can be done without changing a word or the default height.
+R14. Not in this stage (follow-ups the lead records): kit requests (ValueChip's triangle, OutcomeGroups time stamps,
+    PredictionPrompt and CodeTrace literal colours: V11, V16, V26), a code-screen token set (V28), keyboard and
+    target-size findings that predate the batch (V12 to V15), and a gate change for text clipped by a scroller and for
+    drawings unchanged since the base.
+```
+
+### What each closing job did
+
+Each job worked in the worktree on its own files, proved words and behaviour unchanged in jsdom (a scratch comparison of
+the batch-head file against its new file, with a check of the check; not committed), ran its unit tests, eslint and
+`tsc`, captured AFTER at 390 and 1440 in both themes, looked at the states it changed, measured the default heights,
+gated every embed of its component after its last edit, and wrote a "Closing stage" section in its part write-up
+(`batch-5.parts/<Component>.md`), which has the detail. Where the batch's BEFORE images had been pruned, BEFORE was
+taken again from the live site, which serves the base. All images are under
+`test-results/design-previews/batch-5/<Component>/` (not committed; pruned at the end of this job, see Evidence).
+
+**`MailboxSemaphoreGame`** (R6; V1, V5, V18, V25). Commits `7b27442d` (component and its test), write-up `b91b55c7`,
+wording fix `f48e3c2c`.
+
+- Captures: BEFORE of the seven defaults from the live site (`before-live/`, 28 captures); AFTER with the capture tool,
+  all seven embeds, `--states all --max-states 10`, with compare sheets (`close/`, 308 captures, 0 errors); a scratch
+  script on live and local for the states the capture tool never reaches (@439 with B and C blocked and after A's
+  `put(1)`; @151 with consumer 1 blocked on empty and with the mailbox full and the producer blocked; @215 default,
+  trace open, wrong suspect, culprit, rejected fix and accepted fix; @812 at the moment `drv_done` is triggered;
+  before|after sheets in `close/extra/sheets/`). R6 was applied before the first capture, so nobody saw the batch
+  head's full-strength blocked cards rendered.
+- R6: the bucket and the mailbox box keep the one strong treatment (1.5 px ring, offset 7, glow). Blocked process cards
+  rest: 40% amber body, rim at offset 3, a 1 px `border-fig-amber` edge and the existing amber status words. Queued
+  messages rest at a 40% indigo body inside the full indigo outline. In @215, once a fix is graded, `data-fig-focus`
+  leaves the symptom and the verdict carries `data-fig-focus="fix-verdict"` with its glow; a unit test asserts exactly
+  one declaration in that state.
+- Fixed on sight: a 1 px inner amber ring doubled the blocked card's edge to 2 px, so two blocked cards competed with
+  the bucket at 1440 dark (ring removed); after grading the symptom was still a full-strength raised rose object (now at
+  rest, 40% rose; the verdict leads). Kept by judgement: the picked fix raised cyan, the bench's triggered `drv_done`
+  card lit cyan, messages at 40% pale in light mode (C7).
+- Heights (V18): all seven defaults exactly on their reserves at 390 and 1440, both themes. The symptom log (`mx-1`) is
+  16 px in all six debug states; the fix-run log (`mx-1.5`) is 86 / 52 px (rejected / accepted) at 390 and 70 / 52 px at
+  1440, as on the base. Every extra state's embed height equals the base's.
+- Proof: 6 prop sets, 8 seeded walks of 120 actions, 5,808 states, 0 differences (a blocked process reached 4,017 times,
+  the culprit 151, a rejected fix 44, the accepted fix 21, a triggered event 8); a sabotaged copy gave 1,856 differing
+  states. Unit tests 23 of 23 (one new, two extended); eslint clean; `tsc` exit 0.
+
+**`EventMemoryMatrix`** (R8; V1, V19). Commits `baf5470a` (component only), write-up `63b6809d`.
+
+- Captures: BEFORE from the live site and AFTER of the batch's file with the capture tool (`--states all`, 44 each,
+  0 errors, compare sheets), the six revealed states from the part's scratch script on live and dev (24 images each),
+  and close captures of the final file (`close/`, 44 plus 24). Looked at the compare sheets, the six revealed states at
+  1440 and 390 in both themes, and crops of the final default matrix and the 0 ns lanes.
+- R8: each cell button sits in a one-cell wrapper (`div.relative` inside the `td`). The asked cell's 2.5 px cyan outline
+  is a sibling `span` in that wrapper (`pointer-events-none absolute inset-0 rounded-lg border-[2.5px]
+  border-fig-cyan`) carrying `data-fig-focus="asked-cell"`, under the same condition as before (selected and not
+  revealed). The button keeps every word and attribute; it loses only `data-fig-focus` and the 1.5 px ring in its
+  shadow that the outline replaces. G17 now passes (16 views, 0 findings).
+- Fixed on sight: a 0 ns wait drew its 4 px stub with a full outline and rim right after the ✓ or ✕ chip, so it read
+  "passed ✓]" or "still blocked ✕]"; a 0 ns segment now has a transparent border and no rim (C9 is what is left).
+- Heights: default 1498 / 1188 (390 / 1440) in both themes, on the reserve; every capture-tool state and all 24
+  revealed-state images have the base's height.
+- Proof: base against final, 5,820 states, 0 differences (state lines leave out nesting depth, which the wrapper adds);
+  a mutant run differed in 5,820 of 5,820. Unit tests with `lazy-mdx-heights` 48 of 48; eslint clean; `tsc` 0 errors.
+
+**`PrintingLab`** (R7, R8, R9, R10; V1, V8, V20). Commits `8570e524` (component only), write-up `f62abae7`.
+
+- Captures: BEFORE from the live site (`before-live/`, 124 capture-tool images and 28 operated states from the batch's
+  extra script), the batch head (`after/`) and the final file (`close/`, `close/extra/`, and all 36 @1442 states again
+  after the last edit). Heights equal BEFORE in all of them.
+- R9: the log screen is `bg-code-surface` only; the non-focal log panels are back to the base classes and look the same
+  as `CodeTrace`'s screen in both themes.
+- R10: the focal `$monitor` band draws its 1 px border plus `outline-1 -outline-offset-2 outline-fig-amber` (solid for
+  the first list, dashed for the second) instead of `border-2`; the band's text area is 2 px wider than at batch head.
+  A scratch script measured every second-call time with `$monitor` and `$fmonitor` at 390 and 1440: every list that was
+  cut before is still cut, every whole list is still whole.
+- R8 and R7 at @1442: the `figure` and its `figcaption` stay; the screen, the rose outline, the 1.5 px rose ring, the
+  raise and the glow moved to a plain `div` inside the figure (absolute, `-inset-px`) carrying
+  `data-fig-focus="symptom-log"`; the figcaption and the `pre` are `relative` above it. The first gate run measured that
+  outline at 1.00:1: with `bg-clip-padding` the rose ring showed where the outline was hidden. Without it (as in
+  `SubroutineLab`) G17 passes, outline 3.81:1 at the lowest.
+- Seen and left: the dashed band's border and inner outline do not share a dash phase (C8); the "prints" row label sits
+  below its markers, as on the base.
+- Heights: @153 1055 / 803, @412 2161 / 1765, @1442 1300 / 1192, exactly the reserves. Proof: the batch's proof, base
+  against the new file, 12,501 states, 0 differences. Unit tests with `lazy-mdx-heights` 51 of 51; eslint clean; `tsc`
+  0 errors.
+
+**`RegionTraceExercise`, `ReadmemLoader` and `WaitForGraph`** (R4, R5, R12; V2, V3, V4, V27). Commits `7e01e074`,
+`a8b78f5b`, `bebf6609`; write-ups `578ed990`, `49749e14`, `94e133cf` (`IpcSmellClinic` was not edited; its embeds are
+recorded in `WaitForGraph.md`).
+
+- R5: `RegionLadder` is shared and was not edited, so an effect in `TraceScrubber` sets `data-fig-focus="ladder-rung"` on
+  the rung `<g>` whose `aria-label` ends ", executing now", moves it when the row's region changes and removes it in
+  cleanup. The step card lost its focal treatment: `border-border`, the neutral readout body and rim, no rise, no glow,
+  and one thin cyan accent edge (an inset 2 px shadow, box unchanged). The code line's 2 px mark is unchanged. The unit
+  test expects one declaration, on the rung, following Next step and Previous step. G17 measured the rung's outline on
+  @1049.
+- R4: `ReadmemLoader`'s "Check my prediction" class string is the base's exactly (filled `bg-primary`,
+  `text-primary-foreground`); it keeps the base's `px-3` and `font-medium` where `PrintingLab` has `px-4` and
+  `font-semibold` (C4). The job also returned `RegionTraceExercise`'s "Check my order" and "Check my answers" to the
+  base's filled primary class (V3 names that component; the brief named only R5 for it). The secondary buttons stay
+  the batch's neutral glass (C5).
+- R12: the graph's figure is `bg-card` with the well tint as a flat background image, so in light mode the graph sits on
+  white inside the warm prediction card; the label fallback clamps y to `[h/2+1, height-h/2-1]` (no reachable label
+  moved).
+- Proof: batch-head files (`f62abae7`) against the new ones, `RegionTraceExercise` in both presets, `ReadmemLoader`,
+  `IpcSmellClinic` in its 3 modes with the head and the new `WaitForGraph`, 10 seeded walks of 120 actions each: 7,260
+  states, 0 differences (the rung declared in 733, a graph on screen in 880); three words changed in the head copies
+  gave 2,070 differences. Unit tests: `RegionTraceExercise` 20/20, `ReadmemLoader` 25/25, `IpcSmellClinic` 12/12,
+  `lazy-mdx-heights` 28/28; eslint clean; `tsc` exit 0.
+- Captures (scratch script, `close/` of each component): `RegionTraceExercise` @1049 default and revealed rows 0, 3 and
+  last, @1674 default; `ReadmemLoader` @940; `IpcSmellClinic` @562 at t = 0 and at the end, @581 rounds 2 and 5. No
+  BEFORE retaken. Heights, all on the reserve in both themes (390 / 1440): `RegionTraceExercise` @1049 2479 / 1747,
+  @1674 2760 / 1860; `ReadmemLoader` @940 1310 / 776; `IpcSmellClinic` @562 1298 / 997, @581 1227 / 864, @1187
+  1363 / 1065.
+
+**`FileReadCursorVisualizer`** (R4, R7, R8, R11; V6, V22, V23). Commits `a56c2130` (component and its test), write-up
+`b75f21ae`.
+
+- R11: a probe at 1440 in both themes found the cause. The 12 px mono ▼ draws about 11.5 px of ink, and the base box
+  and the batch's box both put that ink from 10 px above the cursor cell to 1.5 px inside it, so the tip sat on the
+  cell's border, which the restyle had made amber: 1.44:1 and 1.45:1. Restoring the line height alone moves nothing.
+  The glyph now has a 6 px line box 9 px above the padding edge (`-top-[9px] leading-[6px]`), so the ink runs from 12 to
+  0.5 px above the cell. The gate's marks now read at least 3.97:1 (@739) and 3.98:1 (@1705). Side effect: with the
+  cursor on the second file line, the glyph's flat top lies on the bottom border of the cell above, about 2 px more
+  overlap than on the base (C3).
+- R7 and R8 at @1542: the `figure` and `figcaption` stay; the figure's border is transparent, with no `overflow-hidden`
+  and no background of its own; an empty `div` inside it (absolute `-inset-px`, first child) draws the dark code screen
+  with the rose outline, 1.5 px rose ring, raise and glow of the `SubroutineLab` and `PrintingLab` failing logs and
+  carries `data-fig-focus="symptom"`; caption and list are `relative`. G17 passes (16 views, 0 findings).
+- R4: "Lock in prediction" is the kit `PredictionPrompt` lock button's class line (solid `bg-amber-500`,
+  `text-slate-950`, 40% when disabled) less the kit's `transition-opacity`: adding that one class would change the base
+  line and G7 would count the two literal classes as new paints (C4). A unit test checks the match.
+- Proof: batch head (`63b6809d`) against the new file in all 6 configurations, 8 seeded walks of 120 actions: 5,808
+  states, 0 differences (after a `useId` inside the kit diagram's filter `url` was normalised); a mutant copy gave 968,
+  870, 254, 968, 968 and 874 differences. Unit tests 19 of 19 (2 new); eslint clean; `tsc` 0 errors.
+- Captures (`close/`): all six embeds, 390 and 1440, both themes, `--states all`; the first run's 390-dark load timed
+  out for all six embeds and was taken again (264 captures in all). Heights on the reserve (390 / 1440): @739
+  1938 / 1328, @981 1685 / 1156, @1382 1024 / 659, @1542 1584 / 1493, @1705 2165 / 1392, @1718 1946 / 1294. 260 of 264
+  captures equal `after-review/`; the 4 that differ are @1382 states taken after Play, where the step depends on the
+  playback timer.
+
+**`SubroutineLab`** (R3, R13; V7, V9, V21). Commits `c15614fa`, write-up `9d821ab0`; review fix `87742e46`, write-up
+`efea77ed` (C1).
+
+- R3, first condition: the same gate against the live site. @482 passes there with 0 texts measured (the base has no
+  figure classes, so the gate isolates nothing); @604 fails 3 of 11 there (G5 on the base's amber caller-box outline,
+  1.56 and 1.59:1 light; G6, 20 phone texts at 10.85 px; G14) and measures "Task: not running" at 11.05:1. The base
+  does not fail G5 on the same texts, so the first condition holds for neither embed.
+- R3, second condition, looked at 390 in both themes with the frame scrolled: @604's "Task: not running" lies wholly in
+  the cut-off part (340.6 to 434.6 px; the frame shows 55 to 335 px) and reads 14.81:1 dark and 15.25:1 light once
+  scrolled; @482's last two columns (16 cells) read 6.5:1 or more dark and 6.4:1 or more light. Both accepted under R3.
+- V21: not undone. At 390 the task title starts at x = 316 units, past the frame's edge at 12 and at 13 units, and the
+  caller title ends inside the frame at 13 units, so the growth moves no title text into the cut-off part. (At 12 units
+  the titles would be 10.85 px at 390, the size the base fails G6 on.)
+- R13, V9: the key's "●" is wrapped in a `text-fig-cyan` span, the print dot's token: 9.41:1 dark, 3.79 to 3.87:1
+  light, measured on captures (the gate does not sample this caption). The key's ✓ was not changed (C2).
+- R13, V7: labels with no arrow over them moved up, and an output row drew its copy-out arrow and label 4 units higher;
+  the V7 pair went from 4 px overlapped to 1.6 px apart at 390; svg height unchanged. The closing review then found the
+  return step still crowded (C1), fixed in `87742e46`.
+- Proof: batch head (`8d14af24`) against the new file, 1,360 states, 0 differences; after the review fix, `9d821ab0`
+  against `87742e46`, 28 lifetime and 1,360 directions states, 0 differences; mutant caught both times. Unit tests with
+  `lazy-mdx-heights` 184 of 184 both times; eslint clean; `tsc` exit 0. Default heights of all six embeds on their
+  variant reserves after both edits (`close2/defaults/`): @321 1319 / 1007, @365 2912 / 2145, @482 1218 / 940, @604
+  2097 / 1435, @636 1112 / 810, @1434 3409 / 2485.
+
+### Gate record (closing wrap, 2026-12-10)
+
+One unmodified `--only` run per embed after every edit of the batch and of this stage (head `efea77ed`; the last source
+commit is `87742e46`), base `36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6`, against the worktree's dev server, one at a time
+through `scripts/browser-slot.sh` (`node scripts/figure-gates.cjs <lesson> --base 36a3a3fe… --url
+http://127.0.0.1:3210 --only '<id>'`), 21:27 to 21:48, 22 to 128 s each. Each line number was checked with `grep -n`
+first; no lesson changed since the base, so every embed line is the base line. Before every run swap used was 7.2 to
+9.7 GB, memory free 34 to 61% and disk free 14 to 17 GB, so no run waited. No run timed out or lost its browser, so
+none was repeated. **18 of 29 embeds pass; every one of the 11 failures is covered by a ruling (R1 or R3).**
+
+| Lesson | Embed | Gate, last line | Failing gates and notes | Ruling |
+|---|---|---|---|---|
+| `T1_Foundational/F2D_Reusable_Code_and_Parallelism/index.mdx` | `FileReadCursorVisualizer@739` | `PASS — every required gate passed` | G5 356 texts (min 4.54:1), 160 marks (min 3.97:1): the ▼ glyph now passes | (R11 carried out) |
+| same | `FileReadCursorVisualizer@981` | `PASS — every required gate passed` | two G14 REVIEW notes | R2 |
+| same | `FileReadCursorVisualizer@1382` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed (floor 5.5%), the kit `BlockDiagram` | R1 |
+| same | `FileReadCursorVisualizer@1542` | `PASS — every required gate passed` | G17 16 views, 0 findings (was a failure); G5 12 texts (min 8.57:1), 4 marks (min 3.81:1); two G14 REVIEW notes | (R8 carried out), R2 |
+| same | `FileReadCursorVisualizer@1705` | `PASS — every required gate passed` | G5 456 texts (min 4.54:1), 304 marks (min 3.98:1): the ▼ glyph now passes | (R11 carried out) |
+| same | `FileReadCursorVisualizer@1718` | `PASS — every required gate passed` | two G14 REVIEW notes | R2 |
+| `T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx` | `SubroutineLab@321` | `PASS — every required gate passed` | two G14 REVIEW notes | R2 |
+| same | `SubroutineLab@365` | `PASS — every required gate passed` | two G14 REVIEW notes | R2 |
+| same | `SubroutineLab@482` | `FAIL — 1 of 11 gates failed` | G5: 224 texts (min 5.81:1), 24 marks (min 5.87:1), 0 below floor, 16 unmeasured ("Shared rest after" and its seven values, 390, both themes: the recursion table's last columns, behind the base's scroller); two G14 REVIEW notes | R3 (texts in the cut-off part, 6.4:1 or better once scrolled), R2 |
+| same | `SubroutineLab@604` | `FAIL — 1 of 11 gates failed` | G5: 100 texts (min 5.78:1), 40 marks (min 6.51:1), 0 below floor, 2 unmeasured ("Task: not running", 390, both themes; before C1's fix the gate sampled it at 1.95 and 2.45:1); G6 0 texts under 11 px; G17 passes | R3 (wholly in the cut-off part; 14.81:1 dark, 15.25:1 light once scrolled, looked at again by this job on the fixed file, see below) |
+| same | `SubroutineLab@636` | `PASS — every required gate passed` | two G14 REVIEW notes | R2 |
+| same | `SubroutineLab@1434` | `PASS — every required gate passed` | two G14 REVIEW notes | R2 |
+| `T1_Foundational/F2D_Reusable_Code_and_Parallelism/index.mdx` | `PrintingLab@153` | `PASS — every required gate passed` | two G14 REVIEW notes | R2 |
+| same | `PrintingLab@412` | `PASS — every required gate passed` | two G14 REVIEW notes | R2 |
+| same | `PrintingLab@1442` | `PASS — every required gate passed` | G17 16 views, 0 findings (was a failure); G5 8 texts (min 8.57:1), 4 marks (min 3.81:1); two G14 REVIEW notes | (R8 carried out), R2 |
+| `T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx` | `IpcSmellClinic@562` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed, the shared `ProcessLanes` | R1 |
+| same | `IpcSmellClinic@581` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed, `ProcessLanes` | R1 |
+| same | `IpcSmellClinic@1187` | `PASS — every required gate passed` | two G14 REVIEW notes | R2 |
+| same | `EventMemoryMatrix@887` | `PASS — every required gate passed` | G17 16 views, 0 findings (was a failure) | (R8 carried out) |
+| `T1_Foundational/F2D_Reusable_Code_and_Parallelism/index.mdx` | `ReadmemLoader@940` | `PASS — every required gate passed` | | |
+| `T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc.mdx` | `MailboxSemaphoreGame@439` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed, `ProcessLanes` | R1 |
+| same | `MailboxSemaphoreGame@812` | `PASS — every required gate passed` | two G14 REVIEW notes; G5 measured no text and no mark, G17 no view | R2 |
+| same | `MailboxSemaphoreGame@864` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed, `ProcessLanes` | R1 |
+| `T2_Intermediate/I-SV-5_Synchronization_and_IPC/mailboxes.mdx` | `MailboxSemaphoreGame@151` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed, `ProcessLanes` | R1 |
+| `T2_Intermediate/I-SV-5_Synchronization_and_IPC/semaphores.mdx` | `MailboxSemaphoreGame@164` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed, `ProcessLanes` | R1 |
+| same | `MailboxSemaphoreGame@215` | `PASS — every required gate passed` | two G14 REVIEW notes; G5 40 texts (min 8.17:1), 12 marks (min 4.78:1) | R2 |
+| `T2_Intermediate/I-UVM-2B_TLM_Connections/index.mdx` | `MailboxSemaphoreGame@335` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed, `ProcessLanes` | R1 |
+| `T1_Foundational/F3B_Scheduling_Regions/index.mdx` | `RegionTraceExercise@1049` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed, the shared `RegionLadder`; G17 8 views, 0 findings (the rung's outline is measured) | R1 |
+| same | `RegionTraceExercise@1674` | `PASS — every required gate passed` | two G14 REVIEW notes; G5 measured no text and no mark, G17 no view | R2 |
+
+By gate: G14 first-drawing pixels in 9 embeds (R1), G5 in 2 (R3); no other gate fails anywhere. Every run passed G2 (0
+word differences against the base), G6 (0 phone text samples under 11 px), G7 (0 new literal paints; the notes count
+the palette classes left on untouched lines: 9 in `FileReadCursorVisualizer`, 7 before this stage, the two more being
+the kit lock button's `bg-amber-500` and `text-slate-950` that R4 brought back; 1 in `SubroutineLab`; 15 in
+`MailboxSemaphoreGame`), G11, G12, G13, G15 and G16. Outside the R3 failures, G5's lowest text is 4.54:1
+(`FileReadCursorVisualizer` @739 and @1705) and its lowest mark 3.20:1 (`MailboxSemaphoreGame@164`). G5 measured no
+text and no mark at all in `MailboxSemaphoreGame@812` and `RegionTraceExercise@1674`, where the gate isolated no
+drawing, so their G5 pass says nothing about contrast (`FileReadCursorVisualizer@1542` and `PrintingLab@1442`, empty in
+the batch's record, now measure their focal logs). The R1 drawings are named from the batch record (Gate failures left,
+1); this job did not look at the gate's crops to see which drawing it isolated.
+
+Against the batch's record (13 of 29): five failures closed by the closing work (`FileReadCursorVisualizer` @739 and
+@1705 by R11, @1542 by R7 and R8; `PrintingLab@1442` and `EventMemoryMatrix@887` by R8); every other result is the same
+as before, and each equals the last run in its closing job's write-up. Logs: `test-results/close-wrap-b5/logs/<id>.1.log`
+and the JSON named on each log's last line under `test-results/design-previews/codex/<lesson>/` (not committed).
+
+**R3, looked at again on the fixed file.** C1's fix moved the task box at 390, and its write-up lists "Task: not
+running" scrolled at 390 as not looked at after the edit. This job ran the closing job's scratch script
+(`test-results/b5-close/subroutine/look.cjs`, mode `dirs`, 390, both themes) once through `scripts/browser-slot.sh`:
+the title now spans 347.9 to 442 px against a frame that shows 55 to 335 px (it was 340.6 to 434.6), so all of it is in
+the cut-off part; scrolled to the end (190 px) it reads 14.81:1 dark and 15.25:1 light, the same as before the fix.
+Looked at both scrolled images (`test-results/close-wrap-b5/look604/`): "Task: not running" reads clearly on the well in
+both themes. The R3 acceptance of @604 stands on the fixed file.
+
+### Closing review
+
+An independent reviewer looked at the closing captures (crops of the `close/` images at 390 and 1440, both themes), ran
+the gate again on `FileReadCursorVisualizer@739`, and read the diffs and the jobs' logs. 10 findings, numbered C1 to C10
+here (the V numbers are the batch review's): 1 fault and 9 minor. The fault was fixed and checked closed; the minor
+findings were not worked in this stage.
+
+| # | Component | Severity | Where and what | Outcome |
+|---|---|---|---|---|
+| C1 | `SubroutineLab` | fault | F2D tasks-functions @604, copies diagram, the return step with the lesson's default directions, 390 and 1440, both themes. Both cyan copy-out arrowheads sat on the "co" of their own "copy out at the return"; at 390 that label (about 12.4 units, 119.8 units long) was wider than the 112-unit gap between the boxes and crossed the caller box's right border and the task box's left border; the output row's "copy out at the return" and the inout row's "copy in at the call" had no room between them (0.5 px apart at 390, 0.5 px overlapping at 1440). The closing job's write-up said the tight case did not happen with the lesson's directions; this pair is in the default run. The arrowhead overlap probably predates the batch (same relation in the base code; not seen on the live site); the border crossing at 390 comes from the batch's label growth. | **Fixed** in `87742e46` (write-up `efea77ed`), `DirectionsDiagram` only: arrowheads 8 by 6 units (× k) in user space (were 16 by 16 on a lit arrow, 12 by 12 on a quiet one); fixed label slots from the row's middle (a row's first arrow at -3.5 with its label at -8.5, an inout's copy-out arrow at +3.5 with its label at +13.8, the label under a row's first arrow at +9.5, so an output's label changes in place on the return); the gap between the boxes is `max(112, 9.7 × small + 8)`, 112 at 1440 (the base geometry) and 128.2 at 390, where each box is 179.9 units wide instead of 188. Measured at the return step: label to box borders 4.2 / 4.2 units at 390 (was -3.9 / -3.9) and 7.6 / 7.6 at 1440; arrowhead to label x-height 5.8 (390) and 4.7 (1440) on the output row, 2.5 and 2.0 on the inout row; the two labels' font boxes 3.9 px apart at 390 (was 0.5) and 3.5 px at 1440 (was -0.5); svg height unchanged (195.7 px at 390, 247.0 px at 1440). Proof 1,388 states, 0 differences; 184 of 184 unit tests; gates of all six embeds unchanged in outcome (@604's "Task: not running" is now wholly in the cut-off part, so the gate no longer samples it; it reports 2 unmeasured, 0 below floor). Looked at in `close2/ret/` (return step at 1440 and 390, both themes, unscrolled and scrolled; Next 1 and 2). **Checker's verdict: closed.** One fresh capture through `scripts/browser-slot.sh` at 390 and 1440, both themes, with the worker's script: the same measurements on the page (label inside the borders by 4.2 units at 390 and 7.6 at 1440; label boxes 3.9 and 3.5 px apart; svg height unchanged); looked at both widths and themes, unscrolled and scrolled: each head sits clearly above its label, every label sits between the box borders, the two labels have visible space between them. The checker did not open its 3× zoom and did not re-run the gates or the proof; the gate record below is on the fixed file. |
+| C2 | `SubroutineLab` | minor | @321 lane key, both widths and themes: R13 matched the key's "●" to the print dot, but the key's "✓" ("✓ = it returned") is still grey muted text while the drawn ✓ after a returned bar is `fill-fig-emerald-text`: the V9 mismatch on the other glyph. | open |
+| C3 | `FileReadCursorVisualizer` | minor | @739 and @1705, live tape after "Next call" (cursor on the second file line), 1440, both themes: R11 holds (gate marks min 3.97:1), but the new box lifts the ▼ ink about 2 px above the base's, so its flat top cuts into the bottom border of the cell above (the ⏎ cell) while the tip sits on the cursor cell's amber border; the glyph reads as jammed between the rows. The job recorded the same side effect. | open (a smaller glyph would clear both borders; not done) |
+| C4 | `ReadmemLoader`, `FileReadCursorVisualizer` | minor | R4 is not carried out exactly as worded. `ReadmemLoader`'s "Check my prediction" is the filled `bg-primary` button again but with the base's `px-3`, `font-medium` and `hover:bg-primary/90`, where `PrintingLab`'s on the same page is `px-4`, `font-semibold`, `transition-opacity hover:opacity-90`, so the page still shows two widths and weights of the control. `FileReadCursorVisualizer`'s lock button matches the kit except for `transition-opacity`. Both kept on purpose: padding and weight change the box, and the added class would make G7 count literal paints. | open: the lead chooses between R4's "exactly" and the paint-only rule |
+| C5 | `FileReadCursorVisualizer`, `RegionTraceExercise`, `ReadmemLoader`, `MailboxSemaphoreGame` | minor | R4's principle was applied only to the controls R4 names. `FileReadCursorVisualizer`'s "Rerun with this fix" is still a lit cyan figure object (full cyan body, inset cyan outline, rim), a second lit object in a view whose focal part is the rose log; the secondary buttons (`RegionTraceExercise` Start over, Previous step, Next step; `ReadmemLoader` Clear picks, Reveal, the step buttons; `MailboxSemaphoreGame` Reset) stay glass objects with the figure rim. Two closing jobs left these for the lead. | open: decision for the lead |
+| C6 | `PrintingLab`, `FileReadCursorVisualizer` | minor | R8 says to draw the outline on "a plain div inside it that wraps the log body". Both jobs used an empty, absolutely placed `div` (`-inset-px`, first child) under the figcaption and the body, carrying the screen, the outline and `data-fig-focus`; it does not wrap the body. The outcome holds: figure, figcaption and roles unchanged, G17 passes, the outline looks right in both themes. | open: for the lead's information (structure differs from the ruling's wording) |
+| C7 | `MailboxSemaphoreGame` | minor | @215 after a fix is graded, 1440, both themes: the picked fix stays a full-strength raised cyan object beside the lit verdict, two strong objects side by side (the glow keeps the verdict ahead). @812 bench at `drv_done`: the triggered event card is lit cyan as well as the cyan process row. The job kept both by judgement. | open: decision for the lead |
+| C8 | `PrintingLab` | minor | @412 monitor lab revealed, the second (dashed) `$monitor` band, 390 and 1440, both themes: R10 is done (no `border-2`, the outline takes no layout), but the dashed border and the dashed outline just inside it do not share a dash phase, so at 1:1 the edge reads as a heavier, slightly ragged double dash beside the solid first band. The job reported it. | open |
+| C9 | `EventMemoryMatrix` | minor | @887, `@(ev)` at 50 ns revealed with a wrong prediction, waiter lane "still blocked ✕", 390 dark: after the 0 ns stub fix, the 4 px glass block still shows as a faint dark rectangle with a visible right edge after the ✕ chip in dark mode (nothing in light). Much weaker than the bracket the job removed, not gone. | open |
+| C10 | `FileReadCursorVisualizer` | minor | @1542 "Click the line you suspect", 390 light, default: a long code line wraps so that its line number floats between the two visual lines and the continuation ("n_fail;", "exp_v;") starts in the number gutter. The list's classes equal the base's, so this predates the batch; reported because it is in the focal view at 390. | open (predates the batch) |
+
+### The batch review's findings after this stage
+
+| # | Status after the closing stage |
+|---|---|
+| V1 | Closed: `PrintingLab`, `EventMemoryMatrix` and `MailboxSemaphoreGame` were captured after their edits at 390 and 1440 in both themes, looked at, measured and gated (above). |
+| V2 | Closed by R5 (the rung is the focal part, the step card rests). |
+| V3 | R4 applied: "Check my prediction" (`ReadmemLoader`) and the two "Check …" buttons of `RegionTraceExercise` are the filled primary button again. Left: padding and weight differ from `PrintingLab`'s (C4). |
+| V4 | Closed by R12 (opaque screen). |
+| V5 | Closed by R6. |
+| V6 | R4 applied: the kit lock button's classes, less `transition-opacity` (C4). |
+| V7 | R13, then C1: the labels are apart at every step of the lesson's directions. Left, computed from the slots and not seen on a page: an inout row followed by an input or inout row (not the lesson's directions) leaves 2.3 units × k of ink between the two labels (they overlapped before). |
+| V8 | Closed by R9. |
+| V9 | Closed by R13 for the "●"; the key's "✓" has the same mismatch (C2). |
+| V10 | Closed in the batch (fault, checked closed). |
+| V11, V16, V26 | Kit requests, R14. |
+| V12 to V15 | Predate the batch, R14. |
+| V17 | Answered in the batch (Heights). |
+| V18 | Closed: both log heights measured, equal to the base. |
+| V19 | Closed: captured, measured, G17 passes. |
+| V20 | Closed by R10: no band text is cut sooner, and the text area is 2 px wider; the dashed band's double edge is C8. |
+| V21 | Not needed: the growth moves no title text into the cut-off part (R3's condition is not met). |
+| V22 | Closed by R11; side effect C3. |
+| V23 | Closed by R7 and R8 (rose treatment, outline measured). |
+| V24 | Accepted under R1. |
+| V25 | Closed by R6 (`fix-verdict` carries the declaration and the glow). |
+| V27 | Closed by R12 (y clamped). |
+| V28 | Code-screen token set, R14. |
+
+### Checks at the end of the stage
+
+- `npx tsc --noEmit -p .`: exit 0, no output (run once, after the gate record and the look at @604; no source file changed after it).
+- `eslint --max-warnings 0` on the 14 `.ts`/`.tsx` files changed from the base (the nine component and part files and
+  the five changed tests): exit 0, 0 errors, 0 warnings.
+- Unit tests (`NODE_OPTIONS='--require @prisma/client' npx vitest --run --maxWorkers 1`): the five test files changed
+  from the base (`FileReadCursorVisualizer`, `IpcSmellClinic`, `ReadmemLoader`, `RegionTraceExercise`,
+  `visuals/MailboxSemaphoreGame`; all but `IpcSmellClinic` changed again in this stage), the tests of `SubroutineLab`, `PrintingLab` and
+  `EventMemoryMatrix` (components edited in this stage whose tests were not), and `lazy-mdx-heights`: 9 files, 326 of
+  326 pass, exit 0.
+- No lesson MDX, kit file (`src/components/visual-system/**`), gate script, exceptions file, existing baseline or
+  `TASKS.md` was edited in this stage (`git diff --name-only 36a3a3fe..HEAD` lists none of them). The figure tracker
+  files were not regenerated.
+
+### Heights after the closing stage
+
+The default state of every one of the 29 embeds was measured after the last edit that touches it, and each sits exactly
+on its reserve in `src/components/mdx/lazy-mdx-interactives.ts` at 390 and 1440 in both themes (per embed in the job
+summaries above; `SubroutineLab` measured again after the review fix; `IpcSmellClinic`, not edited in this stage,
+after the `WaitForGraph` fix). Operated states equal the base's wherever a job
+compared them (`MailboxSemaphoreGame`, `EventMemoryMatrix`, `PrintingLab`), and equal the batch's own after-review
+captures in `FileReadCursorVisualizer` except four states taken after Play (timer-dependent). The 768 and 1280 bands
+were not measured by any job.
+
+### Still open after the closing stage
+
+- **Decisions for the lead**: R4 "exactly" against the paint-only rule for "Check my prediction" and the lock button
+  (C4); the secondary buttons and "Rerun with this fix" as figure objects (C5); the R8 focal-log structure (C6); the
+  picked fix and the triggered `drv_done` card at full strength (C7); R4 applied to `RegionTraceExercise`'s two Check
+  buttons beyond the brief's wording (the job asks for a confirmation); `RegionTraceExercise`'s rung declaration is set
+  from outside the shared `RegionLadder` by matching its ", executing now" label (a unit test catches a word change; a
+  `focusCurrent` prop on the ladder would be cleaner, but that is a shared-part edit); the hue decisions under
+  "Decisions a reviewer may want to overturn".
+- **Minor, seen, not fixed**: C2, C3, C8, C9, C10 (C10 predates the batch); the V7 remainder (an inout row followed by
+  an input or inout row, computed only).
+- **Gate failures accepted by ruling**: see the gate record; nothing in it fails outside R1 and R3.
+- **Contrast the gate cannot see**: G5 measures no text and no mark on `MailboxSemaphoreGame@812` and
+  `RegionTraceExercise@1674` (no drawing isolated), and does not sample `SubroutineLab`'s lane key (the chart appears
+  only after a step; the job measured it on captures). Their contrast rests on the jobs' looks and own measurements.
+- **The machine rule**: the closing brief set the rule this stage used (wait only if swap used is over 12 GB, memory
+  free is under 20% or disk free is under 5 GB, since macOS keeps swap allocated after the pressure has passed). The
+  batch asked for a ruling on its six-looks rule; whether the closing brief's rule stands for later batches is the
+  lead's to record.
+- **R14 follow-ups**: the kit requests (`ValueChip`'s ▲, V11 and V26; `OutcomeGroups`' time stamps, V16;
+  `PredictionPrompt`'s and `CodeTrace`'s literal colours), a code-screen token set (V28, including
+  `MailboxSemaphoreGame`'s call-log tones and suspect buttons and `FileReadCursorVisualizer`'s suspect buttons), the
+  keyboard and target-size findings that predate the batch (V12 to V15), and a gate change for text clipped by a
+  scroller and for drawings unchanged since the base.
+- **Proof gaps**: every jsdom proof was a scratch file and is not committed; the C1 checker did not re-run the proof
+  (the fixer did); forced colours and print were not tried; the 768 and 1280 bands were not measured.
+- **Figure tracker**: not regenerated (the lead does that at the release); `figure-tracker.json` still lists
+  `RegionTraceExercise@1049` and `@1674` as new look and the 27 other embeds as old look.
+
+### Evidence
+
+The capture, extra-state and compare images of the closing jobs are under
+`test-results/design-previews/batch-5/<Component>/` and the gate logs of this record under
+`test-results/close-wrap-b5/logs/` (git-ignored, not committed). At the end of this job the images were pruned:
+every image under `test-results/design-previews/batch-5/` was deleted except the contact and compare sheets in each
+component's `close/` folder (with `MailboxSemaphoreGame/close/extra/sheets/`) and in `SubroutineLab/close2/`, which
+holds the captures of the C1 fix: 1,789 images deleted, 187 sheets kept, 1.4 GB (1,508,084 KB) down to 103 MB
+(105,416 KB). Every other image path named in the closing sections of the part write-ups (`before-live/`, `after/`,
+`close/extra/` captures and the like) no longer exists. This job's two scrolled @604 images are kept in
+`test-results/close-wrap-b5/look604/`. The gate's own crops under `test-results/design-previews/codex/` (200 MB) are
+outside this prune and were left.
+
 ## For the release
 
 Files changed from `36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6` to the branch head (`git diff --name-only`), with this
-write-up and its status file: 32 files. `curriculum-quality-program` has not moved since the base, so nothing conflicts.
+write-up and its status file: 32 files, the same set as at the batch's wrap (every file the closing stage changed was
+already in it). `curriculum-quality-program` has not moved since the base (local and `origin` both at `36a3a3fe` on
+2026-12-10), so nothing conflicts.
 
 - `here` (14): changed by this batch; `curriculum-quality-program` has the base version.
 - `new` (18): not on `curriculum-quality-program` (gate bases, part write-ups, this write-up and its status file).
@@ -2139,9 +2539,9 @@ here tests/components/RegionTraceExercise.test.tsx
 here tests/components/visuals/MailboxSemaphoreGame.test.tsx
 ```
 
-The lead may hold some components (for example the three not yet seen after their edit, or the embeds with a G5 or G17
-fix pending); each component is its own commit and touches only its own files, so any subset can be taken. Proposed
-checkpoint message, for the whole batch:
+The lead may hold some components; each component's commits touch only its own files (the closing commits included),
+so any subset can be taken. Every gate failure left is covered by a ruling (R1 or R3; see the closing stage's gate
+record). Proposed checkpoint message, for the whole batch:
 
 ```
 Checkpoint 43: figures batch 5, eight F2D, F3B and I-SV-5 interactives and the shared WaitForGraph in the new figure look
@@ -2149,9 +2549,12 @@ Checkpoint 43: figures batch 5, eight F2D, F3B and I-SV-5 interactives and the s
 SubroutineLab, FileReadCursorVisualizer, PrintingLab, IpcSmellClinic (with the shared WaitForGraph),
 EventMemoryMatrix, ReadmemLoader, MailboxSemaphoreGame and RegionTraceExercise: 29 embeds in 7 lessons
 (F2D index, tasks-functions and ipc; F3B; I-SV-5 mailboxes and semaphores; I-UVM-2B). Paint, depth and
-layout inside the same box; words and behaviour proved unchanged in jsdom against 36a3a3fe; default
-heights unchanged where measured. Independent review: 1 fault (FileReadCursorVisualizer tray borders under
-3:1) fixed and checked closed; 27 minor findings. Gate record: 13 of 29 embeds pass; the failures are G14
-on unchanged shared or kit drawings (9), G5 on the read-cursor glyph (2) and on text behind scrollers (2),
-and G17 on focal parts the gate cannot sample (3); see cloud/batch-5.md.
+layout inside the same box; words and behaviour proved unchanged in jsdom after every edit; every default
+height on its reserve at 390 and 1440 in both themes. A closing stage carried out the lead's rulings R1 to
+R13: one focal part in RegionTraceExercise (the ladder's rung) and MailboxSemaphoreGame (blocked cards and
+messages at rest), one look for the Check and Lock-in buttons, one rose treatment for a kata's failing log,
+the read-cursor glyph and three focal outlines fixed for the gate, an opaque wait-for graph screen, and
+small SubroutineLab fixes. Two reviews: faults V10 and C1 fixed and checked closed; 9 minor closing
+findings open. Gate record: 18 of 29 embeds pass; the 11 failures are G14 on unchanged shared or kit
+drawings (9, ruled R1) and G5 on text behind the base's scrollers at 390 (2, ruled R3); see cloud/batch-5.md.
 ```
