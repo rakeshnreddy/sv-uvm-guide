@@ -4,7 +4,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
-import { comparisonStyles, valueStyles } from "@/components/visual-system/visual-language";
+import { comparisonStyles } from "@/components/visual-system/visual-language";
 import {
   ARG_MODES,
   ARG_MODE_NAMES,
@@ -52,12 +52,61 @@ export const READMEM_ASSUMPTIONS = [
   "Padding a short number and dropping extra digits follow the sized-literal rule of §5.7.1; §21.4 only says x, z and _ work as in source text, so this is the model's reading.",
 ];
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14): quiet glass around the lab, lit objects inside it, one focal part: the cell
+// under the load pointer. Paint only: no class here adds a border, padding, margin or text size, so no box changes
+// size (the memory well's padding is paid back by an equal negative margin).
+// ---------------------------------------------------------------------------
+
+/** An object at rest: the lit rim and a soft shadow (offset 3). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: the primary colour over the card, no hue. */
+const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A panel with no role (the prediction, the verdict, the stepper, the report): neutral glass with a lit rim, no rise. */
+const readout = cn("border-border bg-card", quietBody, "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]");
+/** The dark code screens (the call and the file) stay the code screen in both themes; they rest on the stage. */
+const codeScreen = "rounded-xl border border-code-border bg-code-surface shadow-[0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+
+/**
+ * The memory cells. The background stops inside the outline (bg-clip-padding), so each outline reads against the
+ * well behind it. X keeps the rose hatch on a neutral glass outline, so sixteen cells nothing has written do not
+ * make a wall of rose; a known number is a multi-bit value, an indigo object at rest; Z keeps the amber dash.
+ */
+const cellTones: Record<ReturnType<typeof cellTone>, string> = {
+  unknown:
+    "border-fig-generic bg-card bg-clip-padding bg-[repeating-linear-gradient(135deg,hsl(var(--fig-rose)/0.16)_0_4px,transparent_4px_8px)] text-fig-rose-text",
+  highz:
+    "border-dashed border-fig-amber bg-card bg-clip-padding bg-[linear-gradient(hsl(var(--fig-amber-fill)),hsl(var(--fig-amber-fill)))] text-fig-amber-text",
+  known:
+    "border-fig-indigo bg-card bg-clip-padding bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))] text-foreground",
+};
+/** The digits of a known number take the indigo text colour, as a bus value does. */
+const digitTones: Record<ReturnType<typeof cellTone>, string> = { unknown: "", highz: "", known: "text-fig-indigo-text" };
+/**
+ * The load pointer, the focal part once the file is revealed (cyan means active): a cyan outline and a 1.5 px cyan
+ * frame inside it (2.5 px in all, drawn as a shadow, so the cell keeps its size), raised (offset 7), with the glow.
+ * A known number under it is lit at full strength.
+ */
+const pointerCell =
+  "border-fig-cyan border-l-fig-cyan shadow-[inset_0_0_0_1.5px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]";
+const pointerKnownBody =
+  "bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]";
+/** A picked cell before the reveal (a pressed toggle, so cyan): the cyan outline and a 1 px frame, at rest, no glow. */
+const pickedCell =
+  "border-fig-cyan border-l-fig-cyan shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The memory sits in a well, the tray the cells rest in; its padding is paid back by the negative margin. */
+const memoryWell = "-mx-1.5 -my-1 rounded-xl bg-[hsl(var(--fig-well))] px-1.5 py-1 shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+
 const mono = "font-mono [font-variant-ligatures:none]";
-const panel = "rounded-xl border border-border bg-card p-3";
-const buttonClass =
-  "inline-flex min-h-10 items-center justify-center rounded-lg border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-40 motion-reduce:transition-none";
+const panel = cn("rounded-xl border p-3", readout);
+const buttonClass = cn(
+  "inline-flex min-h-10 items-center justify-center rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-40 motion-reduce:transition-none",
+  quietBody,
+  rim,
+);
 /** A scroll container a keyboard can reach and scroll (it overflows at 390 px). */
 const scrollPre = "overflow-x-auto px-3 py-2 text-sm leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+/** "Check my prediction": the filled accent button, as PrintingLab draws its own on the same page (a control, not a figure object). */
 const primaryButtonClass =
   "inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none";
 const selectClass =
@@ -68,8 +117,8 @@ const touchTargets = "[@media(pointer:coarse)]:[&_button]:min-h-10 [@media(point
 const verdictHeadingClass = "rounded-sm text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const SEVERITY_LABEL: Record<ReadmemDiagnostic["severity"], { glyph: string; text: string; className: string }> = {
-  error: { glyph: "✕", text: "Error", className: "text-danger" },
-  warning: { glyph: "▲", text: "Warning", className: "text-warning" },
+  error: { glyph: "✕", text: "Error", className: "text-fig-rose-text" },
+  warning: { glyph: "▲", text: "Warning", className: "text-fig-amber-text" },
   note: { glyph: "ⓘ", text: "Note", className: "text-muted-foreground" },
 };
 
@@ -94,10 +143,13 @@ export function cellTone(cell: MemoryCell): "known" | "unknown" | "highz" {
   return "known";
 }
 
+/** Match is emerald and mismatch rose, in the figure text colours (the glyphs ✓ and ✕ carry them too). */
+const MATCH_TEXT = "text-fig-emerald-text";
+const MISMATCH_TEXT = "text-fig-rose-text";
 const VERDICT_CLASS: Record<CellVerdict, string> = {
-  hit: comparisonStyles.match.className,
-  missed: comparisonStyles.mismatch.className,
-  extra: comparisonStyles.mismatch.className,
+  hit: MATCH_TEXT,
+  missed: MISMATCH_TEXT,
+  extra: MISMATCH_TEXT,
   quiet: "",
 };
 
@@ -130,7 +182,7 @@ function FilePane({ run, text, fileName, currentToken, revealed, reachedTokens }
   }, [run, text, currentToken, revealed, reachedTokens]);
 
   return (
-    <div className="min-w-0 rounded-xl border border-code-border bg-code-surface">
+    <div className={cn("min-w-0", codeScreen)}>
       <p className="border-b border-code-border px-3 py-1.5 text-xs text-code-muted">{fileName}</p>
       <pre role="region" tabIndex={0} className={cn(scrollPre, mono)} aria-label={`Contents of ${fileName}`} data-testid="readmem-file">
         {file}
@@ -232,7 +284,7 @@ export default function ReadmemLoader({ preset: presetProp, mode: modeProp, show
       summary="The call's start and finish set where the load pointer begins and which way it moves, and an @ line in the file moves the pointer without changing that direction (IEEE 1800-2023 §21.4). Click the cells you think the file will write, then step through the file one token at a time."
       fidelity="model"
       assumptions={READMEM_ASSUMPTIONS}
-      className={touchTargets}
+      className={cn("fig-panel", touchTargets)}
     >
       <p role="status" aria-live="polite" className="sr-only" data-testid="readmem-live">
         {liveText}
@@ -272,7 +324,7 @@ export default function ReadmemLoader({ preset: presetProp, mode: modeProp, show
 
       <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="grid min-w-0 content-start gap-3">
-          <div className="min-w-0 rounded-xl border border-code-border bg-code-surface">
+          <div className={cn("min-w-0", codeScreen)}>
             <p className="border-b border-code-border px-3 py-1.5 text-xs text-code-muted">The call</p>
             <pre role="region" tabIndex={0} aria-label="The call" className={cn(scrollPre, "text-code-foreground", mono)} data-testid="readmem-call">
               {declarationText(preset.memory)}
@@ -288,7 +340,7 @@ export default function ReadmemLoader({ preset: presetProp, mode: modeProp, show
             {preset.memory.name} [0:{preset.memory.depth - 1}]
             {revealed ? ` after step ${stepIndex + 1} of ${run.steps.length}` : ": click where values will land"}
           </h4>
-          <ul aria-labelledby={headingId} className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+          <ul aria-labelledby={headingId} className={cn("grid grid-cols-4 gap-1.5 sm:grid-cols-8", memoryWell)} data-fig-art="">
             {step.cells.map((cell: MemoryCell) => {
               const a = cell.address;
               const picked = picks.has(a);
@@ -299,17 +351,21 @@ export default function ReadmemLoader({ preset: presetProp, mode: modeProp, show
               const cellBody = (
                 <>
                   <span className={cn("block text-xs text-muted-foreground", mono)}>
-                    {isPointer ? <span aria-hidden>▸ </span> : null}[{a}] @{hexAddress(a)}
+                    {isPointer ? <span aria-hidden className="text-fig-cyan-text">▸ </span> : null}[{a}] @{hexAddress(a)}
                   </span>
-                  <span className={cn("block text-sm", mono)}>{cell.digits}</span>
-                  {!revealed && picked ? <span className="block text-xs font-medium text-foreground">● Picked</span> : null}
+                  <span className={cn("block text-sm", mono, digitTones[tone])}>{cell.digits}</span>
+                  {!revealed && picked ? <span className="block text-xs font-medium text-fig-cyan-text">● Picked</span> : null}
                   {verdict !== "quiet" ? <span className={cn("block text-xs font-medium", VERDICT_CLASS[verdict])}>{VERDICT_TEXT[verdict]}</span> : null}
                 </>
               );
               const cellClass = cn(
                 "block w-full min-h-10 rounded-md border px-1.5 py-1 text-left",
-                tone === "known" ? "border-border bg-card text-foreground" : valueStyles[tone].className,
-                (isPointer || (!revealed && picked)) && "border-l-2 border-l-primary",
+                cellTones[tone],
+                rim,
+                (isPointer || (!revealed && picked)) && "border-l-2",
+                !revealed && picked && pickedCell,
+                isPointer && pointerCell,
+                isPointer && tone === "known" && pointerKnownBody,
               );
               const describe = `Address ${a}, @${hexAddress(a)}: ${cell.written ? `written, ${cell.digits}` : `not written, ${cell.digits}`}${isPointer ? ", load pointer here" : ""}${verdict !== "quiet" ? `, ${VERDICT_TEXT[verdict].slice(2)}` : ""}`;
               return (
@@ -325,7 +381,7 @@ export default function ReadmemLoader({ preset: presetProp, mode: modeProp, show
                       {cellBody}
                     </button>
                   ) : (
-                    <div className={cellClass} aria-label={describe} role="group" data-testid={`cell-${a}`}>
+                    <div className={cellClass} aria-label={describe} role="group" data-testid={`cell-${a}`} data-fig-focus={isPointer ? "load-pointer" : undefined}>
                       {cellBody}
                     </div>
                   )}
@@ -367,7 +423,7 @@ export default function ReadmemLoader({ preset: presetProp, mode: modeProp, show
             {phase === "checked" ? (
               <>
                 <p ref={verdictRef} tabIndex={-1} className={verdictHeadingClass} data-testid="readmem-verdict-heading">
-                  <span aria-hidden className={grade.correct ? comparisonStyles.match.className : comparisonStyles.mismatch.className}>
+                  <span aria-hidden className={grade.correct ? MATCH_TEXT : MISMATCH_TEXT}>
                     {grade.correct ? comparisonStyles.match.glyph : comparisonStyles.mismatch.glyph}{" "}
                   </span>
                   {grade.headline}
@@ -417,7 +473,7 @@ export default function ReadmemLoader({ preset: presetProp, mode: modeProp, show
                 onChange={(e) => setStepIndex(Number(e.target.value))}
                 aria-label="Load step"
                 aria-valuetext={`Step ${stepIndex + 1} of ${run.steps.length}`}
-                className="h-10 min-w-0 flex-1 cursor-pointer accent-primary"
+                className="h-10 min-w-0 flex-1 cursor-pointer accent-[hsl(var(--fig-cyan))]"
               />
               <span className={cn("whitespace-nowrap text-xs tabular-nums text-muted-foreground", mono)} aria-hidden>
                 {stepIndex + 1}/{run.steps.length}

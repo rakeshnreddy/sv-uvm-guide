@@ -56,18 +56,62 @@ export interface RegionTraceExerciseProps {
   preset?: RegionTracePresetId;
 }
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14): quiet glass around the exercise, lit objects inside it, one focal part. In the
+// worked example that is the ladder's current rung, the part the lesson's words point at ("watch which rung of the
+// region ladder each row runs on"); the step card that reads the row out rests beside it. The kata is a worksheet of six
+// equal lines and declares none (its pressed region toggles carry the active state). Paint only: no class here adds a
+// border, padding, margin or text size, so no box changes size. Code, logs and the step excerpt stay the dark code
+// screen in both themes. Action buttons are controls, not figure objects: "Check …" is the filled primary button.
+// ---------------------------------------------------------------------------
+
+/** An object at rest: the lit rim and a soft shadow (offset 3). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: the primary colour over the card, no hue. */
+const quietBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A panel with no role (the stepper, the D question): neutral glass with a lit rim, no rise. */
+const readout = cn("border-border bg-card", quietBody, "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]");
+/** A recessed tray (the ladder's frame, each kata line's region picker): the figure well, sunk by an inner shadow. */
+const well = "bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** The dark code screens (the logs) stay the code screen in both themes; they rest on the stage. */
+const codeScreen = "rounded-xl border border-code-border bg-code-surface shadow-[0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/**
+ * The step card (the trace row on screen) is a readout at rest: the standard frame, no rise and no glow. Its cyan is one
+ * thin accent edge on the left, drawn as an inset shadow so the card keeps its size, like the code line's thin mark.
+ */
+const stepCard = cn("border-border bg-card", quietBody, "shadow-[inset_2px_0_hsl(var(--fig-cyan)),inset_0_1px_hsl(var(--fig-obj-highlight))]");
+/**
+ * The ladder's rung that is executing now carries the focal declaration. The shared ladder already lights it (cyan, raised,
+ * glowing) and names it "executing now"; it declares no focal part itself, so its user marks that rung.
+ */
+const CURRENT_RUNG = 'g[aria-label$=", executing now"]';
+/** A pressed region toggle (active, so cyan): the cyan outline and a 1 px frame, the cyan body at rest (40%), no glow. */
+const pressedToggle =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A graded kata line: its tray's outline takes the verdict's hue (the ✓ or ✕ and the words carry it too). */
+const gradedTray = { right: "border-fig-emerald", wrong: "border-fig-rose" } as const;
+
 const mono = "font-mono [font-variant-ligatures:none]";
-const panel = "rounded-xl border border-border bg-card p-3";
-const secondaryButton =
-  "inline-flex min-h-10 items-center justify-center rounded-lg border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+const panel = cn("rounded-xl border p-3", readout);
+/**
+ * The D question is a fieldset whose legend sits on its top border, so any fill or inner rim would cut through the
+ * legend: it stays an outline on the stage, and its two options are the objects.
+ */
+const questionGroup = "rounded-xl border border-border p-3";
+const secondaryButton = cn(
+  "inline-flex min-h-10 items-center justify-center rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none",
+  quietBody,
+  rim,
+);
+/** The one filled accent button of a view (a control, not a figure object). */
 const primaryButton =
   "inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 const textButton =
   "inline-flex min-h-10 items-center rounded-md px-2 text-sm text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 /** The shared primitives size some buttons below 40 px (segments): size them for touch from here. */
 const touchButtons = "[@media(pointer:coarse)]:[&_button]:min-h-10";
-/** The frame's "Assumptions and limits" disclosure: a 40 px target on touch screens. */
-const frameClass = "[@media(pointer:coarse)]:[&_summary]:min-h-10 [@media(pointer:coarse)]:[&_summary]:py-3";
+/** The frame's "Assumptions and limits" disclosure: a 40 px target on touch screens. The frame is the figure panel. */
+const frameClass = cn("fig-panel", "[@media(pointer:coarse)]:[&_summary]:min-h-10 [@media(pointer:coarse)]:[&_summary]:py-3");
 const sectionTitle = "text-base font-semibold text-foreground";
 /** A feedback block that takes focus after a check, so keyboard users land on the result. */
 const focusTargetClass = "rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -121,7 +165,7 @@ function Listing({ lines, label, activeKey, contextKeys, className }: { lines: L
 
 function LogPanel({ lines, label }: { lines: string[]; label: string }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-border bg-code-surface text-code-foreground">
+    <figure className={cn("overflow-hidden text-code-foreground", codeScreen)}>
       <figcaption className="border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</figcaption>
       <pre role="region" tabIndex={0} aria-label={label} className={cn("overflow-x-auto whitespace-pre-wrap break-words p-3 text-xs leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", mono)}>
         {lines.length ? lines.join("\n") : <span className="text-code-muted">Nothing printed yet.</span>}
@@ -132,7 +176,7 @@ function LogPanel({ lines, label }: { lines: string[]; label: string }) {
 
 function Verdict({ correct, children }: { correct: boolean; children: React.ReactNode }) {
   return (
-    <p className={cn("text-sm", correct ? "text-success" : "text-danger")}>
+    <p className={cn("text-sm", correct ? "text-fig-emerald-text" : "text-fig-rose-text")}>
       <span aria-hidden>{correct ? "✓ " : "✕ "}</span>
       {children}
     </p>
@@ -160,6 +204,13 @@ function TraceScrubber({ onAnnounce }: { onAnnounce: (text: string) => void }) {
   };
   const listing = useMemo(() => workedExampleListing(), []);
   const excerpt = useMemo(() => listingExcerpt(listing, row.codeKey, row.contextKeys), [listing, row]);
+  /** The focal declaration follows the ladder's current rung (a figure marker only: no word, role or name changes). */
+  const ladderRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const rung = ladderRef.current?.querySelector(CURRENT_RUNG);
+    rung?.setAttribute("data-fig-focus", "ladder-rung");
+    return () => rung?.removeAttribute("data-fig-focus");
+  }, [row.region]);
   return (
     <section aria-labelledby={`${uid}-rte-trace-title`} className="space-y-3">
       <h4 id={`${uid}-rte-trace-title`} className={sectionTitle}>
@@ -188,9 +239,9 @@ function TraceScrubber({ onAnnounce }: { onAnnounce: (text: string) => void }) {
           onChange={(e) => go(Number(e.target.value), false)}
           aria-label="Trace step"
           aria-valuetext={traceRowSummary(row)}
-          className="h-10 w-full cursor-pointer accent-primary"
+          className="h-10 w-full cursor-pointer accent-[hsl(var(--fig-cyan))]"
         />
-        <div className="rounded-lg border border-border bg-muted p-3">
+        <div className={cn("rounded-lg border p-3", stepCard)}>
           <p className="text-sm font-medium text-foreground">
             Step {row.step}: {REGION_LABELS[row.region]}
           </p>
@@ -221,7 +272,7 @@ function TraceScrubber({ onAnnounce }: { onAnnounce: (text: string) => void }) {
         {/* Wide screens: the whole listing beside the ladder. Below lg the excerpt above stands in for it. */}
         <Listing lines={listing} label="tb_top.sv, with the current step's line marked" activeKey={row.codeKey} contextKeys={row.contextKeys} className="hidden lg:block" />
         <div className="space-y-3">
-          <div className="overflow-hidden rounded-xl border border-border bg-[hsl(var(--fig-well))] p-2">
+          <div ref={ladderRef} className={cn("overflow-hidden rounded-xl border border-border p-2", well)}>
             <RegionLadder currentRegion={row.region} title={`${SLOT_LABEL}, trace step ${row.step}`} />
           </div>
           <LogPanel lines={logSoFar} label="Log so far" />
@@ -400,7 +451,7 @@ type RegionPicks = Partial<Record<KataLineId, RegionId[]>>;
 
 function RegionPicker({ lineId, code, picks, onToggle, disabled, grade }: { lineId: KataLineId; code: string[]; picks: RegionId[]; onToggle: (r: RegionId) => void; disabled: boolean; grade?: KataGrade["lines"][number] }) {
   return (
-    <fieldset className="rounded-lg border border-border bg-muted p-3" disabled={disabled}>
+    <fieldset className={cn("rounded-lg border p-3", well, grade ? (grade.correct ? gradedTray.right : gradedTray.wrong) : "border-border")} disabled={disabled}>
       {/* float + w-full keeps the legend inside the bordered box; it names the group "L1: <code>". */}
       <legend className="float-left w-full">
         <span className="block text-sm font-medium text-foreground">
@@ -424,10 +475,10 @@ function RegionPicker({ lineId, code, picks, onToggle, disabled, grade }: { line
               onClick={() => onToggle(r)}
               className={cn(
                 "inline-flex min-h-10 sm:min-h-9 items-center rounded-md border px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed motion-reduce:transition-none [@media(pointer:coarse)]:min-h-10",
-                on ? "border-primary border-l-2 bg-card font-medium text-foreground" : "border-border bg-card text-muted-foreground hover:bg-accent",
+                on ? cn("border-l-2 font-medium text-foreground", pressedToggle) : cn("border-border bg-card text-muted-foreground hover:bg-muted", quietBody, rim),
               )}
             >
-              {on ? <span aria-hidden className="mr-1">✓</span> : null}
+              {on ? <span aria-hidden className="mr-1 text-fig-cyan-text">✓</span> : null}
               {REGION_LABELS[r]}
             </button>
           );
@@ -532,12 +583,12 @@ function KataExercise() {
         {grade ? <Verdict correct={grade.order.correct}>{grade.order.feedback}</Verdict> : null}
       </section>
 
-      <fieldset className={cn(panel, "space-y-2")} disabled={done}>
+      <fieldset className={cn(questionGroup, "space-y-2")} disabled={done}>
         <legend className={cn(sectionTitle, "px-1")}>3. What value of y does D print?</legend>
         <div className="flex flex-wrap gap-2">
           {dOptions.map((v) => (
-            <label key={String(v)} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted px-3 text-sm text-foreground">
-              <input type="radio" name={dGroup} value={String(v)} checked={dValue === v} onChange={() => setDValue(v)} className="size-5 accent-primary" />
+            <label key={String(v)} className={cn("flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground has-[:checked]:border-fig-cyan", quietBody, rim)}>
+              <input type="radio" name={dGroup} value={String(v)} checked={dValue === v} onChange={() => setDValue(v)} className="size-5 accent-[hsl(var(--fig-cyan))]" />
               <span className={mono}>D y={formatPrintValue(v)}</span>
             </label>
           ))}

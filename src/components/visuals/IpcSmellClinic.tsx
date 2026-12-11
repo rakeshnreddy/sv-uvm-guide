@@ -66,6 +66,35 @@ const sectionTitle = "text-label text-muted-foreground";
 const buttonClass =
   "inline-flex min-h-10 items-center justify-center rounded-lg border border-border/70 bg-background/60 px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 
+/*
+ * Figure look (DESIGN.md sections 13 and 14). Paint only: no class below changes a size, a word or a behaviour.
+ * The run logs stay the dark code screen in both themes; the cards around them are objects or wells.
+ */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const quietBody = "bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A card with no role, at rest: neutral glass, no hue, on the hairline (its text carries it), so the focal card leads. */
+const quiet = `border-border ${quietBody} ${rim}`;
+/** The triage evidence card, the drill's focal part: neutral glass raised (shadow offset 7), a heavier outline (the 1 px border and a 1.5 px ring) and a soft glow, all in the neutral, since evidence has no role. */
+const focalQuiet = `border-fig-generic ${quietBody} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]`;
+/** A tray that sits lower than the parts on it, on the hairline. */
+const well = "border-border bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** A part in a state, at full strength (the state's hue wins): cyan active, emerald ok, rose error. */
+const stateObject = {
+  cyan: "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] " + rim,
+  emerald:
+    "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-emerald)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]",
+  rose: "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]",
+} as const;
+/**
+ * The deadlock wait-for graph, the experiment's focal part, raised over its own well: a heavier outline (a 1.5 px
+ * ring outside its border) and a soft glow, neutral while no cycle is closed and rose once one is (rose means error).
+ * Passed to the part as its className; the inset keeps the part's own well.
+ */
+const focalGraph = (cycle: boolean) =>
+  cycle
+    ? "shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow)),0_0_0_1.5px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]"
+    : "shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Compact log: time and text, wrapping at phone width. */
@@ -79,7 +108,7 @@ function RunLog({ result, label }: { result: SimResult; label: string }) {
         <ol className="space-y-0.5" aria-label={label}>
           {result.log.map((l, i) => (
             <li key={i} className="flex gap-3">
-              <span className="w-12 shrink-0 text-right text-slate-400">{l.time} ns</span>
+              <span className="w-12 shrink-0 text-right text-code-muted">{l.time} ns</span>
               <span className="min-w-0 break-words">{l.text}</span>
             </li>
           ))}
@@ -90,11 +119,11 @@ function RunLog({ result, label }: { result: SimResult; label: string }) {
 }
 
 /** End time, how the run ended, and the call each blocked process is stuck in. */
-function EvidenceCard({ result, heading }: { result: SimResult; heading: string }) {
+function EvidenceCard({ result, heading, focal = false }: { result: SimResult; heading: string; /** The triage drill's focal part (`data-fig-focus`). */ focal?: boolean }) {
   const evidence = runEvidence(result);
   const waitingAlways = waitingAlwaysAtEnd(result);
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm">
+    <div data-fig-focus={focal ? "run-evidence" : undefined} className={cn("space-y-2 rounded-xl border p-3 text-sm", focal ? focalQuiet : quiet)}>
       <p className={sectionTitle}>{heading}</p>
       <dl className="grid gap-x-3 gap-y-1 grid-cols-[auto_minmax(0,1fr)]">
         <dt className="text-muted-foreground">End time</dt>
@@ -176,7 +205,7 @@ function TriageMode() {
       </div>
 
       <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
-        <EvidenceCard result={round.result} heading="What the run shows" />
+        <EvidenceCard result={round.result} heading="What the run shows" focal />
         <RunLog result={round.result} label="Log (one legal order: declaration order)" />
       </div>
       <p className="text-xs text-muted-foreground">The code stays hidden until you name the shape. No line in this log is an error message.</p>
@@ -190,7 +219,7 @@ function TriageMode() {
         onCommit={(_, ok) => setScores((s) => ({ ...s, [roundIndex]: ok }))}
       >
         <div className="space-y-4">
-          <div className="rounded-xl border border-border bg-card p-3 text-sm">
+          <div className={cn("rounded-xl border p-3 text-sm", quiet)}>
             <p className={sectionTitle}>{info.clause}</p>
             <p className="mt-1 text-foreground">{info.rule}</p>
             {round.evidence.ending === "quiet" ? <p className="mt-1 text-xs text-muted-foreground">{QUIET_END_RULE}</p> : null}
@@ -212,7 +241,7 @@ function TriageMode() {
               ) : null}
             </div>
           </div>
-          <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/[0.06] p-3 text-sm">
+          <div className="rounded-xl border border-fig-emerald bg-[hsl(var(--fig-emerald)/0.06)] p-3 text-sm shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]">
             <p className={sectionTitle}>Fix</p>
             <p className="mt-1 text-foreground">{info.fix}</p>
             {!fixed[roundIndex] ? (
@@ -277,9 +306,9 @@ function DeadlockStepper({ story }: { story: ReturnType<typeof deadlockStory> })
       <ProcessNarration step={step} />
       <PlaybackControls playback={playback} stepCount={result.trace.length} stepNoun="Process step" describeStep={(i) => result.trace[i]?.what ?? ""} />
       <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
-        <div className="min-w-0 space-y-2">
-          <WaitForGraph graph={graph} label={`Wait-for graph at t = ${step.time} ns`} />
-          <p role="status" aria-live="polite" className={cn("text-sm", cycle ? "font-semibold text-rose-700 dark:text-rose-300" : "text-muted-foreground")}>
+        <div data-fig-focus="wait-for-graph" className="min-w-0 space-y-2">
+          <WaitForGraph graph={graph} label={`Wait-for graph at t = ${step.time} ns`} className={focalGraph(graph.cycles.length > 0)} />
+          <p role="status" aria-live="polite" className={cn("text-sm", cycle ? "font-semibold text-fig-rose-text" : "text-muted-foreground")}>
             {cycle ? `Cycle closed at t = ${step.time} ns: ${describeWaitCycle(cycle)}` : `No cycle in the wait-for graph at t = ${step.time} ns.`}
           </p>
         </div>
@@ -376,16 +405,16 @@ function SmellStatus({ story }: { story: KataStory }) {
     },
   ];
   return (
-    <ul className="space-y-1 text-sm" aria-label="Smells in this version">
+    <ul data-fig-focus="smell-status" className="space-y-1 text-sm" aria-label="Smells in this version">
       {rows.map((r) => {
         const n = story.smellOrders[r.id];
         return (
-          <li key={r.id} className={cn("rounded-lg border px-3 py-2", n ? "border-rose-500/50 bg-rose-500/[0.06]" : "border-emerald-500/50 bg-emerald-500/[0.06]")}>
+          <li key={r.id} className={cn("rounded-lg border px-3 py-2", n ? stateObject.rose : stateObject.emerald)}>
             <span className="font-semibold text-foreground">
               <span aria-hidden>{n ? "✕ " : "✓ "}</span>
               {SMELLS[r.id].name}: {n ? `present in ${n} of ${plural(total, "order")}` : `gone in all ${plural(total, "order")}`}
             </span>
-            <span className="block text-xs text-muted-foreground">{r.detail}</span>
+            <span className="block text-xs text-foreground/80">{r.detail}</span>
           </li>
         );
       })}
@@ -416,13 +445,13 @@ function KataMode() {
         <div className="space-y-5">
           <OutcomeGroups groups={kataGroups(starter)} runCount={starter.exploration.runCount} capped={starter.exploration.capped} label="Starter outcomes across every order of the ready processes" />
 
-          <div className="space-y-3 rounded-xl border border-border bg-card p-3">
+          <div className={cn("space-y-3 rounded-xl border p-3", well)}>
             <p className={sectionTitle}>Repair it: each fix on its own</p>
             <fieldset className="space-y-2">
               <legend className="sr-only">Fixes</legend>
               {toggles.map((t) => (
-                <label key={t.key} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg border border-border/70 px-3 py-2 text-sm">
-                  <input type="checkbox" className="size-5 shrink-0 accent-cyan-600" checked={fixes[t.key]} onChange={(e) => setFixes((f) => ({ ...f, [t.key]: e.target.checked }))} />
+                <label key={t.key} className={cn("flex min-h-10 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm", fixes[t.key] ? stateObject.cyan : quiet)}>
+                  <input type="checkbox" className="size-5 shrink-0 accent-[hsl(var(--fig-cyan))]" checked={fixes[t.key]} onChange={(e) => setFixes((f) => ({ ...f, [t.key]: e.target.checked }))} />
                   <span>{t.label}</span>
                 </label>
               ))}
@@ -430,7 +459,7 @@ function KataMode() {
             <div role="status" aria-live="polite" className="space-y-2">
               <SmellStatus story={story} />
               {clean ? (
-                <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                <p className="text-sm font-medium text-fig-emerald-text">
                   Both smells are gone: every one of the {plural(story.exploration.runCount, "order")} prints all {story.groups[0]?.result.log.length ?? 0} lines and leaves nobody blocked.
                 </p>
               ) : null}
@@ -472,7 +501,7 @@ const FRAME: Record<IpcSmellClinicMode, { label: string; eyebrow: string; title:
 export default function IpcSmellClinic({ mode = "triage", className }: IpcSmellClinicProps) {
   const frame = FRAME[mode];
   return (
-    <VisualFrame label={frame.label} eyebrow={frame.eyebrow} title={frame.title} summary={frame.summary} fidelity="model" assumptions={IPC_SMELL_ASSUMPTIONS} className={className}>
+    <VisualFrame label={frame.label} eyebrow={frame.eyebrow} title={frame.title} summary={frame.summary} fidelity="model" assumptions={IPC_SMELL_ASSUMPTIONS} className={cn("fig-panel", className)}>
       {mode === "deadlock" ? <DeadlockMode /> : mode === "kata" ? <KataMode /> : <TriageMode />}
     </VisualFrame>
   );

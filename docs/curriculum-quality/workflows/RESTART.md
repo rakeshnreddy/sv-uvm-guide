@@ -3,7 +3,84 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 42, 2026-12-10 (current)
+## Start here: after checkpoint 43, 2026-12-10 (current)
+
+The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
+
+**Usage.** The owner's line on 2026-12-10: work until the all-models meter is about 80% (the weekly meters were
+reset early on 2026-12-09). Readings on 2026-12-10: 46% all-models and 54% Fable before figures batch 5, 57% and 58%
+after it, 59% and 59% after its closing stage. The next reset is 2026-12-13 05:00 UTC; ask the owner for the new
+week's line then. Cloud sessions and the owner's other projects draw on the same limit.
+
+**Lanes until the reset (owner, 2026-12-08).** Claude models only: no Codex and no Antigravity work until
+2026-12-13.
+
+**Live: checkpoint 43 (the commit titled 'Checkpoint 43').** Figures batch 5: `SubroutineLab`,
+`FileReadCursorVisualizer`, `PrintingLab`, `IpcSmellClinic` with the shared `WaitForGraph`, `EventMemoryMatrix`,
+`ReadmemLoader`, `MailboxSemaphoreGame` and `RegionTraceExercise` (its own restyle now), 29 embeds in 7 lessons
+(F2D index, tasks-functions and ipc; F3B; I-SV-5 mailboxes and semaphores; I-UVM-2B). Write-up
+`docs/planning/site-design-refresh-2026-11-10/cloud/batch-5.md`: the section "Closing stage" holds the lead's
+rulings R1 to R14, and "Lead's decision on the release" answers the closing questions. 18 embeds pass the gate;
+the other 11 fail one gate each under a ruling (G14 on an unchanged kit or released shared drawing, 9; G5 on text
+the base's scrollers cut off at 390, 2). Tracker: 190 new look, 322 old look of 1796 visuals.
+
+**Before it.** Checkpoint 42: the rest of figures batch 4 (`cloud/batch-4b.md`). Checkpoint 41: five batch-4
+interactives (`cloud/batch-4.md`). Checkpoint 40: kit focal parts and overlap tests (the block "after checkpoint
+42" below has the details).
+
+**Held.** `InteractiveCode` on `figures/batch-4` until the gate skips text clipped by an ancestor (Monaco's
+hidden rows).
+
+**Scripts** (the Claude project folder, `tools/figure-workflows/`; folders come from args):
+- `figures-batch.js`, one batch: setup (worktree, dev server, each component's imports, old-look shared parts,
+  gate bases, BEFORE captures), parts first, then two draw lanes, three reviewers, fixers, a checker, and a wrap
+  that writes `cloud/batch-<N>.md` and pushes `figures/batch-<N>`. Args: root, wt, tools, batch, branch,
+  components, reviewModel.
+- `figures-close.js`, a closing stage: the lead's rulings applied per component (two lanes), one reviewer, fixers,
+  a checker, a fresh gate record and a "Closing stage" section. Args: jobs (key, components, brief, budget),
+  decisions, unseen.
+- Machine rule in both: a browser job waits only if swap used is over 12 GB, memory free is under 20% or free
+  disk is under 5 GB. On 2026-12-10 a stricter swap line held batch 5's browser jobs for hours with memory 60%
+  free; that is why batch 5 needed a closing stage.
+
+**Cost, planned and measured.** Batch 5 (eight components): 3.84M worker tokens by the workflow counter; the
+all-models meter went from 46% to 57%, but other use on the account fell in the same hours. Its closing stage:
+planned at about 7 points, measured at 2 (2.28M worker tokens, 10 agents, 3.2 hours). Batch 4: 3.4M tokens and
+about 8 points. Plan about 1 point per component for a batch with its closing stage, and read the meter at each
+stage boundary.
+
+**Next, in order.**
+1. Figures batches 6 to 10, the interactives still in the old look, each cut from `curriculum-quality-program`
+   after the previous release (worktree `../sv-uvm-guide-b<N>`, branch `figures/batch-<N>`):
+   - 6 (F2C to F3B): `TimescaleLab`, `SelfCheckBenchLab`, `RunEndingExplorer`, `LoopTracer`,
+     `DeferredReportVisualizer`.
+   - 7 (Tier 2 SV): `PolymorphismDispatchVisualizer`, `ConstraintSolverVisualizer`, `CovergroupBuilder`,
+     `TemporalLogicExplorer`, `BindDirectiveVisualizer`, `GenerateElaborationVisualizer`, `DPIBoundaryInspector`,
+     `PowerDomainVisualizer`, `InteractiveUvmArchitectureDiagram`.
+   - 8 (Tier 2 UVM): `UVMTreeExplorer`, `FactoryOverrideExplorerVisualizer`, `FactoryOverrideVisualizer`,
+     `UvmPhaseTimelineVisualizer`, `UvmPhasingDiagram`, `TelemetryEventBusVisualizer`, `TLMPortConnector`,
+     `TlmConnectionBuilderVisualizer`, `ConfigDbExplorer`, `AnimatedUvmTestbenchDiagram`.
+   - 9 (Tier 2 to 4 UVM): `UvmSequenceHierarchyVisualizer`, `VirtualSequencerExplorer`,
+     `UvmVirtualSequencerDiagram`, `UvmPolicyVisualizer`, `UvmContainerVisualizer`,
+     `TransactionRecordingVisualizer`, `RalRegisterMapVisualizer`, `RALPredictorVisualizer`,
+     `CallbackTimingVisualizer`, `MultiAgentCoordinationVisualizer`, `FormalVsSimulationVisualizer`,
+     `MethodologyPhaseVisualizer`, `PssIntentMapVisualizer`.
+   - 10 (AMBA): `AhbPipelineBurstVisualizer`, `AmbaFamilyExplorer`, `AxiChannelHandshakeVisualizer`,
+     `AxiDeadlockSimulator`, `AxiIdOrderingVisualizer`, `AxiMemoryMathVisualizer`, `BridgeTranslationExplorer`,
+     `ExclusiveAccessVisualizer`, `ProtocolAnalogyExplorer`, `ProtocolWaveform`.
+2. The gate change in `REVIEW-QUEUE.md` (G5 and clipped text, G14 and drawings unchanged since the base), then
+   release `InteractiveCode`.
+3. The kit pass in `REVIEW-QUEUE.md` (one pass over the kit parts that still have the old look, gated across all
+   their users).
+4. The old-look visuals left for later passes, the hand-drawn figures, `TASKS.md` rows 7, 12, 15 and 16, and the
+   other follow-ups in `REVIEW-QUEUE.md`.
+
+**Open items.**
+- `TASKS.md` rows waiting for the owner's edit are as listed in the block below.
+- Branches whose work is released and that the owner may delete, with their worktrees: `figures/batch-5`
+  (checkpoint 43) and those listed in the block below. Keep `figures/batch-4` (`InteractiveCode`).
+
+## After checkpoint 42, 2026-12-10 (superseded by the block above)
 
 The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
 

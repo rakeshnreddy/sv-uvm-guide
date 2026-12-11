@@ -104,7 +104,8 @@ describe("small reveal and hint buttons are at least 40 px tall", () => {
         let classes = attrs.match(/className="([^"]*)"/)?.[1];
         const constName = attrs.match(/className=\{(\w+)\}/)?.[1];
         if (classes === undefined && constName) {
-          classes = source.match(new RegExp(`const ${constName}\\s*=\\s*"([^"]*)"`))?.[1];
+          // A plain string constant, or cn("...", ...) whose first argument holds the size classes.
+          classes = source.match(new RegExp(`const ${constName}\\s*=\\s*(?:cn\\(\\s*)?"([^"]*)"`))?.[1];
         }
         const where = path.relative(srcDir, file);
         found.push(where);

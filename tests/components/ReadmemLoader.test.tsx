@@ -248,7 +248,19 @@ describe("ReadmemLoader", () => {
   it("marks the pointer and picked cells with a 2 px accent edge", () => {
     render(<ReadmemLoader preset="at4" />);
     pick(4, "4");
-    expect(screen.getByRole("button", { name: "Address 4, @4" }).className).toMatch(/border-l-2 border-l-primary/);
+    const picked = screen.getByRole("button", { name: "Address 4, @4" }).className;
+    expect(picked).toMatch(/\bborder-l-2\b/);
+    expect(picked).toMatch(/\bborder-l-fig-cyan\b/);
+    // "Check my prediction" is a control, the filled accent button (not a lit figure object).
+    expect(screen.getByRole("button", { name: "Check my prediction" })).toHaveClass("bg-primary", "text-primary-foreground");
+    // After the reveal the load pointer is the one focal part: cyan (active), with the same 2 px edge.
+    fireEvent.click(screen.getByRole("button", { name: "Reveal without predicting" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next token" }));
+    const pointer = screen.getByTestId("cell-4");
+    expect(pointer.className).toMatch(/\bborder-l-2\b/);
+    expect(pointer.className).toMatch(/\bborder-l-fig-cyan\b/);
+    expect(pointer).toHaveAttribute("data-fig-focus", "load-pointer");
+    expect(document.querySelectorAll("[data-fig-focus]")).toHaveLength(1);
   });
 
   it("hides the picker when showPresetPicker is false", () => {

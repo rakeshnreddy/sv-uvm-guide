@@ -13,8 +13,8 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | hand-drawn | 52 | 0 | 39 | 217 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
-| interactive | 109 | 0 | 124 | 132 | 365 |
-| All | 200 | 1084 | 163 | 349 | 1796 |
+| interactive | 109 | 0 | 151 | 105 | 365 |
+| All | 200 | 1084 | 190 | 322 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -31,9 +31,9 @@
 | F2B_Dynamic_Structures/index | 15 | 4 | 12 | 0 | finished |
 | F2C_Procedural_Code_and_Flow_Control/flow-control | 2 | 5 | 9 | 6 | open |
 | F2C_Procedural_Code_and_Flow_Control/index | 4 | 6 | 16 | 0 | finished |
-| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 27 | open |
-| F2D_Reusable_Code_and_Parallelism/ipc | 4 | 9 | 9 | 11 | open |
-| F2D_Reusable_Code_and_Parallelism/tasks-functions | 3 | 11 | 8 | 9 | open |
+| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 17 | open |
+| F2D_Reusable_Code_and_Parallelism/ipc | 4 | 9 | 9 | 4 | open |
+| F2D_Reusable_Code_and_Parallelism/tasks-functions | 3 | 11 | 8 | 3 | open |
 | F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 9 | open |
 | F3A_Simulation_Semantics/index | 14 | 4 | 13 | 8 | open |
 | F3B_Scheduling_Regions/index | 9 | 6 | 12 | 2 | open |
@@ -72,8 +72,8 @@
 | I-SV-4C_Checkers/index | 0 | 10 | 2 | 1 | open |
 | I-SV-5_Synchronization_and_IPC/events | 2 | 11 | 1 | 2 | open |
 | I-SV-5_Synchronization_and_IPC/index | 0 | 12 | 1 | 0 | finished |
-| I-SV-5_Synchronization_and_IPC/mailboxes | 2 | 5 | 1 | 3 | open |
-| I-SV-5_Synchronization_and_IPC/semaphores | 4 | 7 | 2 | 6 | open |
+| I-SV-5_Synchronization_and_IPC/mailboxes | 2 | 5 | 1 | 2 | open |
+| I-SV-5_Synchronization_and_IPC/semaphores | 4 | 7 | 2 | 4 | open |
 | I-SV-6_Compiler_Directives_and_Generates/index | 0 | 12 | 1 | 1 | open |
 | I-SV-7_DPI_and_Foreign_Language_Interfaces/index | 2 | 14 | 1 | 3 | open |
 | I-SV-8_Power_Intent_and_UPF/index | 0 | 15 | 1 | 1 | open |
@@ -83,7 +83,7 @@
 | I-UVM-1C_UVM_Phasing/index | 2 | 11 | 4 | 4 | open |
 | I-UVM-1D_Reporting_and_Run_Control/index | 2 | 9 | 1 | 3 | open |
 | I-UVM-2A_Component_Roles/index | 3 | 10 | 2 | 4 | open |
-| I-UVM-2B_TLM_Connections/index | 1 | 13 | 6 | 4 | open |
+| I-UVM-2B_TLM_Connections/index | 1 | 13 | 6 | 3 | open |
 | I-UVM-2C_Configuration_and_Resources/index | 1 | 8 | 1 | 2 | open |
 | I-UVM-3A_Fundamentals/index | 1 | 8 | 4 | 2 | open |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab | 1 | 5 | 2 | 2 | open |
@@ -156,21 +156,16 @@
 | --- | ---: | ---: |
 | TimescaleLab | 8 | 2 |
 | InteractiveCode | 7 | 7 |
-| MailboxSemaphoreGame | 7 | 4 |
-| FileReadCursorVisualizer | 6 | 1 |
 | ProtocolWaveform | 6 | 3 |
-| SubroutineLab | 6 | 1 |
 | AxiChannelHandshakeVisualizer | 4 | 3 |
 | SelfCheckBenchLab | 4 | 1 |
 | AhbPipelineBurstVisualizer | 3 | 3 |
 | AxiDeadlockSimulator | 3 | 3 |
 | AxiMemoryMathVisualizer | 3 | 3 |
 | DPIBoundaryInspector | 3 | 3 |
-| IpcSmellClinic | 3 | 1 |
 | LoopTracer | 3 | 1 |
 | MultiAgentCoordinationVisualizer | 3 | 2 |
 | PolymorphismDispatchVisualizer | 3 | 2 |
-| PrintingLab | 3 | 1 |
 | RunEndingExplorer | 3 | 3 |
 | TelemetryEventBusVisualizer | 3 | 3 |
 | UvmPhasingDiagram | 3 | 3 |
@@ -190,7 +185,6 @@
 | AmbaFamilyExplorer | 1 | 1 |
 | BindDirectiveVisualizer | 1 | 1 |
 | ConstraintSolverVisualizer | 1 | 1 |
-| EventMemoryMatrix | 1 | 1 |
 | ExclusiveAccessVisualizer | 1 | 1 |
 | FactoryOverrideExplorerVisualizer | 1 | 1 |
 | FactoryOverrideVisualizer | 1 | 1 |
@@ -200,7 +194,6 @@
 | MethodologyPhaseVisualizer | 1 | 1 |
 | ProtocolAnalogyExplorer | 1 | 1 |
 | PssIntentMapVisualizer | 1 | 1 |
-| ReadmemLoader | 1 | 1 |
 | TLMPortConnector | 1 | 1 |
 | TlmConnectionBuilderVisualizer | 1 | 1 |
 | TransactionRecordingVisualizer | 1 | 1 |

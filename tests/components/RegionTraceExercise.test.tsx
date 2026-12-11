@@ -161,6 +161,34 @@ describe("RegionTraceExercise, preset f3b-worked-example", () => {
     fireEvent.click(screen.getByRole("button", { name: "Lock in prediction" }));
     expect(screen.getByTestId("variant-outcome")).toHaveTextContent("The pass action prints 5 ACTION q=1");
   });
+
+  it("figure look: the ladder's current rung is the one focal part, the step card rests, and none is declared before the reveal", () => {
+    const { container } = render(<RegionTraceExercise />);
+    expect(container.querySelector("section")).toHaveClass("fig-panel");
+    expect(container.querySelectorAll("[data-fig-focus]")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Check my order" })).toHaveClass("bg-primary", "text-primary-foreground");
+    fireEvent.click(screen.getByRole("button", { name: "Reveal without predicting" }));
+    const rows = workedTraceRows();
+    const focalRung = () => {
+      const focal = container.querySelectorAll("[data-fig-focus]");
+      expect(focal).toHaveLength(1);
+      expect(focal[0].tagName.toLowerCase()).toBe("g");
+      expect(focal[0]).toHaveAttribute("data-fig-focus", "ladder-rung");
+      return focal[0].getAttribute("aria-label") ?? "";
+    };
+    expect(focalRung()).toMatch(new RegExp(`^${REGION_LABELS[rows[0].region]}: .*, executing now$`));
+    // The step card is a readout at rest: the standard frame, no cyan outline.
+    const card = screen.getByText(`Step ${rows[0].step}: ${REGION_LABELS[rows[0].region]}`).parentElement as HTMLElement;
+    expect(card).toHaveClass("border-border");
+    expect(card).not.toHaveClass("border-fig-cyan");
+    expect(card).not.toHaveAttribute("data-fig-focus");
+    // The declaration follows the rung as the trace steps, forward and back.
+    const changes = rows.findIndex((r) => r.region !== rows[0].region);
+    for (let i = 0; i < changes; i++) fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+    expect(focalRung()).toMatch(new RegExp(`^${REGION_LABELS[rows[changes].region]}: .*, executing now$`));
+    fireEvent.click(screen.getByRole("button", { name: "Previous step" }));
+    expect(focalRung()).toMatch(new RegExp(`^${REGION_LABELS[rows[changes - 1].region]}: .*, executing now$`));
+  });
 });
 
 describe("RegionTraceExercise, preset f3b-kata", () => {
@@ -265,5 +293,18 @@ describe("RegionTraceExercise, preset f3b-kata", () => {
     expect(screen.getByRole("button", { name: "Check my answers" })).toBeInTheDocument();
     expect(within(screen.getByRole("group", { name: /^L1: / })).getByRole("button", { name: /^Active$/ })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("radio", { name: "D y=0" })).not.toBeChecked();
+  });
+
+  it("figure look: a pressed region is cyan, a graded line takes its verdict's hue, and the kata declares no focal part", () => {
+    const { container } = render(<RegionTraceExercise preset="f3b-kata" />);
+    expect(container.querySelector("section")).toHaveClass("fig-panel");
+    const l1 = screen.getByRole("group", { name: /^L1: / });
+    const active = within(l1).getByRole("button", { name: /^Active$/ });
+    expect(active).not.toHaveClass("border-fig-cyan");
+    fireEvent.click(active);
+    expect(within(l1).getByRole("button", { name: /Active$/ })).toHaveClass("border-fig-cyan");
+    fireEvent.click(screen.getByRole("button", { name: "Check my answers" }));
+    expect(screen.getByRole("group", { name: /^L1: / })).toHaveClass("border-fig-rose");
+    expect(container.querySelectorAll("[data-fig-focus]")).toHaveLength(0);
   });
 });
