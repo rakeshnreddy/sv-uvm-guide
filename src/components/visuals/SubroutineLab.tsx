@@ -485,7 +485,7 @@ function CallLanesChart({ run, step }: { run: SubroutineRun; step: SubStep }) {
           <line x1={xOf(step.time)} x2={xOf(step.time)} y1={top - 4} y2={height - 4} strokeDasharray="4 3" className="stroke-fig-cyan-text" strokeWidth={1.5} />
         </svg>
       </ScrollFrame>
-      <figcaption className="px-1 pt-1 text-xs text-muted-foreground">Horizontal axis: simulation time (ns). Bar = the call is active; ● = it printed; ✓ = it returned. The dashed cursor marks the current step.</figcaption>
+      <figcaption className="px-1 pt-1 text-xs text-muted-foreground">Horizontal axis: simulation time (ns). Bar = the call is active; <span className="text-fig-cyan">●</span> = it printed; ✓ = it returned. The dashed cursor marks the current step.</figcaption>
     </figure>
   );
 }
@@ -1264,7 +1264,13 @@ function DirectionsDiagram({ step, directions, lifetime, focal = false }: { step
             const showIn = (dir === "input" || dir === "inout") && running;
             const showOut = (dir === "output" || dir === "inout") && running;
             const valueY = y + big * 0.35;
-            const below = y + 17 * k;
+            // A row's lower label must clear the next row's "copy in at the call" (8 units over that row's middle). A
+            // label with no arrow over it ("no copy out yet", "never copied back") sits where a copy-out arrow would be;
+            // a row with no copy-in arrow (an output) draws its copy-out arrow and label 4 units higher, in that room.
+            const inY = y - 4 * k;
+            const outY = y + (showIn ? 6 : 2) * k;
+            const outLabelY = y + (showIn ? 17 : 13) * k;
+            const below = y + 12 * k;
             return (
               <g key={f}>
                 {isRef && running ? (
@@ -1293,8 +1299,8 @@ function DirectionsDiagram({ step, directions, lifetime, focal = false }: { step
                     ) : null}
                     {showIn ? (
                       <g className={cn(copyIn ? "text-fig-cyan" : "text-fig-generic")} fill="currentColor" stroke="currentColor">
-                        {copyIn ? <line x1={callerX + boxW + 4} y1={y - 4 * k} x2={taskX - 10} y2={y - 4 * k} className="fig-fx fig-trace" strokeWidth={6} /> : null}
-                        <line x1={callerX + boxW + 4} y1={y - 4 * k} x2={taskX - 6} y2={y - 4 * k} strokeWidth={copyIn ? 2 : 1.5} markerEnd={`url(#${copyIn ? arrowLit : arrowQuiet})`} />
+                        {copyIn ? <line x1={callerX + boxW + 4} y1={inY} x2={taskX - 10} y2={inY} className="fig-fx fig-trace" strokeWidth={6} /> : null}
+                        <line x1={callerX + boxW + 4} y1={inY} x2={taskX - 6} y2={inY} strokeWidth={copyIn ? 2 : 1.5} markerEnd={`url(#${copyIn ? arrowLit : arrowQuiet})`} />
                         <text x={(callerX + boxW + taskX) / 2} y={y - 8 * k} fontSize={small} textAnchor="middle" stroke="none" className={copyIn ? "fill-fig-cyan-text" : undefined}>
                           copy in at the call
                         </text>
@@ -1302,9 +1308,9 @@ function DirectionsDiagram({ step, directions, lifetime, focal = false }: { step
                     ) : null}
                     {showOut && copyOut ? (
                       <g className="text-fig-cyan" fill="currentColor" stroke="currentColor">
-                        <line x1={taskX - 4} y1={y + 6 * k} x2={callerX + boxW + 10} y2={y + 6 * k} className="fig-fx fig-trace" strokeWidth={6} />
-                        <line x1={taskX - 4} y1={y + 6 * k} x2={callerX + boxW + 6} y2={y + 6 * k} strokeWidth={2} markerEnd={`url(#${arrowLit})`} />
-                        <text x={(callerX + boxW + taskX) / 2} y={below} fontSize={small} textAnchor="middle" stroke="none" className="fill-fig-cyan-text">
+                        <line x1={taskX - 4} y1={outY} x2={callerX + boxW + 10} y2={outY} className="fig-fx fig-trace" strokeWidth={6} />
+                        <line x1={taskX - 4} y1={outY} x2={callerX + boxW + 6} y2={outY} strokeWidth={2} markerEnd={`url(#${arrowLit})`} />
+                        <text x={(callerX + boxW + taskX) / 2} y={outLabelY} fontSize={small} textAnchor="middle" stroke="none" className="fill-fig-cyan-text">
                           copy out at the return
                         </text>
                       </g>
