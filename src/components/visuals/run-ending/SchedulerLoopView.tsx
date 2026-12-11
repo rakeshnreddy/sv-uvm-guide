@@ -34,6 +34,65 @@ import type { PreparedScenario, SimResult, TraceStep } from "@/lib/sv-process-mo
 import { cn } from "@/lib/utils";
 
 /* ========================================================================= */
+/* Figure look (DESIGN.md section 14).                                        */
+/* Every outline that marks a state is a ring or an inset shadow, so no box   */
+/* changes size. Everything that sits on the amber prediction card is opaque  */
+/* (bg-card under its tint), so the card's hue never shows through it.        */
+/* ========================================================================= */
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A readout beside the drawing: opaque neutral glass with its rim. */
+const READOUT = cn("border-border bg-card", QUIET_BODY, AT_REST);
+
+/**
+ * The step's kind, at rest height so the figure's focal part stays the only raised one. Cyan for a step that runs
+ * (active), rose for a disable (error), the caution hue for the model horizon (a limit of the model, not an end).
+ */
+const KIND_CHIP: Record<"default" | "kill" | "horizon", string> = {
+  default:
+    "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] text-fig-cyan-text shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  kill: "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] text-fig-rose-text shadow-[inset_0_0_0_1px_hsl(var(--fig-rose)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  horizon:
+    "bg-warning-subtle text-warning shadow-[inset_0_0_0_1px_hsl(var(--warning)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+};
+/** A scheduler choice or a model assumption: a caution tag (the amber family of the visual language), flat. */
+const CAVEAT_TAG = "bg-warning-subtle text-warning";
+/** Where the step runs: a neutral glass tag that holds its own text, with a soft outline. */
+const WHERE_TAG = cn("border-border/70", QUIET_BODY, "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]");
+
+/** How the run ended, a state at rest: emerald ended through $finish (ok), the info hue ended by itself, caution not ended. */
+const ENDING_TONE: Record<"emerald" | "sky" | "amber", string> = {
+  emerald:
+    "border-fig-emerald bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  sky: "border-info bg-[linear-gradient(180deg,hsl(var(--info)/0.12),hsl(var(--info)/0.06))]",
+  amber: "border-warning bg-[linear-gradient(180deg,hsl(var(--warning)/0.12),hsl(var(--warning)/0.06))]",
+};
+
+/** The flowchart's tray: a recessed, opaque well with the secondary neutral as its border. */
+const TRAY =
+  "border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** A loop box at rest: neutral glass (no role) with a soft outline, the box holds its own text. */
+const BOX_REST = cn("border-border bg-card", QUIET_BODY, AT_REST);
+/** The decision box keeps its dashed outline (its non-colour cue) in the secondary neutral, so the dashes read at rest. */
+const CHECK_DASH = "border-fig-generic";
+/** The check the loop passed on its way here: cyan at rest (40% of the body), 1 px outline. */
+const BOX_PASSED =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/**
+ * The box executing now, the figure's focal part (F3A: the box that "lights up"): cyan (active) at full strength, a
+ * 2.5 px outline (the 1 px border and a 1.5 px ring), raised (offset 7) and glowing.
+ */
+const BOX_ACTIVE =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-cyan)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]";
+
+/** The one action after a jump prediction: the site's filled primary button. */
+const JUMP_BUTTON =
+  "inline-flex h-10 items-center rounded-lg border border-transparent bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+
+/* ========================================================================= */
 /* Pieces shared with RunEndingExplorer's lanes view.                         */
 /* ========================================================================= */
 
@@ -50,23 +109,12 @@ export function RevealSignal({ onReveal }: { onReveal: (revealed: boolean) => vo
 export function RunNarration({ step, result }: { step: TraceStep; result: SimResult }) {
   const badges = runStepBadges(step, result.outcome, result);
   return (
-    <div aria-live="polite" className="rounded-xl border border-border bg-card p-4">
+    <div aria-live="polite" className={cn("rounded-xl border border-border bg-card p-4", AT_REST)}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span
-          className={cn(
-            "rounded px-1.5 py-0.5 font-bold",
-            badges.tone === "kill"
-              ? "bg-rose-500/15 text-rose-800 dark:text-rose-200"
-              : badges.tone === "horizon"
-                ? "bg-amber-500/15 text-amber-800 dark:text-amber-200"
-                : "bg-cyan-500/15 text-cyan-800 dark:text-cyan-200",
-          )}
-        >
-          {badges.kind}
-        </span>
-        <span className="rounded border border-border/70 px-1.5 py-0.5 text-muted-foreground">{badges.where}</span>
-        {badges.choice ? <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-800 dark:text-amber-200">{badges.choice}</span> : null}
-        {badges.assumption ? <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-800 dark:text-amber-200">Model assumption</span> : null}
+        <span className={cn("rounded px-1.5 py-0.5 font-bold", KIND_CHIP[badges.tone])}>{badges.kind}</span>
+        <span className={cn("rounded border px-1.5 py-0.5 text-muted-foreground", WHERE_TAG)}>{badges.where}</span>
+        {badges.choice ? <span className={cn("rounded px-1.5 py-0.5", CAVEAT_TAG)}>{badges.choice}</span> : null}
+        {badges.assumption ? <span className={cn("rounded px-1.5 py-0.5", CAVEAT_TAG)}>Model assumption</span> : null}
         <span className="ml-auto font-mono text-muted-foreground">t = {step.time} ns</span>
       </div>
       <p className="mt-3 text-[15px] font-medium leading-snug text-foreground [font-variant-ligatures:none]">{step.what}</p>
@@ -121,12 +169,7 @@ export function EndingPanel({ result }: { result: SimResult }) {
   return (
     <section
       aria-label="How the run ended"
-      className={cn(
-        "rounded-xl border p-4 text-sm",
-        tone === "emerald" && "border-emerald-500/50 bg-emerald-500/[0.07]",
-        tone === "sky" && "border-sky-500/50 bg-sky-500/[0.07]",
-        tone === "amber" && "border-amber-500/50 bg-amber-500/[0.08]",
-      )}
+      className={cn("rounded-xl border bg-card p-4 text-sm", ENDING_TONE[tone], AT_REST)}
     >
       <p className="font-semibold text-foreground">{endingHeadline(result)}</p>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
@@ -150,7 +193,7 @@ function LoopFlowchart({ result, index }: { result: SimResult; index: number }) 
   const note = loopBoxNote(result, index);
   const passed = loopBoxPassed(result, index);
   return (
-    <figure className="rounded-xl border border-border bg-card p-3">
+    <figure data-fig-art className={cn("rounded-xl border p-3", TRAY)}>
       <figcaption className="mb-2 text-label text-muted-foreground">The scheduler loop (§4.5, simplified)</figcaption>
       <ol className="space-y-1.5" aria-label="Scheduler loop boxes">
         {LOOP_BOXES.map((box, i) => {
@@ -167,28 +210,29 @@ function LoopFlowchart({ result, index }: { result: SimResult; index: number }) 
               {i === 5 ? <p className="pl-3 text-xs text-muted-foreground" aria-hidden>↓ then the run is over</p> : null}
               <div
                 aria-current={isActive ? "step" : undefined}
+                data-fig-focus={isActive ? "loop-box" : undefined}
                 className={cn(
                   "rounded-lg border px-3 py-2 transition-colors duration-200 motion-reduce:transition-none",
                   box.id === "check" && "border-dashed",
-                  isActive ? "border-cyan-500/70 bg-cyan-500/15" : isPassed ? "border-cyan-500/50 bg-cyan-500/[0.06]" : "border-border/70",
+                  isActive ? BOX_ACTIVE : isPassed ? BOX_PASSED : cn(BOX_REST, box.id === "check" && CHECK_DASH),
                 )}
               >
                 <p className="flex items-baseline gap-2 text-sm font-semibold text-foreground">
-                  <span aria-hidden className={cn("w-3 shrink-0", isActive ? "text-cyan-700 dark:text-cyan-300" : "text-transparent")}>
+                  <span aria-hidden className={cn("w-3 shrink-0", isActive ? "text-fig-cyan-text" : "text-transparent")}>
                     ▶
                   </span>
                   {isActive ? <span className="sr-only">Executing now: </span> : null}
                   {box.title}
                 </p>
-                <p className="pl-5 text-xs text-muted-foreground">{box.detail}</p>
+                <p className={cn("pl-5 text-xs", isActive ? "text-foreground/80" : "text-muted-foreground")}>{box.detail}</p>
                 {isPassed && passed ? (
-                  <p className="mt-1 pl-5 text-xs font-medium text-cyan-800 dark:text-cyan-200">
+                  <p className="mt-1 pl-5 text-xs font-medium text-fig-cyan-text">
                     <span className="sr-only">Passed on the way here: </span>
                     <span aria-hidden>↳ passed just now · </span>
                     {passed.note}
                   </p>
                 ) : null}
-                {isActive && note ? <p className="mt-1 pl-5 text-xs font-medium text-amber-800 dark:text-amber-200">{note}</p> : null}
+                {isActive && note ? <p className="mt-1 pl-5 text-xs font-medium text-foreground">{note}</p> : null}
               </div>
             </li>
           );
@@ -204,7 +248,7 @@ function SlotLists({ result, index, hideOrder }: { result: SimResult; index: num
   const step = result.trace[index];
   return (
     <div className="grid min-w-0 gap-3">
-      <section aria-label="This time slot" className="rounded-xl border border-border/70 p-3">
+      <section aria-label="This time slot" className={cn("rounded-xl border p-3", READOUT)}>
         <h4 className="text-label text-muted-foreground">
           {slot.finalPhase ? "After the last time slot · final procedures" : `This time slot · t = ${slot.time} ns`}
         </h4>
@@ -219,7 +263,7 @@ function SlotLists({ result, index, hideOrder }: { result: SimResult; index: num
                   "font-mono [font-variant-ligatures:none]",
                   item.status === "done" && "text-muted-foreground",
                   item.status === "now" && "font-semibold text-foreground",
-                  item.status === "pending" && "text-sky-800 dark:text-sky-200",
+                  item.status === "pending" && "text-info",
                 )}
               >
                 <span aria-hidden>{item.kind === "update" ? "◆ " : item.kind === "final" ? "■ " : "▶ "}</span>
@@ -235,7 +279,7 @@ function SlotLists({ result, index, hideOrder }: { result: SimResult; index: num
           {slot.finalPhase ? " · ■ final procedure: runs after the last time slot, in zero time, not as a separate process (§9.2.3)" : ""}
         </p>
       </section>
-      <section aria-label="Booked for later" className="rounded-xl border border-border/70 p-3">
+      <section aria-label="Booked for later" className={cn("rounded-xl border p-3", READOUT)}>
         <h4 className="text-label text-muted-foreground">
           Booked for later {hideOrder ? "· in booking order" : "· earliest first"}
         </h4>
@@ -295,6 +339,7 @@ export default function SchedulerLoopView({ initialVariant = "finish" }: Schedul
       summary="IEEE 1800-2023 §4.5 defines simulation as a loop: move to the first nonempty time slot, execute it, repeat while any slot is nonempty. Pick a program, predict how its run ends, then predict every jump of time before you take it."
       fidelity="model"
       assumptions={RUN_ENDING_ASSUMPTIONS}
+      className="fig-panel"
     >
       <SegmentedControl label="Program" options={LOOP_VARIANTS} value={variant} onChange={setVariant} />
       <CodeTrace
@@ -323,7 +368,7 @@ export default function SchedulerLoopView({ initialVariant = "finish" }: Schedul
                   setPassed({ key: variant, gates: [...passedGates, gate] });
                   playback.stepForward();
                 }}
-                className="inline-flex h-10 items-center rounded-lg border border-cyan-500/50 bg-cyan-500/10 px-4 text-sm font-semibold text-foreground hover:bg-cyan-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className={JUMP_BUTTON}
               >
                 Jump to the next time slot
               </button>
