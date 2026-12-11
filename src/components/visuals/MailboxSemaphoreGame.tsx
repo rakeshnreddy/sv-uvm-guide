@@ -10,7 +10,7 @@ import { PredictionPrompt } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
 import { usePlayback } from "@/components/visual-system/usePlayback";
-import { IpcPanel, PROCESS_MODEL_ASSUMPTIONS, ProcessLanes, ProcessTraceView, ThreadTable, linesFor } from "@/components/visuals/ForkJoinVisualizer";
+import { IpcPanel, PROCESS_MODEL_ASSUMPTIONS, ProcessLanes, ProcessTraceView, ThreadTable, htmlObject, linesFor } from "@/components/visuals/ForkJoinVisualizer";
 import {
   BENCH_ASSUMPTIONS,
   BENCH_VARIANT_CHANGES,
@@ -79,6 +79,46 @@ const toneClass: Record<TranscriptEntry["tone"], string> = {
 };
 const toneGlyph: Record<TranscriptEntry["tone"], string> = { ok: "▶", block: "⏸", wake: "↺", warn: "⚠" };
 
+/*
+ * Figure look (DESIGN.md sections 13 and 14). Paint only: no class below changes a size, a word or a behaviour.
+ * Code and logs stay the dark code screen in both themes. The sandboxes' focal part is the shared object
+ * (the semaphore's bucket and FIFO queue, the mailbox's slots); a process is neutral glass and a blocked one
+ * an amber object, as its lane is in the scripted run above it; a message is an indigo object (a value).
+ */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const quietBody = "bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A part with no role, at rest: neutral glass on the hairline, so the focal part leads. */
+const quiet = `border-border ${quietBody} ${rim}`;
+/** The sandbox's focal part (the shared semaphore or mailbox): neutral glass raised (offset 7), a 1.5 px ring and a soft glow. */
+const focalQuiet = `border-fig-generic ${quietBody} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]`;
+/** Raised (offset 7) instead of the resting offset 3: a part in a state. */
+const raised = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]";
+/** The body gradient of a lit object in its hue (written out in full so Tailwind sees every class). */
+const body = {
+  amber: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))]",
+  indigo: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
+  rose: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]",
+  emerald: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]",
+} as const;
+/** A process blocked in a call: an amber object at full strength, raised, as its lane turns amber in the scripted run. */
+const blockedCard = `border-fig-amber ${body.amber} ${raised}`;
+/** A message in a mailbox slot: an indigo object (a multi-bit value) with the lit rim. */
+const messageSlot = `border-fig-indigo ${body.indigo} ${rim} text-foreground`;
+/** A part in a state at full strength (the state's hue wins), raised, with a 1 px inner ring that doubles the outline. */
+const stateCard = {
+  rose: `border-fig-rose ${body.rose} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]`,
+  emerald: `border-fig-emerald ${body.emerald} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-emerald)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]`,
+} as const;
+/** The same, lit: the part that carries the point at that moment (a soft glow in its hue). */
+const stateCardLit = {
+  rose: `border-fig-rose ${body.rose} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]`,
+  emerald: `border-fig-emerald ${body.emerald} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-emerald)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-3px_hsl(var(--fig-emerald)/calc(var(--fig-glow)*0.6))]`,
+} as const;
+/** A choice made (the picked fix, a triggered event): a lit cyan object (cyan means active), raised. */
+const activeCard = `border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] ${raised}`;
+/** A log or code screen sits in the panel like a screen in a bezel: recessed. */
+const screenWell = "shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+
 const actionButton =
   "inline-flex min-h-10 items-center rounded-lg border border-border/70 bg-background/60 px-2.5 font-mono text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none [font-variant-ligatures:none]";
 
@@ -86,7 +126,7 @@ function Transcript({ entries, empty }: { entries: TranscriptEntry[]; empty: str
   const latest = entries[entries.length - 1];
   return (
     <div className="space-y-2">
-      <div className="max-h-64 overflow-y-auto rounded-lg border border-code-border bg-code-surface p-3 font-mono text-xs [font-variant-ligatures:none]">
+      <div className={cn("max-h-64 overflow-y-auto rounded-lg border border-code-border bg-code-surface p-3 font-mono text-xs [font-variant-ligatures:none]", screenWell)}>
         <p className="mb-1 font-sans text-label text-code-muted">SystemVerilog call log</p>
         {entries.length === 0 ? (
           <p className="text-code-muted">{empty}</p>
@@ -196,12 +236,12 @@ function SemaphoreSandbox() {
           Reset
         </button>
       </div>
-      <div className="rounded-xl border border-border/70 p-3 text-sm">
+      <div data-fig-focus="semaphore-queue" className={cn("rounded-xl border p-3 text-sm", focalQuiet)}>
         <p className="flex flex-wrap items-center gap-1" aria-label={`${state.sem.keys} key${state.sem.keys === 1 ? "" : "s"} in the bucket`}>
           <span className="text-xs text-muted-foreground">Bucket:</span>
-          {state.sem.keys === 0 ? <span className="text-xs font-semibold text-rose-700 dark:text-rose-300">empty</span> : null}
+          {state.sem.keys === 0 ? <span className="text-xs font-semibold text-fig-rose-text">empty</span> : null}
           {Array.from({ length: Math.min(state.sem.keys, 8) }).map((_, i) => (
-            <span key={i} aria-hidden className="rounded border border-amber-500/60 bg-amber-500/15 px-1 text-xs">
+            <span key={i} aria-hidden className={cn("rounded border border-fig-generic px-1 text-xs", htmlObject.quiet)}>
               ⚿
             </span>
           ))}
@@ -216,9 +256,9 @@ function SemaphoreSandbox() {
           const waiting = blockedOn(who);
           const statusId = `sem-status-${who}`;
           return (
-            <div key={who} className={cn("rounded-xl border p-3", waiting ? "border-amber-500/60 bg-amber-500/[0.06]" : "border-border/70")}>
+            <div key={who} className={cn("rounded-xl border p-3", waiting ? blockedCard : quiet)}>
               <p className="font-semibold text-foreground">Process {who}</p>
-              <p id={statusId} className={cn("mt-1 text-xs", waiting ? "text-amber-800 dark:text-amber-200" : "text-muted-foreground")}>
+              <p id={statusId} className={cn("mt-1 text-xs", waiting ? "text-fig-amber-text" : "text-muted-foreground")}>
                 <span aria-hidden>{waiting ? "⏸ " : "▶ "}</span>
                 {waiting
                   ? `blocked in sem.get(${waiting.keys}) — position ${state.sem.waiters.indexOf(waiting) + 1}`
@@ -365,7 +405,7 @@ function MailboxSandbox() {
           Reset
         </button>
       </div>
-      <div className="rounded-xl border border-border/70 p-3 text-sm">
+      <div data-fig-focus="mailbox-slots" className={cn("rounded-xl border p-3 text-sm", focalQuiet)}>
         <p className="font-mono text-xs [font-variant-ligatures:none]">{decl}</p>
         <ol className="mt-2 flex flex-wrap gap-1" aria-label={`${state.mbx.items.length} message${state.mbx.items.length === 1 ? "" : "s"} queued, oldest first`}>
           {Array.from({ length: slots }).map((_, i) => (
@@ -373,7 +413,7 @@ function MailboxSandbox() {
               key={i}
               className={cn(
                 "flex h-9 min-w-9 items-center justify-center rounded border px-1 font-mono text-xs",
-                i < state.mbx.items.length ? "border-indigo-400/70 bg-indigo-500/15" : "border-dashed border-border text-muted-foreground",
+                i < state.mbx.items.length ? messageSlot : "border-dashed border-fig-generic text-muted-foreground",
               )}
             >
               {i < state.mbx.items.length ? formatVal(state.mbx.items[i]) : "·"}
@@ -393,9 +433,9 @@ function MailboxSandbox() {
           const blocked = Boolean(waitingPut || waitingGet);
           const statusId = `mbx-status-${who.replace(" ", "-")}`;
           return (
-            <div key={who} className={cn("rounded-xl border p-3", blocked ? "border-amber-500/60 bg-amber-500/[0.06]" : "border-border/70")}>
+            <div key={who} className={cn("rounded-xl border p-3", blocked ? blockedCard : quiet)}>
               <p className="font-semibold capitalize text-foreground">{who}</p>
-              <p id={statusId} className={cn("mt-1 text-xs", blocked ? "text-amber-800 dark:text-amber-200" : "text-muted-foreground")}>
+              <p id={statusId} className={cn("mt-1 text-xs", blocked ? "text-fig-amber-text" : "text-muted-foreground")}>
                 <span aria-hidden>{blocked ? "⏸ " : "▶ "}</span>
                 {waitingPut
                   ? `blocked in mbx.put(${formatVal(waitingPut.value)}) — full`
@@ -633,16 +673,16 @@ function KeyLeakDebug() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-rose-500/40 bg-rose-500/[0.06] p-3 text-sm">
+      <div data-fig-focus="symptom" className={cn("rounded-xl border p-3 text-sm", found && fixRun ? stateCard.rose : stateCardLit.rose)}>
         <p className="font-semibold text-foreground">Symptom</p>
-        <p className="mt-1 text-muted-foreground">
+        <p className="mt-1 text-foreground/80">
           The test should send four packets. Only the first completes; the run ends quietly at t = {run.endTime} ns with{" "}
           {run.blockedAtEnd.map((b) => `${b.label} stuck in ${b.on}`).join(" and ")}. SystemVerilog has no exceptions: nothing reports the lost key for you.
         </p>
-        <ol className="mt-2 space-y-0.5 font-mono text-xs [font-variant-ligatures:none]" aria-label="Log of the failing run">
+        <ol className="mx-1 mt-2 space-y-0.5 rounded-sm bg-code-surface font-mono text-xs text-code-foreground shadow-[0_0_0_4px_hsl(var(--code-surface))] [font-variant-ligatures:none]" aria-label="Log of the failing run">
           {run.log.map((l, i) => (
             <li key={i}>
-              <span className="text-muted-foreground">{l.time} ns</span> · {l.label}: {l.text}
+              <span className="text-code-muted">{l.time} ns</span> · {l.label}: {l.text}
             </li>
           ))}
         </ol>
@@ -650,7 +690,7 @@ function KeyLeakDebug() {
           type="button"
           onClick={() => setShowTrace((s) => !s)}
           aria-expanded={showTrace}
-          className="mt-2 text-xs font-medium text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mt-2 text-xs font-medium text-foreground/80 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {showTrace ? "Hide" : "Step through"} the failing run
         </button>
@@ -660,7 +700,7 @@ function KeyLeakDebug() {
       <CodeTrace label="Find the line that loses the key" lines={lines} renderLineControl={renderSuspect} />
       <div aria-live="polite" className="text-sm">
         {info ? (
-          <p className={info.culprit ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+          <p className={info.culprit ? "text-fig-emerald-text" : "text-fig-rose-text"}>
             <strong>{info.culprit ? "Found it. " : "Not this one. "}</strong>
             {info.feedback}
           </p>
@@ -679,8 +719,8 @@ function KeyLeakDebug() {
           <legend className="text-sm font-semibold text-foreground">Choose a fix. The model reruns the whole test and checks three things.</legend>
           <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
             {LEAK_FIXES.map((f) => (
-              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
-                <input type="radio" name="key-leak-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? activeCard : quiet)}>
+                <input type="radio" name="key-leak-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-[hsl(var(--fig-cyan))]" />
                 <span className="font-mono text-xs [font-variant-ligatures:none]">{f.label}</span>
               </label>
             ))}
@@ -693,7 +733,7 @@ function KeyLeakDebug() {
             {checks.map((cr) => {
               const ok = fixRun.grade[cr.key];
               return (
-                <li key={cr.key} className={ok ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+                <li key={cr.key} className={ok ? "text-fig-emerald-text" : "text-fig-rose-text"}>
                   <span aria-hidden>{ok ? "✓ " : "✕ "}</span>
                   <span className="sr-only">{ok ? "passes: " : "fails: "}</span>
                   {cr.label}
@@ -702,7 +742,7 @@ function KeyLeakDebug() {
               );
             })}
           </ul>
-          <ol className="space-y-0.5 font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">
+          <ol className="mx-1.5 space-y-0.5 rounded-sm bg-code-surface font-mono text-xs text-code-foreground shadow-[0_0_0_6px_hsl(var(--code-surface))] [font-variant-ligatures:none]">
             {fixRun.result.log.map((l, i) => (
               <li key={i}>
                 {l.time} ns · {l.label}: {l.text}
@@ -711,8 +751,8 @@ function KeyLeakDebug() {
           </ol>
           <p
             className={cn(
-              "rounded-lg border px-3 py-2 text-sm",
-              fixRun.grade.passed ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100" : "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-100",
+              "rounded-lg border px-3 py-2 text-sm text-foreground",
+              fixRun.grade.passed ? stateCardLit.emerald : stateCardLit.rose,
             )}
           >
             <strong>{fixRun.grade.passed ? "All checks pass. " : "Code review: "}</strong>
@@ -735,7 +775,10 @@ const benchButton =
 const benchButtonCurrent = "aria-pressed:border-l-2 aria-pressed:border-l-primary aria-pressed:bg-muted aria-pressed:text-primary";
 /** The shared primitives size some controls below 40 px (min-h-9 segments): size them for touch from here. */
 const touchTargets = "[@media(pointer:coarse)]:[&_button]:min-h-10";
-const benchPanel = "rounded-xl border border-border bg-card p-3";
+/** The step note and an event at rest: neutral glass (no role) with the lit rim. */
+const benchPanel = cn("rounded-xl border p-3", quiet);
+/** An event triggered in this time step: a lit cyan object (cyan means active). */
+const benchPanelTriggered = cn("rounded-xl border p-3", activeCard);
 const benchLabel = "text-label text-muted-foreground";
 
 /** What happened at this step, why, and the clause that says so. */
@@ -751,7 +794,7 @@ function BenchStepNote({ step, result }: { step: SimResult["trace"][number]; res
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded border border-border bg-muted px-1.5 py-0.5 font-medium text-foreground">{badges.kind}</span>
         <span className="rounded border border-border px-1.5 py-0.5 text-muted-foreground">{badges.where}</span>
-        {badges.choice ? <span className="rounded bg-warning-subtle px-1.5 py-0.5 text-warning">{badges.choice}</span> : null}
+        {badges.choice ? <span className="rounded bg-fig-amber-fill px-1.5 py-0.5 text-fig-amber-text ring-1 ring-inset ring-fig-amber">{badges.choice}</span> : null}
         <span className="ml-auto font-mono tabular-nums text-muted-foreground">t = {step.time} ns</span>
       </div>
       <p className="mt-2 text-sm font-medium text-foreground [font-variant-ligatures:none]">
@@ -778,13 +821,13 @@ function EventPanel({ step }: { step: SimResult["trace"][number] }) {
       {names.map((name) => {
         const waiting = step.procs.filter((p) => p.state === "blocked" && p.blockedOn?.startsWith(`@(${name})`)).map((p) => p.label);
         return (
-          <div key={name} className={cn(benchPanel, "text-sm")}>
+          <div key={name} className={cn(step.events[name] ? benchPanelTriggered : benchPanel, "text-sm")}>
             <p className="font-mono text-xs font-semibold text-foreground [font-variant-ligatures:none]">event {name}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className={cn("mt-1 text-xs", step.events[name] ? "text-foreground/80" : "text-muted-foreground")}>
               <span aria-hidden>{step.events[name] ? "◆ " : "◇ "}</span>
               {step.events[name] ? `Triggered in this time step (${name}.triggered is 1 until time advances, §15.5.3)` : "Not triggered in this time step"}
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className={cn("mt-1 text-xs", step.events[name] ? "text-foreground/80" : "text-muted-foreground")}>
               Waiting in @({name}): {waiting.length ? waiting.map((w) => <span key={w} className="mr-1 inline-flex items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-foreground"><span aria-hidden>⏸</span>{w}</span>) : "nobody"}
             </p>
           </div>
@@ -798,7 +841,7 @@ function EventPanel({ step }: { step: SimResult["trace"][number] }) {
 function BenchLog({ step, label = "Simulation output" }: { step: SimResult["trace"][number]; label?: string }) {
   const newest = step.kind === "print" ? step.log.length - 1 : -1;
   return (
-    <div className="rounded-lg border border-code-border bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]">
+    <div className={cn("rounded-lg border border-code-border bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]", screenWell)}>
       <p className="mb-1 font-sans text-label text-code-muted">{label}</p>
       {step.log.length === 0 ? (
         <span className="text-code-muted">(no output yet)</span>
@@ -1062,6 +1105,7 @@ export default function MailboxSemaphoreGame({ mode: initialMode = "semaphore", 
           summary="Pick the bench or one of the lesson's three breaks. Predict first, then scrub the run: watch the mailbox slot, the bus key queue and the drv_done trigger. Read the log by time stamp, not by line order."
           fidelity="model"
           assumptions={[...PROCESS_MODEL_ASSUMPTIONS, ...BENCH_ASSUMPTIONS]}
+          className="fig-panel"
         >
           <BenchLab />
         </VisualFrame>
@@ -1088,6 +1132,7 @@ export default function MailboxSemaphoreGame({ mode: initialMode = "semaphore", 
         assumptions={
           sameTime ? [...PROCESS_MODEL_ASSUMPTIONS, ...BENCH_ASSUMPTIONS] : mode === "mailbox" ? [...PROCESS_MODEL_ASSUMPTIONS, HANDOFF_REGROUP_ASSUMPTION] : PROCESS_MODEL_ASSUMPTIONS
         }
+        className="fig-panel"
       >
         <div className={touchTargets}>
           <SegmentedControl

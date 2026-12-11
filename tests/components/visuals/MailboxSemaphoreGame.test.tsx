@@ -300,3 +300,30 @@ describe("MailboxSemaphoreGame mailbox back-pressure trace (§15.4.3)", () => {
     expect(screen.getByText(HANDOFF_REGROUP_ASSUMPTION)).toBeInTheDocument();
   });
 });
+
+describe("MailboxSemaphoreGame figure look", () => {
+  it("lights the shared object as the sandbox's focal part, and a blocked process in amber", () => {
+    const { container } = render(<MailboxSemaphoreGame />);
+    const queue = container.querySelector('[data-fig-focus="semaphore-queue"]') as HTMLElement;
+    expect(queue).toHaveTextContent("Wait queue (FIFO): empty");
+    const sandbox = screen.getByRole("region", { name: "Semaphore sandbox" });
+    fireEvent.click(within(sandbox).getByRole("button", { name: "A: sem.get(1)" }));
+    fireEvent.click(within(sandbox).getByRole("button", { name: "B: sem.get(1)" }));
+    expect(status("sem-status-B").parentElement?.className).toContain("border-fig-amber");
+    expect(status("sem-status-A").parentElement?.className).not.toContain("border-fig-amber");
+    expect(status("sem-status-B").className).toContain("text-fig-amber-text");
+  });
+
+  it("debug: the symptom is the lit error part until a fix is graded, then the verdict carries the state", () => {
+    const { container } = render(<MailboxSemaphoreGame mode="debug" />);
+    const symptom = container.querySelector('[data-fig-focus="symptom"]') as HTMLElement;
+    expect(symptom).toHaveTextContent("Symptom");
+    expect(symptom.className).toContain("border-fig-rose");
+    expect(symptom.className).toContain("--fig-glow");
+    fireEvent.click(screen.getByRole("button", { name: /Suspect line: if \(id == 2\) return;/ }));
+    fireEvent.click(screen.getByRole("radio", { name: "Move bus.put(1) right after bus.get(1)" }));
+    expect(symptom.className).not.toContain("--fig-glow");
+    const verdict = screen.getByText("Code review:").closest("p") as HTMLElement;
+    expect(verdict.className).toContain("border-fig-rose");
+  });
+});
