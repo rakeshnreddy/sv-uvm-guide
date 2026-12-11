@@ -1197,8 +1197,11 @@ function DirectionsDiagram({ step, directions, lifetime, focal = false }: { step
   const top = 36;
   const height = top + DIR_FORMALS.length * rowH + 12;
   const callerX = 16;
-  const taskX = 316;
-  const boxW = 188;
+  // The gap between the boxes holds the widest label, "copy out at the return" (9.67 em in IBM Plex Sans), with 4 units
+  // to spare on each side: 112 units (the base geometry) while the labels are 10 units, wider where they grow (390 px).
+  const gap = Math.max(112, 9.7 * small + 8);
+  const boxW = (width - 2 * callerX - gap) / 2;
+  const taskX = width - callerX - boxW;
   const boxH = DIR_FORMALS.length * rowH + 8;
   const box = step.boxes.find((b) => b.sub === "show_dirs" && b.alive) ?? step.boxes.find((b) => b.sub === "show_dirs");
   // The task's storage is drawn whenever this step has a box for it: a static task's box always exists, with its values.
@@ -1226,12 +1229,13 @@ function DirectionsDiagram({ step, directions, lifetime, focal = false }: { step
         <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Caller and task storage at t = ${step.time} ns: ${summary}.`} className="w-full min-w-[470px] text-foreground">
           <defs>
             <FigureDepthDefs id={depth} hues={["tier"]} width={width} height={height} />
-            {/* A marker takes its colour from where it is defined, not from the arrow using it, so each colour has its own. */}
-            <marker id={arrowQuiet} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 z" className="fill-fig-generic" />
+            {/* A marker takes its colour from where it is defined, not from the arrow using it, so each colour has its own.
+                Heads are 8 by 6 units (× k) whatever the stroke, so a label can keep a set distance from them. */}
+            <marker id={arrowQuiet} viewBox="0 0 8 6" markerUnits="userSpaceOnUse" markerWidth={8 * k} markerHeight={6 * k} refX="7" refY="3" orient="auto">
+              <path d="M0,0 L8,3 L0,6 z" className="fill-fig-generic" />
             </marker>
-            <marker id={arrowLit} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 z" className="fill-fig-cyan" />
+            <marker id={arrowLit} viewBox="0 0 8 6" markerUnits="userSpaceOnUse" markerWidth={8 * k} markerHeight={6 * k} refX="7" refY="3" orient="auto">
+              <path d="M0,0 L8,3 L0,6 z" className="fill-fig-cyan" />
             </marker>
           </defs>
           <g className="fig-fx fig-fx-blur" filter={shadowFilter(depth)}>
@@ -1264,13 +1268,16 @@ function DirectionsDiagram({ step, directions, lifetime, focal = false }: { step
             const showIn = (dir === "input" || dir === "inout") && running;
             const showOut = (dir === "output" || dir === "inout") && running;
             const valueY = y + big * 0.35;
-            // A row's lower label must clear the next row's "copy in at the call" (8 units over that row's middle). A
-            // label with no arrow over it ("no copy out yet", "never copied back") sits where a copy-out arrow would be;
-            // a row with no copy-in arrow (an output) draws its copy-out arrow and label 4 units higher, in that room.
-            const inY = y - 4 * k;
-            const outY = y + (showIn ? 6 : 2) * k;
-            const outLabelY = y + (showIn ? 17 : 13) * k;
-            const below = y + 12 * k;
+            // Slots, in units × k from the row's middle (Plex Sans: ascender 0.74 em, x-height 0.53, descender 0.2; heads
+            // ±3): every label clears an arrowhead by 2 and a neighbouring row's label by 2 or more. A row's first arrow
+            // (copy in, or an output's copy out) is at -3.5 under its label at -8.5; an inout's copy-out arrow is at +3.5
+            // with its label at +13.8; a label under a row's first arrow ("never copied back", "no copy out yet", an
+            // output's "copy out at the return") is at +9.5, so it changes in place on the return.
+            const inY = y - 3.5 * k;
+            const inLabelY = y - 8.5 * k;
+            const outY = showIn ? y + 3.5 * k : inY;
+            const below = y + 9.5 * k;
+            const outLabelY = showIn ? y + 13.8 * k : below;
             return (
               <g key={f}>
                 {isRef && running ? (
@@ -1301,7 +1308,7 @@ function DirectionsDiagram({ step, directions, lifetime, focal = false }: { step
                       <g className={cn(copyIn ? "text-fig-cyan" : "text-fig-generic")} fill="currentColor" stroke="currentColor">
                         {copyIn ? <line x1={callerX + boxW + 4} y1={inY} x2={taskX - 10} y2={inY} className="fig-fx fig-trace" strokeWidth={6} /> : null}
                         <line x1={callerX + boxW + 4} y1={inY} x2={taskX - 6} y2={inY} strokeWidth={copyIn ? 2 : 1.5} markerEnd={`url(#${copyIn ? arrowLit : arrowQuiet})`} />
-                        <text x={(callerX + boxW + taskX) / 2} y={y - 8 * k} fontSize={small} textAnchor="middle" stroke="none" className={copyIn ? "fill-fig-cyan-text" : undefined}>
+                        <text x={(callerX + boxW + taskX) / 2} y={inLabelY} fontSize={small} textAnchor="middle" stroke="none" className={copyIn ? "fill-fig-cyan-text" : undefined}>
                           copy in at the call
                         </text>
                       </g>
