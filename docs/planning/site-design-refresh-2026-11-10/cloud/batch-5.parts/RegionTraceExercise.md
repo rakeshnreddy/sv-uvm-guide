@@ -175,3 +175,77 @@ cut by its fieldset's new fill and rim; fixed in round 2 and seen fixed.
 - The 768 and 1280 bands were not measured.
 - Kit parts inside the exercise keep their old look: `ReorderList`, `PredictionPrompt` (literal amber classes),
   `OutcomeGroups`, `SegmentedControl`, `ValueChip`, `CodeTrace`, and the frame's fidelity badge and disclosure.
+
+### Closing stage (2026-12-10)
+
+Component commit `7e01e074` (`RegionTraceExercise.tsx` and its test). Base for every gate run: `36a3a3fe`. No lesson,
+kit, shared ladder, gate, exceptions or baseline file was edited. Machine at each browser job: swap used 10.1 GB, memory
+free 57 to 64%, disk free 14 to 15 GB; every job went through `scripts/browser-slot.sh`, one at a time.
+
+**R5 applied (V2).** The ladder's current rung is the one focal part. The shared `RegionLadder` declares no focal part
+and may not be edited, so the exercise marks the rung itself: an effect sets `data-fig-focus="ladder-rung"` on the rung
+`<g>` whose accessible name ends ", executing now" (the ladder's own words for that rung) and moves it when the trace
+row's region changes. It is a figure marker only; no word, role, name or behaviour changes. The step card goes to rest:
+`border-border`, the neutral readout body and its lit rim, no rise, no glow, no cyan body; its cyan is one thin accent
+edge on the left (`inset 2px 0` in `fig-cyan`, drawn as a shadow, so the card keeps its size). The code line's mark is
+unchanged (the 2 px `border-primary` edge in the listing and the phone excerpt).
+
+**R4 applied here too (V3).** V3 names this component's "Check my order" and "Check my answers" with ReadmemLoader's
+button, and R4 says buttons are controls, not figure objects. Both return to the base's filled `bg-primary` button (the
+class string is the base's, character for character). Not changed: "Start over", "Previous step" and "Next step" stay
+the neutral glass buttons the batch made them (R4 names only the "Check" and "Lock in" controls); the lead may want
+them back to the base's `bg-muted` too.
+
+**Unit test.** The figure-look test now expects, after the reveal, exactly one declaration, on a `<g>` named
+"<region>: …, executing now", moving with Next step and Previous step; the step card has `border-border` and no
+`border-fig-cyan` or declaration; "Check my order" has `bg-primary`. Changed expectation: the declaration was the step
+card (`trace-row`, `border-fig-cyan`).
+
+**Proof, words and behaviour.** A scratch jsdom test (not committed) rendered the batch-head file (`f62abae7`) beside
+the new one and compared, after every action, every element's tag, own text and every attribute except `class`, `style`
+and `data-fig-*` (ids normalised), live input, select, details and button state, the whole text, and where each tree's
+own focus is. Ten seeded walks of 120 actions per preset (clicks, keys, slider, select), biased toward Reveal, Next and
+Previous step, Check and Start over: 1,210 states per preset, 2,420 in all, the trace on screen in 733 of them, **0
+differences**. With "Step" changed to "Stop" in the head copy (and two words in the other components' copies), the same
+run reported 2,070 differences across the six configurations.
+
+**AFTER captures** (`test-results/design-previews/batch-5/RegionTraceExercise/close/`, not committed; a scratch
+Playwright script on the dev server, 390 at 2x and 1440, both themes): @1049 default (the order list and its button),
+and after "Reveal without predicting" the stepper panel and the ladder at trace rows 0, 3 and the last; @1674 default.
+No BEFORE was retaken; the comparison is with the part write-up and its numbers.
+
+**Looked at:** rows 3 at 1440 dark and light and at 390 dark and light (stepper beside ladder), the @1049 order list
+with its button at 1440 both themes and 390 both themes, the @1674 D question and button at 1440 both themes. Seen: the
+Active rung is the one lit part (cyan, raised, glowing in dark, raised in light); the step card reads as a quiet panel
+with a thin cyan left edge, its chips and the dark code excerpt unchanged; the excerpt's executing line keeps its thin
+edge. "Check my order" and "Check my answers" are the filled primary button (light cyan with dark text in dark mode,
+deep teal with white text in light). Nothing else changed.
+
+**Heights** (CSS px of the frame; reserved in `lazy-mdx-interactives.ts`: worked 2479 / 1747, `f3b-kata` 2760 / 1860,
+mobile / desktop):
+
+| Embed, state | 390 dark | 390 light | 1440 dark | 1440 light |
+|---|---|---|---|---|
+| @1049 default | 2479 | 2479 | 1747 | 1747 |
+| @1674 default | 2760 | 2760 | 1860 | 1860 |
+| @1049 revealed, row 0 | 6640 | 6640 | 5570 | 5570 |
+| @1049 row 3 | 6772 | 6772 | 5594 | 5594 |
+| @1049 last row | 6784 | 6784 | 5594 | 5594 |
+
+Both defaults sit exactly on their reserves. The revealed state at row 0 equals the part write-up's "revealed" (6640 /
+5570). Rows 3 and last were not measured on the reveal path before, so they have no earlier number to compare.
+
+**Gate** (`node scripts/figure-gates.cjs content/curriculum/T1_Foundational/F3B_Scheduling_Regions/index.mdx --base
+36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6 --url http://127.0.0.1:3210 --only '<id>'`, unmodified runs after the last
+edit, first try, 28 s each; logs in `test-results/close-c3/logs/`, not committed):
+
+- **@1049:** `FAIL — 1 of 11 gates failed`. G14 first drawing pixels 0.00% changed (floor 5.5%), dark and light: the
+  unchanged shared `RegionLadder`, accepted by ruling R1. G14's design declaration passes (one focal declaration).
+  G17 PASS, 8 views: the rung's outline is measured. G2 0 differences, G5 148 texts (min 5.88:1) and 56 marks (min
+  3.76:1), G6, G7 and the rest PASS.
+- **@1674:** `PASS — every required gate passed`, with the two G14 REVIEW notes "No drawing isolated in the default
+  state or after the first reveal" (dark and light), accepted by ruling R2. G5 measured no text and no mark (no drawing).
+
+**Checks.** `tests/components/RegionTraceExercise.test.tsx` 20 of 20, `ReadmemLoader` 25 of 25, `IpcSmellClinic` 12 of
+12 and `lazy-mdx-heights` 28 of 28 pass (`--maxWorkers 1`). `eslint --max-warnings 0` on my five files: clean. `npx tsc
+--noEmit -p .`: exit 0, no output (run once, after the gates).
