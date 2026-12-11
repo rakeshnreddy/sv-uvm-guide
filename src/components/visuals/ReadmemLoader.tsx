@@ -106,9 +106,9 @@ const buttonClass = cn(
 );
 /** A scroll container a keyboard can reach and scroll (it overflows at 390 px). */
 const scrollPre = "overflow-x-auto px-3 py-2 text-sm leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
-/** The one primary action, a lit cyan object; its outline is an inset shadow, so the button keeps the size it had with no border. */
+/** "Check my prediction": the filled accent button, as PrintingLab draws its own on the same page (a control, not a figure object). */
 const primaryButtonClass =
-  "inline-flex min-h-10 items-center justify-center rounded-lg bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] px-3 py-2 text-sm font-medium text-foreground shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none";
+  "inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none";
 const selectClass =
   "h-10 min-w-0 max-w-full rounded-md border border-input bg-card px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 /** SegmentedControl and the frame's disclosure size below 40 px: give them a touch target from here. */

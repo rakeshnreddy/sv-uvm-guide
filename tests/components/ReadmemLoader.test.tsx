@@ -251,6 +251,8 @@ describe("ReadmemLoader", () => {
     const picked = screen.getByRole("button", { name: "Address 4, @4" }).className;
     expect(picked).toMatch(/\bborder-l-2\b/);
     expect(picked).toMatch(/\bborder-l-fig-cyan\b/);
+    // "Check my prediction" is a control, the filled accent button (not a lit figure object).
+    expect(screen.getByRole("button", { name: "Check my prediction" })).toHaveClass("bg-primary", "text-primary-foreground");
     // After the reveal the load pointer is the one focal part: cyan (active), with the same 2 px edge.
     fireEvent.click(screen.getByRole("button", { name: "Reveal without predicting" }));
     fireEvent.click(screen.getByRole("button", { name: "Next token" }));
