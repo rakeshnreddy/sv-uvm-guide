@@ -227,3 +227,99 @@ Commit `75d7c6cd` (`src/components/visuals/FileReadCursorVisualizer.tsx` and its
 - Seen but not touched: the reviewer's probe also lists "Lock in prediction" while disabled (2.45 to 3.35:1), and in
   1440 light, texts of the closed "Assumptions and limits" list at 2.81:1, sampled against the dark code screen
   under them. Both read the same before and after this fix.
+
+### Closing stage (2026-12-10)
+
+Component commit `a56c2130` (`src/components/visuals/FileReadCursorVisualizer.tsx` and
+`tests/components/FileReadCursorVisualizer.test.tsx`). Base for every gate run: `36a3a3fe`. No lesson, kit, gate,
+exceptions or baseline file was edited. Machine at each browser job: swap used 9.9 to 10.2 GB, memory free 52 to 62%,
+disk free 14 to 15 GB; every job went through `scripts/browser-slot.sh`, one at a time.
+
+**R11, the read-cursor glyph (@739, @1705).** Cause found with a probe (Playwright, 1440, both themes: the glyph shown
+and hidden, the ink found by pixel difference, the gate's painted-pixel contrast recomputed). The `▼` at 12 px in the
+mono font draws about 11.5 px of ink. The base classes (`-top-3`, the 16 px line of `text-xs`) and the batch's
+(`-top-2 leading-[8px]`) put its baseline in the same place, so its ink ran from 10 px above the cell's top edge to
+1.5 px inside it in both, and the tip sat on the cell's border. In the base that border was neutral (the amber was a
+ring outside it); the restyle made the cursor cell's border amber, and the gate read the glyph against it: ink
+rgb(252, 210, 105) on border rgb(245, 163, 20) in dark (1.44:1), rgb(145, 67, 8) on rgb(176, 92, 7) in light (1.45:1).
+Restoring the line height alone moves nothing. The glyph now has a 6 px line box 9 px above the cell's padding edge
+(`-top-[9px] leading-[6px]`), so the box lies inside the 8 px gap above the row and the ink runs from 12 px to 0.5 px
+above the cell: the tip clears the amber border. The probe read the new position at 12.46:1 (dark) and 6.38:1 (light)
+against the well; the gate now reads the marks at 3.97:1 (@739) and 3.98:1 (@1705) at the lowest. Seen: the `▼` points
+at the cursor cell with a hair of space above the amber border (@739 default, 1440 both themes, 390 dark). Left as it
+is: when the cursor is on the second line of the file and a cell sits directly above it, the glyph's flat top now lies
+on that cell's bottom border (@739 after "Next call", 1440, both themes); in the base it overlapped the same border by
+about 2 px less. The ink is taller than the gap, so it cannot clear both without a smaller glyph.
+
+**R7 and R8, the focal debug log (@1542).** The log keeps its `figure` and its caption. Its border is transparent and
+it drops `overflow-hidden` and its own background; a plain empty div inside it (`absolute -inset-px`, first child)
+draws the dark code screen with the rose outline, the 1.5 px rose ring, the raise and the soft rose glow, the same
+classes SubroutineLab's and PrintingLab's failing logs use, and carries `data-fig-focus="symptom"`. The caption and the
+list sit above it (`relative`). The figure has no role and no `data-fig-focus` now; no word or attribute of the log
+changed. The rerun log and the other transcripts are unchanged. G17 passes on @1542 (16 views, 0 findings); the
+gate's G5 reads its marks at 3.81:1 at the lowest. Seen: the rose outline and ring around the whole log, caption and
+lines, on the page in dark and light at 1440 and in dark at 390 (full-size crop) and light at 390 (sheet); the lines
+keep the dark screen.
+
+**R4, "Lock in prediction".** The button's class line is the base's again, which is the kit `PredictionPrompt`'s lock
+button: `bg-amber-500 ... text-slate-950`, same height, radius, weight and 40% disabled opacity. The kit adds one more
+class, `transition-opacity` (the hover fade); it is left out because putting it in changes the line, and G7 then counts
+the kit's two literal classes as new paints on a changed line. The `amberButton` constant is gone. Seen: the solid
+amber button, disabled and enabled, @739 at 1440 light and 390 dark. "Rerun with this fix" is still a lit cyan
+object: the brief named only "Lock in prediction", so it was not changed.
+
+**Proof, words and behaviour.** A scratch vitest file (not committed) rendered the batch-head file (`63b6809d`) and the
+new file side by side for each of the six embed configurations, eight seeded walks of 120 actions each over every
+enabled button, input, select, `<summary>` and label, the same action on both, timers advanced 900 ms between actions,
+and compared in document order every element's tag, own text, every attribute other than `class`, `style` and
+`data-fig-*` (generated ids normalised), input values and checked states, disabled and open flags, and the whole text.
+The new empty focus div is the one element left out of the comparison. 6 configurations, 5,808 compared states, 32 to
+77 controls operated per configuration: 0 differences. States reached: the `▼` in 795, 819 and 195 states (cursor
+twice, bench), "Lock in prediction" in 807 to 874 states of the cursor and plusargs embeds, the focal log in all 968
+debug states. The first run reported 254 differences on bench, all a `filter="url(#:r1i:-shadow)"` id in the kit
+diagram, which the normalisation then covered. The check catches a change: with a `title` added to the log caption and
+"Lock in prediction" changed to "Lock in prediction!" in a copy, it reported 968, 870, 254, 968, 968 and 874
+differences.
+
+**Heights** (CSS px, capture tool, `close/` and `close/390-dark/`; reserved by `lazy-mdx-interactives.ts`). The first
+capture run timed out on the 390 dark load for all six embeds (`locator.evaluate` 30 s); 390 dark was taken again in a
+second run, 66 captures, 0 errors. 264 captures in all.
+
+| Embed | Default 390 dark / light | Default 1440 dark / light | Reserved phone / desktop |
+|---|---|---|---|
+| @739 | 1938 / 1938 | 1328 / 1328 | 1938 / 1328 |
+| @981 | 1685 / 1685 | 1156 / 1156 | 1685 / 1156 |
+| @1382 | 1024 / 1024 | 659 / 659 | 1024 / 659 |
+| @1542 | 1584 / 1584 | 1493 / 1493 | 1584 / 1493 |
+| @1705 | 2165 / 2165 | 1392 / 1392 | 2165 / 1392 |
+| @1718 | 1946 / 1946 | 1294 / 1294 | 1946 / 1294 |
+
+Every default is 0 px from its reserved height. Against `after-review/`: 260 of 264 captures have the same height. The
+four that differ are @1382 s09 ("next bench step") and s10 ("play") at 1440 in both themes, 2412 then 2432: both are
+taken after s08 pressed "Play", so the step shown depends on the playback timer (s09 now shows "Step 7 of 29");
+`after-review/` keeps only its `index.json`, so its step cannot be seen. Bench mode's only class change on this path is
+`relative` on the transcript caption and list, and the jsdom proof shows the same DOM at every step. The 768 and 1280
+bands were not measured.
+
+**Gate, one `--only` run per embed after the last edit** (`node scripts/figure-gates.cjs <F2D index.mdx> --base
+36a3a3fe... --url http://127.0.0.1:3210 --only 'FileReadCursorVisualizer@<line>'`):
+
+- @739: `PASS — every required gate passed` (G5: 356 texts, min 4.54:1; 160 marks, min 3.97:1).
+- @981: `PASS — every required gate passed`; two G14 REVIEW notes (no drawing isolated; accepted, R2).
+- @1382: `FAIL — 1 of 11 gates failed`: G14 first drawing pixels 0.00% changed (floor 5.5%), the kit `BlockDiagram`;
+  accepted (R1). Kit notes on the diagram as before.
+- @1542: `PASS — every required gate passed` (G17: 16 views, 0 findings); two G14 REVIEW notes (R2).
+- @1705: `PASS — every required gate passed` (G5: 456 texts, min 4.54:1; 304 marks, min 3.98:1).
+- @1718: `PASS — every required gate passed`; two G14 REVIEW notes (R2).
+
+G7 on every run: 0 new literal paints; "existing palette classes: 9 on untouched lines" (7 before, plus the lock
+button's two, on its base line).
+
+**Checks.** `tests/components/FileReadCursorVisualizer.test.tsx`: 19 of 19 pass, two new tests (the focal log keeps
+its figure, with no role and no focus mark, and an empty div inside it with only `class` and `data-fig-focus` carries
+the rose outline and the one focus mark; the lock button's classes are the kit button's less `transition-opacity`).
+eslint clean on both files. `npx tsc --noEmit -p .`: no errors.
+
+**Looked at:** the default sheets of @739 and @1542 (390 and 1440, both themes); full-size crops of the tape at 1440
+dark and light and the log at 390 dark; the live tape after "Next call" at 1440, both themes, zoomed; the lock button
+at 1440 light and 390 dark; @1705 at 390 light after the steps; @1382 s09 at 1440 light.
