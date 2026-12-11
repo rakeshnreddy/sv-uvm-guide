@@ -253,8 +253,8 @@ both themes, every pair equal):
   moment); queued messages at 40% read in light as a pale body inside the indigo outline.
 
 **Proof of words and behaviour.** In jsdom, the batch-head file (as it stood at `f3a8943f`) against the committed one,
-side by side, each in its own `<form>`; for the seven embed configurations (no props and `mode="semaphore"` share one),
-8 seeded walks of 120 actions each over every enabled control, the playback timer advanced 1.5 s on about one action in
+side by side, each in its own `<form>`; for the six prop sets of the seven embeds (@151 and @335 share
+`mode="mailbox"`), 8 seeded walks of 120 actions each over every enabled control, the playback timer advanced 1.5 s on about one action in
 eight. Compared at each step: every element's tag, own text, `aria-*`, `role`, `title`, `data-testid`, `id`, `name`,
 `for`, `type`, `value`, `open`, `hidden`, `disabled`, `tabindex`, `min`, `max`, `step`, `href`, `checked` (React ids
 normalised), live input value and checked state, the whole text, and the list of enabled controls before each action.
