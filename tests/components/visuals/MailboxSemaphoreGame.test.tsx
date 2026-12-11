@@ -312,6 +312,25 @@ describe("MailboxSemaphoreGame figure look", () => {
     expect(status("sem-status-B").parentElement?.className).toContain("border-fig-amber");
     expect(status("sem-status-A").parentElement?.className).not.toContain("border-fig-amber");
     expect(status("sem-status-B").className).toContain("text-fig-amber-text");
+    // R6: the shared object carries the one strong treatment; a blocked process rests at 40% with an amber edge.
+    expect(queue.className).toContain("--fig-glow");
+    const blocked = status("sem-status-B").parentElement as HTMLElement;
+    expect(blocked.className).toContain("*0.4");
+    expect(blocked.className).not.toContain("0_7px");
+    expect(blocked.className).not.toContain("--fig-glow");
+    expect(blocked.className).not.toContain("inset_0_0_0_1px");
+  });
+
+  it("rests a queued message at 40% while the mailbox's slots stay the focal part", () => {
+    const { container } = render(<MailboxSemaphoreGame mode="mailbox" />);
+    const slots = container.querySelector('[data-fig-focus="mailbox-slots"]') as HTMLElement;
+    expect(slots.className).toContain("--fig-glow");
+    const sandbox = screen.getByRole("region", { name: "Mailbox sandbox" });
+    fireEvent.click(within(sandbox).getAllByRole("button", { name: /^producer: mbx\.put/ })[0]);
+    const filled = slots.querySelector("li.border-fig-indigo") as HTMLElement;
+    expect(filled).not.toBeNull();
+    expect(filled.className).toContain("*0.4");
+    expect(filled.className).not.toContain("--fig-glow");
   });
 
   it("debug: the symptom is the lit error part until a fix is graded, then the verdict carries the state", () => {
@@ -323,7 +342,13 @@ describe("MailboxSemaphoreGame figure look", () => {
     fireEvent.click(screen.getByRole("button", { name: /Suspect line: if \(id == 2\) return;/ }));
     fireEvent.click(screen.getByRole("radio", { name: "Move bus.put(1) right after bus.get(1)" }));
     expect(symptom.className).not.toContain("--fig-glow");
+    expect(symptom).not.toHaveAttribute("data-fig-focus");
+    expect(symptom.className).toContain("*0.4");
     const verdict = screen.getByText("Code review:").closest("p") as HTMLElement;
     expect(verdict.className).toContain("border-fig-rose");
+    // R6: the declaration moves with the light.
+    expect(verdict).toHaveAttribute("data-fig-focus", "fix-verdict");
+    expect(verdict.className).toContain("--fig-glow");
+    expect(container.querySelectorAll("[data-fig-focus]")).toHaveLength(1);
   });
 });

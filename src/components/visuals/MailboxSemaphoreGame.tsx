@@ -82,8 +82,9 @@ const toneGlyph: Record<TranscriptEntry["tone"], string> = { ok: "▶", block: "
 /*
  * Figure look (DESIGN.md sections 13 and 14). Paint only: no class below changes a size, a word or a behaviour.
  * Code and logs stay the dark code screen in both themes. The sandboxes' focal part is the shared object
- * (the semaphore's bucket and FIFO queue, the mailbox's slots); a process is neutral glass and a blocked one
- * an amber object, as its lane is in the scripted run above it; a message is an indigo object (a value).
+ * (the semaphore's bucket and FIFO queue, the mailbox's slots) and carries the one strong treatment. Every other
+ * part rests at 40%: a process is neutral glass, a blocked one keeps that rest with an amber edge (its lane is
+ * amber in the scripted run above it), a message is an indigo object at rest (a value).
  */
 const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 const quietBody = "bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
@@ -95,21 +96,25 @@ const focalQuiet = `border-fig-generic ${quietBody} shadow-[inset_0_1px_hsl(var(
 const raised = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]";
 /** The body gradient of a lit object in its hue (written out in full so Tailwind sees every class). */
 const body = {
-  amber: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))]",
-  indigo: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
   rose: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]",
   emerald: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]",
 } as const;
-/** A process blocked in a call: an amber object at full strength, raised, as its lane turns amber in the scripted run. */
-const blockedCard = `border-fig-amber ${body.amber} ${raised}`;
-/** A message in a mailbox slot: an indigo object (a multi-bit value) with the lit rim. */
-const messageSlot = `border-fig-indigo ${body.indigo} ${rim} text-foreground`;
-/** A part in a state at full strength (the state's hue wins), raised, with a 1 px inner ring that doubles the outline. */
-const stateCard = {
-  rose: `border-fig-rose ${body.rose} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]`,
-  emerald: `border-fig-emerald ${body.emerald} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-emerald)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]`,
+/** The body gradient of an object at rest: 40% of its hue (written out in full so Tailwind sees every class). */
+const restBody = {
+  amber: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  indigo: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  rose: "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]",
 } as const;
-/** The same, lit: the part that carries the point at that moment (a soft glow in its hue). */
+/** A process blocked in a call: at rest like every other part (40% amber body, the rim, offset 3); "blocked" reads through its amber edge and its words. */
+const blockedCard = `border-fig-amber ${restBody.amber} ${rim}`;
+/** A message in a mailbox slot: an indigo object (a multi-bit value) at rest, with the lit rim. */
+const messageSlot = `border-fig-indigo ${restBody.indigo} ${rim} text-foreground`;
+/** The debug symptom once a fix is graded: rose at rest (40% body, 1 px outline, the rim), as the verdict now leads. */
+const symptomRest = `border-fig-rose ${restBody.rose} ${rim}`;
+/**
+ * A part in a state at full strength (the state's hue wins), raised, with a 1 px inner ring that doubles the outline,
+ * lit: the part that carries the point at that moment (a soft glow in its hue).
+ */
 const stateCardLit = {
   rose: `border-fig-rose ${body.rose} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]`,
   emerald: `border-fig-emerald ${body.emerald} shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-emerald)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-3px_hsl(var(--fig-emerald)/calc(var(--fig-glow)*0.6))]`,
@@ -665,6 +670,8 @@ function KeyLeakDebug() {
     );
   };
 
+  /** A fix is graded and its verdict shows: the focal part (declaration and light) moves from the symptom to the verdict. */
+  const graded = Boolean(found && fixRun && fix);
   const checks: { key: "noHang" | "noCollision" | "keysReturned"; label: string }[] = [
     { key: "noHang", label: "no process is left blocked" },
     { key: "noCollision", label: "never two senders on the bus" },
@@ -673,7 +680,7 @@ function KeyLeakDebug() {
 
   return (
     <div className="space-y-4">
-      <div data-fig-focus="symptom" className={cn("rounded-xl border p-3 text-sm", found && fixRun ? stateCard.rose : stateCardLit.rose)}>
+      <div data-fig-focus={graded ? undefined : "symptom"} className={cn("rounded-xl border p-3 text-sm", graded ? symptomRest : stateCardLit.rose)}>
         <p className="font-semibold text-foreground">Symptom</p>
         <p className="mt-1 text-foreground/80">
           The test should send four packets. Only the first completes; the run ends quietly at t = {run.endTime} ns with{" "}
@@ -750,6 +757,7 @@ function KeyLeakDebug() {
             ))}
           </ol>
           <p
+            data-fig-focus="fix-verdict"
             className={cn(
               "rounded-lg border px-3 py-2 text-sm text-foreground",
               fixRun.grade.passed ? stateCardLit.emerald : stateCardLit.rose,
