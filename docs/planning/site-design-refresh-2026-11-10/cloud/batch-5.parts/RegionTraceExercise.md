@@ -64,7 +64,7 @@ keep their own look.
 
 ### Proof (words and behaviour)
 
-In jsdom, from a scratch vitest file in the worktree (`tests/zz-scratch-rte/`, not committed): the base file
+In jsdom, from a scratch vitest file (run from `tests/zz-scratch-rte/` in the worktree, then moved out; not committed): the base file
 (`git show 36a3a3fe:src/components/visuals/RegionTraceExercise.tsx`) and the new file rendered side by side, compared at
 every step on each element's tag and own text, every `aria-*` value, role, title, test id, `data-state`, name, type,
 value, `for` and id (ids normalised by first appearance), tabindex, min, max, step, href, disabled, hidden, open, checked,
