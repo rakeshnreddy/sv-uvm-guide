@@ -132,7 +132,11 @@ function drawEdges(graph: WaitForGraphData, placed: Placed[], height: number, on
         break;
       }
     }
-    const spot = best ?? { x: Math.min(Math.max(mx + side * nx * (reach + 3), w / 2 + 1), W - w / 2 - 1), y: my + side * ny * (reach + 3) };
+    // No free spot found: the nearest spot on the label's side, kept inside the box on both axes.
+    const spot = best ?? {
+      x: Math.min(Math.max(mx + side * nx * (reach + 3), w / 2 + 1), W - w / 2 - 1),
+      y: Math.min(Math.max(my + side * ny * (reach + 3), h / 2 + 1), height - h / 2 - 1),
+    };
     labels.push(boxAt(spot.x, spot.y));
     out.push({ edge: e, key: edgeKey(e), p, q, cyc, tone: cyc ? "cycle" : e.kind, text, lx: spot.x, ly: spot.y });
   });
@@ -149,7 +153,9 @@ const headFill = { waits: "fill-foreground/75", held: "fill-fig-generic", cycle:
  * bookkeeping (a semaphore does not track owners, IEEE 1800-2023 §15.3), so
  * they are dashed and say so. Edges on a closed cycle are drawn in rose.
  *
- * Figure look (DESIGN.md section 14): the graph sits in a recessed well.
+ * Figure look (DESIGN.md section 14): the graph sits in a recessed well on an
+ * opaque card, so the surface under the drawing is neutral whatever panel
+ * holds it (the amber prediction card in IpcSmellClinic, in light mode).
  * Processes and semaphores have no protected role, so they are neutral glass
  * objects told apart by shape (plate or pill), the ⚿ glyph and their column.
  * A closed cycle is the one point the graph makes, so it is the one part in
@@ -174,7 +180,7 @@ export function WaitForGraph({ graph, label, className }: WaitForGraphProps) {
   return (
     <figure
       className={cn(
-        "fig-stage !p-2 rounded-xl border bg-[hsl(var(--fig-well))] shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow))]",
+        "fig-stage !p-2 rounded-xl border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow))]",
         hasCycle ? "border-fig-rose" : "border-fig-generic",
         className,
       )}
