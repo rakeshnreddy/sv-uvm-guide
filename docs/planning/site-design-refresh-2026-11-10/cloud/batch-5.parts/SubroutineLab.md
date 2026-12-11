@@ -190,3 +190,118 @@ the browser jobs were held by the swap check.
 - The log panel's newest line keeps the literal `text-cyan-200` (unchanged line).
 - In the copies diagram, the "no copy out yet" label of one row and the "copy in at the call" label of the next row
   sit 9 units apart at 10-unit text, as in the base; at 390 they nearly touch. Not changed.
+
+### Closing stage (2026-12-10)
+
+Commit `c15614fa` ("Figures batch 5: SubroutineLab closing fixes"), one file: `src/components/visuals/SubroutineLab.tsx`.
+Rulings applied: R3 and R13. Everything below was run after that edit unless it says otherwise; the working file was
+the committed file for every gate run.
+
+**R3, @482 and @604 against the live site (the base, checkpoint 42).** Same gate, `--url
+https://sv-uvm-guide.rakesh-n99.workers.dev --only`:
+
+- @482: `PASS — every required gate passed`, G5 "0 texts, 0 marks": the base has no figure classes, so the gate isolates
+  no drawing there. The base does not fail G5 on the same texts.
+- @604: `FAIL — 3 of 11 gates failed`: G5 on two marks (the base's amber caller box outline, 1.56 and 1.59:1, light),
+  G6 (20 phone texts at 10.85 px: the base's 12-unit texts at 390) and G14 (no design declaration). The base measured
+  "Task: not running" at 11.05:1 (dark, 390), so it does not fail G5 on the same text.
+
+The first condition of R3 does not hold for either embed, so I took the second: a look at 390, both themes, with the
+frame scrolled (scratch Playwright script, crops measured from the screenshot):
+
+- @604, revealed state: the frame shows 280 px (55 to 335 px) of a 470 px drawing. "Task: not running" runs from
+  340.6 to 434.6 px, so all of it is in the part the scroller cuts off. Scrolled to the end (190 px) it reads at
+  14.81:1 dark and 15.25:1 light. Accepted under R3.
+- @482, revealed + 3 Next: the frame shows 296 of 358 px. Scrolled to the end, the last two columns (16 cells: "Shared
+  n after", "Shared rest after" and their values) read at 6.5:1 or more dark and 6.4:1 or more light (lowest: the
+  "Shared n after" heading). Accepted under R3.
+- Title growth (V21): not undone. At 390 the task title starts at x = 316 units, which is past the frame's edge at 12
+  and at 13 units, so the whole title is cut off at either size; the caller title ends at 275.9 px at 13 units, inside
+  the frame. The growth moves no part of either title into the cut-off part. (At 12 units the titles would be
+  10.85 px at 390, the size the base run fails G6 on.)
+
+**R13, V9 (key swatch).** The "●" in the lane chart's key is wrapped in a `span` with `text-fig-cyan`, the token of
+the print dot's fill. Measured on the captures: rgb(18, 208, 237) on the well at 9.41:1 (dark) and rgb(8, 132, 163)
+at 3.79 to 3.87:1 (light), over the 3:1 floor for a glyph. The gate does not sample this caption (the lane chart
+appears only after the first step), so these two numbers are mine, not the gate's.
+
+**R13, V7 (touching labels in the copies diagram).** Done inside the same svg (height unchanged: 195.7 px at 390,
+247 px at 1440, in every state measured), no word changed:
+
+- "no copy out yet" and "never copied back" (no arrow over them) sit at 12 units (×k) under the row's middle, where a
+  copy-out arrow would be, instead of 17.
+- An output row (no copy-in arrow) draws its copy-out arrow and "copy out at the return" 4 units higher (2 and 13
+  instead of 6 and 17). An inout row keeps the batch's positions, so its two arrows stay 10 units apart.
+- The copy-in arrow and its label are where they were.
+- Result at 390 (bounding boxes, which include the font's line gap): "no copy out yet" and the next row's "copy in at
+  the call" were 4 px overlapped; they are now 1.6 px apart, about 5 px between the ink. At 1440 the boxes are 0.7 px
+  apart. At the return step, the output row's "copy out at the return" and the next row's "copy in at the call" are
+  0.5 px apart at 390 (box), about 3.5 units between the ink.
+- Not fixed: an inout row's "copy out at the return" still nearly touches the next row's "copy in at the call" when
+  the learner makes that next row an input or inout (the lesson's directions put a ref row there, so the default run
+  does not show it). There is no room in a 34-unit row for both labels and two arrows 10 units apart. The labels still
+  overlap the ends of their own arrows (the copy-in label over its arrowhead, the copy-out label's first letters under
+  its arrowhead), as in the batch.
+- A first try (before the commit) moved both arrows closer together; the capture of the return step showed the inout
+  row's two arrowheads touching, so it was replaced by the placement above.
+
+**Proof (words and behaviour).** jsdom, batch-head file (`git show 8d14af24:…`) beside the new file, driven by the
+same actions: `mode="lifetime"` with and without `preset="initializers"` (default, reveal, every Next step) and
+`mode="directions"` over 2 presets × 1 or 2 calls × 4 formals × 5 directions (default, settings, reveal, every Next
+step): 1,360 compared states, 0 differences. Compared at each state: the whole text, the tag sequence (the new
+caption `span` left out), every element with a semantic attribute (aria-*, role, title, data-testid, name, for, type,
+value, open, hidden, disabled, tabindex, min, max, step, href, checked, id; ids normalised) with its text, every svg
+`text` and figcaption text, input, select and details states; `<defs>` left out. Mutant check (two words changed in a
+copy): caught in both tests. The scratch test was removed from `tests/` and is not committed.
+
+**Unit tests and lint.** `tests/components/SubroutineLab.test.tsx` and `tests/components/lazy-mdx-heights.test.ts`:
+184 of 184 pass (vitest with `--maxWorkers 1`). eslint on the file: clean. `npx tsc --noEmit -p .`: exit 0, no errors
+(run once, at the end).
+
+**Heights.** Default state, from the capture tool's index (`close/F2D_Reusable_Code_and_Parallelism--tasks-functions/
+index.json`), CSS px, both themes equal, against `lazy-mdx-interactives.ts` (mobile / desktop):
+
+| Embed | 390 | 1440 | Reserved | Difference |
+|---|---|---|---|---|
+| @321 | 1319 | 1007 | 1319 / 1007 | 0 / 0 |
+| @365 | 2912 | 2145 | 2912 / 2145 | 0 / 0 |
+| @482 | 1218 | 940 | 1218 / 940 | 0 / 0 |
+| @604 | 2097 | 1435 | 2097 / 1435 | 0 / 0 |
+| @636 | 1112 | 810 | 1112 / 810 | 0 / 0 |
+| @1434 | 3409 | 2485 | 3409 / 2485 | 0 / 0 |
+
+(The reserves are the variant entries: the batch write-up's "base entry 1319 / 1007" for four embeds was a misreading,
+as batch-5.md says.) Operated @604 after nine Next steps: 3268.2 px at 390 and 2133.4 px at 1440, the same as before
+the edit.
+
+**Gates** (`node scripts/figure-gates.cjs content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx
+--base 36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6 --url http://127.0.0.1:3210 --only 'SubroutineLab@<line>'`), one
+unmodified run per embed after the commit's edit, one at a time through `scripts/browser-slot.sh`, 23 to 49 s each,
+swap used 9.9 GB and 53 to 57% memory free before each:
+
+| Embed | Last line | Notes |
+|---|---|---|
+| @321 | `PASS — every required gate passed` | two G14 REVIEW notes (R2) |
+| @365 | `PASS — every required gate passed` | two G14 REVIEW notes (R2) |
+| @482 | `FAIL — 1 of 11 gates failed` | G5: 224 texts (min 5.81:1), 24 marks (min 5.87:1), 0 below floor, 16 unmeasured ("Shared rest after", 0 and 1 at 390, both themes): accepted under R3 (above); two G14 REVIEW notes (R2) |
+| @604 | `FAIL — 1 of 11 gates failed` | G5: 100 texts, 40 marks (min 6.51:1), 2 below floor: "Task: not running" at 390, 1.95:1 dark and 2.45:1 light: accepted under R3 (above). G6: 0 phone texts under 11 px |
+| @636 | `PASS — every required gate passed` | two G14 REVIEW notes (R2) |
+| @1434 | `PASS — every required gate passed` | two G14 REVIEW notes (R2) |
+
+**Looked at** (all under `test-results/design-previews/batch-5/SubroutineLab/close/`, Read as images):
+
+- @604 at 390 with the frame scrolled, both themes (revealed, and Next 2): "Task: not running" and the task title read
+  clearly on the well.
+- @604 copies diagram after the edit: Next 2 at 390 dark and 1440 light (the V7 pair now has a gap), and the return
+  step at 1440 dark and 390 light (the output row's raised copy-out arrow and label, the inout row's two arrows apart).
+  Captures exist for 390 and 1440 in both themes, Next 1 to 9 and the return step.
+- @482's table scrolled at 390, both themes (before the edit; the edit does not touch the table).
+- @321 lane chart after 8 Next at 390 dark and 1440 light: the key's "●" is cyan like the running bars. No print dot
+  had been drawn by step 8, so the swatch and a dot are not side by side in my captures; both use `fig-cyan`.
+- @365 after reveal and 3 Next, 390 light: the storage chip's ▲ (the batch's last, never-captured edit) is cyan on
+  the plain card.
+- The default sheet of @604 (390 and 1440, both themes). The other five default sheets were captured
+  (`close/F2D_Reusable_Code_and_Parallelism--tasks-functions/`) and measured for height; I did not open them.
+
+**Not done.** Kit requests and other follow-ups stay with the lead (R14: V26's ▲ override, V28, the gate change for
+text clipped by a scroller). The inout-row case above is open.
