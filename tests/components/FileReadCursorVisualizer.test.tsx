@@ -321,4 +321,30 @@ describe("FileReadCursorVisualizer · figure look", () => {
     fireEvent.click(screen.getByRole("button", { name: "Skip to the fixes" }));
     expectFullStrengthTray(screen.getByText(/Choose a fix, then rerun/).closest("fieldset")?.parentElement ?? null);
   });
+
+  it("the focal debug log keeps its figure; a plain div inside it carries the rose outline and the focal mark", () => {
+    render(<FileReadCursorVisualizer mode="debug" preset="case-2" />);
+    const figure = screen.getByTestId("debug-log").closest("figure") as HTMLElement;
+    expect(figure).not.toBeNull();
+    expect(figure.hasAttribute("data-fig-focus")).toBe(false);
+    expect(figure.hasAttribute("role")).toBe(false);
+    const focal = figure.querySelector(':scope > div[data-fig-focus="symptom"]') as HTMLElement;
+    expect(focal).not.toBeNull();
+    expect(focal.textContent).toBe("");
+    expect([...focal.attributes].map((a) => a.name).sort()).toEqual(["class", "data-fig-focus"]);
+    expect(focal.className.split(/\s+/)).toEqual(expect.arrayContaining(["border-fig-rose", "bg-code-surface"]));
+    expect(document.querySelectorAll("[data-fig-focus]")).toHaveLength(1);
+  });
+
+  it("'Lock in prediction' takes the kit PredictionPrompt's solid amber button classes", () => {
+    render(<FileReadCursorVisualizer mode="bench" preset="worked-example" />);
+    const kit = new Set(screen.getByRole("button", { name: "Lock in prediction" }).className.split(/\s+/));
+    cleanup();
+    render(<FileReadCursorVisualizer mode="cursor" preset="feeding-files" />);
+    const own = screen.getByRole("button", { name: "Lock in prediction" }).className.split(/\s+/);
+    expect(own).toEqual(expect.arrayContaining(["bg-amber-500", "text-slate-950"]));
+    // The kit adds only an opacity transition on hover; every class of this button is the kit's.
+    expect(own.filter((c) => !kit.has(c))).toEqual([]);
+    expect([...kit].filter((c) => !own.includes(c))).toEqual(["transition-opacity"]);
+  });
 });

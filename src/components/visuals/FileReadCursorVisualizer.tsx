@@ -123,6 +123,9 @@ const consumedNow =
  * The read cursor (the testbench's own mark, so amber): an amber outline and a 1.5 px amber frame inside it, 2.5 px in
  * all, drawn with a shadow, so the cell keeps its size. No ring and no glow outside the cell: the ▼ sits just above it.
  * The cursor of the live run, the focal part of the cursor views, also rises (shadow offset 7).
+ * The ▼ (12 px, mono) draws about 11.5 px of ink, more than the 8 px gap above a row. Its 6 px line box sits inside that
+ * gap, 9 px above the cell's padding edge, which puts the ink's tip just above the cell's amber border: at the line
+ * height of `text-xs` and `-top-3` (the base) the tip ran 1.5 px into the cell, over that border, at 1.44:1.
  */
 const cursorLook =
   "border-fig-amber shadow-[inset_0_0_0_1.5px_hsl(var(--fig-amber)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
@@ -135,9 +138,11 @@ const unselected = "border-fig-generic bg-transparent";
 /** The comparison being made in a plusarg scan, the focal part of that view: cyan (active), raised and glowing. */
 const comparing =
   "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]";
-/** Action buttons as lit objects; the outline is an inset shadow, so the button keeps the size it had with no border. */
-const amberButton =
-  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] text-foreground shadow-[inset_0_0_0_1px_hsl(var(--fig-amber)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/**
+ * "Rerun with this fix" as a lit object; the outline is an inset shadow, so the button keeps the size it had with no
+ * border. "Lock in prediction" is the kit `PredictionPrompt`'s solid amber button (its classes, as in the base), so the
+ * F2D page shows one look for that control.
+ */
 const cyanButton =
   "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] text-foreground shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 
@@ -238,7 +243,7 @@ function MultiPrediction({ questions, resetKey, children }: { questions: MultiQu
               setCommitted(true);
               setRevealed(true);
             }}
-            className={cn("inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40", amberButton)}
+            className="inline-flex h-10 items-center rounded-lg bg-amber-500 px-4 text-sm font-semibold text-slate-950 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
           >
             Lock in prediction
           </button>
@@ -314,7 +319,7 @@ function Tape({
       >
         {CELL_GLYPH(ch)}
         {cursor ? (
-          <span aria-hidden className="absolute -top-2 left-1/2 -translate-x-1/2 text-xs leading-[8px] text-fig-amber-text">
+          <span aria-hidden className="absolute -top-[9px] left-1/2 -translate-x-1/2 text-xs leading-[6px] text-fig-amber-text">
             ▼
           </span>
         ) : null}
@@ -351,7 +356,7 @@ function Tape({
                 >
                   EOF
                   {pos === text.length ? (
-                    <span aria-hidden className="absolute -top-2 left-1/2 -translate-x-1/2 text-xs leading-[8px] text-fig-amber-text">
+                    <span aria-hidden className="absolute -top-[9px] left-1/2 -translate-x-1/2 text-xs leading-[6px] text-fig-amber-text">
                       ▼
                     </span>
                   ) : null}
@@ -370,20 +375,30 @@ function Tape({
 }
 
 /**
- * focal: the log that lies in the debug view, its focal part: a full-strength outline (the background is clipped inside
- * it, so the outline is read against the panel) and a raised shadow. Still the dark code screen in both themes.
+ * The log that lies in the debug view, its focal part, in its error state: the rose outline with a 1.5 px ring, raised,
+ * with a soft rose glow, as SubroutineLab and PrintingLab draw the failing log of a kata. The screen stays dark and runs
+ * under its outline.
+ */
+const focalLog =
+  "border-fig-rose shadow-[0_0_0_1.5px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]";
+
+/**
+ * A log on the dark code screen. The focal log keeps its `figure` and its caption (the caption names the figure, so it
+ * stays the figure's own child): its screen, outline, ring and glow are drawn on a plain div inside the figure, under
+ * the caption and the log body and on the figure's own box, and that div carries the focal mark. The figure's border is
+ * kept transparent, so the box and everything in it sit where they sit at rest.
  */
 function LogPanel({ lines, label = "Transcript", testId = "log", focal = false }: { lines: string[]; label?: string; testId?: string; focal?: boolean }) {
   return (
     <figure
-      data-fig-focus={focal ? "symptom" : undefined}
       className={cn(
-        "overflow-hidden rounded-xl border bg-code-surface text-code-foreground",
-        focal ? "border-fig-generic bg-clip-padding shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]" : "border-border/70",
+        "rounded-xl border text-code-foreground",
+        focal ? "relative border-transparent" : "overflow-hidden border-border/70 bg-code-surface",
       )}
     >
-      <figcaption className="border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</figcaption>
-      <ol className="space-y-0.5 px-3 py-2 font-mono text-[12px] leading-5 [font-variant-ligatures:none]" data-testid={testId}>
+      {focal ? <div className={cn("absolute -inset-px rounded-xl border bg-code-surface", focalLog)} data-fig-focus="symptom" /> : null}
+      <figcaption className="relative border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</figcaption>
+      <ol className="relative space-y-0.5 px-3 py-2 font-mono text-[12px] leading-5 [font-variant-ligatures:none]" data-testid={testId}>
         {lines.length === 0 ? <li className="text-code-muted">(nothing printed yet)</li> : null}
         {lines.map((l, i) => (
           <li key={i} className={cn("whitespace-pre-wrap break-words", /^<(Error|Fatal)/.test(l) && "text-rose-300")}>
