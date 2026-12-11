@@ -443,7 +443,7 @@ function TickRuler({ rounded }: { rounded: RoundedDelay }) {
           const hit = targets.includes(k);
           return (
             <g key={k.toString()}>
-              <line x1={x} y1={70} x2={x} y2={86} className="stroke-fig-generic" strokeWidth={1} />
+              <line x1={x} y1={70} x2={x} y2={86} className="stroke-fig-generic" strokeWidth={1} visibility={hit ? "hidden" : undefined} />
               <text x={x} y={100} fontSize="9" textAnchor="middle" fill="currentColor" fontWeight={hit ? 700 : 400}>
                 {fsToDecimal(k * precFs, scale(1, unit))} {unit}
               </text>
@@ -913,7 +913,7 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
             <line x1={pad} y1={row.y} x2={W - pad} y2={row.y} className="stroke-fig-generic" strokeWidth={1.5} />
             {Array.from({ length: unitsSpan + 1 }, (_, u) => u).map((u) => (
               <g key={u}>
-                <line x1={xOfUnits(u)} y1={row.y - 5} x2={xOfUnits(u)} y2={row.y + 5} className="stroke-fig-generic" />
+                <line x1={xOfUnits(u)} y1={row.y - 5} x2={xOfUnits(u)} y2={row.y + 5} className="stroke-fig-generic" visibility={Math.abs(xOfUnits(u) - marker) < 0.5 ? "hidden" : undefined} />
                 {u % unitStep === 0 ? (
                   <text x={xOfUnits(u)} y={row.y + 15} fontSize="9" textAnchor="middle" fill="currentColor">
                     {row.labelOf(u)}
@@ -940,7 +940,7 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
               {hit ? (
                 <rect x={x0} y={112} width={Math.max(0, x1 - x0)} height={14} className="fill-fig-cyan-fill stroke-fig-cyan" strokeWidth={1.5} />
               ) : (
-                <rect x={x0} y={112} width={Math.max(0, x1 - x0)} height={14} fill="currentColor" fillOpacity={k % 2 ? 0.12 : 0.05} className="stroke-fig-generic" strokeOpacity="0.5" />
+                <rect x={x0} y={112} width={Math.max(0, x1 - x0)} height={14} fill="currentColor" fillOpacity={k % 2 ? 0.12 : 0.05} className="stroke-fig-generic" />
               )}
               {k % unitStep === 0 ? (
                 <text x={(x0 + x1) / 2} y={138} fontSize="9" textAnchor="middle" fill="currentColor" fontWeight={hit ? 700 : 400}>
@@ -1457,7 +1457,7 @@ function ReadTimeLab({ preset }: { preset?: string }) {
           ) : null}
           <figure className="relative rounded-xl border border-border/70 bg-code-surface text-code-foreground">
             {/* The focal part in F2D: the outline, ring, raise and glow are on a plain div over the figure's own box, under the caption and the log. */}
-            {focal === "log" ? <div className={cn("pointer-events-none absolute -inset-px rounded-xl border bg-code-surface", focalScreen)} data-fig-focus="log" /> : null}
+            {focal === "log" ? <div className={cn("pointer-events-none absolute -inset-[5px] rounded-[16px] border", focalScreen)} data-fig-focus="log" /> : null}
             <figcaption className="relative border-b border-code-border px-3 py-2 text-label text-code-muted">Log, as the code prints it</figcaption>
             <pre role="region" tabIndex={0} aria-label="Printed log" className={cn("relative overflow-x-auto p-3 text-xs leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", mono)}>
               {trace.lines.map((l, i) =>
