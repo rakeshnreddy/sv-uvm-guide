@@ -188,3 +188,103 @@ None: the gate was not run on any embed (see "Proved in"). No gate failure is re
   BEFORE capture of those states.
 - The scripted runs' wait queue, mailbox slot and lanes, and the same-time outcome groups (the focal part of @864),
   are drawn by `ForkJoinVisualizer` parts and the kit's `OutcomeGroups`, not by this file.
+
+### Closing stage (2026-12-10)
+
+Component commit `7b27442d` (`MailboxSemaphoreGame.tsx` and its test). Base for every gate run: `36a3a3fe`. No lesson,
+kit, gate, exceptions or baseline file was edited. Machine at each browser job: swap used 8.3 to 9.9 GB, memory free
+46 to 67%, disk free 16 to 18 GB; every job went through `scripts/browser-slot.sh`, one at a time.
+
+**1. Captures, and what I looked at.**
+
+- The batch's `before/` folders for this component hold only `index.json` (the images were pruned), so I took BEFORE
+  again from the live site, which serves the base: the capture tool, default state, 390 and 1440, both themes, into
+  `test-results/design-previews/batch-5/MailboxSemaphoreGame/before-live/<slug>/` (28 captures, 0 errors).
+- AFTER, the capture tool on the worktree, all seven embeds, 390 and 1440, both themes, `--states all --max-states 10`,
+  with `--compare` against `before-live/`: `close/<slug>/`, 308 captures, 0 errors. These were taken after the first
+  R6 edit and before the second (item 4); the second changes only a sandbox card in a blocked state, which the capture
+  tool never reaches, so every state in `close/<slug>/` is drawn as the committed file draws it.
+- The states the capture tool never reaches, with a scratch Playwright script (not committed), on the live site and on
+  the worktree, 390 and 1440, both themes: @439 sandbox with B and C blocked, then after A's `put(1)`; @151 consumer 1
+  blocked on the empty mailbox, then the mailbox full with the producer blocked in `put(4)`; @215 default, failing run
+  opened, a wrong suspect, the culprit found, the rejected fix (`Move bus.put(1) right after bus.get(1)`), the
+  accepted fix; @812 the bench trace at 30 ns, where `drv_done` is triggered (reached through "Reveal without
+  predicting" twice). AFTER (final file) in `close/extra/` (44 images, `measure.json`), BEFORE in `extra-before-live/`,
+  before | after sheets (dark row above light) in `close/extra/sheets/`. The first BEFORE run of the @439 and @215
+  states did not hide the site's sticky header, so it covers part of those BEFORE images; the AFTER images hide it.
+- Opened and looked at: the compare sheets of @439 (dark and light), @812 (light), @215 (dark) and @151 (light); the
+  extra-state sheets of @439 B and C blocked (1440, then 390 after the fix), @151 mailbox full (390, then 1440 after the
+  fix), @215 rejected fix (1440) and accepted fix (390), @812 `drv_done` triggered (1440). One states sheet of the
+  capture tool (@864, sheet 3) is too small at its scale to judge anything; I judged nothing from those sheets.
+- I applied R6 before the first capture, so I never saw the batch head's full-strength blocked cards on the page.
+
+**2. R6 applied.** The declared focal part keeps the one strong treatment (bucket and queue, or the mailbox box:
+neutral glass, offset 7, a 1.5 px ring and a soft glow). A blocked process card was an amber object at full strength,
+raised to offset 7; it now rests like every other part: 40% of the amber body, the lit rim at offset 3, and its 1 px
+`border-fig-amber` edge, with the existing amber status words. A queued message was the indigo body at full strength;
+it is 40% of the indigo body with its full `fig-indigo` outline and the rim. In @215, once a fix is graded,
+`data-fig-focus` leaves the symptom (the attribute is removed) and the verdict takes `data-fig-focus="fix-verdict"`,
+so the declaration sits on the part that carries the glow; there is one `data-fig-focus` in the debug lab in every
+state (unit test).
+
+**3. Heights** (the scratch script's bounding boxes; base from the live site, after from the worktree, 390 and 1440,
+both themes, every pair equal):
+
+- Default, capture tool, every embed on its reserve, 0 px off: @439 and @164 2162 / 1496 (390 / 1440), @151 and @335
+  2110 / 1490, @215 1268 / 1072, @812 2281 / 1649, @864 2243 / 1480.
+- V18, the two logs that gained `mx-1` and `mx-1.5`: the symptom log is 16 px tall at 390 and 1440, base and now, in
+  all six debug states; the fix-run log is 86 px (rejected fix) and 52 px (accepted fix) at 390, 70 and 52 px at 1440,
+  base and now. The margins move no height.
+- Whole embed in the extra states, base = now: @439 B and C blocked 2280 / 1566, after `put(1)` 2322 / 1638; @151
+  consumer blocked 2110 / 1490, full 2256 / 1668; @215 trace 2862 / 2281, wrong suspect 1324 / 1108, found 1586 / 1229,
+  rejected 2521 / 2008, accepted 2559 / 2062; @812 at `drv_done` 5762 / 4049.
+
+**4. Fixed after looking.**
+
+- With R6's first edit a blocked card kept a 1 px inner amber ring that doubled its edge to 2 px. In the B-and-C-blocked
+  state (1440 dark) the two 2 px amber edges stood out as much as the focal bucket's ring. I removed the inner ring:
+  the 1 px amber edge, the 40% amber body and the words carry "blocked", and the bucket leads (seen at 390, both
+  themes).
+- After a fix is graded the symptom was still a full-strength raised rose object beside the lit verdict. It now rests
+  as rose at 40% (1 px outline, the rim, offset 3). Seen at 1440 (rejected) and 390 (accepted), both themes: the verdict
+  leads, the symptom reads as the rose part it was.
+- Looked at and left: the picked fix stays a raised cyan object (a choice made, small, beside the lit verdict); the
+  bench's triggered `drv_done` card stays lit cyan (the bench declares no focal part, and it is the one lit part at that
+  moment); queued messages at 40% read in light as a pale body inside the indigo outline.
+
+**Proof of words and behaviour.** In jsdom, the batch-head file (as it stood at `f3a8943f`) against the committed one,
+side by side, each in its own `<form>`; for the seven embed configurations (no props and `mode="semaphore"` share one),
+8 seeded walks of 120 actions each over every enabled control, the playback timer advanced 1.5 s on about one action in
+eight. Compared at each step: every element's tag, own text, `aria-*`, `role`, `title`, `data-testid`, `id`, `name`,
+`for`, `type`, `value`, `open`, `hidden`, `disabled`, `tabindex`, `min`, `max`, `step`, `href`, `checked` (React ids
+normalised), live input value and checked state, the whole text, and the list of enabled controls before each action.
+**5,808 compared states, 0 differences.** Reached: a blocked process 4,017, the culprit found 151, a rejected fix 44,
+the accepted fix 21, a triggered event 8. Check of the check: a copy of the batch head with "running · holds" and
+"Code review: " altered gave 1,856 differing states. Classes and `data-fig-*` are not compared. The scratch files were
+deleted before the commit.
+
+**Checks.** Unit tests 23 of 23 (one new: a queued message rests at 40% while the slots stay focal; two extended: a
+blocked card has no glow, no offset 7 and no inner ring; the verdict carries `data-fig-focus` and the glow, the symptom
+neither). eslint on both files: clean. `npx tsc --noEmit -p .`: exit 0, no output.
+
+**Gate, one unmodified run per embed after the last edit** (19:23 to 19:26,
+`node scripts/figure-gates.cjs <lesson.mdx> --base 36a3a3fe1cc987b7f3037f3baf9ca9339e9f7ae6 --url http://127.0.0.1:3210 --only 'MailboxSemaphoreGame@<line>'`):
+
+| Embed | Last line | Notes |
+|---|---|---|
+| ipc @439 | `FAIL — 1 of 11 gates failed` | G14 first drawing pixels 0.00% changed (R1). G5 100 texts min 6.07:1, 80 marks min 3.21:1 |
+| ipc @812 | `PASS — every required gate passed` | two G14 REVIEW notes, no drawing isolated (R2). G5 measured no text or mark |
+| ipc @864 | `FAIL — 1 of 11 gates failed` | G14 (R1). G5 144 texts min 6.01:1, 64 marks min 3.31:1 |
+| mailboxes @151 | `FAIL — 1 of 11 gates failed` | G14 (R1). G5 104 texts min 6.01:1, 96 marks min 3.23:1 |
+| semaphores @164 | `FAIL — 1 of 11 gates failed` | G14 (R1). G5 100 texts min 6.07:1, 80 marks min 3.20:1 |
+| semaphores @215 | `PASS — every required gate passed` | two G14 REVIEW notes (R2). G5 40 texts min 8.17:1, 12 marks min 4.78:1; G17 0 findings |
+| I-UVM-2B @335 | `FAIL — 1 of 11 gates failed` | G14 (R1). G5 104 texts min 6.01:1, 96 marks min 3.24:1 |
+
+Every G14 failure is "first drawing pixels 0.00% changed". This file draws no SVG of its own (no `<svg` in it), and
+`ForkJoinVisualizer.tsx` and the kit are unchanged since the base, so the first drawing the gate isolates is a shared
+part unchanged since the base, as R1 accepts (the batch record names it `ProcessLanes`; I did not identify it in the
+gate's crops myself). The results equal the wrap job's record for all seven embeds.
+
+**Still open** (not this stage): V12 and V14 (keyboard focus on the sandbox calls, the 16 px "Step through the failing
+run" target) predate the batch; the call log's three literal tones and the suspect buttons' literal colours on the dark
+code screen stay (V28, a code-screen token set).
