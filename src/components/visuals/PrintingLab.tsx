@@ -109,8 +109,8 @@ const stateLook = {
 /** Match and mismatch marks: the glyphs of the kit, in the emerald and rose text colours. */
 const matchText = "text-fig-emerald-text";
 const mismatchText = "text-fig-rose-text";
-/** A code or log screen keeps the dark code surface in both themes; it sits lower, so it carries the well's shade. */
-const screen = "bg-code-surface bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))]";
+/** A code or log screen is the dark code screen in both themes, the same surface as every other code screen on the page. */
+const screen = "bg-code-surface";
 const touchButtons = "[@media(pointer:coarse)]:[&_button]:min-h-10";
 const frameClass = "[@media(pointer:coarse)]:[&_summary]:min-h-10";
 
@@ -490,12 +490,17 @@ export function markerLevels(lines: readonly { time: number }[]): number[] {
 /** A value of a or b (4-bit vectors): an indigo object at rest (multi-bit values). */
 const laneValue =
   "border-fig-indigo text-fig-indigo-text bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
-/** A watch list is a testbench part: amber. At rest at 40% of its body; as the focal part at full strength, raised, 2 px outline, soft glow. */
+/**
+ * A watch list is a testbench part: amber. At rest at 40% of its body; as the focal part at full strength, raised, soft
+ * glow, and a heavier outline: the 1 px border and a 1 px outline drawn just inside it (an outline takes no layout, so
+ * the band's text keeps the width it has at rest). The outline takes the band's line style (`focalLine`).
+ */
 const bandLook = {
   rest: "border-fig-amber bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim,
   focal:
-    "border-2 border-fig-amber bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-amber)/calc(var(--fig-glow)*0.6))]",
+    "border-fig-amber outline-1 -outline-offset-2 outline-fig-amber bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-amber)/calc(var(--fig-glow)*0.6))]",
 } as const;
+const focalLine = { solid: "[outline-style:solid]", dashed: "[outline-style:dashed]" } as const;
 /** A print marker: a neutral glass chip; its border style (dashed, solid, dotted) says when it printed. */
 const markerLook =
   "bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
@@ -573,6 +578,7 @@ function MonitorTimeline({ run, revealed, focal = false }: { run: MonitorRun; re
                           "absolute top-1 flex h-7 items-center overflow-hidden rounded border px-1 text-xs text-foreground",
                           lit ? bandLook.focal : bandLook.rest,
                           b.listId === "list1" ? "border-solid" : "border-dashed",
+                          lit && (b.listId === "list1" ? focalLine.solid : focalLine.dashed),
                           !reduced && "transition-[left,width] duration-300 motion-reduce:transition-none",
                         )}
                         style={{ left: pct(b.from), width: pct(b.to - b.from) }}
@@ -640,20 +646,28 @@ function MonitorTimeline({ run, revealed, focal = false }: { run: MonitorRun; re
 
 /**
  * The log of the bench as written, in the debug case: the visual's focal part, in its error state (it does not show a
- * change that happened): a rose outline with a 1.5 px ring, raised, with a soft rose glow. The screen stays dark.
+ * change that happened): the rose outline with a 1.5 px ring, raised, with a soft rose glow, as SubroutineLab draws its
+ * failing log. The screen stays dark and runs under its outline (no `bg-clip-padding`: with the screen clipped to the
+ * padding box, the ring shows through where the outline is, so the outline cannot be told from what lies behind it).
  */
 const focalLog =
-  "border-fig-rose bg-clip-padding shadow-[0_0_0_1.5px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]";
+  "border-fig-rose shadow-[0_0_0_1.5px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]";
 
+/**
+ * A log screen. The focal log keeps its `figure` and its caption (which names the figure, so it stays the figure's own
+ * child); its screen, outline, ring and glow are drawn on a plain div inside the figure, under the caption and the log
+ * body and on the figure's own box, which carries the focal mark. The figure's border is kept transparent, so the box
+ * and everything in it sit where they sit at rest.
+ */
 function LogPanel({ lines, label, testId, focal = false }: { lines: PrintedLine[]; label: string; testId: string; focal?: boolean }) {
   return (
     <figure
-      className={cn("overflow-hidden rounded-xl border text-code-foreground", screen, focal ? focalLog : "border-code-border")}
+      className={cn("rounded-xl border text-code-foreground", focal ? "relative border-transparent" : cn("overflow-hidden border-code-border", screen))}
       data-testid={testId}
-      data-fig-focus={focal ? "symptom-log" : undefined}
     >
-      <figcaption className="border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</figcaption>
-      <pre className={cn("whitespace-pre-wrap break-words px-3 py-2 text-xs leading-5", mono)}>
+      {focal ? <div className={cn("absolute -inset-px rounded-xl border", screen, focalLog)} data-fig-focus="symptom-log" /> : null}
+      <figcaption className="relative border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</figcaption>
+      <pre className={cn("relative whitespace-pre-wrap break-words px-3 py-2 text-xs leading-5", mono)}>
         {lines.length ? lines.map((l) => (l.timing === "not-defined" ? `${l.text}   (not defined by the standard)` : l.text)).join("\n") : "(nothing printed)"}
       </pre>
     </figure>
