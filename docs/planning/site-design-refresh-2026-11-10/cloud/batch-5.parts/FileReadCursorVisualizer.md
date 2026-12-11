@@ -193,3 +193,37 @@ free. No run timed out.
 - Kit parts this lab shows are still in the old look: `PredictionPrompt` (literal amber, emerald and rose),
   `CodeTrace` (literal `cyan-400` active line) and `ValueChip` (literal cyan changed mark).
 - The `␠` and `⏎` glyphs on the tape render small in the mono font, as before (the cell font is 13 px).
+
+### Review fixes
+
+Commit `75d7c6cd` (`src/components/visuals/FileReadCursorVisualizer.tsx` and its unit test). One fault, closed.
+
+- **Tray border under the 3:1 mark floor (fixed).** The reviewer measured the border of the tape tray (@739, "in.txt
+  · 12 characters · $feof") and of the fixes tray (@1542, "Choose a fix, then rerun", operated) at 1.86 to 1.87:1
+  light and 2.27 to 2.29:1 dark against the surface outside it. Reproduced: `fig-generic` at 40% over that surface
+  composes to 1.87:1 (light) and 2.29:1 (dark). The shared `well` class (tape, command line, fixes) now draws its
+  border in `fig-generic` at full strength, as DESIGN.md section 14 records for every tray border. Pixel samples on
+  the new renders, border against the surface outside it: 6.66:1 (390 light, tape), 6.74:1 (390 light, fixes),
+  7.57:1 (390 dark, tape), 7.91:1 (1440 dark, fixes). The reviewer's probe, run again on @739, @981 and @1542 (the
+  fixes tray after its keyboard walk at 1440 dark and 390 light), reports no border under 3:1; before it reported
+  the tape at all four views and the fixes tray in both operated views. Only the border colour changed, at the
+  same width, so no box moved.
+- Left as they were: the consumed-earlier characters (`fig-generic/30`) and the plusargs the scan never reached
+  (`fig-generic/40`). Each is a box holding its own text, which section 14 exempts from the mark floor; the
+  reviewers did not name them.
+- New unit test ("figure look"): the tape, the command line and the fixes tray carry `border-fig-generic` with no
+  opacity suffix. With the old `/40` put back for a moment, it failed; restored, 17 of 17 pass. eslint clean on
+  both files; `tsc --noEmit` clean.
+- AFTER capture (`test-results/design-previews/batch-5/FileReadCursorVisualizer/after-review/`, all six embeds,
+  390 and 1440, both themes, default and up to ten operated states each: 264 captures, 0 errors), compared with the
+  earlier `after/` set: all 264 heights equal, and every default equals its reserved height. Looked at the
+  default sheets of @739 and @1718, the @1542 states sheets 3 and 4 (the fixes tray in both themes), the @1705
+  light before | after sheet, and full-size renders of @739 390 light and @1542 1440 dark operated. The trays now
+  read as edged trays in light; in dark the edge is clear and no brighter than the outlines of the parts in it.
+- Gate, `--only` per embed, base `36a3a3fe`, one at a time after the fix: @981 and @1718 PASS. @739 and @1705
+  FAIL G5 (the eight `▼` findings at 1.44 and 1.45:1, the same as before the fix), @1382 FAIL G14 (kit
+  `BlockDiagram`, 0.00% changed), @1542 FAIL G17 (no measurable outline on the focal log). All three were open
+  before this fix and are listed under Unresolved; this fix adds no gate finding.
+- Seen but not touched: the reviewer's probe also lists "Lock in prediction" while disabled (2.45 to 3.35:1), and in
+  1440 light, texts of the closed "Assumptions and limits" list at 2.81:1, sampled against the dark code screen
+  under them. Both read the same before and after this fix.
