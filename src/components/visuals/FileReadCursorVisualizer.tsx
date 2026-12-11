@@ -93,8 +93,11 @@ const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hs
 /** A part with no role (an unread character, an option, a plusarg): neutral glass, no hue. */
 const quiet =
   "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
-/** A tray that sits lower than the parts in it (the tape, the command line, the fixes). */
-const well = "border-fig-generic/40 bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/**
+ * A tray that sits lower than the parts in it (the tape, the command line, the fixes). Its border carries meaning (it
+ * is the tray's edge), so it is the secondary neutral at full strength, as every tray border in DESIGN.md section 14.
+ */
+const well = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
 /** A readout with no role (the step narration): neutral glass, no rise. */
 const readout =
   "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]";

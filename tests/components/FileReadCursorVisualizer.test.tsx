@@ -298,3 +298,27 @@ describe("FileReadCursorVisualizer · plusargs", () => {
     expect(screen.getByLabelText("seed = 1")).toBeInTheDocument();
   });
 });
+
+describe("FileReadCursorVisualizer · figure look", () => {
+  /** A tray border carries meaning, so it is the secondary neutral at full strength (DESIGN.md section 14, 3:1 floor). */
+  const expectFullStrengthTray = (el: HTMLElement | null) => {
+    expect(el).not.toBeNull();
+    const classes = (el as HTMLElement).className.split(/\s+/);
+    expect(classes).toContain("border-fig-generic");
+    expect(classes.some((c) => c.startsWith("border-fig-generic/"))).toBe(false);
+  };
+
+  it("the tape, the command line and the fixes sit in trays with a full-strength border", () => {
+    render(<FileReadCursorVisualizer />);
+    expectFullStrengthTray(screen.getByTestId("tape-preview"));
+    cleanup();
+
+    render(<FileReadCursorVisualizer mode="plusargs" preset="regression-scale" />);
+    expectFullStrengthTray(screen.getByTestId("tokens").parentElement);
+    cleanup();
+
+    render(<FileReadCursorVisualizer mode="debug" preset="case-2" />);
+    fireEvent.click(screen.getByRole("button", { name: "Skip to the fixes" }));
+    expectFullStrengthTray(screen.getByText(/Choose a fix, then rerun/).closest("fieldset")?.parentElement ?? null);
+  });
+});
