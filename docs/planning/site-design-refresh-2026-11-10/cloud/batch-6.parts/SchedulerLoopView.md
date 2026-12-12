@@ -184,3 +184,83 @@ None. No line of `RunEndingExplorer.tsx` changed.
 - F2D @558 was not captured AFTER at all, and F2E @630 only in the three states of the scratch script; the shared
   pieces look the same there as in F2E, but the F2D lanes with `$error`, `$fatal` and `$stop` were not looked at.
 - The revealed end states have no BEFORE capture to set beside the AFTER ones (see Heights).
+
+### Closing stage (2026-12-11)
+
+The lead's rulings T7, T8, T9 and T12 (cloud/batch-6.md, "Lead's decision"), carried out on `figures/batch-6`. One
+source file changed: `src/components/visuals/run-ending/SchedulerLoopView.tsx` (commit `e833132f`). No other
+source, test, lesson, kit, gate, exceptions or baseline file was edited. Paint only: no border width, padding, text
+size, weight or word changed.
+
+- **T7 (W6), "nothing left booked".** The ending panel of a run that ended by itself (`quiet`) was the info hue
+  (`border-info` and a 12% to 6% info tint) and is now a neutral panel at rest: `border-border` and the quiet neutral
+  glass gradient over `bg-card`, the lit rim and the soft shadow (offset 3). In F3A the focal cyan box is now the one
+  lit part at that ending (looked at, 390 and 1440, both themes).
+- **T8 (W7), ending panels on the amber card.** Every ending panel keeps `bg-card` under its tint (tailwind-merge keeps
+  `bg-card` beside the gradient, which is a background image; checked in node), so it is opaque on the amber
+  prediction card. The tones now come from a table keyed by the outcome:
+  - zero-delay loop ("Time stopped at t = … ns: a zero-delay loop, so the run never ends"): was caution, now error, a
+    1 px `border-fig-rose` with the rose body at 40% (the same recipe as the emerald ok panel), not raised, no glow;
+  - model horizon ("Still running at the 40/60 ns model horizon: …"): was caution, now the neutral panel of T7;
+  - `$finish` and the implicit `$finish` of `$fatal`: emerald at 40%, unchanged;
+  - `$stop` ("Suspended: …"): unchanged, the caution hue (`border-warning` and its 12% to 6% tint over `bg-card`). The
+    ruling names no hue for it; see Unresolved.
+  - The narration's kind chip follows the same two rulings at the last step: "Model horizon" was a caution chip and
+    is now a neutral glass chip (the quiet gradient, `text-foreground`, a 1 px inset `--border` outline, rim and soft
+    shadow, at rest height); "Time stopped" (the last step of a zero-delay loop) was the cyan "runs" chip and now
+    takes the rose disable chip. This is one condition on the class only (`step.kind === "end"` and the outcome
+    `zero-delay-loop`); the chip's words come from `runStepBadges` as before.
+  - The F2E @630 end states use the same `EndingPanel` and `RunNarration`: "$finish deleted" is the neutral horizon
+    panel with the neutral chip, "zero-delay wait loop" the rose panel with the rose "Time stopped" chip, "normal run"
+    and "run hangs …" stay emerald (ended by `$finish` and by `$fatal`).
+- **T9 (W8), the flowchart tray.** The tray stays a well (opaque `bg-card` under the `--fig-well` tint, inset shade);
+  its border went from `border-fig-generic` (the secondary neutral, the brightest frame in the lower half in dark
+  mode) to `border-border`, the hairline of the boxes at rest, so it is no brighter than any part's rim. The decision
+  box keeps its dashed outline in the secondary neutral (a part, not the tray).
+- **T12 (W11).** No change in this file: the lanes' focal part is `ProcessLanes`' dashed cursor, drawn by
+  `ForkJoinVisualizer.tsx` (see the `RunEndingExplorer` closing section).
+
+**Proof (words and behaviour).** The batch's own harness (`test-results/proof-slv/`, git-ignored) copied to
+`test-results/proof-slv-close/` with the batch-head part (`a70381fc`) on the left, inside `RunEndingExplorer` as at
+`HEAD`, and the new part on the right, inside the real `RunEndingExplorer`: the same 6,038 scripted and 4,084 seeded
+states (10,122), compared after every action (own text, `aria-*`, role, title, test id, form state, focus, the whole
+text; class, style and `data-fig-*` left out): **0 differences**. Every ending was reached: `$finish`, `$fatal`,
+`$stop`, nothing left booked, the 40 and 60 ns horizons and both zero-delay loops. Check of the check: with
+`aria-label="How the run ended"` changed in a copy of the batch-head file, the same run reported 282 differences, the
+first at the first F3A ending.
+
+**Heights.** Section heights from the scratch capture script (`[data-mdx-interactive]` is `display: contents`, so the
+`VisualFrame` section is measured). Default, both themes: F2D @558 1358 at 390 and 928 at 1440, F2E @630 2233 and
+1727, F3A @603 1277 and 975, each equal to its reserve (mobile / desktop: 1358 / 928, 2233 / 1727, 1277 / 975). End
+states: F2E @630 at 390 3538.88, 3827, 3783.13, 3981.5 and at 1440 2608, 2718, 2698.38, 2808.5 (normal, hang,
+`$finish` deleted, zero-delay), F2D @558 `$stop` 3045.75 and 2031.52, each equal (to the rounding) to the batch's
+BEFORE and AFTER end-state readings; dark and light equal. F3A @603 end states (no BEFORE exists): 2873.88, 2826,
+3130.13, 3061.5 at 390 and 2129.13, 1966.63, 2142.5, 2063.88 at 1440 (`$finish`, blocked waiter, free-running clock,
+zero-delay), dark equal to light; the first jump gate 2908.88 and 2009.38.
+
+**Looked at** (`test-results/design-previews/batch-6/SchedulerLoopView/close/`, not committed; the scratch script
+`close-shots.cjs` in `test-results/proof-slv-close/`): the default, the first jump gate and the end of each of the
+four programs of F3A @603 at 390 and 1440 in both themes, each with crops of the ending panel, the flowchart and the
+narration. Seen: the "nothing left booked" and horizon endings read as neutral cards and the focal cyan box is the
+only lit part above them; the zero-delay ending is a rose-outlined card (in light mode a white card with a faint rose
+foot, in dark a dark card with a deep rose tint, strongest at the top) with the rose "Time stopped" chip, opaque on the amber card; the
+`$finish` ending stays emerald. The tray's border in dark mode is now the same dim hairline as the boxes and the
+readouts beside it (at 1440 dark the brightest outline in the lower half is the focal box's cyan ring); in light it
+is a pale hairline on the white tray. Text on the rose and neutral panels reads clearly in both themes.
+
+**Unit tests and lint.** `tests/components/RunEndingExplorer.test.tsx`, `tests/components/lazy-mdx-heights.test.ts`
+and `tests/components/a11y-phase0.test.tsx`: 52 of 52 pass, after the last edit. `eslint --max-warnings 0` on the part
+and `RunEndingExplorer.tsx`: exit 0. `npx tsc --noEmit -p .`: exit 0, no output (once, at the end of the job).
+
+**Gate.** The part has no embed of its own; its three user embeds are gated in the `RunEndingExplorer` closing
+section (unmodified runs after this edit): F2D @558 PASS, F2E @630 FAIL on G14 only (`ProcessLanes`, ruled T1 under S1), F3A @603 PASS. F3A's
+G5 measured 140 texts (min 5.51:1) and 24 marks (min 4.07:1) and G17 the box executing now, as in the wrap record; the
+gate does not reach the endings, so the panels changed here are measured by no gate.
+
+**Unresolved.**
+
+- The `$stop` ending ("Suspended: …") is still the caution hue (amber outline, peach tint in light) on the amber
+  prediction card, so the W7 remark (the state reads as part of the card) still holds for that one ending (F2D @558
+  only). T8 names no hue for it; it is opaque. A ruling is needed if it should be neutral too.
+- The narration's "Result" chip at a run's last step (for example "End of simulation") stays the cyan "runs" chip at
+  rest height; in F3A it is a second cyan chip above the focal box at the endings. Not in the rulings; unchanged.
