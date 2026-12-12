@@ -53,11 +53,14 @@ export interface DeferredReportVisualizerProps {
 
 // Quiet glass around the visualizer, lit objects inside it, one focal part: the pending-report queues (the lanes and
 // their trays), which both lessons ask the reader to watch ("Watch the queue", "watch each queued report get flushed
-// or mature"). Depth is drawn with gradients and shadows only; every new outline is a ring, and the one new frame (the
-// queues tray) sits in a negative margin of its own size, so no box grows. Everything that sits on the amber
-// prediction card is opaque (bg-card or bg-background under its paint), so the card's hue never shows through it. The
-// source stays the kit's dark code screen. A report is a violation or failure report, so its hue is rose (error): a
-// report still on a queue rests at 40%, a matured one (it is printed) is at full strength, a flushed one is neutral.
+// or mature"). Depth is drawn with gradients and shadows only. The two new frames, the scenario controls tray and the
+// queues tray, stand on the column's edges, in line with the parts above and below them; their 1 px border and 5 px
+// padding take 6 px of the gaps above and below (negative margins at the top and bottom only), so no box grows, and
+// the focal outline is drawn inside the queues tray. Everything that sits on the amber prediction card is opaque
+// (bg-card or bg-background under its paint), so the card's hue never shows through it. The source and the log of
+// printed reports are the dark code screen in both themes. A report is a violation or failure report, so its hue is
+// rose (error): a report still on a queue is dashed at 40%, a matured one (it is printed) is solid at full strength, a
+// flushed one is neutral.
 /** The lit rim and the soft shadow of an object at rest (offset 3). */
 const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 /** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
@@ -71,24 +74,29 @@ const ROSE_REST =
 /** A matured report (it is printed): rose at full strength, still at rest height (one raised part per figure). */
 const ROSE_FULL = "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
 /**
- * The focal part: the tray that holds the processes and their report queues. It sits lower than the lanes on it (an
- * opaque page-colour floor and an inset shade), with a heavier neutral outline (the 1 px border and a 1.5 px ring) and
- * a soft glow; neutral, because a queue has no role. Its 1 px border and 5 px padding sit in a 6 px negative margin.
- */
-/**
- * The scenario controls: a recessed tray of controls on the panel's field (opaque, the well tint, an inset shade, a soft
- * hairline, since it holds controls and not the drawing). Its 1 px border and 5 px padding sit in a 6 px negative
- * margin; the frame's space-y-4 sets the top margin, so it is marked important (10 px of the 16 px gap), and the -6 px
- * bottom margin collapses with the 16 px above the next part.
+ * The scenario controls: a recessed tray that groups the controls on the panel's field (opaque, the well tint, an inset
+ * shade, a soft hairline, since it holds controls and not the drawing). It stands on the column's edges, so its sides
+ * line up with the code screen below. Its 1 px border and 5 px padding take 6 px of the gaps above and below: the
+ * frame's space-y-4 sets the top margin, so it is marked important (10 px of the 16 px gap), and the -6 px bottom margin
+ * collapses with the 16 px above the next part. At the sides the padding is 2 px, so the scenario buttons wrap into the
+ * same rows as before at 390.
  */
 const CONTROLS_TRAY =
-  "!mt-2.5 -mx-1.5 !-mb-1.5 rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-[5px] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+  "!mt-2.5 !-mb-1.5 rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] px-[2px] py-[5px] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/**
+ * The focal part: the tray that holds the processes and their report queues. It sits lower than the lanes on it (an
+ * opaque page-colour floor and an inset shade), with a heavier neutral outline (the 1 px border and a 1.5 px ring drawn
+ * inside it) and a soft glow; neutral, because a queue has no role. It stands on the column's edges, in line with the
+ * narration above and the log below; its 1 px border and 5 px padding take 6 px of the gaps above and below. At the
+ * sides its padding is 3 px, and below sm each lane's side padding is 4 px (it was 8), so a lane's content keeps its
+ * width on a phone and no lane header wraps where it did not.
+ */
 const QUEUES_TRAY =
-  "!mt-1.5 -mx-1.5 !-mb-1.5 rounded-xl border border-fig-generic bg-background p-[5px] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+  "!mt-1.5 !-mb-1.5 rounded-xl border border-fig-generic bg-background px-[3px] py-[5px] shadow-[inset_0_0_0_1.5px_hsl(var(--muted-foreground)),inset_0_3.5px_4px_-2px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
 
 const TICKET_STYLES: Record<TicketStatus, { glyph: string; word: string; className: string; wordClassName: string }> = {
   queued: { glyph: "＋", word: "queued", className: cn("border-dashed border-fig-rose text-foreground", ROSE_REST, AT_REST), wordClassName: "text-fig-rose-text" },
-  pending: { glyph: "⏳", word: "pending", className: cn("border-fig-rose text-foreground", ROSE_REST, AT_REST), wordClassName: "text-fig-rose-text" },
+  pending: { glyph: "⏳", word: "pending", className: cn("border-dashed border-fig-rose text-foreground", ROSE_REST, AT_REST), wordClassName: "text-fig-rose-text" },
   flushed: {
     glyph: "✕",
     word: "flushed",
@@ -193,7 +201,7 @@ function Lanes({ scenario, step, reduced }: { scenario: DeferredScenario; step: 
           <li
             key={proc.id}
             data-procedure={proc.id}
-            className={cn("min-w-0 rounded-lg border p-2", running ? cn("border-2 border-fig-cyan", CYAN_REST, AT_REST) : cn("border-border", QUIET, AT_REST))}
+            className={cn("min-w-0 rounded-lg border px-1 py-2 sm:px-2", running ? cn("border-2 border-fig-cyan", CYAN_REST, AT_REST) : cn("border-border", QUIET, AT_REST))}
           >
             <div className="flex flex-wrap items-center gap-2">
               {/* 11 px (it was 9 px, under the floor); 2 px side padding instead of 4, so the tag keeps about its width and the header wraps as before. */}
@@ -255,13 +263,14 @@ function Stepper({ scenario, run, onStep }: { scenario: DeferredScenario; run: D
         ))}
       </div>
       <Lanes scenario={scenario} step={step} reduced={reduced} />
-      {/* The log of what was printed: an opaque card with a lit rim and soft shadow, no glass or gradient over its lines. */}
-      <div className={cn("rounded-lg border border-border bg-card p-2", AT_REST)}>
-        <p className="text-label text-muted-foreground">Printed so far</p>
+      {/* The log of what was printed: the dark code screen in both themes (S5), no glass or gradient over its lines. A
+          certain report is the screen's text and a possible one its muted text; the ✉ and ? glyphs carry the difference. */}
+      <div className="rounded-lg border border-code-border bg-code-surface p-2 text-code-foreground">
+        <p className="text-label text-code-muted">Printed so far</p>
         {shownReports.length ? (
           <ul aria-label="Reports printed so far" className="mt-1 space-y-1 font-mono text-xs [font-variant-ligatures:none]">
             {shownReports.map((r) => (
-              <li key={r.id} className={cn("break-words", r.certain ? "text-fig-rose-text" : "text-muted-foreground")}>
+              <li key={r.id} className={cn("break-words", r.certain ? "text-code-foreground" : "text-code-muted")}>
                 <span aria-hidden>{r.certain ? "✉ " : "? "}</span>
                 {r.certain ? null : <span className="sr-only">possibly: </span>}
                 [{STRIP_LABELS[r.stage]}] {r.text}
@@ -269,7 +278,7 @@ function Stepper({ scenario, run, onStep }: { scenario: DeferredScenario; run: D
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-xs text-muted-foreground">Nothing printed yet.</p>
+          <p className="mt-1 text-xs text-code-muted">Nothing printed yet.</p>
         )}
       </div>
     </div>
@@ -350,7 +359,9 @@ export default function DeferredReportVisualizer({ preset = "reset-nba-flush", p
       {offered.length > 1 ? (
         <SegmentedControl
           label="Scenario"
-          className={CONTROLS_TRAY}
+          // In the tray the scenario buttons sit 4 px apart side by side (8 px between rows, as before), so a bold
+          // selected label still fits the rows it had when the picker spanned the tray's padding.
+          className={cn(CONTROLS_TRAY, "gap-x-1")}
           value={presetId}
           onChange={(v) => setPresetId(v)}
           options={offered.map((id) => ({ value: id, label: findPresetMeta(id).label }))}
