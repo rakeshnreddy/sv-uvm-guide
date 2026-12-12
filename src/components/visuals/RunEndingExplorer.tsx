@@ -46,6 +46,15 @@ interface TraceBodyProps {
   closing?: string;
 }
 
+/*
+ * Figure look (DESIGN.md sections 13 and 14). The revealed lanes view sits inside the kit's amber prediction card, so
+ * the lanes' well and the process table are opaque (bg-card, the well's tint over it): the card's hue never becomes
+ * structure behind the drawing. The focal part is the lanes' dashed cursor, the step the narration describes; every
+ * other piece rests. The controls on the code screen keep the site's control colours: the code screen's own
+ * foreground for the select's focus ring, the primary accent for the checkbox.
+ */
+const OPAQUE_WELL = "bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))]";
+
 /** The revealed part of a lanes view: narration, transport, lanes, process table, counters, output and ending. */
 function TraceBody({ result, prepared, playback, lines, watch, onReveal, closing }: TraceBodyProps) {
   const last = result.trace.length - 1;
@@ -57,8 +66,9 @@ function TraceBody({ result, prepared, playback, lines, watch, onReveal, closing
       <RevealSignal onReveal={onReveal} />
       <RunNarration step={step} result={result} />
       <PlaybackControls playback={playback} stepCount={result.trace.length} stepNoun="Run step" describeStep={(i) => result.trace[i]?.what ?? ""} />
-      <ProcessLanes result={result} index={index} />
-      <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+      <ProcessLanes result={result} index={index} className={OPAQUE_WELL} focal />
+      {/* The first cell is the process table (ThreadTable's own box): opaque, with no wrapper added. */}
+      <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] [&>:first-child]:bg-card">
         <ThreadTable step={step} lines={lines} />
         <div className="min-w-0 space-y-3">
           <div>
@@ -112,7 +122,7 @@ function SeverityAndEnd() {
           <select
             value={control}
             onChange={(e) => setControl(e.target.value as EndControl)}
-            className="h-8 rounded-md border border-input bg-code-surface px-1 text-[12px] text-code-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+            className="h-8 rounded-md border border-input bg-code-surface px-1 text-[12px] text-code-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground"
           >
             {END_CONTROLS.map((c) => (
               <option key={c} value={c}>
@@ -122,7 +132,7 @@ function SeverityAndEnd() {
           </select>
         </label>
         <label className="flex min-h-8 items-center gap-1 text-xs text-code-muted">
-          <input type="checkbox" checked={count} onChange={(e) => setCount(e.target.checked)} className="size-5 shrink-0 accent-cyan-400" />
+          <input type="checkbox" checked={count} onChange={(e) => setCount(e.target.checked)} className="size-5 shrink-0 accent-primary" />
           n_fail++ in the failing branch
         </label>
       </span>
@@ -137,6 +147,7 @@ function SeverityAndEnd() {
       summary={`Pick the statement that runs at t = ${run.controlTime} ns and whether the failing branch counts. Predict what still prints and what the summary says, then step through each call and see whether it returns (IEEE 1800-2023 §20.2, §20.10, §9.2.3).`}
       fidelity="model"
       assumptions={RUN_ENDING_ASSUMPTIONS}
+      className="fig-panel"
     >
       <CodeTrace
         label={`Code under simulation · the statement at t = ${run.controlTime} ns is yours to pick`}
@@ -184,6 +195,7 @@ function WatchdogRace() {
         ...RUN_ENDING_ASSUMPTIONS,
         "Stand-ins: n_exp stands in for exp_q.size(), because the model has no queue expression; reset_dut() and drain() keep only their waits; report() is a task here and a void function in the lesson; %0t prints the raw time.",
       ]}
+      className="fig-panel"
     >
       <SegmentedControl label="How the run goes" options={END_OF_RUN_VARIANTS} value={variant} onChange={setVariant} />
       <p className="text-xs text-muted-foreground">n_exp stands in for exp_q.size(): the model has no queue expression.</p>
