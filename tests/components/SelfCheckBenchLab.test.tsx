@@ -995,11 +995,13 @@ describe("SelfCheckBenchLab debug mode", () => {
     expect(screen.getByText("1 of 7 solved")).toBeInTheDocument();
   });
 
-  it("the next-case button meets AA contrast: white on emerald-700, not emerald-600", () => {
+  it("the next-case button is the site's filled primary action button (AA by its tokens), not a figure colour", () => {
     render(<SelfCheckBenchLab mode="debug" />);
     suspect(/Suspect line: if \(test_name == "all"\)/);
     rerun(/Restore reset_dut\(\)/);
-    expect(screen.getByRole("button", { name: "Next case" }).className).toMatch(/bg-emerald-700/);
+    const next = screen.getByRole("button", { name: "Next case" });
+    expect(next).toHaveClass("bg-primary", "text-primary-foreground", "h-10");
+    expect(next.className).not.toMatch(/emerald|cyan|amber/);
   });
 
   it("the clinic's waveform has edge selectors, which give the keyboard a way in, and each reads out what that edge sampled", () => {

@@ -72,9 +72,21 @@ const quietGlass =
   "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
 /** A container that holds parts: a recessed well. */
 const well = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
-/** An error part at rest (40% of the rose body): the case card, the dead clock, an escape, a rejected fix. */
+/** An error part at rest (40% of the rose body): the dead clock, an escape, a rejected fix. */
 const roseRest =
   "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
+/**
+ * The clinic's case card: the case and its symptom at rest, the rose at 40% in its body only and a soft hairline, so
+ * the focal symptom log under it is the one rose-outlined, rose-lit part of the clinic.
+ */
+const caseCard =
+  "border-border bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
+/**
+ * The lab's own action buttons ("Reveal the runs", "Rerun with this fix", "Next case"): controls, not figure objects,
+ * in the one look for action buttons, the filled primary button (batch 5's R4). Kit buttons keep the kit's look.
+ */
+const actionButton =
+  "inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 /** A match at rest (40% of the emerald body): pass_cnt and an accepted fix. */
 const emeraldRest =
   "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
@@ -845,7 +857,7 @@ function StepLab({ preset: initialPreset, bug, focus, ask }: { preset: PresetId;
           </button>
           {showAdvanced ? (
             <label className="flex min-h-10 items-center gap-2 text-xs text-foreground">
-              <input type="checkbox" checked={effectiveHold} disabled={preset === "hold"} onChange={(e) => setHoldCheck(e.target.checked)} className="size-5 shrink-0 accent-cyan-500" />
+              <input type="checkbox" checked={effectiveHold} disabled={preset === "hold"} onChange={(e) => setHoldCheck(e.target.checked)} className="size-5 shrink-0 accent-primary" />
               kata hold check (registers <span className="font-mono">test_hold</span>){preset === "hold" ? " — required by +TEST=hold" : ""}
             </label>
           ) : null}
@@ -995,7 +1007,7 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
           <button
             type="button"
             onClick={() => setRevealed(true)}
-            className="inline-flex h-10 items-center rounded-lg bg-amber-500 px-4 text-sm font-semibold text-slate-950 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={actionButton}
           >
             Reveal the runs
           </button>
@@ -1007,7 +1019,7 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
             </GatedPrompt>
             {holdGateOpen ? (
               <label className="flex min-h-10 items-center gap-2 text-sm text-foreground">
-                <input type="checkbox" checked={holdCheck} onChange={(e) => setHoldCheck(e.target.checked)} className="size-5 shrink-0 accent-cyan-500" />
+                <input type="checkbox" checked={holdCheck} onChange={(e) => setHoldCheck(e.target.checked)} className="size-5 shrink-0 accent-primary" />
                 Add the kata&apos;s hold check to the checker (and register <span className="font-mono">test_hold</span>)
               </label>
             ) : null}
@@ -1088,8 +1100,8 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
 const BUG1_GLYPH: Record<Bug1Outcome, string> = { caught: "✓", "caught-no-end": "△", hung: "△", escaped: "✕" };
 const BUG1_TONE: Record<Bug1Outcome, string> = {
   caught: "text-fig-emerald-text",
-  "caught-no-end": "text-fig-amber-text",
-  hung: "text-fig-amber-text",
+  "caught-no-end": "text-foreground",
+  hung: "text-foreground",
   escaped: "text-fig-rose-text",
 };
 
@@ -1182,7 +1194,7 @@ function DebugClinic() {
           {solved.size} of {CLINIC_CASES.length} solved
         </p>
       </div>
-      <div className={cn("rounded-xl border p-3 text-sm", roseRest)}>
+      <div className={cn("rounded-xl border p-3 text-sm", caseCard)}>
         <p ref={caseHeadingRef} tabIndex={-1} className="scroll-mt-4 rounded font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           Case {caseIndex + 1}: {kase.symptom}
         </p>
@@ -1293,7 +1305,7 @@ function DebugClinic() {
             type="button"
             disabled={!pickedFix}
             onClick={() => pickedFix && rerunFix(pickedFix)}
-            className="mt-3 inline-flex h-10 items-center rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+            className={cn("mt-3", actionButton)}
           >
             Rerun with this fix
           </button>
@@ -1329,7 +1341,7 @@ function DebugClinic() {
                         pick(nextCase.id);
                         caseHeadingRef.current?.focus();
                       }}
-                      className="inline-flex h-10 items-center rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className={actionButton}
                     >
                       Next case
                     </button>
