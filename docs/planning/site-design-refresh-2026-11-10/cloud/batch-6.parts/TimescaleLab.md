@@ -93,3 +93,33 @@ Type check: `npx tsc --noEmit -p .` on the final tree exited 0 with no errors (a
 6. G5 unmeasured cells behind the which-unit table's scroller at 390, the same kind as batch 5's ruling on text behind the base's scrollers.
 7. AFTER captures: the round-1 set (commit 3c0b36aa) holds 24 F2D captures and 77 F3A captures in the predict-reveal states at 390 and 1440, both themes (11 F3A captures timed out; part of the 1440 light pass was stopped to free the browser slot). There is no capped walk and no capture of the final commit in `after/`; after round 1 the cursor gaps, hidden covered ticks, full bin edges and the log ring position changed.
 8. Kit parts keep their own look (S8): PredictionPrompt, CodeTrace, SegmentedControl, ReorderList, HintLadder. No kit request filed.
+
+## Review fixes
+
+Commit 238f134d, on the four faults of the independent review. Words, aria values, roles, test ids and behaviour are unchanged (unit tests below); all new layout is below 640 px except the table frames.
+
+1. **F3A @1975, TripleRuler cut at 390 (fixed).** Below 640 px the ruler is back at the base's 420 px (one unit per pixel at 390, as BEFORE), and its text is set to 11 px there (the rule the AbsoluteAxis already used), in place of the 1.25 times drawing. The "now" label goes to the side of the cursor that keeps it inside the part of the drawing its scroller shows (the scroller's width is measured; at 640 px and up the base rule is unchanged). Below 640 px the label sits 2 units lower (it crossed the screen's top edge at 11 px) and the top row's name 6 units lower, so the two keep clear. Measured at 390 on the reveal: drawing 420 in a 298 px scroller, text 11 px, the cursor at 26 ns, the hit bin and the whole label in view; the 30 and 40 labels and bins 3 and 4 behind the edge, as in BEFORE. Moment 1 (1.3 ns), whose label BEFORE and round 1 both cut at the edge, now shows it whole.
+2. **F3A @1151, TickRuler cut at 390 (fixed).** Back at 360 px below 640 with 11 px text. At 390: the wake tick at 202 to 218 px of a 298 px view, the 2.9 ns tick and the whole caption in view; only the 3 ns tick label sits behind the edge, as in BEFORE.
+3. **F3A @1264, AbsoluteAxis off its screen at 390 (fixed).** Below 640 px the axis is composed for the width it has: its viewBox is as wide as its scroller (300 to 360 units) at one unit per pixel, so its 11 px text stays 11 px. Which wake labels show is still decided on the 360-unit drawing, so no label comes or goes with the width. The u_slow name sits 2 units higher below 640 px (its descenders met the wake labels). At 390: 306 units in a 306 px scroller, nothing scrolls or is cut, both lane ends, the axis to 30 and both u_slow wake labels in view. Height 154 px as before. BEFORE also cut the right 54 units at 390 (its '3 times' axis ran to 50, the 50 label behind the edge).
+4. **Tables scroll 1 px up and down (fixed).** The `-my-px` on the three tables is gone. The scroller carries the payback as `!-mb-0.5` (`tableFrame`); it has to be important because a parent's `space-y` sets margin-bottom to 0 on every child after the first, which a first try without it showed (+2 px). Measured in every captured state of every embed at 390 and 1440, both themes: scrollHeight equals clientHeight on every table scroller.
+
+Heights: every predict-reveal state with a BEFORE capture (F2D @663, F3A @1666 and @1975, 390 and 1440, both themes, 58 states) now has BEFORE's height exactly, so the +38 px and +31.5 px growth of round 1 is gone. The default heights of the other five embeds match the table above at 390 and 1440.
+
+Checks: 245 tests in `tests/components/TimescaleLab.test.tsx` and the a11y-phase0 test pass (259), `tests/components/lazy-mdx-heights.test.ts` passes (28), eslint is clean. AFTER captures of the final code: `test-results/design-previews/batch-6/TimescaleLab/after-fix/` (F3A 112 and F2D 24 captures, 0 errors; each capture records every scroller's sizes, clipped text and overlapping text boxes in `index.json`). I looked at the 390 captures of the four faulted states in both themes.
+
+Gate lines (base 196de72c, `--only`, on 238f134d; every run complete, none incomplete; `npx tsc --noEmit -p .` exits 0):
+
+- F2D @663: FAIL 1 of 11, G5 636 texts (min 1.95:1), 224 marks (min 1.00:1), 12 below floor, 28 unmeasured.
+- F3A @1151: FAIL 1 of 11, G5 80 texts (min 6.07:1), 48 marks (min 1.00:1), 2 below floor.
+- F3A @1264: FAIL 3 of 11. G5 76 texts (min 5.33:1), 92 marks (min 2.25:1), 18 below floor. G12 6 findings "u_slow / line (label intersects a painted mark)", only at 768, 1280 and 1440, where the drawing is round 1's unchanged (the fix is below 640 px). G17 32 findings: the u_slow lane line (`stroke-fig-generic`, 2.24 to 2.91:1) and the wake diamonds (2.48 to 2.61:1) as the focal outline, with the same values at 390 as at 768 to 1440. Round 1 never completed a gate run on this embed, so these three are first seen here; none comes from these fixes. Not chased: they are outside the four faults.
+- F3A @1666: FAIL 1 of 11, G5 256 texts (min 1.95:1), 216 marks (min 1.00:1), 53 below floor, 32 unmeasured.
+- F3A @1975: FAIL 1 of 11, G5 268 texts (min 1.95:1), 204 marks (min 1.00:1), 53 below floor, 32 unmeasured (round 1: the same kinds, Unresolved 2 to 4).
+- F3A @2182: FAIL 1 of 11, G5 0 below floor, 14 unmeasured (cells behind the table's scroller at 390, Unresolved 6); REVIEW G14 "No drawing isolated" at 1440, both themes (S1).
+- F3A @2359: PASS; REVIEW G14 "No drawing isolated" at 1440, both themes (S1).
+- F3A @2677: PASS; REVIEW G14 "No drawing isolated" at 1440, both themes (S1).
+
+Not fixed:
+
+- F2D @663 at 390: at 10 ns of a 12-unit span the TripleRuler's cursor sits at 331 units, behind the edge of a 298 px view, and the label, kept at the cursor, is cut. BEFORE draws the same. Composing the ruler to its scroller's width like the AbsoluteAxis would show it, but crowds the tick labels of long spans (labels up to five digits every 24 units); not done.
+- No scroll cue on the ruler scrollers: a hint line would add words. BEFORE had none either.
+- At 1440 the top row's name and the "now" label still nearly touch when the label runs over the name (as in BEFORE; the gate's text boxes overlap by about 9 px).
