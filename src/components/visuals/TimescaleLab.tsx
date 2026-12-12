@@ -264,10 +264,43 @@ function RevealHeading({ children, testId = "reveal-heading" }: { children: Reac
   );
 }
 
+/**
+ * The frame of a table that scrolls sideways: a 1 px border, paid back by a 2 px negative bottom margin on the
+ * scroller itself, so the table takes the base's height. The margin sits outside the scroller: a negative margin on
+ * the table would leave it 1 px taller than the scroller's box, and the scroller would scroll 1 px up and down. It is
+ * important (!) because a parent's space-y sets margin-bottom to 0 on every child after the first.
+ */
+const tableFrame = "!-mb-0.5 rounded-lg border px-2";
+
+/**
+ * The width, in viewBox units, of a drawing composed for the width it is given. Below 640 px it is the width of
+ * its scroller (from `min` to `full`), drawn at one unit per pixel so its 11 px text stays 11 px and the whole
+ * drawing sits inside its screen; at 640 px and up, and before the first measure (server, jsdom), it is `full`.
+ */
+function usePhoneDrawingWidth(full: number, min: number): [number, (el: HTMLDivElement | null) => void] {
+  /** A callback ref, so a scroller that mounts after the first render (the TripleRuler after its text fallback) is measured too. */
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(full);
+  useEffect(() => {
+    if (!el || typeof window.matchMedia !== "function" || typeof ResizeObserver === "undefined") return;
+    const phone = window.matchMedia("(max-width: 639.98px)");
+    const measure = () => setWidth(phone.matches ? Math.min(full, Math.max(min, Math.floor(el.clientWidth))) : full);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    phone.addEventListener("change", measure);
+    return () => {
+      observer.disconnect();
+      phone.removeEventListener("change", measure);
+    };
+  }, [el, full, min]);
+  return [width, setEl];
+}
+
 /** A panel that scrolls sideways at 390 px. Focusable and named, so a keyboard alone can scroll it in every browser. */
-function ScrollRegion({ label, className, focus, children }: { label: string; className?: string; focus?: string; children: React.ReactNode }) {
+function ScrollRegion({ label, className, focus, regionRef, children }: { label: string; className?: string; focus?: string; regionRef?: React.Ref<HTMLDivElement>; children: React.ReactNode }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} data-fig-focus={focus} className={cn("overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
+    <div ref={regionRef} role="region" aria-label={label} tabIndex={0} data-fig-focus={focus} className={cn("overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
       {children}
     </div>
   );
@@ -429,8 +462,8 @@ function TickRuler({ rounded }: { rounded: RoundedDelay }) {
         : "rounds to the nearest tick (§3.14.1, §22.7)";
   return (
     <ScrollRegion label="Tick ruler">
-      {/* Below 640 px the drawing is 1.25 times its viewBox, so its 9-unit text reads at 11 px or more. */}
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto min-w-[450px] w-full max-w-[520px] text-foreground sm:min-w-[360px]">
+      {/* Below 640 px the drawing keeps the base's size (one unit per pixel at 390) and its text is set to 11 px, so the wake tick stays in view. */}
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto min-w-[360px] w-full max-w-[520px] text-foreground max-sm:[&_text]:[font-size:11px]">
         <defs>
           <FigureDepthDefs id={id} hues={["cyan"]} width={W} height={H} />
         </defs>
@@ -633,25 +666,35 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
   const endText = `${fsToDecimal(axis.endFs, axisUnit)} ${axis.unit}`;
   /** The scale grows with the wake times, so before both predictions it would give them away: #5 would end at u_slow's wake. */
   const majors = showMarkers ? axis.majorsFs : [];
-  const W = 360;
+  /** Below 640 px the axis is drawn as wide as its scroller (300 to 360 units), so it ends inside its screen at 390. */
+  const FULL_W = 360;
+  const [W, regionRef] = usePhoneDrawingWidth(FULL_W, 300);
   const H = 154;
   const pad = 24;
-  const xOf = (fs: bigint) => pad + ratio(fs, axis.endFs) * (W - 2 * pad);
+  const xAt = (width: number) => (fs: bigint) => pad + ratio(fs, axis.endFs) * (width - 2 * pad);
+  const xOf = xAt(W);
   const describe = (ws: { k: number; candidatesFs: bigint[] }[]) => ws.map((w) => w.candidatesFs.map((c) => formatFsAuto(c)).join(" or ")).join(", then ");
   const label = showMarkers
     ? `Time axis 0 to ${endText}. ${TB_TOP.name} (${scopeText(TB_TOP)}) wakes at ${describe(fast)}; ${U_SLOW.name} (${scopeText(U_SLOW)}) wakes at ${describe(slow)}.`
     : "Time axis; its scale and the wake markers appear after both predictions.";
-  const marks = (ws: { k: number; candidatesFs: bigint[] }[], prefix: string) =>
-    placeMarkerLabels(
-      ws.flatMap((w) => w.candidatesFs.map((fs, ci) => ({ key: `${prefix}${w.k}-${ci}`, x: xOf(fs), text: formatFsAuto(fs) }))),
-      W,
-    );
+  /** Which labels show is decided on the full 360-unit drawing at every width, so no label comes or goes with the width; only the places follow W. */
+  const marks = (ws: { k: number; candidatesFs: bigint[] }[], prefix: string) => {
+    const items = ws.flatMap((w) => w.candidatesFs.map((fs, ci) => ({ key: `${prefix}${w.k}-${ci}`, fs, text: formatFsAuto(fs) })));
+    const shown = placeMarkerLabels(items.map(({ key, fs, text }) => ({ key, x: xAt(FULL_W)(fs), text })), FULL_W);
+    return placeMarkerLabels(items.map(({ key, fs, text }) => ({ key, x: xOf(fs), text })), W).map((m, i) => ({ ...m, show: shown[i].show }));
+  };
   const slowMarks = showMarkers ? marks(slow, "s") : [];
   const lane = (y: number) => ({ x: pad - 8, y: y - 7, width: W - 2 * pad + 16, height: 14, rx: 7 });
   return (
-    <ScrollRegion label="Absolute time axis">
-      {/* Below 640 px the drawing is drawn at its viewBox size, so its text is set to 11 px there. */}
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto min-w-[360px] w-full max-w-[560px] text-foreground max-sm:[&_text]:[font-size:11px]">
+    <ScrollRegion label="Absolute time axis" regionRef={regionRef}>
+      {/* Below 640 px the drawing is drawn at its viewBox size (W units at one unit per pixel), so its text is set to 11 px there. */}
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={label}
+        className="h-auto min-w-[360px] w-full max-w-[560px] text-foreground max-sm:[&_text]:[font-size:11px]"
+        style={W < FULL_W ? { minWidth: W } : undefined}
+      >
         <defs>
           <FigureDepthDefs id={id} hues={["cyan"]} width={W} height={H} />
         </defs>
@@ -661,7 +704,8 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
         {/* tb_top's lane, at rest: a recessed rail under its dotted time line. */}
         <rect {...lane(36)} className="fig-fx fig-well stroke-fig-generic" strokeWidth={1} strokeOpacity={0.5} />
         <line x1={pad} y1={36} x2={W - pad} y2={36} className="stroke-fig-generic" strokeOpacity="0.7" strokeDasharray="2 3" />
-        <text x={pad} y={64} fontSize="10" fontWeight="600" fill="currentColor">
+        {/* Below 640 px this name sits 2 units higher, so its 11 px text keeps clear of the wake labels under it. */}
+        <text x={pad} y={64} fontSize="10" fontWeight="600" fill="currentColor" className="max-sm:-translate-y-[2px]">
           ◆ {U_SLOW.name}: {timeunitLine(U_SLOW)}
         </text>
         {showMarkers
@@ -873,6 +917,8 @@ function TwoModulesLab() {
 // ---------------------------------------------------------------------------
 
 function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: TimeScale; precision: TimeScale; time: bigint }) {
+  /** How much of the 420-unit drawing its scroller shows (all of it at 640 px and up; about 298 units at 390). */
+  const [shown, regionRef] = usePhoneDrawingWidth(420, 0);
   const unitFs = scaleToFs(unit);
   const precFs = scaleToFs(precision);
   const unitsSpan = Number(absFs / unitFs) + 2;
@@ -898,16 +944,31 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
     { y: 74, name: `caller units (${formatScale(unit)})`, labelOf: (u: number) => String(u) },
   ];
   const pastMiddle = marker > W / 2;
+  /**
+   * The "now" label runs right of the cursor before the middle and left of it after. Where the scroller shows only
+   * part of the drawing (below 640 px), it goes to whichever side of the cursor keeps it inside the part shown, so
+   * it is not cut at the scroller's edge; its 11 px text is estimated at 5.4 px a character.
+   */
+  let nowAnchor: "start" | "end" = pastMiddle ? "end" : "start";
+  let nowX = marker;
+  if (shown < W) {
+    const nowWidth = `now: ${formatFsAuto(absFs)} = ${rationalToDecimal({ num: absFs, den: unitFs })} units → $time ${time.toString()}`.length * 5.4;
+    if (marker + nowWidth <= shown - 2) nowAnchor = "start";
+    else if (marker - nowWidth >= 2) nowAnchor = "end";
+    else if (nowWidth <= shown - 4) [nowAnchor, nowX] = ["end", shown - 2];
+    else [nowAnchor, nowX] = ["start", 2];
+  }
   return (
-    <ScrollRegion label="Three time rulers">
-      {/* Below 640 px the drawing is 1.25 times its viewBox, so its 9-unit text reads at 11 px or more. */}
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto min-w-[525px] w-full max-w-[640px] text-foreground sm:min-w-[420px]">
+    <ScrollRegion label="Three time rulers" regionRef={regionRef}>
+      {/* Below 640 px the drawing keeps the base's size (one unit per pixel at 390) and its text is set to 11 px, so the cursor, the hit bin and the "now" label stay in view. */}
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto min-w-[420px] w-full max-w-[640px] text-foreground max-sm:[&_text]:[font-size:11px]">
         {/* The screen the rulers are drawn on. */}
         <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={8} className="fig-fx fill-card" stroke="none" />
         <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={8} className="fig-fx fig-well stroke-fig-generic" strokeWidth={1} />
         {rows.map((row) => (
           <g key={row.name}>
-            <text x={pad} y={row.y - 14} fontSize="9" fill="currentColor" fillOpacity="0.85">
+            {/* Below 640 px the top row's name sits 6 units lower, so its 11 px text keeps clear of the "now" label above it. */}
+            <text x={pad} y={row.y - 14} fontSize="9" fill="currentColor" fillOpacity="0.85" className={row.y === 28 ? "max-sm:translate-y-[6px]" : undefined}>
               {row.name}
             </text>
             <line x1={pad} y1={row.y} x2={W - pad} y2={row.y} className="stroke-fig-generic" strokeWidth={1.5} />
@@ -955,7 +1016,8 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
         <line x1={marker} y1={10} x2={marker} y2={128} className="stroke-fig-cyan" strokeWidth={2} strokeDasharray="24 13 33 13 35" />
         <circle cx={marker} cy={28} r={4} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
         <circle cx={marker} cy={74} r={4} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
-        <text x={marker} y={8} fontSize="9" textAnchor={pastMiddle ? "end" : "start"} fill="currentColor" fontWeight="600" data-testid="now-label">
+        {/* Below 640 px the label sits 2 units lower, so its 11 px text stays under the screen's top edge. */}
+        <text x={nowX} y={8} fontSize="9" textAnchor={nowAnchor} fill="currentColor" fontWeight="600" data-testid="now-label" className="max-sm:translate-y-[2px]">
           now: {formatFsAuto(absFs)} = {rationalToDecimal({ num: absFs, den: unitFs })} units → $time {time.toString()}
         </text>
       </svg>
@@ -1367,8 +1429,8 @@ function ReadTimeLab({ preset }: { preset?: string }) {
             </div>
           ) : null}
 
-          <ScrollRegion label="Time readings of every moment" className={cn("rounded-lg border px-2", focal === "readings" ? focalQuiet : quiet)} focus={focal === "readings" ? "time-readings" : undefined}>
-            <table className="-my-px w-full min-w-[560px] text-left text-xs">
+          <ScrollRegion label="Time readings of every moment" className={cn(tableFrame, focal === "readings" ? focalQuiet : quiet)} focus={focal === "readings" ? "time-readings" : undefined}>
+            <table className="w-full min-w-[560px] text-left text-xs">
               <caption className="sr-only">Every moment with its time readings, %t shown without its padding; moments you have not predicted yet are hidden</caption>
               <thead className="text-label text-muted-foreground">
                 <tr>
@@ -1596,8 +1658,8 @@ function WhichUnitLab() {
       {revealed ? (
         <div className="space-y-3" data-testid="which-unit-reveal">
           <RevealHeading>The unit of every design element</RevealHeading>
-          <ScrollRegion label="Resolved unit and precision of every design element" className={cn("rounded-lg border px-2", focalQuiet)} focus="resolved-units">
-            <table className="-my-px w-full min-w-[640px] text-left text-xs">
+          <ScrollRegion label="Resolved unit and precision of every design element" className={cn(tableFrame, focalQuiet)} focus="resolved-units">
+            <table className="w-full min-w-[640px] text-left text-xs">
               <caption className="sr-only">Resolved unit and precision of every design element</caption>
               <thead className="text-label text-muted-foreground">
                 <tr>
@@ -1758,8 +1820,8 @@ function GlobalPrecisionLab() {
       {revealed && unitsRevealed ? (
         <div className="space-y-2" data-testid="global-precision-reveal">
           <RevealHeading testId="comparison-heading">{vendorRevealed ? "What the vendor model changes" : "The design without the vendor model"}</RevealHeading>
-          <ScrollRegion label={vendorRevealed ? "What the vendor model changes" : "The design without the vendor model"} className={cn("rounded-lg border px-2", focalQuiet)} focus="comparison">
-            <table className="-my-px w-full min-w-[520px] text-left text-xs">
+          <ScrollRegion label={vendorRevealed ? "What the vendor model changes" : "The design without the vendor model"} className={cn(tableFrame, focalQuiet)} focus="comparison">
+            <table className="w-full min-w-[520px] text-left text-xs">
               <caption className="sr-only">{vendorRevealed ? "What the vendor model changes" : "The design without the vendor model"}</caption>
               <thead className="text-label text-muted-foreground">
                 <tr>
