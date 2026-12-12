@@ -53,8 +53,53 @@ const selectClass =
 const inputClass =
   "h-10 w-full min-w-0 rounded-md border border-input bg-card px-2 font-mono text-sm text-foreground [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const mono = "font-mono [font-variant-ligatures:none]";
-const panel = "rounded-xl border border-border bg-card p-3";
-const chipClass = "inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-0.5 text-sm text-foreground tabular-nums";
+
+/* ========================================================================= */
+/* Figure look (DESIGN.md section 14)                                         */
+/* ========================================================================= */
+
+// Quiet glass around the tracer, lit objects inside it, one focal part. Depth is drawn with gradients and shadows
+// only, and every outline that is new is a ring, so no box grows. Everything that sits on the amber prediction card is
+// opaque (bg-card under its tint), so the card's hue never shows through it. Code and the console stay the dark code
+// screen in both themes.
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A tray that sits lower than the parts on it (the inputs, the flowchart): opaque, the well tint, an inset shade. */
+const TRAY =
+  "border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** A neutral part that is the figure's focal part: raised glass (offset 7), a 2.5 px outline (the 1 px border and a 1.5 px ring) and a soft glow. */
+const FOCAL_GLASS =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+/** The inputs: a tray of controls on the panel's field, recessed like the flowchart's tray but with a soft hairline (it holds controls, not the drawing). */
+const inputsTray = cn("rounded-xl border p-3", TRAY, "border-border");
+/** What happened at this step: an opaque readout of neutral glass. */
+const readout = cn("rounded-xl border border-border bg-card p-3", QUIET_BODY, AT_REST);
+/** A readout chip (passes, time, a variable): neutral glass at rest; it holds its own text, so its outline stays soft. */
+const chipBase = "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-sm text-foreground tabular-nums";
+const chipClass = cn(chipBase, "border-border bg-card", QUIET_BODY, AT_REST);
+/** A flowchart box at rest: neutral glass (no role). */
+const BOX_REST = cn("border-border bg-card", QUIET_BODY, AT_REST);
+/** The box executing now, when another part is the figure's focal part: cyan (active) at rest, 40% of the body. */
+const BOX_ACTIVE =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The box executing now as the figure's focal part: cyan at full strength, a 2.5 px outline (border and ring), raised (offset 7) and glowing. */
+const BOX_ACTIVE_FOCAL =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-cyan)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]";
+
+/**
+ * The one part each embed's lesson words point at, keyed by the preset the tracer opens on (F2C flow-control):
+ * - for-continue-break (and the default): "step it and watch the flowchart", the box executing now;
+ * - foreach-visit-order: "notice that m, the rightmost index, changes fastest", the loop variables;
+ * - repeat-1101: "predict the pass count before each run", the pass counter.
+ * It is paint only: the words, controls and behaviour are the same for every opening.
+ */
+type FocalPart = "flow-box" | "loop-vars" | "passes";
+const FOCAL_BY_OPENING: Partial<Record<LoopPresetId, FocalPart>> = {
+  "foreach-visit-order": "loop-vars",
+  "repeat-1101": "passes",
+};
 /** The shared primitives size some controls below 40 px (segments, summaries, the speed select): size them for touch from here. */
 const touchClass =
   "[@media(pointer:coarse)]:[&_button]:min-h-10 [@media(pointer:coarse)]:[&_summary]:min-h-10 [@media(pointer:coarse)]:[&_summary]:py-3 [@media(pointer:coarse)]:[&_select]:min-h-10";
@@ -104,13 +149,13 @@ function VarChip({ v }: { v: LoopVar }) {
   return (
     <span
       role="img"
-      className={cn(chipClass, mono, v.changed && "ring-2 ring-primary ring-offset-1 ring-offset-background")}
+      className={cn(chipClass, mono, v.changed && "ring-2 ring-fig-cyan ring-offset-1 ring-offset-background")}
       aria-label={`${v.name} = ${v.value}${unknown ? `, has x or z bits${bitsText}` : ""}${v.changed ? ", just changed" : ""}`}
     >
       <span className="text-xs text-muted-foreground">{v.name}</span>
       {literal ? <LiteralBits value={v.value} /> : <span className="font-semibold">{v.value}</span>}
       {v.changed ? (
-        <span aria-hidden className="text-xs text-primary">
+        <span aria-hidden className="text-xs text-fig-cyan-text">
           ▲
         </span>
       ) : null}
@@ -118,7 +163,7 @@ function VarChip({ v }: { v: LoopVar }) {
   );
 }
 
-function Flowchart({ program, step }: { program: LoopProgram; step: LoopStep }) {
+function Flowchart({ program, step, focal }: { program: LoopProgram; step: LoopStep; focal: FocalPart }) {
   const { edges } = program;
   const exitBox = program.boxes.find((b) => b.id === "exit");
   // Boxes before the exit: init (outside the loop, when present) and the in-loop boxes.
@@ -129,14 +174,15 @@ function Flowchart({ program, step }: { program: LoopProgram; step: LoopStep }) 
       <div
         aria-current={active ? "step" : undefined}
         data-testid={`flow-${box.id}`}
+        data-fig-focus={active && focal === "flow-box" ? "flow-box" : undefined}
         className={cn(
-          "rounded-lg border border-border bg-card px-3 py-2 transition-colors duration-200 motion-reduce:transition-none",
-          active && "border-l-2 border-l-primary bg-muted",
+          "rounded-lg border px-3 py-2 transition-colors duration-200 motion-reduce:transition-none",
+          active ? cn("border-l-2", focal === "flow-box" ? BOX_ACTIVE_FOCAL : BOX_ACTIVE) : BOX_REST,
         )}
       >
         <div className="flex flex-wrap items-center gap-2">
           <code className={cn(mono, "text-sm font-medium text-foreground")}>{box.code}</code>
-          {active ? <span className="text-xs font-medium text-primary">Now</span> : null}
+          {active ? <span className="text-xs font-medium text-fig-cyan-text">Now</span> : null}
           {active && step.jump ? (
             <span className={cn(chipClass, "text-xs")} data-testid="jump-tag">
               <span aria-hidden>{step.jump === "continue" ? "↪" : "⇥"}</span>
@@ -150,7 +196,9 @@ function Flowchart({ program, step }: { program: LoopProgram; step: LoopStep }) 
     );
   };
   return (
-    <div className="space-y-2">
+    // The drawing of the tracer: a recessed, opaque tray. Its 1 px border and 5 px padding sit in a 6 px negative
+    // margin, so the flowchart's content keeps its place and the grid row keeps its height.
+    <div data-fig-art="flowchart" className={cn("-m-1.5 space-y-2 rounded-xl border p-[5px]", TRAY)}>
       <p className="text-label text-muted-foreground">Flowchart</p>
       <ol className="space-y-1.5" aria-label="Loop flowchart">
         {flow.map((box, i) => {
@@ -164,7 +212,7 @@ function Flowchart({ program, step }: { program: LoopProgram; step: LoopStep }) 
                 </p>
               ) : (
                 <p
-                  className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-xs text-muted-foreground"
+                  className="flex items-center gap-1.5 rounded-md border border-dashed border-fig-generic px-2 py-1 text-xs text-muted-foreground"
                   data-testid="flow-loopback"
                   data-to={edges.loopBackTo}
                 >
@@ -179,7 +227,7 @@ function Flowchart({ program, step }: { program: LoopProgram; step: LoopStep }) 
         })}
         {exitBox ? (
           <li key="exit" className="space-y-1.5 pt-1">
-            <div className="ml-4 space-y-0.5 border-l-2 border-dashed border-border pl-2" data-testid="flow-exit-branch">
+            <div className="ml-4 space-y-0.5 border-l-2 border-dashed border-fig-generic pl-2" data-testid="flow-exit-branch">
               {edges.exitFrom.map((from) => (
                 <p key={from} className="flex gap-1.5 text-xs text-muted-foreground">
                   <span aria-hidden className="text-foreground">
@@ -200,7 +248,7 @@ function Flowchart({ program, step }: { program: LoopProgram; step: LoopStep }) 
   );
 }
 
-function Trace({ run, stepKey }: { run: LoopRun; stepKey: string }) {
+function Trace({ run, stepKey, focal }: { run: LoopRun; stepKey: string; focal: FocalPart }) {
   const playback = usePlayback(run.steps.length, stepKey);
   const step = run.steps[Math.min(playback.index, run.steps.length - 1)];
   const consoleRef = useRef<HTMLDivElement>(null);
@@ -226,11 +274,15 @@ function Trace({ run, stepKey }: { run: LoopRun; stepKey: string }) {
       </div>
 
       <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
-        <Flowchart program={run.program} step={step} />
+        <Flowchart program={run.program} step={step} focal={focal} />
 
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2" aria-label="Loop state" role="group">
-            <span className={chipClass} data-testid="pass-counter">
+            <span
+              className={focal === "passes" ? cn(chipBase, FOCAL_GLASS) : chipClass}
+              data-testid="pass-counter"
+              data-fig-focus={focal === "passes" ? "passes" : undefined}
+            >
               <span className="text-xs text-muted-foreground">Passes</span>
               <span className="font-semibold">{step.passes}</span>
             </span>
@@ -244,7 +296,16 @@ function Trace({ run, stepKey }: { run: LoopRun; stepKey: string }) {
             </span>
           </div>
 
-          <div className="space-y-1">
+          <div
+            data-fig-focus={focal === "loop-vars" ? "loop-vars" : undefined}
+            className={cn(
+              "space-y-1",
+              // As the focal part: raised glass round the label and the chips. The 1 px border and 5 px padding sit in a
+              // 6 px negative margin, so nothing moves. The column's space-y-3 sets both vertical margins, so they are
+              // marked important: 6 px of the 12 px gap above, and -6 px below (it collapses with the 12 px under it).
+              focal === "loop-vars" && cn("!mt-1.5 -mx-1.5 !-mb-1.5 rounded-xl border p-[5px]", FOCAL_GLASS),
+            )}
+          >
             <p className="text-label text-muted-foreground">Loop variables</p>
             <div className="flex flex-wrap gap-2" data-testid="loop-vars">
               {step.vars.map((v) => (
@@ -275,7 +336,7 @@ function Trace({ run, stepKey }: { run: LoopRun; stepKey: string }) {
         </div>
       </div>
 
-      <div className={panel}>
+      <div className={readout}>
         <p className="text-sm text-foreground" data-testid="step-what">
           {step.what}
         </p>
@@ -301,6 +362,7 @@ export default function LoopTracer({ preset = "for-continue-break", presets }: L
   }, [preset, presets]);
 
   const errorId = useId();
+  const focal: FocalPart = FOCAL_BY_OPENING[preset] ?? "flow-box";
   const [presetId, setPresetId] = useState<LoopPresetId>(preset);
   const [inputs, setInputs] = useState<LoopInputs>(() => presetInputs(presetById(preset)));
   const [bitsText, setBitsText] = useState(inputs.countBits);
@@ -341,9 +403,9 @@ export default function LoopTracer({ preset = "for-continue-break", presets }: L
       summary="Pick a loop and set its inputs, predict how many passes it makes and what it prints, then step through it."
       fidelity="model"
       assumptions={LOOP_ASSUMPTIONS}
-      className={touchClass}
+      className={cn("fig-panel", touchClass)}
     >
-      <div className={cn(panel, "space-y-3")}>
+      <div className={cn(inputsTray, "space-y-3")}>
         {offered.length > 1 ? (
           <Field label="Loop">
             <select className={selectClass} value={presetId} onChange={(e) => choosePreset(e.target.value as LoopPresetId)}>
@@ -444,12 +506,17 @@ export default function LoopTracer({ preset = "for-continue-break", presets }: L
       <CodeTrace lines={codeLines} label="The loop" />
 
       {inputError ? (
-        <p id={errorId} role="alert" className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-danger" data-testid="input-error">
+        <p
+          id={errorId}
+          role="alert"
+          className="rounded-lg border border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] px-3 py-2 text-sm text-danger shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]"
+          data-testid="input-error"
+        >
           {inputError}
         </p>
       ) : run ? (
         <PredictionPrompt question={predictionQuestionFor(program)} options={options} resetKey={resetKey}>
-          {() => <Trace key={resetKey} run={run} stepKey={resetKey} />}
+          {() => <Trace key={resetKey} run={run} stepKey={resetKey} focal={focal} />}
         </PredictionPrompt>
       ) : null}
     </VisualFrame>

@@ -13,8 +13,8 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | hand-drawn | 52 | 0 | 39 | 217 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
-| interactive | 109 | 0 | 151 | 105 | 365 |
-| All | 200 | 1084 | 190 | 322 | 1796 |
+| interactive | 109 | 0 | 163 | 93 | 365 |
+| All | 200 | 1084 | 202 | 310 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -29,14 +29,14 @@
 | F2A_Core_Data_Types/operators-and-expressions | 5 | 3 | 20 | 0 | finished |
 | F2A_Core_Data_Types/structs-unions-enums | 7 | 4 | 10 | 0 | finished |
 | F2B_Dynamic_Structures/index | 15 | 4 | 12 | 0 | finished |
-| F2C_Procedural_Code_and_Flow_Control/flow-control | 2 | 5 | 9 | 6 | open |
+| F2C_Procedural_Code_and_Flow_Control/flow-control | 2 | 5 | 9 | 2 | open |
 | F2C_Procedural_Code_and_Flow_Control/index | 4 | 6 | 16 | 0 | finished |
-| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 17 | open |
+| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 16 | open |
 | F2D_Reusable_Code_and_Parallelism/ipc | 4 | 9 | 9 | 4 | open |
 | F2D_Reusable_Code_and_Parallelism/tasks-functions | 3 | 11 | 8 | 3 | open |
-| F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 9 | open |
-| F3A_Simulation_Semantics/index | 14 | 4 | 13 | 8 | open |
-| F3B_Scheduling_Regions/index | 9 | 6 | 12 | 2 | open |
+| F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 4 | open |
+| F3A_Simulation_Semantics/index | 14 | 4 | 13 | 7 | open |
+| F3B_Scheduling_Regions/index | 9 | 6 | 12 | 1 | open |
 | F3C_Delta_Cycles_and_Race_Conditions/index | 6 | 11 | 6 | 1 | open |
 | F4A_Modules_and_Packages/index | 0 | 15 | 1 | 0 | finished |
 | F4B_Interfaces_and_Modports/index | 5 | 17 | 4 | 1 | open |
@@ -158,15 +158,12 @@
 | InteractiveCode | 7 | 7 |
 | ProtocolWaveform | 6 | 3 |
 | AxiChannelHandshakeVisualizer | 4 | 3 |
-| SelfCheckBenchLab | 4 | 1 |
 | AhbPipelineBurstVisualizer | 3 | 3 |
 | AxiDeadlockSimulator | 3 | 3 |
 | AxiMemoryMathVisualizer | 3 | 3 |
 | DPIBoundaryInspector | 3 | 3 |
-| LoopTracer | 3 | 1 |
 | MultiAgentCoordinationVisualizer | 3 | 2 |
 | PolymorphismDispatchVisualizer | 3 | 2 |
-| RunEndingExplorer | 3 | 3 |
 | TelemetryEventBusVisualizer | 3 | 3 |
 | UvmPhasingDiagram | 3 | 3 |
 | AnimatedUvmTestbenchDiagram | 2 | 2 |
@@ -175,7 +172,6 @@
 | CallbackTimingVisualizer | 2 | 1 |
 | ConfigDbExplorer | 2 | 2 |
 | CovergroupBuilder | 2 | 2 |
-| DeferredReportVisualizer | 2 | 2 |
 | PowerDomainVisualizer | 2 | 2 |
 | RALPredictorVisualizer | 2 | 2 |
 | RalRegisterMapVisualizer | 2 | 2 |

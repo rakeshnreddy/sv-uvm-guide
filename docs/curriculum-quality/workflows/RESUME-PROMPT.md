@@ -7,7 +7,7 @@ itself; the structure stays.
 
 Current for the week that starts at the reset on 2026-12-13 05:00 UTC (2026-12-12 21:00 Pacific).
 
-Facts after checkpoint 43 (2026-12-10):
+Facts after checkpoint 44 (2026-12-11):
 - Usage: on 2026-12-09 the owner lifted the stop line for the rest of that week's Claude allowance (no paid extra
   usage). The meters read 95% all-models and 100% Fable after figures batch 4 (the session went on with Opus). Ask the owner for the line of
   the new week. Cloud sessions and the owner's other projects draw on the same limit.
@@ -15,6 +15,10 @@ Facts after checkpoint 43 (2026-12-10):
   Tier 4 lessons (91 lessons judged), container-overlap tests for every diagram component, three gate and tool
   follow-ups, and local folders taken out of the workflow scripts. Before it, checkpoint 39 (`eeaa782c`). Details
   are in the Start here block of `RESTART.md`.
+- Checkpoint 44 is live: figures batch 6 in part, `LoopTracer`, `DeferredReportVisualizer`, `SelfCheckBenchLab`, and
+  `RunEndingExplorer` with the shared `SchedulerLoopView` (12 embeds; `cloud/batch-6.md`, section "Lead's decision on
+  the release", rulings T1 to T16). `TimescaleLab` is held on `figures/batch-6` for a closing stage. Usage on
+  2026-12-11: 74% all-models and 61% Fable after batch 6, against the owner's line of about 80%.
 - Checkpoint 43 is live: figures batch 5, eight interactives and the shared `WaitForGraph` in the new figure look
   (29 embeds in 7 lessons; `cloud/batch-5.md`, sections "Closing stage" and "Lead's decision on the release").
   Usage on 2026-12-10: the owner's line was about 80% of the all-models meter; it read 59% after checkpoint 43.
@@ -46,12 +50,12 @@ this project: every earlier session is archived, and what they knew is written d
    git fetch origin
    git checkout curriculum-quality-program
    git merge --ff-only origin/curriculum-quality-program
-   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 43 is in it:
-   git log --oneline --grep 'Checkpoint 43' -1
+   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 44 is in it:
+   git log --oneline --grep 'Checkpoint 44' -1
    Check the machine before anything heavy: df -h / and sysctl vm.swapusage, and that no dev server is running.
 
 2. Read, in this order:
-   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: after checkpoint 43". It is
+   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: after checkpoint 44". It is
      current; the older blocks are history.
    - docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md (the plan by kind, the lanes and models).
    - docs/curriculum-quality/closure-report-2026-12-04.md (what the programme delivered and the decisions taken).

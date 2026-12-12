@@ -61,6 +61,36 @@ import {
 } from "@/lib/selfcheck-bench-model";
 import { cn } from "@/lib/utils";
 
+/* ------------------------------------------------------------------ */
+/* Figure look (DESIGN.md sections 13 and 14): figure tokens only        */
+/* ------------------------------------------------------------------ */
+
+/** The lit rim and the resting shadow (offset 3) of every object. */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A readout with no role: neutral glass. */
+const quietGlass =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
+/** A container that holds parts: a recessed well. */
+const well = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** An error part at rest (40% of the rose body): the case card, the dead clock, an escape, a rejected fix. */
+const roseRest =
+  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
+/** A match at rest (40% of the emerald body): pass_cnt and an accepted fix. */
+const emeraldRest =
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim;
+/**
+ * The focal log of the clinic (its symptom), in its error state: the dark code screen under a rose outline with a
+ * 1.5 px ring, raised (offset 7) with a soft rose glow. Drawn on a plain div behind the log's own content.
+ */
+const focalLog =
+  "border-fig-rose bg-code-surface shadow-[0_0_0_1.5px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]";
+/**
+ * The focal plate of the matrix modes: the kit's MutationMatrix is the drawing, and the kit cannot mark one column,
+ * so the matrix as a whole sits on a raised neutral glass plate with a heavier outline (a 1.5 px ring) and a soft glow.
+ */
+const focalPlate =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+
 export const SELFCHECK_MODEL_ASSUMPTIONS = [
   "Edge k is the rising edge at 5 + 10k ns. Every value shown at edge k is the one sampled there: what the flops and the checker read before that edge's nonblocking updates land (IEEE 1800-2023 §4.9.4, §10.4.2).",
   "The checker, the DUT and the bench tasks all read pre-edge values. The model runs them in a fixed order (checker, DUT, tasks); the lesson's bench does not depend on that order, because its only shared blocking state is exp_q, pushed and popped at opposite ends. Counters and verdicts are the same in every order, but lines printed at the same time by different processes may appear in either order in a simulator (§4.7).",
@@ -268,9 +298,9 @@ function BenchWaveform({
   }, [cursor, run.edges, shownPane]);
   if (run.clock === "x" || run.edges === 0) {
     return (
-      <div role="img" aria-label="Waveform: clk stays x, so there is no rising edge to sample at" className="rounded-xl border border-rose-500/40 bg-rose-500/[0.05] p-3 text-sm">
+      <div role="img" aria-label="Waveform: clk stays x, so there is no rising edge to sample at" className={cn("rounded-xl border p-3 text-sm", roseRest)}>
         <p className="font-semibold text-foreground">
-          <span aria-hidden>✕ </span>No waveform: <span className="font-mono">clk</span> stays x from 0 ns to the watchdog&apos;s {formatTime(run.endTime)}.
+          <span aria-hidden className="text-fig-rose-text">✕ </span>No waveform: <span className="font-mono">clk</span> stays x from 0 ns to the watchdog&apos;s {formatTime(run.endTime)}.
         </p>
         {explainCause ? (
           <p className="mt-1 text-xs text-muted-foreground">
@@ -311,6 +341,21 @@ type ChipState = "held" | "pushed" | "popped-pass" | "popped-x" | "popped-fail";
 const CHIP_TAG: Record<ChipState, string> = { held: "EXP", pushed: "push_back", "popped-pass": "pop_front ✓", "popped-x": "pop_front ○", "popped-fail": "pop_front ✕" };
 const CHIP_SPOKEN: Record<ChipState, string> = { held: "", pushed: ", just pushed", "popped-pass": ", popped and matched", "popped-x": ", popped, counted as a pass", "popped-fail": ", popped, mismatch" };
 
+/**
+ * An expectation is teal (expected). Held ones rest at 40%, dashed as before; the one this step pushes is at full
+ * strength with the cyan ring of an active part; a popped one takes the verdict's state: emerald for a match and rose
+ * for a mismatch at full strength, and rose hatched (the kit's X) at rest for an X result counted as a pass.
+ */
+const CHIP_LOOK: Record<ChipState, string> = {
+  held: "border-dashed border-fig-teal text-fig-teal-text bg-card bg-[linear-gradient(180deg,hsl(var(--fig-teal-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-teal-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim,
+  pushed:
+    "border-fig-teal text-fig-teal-text bg-card bg-[linear-gradient(180deg,hsl(var(--fig-teal-body)/var(--fig-obj-top)),hsl(var(--fig-teal-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_2px_hsl(var(--fig-cyan)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  "popped-pass": "border-fig-emerald text-fig-emerald-text bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] " + rim,
+  "popped-x":
+    "border-fig-rose text-fig-rose-text bg-card bg-[repeating-linear-gradient(135deg,hsl(var(--fig-rose)/0.22)_0_4px,transparent_4px_8px),linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] " + rim,
+  "popped-fail": "border-fig-rose text-fig-rose-text bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] " + rim,
+};
+
 function ExpChip({ exp, state }: { exp: Expectation; state: ChipState }) {
   const label = `${formatDec(exp.a)} + ${formatDec(exp.b)} → ${formatDec(exp.sum)}`;
   const tag = CHIP_TAG[state];
@@ -318,11 +363,9 @@ function ExpChip({ exp, state }: { exp: Expectation; state: ChipState }) {
     <li
       className={cn(
         "flex shrink-0 flex-col rounded-lg border px-2 py-1 font-mono text-xs transition-all duration-300 motion-reduce:transition-none [font-variant-ligatures:none]",
-        state === "held" && "border-dashed border-teal-500/70 text-teal-800 dark:text-teal-200",
-        state === "pushed" && "border-teal-500 bg-teal-500/10 text-teal-900 ring-2 ring-cyan-400 motion-safe:animate-[selfcheck-push_320ms_ease-out] dark:text-teal-100",
-        state === "popped-pass" && "border-emerald-500/60 bg-emerald-500/10 text-emerald-800 motion-safe:animate-[selfcheck-pop_320ms_ease-out] dark:text-emerald-200",
-        state === "popped-x" && "border-amber-500/60 bg-amber-500/10 text-amber-900 motion-safe:animate-[selfcheck-pop_320ms_ease-out] dark:text-amber-100",
-        state === "popped-fail" && "border-rose-500/60 bg-rose-500/10 text-rose-800 motion-safe:animate-[selfcheck-pop_320ms_ease-out] dark:text-rose-200",
+        CHIP_LOOK[state],
+        state === "pushed" && "motion-safe:animate-[selfcheck-push_320ms_ease-out]",
+        state.startsWith("popped") && "motion-safe:animate-[selfcheck-pop_320ms_ease-out]",
       )}
       aria-label={`${label}${CHIP_SPOKEN[state]}`}
     >
@@ -344,7 +387,7 @@ export function QueueStrip({ step }: { step: Step }) {
   const poppedState: ChipState | null = edge && popped ? (passWithoutMatch(edge.checker) ? "popped-x" : edge.checker.kind === "pass" ? "popped-pass" : "popped-fail") : null;
   const pushedIds = new Set(edge?.pushed.map((e) => e.id) ?? []);
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-card p-2">
+    <div className={cn("min-w-0 rounded-xl border p-2", well)}>
       <style>{CHIP_KEYFRAMES}</style>
       <p className="mb-1 text-label text-muted-foreground">
         exp_q[$] <span className="normal-case tracking-normal">· oldest first · after this {edge ? "edge" : "step"} · {step.queueAfter.length} waiting</span>
@@ -364,11 +407,11 @@ export function QueueStrip({ step }: { step: Step }) {
 function Counters({ step }: { step: Step }) {
   return (
     <dl className="flex flex-wrap gap-2 font-mono text-sm [font-variant-ligatures:none]">
-      <div className="flex items-center gap-1.5 rounded-md border border-emerald-500/50 bg-emerald-500/10 px-2 py-1 text-emerald-800 dark:text-emerald-200">
+      <div className={cn("flex items-center gap-1.5 rounded-md border px-2 py-1 text-fig-emerald-text", emeraldRest)}>
         <dt className="text-xs">pass_cnt</dt>
         <dd className="font-semibold">{step.passCnt}</dd>
       </div>
-      <div className={cn("flex items-center gap-1.5 rounded-md border px-2 py-1", step.failCnt > 0 ? "border-rose-500/60 bg-rose-500/10 text-rose-800 dark:text-rose-200" : "border-border/70 text-muted-foreground")}>
+      <div className={cn("flex items-center gap-1.5 rounded-md border px-2 py-1", step.failCnt > 0 ? "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] text-fig-rose-text " + rim : cn("text-muted-foreground", quietGlass))}>
         <dt className="text-xs">fail_cnt</dt>
         <dd className="font-semibold">{step.failCnt}</dd>
       </div>
@@ -376,7 +419,7 @@ function Counters({ step }: { step: Step }) {
   );
 }
 
-function LogPanel({ lines, label = "Simulation log", shownPane }: { lines: LogLine[]; label?: string; shownPane?: string }) {
+function LogPanel({ lines, label = "Simulation log", shownPane, focal = false }: { lines: LogLine[]; label?: string; shownPane?: string; focal?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const count = lines.length;
   useEffect(() => {
@@ -385,7 +428,8 @@ function LogPanel({ lines, label = "Simulation log", shownPane }: { lines: LogLi
     if (box) box.scrollTop = box.scrollHeight;
   }, [count, shownPane]);
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-border/70 bg-code-surface text-code-foreground">
+    <div className={cn("min-w-0 rounded-xl border text-code-foreground", focal ? "relative isolate border-transparent" : "overflow-hidden border-border/70 bg-code-surface")}>
+      {focal ? <div className={cn("pointer-events-none absolute inset-0 -z-10 rounded-xl border", focalLog)} data-fig-focus="symptom-log" /> : null}
       <p className="border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</p>
       <div
         ref={ref}
@@ -527,7 +571,7 @@ function stepNarration(step: Step, showOutputs: boolean, showQueue: boolean): st
   return `${showQueue ? step.narration.bench : step.narration.benchNoQueue} (The DUT's and the checker's part of this edge is hidden until you predict.)`;
 }
 
-function AnatomyDiagram({ step, selectedId, onSelect, hidden }: { step: Step; selectedId?: string; onSelect: (nodeId: string) => void; hidden?: "outputs" | "queue" }) {
+function AnatomyDiagram({ step, selectedId, onSelect, hidden, focusId }: { step: Step; selectedId?: string; onSelect: (nodeId: string) => void; hidden?: "outputs" | "queue"; focusId?: string }) {
   const failing = step.kind === "edge" && (step.checker.kind === "fail" || step.checker.kind === "unexpected" || step.checker.kind === "hold-fail" || step.checker.kind === "x-out-valid");
   const passing = step.kind === "edge" && (step.checker.kind === "pass" || step.checker.kind === "x-pass") && !passWithoutMatch(step.checker);
   const activeEdges = new Set(step.tokens.map((t) => t.edgeId));
@@ -551,6 +595,7 @@ function AnatomyDiagram({ step, selectedId, onSelect, hidden }: { step: Step; se
         tokens={tokens}
         selectedId={selectedId}
         onSelect={onSelect}
+        focusId={focusId}
         minWidth={420}
         spreadAnchors
       />
@@ -578,6 +623,8 @@ interface StepViewProps {
   focus?: "anatomy";
   /** Comparing DUTs: when only the mutant changes, stay on the same edge number instead of opening at `initialIndex`. */
   keepEdgeAcrossDuts?: boolean;
+  /** Step mode only: the checker is the focal part of the anatomy (in the matrix modes the matrix is). */
+  focal?: boolean;
 }
 
 /** The step of `run` at the same edge number as `step`; a step that is not an edge maps to the run's last step. */
@@ -595,7 +642,7 @@ const FULL_PANES: { value: Pane; label: string }[] = [
 ];
 const ANATOMY_PANES = FULL_PANES.filter((p) => p.value === "anatomy" || p.value === "code");
 
-function StepView({ run, initialIndex = 0, showOutputs, showQueue, focus, keepEdgeAcrossDuts = false }: StepViewProps) {
+function StepView({ run, initialIndex = 0, showOutputs, showQueue, focus, keepEdgeAcrossDuts = false, focal = false }: StepViewProps) {
   const runKey = JSON.stringify(run.config);
   const benchKey = JSON.stringify({ ...run.config, mutant: null });
   const playback = usePlayback(run.steps.length, runKey);
@@ -667,7 +714,7 @@ function StepView({ run, initialIndex = 0, showOutputs, showQueue, focus, keepEd
   const anatomy = focus === "anatomy";
   // At phone width only the chosen pane shows, so the highlighted line or block sits right under the transport. From md up all of them do.
   const onPhoneOnlyIf = (p: Pane) => (pane === p ? undefined : "max-md:hidden");
-  const anatomyPane = <AnatomyDiagram step={step} selectedId={pinnedNode ?? undefined} onSelect={onSelectNode} hidden={hidden} />;
+  const anatomyPane = <AnatomyDiagram step={step} selectedId={pinnedNode ?? undefined} onSelect={onSelectNode} hidden={hidden} focusId={focal ? "chk" : undefined} />;
   const codePane = <BenchCode run={run} activeKey={pinnedKey ?? (step.activeKey || undefined)} contextKeys={pinnedKey ? [] : step.contextKeys} shownPane={pane} />;
 
   return (
@@ -677,7 +724,7 @@ function StepView({ run, initialIndex = 0, showOutputs, showQueue, focus, keepEd
       <p role="status" className="sr-only">
         {pausedAt === playback.index && !playback.isPlaying ? `Stopped at ${shortLabel(step)}. ${narration}` : ""}
       </p>
-      <div role="status" aria-live={playback.isPlaying ? "off" : "polite"} className="rounded-lg border border-border/60 bg-background/50 p-3 text-sm">
+      <div role="status" aria-live={playback.isPlaying ? "off" : "polite"} className={cn("rounded-lg border p-3 text-sm", quietGlass)}>
         <p className="font-semibold text-foreground">{shortLabel(step)}</p>
         <p className="mt-1 text-foreground/90">{narration}</p>
         {showOutputs ? (
@@ -770,6 +817,7 @@ function StepLab({ preset: initialPreset, bug, focus, ask }: { preset: PresetId;
       }
       fidelity="model"
       assumptions={SELFCHECK_MODEL_ASSUMPTIONS}
+      className="fig-panel"
     >
       <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
         <div className="space-y-1">
@@ -804,12 +852,12 @@ function StepLab({ preset: initialPreset, bug, focus, ask }: { preset: PresetId;
         </div>
       </div>
       {preset === "hold" ? (
-        <p role="note" className="rounded-lg border border-cyan-500/40 bg-cyan-500/[0.06] px-3 py-2 text-xs text-foreground">
+        <p role="note" className={cn("rounded-lg border px-3 py-2 text-xs text-foreground", quietGlass)}>
           +TEST=hold runs the kata&apos;s bench: the hold check is on. <span className="font-mono">last_sum</span>, <span className="font-mono">send_invalid()</span> and <span className="font-mono">test_hold</span> appear in tb_top below.
         </p>
       ) : null}
       {!showAdvanced && effectiveHold && preset !== "hold" ? (
-        <p role="note" className="rounded-lg border border-cyan-500/40 bg-cyan-500/[0.06] px-3 py-2 text-xs text-foreground">
+        <p role="note" className={cn("rounded-lg border px-3 py-2 text-xs text-foreground", quietGlass)}>
           The kata&apos;s hold check is still on. Open Show advanced to turn it off.
         </p>
       ) : null}
@@ -829,7 +877,7 @@ function StepLab({ preset: initialPreset, bug, focus, ask }: { preset: PresetId;
         </GatedPrompt>
       ) : null}
 
-      <StepView run={run} showOutputs={showOutputs} showQueue={showQueue} focus={focus} keepEdgeAcrossDuts />
+      <StepView run={run} showOutputs={showOutputs} showQueue={showQueue} focus={focus} keepEdgeAcrossDuts focal />
     </VisualFrame>
   );
 }
@@ -913,6 +961,7 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
       }
       fidelity="model"
       assumptions={SELFCHECK_MODEL_ASSUMPTIONS}
+      className="fig-panel"
     >
       <ul className="grid gap-1 text-xs text-muted-foreground grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]">
         {mutants.map((m) => (
@@ -922,21 +971,25 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
           </li>
         ))}
       </ul>
-      <MutationMatrix
-        label={`Tests against mutants${holdCheck ? ", with the kata's hold check" : ""}`}
-        rows={rows}
-        columns={columns}
-        cells={cells}
-        predictions={shownPredictions}
-        onPredict={holdCheck ? undefined : (r, c, v) => setPredictions((p) => ({ ...p, [cellKey(r, c)]: v }))}
-        revealed={revealed}
-        onCellSelect={(r, c) => {
-          setSelected({ test: r as TestId, mutant: mutants.find((m) => columnId(m) === c) ?? 1 });
-          setSelectCount((n) => n + 1);
-        }}
-        selectedCell={selectedKey}
-        columnTotals
-      />
+      {/* The wrapper reaches 6 px past the matrix on every side (margins cancel the padding, so nothing moves; both margins are important because the frame's space-y sets them) and holds the plate. */}
+      <div className="relative isolate -mx-1.5 !-mb-1.5 !mt-2.5 px-1.5 pb-1.5 pt-1.5">
+        <div className={cn("pointer-events-none absolute inset-0 -z-10 rounded-2xl border", focalPlate)} data-fig-focus="matrix" />
+        <MutationMatrix
+          label={`Tests against mutants${holdCheck ? ", with the kata's hold check" : ""}`}
+          rows={rows}
+          columns={columns}
+          cells={cells}
+          predictions={shownPredictions}
+          onPredict={holdCheck ? undefined : (r, c, v) => setPredictions((p) => ({ ...p, [cellKey(r, c)]: v }))}
+          revealed={revealed}
+          onCellSelect={(r, c) => {
+            setSelected({ test: r as TestId, mutant: mutants.find((m) => columnId(m) === c) ?? 1 });
+            setSelectCount((n) => n + 1);
+          }}
+          selectedCell={selectedKey}
+          columnTotals
+        />
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         {!revealed ? (
           <button
@@ -996,7 +1049,7 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
       </div>
 
       {revealed && selected && selectedCell ? (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-3">
+        <div className={cn("space-y-3 rounded-xl border p-3", well)}>
           <p
             ref={detailHeadingRef}
             tabIndex={-1}
@@ -1015,7 +1068,7 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
             </>
           ) : (
             <>
-              <p id={escapeId} className="rounded-lg border border-rose-500/40 bg-rose-500/[0.06] p-3 text-sm text-foreground">
+              <p id={escapeId} className={cn("rounded-lg border p-3 text-sm text-foreground", roseRest)}>
                 <span className="font-semibold">Why it escaped: </span>
                 {explainEscape(selected.test, selected.mutant, holdCheck, selectedCell.run)}
               </p>
@@ -1034,10 +1087,10 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
 
 const BUG1_GLYPH: Record<Bug1Outcome, string> = { caught: "✓", "caught-no-end": "△", hung: "△", escaped: "✕" };
 const BUG1_TONE: Record<Bug1Outcome, string> = {
-  caught: "text-emerald-700 dark:text-emerald-300",
-  "caught-no-end": "text-amber-800 dark:text-amber-200",
-  hung: "text-amber-800 dark:text-amber-200",
-  escaped: "text-rose-700 dark:text-rose-300",
+  caught: "text-fig-emerald-text",
+  "caught-no-end": "text-fig-amber-text",
+  hung: "text-fig-amber-text",
+  escaped: "text-fig-rose-text",
 };
 
 /**
@@ -1105,6 +1158,7 @@ function DebugClinic() {
       summary={<>Seven benches, each with one fault. Read the log (and the waveform if you need it), select the tb_top line you suspect, then choose a fix: the model reruns the bench and grades it.</>}
       fidelity="model"
       assumptions={SELFCHECK_MODEL_ASSUMPTIONS}
+      className="fig-panel"
     >
       <div className="space-y-1">
         <SegmentedControl
@@ -1128,7 +1182,7 @@ function DebugClinic() {
           {solved.size} of {CLINIC_CASES.length} solved
         </p>
       </div>
-      <div className="rounded-xl border border-rose-500/40 bg-rose-500/[0.05] p-3 text-sm">
+      <div className={cn("rounded-xl border p-3 text-sm", roseRest)}>
         <p ref={caseHeadingRef} tabIndex={-1} className="scroll-mt-4 rounded font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           Case {caseIndex + 1}: {kase.symptom}
         </p>
@@ -1137,7 +1191,7 @@ function DebugClinic() {
         </p>
       </div>
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-        <LogPanel lines={run.log} />
+        <LogPanel lines={run.log} focal />
         <div className="min-w-0 space-y-1 text-xs text-muted-foreground">
           <p>
             <span className="font-semibold text-foreground">Run ends: </span>
@@ -1205,7 +1259,7 @@ function DebugClinic() {
         <div ref={afterCodeRef} tabIndex={-1} role="group" aria-label="Suspect feedback and hints" className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <div ref={diagnosisRef} aria-live="polite" className="mt-2 text-sm">
             {diagnosis ? (
-              <p className={found ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+              <p className={found ? "text-fig-emerald-text" : "text-fig-rose-text"}>
                 <strong>{found ? "" : "Not this one. "}</strong>
                 {diagnosis.text}
               </p>
@@ -1245,10 +1299,10 @@ function DebugClinic() {
           </button>
           <div aria-live="polite">
             {grade && fix ? (
-              <div className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", grade.accepted ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10")}>
+              <div className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", grade.accepted ? emeraldRest : roseRest)}>
                 <p className="font-semibold text-foreground">{grade.accepted ? "✓ Fix accepted" : grade.modelOk ? "△ Passes the model, rejected in review" : "✕ Fix rejected by the model"}</p>
                 <ul className="space-y-1 font-mono text-xs [font-variant-ligatures:none]">
-                  <li className={grade.clean ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+                  <li className={grade.clean ? "text-fig-emerald-text" : "text-fig-rose-text"}>
                     {grade.clean ? "✓" : "✕"} correct DUT, {kase.runArgs}: {grade.cleanRun.summary || "(no summary)"}
                     {grade.cleanRun.ended ? ` — ends at ${formatTime(grade.cleanRun.endTime)}${grade.cleanRun.endReason === "fatal" ? " with $fatal" : ""}` : grade.cleanRun.endReason === "stop" ? " — suspended by $stop" : " — never ends"}
                     {grade.clean ? "" : ` (needs PASS=${grade.expectedPass} FAIL=0 and $finish)`}
@@ -1257,7 +1311,7 @@ function DebugClinic() {
                     {BUG1_GLYPH[grade.bug1Outcome]} BUG=1 on +TEST=corners: {grade.bug1Run.summary || "(no summary)"} — {grade.bug1Text}
                   </li>
                   {grade.xRun ? (
-                    <li className={grade.xCaught ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+                    <li className={grade.xCaught ? "text-fig-emerald-text" : "text-fig-rose-text"}>
                       {grade.xCaught ? "✓" : "✕"} x on the carry bit: {grade.xRun.summary} {grade.xCaught ? "— every X result fails" : `— ${grade.xRun.passCnt} X result(s) still pass`}
                     </li>
                   ) : null}

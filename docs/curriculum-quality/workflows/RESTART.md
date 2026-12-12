@@ -3,7 +3,48 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 43, 2026-12-10 (current)
+## Start here: after checkpoint 44, 2026-12-11 (current)
+
+The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
+
+**Usage.** The owner's line on 2026-12-10: work until the all-models meter is about 80%. Readings: 60% all-models
+and 59% Fable when figures batch 6 started (2026-12-10, late evening Pacific), 74% and 61% when it ended
+(2026-12-11, evening Pacific). The owner's other projects ran sessions in the same hours, so the 14 points are not
+all batch 6. The next reset is 2026-12-13 05:00 UTC; ask the owner for the new week's line then.
+
+**Lanes until the reset (owner, 2026-12-08).** Claude models only: no Codex and no Antigravity work until
+2026-12-13.
+
+**Live: checkpoint 44 (the commit titled 'Checkpoint 44').** Figures batch 6 in part: `LoopTracer`,
+`DeferredReportVisualizer`, `SelfCheckBenchLab`, and `RunEndingExplorer` with the shared `SchedulerLoopView`. That is
+12 embeds in F2C flow-control, F2D, F2E, F3A and F3B. Write-up: `docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.md`.
+Its section "Lead's decision on the release" holds rulings T1 to T16. Tracker: 202 new look, 310 old look of 1796
+visuals.
+
+**Held.** `TimescaleLab` and its test on `figures/batch-6` (head `a70381fc`). It still has fault W18, gate failures
+3 to 6 and the uncaptured @2677 chip (T4, T5, T6). `InteractiveCode` on `figures/batch-4` until the gate skips text
+clipped by an ancestor.
+
+**Scripts** are as in the block below (`figures-batch.js`, `figures-close.js`, the machine rule). Batch 6 args with
+the standing rulings S1 to S9: `tools/figure-workflows/batch-6-args.json` in the Claude project folder.
+
+**Cost, planned and measured.** Batch 6 (five components and one shared part) used 3.26M worker tokens, 13 agents
+and 21 hours. The hours came from a machine loaded by other jobs (load average 60 to 190 in the workers' reports)
+and the slow F3A page in the capture browser (about 330 s per view). Plan one batch per day on this machine, and
+look at the load average before a batch.
+
+**Next, in order.**
+1. The batch 6 closing stage with `figures-close.js` on `figures/batch-6`: `TimescaleLab` (T4 to T6), then the
+   released components' minors T7 to T16. Release `TimescaleLab` and the fixes as the next checkpoint.
+2. Figures batches 7 to 10, as listed in the block below.
+3. The gate change, then `InteractiveCode`; the kit pass; the rest (as in the block below).
+
+**Open items.**
+- `TASKS.md` rows waiting for the owner's edit are as listed in the blocks below.
+- Branches whose work is released and that the owner may delete, with their worktrees: `figures/batch-5` and
+  those listed below. Keep `figures/batch-4` (`InteractiveCode`) and `figures/batch-6` (`TimescaleLab`).
+
+## After checkpoint 43, 2026-12-10 (superseded by the block above)
 
 The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
 
