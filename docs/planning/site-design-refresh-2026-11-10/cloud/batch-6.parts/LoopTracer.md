@@ -152,3 +152,85 @@ Type check: `npx tsc --noEmit -p .` on the tree after the gates exited 0 with no
 4. The 63 operated states reached after Play are compared by height only in the step-by-step measurement, not
    against BEFORE images of the same step: the capture tool's Play timing stopped BEFORE and AFTER on different
    steps.
+
+## Closing stage (2026-12-11)
+
+The lead's rulings T10 and T11 (cloud/batch-6.md, "Lead's decision"), carried out on `figures/batch-6`. One source file
+changed: `src/components/visuals/LoopTracer.tsx` (commit `1a268dc7`). No test, lesson, kit, gate, exceptions or baseline
+file was edited. No word, attribute, text size, weight or border width changed.
+
+- **T10 (W9), @911: the focal chip's ring is the strongest outline.** The focal pass counter's 1.5 px ring was
+  `--muted-foreground`, the same colour as the flowchart tray's border beside it; it is now `--foreground`, the
+  strongest neutral (near white in dark, near black in light). Its 1 px border stays `border-fig-generic`, so the gate
+  still finds it as a figure mark (the gate counts an element as a mark by a `border-fig-*` class). Its glow and its
+  drop shadow are unchanged. The flowchart box executing at this step is unchanged: it keeps its 1 px cyan border and
+  2 px left edge (S3: an active part may stay at full strength). Looked at @911 after "bits x101" and the reveal at 1440 (both themes) and 390
+  (both themes): the chip's ring is the brightest outline in dark and the darkest in light; the cyan box and the
+  tray's 1 px border read weaker.
+- **T11 (W10): no tray reaches past the column.**
+  - Loop variables (@427, focal): no negative margin at all. The tray is `!mt-1.5 rounded-xl border p-[5px]` on the
+    column's edges, and the Console under it takes a 6 px top margin while the loop variables are focal (it was 12);
+    so the tray's 12 px of border and padding come out of the two 12 px gaps and the column keeps its height. Its
+    outline is the 1 px border and a 1.5 px ring drawn inside it (`FOCAL_TRAY`, inset, in the foreground), so it reaches
+    into no gap: 6 px of clear space above the Console. Its sides now line up with the Console below (looked at, 1440
+    light and 390 dark).
+  - Flowchart: the 6 px negative margin is gone at the sides (`-m-1.5` became `-my-1.5`), so the tray's left edge
+    lines up with the Current line screen above and the narration card below (looked at, 390 and 1440, both themes).
+    It keeps the 6 px negative margin at the top and bottom, into the 16 px gaps above and below the grid, as before, so
+    the grid row keeps its height. With the 5 px side padding inside the column, a probe at 1440 found one more wrapped
+    flowchart line in `for-continue-break` (@393) and in the `foreach` loop (@427), 16 px taller. Now: side padding 3 px
+    (`px-[3px] py-[5px]`) and the grid's column gap 10 px instead of 16 (`gap-x-2.5 gap-y-4`; the row gap is unchanged, and
+    the trace now takes two columns from 530 px wide instead of 536), which gives each column 3 px back; the probe found no wrap
+    change in any loop then. Seen on the page: the boxes sit 3 px inside the tray at the sides and 5 px at the top and
+    bottom; @393's focal cyan ring comes within about 1.5 px of the tray's side.
+
+**Proof (words and behaviour).** The batch's jsdom harness, copied to `test-results/proof-close-small/looptracer/`
+(git-ignored) with the batch-head file (`a70381fc`) as the left side and the final file as the right: 5,626 compared
+states (1,754 scripted, 3,872 seeded), **0 differences**. Check of the check: with the harness's three altered phrases on
+the left, 1,145 of 2,722 states differ.
+
+**Layout, every loop and step.** A scratch Playwright script (`test-results/proof-close-small/close.cjs`, mode `loop`
+with measuring on): for each embed, every loop in its menu (6, 1 and 5), the default state and every step after "Reveal
+without predicting", at 390 and 1440 (dark), it read the tracer's height and the top and height of every element with a
+test id, every list, paragraph and code element and both trays; then it put the batch-head box model back with a style
+sheet (flowchart tray: 6 px negative side margins, 5 px side padding, 16 px column gap; loop-variables tray: 6 px
+negative side and bottom margins, the Console's 12 px top margin) and read them again. 354 states:
+
+- 390: 177 states, 0 differences.
+- 1440: 177 states, 72 differ, none taller. 52 are `forever-zero-delay` (@393) from step 9 on, 27 px shorter: there the
+  three loop-state chips (Passes, Sim time, Statements at t = 0) wrapped to two rows in the batch head's right column
+  and fit one row in the 3 px wider one. 20 (`forever-clock` at @393 from step 3, 11 states; `repeat-1101` at @911 from
+  step 20, 9 states) have the same height, with the top or height of at least one part different; the script does not
+  record which part (the right column is the only part whose width grew).
+
+**Heights.** Default, from the closing captures (both themes equal), against the reserve (390 / 1440): @393 1024 / 807,
+@427 955 / 719, @911 1099 / 811, each equal to it.
+
+**Unit tests and lint.** `tests/components/LoopTracer.test.tsx`, `tests/components/a11y-phase0.test.tsx` and
+`tests/components/lazy-mdx-heights.test.ts` pass (run with the SelfCheckBenchLab and DeferredReportVisualizer tests: 157
+of 157 after the SelfCheckBenchLab test change). eslint clean on the file. On the final files: the five test files together, 157 of 157; `npx tsc --noEmit -p .`, 0 errors.
+
+**Gates** (unmodified `--only` runs after the last edit, base `196de72c`, through `scripts/browser-slot.sh`):
+
+| Embed | Result | Notes |
+| --- | --- | --- |
+| @393 | PASS, every required gate | G5: 152 texts (min 6.01:1), 36 marks (min 4.07:1); G14 (2 views) and G17 (8 views) 0 findings |
+| @427 | PASS, every required gate | G5: 160 texts (min 6.01:1), 40 marks (min 4.25:1); G14 and G17 0 findings |
+| @911 | PASS, every required gate | G5: 160 texts (min 5.57:1), 32 marks (min 4.25:1); G14 and G17 0 findings |
+
+The same numbers as the batch's runs. No G14 REVIEW note. Reports (head `d009ee2c`, not committed):
+`test-results/design-previews/codex/F2C_Procedural_Code_and_Flow_Control--flow-control/*.only-7.json`, `only-9`,
+`only-17`.
+
+**Looked at** (`test-results/design-previews/batch-6/LoopTracer/close/`, not committed; 390 and 1440, both themes): every
+embed's default; @393 revealed, at the first `continue` pass (jump tag) and at the last step; @427 revealed at step 3,
+with a crop of its right column; @911 revealed, and with bits `x101` revealed at step 2, with a crop of the grid.
+
+**Unresolved.**
+
+- At 1440, 52 operated states of `forever-zero-delay` are 27 px shorter than before (above): a layout change in an
+  operated state, though not growth.
+- The flowchart tray keeps its 6 px negative margin at the top and bottom (into the gaps above and below the grid, not
+  past the column's sides). Taking that room from inside the tray instead would cut the gaps between the flowchart's
+  own lines.
+- Keyboard finding W21 (kit) is not part of this stage.

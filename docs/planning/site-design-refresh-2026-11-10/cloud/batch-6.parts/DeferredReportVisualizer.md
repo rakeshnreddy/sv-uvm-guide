@@ -191,3 +191,89 @@ Type check: `npx tsc --noEmit -p .` on the tree after the gates exited 0 with no
 4. The capture tool's walk on @809 switches to the "Standard's unique if glitch" scenario at its second state, so its
    stepped states are of that scenario; the reset-with-`<=` flush the lesson names, and every ticket status, were looked
    at in `after/extra/` instead. No BEFORE capture of those states exists to compare with.
+
+## Closing stage (2026-12-11)
+
+The lead's rulings T14, T11 and W33 (cloud/batch-6.md, "Lead's decision"), carried out on `figures/batch-6`. One source
+file changed: `src/components/visuals/DeferredReportVisualizer.tsx` (commit `d009ee2c`). No test, lesson, kit, gate,
+exceptions or baseline file was edited. No word, attribute, text size, weight or border width changed.
+
+- **T14, W15: matured solid at full strength, pending dashed at 40%.** A pending report (`⏳ pending`) was a solid 1 px
+  rose outline over the rose body at 40%; it is dashed now, like a report that joined the queue at this step
+  (`＋ queued`); the glyph and the word tell the two apart. A matured report is unchanged: a solid 2 px rose outline
+  over the rose body at full strength, at rest height. Its ✓ glyph had no colour of its own and takes the ticket's
+  `text-foreground`; measured on the page, it is `rgb(234, 236, 241)` in dark and `rgb(21, 27, 40)` in light, the
+  foreground (no code change was needed for the glyph). The status word stays `text-fig-rose-text`. Looked at the first
+  matured reports of @809 (scenario 2, step 9) at 390 and 1440, both themes, with a crop of the ticket: in light the
+  matured ticket is a solid rose-bordered pink chip and the pending and queued tickets (@1381, step 7) dashed pale ones.
+  The capture walk did not reach a matured report in @1381 (assertions a1 to a3 with the toggle off, every outcome);
+  the ticket styles are the same table in both embeds.
+- **T14, W16: "Printed so far" is the dark code screen.** It was an opaque light card with the lit rim. It is now
+  `border-code-border bg-code-surface text-code-foreground` in both themes, with no rim or gradient (S5); its label and
+  "Nothing printed yet." are `text-code-muted`. A certain report line was `text-fig-rose-text`: that token is a dark rose
+  for light surfaces in light mode, there is no rose token for the code screen and no literal colour may be added, so a
+  certain line is `text-code-foreground` and a possible one `text-code-muted` (it was `text-muted-foreground`); the ✉ and
+  ? glyphs and the screen-reader "possibly:" carry the difference, as before. Box model unchanged (`rounded-lg border
+  p-2`).
+- **T11 (W17): no tray reaches past the column.**
+  - Controls tray (`CONTROLS_TRAY`, the scenario picker @809 and the assertion picker and toggle @1381): the 6 px
+    negative side margins are gone, so its sides line up with the code screen below. It keeps the 10 px top margin and
+    the −6 px bottom margin (border and padding taken from the gaps above and below, as before). With 5 px side padding
+    inside the column the scenario buttons wrapped into a fourth row at 390 (default 1526 against the 1478 reserve); the
+    side padding is 2 px (`px-[2px] py-[5px]`). With that, choosing the third or fourth scenario (whose bold label is
+    wider) still wrapped (+48 px at 390), so in the tray the scenario buttons sit 4 px apart side by side (`gap-x-1`,
+    passed through the kit `SegmentedControl`'s own `className`; 8 px between rows as before). Seen: the buttons sit
+    3 px inside the tray at the sides.
+  - Queues tray (`QUEUES_TRAY`, focal): the 6 px negative side margins are gone; its sides line up with the narration
+    above and "Printed so far" below. Its focal ring is drawn inside it now (`inset 0 0 0 1.5px`, `--muted-foreground`),
+    with the inset shade moved below the ring; top and bottom as before. Side padding 3 px. Below `sm` each lane's side
+    padding is 4 px (`px-1 py-2 sm:px-2`, it was 8), so a lane's content is as wide as before on a phone: with the lanes
+    unchanged, 323 operated states of @809 at 390 were 16 to 64 px taller (lane headers such as "▶ running now"
+    wrapped).
+- **W33.** The doc comment of the focal queues tray sat above `CONTROLS_TRAY`; each constant now has its own, and the
+  header comment describes the two trays, the inset focal outline, the code-screen log and the report hues as they are.
+
+**Proof (words and behaviour).** The batch's jsdom harness, copied to `test-results/proof-close-small/drv/`
+(git-ignored) with the batch-head file (`a70381fc`) on the left and the final file on the right: 5,373 compared states
+(3,437 scripted, 1,936 seeded), **0 differences**. Check of the check: with the harness's three altered phrases on the
+left, 3,008 of 3,921 states differ.
+
+**Layout, every scenario and step.** The batch's measuring script, adapted (`test-results/proof-close-small/close.cjs`,
+mode `drv` with measuring on): both embeds, every scenario and variant in its default state, then after "Reveal without
+predicting" every outcome, order and step, at 390 and 1440 (dark): the visual's height and the top and height of every
+part with a test id, lane, ticket, list, paragraph and button; then the batch-head box model put back with a style sheet
+(both trays with 6 px negative side margins and 5 px side padding, lanes with 8 px side padding, the scenario buttons
+8 px apart) and read again: 1,814 states, **0 differences**.
+
+**Heights.** Default, from the closing captures (both themes equal), against the reserve (390 / 1440): @809 1478 / 1076,
+@1381 1146 / 772, each equal to it.
+
+**Unit tests and lint.** `tests/components/DeferredReportVisualizer.test.tsx`, `tests/components/a11y-phase0.test.tsx`
+and `tests/components/lazy-mdx-heights.test.ts` pass. eslint clean on the file. On the final files: the five test files together, 157 of 157; `npx tsc --noEmit -p .`, 0 errors.
+
+**Gates** (unmodified `--only` runs after the last edit, base `196de72c`, through `scripts/browser-slot.sh`):
+
+| Embed | Result | Notes |
+| --- | --- | --- |
+| F2C @809 | PASS, every required gate | G5: 70 texts (min 6.06:1), 12 marks (min 6.73:1); G14 (2 views) and G17 (8 views) 0 findings |
+| F3B @1381 | PASS, every required gate | G5: 54 texts (min 6.07:1), 8 marks (min 6.73:1); G14 and G17 0 findings |
+
+No G14 REVIEW note. G5 samples 8 texts fewer than the batch's runs (78 and 62). Read from the gate's code, not from its
+report: the gate samples text only inside elements whose class names a figure token (`fig-`), and "Printed so far" lost
+its only such class (the lit rim's `--fig-obj-highlight`) when it became the code screen, so its label and "Nothing
+printed yet." in four views are no longer sampled. Reports (head `d009ee2c`, not committed):
+`test-results/design-previews/codex/F2C_Procedural_Code_and_Flow_Control--flow-control/*.only-16.json` and
+`test-results/design-previews/codex/F3B_Scheduling_Regions/F3B_Scheduling_Regions.only-24.json`.
+
+**Looked at** (`test-results/design-previews/batch-6/DeferredReportVisualizer/close/`, not committed; 390 and 1440,
+both themes): each embed's default (the controls tray) and last step; the stepper the first time each ticket status
+appears (@809: queued, pending, flushed; @1381: printed, queued, pending, flushed) and the first matured report of @809
+with a crop of the ticket.
+
+**Unresolved.**
+
+- No matured report of @1381 was captured (above).
+- A certain report in "Printed so far" lost its rose text: the code screen has no rose token in both themes. A
+  code-screen error token would bring it back.
+- The scenario buttons in the controls tray are 4 px apart side by side where every other segmented control is 8 px.
+- Both trays keep their 6 px negative margin at the bottom (into the gap below, not past the column's sides).
