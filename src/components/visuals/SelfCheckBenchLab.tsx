@@ -971,8 +971,8 @@ function MatrixLab({ scope }: { scope?: "plan" }) {
           </li>
         ))}
       </ul>
-      {/* The wrapper reaches 6 px past the matrix on every side (margins cancel the padding, so nothing moves) and holds the plate. */}
-      <div className="relative isolate -mx-1.5 -mb-1.5 !mt-2.5 px-1.5 pb-1.5 pt-1.5">
+      {/* The wrapper reaches 6 px past the matrix on every side (margins cancel the padding, so nothing moves; both margins are important because the frame's space-y sets them) and holds the plate. */}
+      <div className="relative isolate -mx-1.5 !-mb-1.5 !mt-2.5 px-1.5 pb-1.5 pt-1.5">
         <div className={cn("pointer-events-none absolute inset-0 -z-10 rounded-2xl border", focalPlate)} data-fig-focus="matrix" />
         <MutationMatrix
           label={`Tests against mutants${holdCheck ? ", with the kata's hold check" : ""}`}
