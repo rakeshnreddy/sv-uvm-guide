@@ -1529,56 +1529,549 @@ W14: the lead looked at `SelfCheckBenchLab` @375 (default, and after "Lock in pr
 (default, matrix plate) at 390 in the light theme on the batch's dev server on 2026-12-11. Both read correctly: nothing
 clipped, the plate ring is clear, and the unpredicted cells are faint but readable (T16).
 
+## Closing stage (2026-12-12)
+
+The lead ruled on the open questions of this write-up (S1 to S9 and T1 to T16, below; the release itself is under
+"Lead's decision on the release" above). Three closing jobs carried the rulings out, each in its own files: one for the
+shared `SchedulerLoopView` and `RunEndingExplorer`, one for `TimescaleLab`, and one for `LoopTracer`, `SelfCheckBenchLab`
+and `DeferredReportVisualizer`. An independent review then looked at the result: 10 findings, numbered C1 to C10 here,
+all minor, no fault. No fix round ran and no checker was called, so none of the ten was worked in this stage. This wrap
+job ran the gate once more on every embed, ran the checks and wrote this section. Same worktree and branch
+(`figures/batch-6`), base `196de72c7eb51089720bba50e128d9bded559731`, dev server on port 3210; head before this
+write-up `b2a9c0d4`. **The gate record in this section replaces the one under Result**, and "Still open after the
+closing stage" below replaces "Gate failures left" and "Still open" above, which are kept as written.
+
+### The lead's rulings
+
+As given to the closing stage (wrapped to the page width; words unchanged):
+
+```text
+STANDING RULES OF THIS BATCH (S1 to S9)
+S1. G14 'first drawing pixels 0.00% changed' where that drawing is the diagram kit (src/components/visual-system/**)
+    or a shared part already in the new look (for example ProcessLanes, RegionLadder, RegionStrip, WaitForGraph):
+    record it with the drawing's name and do not chase it. G14 REVIEW notes 'No drawing isolated in the default state
+    or after the first reveal' are accepted.
+S2. Buttons are controls, not figure objects. A primary action keeps the filled bg-primary button (or the kit
+    PredictionPrompt's own look); secondary and text buttons keep the site's button looks. Never paint a control as a
+    glass figure object. Keep min-h-10 on every button that has it.
+S3. One focal part per figure, taken from the lesson's words. Every other part rests at 40%, including parts in a
+    state other than active, error and ok; no second raised or glowing object beside the focal part.
+S4. A focal outline the gate can measure: not on a <button> (a one-cell wrapper around the button carries the outline
+    and data-fig-focus) and not on a <figure> element itself (put it on a plain div inside). A focal outline takes no
+    layout: a ring or outline, never a thicker border.
+S5. Code, logs and traces stay the dark code screen in both themes: no fig-well tint or gradient over them.
+S6. AFTER captures include the revealed and operated states that carry the point (raise --max-states, or a short
+    scratch Playwright script for states the tool does not reach). Never commit a restyle you have not looked at on
+    the page.
+S7. A well or screen that sits on a coloured card (the amber prediction card, for example) is opaque, so that card's
+    hue does not become structure behind a drawing.
+S8. Kit parts keep their own look (you may not edit them): list what you see in old look as kit requests, do not
+    override them from the component.
+S9. The test tests/components/a11y-phase0.test.tsx reads class constants from source: keep a button's class constant
+    a plain string or cn("...") with min-h-10 in its first string.
+
+THE LEAD'S DECISION ON THE RELEASE (2026-12-11), as written in cloud/batch-6.md
+Released in part as checkpoint 44: LoopTracer, DeferredReportVisualizer, SelfCheckBenchLab, and RunEndingExplorer with
+the shared SchedulerLoopView (12 embeds). TimescaleLab.tsx and its test are held on figures/batch-6.
+T1. Gate failure 1 (RunEndingExplorer@630, G14 on the unchanged ProcessLanes): accepted under S1.
+T2. Gate failure 2 for SelfCheckBenchLab@1497 (six kit MutationMatrix headers behind the kit's own scroller at 390):
+    accepted under batch 5's R3 (text behind the base's scrollers).
+T3. Gate item 7 (G14 REVIEW notes 'No drawing isolated'): accepted under S1.
+T4. TimescaleLab is held. This stage takes fault W18 (keep the 'now' label inside the well at every width) and gate
+    failures 3 and 6 (@1264: a focal lane outline that clears 3:1, the u_slow name clear of the line at 640 px and
+    up). It also takes 5b (one browser probe that names the six 1.00:1 lines, then a fix or a ruling) and W4 and W29
+    (capture and measure the @2677 crossing chip). The review fix 238f134d gets a jsdom walk. Gate failure 2 for
+    @2182 and 5a for @663 are accepted under R3.
+T5. Gate failure 4 and W20 (precision minor ticks at 2.75:1 in light): not accepted. Raise the opacity until light
+    clears 3:1 and tell minor from major ticks by length only.
+T6. W28: a cell that the rose error below names as its cause is not quieter than its neighbours. It takes the error
+    text hue.
+T7. W6: info blue is not a figure state hue. The 'nothing left booked' ending panel rests as a neutral panel, so the
+    focal cyan box is the one lit part.
+T8. W7: ending panels on the amber prediction card are opaque (S7). A zero-delay loop that stops time is an error
+    (rose). The model horizon ('still running at the 40/60 ns model horizon') is a neutral note at rest, not caution.
+T9. W8: the flowchart tray is a well. Its border is no brighter than any part's rim.
+T10. W9: active parts may stay at full strength (S3), so the focal part must win by its outline. The focal chip's
+     ring is the strongest outline in the figure, as other focal parts have.
+T11. W10 and W17: no tray reaches past the column through negative margins. Trays line up with the screens above and
+     below them, and a focal ring takes an inset or the tray's own padding instead.
+T12. W11: the ProcessLanes cursor stays the focal part for now (a lane focal hook is a request for the owner of
+     ForkJoinVisualizer.tsx).
+T13. W12: the case card rests at 40%. The focal symptom log is the only rose-lit part.
+T14. W15: a matured report is solid at full strength and a pending one dashed at 40%. The check glyph takes the
+     foreground colour, not rose. W16: 'Printed so far' is a log and becomes the dark code screen (S5).
+T15. W30: no amber text on a rose body; the triangle outcomes take the foreground colour. W31: batch 5's R4 stands
+     (one look for action buttons: filled bg-primary), so SelfCheckBenchLab's own action buttons move to it. Kit
+     buttons keep the kit's look (S8).
+T16. W32: accepted (a recessed tray that groups the controls is a real grouping). W33 is fixed in this stage. W13
+     (faint dashed cells on the plate) goes to the kit pass.
+Keyboard findings W21, W22 and W23 are not part of this stage.
+
+NOTE ON THE RELEASE: checkpoint 44 put the branch-head versions (a70381fc) of LoopTracer, DeferredReportVisualizer,
+SelfCheckBenchLab, RunEndingExplorer and SchedulerLoopView on the live site; TimescaleLab on the live site is still the
+base (old look). Your closing commits go on figures/batch-6 and are released later as one more checkpoint.
+```
+
+### What each closing job did
+
+Each job worked in the worktree on its own files, proved words and behaviour unchanged in jsdom (the batch's harness
+copied to a git-ignored folder under `test-results/`, the batch-head file against the new one, with a check of the
+check; not committed), ran its unit tests, eslint and `tsc`, captured AFTER at 390 and 1440 in both themes, looked at
+the states it changed, measured heights, gated every embed of its component after its last edit and wrote a "Closing
+stage" section in its part write-up (`batch-6.parts/<Component>.md`), which has the detail. The images were under
+`test-results/design-previews/batch-6/<Component>/close/` (not committed; pruned at the end of this job, see Evidence).
+
+**`SchedulerLoopView` and `RunEndingExplorer`** (T7, T8, T9, T12; W6, W7, W8, W11). Commit `e833132f`
+(`SchedulerLoopView.tsx` only), write-ups `7f354eb0` (`SchedulerLoopView.md`) and `ef297f60` (`RunEndingExplorer.md`).
+`RunEndingExplorer.tsx` needed no change: all its rulings land in the shared part, so there is no
+`RunEndingExplorer` source commit in this stage.
+
+- T7: the "nothing left booked" ending is a neutral panel at rest (`border-border`, the quiet glass gradient over
+  `bg-card`, rim and soft shadow), no longer info blue. The ending tones come from one table keyed by outcome
+  (`ENDING_TONE_OF`). Looked at F3A @603 at 390 and 1440 in both themes: the focal cyan box is the only lit part above
+  the panel.
+- T8: every ending panel keeps `bg-card` under its tint (checked in node that tailwind-merge keeps it next to the
+  gradient), so the panels are opaque on the amber card. Zero-delay endings: a 1 px `border-fig-rose` and the rose
+  body at 40%, not raised, no glow. Horizon endings: the neutral panel. `$finish` and `$fatal` stay emerald. The job
+  applied the same two rulings to the narration chip at the last step ("Model horizon" from a caution chip to a
+  neutral glass chip, "Time stopped" from the cyan chip to the rose chip; one class condition, words unchanged). In F2E
+  @630 "$finish deleted" now ends neutral and "zero-delay wait loop" ends rose; all four F2E endings were captured and
+  looked at. The `$stop` ending ("Suspended: …", F2D @558 only) stays caution amber, because T8 names no hue for it
+  (C2).
+- T9: the flowchart tray border is `border-border`, the same hairline as the boxes at rest (was `border-fig-generic`);
+  the tray stays a well (opaque `bg-card` under the `fig-well` tint, inset shade). At 1440 dark the brightest outline
+  in the lower half is now the focal box's cyan ring.
+- T12: no change, as ruled: the `ProcessLanes` cursor stays the focal part (still the thin dashed line at the end of
+  the axis in the new F2E end-state captures). A lane focal hook stays a request for the owner of
+  `ForkJoinVisualizer.tsx`.
+- Proof: the batch-head `SchedulerLoopView` (`a70381fc`) inside `RunEndingExplorer` against the new file, 10,122
+  states (6,038 scripted, 4,084 seeded), 0 differences, every ending kind reached. A batch-head copy with a changed
+  `aria-label` gave 282 differences (that mutant run ended exit 1 only through a vitest RPC timeout under load; its one
+  test passed).
+- Heights (`VisualFrame` section height from the job's scratch script, dark equal to light): the defaults on their
+  reserves, F2D @558 1358 / 928, F2E @630 2233 / 1727, F3A @603 1277 / 975 (390 / 1440). The F2E @630 end states
+  (3538.88, 3827, 3783.13 and 3981.5 at 390; 2608, 2718, 2698.38 and 2808.5 at 1440) and the F2D @558 `$stop` end
+  (3045.75 / 2031.52) equal the batch's BEFORE and AFTER readings to the rounding. The F3A @603 end states have no
+  BEFORE to compare with (2873.88, 2826, 3130.13 and 3061.5 at 390; 2129.13, 1966.63, 2142.5 and 2063.88 at 1440); the
+  edit changes paint only (no border width, padding or text size).
+- Looked at: F3A @603, the first jump gate (whole frame and flowchart crop) at 390 and 1440 dark, the `$finish`,
+  blocked-waiter, free-clock and zero-delay ending panels at 390 dark, the zero-delay and blocked-waiter endings as
+  whole frames at 390 and 1440, the free-clock narration chip at 390 dark, the flowchart at 390 light and the
+  blocked-waiter panel at 1440 light; F2E @630, the zero-delay ending (390 dark) and the `$finish`-deleted ending (1440
+  dark) as whole frames, ending crops of `$finish` deleted (390, both themes), hang (390 dark) and zero-delay (1440
+  light), the zero-delay narration (390 light); F2D @558, the `$stop` ending at 390 in both themes. Text is legible on
+  every panel.
+- Unit tests (`RunEndingExplorer`, `lazy-mdx-heights`, `a11y-phase0`) 52 of 52; eslint clean on both files; `tsc`
+  exit 0.
+
+**`TimescaleLab`** (T4, T5, T6; W18, gate failures 3, 4, 5b and 6; W4, W29, W28; the job also took W5, W25 and W27).
+Commit `710a8e59` (`TimescaleLab.tsx` only; its test did not change), write-up `c60930b6`. Before the edits a scratch
+probe ran the gate's own pixel measure (`scripts/figure-gates/pixels.cjs`) on the batch head with every SVG line
+tagged by its coordinates, which named the failing marks.
+
+- W18 and gate failure 3: the rulers, bins and cursor draw in a group 7 units lower (`translate(0 7)`) inside the same
+  150-unit drawing, and the "now" label moved from y 8 to y 11, on its own band at the top. At 1440 the label's box
+  starts at 1.81 units (it was −1.19) and 2.76 px below the drawing's top, below the well's border (which ends at
+  1.52 px); at 390 it starts 2 px below the top. It no longer prints over "(ns)"; the two font boxes still overlap by
+  2.8 px at 1440, but the glyphs do not touch (G12 0 findings). G5's lowest text is now 5.20:1 (@663), 5.40:1 (@1666)
+  and 6.00:1 (@1975); the label was at 1.95:1 dark and 2.45:1 light.
+- Gate failure 6 (@1264): the low marks were the dotted lane lines (opacity 0.7) and the wake leaders (0.5) at 2.25 to
+  2.91:1, and the diamonds at 2.48 to 2.61:1 in light over their own cyan glow; G12's line through "u_slow" was
+  tb_top's 1.3 ns leader, not the lane line. Now the u_slow lane pill has a `stroke-foreground` outline (the figure's
+  strongest), the diamonds a `stroke-fig-cyan-text` rim, the dotted lines and leaders are at full strength (still
+  dashed), and tb_top's leaders break across the u_slow name's row (y 52 to 69) at every width; the name did not move.
+  Gate: PASS on all 11 (G5 marks min 3.93:1, G12 0 findings, G17 16 views with 0 findings).
+- T5 (gate failure 4, W20): the precision ticks take the unit ticks' stroke at full strength (`strokeOpacity` 0.6
+  removed) and differ from them only in length (4 units against 10). No mark under 3:1 at 1440 in either theme on
+  @1666 or @1975 (26 were at 2.75:1 in light).
+- Gate failure 5b: the probe named the six lines. On @1151 at 390, the 3 ns tick (x 330) behind the 298 px scroller's
+  edge; on @1666 (x 222) and @1975 (x 186), at 1440 and 390, a precision tick under the cursor's dot; at 390, on both,
+  a precision tick at x 307 behind the scroller's edge. Fix: a precision tick within 4.75 units of the cursor is
+  hidden, as unit ticks already were. Left: only the ticks behind the scroller's edge at 390 (x 330 and x 307), which
+  the job recorded under R3 (see the gate record).
+- W4 and W29: a scratch walk (predict, lock, "Skip the hunt and show the trace", then each "Next step") captured the
+  tagged, dropped, tagged and resolved-time chip states at 390 and 1440, both themes, and the job looked at them.
+  Captions against the chip's own gradient at the caption's height: in light, indigo 7.55:1, rose "not passed on" 5.51
+  to 5.56:1, the struck muted "1ns" 5.52 to 5.70:1, emerald "wake time" 4.90:1; in dark, all 6.57:1 or more. The gate's
+  pixel measure on the resolved-time state found no text under 4.5:1 in any of the four views. Nothing changed. (At
+  390 the chip at the last step sits past the scroller's edge: C1.)
+- T6 (W28, @2182): when the mixed-specification error is shown (the model's own condition for that error), a missing
+  unit or precision cell takes `text-fig-rose-text`; otherwise it stays muted. Captured with "each file its own" at 390
+  and 1440, both themes: the cells of b, c (precision) and util_pkg are rose and match the error below.
+- W5 (not in the rulings; the job took it): the @1264 axis well has `max-w-[586px]` and ends where the 560 px drawing
+  ends at 1440 (well 586 px, was 750 px); 390 unchanged (332 / 306 px); heights unchanged. See C6.
+- W25: the F2D @663 focal overlay div is now the figure's last child, so the `figcaption` is first; the captures look
+  the same. W27: below 640 px the axis labels are placed at the width of 11-unit text (5.74 units a character), kept
+  inside the drawing, 3 units clear of the label before and pulled back from the right end; which labels show is still
+  decided on the 360-unit drawing, so no label comes or goes. At 390 the captures of the four @1264 states record no
+  clipped and no overlapping axis text; G12 0 findings. (C7 is a label on a lane outline nearby.)
+- jsdom, the batch's harness: ten seeded walks of up to 120 actions on each of the eight embeds' props. Base
+  `196de72c` against the batch head (`238f134d`, the review fix that had not been walked): 9,680 states, 0
+  differences. Batch head against the closing file: 9,680 states, 0 differences. Five altered phrases on one side give
+  2,734 differing states. jsdom runs only the 640 px-and-up layout; the phone-only placement (W27) was checked in the
+  browser captures and by G12.
+- Heights: every default on its reserve at 390 and 1440 in both themes (@663 1739 / 1463, @1151 1048 / 738, @1264
+  1550 / 1050, @1666 1870 / 1365, @1975 2247 / 1757, @2182 1542 / 1093, @2359 1240 / 815, @2677 1507 / 1084); the 136
+  captures that also exist in `after-fix/` (8 default and 26 operated states per width and theme) have the same height.
+  The new @2677 states after the hunt have no earlier measure (2569, 2729, 2549 and 2605 px at 390; 1916, 1976, 1916
+  and 1936 at 1440).
+- AFTER captures (`close/`: F3A 128, F2D 24 and 4 mixed-specification captures), looked at, cropped where parts are
+  thin: the TripleRuler on @1666 after lock-in (1440, both themes) and on @1975 after "Reveal every moment" (390, both
+  themes); the AbsoluteAxis on @1264 after both reveals (1440 both themes, 390 light); the @2677 chip, dropped and
+  resolved-time (1440, both themes); the @2182 mixed-specification table (1440, both themes); the whole F2D @663 reveal
+  (1440 dark, 390 light).
+- Unit tests (`TimescaleLab`, `a11y-phase0`, `lazy-mdx-heights`) 287 of 287; eslint clean; `tsc` exit 0.
+
+**`LoopTracer`, `SelfCheckBenchLab` and `DeferredReportVisualizer`** (T10, T11, T13, T14, T15, T16; W9, W10, W12,
+W15, W16, W17, W30, W31, W33). Commits `1a268dc7` (`LoopTracer.tsx`), `bc9b7f0e` (`SelfCheckBenchLab.tsx` and its
+test), `d009ee2c` (`DeferredReportVisualizer.tsx`); write-up `b2a9c0d4` (the three part write-ups).
+
+- `LoopTracer`, T10 (W9): the `FOCAL_GLASS` ring is `--foreground` (1.5 px, no layout; it was `--muted-foreground`);
+  the 1 px border stays `border-fig-generic`, so the gate still counts it as a mark. At @911 (revealed, and bits x101;
+  390 and 1440, both themes) the pass chip's ring is the brightest outline in dark and the darkest in light.
+- `LoopTracer`, T11 (W10): the loop-variables tray (@427) has no negative margins; a new `FOCAL_TRAY` carries an inset
+  foreground ring, and the Console's top margin is 6 px while the tray is focal, so the column keeps its height. The
+  flowchart tray: `-m-1.5` became `-my-1.5` with 3 px side padding, and the grid's column gap went from 16 to 10 px so
+  no flowchart line wraps. Layout measure over 354 states: 0 differences at 390; at 1440, 72 states differ and none is
+  taller: 52 forever-zero-delay states (@393, step 9 on) are 27 px shorter because the chips row no longer wraps, and
+  20 keep their height with parts in other places (C5). W33: the header comment now says the trays stand on the
+  column's edges.
+- `SelfCheckBenchLab`, T13 (W12): a new `caseCard` constant, the rose body at 40%, the rim and a `border-border`
+  hairline (not `border-fig-rose/40`, which the gate would measure as a mark at about 2:1). At @722 default (390 and
+  1440, both themes) the log is the only rose-outlined part.
+- `SelfCheckBenchLab`, T15: W30, the △ outcomes (`BUG1_TONE` caught-no-end and hung) are `text-foreground`; looked at
+  case 7 with `$stop` rejected (the rose grade box). W31, one plain-string `actionButton` constant (filled
+  `bg-primary`, `text-primary-foreground`, `h-10`, focus ring, disabled pair) for "Reveal the runs" (was amber),
+  "Rerun with this fix" (was cyan-700) and "Next case" (was emerald-700); both hold-check checkboxes are
+  `accent-primary`. The unit test that asserted emerald-700 now asserts the primary button. Literal palette tokens 27
+  to 17. Left as they were: the fix radios and the picked-fix card (cyan), the folded prediction line and the suspect
+  buttons on the code screen (C8).
+- `DeferredReportVisualizer`, T14: W15, pending tickets are dashed (`border-dashed` added to `TICKET_STYLES.pending`)
+  at 40%; the matured style is unchanged (solid 2 px, full body); the ✓ inherits `text-foreground` (measured on the
+  page as the foreground colour in both themes). W16, "Printed so far" is the dark code screen (`border-code-border
+  bg-code-surface text-code-foreground`; the label and the empty line `text-code-muted`; a certain line
+  `text-code-foreground`, a possible line `text-code-muted`, because there is no rose code-screen token and light
+  `fig-rose-text` fails on the dark screen); box model unchanged. Queued and pending now share one frame (C10).
+- `DeferredReportVisualizer`, T11 (W17): no `-mx-1.5` on `CONTROLS_TRAY` (2 px side padding) or `QUEUES_TRAY` (3 px
+  side padding, focal ring now inset); the scenario picker gets `gap-x-1` through the kit `SegmentedControl`'s
+  `className`; the lanes `px-1 sm:px-2`. Layout measure over 1,814 states at 390 and 1440: 0 differences. W33: each
+  tray constant has its own doc block, and the header describes the edge-aligned trays, the inset focal outline, the
+  code-screen log and the report hues.
+- Proof: batch head `a70381fc` against the final files, 0 differences each: `LoopTracer` 5,626 states,
+  `SelfCheckBenchLab` 5,296, `DeferredReportVisualizer` 5,373; mutant copies were caught (1,145, 200 and 3,008 states).
+- Heights: every default on its reserve, the same in both themes (390 / 1440): `LoopTracer` @393 1024 / 807, @427
+  955 / 719, @911 1099 / 811; `DeferredReportVisualizer` @809 1478 / 1076, @1381 1146 / 772; `SelfCheckBenchLab` @375
+  1626 / 2602.09 (reserve 2602), @512 687 / 599, @722 1463 / 1205, @1497 872 / 728.
+- Looked at (`close/` of each, 390 and 1440, both themes): `LoopTracer`, every default, @393 revealed, jump and last
+  step, @427 revealed step 3 with a column crop, @911 revealed and bits x101 with a grid crop; `SelfCheckBenchLab`,
+  every default, the @722 case card and log, case 1 accepted with "Next case", case 7 `$stop` rejected, "Rerun with
+  this fix" disabled, @512 "Reveal the runs", @1497 hold check ticked; `DeferredReportVisualizer`, the defaults, the
+  last steps and the first appearance of each ticket status. No matured report of @1381 was captured (the walk did not
+  reach one; both embeds use the same ticket-style table).
+- Unit tests (the three components, `a11y-phase0`, `lazy-mdx-heights`) 157 of 157; eslint clean on the three
+  components and the test; `tsc` 0 errors.
+- Not in this stage, per the brief: the keyboard findings W21, W22 and W23.
+
+### Gate record (closing wrap, 2026-12-11)
+
+One unmodified `--only` run per embed after every edit of the batch and of this stage (head `b2a9c0d4`; the last source
+commit is `d009ee2c`), base `196de72c7eb51089720bba50e128d9bded559731`, against the worktree's dev server, one at a time
+through `scripts/browser-slot.sh` (`node scripts/figure-gates.cjs <lesson> --base 196de72c… --url
+http://127.0.0.1:3210 --only '<id>'`), 22:11 to 22:26 on 2026-12-11, 23 to 181 s each. Each line number was checked
+with `grep -n` first; no lesson changed since the base, so every embed line is the base line. Before every run swap used
+was 8.5 GB, memory free 32 to 52% and disk free 16 GB, so no run waited; other jobs held the load average at 16 to 28.
+Every run completed (no "Browser measurement incomplete", no timeout), so none was repeated. **13 of 20 embeds pass.
+Each of the 7 failures fails G5 or G14 only, and every failing sample is named below; each is covered by a ruling or
+by the class of one, as the last column says.**
+
+| Lesson | Embed | Gate, last line | Failing gates and notes | Ruling |
+|---|---|---|---|---|
+| `T1_Foundational/F2C_Procedural_Code_and_Flow_Control/flow-control.mdx` | `LoopTracer@393` | `PASS — every required gate passed` | G5 152 texts (min 6.01:1), 36 marks (min 4.07:1); G17 8 views | |
+| same | `LoopTracer@427` | `PASS — every required gate passed` | G5 160 texts (min 6.01:1), 40 marks (min 4.25:1); G17 8 views | |
+| same | `LoopTracer@911` | `PASS — every required gate passed` | G5 160 texts (min 5.57:1), 32 marks (min 4.25:1); G17 8 views | |
+| same | `DeferredReportVisualizer@809` | `PASS — every required gate passed` | G5 70 texts (min 6.06:1), 12 marks (min 6.73:1); G17 8 views ("Printed so far" is no longer sampled: it carries no `fig-` class now) | |
+| `T1_Foundational/F3B_Scheduling_Regions/index.mdx` | `DeferredReportVisualizer@1381` | `PASS — every required gate passed` | G5 54 texts (min 6.07:1), 8 marks (min 6.73:1); G17 8 views | |
+| `T1_Foundational/F2E_First_Self_Checking_Testbench/index.mdx` | `SelfCheckBenchLab@375` | `PASS — every required gate passed` | G5 24 texts (min 5.99:1), 8 marks (min 4.26:1); G17 6 views; G2 0 differences (the closing job's first run had one, see Still open) | |
+| same | `SelfCheckBenchLab@512` | `PASS — every required gate passed` | G5 32 texts (min 6.01:1), 4 marks (min 6.56:1); G17 16 views; two G14 REVIEW notes | T3 (S1) for the notes |
+| same | `SelfCheckBenchLab@722` | `PASS — every required gate passed` | G5 52 texts (min 6.57:1), 12 marks (min 3.81:1); G17 16 views (the symptom log) | |
+| same | `SelfCheckBenchLab@1497` | `FAIL — 1 of 11 gates failed` | G5: 48 texts (min 6.01:1), 4 marks (min 6.56:1), 0 below floor, 6 unmeasured: the kit `MutationMatrix` headers "BUG=3, sum moves on idle cycles", "an extra pipeline stage" and "a and b swapped" behind the kit's scroller, 390, both themes; G17 16 views; two G14 REVIEW notes | T2 (R3); T3 for the notes |
+| same | `RunEndingExplorer@630` | `FAIL — 1 of 11 gates failed` | G14: first drawing pixels 0.00% changed (floor 5.5%), 1440, both themes: the unchanged shared `ProcessLanes`; G5 68 texts (min 6.07:1), 28 marks (min 3.40:1); G17 8 views (the cursor) | T1 (S1) |
+| `T1_Foundational/F2D_Reusable_Code_and_Parallelism/index.mdx` | `RunEndingExplorer@558` | `PASS — every required gate passed` | G5 0 texts and 0 marks, G17 0 views: the gate never sees the lanes (nested prediction); two G14 REVIEW notes | T3 for the notes |
+| same | `TimescaleLab@663` | `FAIL — 1 of 11 gates failed` | G5: 636 texts (min 5.20:1; was 1.95:1), 224 marks (min 1.00:1), 10 below floor, 28 unmeasured, all at 390, both themes. Below floor: the cursor's two dots, the hit bin and two generic lines behind the ruler scroller's edge (gate failure 5a). Unmeasured: tick labels "12" and "10000", the "%t of $time" and "%t of $realtime" headers, ruler lines and bin edges behind the scrollers (gate failure 2's @663 part). G12 0 findings; G17 16 views, 0 findings | 5a: T4 (R3). The 28 unmeasured: the R3 class; T4 names gate failure 2 only for @2182, so this part waits for the lead's word |
+| `T1_Foundational/F3A_Simulation_Semantics/index.mdx` | `RunEndingExplorer@603` | `PASS — every required gate passed` | G5 140 texts (min 5.51:1), 24 marks (min 4.07:1); G17 8 views (the box executing now). The gate reaches no ending panel | |
+| same | `TimescaleLab@1151` | `FAIL — 1 of 11 gates failed` | G5: 80 texts (min 6.07:1), 48 marks (min 1.00:1), 2 below floor: one generic line per theme at 390, the 3 ns tick (x 330) behind the 298 px scroller's edge (named in 5b, not moved); 0 unmeasured; G17 8 views | No ruling names it: the R3 class (as 5a); the closing job recorded it under R3; waits for the lead's word |
+| same | `TimescaleLab@1264` | `PASS — every required gate passed` | G5 76 texts (min 10.61:1), 96 marks (min 3.93:1; was 2.25:1), 0 below floor; G12 8 views, 0 findings (was 6); G17 16 views, 0 findings (was 32) | (gate failure 6 fixed, T4) |
+| same | `TimescaleLab@1666` | `FAIL — 1 of 11 gates failed` | G5: 256 texts (min 5.40:1; was 1.95:1), 212 marks (min 1.00:1), 2 below floor (one generic line per theme at 390: the precision tick at x 307 behind the scroller's edge, named in 5b), 32 unmeasured at 390 (tick labels "30", "3", "20", "16", the two readings-table headers, ruler lines and a bin edge behind the scrollers, gate failure 2's @1666 part); no mark under 3:1 at 1440 (T5); G17 16 views | No ruling names either part: the R3 class; waits for the lead's word |
+| same | `TimescaleLab@1975` | `FAIL — 1 of 11 gates failed` | G5: 268 texts (min 6.00:1; was 1.95:1), 200 marks (min 1.00:1), 2 below floor (the same tick at x 307, 390, one per theme), 32 unmeasured at 390 ("3", "1.0 ns", "1.3 ns", the two table headers, ruler lines and a bin edge, gate failure 2's @1975 part); no mark under 3:1 at 1440 (T5); G17 16 views | No ruling names either part: the R3 class; waits for the lead's word |
+| same | `TimescaleLab@2182` | `FAIL — 1 of 11 gates failed` | G5: 240 texts (min 4.69:1), 12 marks (min 5.96:1), 0 below floor, 14 unmeasured ("Compilation unit" and six "1 (all files)" cells of the resolved-units table behind its scroller, 390, both themes); G17 8 views; two G14 REVIEW notes | T4 (R3); T3 for the notes |
+| same | `TimescaleLab@2359` | `PASS — every required gate passed` | G5 0 texts and 0 marks, G17 0 views; two G14 REVIEW notes | T3 for the notes |
+| same | `TimescaleLab@2677` | `PASS — every required gate passed` | G5 0 texts and 0 marks, G17 0 views (the gate stops before the crossing chip; the closing job measured the chip, W29); two G14 REVIEW notes | T3 for the notes |
+
+By gate: G5 in 6 embeds (`SelfCheckBenchLab@1497` and five `TimescaleLab` embeds), G14 first-drawing pixels in 1
+(`RunEndingExplorer@630`); no other gate fails anywhere. Every run passed G2 (0 word differences against the base), G6
+(0 phone text samples under 11 px), G7 (0 new literal paints; the notes count the palette classes left on untouched
+lines: 17 in `SelfCheckBenchLab`, 27 at the batch's wrap, and 2 in `SchedulerLoopView`), G11, G12, G13, G15, G16 and
+G17. Every G5 sample under the floor or unmeasured is at 390, behind a scroller's edge (the JSON reports' `bad` and
+`unmeasured` lists, read for every failing embed); at 1440 no text or mark is under its floor in any embed. Among the
+G5 results, the lowest text is 4.69:1 (`TimescaleLab@2182`, dark, the `` `timescale 1ns/1ps in a.sv`` line, as at
+the batch's wrap), and the lowest mark at 1440 is 3.38:1 (`TimescaleLab@1151`, light, the cyan dot on the ruler; the
+per-view minimums in the JSON). G5 measured no text and no mark and G17 checked no view
+in `RunEndingExplorer@558`, `TimescaleLab@2359` and `TimescaleLab@2677`, so their passes say nothing about contrast or
+the focal outline.
+
+Against the batch's wrap record (12 of 20): `TimescaleLab@1264` now passes (gate failure 6 fixed). `TimescaleLab@663`,
+`@1666` and `@1975` still fail G5, but only on samples behind the scrollers at 390: the "now" label (gate failure 3,
+W18), the minor ticks (gate failure 4, T5) and the ticks under the cursor's dot (5b) no longer appear. Every other
+embed has the same outcome as at the wrap; some counts moved (`DeferredReportVisualizer` @809 and @1381 sample 70 and
+54 texts against 78 and 62, as "Printed so far" no longer carries a `fig-` class; `SelfCheckBenchLab@722` 12 marks
+against 16, the case card's rose outline gone). Every result equals the last run in its closing job's account, number
+for number. Logs:
+the batch's scratch tools folder outside the repository (`close-wrap/<Component>-<line>.try1.out`), and the JSON named
+on each log's last line under `test-results/design-previews/codex/<lesson>/` (not committed).
+
+### Closing review
+
+An independent reviewer looked at the closing captures, the jobs' accounts and the diffs after the three closing jobs
+had ended. 10 findings, numbered C1 to C10 here (the W numbers are the batch review's): **no fault, 10 minor**. No fix
+round ran (the fix results are empty) and so no checker gave a verdict; none of the ten was worked in this stage. The
+images the reviewer cites were under `close/` and were pruned by this job (Evidence); the source lines are named.
+
+| # | Component | Severity | Where and what | Outcome |
+|---|---|---|---|---|
+| C1 | `TimescaleLab` | minor | F3A @2677 "Follow the value across the scope", step 4/4 "Wake — wake time 5 ps", 390, both themes: at the step that pays off the point, the focal crossing chip sits in the fourth lane ("wake / log"), past the scroller's right edge. Only "5" and "wake" show; "ps", "time" and the lane title are cut until the reader scrolls sideways. At step 3 the chip in the util_pkg lane is whole. The cause is the base layout (`<div className="relative min-w-[360px]" aria-hidden>` inside `ScrollRegion`, base line 1865, no auto-scroll); this stage did not change it, but the W4/W29 item captured this state and reported only contrast. Same class as the cut "now" label on @663 (5a, R3). | open: the same ruling as 5a, or a fix; no checker verdict (not worked) |
+| C2 | `SchedulerLoopView` (`RunEndingExplorer`) | minor | F2D @558, the `$stop` ending ("Suspended: …"), 390 and 1440, clearest in light: still caution amber (amber border, peach body; `ENDING_TONE_OF.stop` is `amber`, `border-warning` with a warning gradient) on the amber prediction card. It is opaque as S7 asks, but still reads as part of the card (W7). T8 names no hue for `$stop`; the job left it and listed it. | open: ruling needed; no checker verdict |
+| C3 | `DeferredReportVisualizer` | minor | F2C @809 and F3B @1381, stepper with a running lane (for example @1381 step 7/18), 1440, dark and light: the focal queues tray's ring is still 1.5 px `--muted-foreground` (`QUEUES_TRAY` in `d009ee2c`). In dark the running lane inside it ("b1 ▶ running now", a 2 px full cyan border) and the cyan region chip above are brighter outlines than the focal ring. T10 asks that the focal part win by its outline, the strongest in the figure; `LoopTracer` moved its ring to `--foreground`, this tray did not. | open; no checker verdict |
+| C4 | `LoopTracer` | minor | F2C @393 revealed (also @427 and @911), 1440 dark: the flowchart tray keeps `border-fig-generic` (`TRAY`, unchanged by `1a268dc7`) and is the brightest frame in the flowchart area, brighter than the boxes' rims. T9 made the same construction in `SchedulerLoopView` the parts' hairline (`border-border`), so the two components' flowchart trays now differ. | open; no checker verdict |
+| C5 | `LoopTracer` | minor | F2C @393 forever-zero-delay states from step 9 on, 1440, both themes: the closing edit changed layout in operated states. With the grid's column gap at 10 px (was 16) the chips row no longer wraps, so 52 operated states end 27 px shorter, and 20 more keep their height with parts in other places; the hard rule allows layout inside the same box only. The flowchart's content area is also 5 px narrower than at the batch head (1 px border plus 3 px padding a side, against 3 px given back per column by the gap); no line wraps in the job's 390 and 1440 measures. The reviewer's own measure at 768 and 1100 px found every default on its tablet and mid reserve (842, 773, 885 and 807, 719, 811). | open: for the lead; no checker verdict |
+| C6 | `TimescaleLab` | minor | F3A @1264 after both reveals, 1440, both themes: W5 was not in the rulings. With `max-w-[586px]` the axis well is a left-aligned panel about 60% of the column wide under two full-width prediction cards, so its right edge lines up with nothing; the empty glass is gone, but the column has a ragged right edge, against T11's principle that trays line up with the screens above and below. Centring it, or a ruling, would settle it. | open: for the lead; no checker verdict |
+| C7 | `TimescaleLab` | minor | F3A @1264 after both reveals, 390, dark (light has the same geometry): tb_top's wake label "1.3 ns" sits on the tb_top lane's top outline (`<text … y={28} data-testid="tb-top-label">`, lane rect from y 29; 11 px text), so the digits touch the rail's border. Not introduced in this stage (y unchanged), but the stage re-placed these labels for W27 and did not report it. G12 passes because no other text is overlapped. | open; no checker verdict |
+| C8 | `SelfCheckBenchLab` | minor | F2E @722 "Step 2 — choose a fix", every width and theme: under T15 the checkboxes are `accent-primary`, but the fix-choice radios keep `accent-cyan-500` and the picked-fix card `border-cyan-500 bg-cyan-500/10`, so the lab has two looks for its own choice controls; 17 literal palette tokens remain, among them amber on the selected "suspected" code-screen button (`border-amber-400 bg-amber-400/20 text-amber-100`). The job asked for a ruling on the selected look of a choice card. | open: ruling needed; no checker verdict |
+| C9 | `SchedulerLoopView` (`RunEndingExplorer`) | minor | F3A @603, every end state (for example "blocked waiter, nothing booked", 11/11), 1440 dark: with the ending panel neutral (T7), the narration's "Result" kind chip is still the cyan "runs" chip, above the focal cyan "final procedures" box, so two cyan objects are lit at the end. Not covered by the rulings; the job flagged it. | open: ruling needed; no checker verdict |
+| C10 | `DeferredReportVisualizer` | minor | F2C @809 and F3B @1381 stepper, queued and pending tickets, every width and theme: pending is now dashed at 40% (T14), as queued already was, so `TICKET_STYLES.queued` and `.pending` have the same class string and differ only by glyph (＋ / ⏳) and word; the queued-to-pending step no longer changes the ticket's paint. The ruling is carried out as written; this is a side effect. | open: for the lead to accept or not; no checker verdict |
+
+### The batch review's findings after this stage
+
+| # | Status after the closing stage |
+|---|---|
+| W1, W2, W3, W24 | Closed in the batch (`238f134d`), checked closed then. |
+| W4 | Done: the @2677 crossing chip captured after the trace (four states, 390 and 1440, both themes), looked at and measured; the closing captures of the final source replace `after-fix/`. The cut at 390 on the last step is C1. |
+| W5 | Changed by the `TimescaleLab` job though not ruled (`max-w-[586px]`); the result is C6, for the lead. |
+| W6 | Closed by T7. |
+| W7 | T8 carried out (opaque panels, zero-delay rose, horizon neutral, also on the narration chip); the `$stop` ending stays amber (C2). |
+| W8 | T9 carried out in `SchedulerLoopView`; `LoopTracer`'s flowchart tray keeps `border-fig-generic` (C4). |
+| W9 | T10 carried out in `LoopTracer`; `DeferredReportVisualizer`'s focal tray ring is still `--muted-foreground` (C3). |
+| W10 | T11 carried out (no tray reaches past the column's sides); the flowchart tray keeps a 6 px negative margin at top and bottom; layout side effect C5. |
+| W11 | Kept by T12; the lane focal hook is a request for the owner of `ForkJoinVisualizer.tsx`. |
+| W12 | Closed by T13. |
+| W13 | Kit pass (T16). |
+| W14 | Closed: the lead looked at @375 and @512 at 390 light, and the closing job captured every `SelfCheckBenchLab` default at 390 and 1440 in both themes. |
+| W15 | T14 carried out; queued and pending now share one frame (C10). |
+| W16 | T14 carried out; a certain line in "Printed so far" lost its rose text (no rose code-screen token). |
+| W17 | T11 carried out (no tray reaches past the column's sides); both trays keep a 6 px negative margin at the bottom. |
+| W18 | Fixed in `710a8e59`: the label is inside the well at every width and the gate measures it at 5.20:1 or better. Not checked by anyone other than the fixer; the closing review raised nothing on it. |
+| W19, W26 | Answered in the batch. |
+| W20 | Fixed by T5 (`710a8e59`). |
+| W21, W22, W23 | Not in this stage; in the review queue with batch 5's V13. |
+| W25 | Fixed in `710a8e59` (`figcaption` first, the overlay last). |
+| W27 | Fixed in `710a8e59` (labels placed at the 11-unit width below 640 px); C7 is the wake label on the lane outline nearby. |
+| W28 | Closed by T6. |
+| W29 | Measured: every caption 4.90:1 or more in light and 6.57:1 or more in dark; the gate still stops before the chip. |
+| W30 | Closed by T15. |
+| W31 | T15 carried out for the action buttons and the checkboxes; the radios, the picked-fix card and the suspect buttons keep literal colours (C8). |
+| W32 | Accepted (T16). |
+| W33 | Fixed in `d009ee2c` (and `LoopTracer`'s header comment in `1a268dc7`). |
+
+### Checks at the end of the stage
+
+- `npx tsc --noEmit -p .`: exit 0, no output (run once, after the gate record; no source file changed after it).
+- `eslint --max-warnings 0` on the 8 `.ts`/`.tsx` files changed from the base (the six component and part files,
+  `tests/components/SelfCheckBenchLab.test.tsx` and `tests/components/TimescaleLab.test.tsx`): exit 0.
+- Unit tests (`NODE_OPTIONS='--require @prisma/client' npx vitest --run --maxWorkers 1`): the two test files changed
+  from the base (`TimescaleLab`; `SelfCheckBenchLab`, changed in this stage), the tests of the three other components
+  edited in this stage (`LoopTracer`, `DeferredReportVisualizer`, `RunEndingExplorer`, which renders
+  `SchedulerLoopView`), `lazy-mdx-heights` and `a11y-phase0`, which scans every source file: 7 files, 412 of 412 pass,
+  exit 0.
+- No lesson MDX, kit file (`src/components/visual-system/**`), gate script, exceptions file, existing baseline or
+  `TASKS.md` was edited in the batch or in this stage (`git diff --name-only 196de72c..HEAD` lists none of them). The
+  figure tracker files were not regenerated.
+
+### Heights after the closing stage
+
+Every default of the 20 embeds was measured by its closing job after its last edit, and each sits on its reserve in
+`src/components/mdx/lazy-mdx-interactives.ts` at 390 and 1440 in both themes (per embed in the job summaries above;
+`SelfCheckBenchLab@375` reads 2602.09 at 1440 against 2602). No operated state that a job measured grows. Operated
+states that changed height: `LoopTracer@393` at 1440, 52 forever-zero-delay states 27 px shorter than at the batch
+head, and 20 states with parts in other places (C5). Operated states equal earlier readings wherever a job compared
+them: the F2E @630 and F2D @558 end states (equal to the batch's BEFORE and AFTER), the 136 `TimescaleLab` captures
+that also exist in `after-fix/`, `DeferredReportVisualizer`'s 1,814 states and `LoopTracer`'s 354 states at 390.
+Without a reading to compare: the F3A @603 end states (no BEFORE), the new `TimescaleLab@2677` states after the hunt,
+and `SelfCheckBenchLab`, whose job walked no operated state for heights (its changes are class swaps of colour,
+accent, transition and disabled styles; it recorded a few operated heights from its captures, for example @722 case 1
+accepted 2123 / 1605). The 768 and 1280 bands were not measured by any closing job (the reviewer measured the
+`LoopTracer` defaults at 768 and 1100 px, all on their reserves).
+
+### Still open after the closing stage
+
+- **Rulings for the lead, from the closing review and the jobs**: C1 (the @2677 chip past the scroller's edge at 390 on
+  the last step: the same ruling as 5a, or a fix); C2 (a hue for the `$stop` ending, which T8 does not name); C5
+  (`LoopTracer`'s operated-state layout change at 1440 and the 5 px narrower flowchart); C6 (the @1264 axis well's
+  width, from the unruled W5); C8 (the selected look of a choice card: `SelfCheckBenchLab`'s radios, picked-fix card
+  and selected suspect button keep literal cyan and amber); C9 (the cyan "Result" chip at the F3A ending); C10 (queued
+  and pending tickets now share one frame).
+- **Minor, seen, not fixed**: C3 (`DeferredReportVisualizer`'s focal tray ring still `--muted-foreground`, T10 not
+  applied there), C4 (`LoopTracer`'s flowchart tray border still `border-fig-generic`, unlike T9 in
+  `SchedulerLoopView`), C7 (the "1.3 ns" wake label on tb_top's lane outline at 390).
+- **Gate failures**: see the gate record; for each failure it names the ruling that covers it, and where the lead named
+  only some embeds of a class, that the rest are covered by the same class and wait for the lead's word.
+- **Left by the jobs**: the `LoopTracer` flowchart tray and both `DeferredReportVisualizer` trays keep a 6 px negative
+  margin at the bottom (the flowchart also at the top), into the gaps, not past the column's sides;
+  `DeferredReportVisualizer`'s scenario buttons are 4 px apart (`gap-x-1` through the kit `SegmentedControl`'s
+  `className`) where other segmented controls use 8 px; a certain line in "Printed so far" lost its rose text (no rose
+  code-screen token); `TimescaleLab`'s "now" label and "absolute time (ns)" font boxes overlap by 2.8 px at 1440 (glyphs
+  clear), and at 390 the top row's name sits just above its ticks; the F2D @663 cursor and "now" label behind the
+  scroller's edge at 390 (5a, as in BEFORE); one scratch-probe reading of 2.21:1 on the kit Assumptions text of @663 at
+  1440 light that the gate's own run did not repeat (not chased); `SelfCheckBenchLab@375`'s first closing gate run
+  failed G2 once (cause not found; the rerun, a diagnostic and this record pass).
+- **What no gate sees**: the `SchedulerLoopView` ending panels changed in this stage (checked by captures and the jsdom
+  proof only), the F2D lanes (`RunEndingExplorer@558`, nested prediction) and the @2677 crossing chip (measured by the
+  job, not the gate). G5 measured nothing and G17 no view in `RunEndingExplorer@558`, `TimescaleLab@2359` and
+  `TimescaleLab@2677`.
+- **Proof and evidence gaps**: the jsdom proofs are scratch files and are not committed; `TimescaleLab`'s jsdom walks
+  run only the 640 px-and-up layout (the phone placement was checked in captures and by G12); no matured report of
+  @1381 was captured; the F3A @603 end states have no BEFORE height; `SelfCheckBenchLab` walked no operated state for
+  heights; the 768 and 1280 bands were measured only by the reviewer for `LoopTracer`'s defaults; the closing fixes
+  were checked by their own jobs and the closing review, with no separate checker; forced colours and print were not
+  tried.
+- **Requests carried forward**: the kit requests (S8) listed under "Still open" above, with W13 for `MutationMatrix`
+  (T16) and a code-screen token set (a rose line on the dark screen for "Printed so far", the last literal colours on
+  dark screens); for the owner of `ForkJoinVisualizer.tsx`, an opaque base for `ProcessLanes` and `ThreadTable` on
+  coloured cards and a lane focal hook (T12); the keyboard findings W21, W22 and W23 in the review queue; the gate
+  change for text and marks clipped by a scrolling ancestor (T2).
+- **Figure tracker**: not regenerated (the lead does that at the release).
+
+### Evidence
+
+The closing jobs' captures were under `test-results/design-previews/batch-6/<Component>/close/` (git-ignored, not
+committed). Only `TimescaleLab/close/` had contact sheets (the capture tool's, 23); the other closing jobs took single
+captures with scratch scripts. Before the prune this job therefore made contact sheets of those single captures with a
+scratch script (one sheet per embed and state: 390 dark, 390 light, 1440 dark, 1440 light; 74 sheets from 296
+captures, including the four `TimescaleLab` mixed-specification captures), and looked at two of them
+(`RunEndingExplorer/close/sheet--f2d-558--stop-end--ending.png`, the amber `$stop` ending of C2, and
+`DeferredReportVisualizer/close/sheet--DeferredReportVisualizer@1381--stepper-pending-step7.png`, where queued and
+pending share one dashed frame, C10, the running lane's cyan border sits inside the grey-ringed focal tray, C3, and
+"Printed so far" is the dark code screen in both themes). Then every image under `test-results/design-previews/batch-6/`
+was deleted except the 97 contact sheets under each component's `close/` folder: 570 images deleted; 341 MB
+(348,848 KB) before the sheets were made, 392 MB with them, 70 MB (72,116 KB) after the prune. The JSON, index and log
+files there (42) were kept. Every other image path named in this write-up and the part write-ups (`after/`,
+`after-fix/`, the single `close/` captures, the reviewer's evidence) no longer exists; the batch wrap's kept sheets in
+`after/` and `after-fix/` went with them. The gate's own crops under `test-results/design-previews/codex/` (192 MB) are
+outside this prune and were left. The dev server on port 3210 was stopped after the checks.
+
+## Lead's decision on the closing stage (2026-12-11)
+
+I read the closing record, the gate record and the closing review (C1 to C10), and looked at three TimescaleLab
+contact sheets myself: @1264 default (390 and 1440, both themes), @1264 after "Reveal without predicting" at 1440
+(both themes: the focal u_slow lane has the strongest ring, the wake diamonds are clear in light, the u_slow name is
+clear of the leaders) and @2677 step 4/4 at 1440 (both themes: the "5 ps wake time" chip is whole and legible on its
+body). The closing stage is released as checkpoint 45, TimescaleLab with it. No finding is a fault, and every one is no
+worse than what the live site shows today (the batch-head versions of five components, and the base TimescaleLab).
+
+- **U1 (C1, and the gate parts T4 did not name).** Text and marks behind the ruler, table and lane scrollers at 390 on
+  TimescaleLab @663 (the 28 unmeasured), @1151, @1666 and @1975, and the @2677 chip cut at the scroller's edge on the
+  last step at 390, are accepted under R3, like 5a. The layout is the base's. Scrolling the focal lane into view at
+  each step changes behaviour, so it goes to the review queue as its own item, not to a figure stage.
+- **U2 (C2).** `$stop` suspends the run; it is neither an error nor a clean end. Its ending panel is a neutral note at
+  rest, as the model horizon is under T8. Not fixed in this release: it goes to the follow-up below.
+- **U3 (C3).** T10 applies to DeferredReportVisualizer too: the focal queues tray's ring takes `--foreground`, so it is
+  the strongest outline. Follow-up.
+- **U4 (C4).** T9 applies to LoopTracer too: its flowchart tray's border is the parts' hairline (`border-border`).
+  Follow-up.
+- **U5 (C5).** Accepted. Every default sits on its reserve; no operated state grows; the 52 shorter states change only
+  after the reader acts, so no reserved height is broken. The 5 px narrower flowchart wraps no line at 390 or 1440.
+- **U6 (C6).** Accepted. The axis well now ends where the drawing ends and shares the column's left edge with the text
+  and cards; T11 is about trays reaching past the column, which this does not.
+- **U7 (C7).** The "1.3 ns" wake label takes its own band above the lane outline, as the "now" label did under W18.
+  Follow-up.
+- **U8 (C8).** A selected choice in the lab's own controls takes the primary look: radios `accent-primary`, the picked
+  fix card `border-primary` with a primary tint at rest strength. The selected "suspected" button on the code screen
+  waits for the code-screen token set (kit request), with the "Printed so far" rose line (W16).
+- **U9 (C9).** At the ending the narration's "Result" kind chip rests as a neutral glass chip, so the focal box is the
+  one lit part. Follow-up.
+- **U10 (C10).** Accepted. Queued and pending are both "not yet matured"; matured is the change of paint that carries
+  the point, and the glyph and word still tell the two apart.
+- **U11 (left by the jobs).** The 6 px negative margins into the gaps above and below (not past the column's sides)
+  are accepted under T11. The 4 px scenario-button gap goes to the kit pass (the gap comes through the kit
+  `SegmentedControl`). The 2.8 px font-box overlap at 1440 with clear glyphs is accepted. The one G2 failure on
+  SelfCheckBenchLab@375 is accepted as transient: the rerun, the diagnostic and the wrap record all pass.
+
+**Follow-up (small, one job or the lead, before or with batch 7's closing stage):** U2, U3, U4, U7, U8 (radios and the
+picked-fix card) and U9, each a class change in one file, with AFTER captures at 390 and 1440 in both themes and the
+gates of the embeds they touch (F2C @393, @427, @911, @809; F3B @1381; F2D @558; F2E @630, @722; F3A @603, @1264).
+
 ## For the release
 
 Files changed from `196de72c7eb51089720bba50e128d9bded559731` to the branch head (`git diff --name-only`), with this
-write-up and its status file: 20 files. `curriculum-quality-program` has not moved since the base (local and `origin`
-both at `196de72c` on 2026-12-11), so nothing conflicts.
+write-up and its status file after the closing stage's write-up commit: 21 files (the closing stage added
+`tests/components/SelfCheckBenchLab.test.tsx`). Checkpoint 44 (`33ad154d`) put the batch-head versions (`a70381fc`)
+of the released components, the five gate bases and the write-ups as of `a31341d8` on `curriculum-quality-program`;
+local and `origin` were both at `33ad154d` when this job read them (2026-12-11). This branch was not merged there (the
+merge base is still `196de72c`), and checkpoint 44 also changed files this branch does not touch (`RESTART.md`,
+`RESUME-PROMPT.md`, `REVIEW-QUEUE.md`, the figure tracker files), so the next checkpoint takes the files below from
+this branch rather than merging it. The file states against `curriculum-quality-program`:
 
-- `here` (7): changed by this batch; `curriculum-quality-program` has the base version.
-- `new` (13): not on `curriculum-quality-program` (gate bases, part write-ups, this write-up and its status file).
-
-```
-new  docs/planning/site-design-refresh-2026-11-10/cloud/batch-6-status.md
-new  docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.md
-new  docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/DeferredReportVisualizer.md
-new  docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/LoopTracer.md
-new  docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/RunEndingExplorer.md
-new  docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/SchedulerLoopView.md
-new  docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/SelfCheckBenchLab.md
-new  docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/TimescaleLab.md
-new  docs/planning/site-design-refresh-2026-11-10/reports/F2C_Procedural_Code_and_Flow_Control--flow-control.196de72c7eb5.base.json
-new  docs/planning/site-design-refresh-2026-11-10/reports/F2D_Reusable_Code_and_Parallelism.196de72c7eb5.base.json
-new  docs/planning/site-design-refresh-2026-11-10/reports/F2E_First_Self_Checking_Testbench.196de72c7eb5.base.json
-new  docs/planning/site-design-refresh-2026-11-10/reports/F3A_Simulation_Semantics.196de72c7eb5.base.json
-new  docs/planning/site-design-refresh-2026-11-10/reports/F3B_Scheduling_Regions.196de72c7eb5.base.json
-here src/components/visuals/DeferredReportVisualizer.tsx
-here src/components/visuals/LoopTracer.tsx
-here src/components/visuals/RunEndingExplorer.tsx
-here src/components/visuals/SelfCheckBenchLab.tsx
-here src/components/visuals/TimescaleLab.tsx
-here src/components/visuals/run-ending/SchedulerLoopView.tsx
-here tests/components/TimescaleLab.test.tsx
-```
-
-Each component's commits touch only its own files, so the lead can take a subset. `SchedulerLoopView` and
-`RunEndingExplorer` belong together (the part draws the whole of F3A @603 and the narration, log and ending pieces of the
-other two embeds). `TimescaleLab.tsx` and its test go together. The components with no failure left that needs more
-than a standing ruling are `LoopTracer`, `DeferredReportVisualizer`, `SelfCheckBenchLab` (with R3 for @1497) and
-`SchedulerLoopView` with `RunEndingExplorer` (with S1 for @630). `TimescaleLab` has the open fault W18 and gate failures
-3 to 6; the lead may hold it until they are fixed or ruled. Proposed checkpoint message, for the whole batch:
+- `changed` (12): there as checkpoint 44 left them; this branch has the closing stage's versions.
+- `held` (3): `curriculum-quality-program` still has the base version (`TimescaleLab.tsx` and its test, held at
+  checkpoint 44, and `SelfCheckBenchLab`'s test, changed in this stage).
+- `same` (6): identical there; nothing to take.
 
 ```
-Checkpoint 44: figures batch 6, five F2C to F3B interactives and the shared SchedulerLoopView in the new figure look
+changed docs/planning/site-design-refresh-2026-11-10/cloud/batch-6-status.md
+changed docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.md
+changed docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/DeferredReportVisualizer.md
+changed docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/LoopTracer.md
+changed docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/RunEndingExplorer.md
+changed docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/SchedulerLoopView.md
+changed docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/SelfCheckBenchLab.md
+changed docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.parts/TimescaleLab.md
+same    docs/planning/site-design-refresh-2026-11-10/reports/F2C_Procedural_Code_and_Flow_Control--flow-control.196de72c7eb5.base.json
+same    docs/planning/site-design-refresh-2026-11-10/reports/F2D_Reusable_Code_and_Parallelism.196de72c7eb5.base.json
+same    docs/planning/site-design-refresh-2026-11-10/reports/F2E_First_Self_Checking_Testbench.196de72c7eb5.base.json
+same    docs/planning/site-design-refresh-2026-11-10/reports/F3A_Simulation_Semantics.196de72c7eb5.base.json
+same    docs/planning/site-design-refresh-2026-11-10/reports/F3B_Scheduling_Regions.196de72c7eb5.base.json
+changed src/components/visuals/DeferredReportVisualizer.tsx
+changed src/components/visuals/LoopTracer.tsx
+same    src/components/visuals/RunEndingExplorer.tsx
+changed src/components/visuals/SelfCheckBenchLab.tsx
+held    src/components/visuals/TimescaleLab.tsx
+changed src/components/visuals/run-ending/SchedulerLoopView.tsx
+held    tests/components/SelfCheckBenchLab.test.tsx
+held    tests/components/TimescaleLab.test.tsx
+```
 
-TimescaleLab, SelfCheckBenchLab, RunEndingExplorer (with the shared SchedulerLoopView), LoopTracer and
-DeferredReportVisualizer: 20 embeds in 5 lessons (F2C flow-control, F2D, F2E, F3A, F3B). Paint, depth and
-layout inside the same box; words and behaviour proved unchanged in jsdom (TimescaleLab's review fix read
-from its diff); every default height on its reserve at 390 and 1440 in both themes, and no operated state
-grows. Independent review: 33 findings; TimescaleLab faults W1, W2, W3 and W24 fixed and checked closed
-(rulers and axis kept in view on a phone, table frames that no longer scroll), fault W18 (the ruler's
-"now" label across its well's edge) open. Gate record: 12 of 20 embeds pass; RunEndingExplorer@630 fails
-G14 on the unchanged ProcessLanes (S1), SelfCheckBenchLab@1497 and TimescaleLab@2182 fail G5 on text
-behind the base's scrollers (R3), and five TimescaleLab embeds fail G5 (the "now" label, minor ticks,
-marks behind the scroller) or, on @1264, G5, G12 and G17 on the focal lane; see cloud/batch-6.md.
+Each component's closing commit touches only its own files, so the lead can take a subset. `SchedulerLoopView` and
+`RunEndingExplorer` belong together (`RunEndingExplorer.tsx` did not change in this stage). `TimescaleLab.tsx` goes with
+its test, and `SelfCheckBenchLab.tsx` with its test (the test now asserts the primary "Next case" button). Every gate
+failure left in the closing record is covered by a ruling the lead gave (T1, T2, and T4 under R3) or by the class of
+one (text and marks behind the scrollers at 390: the parts of gate failures 2 and 5b on `TimescaleLab` @663, @1151,
+@1666 and @1975 that T4 does not name); the lead's word on those parts is the one decision the gate record still
+needs. The closing review's ten findings (C1 to C10, all minor, no fault) are open for the lead. Proposed checkpoint
+message:
+
+```
+Checkpoint 45: figures batch 6 closing stage: TimescaleLab in the new figure look (8 embeds in F2D and F3A) and the
+lead's rulings T5 to T16 on the components released at checkpoint 44
+
+TimescaleLab: the ruler's "now" label inside its well at every width (W18), the @1264 focal u_slow lane with an
+outline and wake diamonds over 3:1 and its name clear of the leaders, precision ticks at full strength told apart by
+length (T5), ticks under the cursor hidden, cells the mixed-specification error names in the error hue (T6), the
+@2677 crossing chip captured and measured (W4, W29); the review fix 238f134d now walked in jsdom.
+SchedulerLoopView: neutral quiet and horizon endings, rose zero-delay endings, opaque panels on the amber card, the
+flowchart tray a hairline well (T7 to T9). LoopTracer: the focal chip's ring the strongest outline, trays inside the
+column (T10, T11). SelfCheckBenchLab: the case card at rest, triangle outcomes in the foreground colour, its action
+buttons the filled primary button (T13, T15). DeferredReportVisualizer: pending reports dashed at 40% with the check
+in the foreground colour, "Printed so far" the dark code screen, trays inside the column (T11, T14). Words and
+behaviour proved unchanged in jsdom; every default height on its reserve at 390 and 1440 in both themes. Gate
+record: 13 of 20 embeds pass; RunEndingExplorer@630 fails G14 on the unchanged ProcessLanes (T1),
+SelfCheckBenchLab@1497 and five TimescaleLab embeds fail G5 only on text and marks behind the scrollers at 390
+(R3). Closing review: 10 minor findings, open for the lead (C1 to C10); see cloud/batch-6.md.
 ```

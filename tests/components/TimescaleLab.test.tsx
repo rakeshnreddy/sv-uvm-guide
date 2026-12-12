@@ -2126,7 +2126,7 @@ describe("TimescaleLab · fix round 1: the tick ruler marker past 2^53", () => {
     fireEvent.change(delayInput(), { target: { value: "#12345678901234567.5" } });
     skip();
     const ruler = screen.getByRole("img", { name: /^Ruler of/ });
-    const marker = Array.from(ruler.querySelectorAll("circle")).find((c) => c.getAttribute("fill") === "rgb(245,158,11)") as SVGCircleElement;
+    const marker = Array.from(ruler.querySelectorAll("circle")).find((c) => c.getAttribute("cy") === "34") as SVGCircleElement;
     // pad 30 + 2.5 ticks × 60 per tick.
     expect(Number(marker.getAttribute("cx"))).toBeCloseTo(180, 5);
   });

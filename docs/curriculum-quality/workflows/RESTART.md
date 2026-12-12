@@ -3,7 +3,46 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 44, 2026-12-11 (current)
+## Start here: after checkpoint 45, 2026-12-11 (current)
+
+The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
+
+**Usage.** The owner's line on 2026-12-10: work until the all-models meter is about 80%. Readings: 60% all-models
+and 59% Fable when figures batch 6 started (2026-12-10, late evening Pacific); 74% and 61% after it (checkpoint 44);
+76% and 61% after its closing stage (checkpoint 45, 2026-12-11, late evening Pacific). The owner's other projects
+ran sessions in the same hours. The next reset is 2026-12-13 05:00 UTC; ask the owner for the new week's line then.
+
+**Lanes until the reset (owner, 2026-12-08).** Claude models only: no Codex and no Antigravity work until
+2026-12-13.
+
+**Live: checkpoint 45 (the commit titled 'Checkpoint 45').** Figures batch 6 is closed and fully released:
+`TimescaleLab` (8 embeds in F2D and F3A) joins the five components released at checkpoint 44, and the closing stage's
+rulings T5 to T16 are on all of them. Write-up: `docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.md`,
+sections "Closing stage" and "Lead's decision on the closing stage" (rulings U1 to U11 on the closing review's ten
+minor findings C1 to C10). Tracker: 210 new look, 302 old look of 1796 visuals.
+
+**Held.** `InteractiveCode` on `figures/batch-4` until the gate skips text clipped by an ancestor.
+
+**Scripts** are as in the blocks below (`figures-batch.js`, `figures-close.js`, the machine rule). Batch 6 args:
+`tools/figure-workflows/batch-6-args.json` and `close-6-args.json` in the Claude project folder.
+
+**Cost, planned and measured.** Batch 6: 3.26M worker tokens, 13 agents, 21 hours, 14 meter points with other
+projects running (planned 9). Its closing stage: 1.27M worker tokens, 5 agents, 98 minutes, 2 points (planned 2 to
+3). Plan one batch per day on this machine, and look at the load average before a batch.
+
+**Next, in order.**
+1. The batch 6 follow-up (rulings U2, U3, U4, U7, U8 radios and picked-fix card, U9 in `cloud/batch-6.md`): six class
+   changes, one per file, with AFTER captures at 390 and 1440 in both themes and the gates of the embeds they touch.
+   A new branch from `figures/batch-6`.
+2. Figures batches 7 to 10, as listed in the blocks below.
+3. The gate change, then `InteractiveCode`; the kit pass; the rest (as in the blocks below).
+
+**Open items.**
+- `TASKS.md` rows waiting for the owner's edit are as listed in the blocks below.
+- Branches whose work is released and that the owner may delete, with their worktrees: `figures/batch-5` and those
+  listed below; `figures/batch-6` once the follow-up has its own branch. Keep `figures/batch-4` (`InteractiveCode`).
+
+## After checkpoint 44, 2026-12-11 (superseded by the block above)
 
 The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
 

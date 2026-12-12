@@ -8,6 +8,7 @@ import { PredictionPrompt, type PredictionOption } from "@/components/visual-sys
 import { ReorderList } from "@/components/visual-system/ReorderList";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { usePrefersReducedMotion } from "@/components/visual-system/usePlayback";
+import { FigureDepthDefs, glowFilter } from "@/components/visual-system/figure-depth";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
 import {
   ALL_SCALES,
@@ -113,19 +114,50 @@ const inputClass =
 const buttonClass =
   "inline-flex min-h-10 items-center justify-center rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 motion-reduce:transition-none";
 const mono = "font-mono [font-variant-ligatures:none]";
-const panel = "rounded-xl border border-border bg-card p-3";
+const panel = "rounded-xl border p-3";
+/** A panel that holds a control and keeps the site's control surface (a control is not a figure object). */
+const controlPanel = "rounded-xl border border-border bg-card p-3";
+/** The lit rim and a soft shadow under an object (offset 3: at rest on the panel). */
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role (the primary colour over the card, no hue), outlined in the secondary neutral. Opaque. */
+const quiet =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] " + rim;
+/** A tray that sits lower than the parts on it (a group of controls, a screen). Opaque: the card under the well tint. */
+const well = "border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** A part in a state at full strength, resting on the panel: emerald ok, rose error. */
+const okLook =
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] " + rim;
+const errorLook =
+  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] " + rim;
+/** Match and mismatch words and glyphs, in the emerald and rose text colours. */
+const okText = "text-fig-emerald-text";
+const errorText = "text-fig-rose-text";
+/**
+ * The focal part when it has no role: neutral glass, raised (shadow offset 7), its 1 px outline with a 1.5 px ring in
+ * the same neutral (no layout), and a soft glow.
+ */
+const focalQuiet =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+/** The same outline, ring, raise and glow around a dark code screen (the screen itself keeps its colours). */
+const focalScreen =
+  "border-fig-generic shadow-[0_0_0_2px_hsl(var(--card)),0_0_0_3.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+/** The value that crosses the scopes: a multi-bit value (indigo) at full strength, raised, with a 1.5 px ring and a glow. */
+const focalValue =
+  "border-fig-indigo bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--fig-indigo)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-indigo)/calc(var(--fig-glow)*0.6))]";
+/** A pressed toggle button keeps the site's selected look: the accent border on the raised surface. */
+const pressedClass = "border-primary bg-muted";
 /** The shared primitives size some buttons below 40 px (text links, min-h-9 segments): size them for touch from here. */
 const touchButtons = "[@media(pointer:coarse)]:[&_button]:min-h-10";
 const promptClass = touchButtons;
 const checkLabelClass = "flex items-center gap-2 text-xs text-foreground [@media(pointer:coarse)]:min-h-10";
-const scrubberClass = "h-2 min-w-[120px] flex-1 cursor-pointer accent-cyan-500 [@media(pointer:coarse)]:h-10";
+const scrubberClass = "h-2 min-w-[120px] flex-1 cursor-pointer accent-primary [@media(pointer:coarse)]:h-10";
 const textButtonClass = "inline-flex items-center text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(pointer:coarse)]:min-h-10";
 /**
  * The frame's "Assumptions and limits" disclosure is a one-line text-xs summary
  * inside the shared FidelityBadge: give it a 40 px target on touch screens from
  * here. Padding rather than flex keeps the summary a list item, so its marker stays.
  */
-const frameClass = "[@media(pointer:coarse)]:[&_summary]:min-h-10 [@media(pointer:coarse)]:[&_summary]:py-3";
+const frameClass = "fig-panel [@media(pointer:coarse)]:[&_summary]:min-h-10 [@media(pointer:coarse)]:[&_summary]:py-3";
 
 const toPredictionOptions = (options: LabOption[], seed: string): PredictionOption[] => arrangeOptions(options, seed).map((o) => ({ id: o.id, label: o.label, correct: o.correct, feedback: o.feedback }));
 
@@ -232,10 +264,48 @@ function RevealHeading({ children, testId = "reveal-heading" }: { children: Reac
   );
 }
 
+/**
+ * The frame of a table that scrolls sideways: a 1 px border, paid back by a 2 px negative bottom margin on the
+ * scroller itself, so the table takes the base's height. The margin sits outside the scroller: a negative margin on
+ * the table would leave it 1 px taller than the scroller's box, and the scroller would scroll 1 px up and down. It is
+ * important (!) because a parent's space-y sets margin-bottom to 0 on every child after the first.
+ */
+const tableFrame = "!-mb-0.5 rounded-lg border px-2";
+
+/**
+ * The width, in viewBox units, of a drawing composed for the width it is given. Below 640 px it is the width of
+ * its scroller (from `min` to `full`), drawn at one unit per pixel so its 11 px text stays 11 px and the whole
+ * drawing sits inside its screen; at 640 px and up, and before the first measure (server, jsdom), it is `full`.
+ */
+function usePhoneDrawingWidth(full: number, min: number): [number, (el: HTMLDivElement | null) => void, boolean] {
+  /** A callback ref, so a scroller that mounts after the first render (the TripleRuler after its text fallback) is measured too. */
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(full);
+  /** True below 640 px, where the drawing's text is set to 11 px (11 units). */
+  const [isPhone, setIsPhone] = useState(false);
+  useEffect(() => {
+    if (!el || typeof window.matchMedia !== "function" || typeof ResizeObserver === "undefined") return;
+    const phone = window.matchMedia("(max-width: 639.98px)");
+    const measure = () => {
+      setIsPhone(phone.matches);
+      setWidth(phone.matches ? Math.min(full, Math.max(min, Math.floor(el.clientWidth))) : full);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    phone.addEventListener("change", measure);
+    return () => {
+      observer.disconnect();
+      phone.removeEventListener("change", measure);
+    };
+  }, [el, full, min]);
+  return [width, setEl, isPhone];
+}
+
 /** A panel that scrolls sideways at 390 px. Focusable and named, so a keyboard alone can scroll it in every browser. */
-function ScrollRegion({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
+function ScrollRegion({ label, className, focus, regionRef, children }: { label: string; className?: string; focus?: string; regionRef?: React.Ref<HTMLDivElement>; children: React.ReactNode }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className={cn("overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
+    <div ref={regionRef} role="region" aria-label={label} tabIndex={0} data-fig-focus={focus} className={cn("overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
       {children}
     </div>
   );
@@ -297,7 +367,7 @@ function StartOver({ onClick }: { onClick: () => void }) {
 /** Plain text while the learner is still typing ("#2." is not an error yet); an alert once they leave the field. */
 function InputError({ id, settled, children }: { id: string; settled: boolean; children: React.ReactNode }) {
   return (
-    <div key={settled ? "settled" : "typing"} id={id} role={settled ? "alert" : undefined} data-testid="input-error" className="rounded-lg border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-sm text-rose-800 dark:text-rose-200">
+    <div key={settled ? "settled" : "typing"} id={id} role={settled ? "alert" : undefined} data-testid="input-error" className={cn("rounded-lg border px-3 py-2 text-sm text-foreground", errorLook)}>
       {children}
     </div>
   );
@@ -359,13 +429,18 @@ const ratio = (num: bigint, den: bigint): number => Number((num * BigInt(100000)
 // Rounding: a ruler of precision ticks with the scaled delay snapping to a tick
 // ---------------------------------------------------------------------------
 
+/** An id for an SVG's gradients and filters: useId without its colons, which a url(#…) reference cannot carry. */
+const useSvgId = () => useId().replace(/:/g, "");
+
 function TickRuler({ rounded }: { rounded: RoundedDelay }) {
+  const id = useSvgId();
   if (!rounded.scaledFs || !rounded.ticks || rounded.input.kind === "negative") return null;
   const precFs = scaleToFs(rounded.precision);
   const unit = rounded.unit.unit;
   const firstTick = rounded.ticks.down >= BigInt(2) ? rounded.ticks.down - BigInt(2) : BigInt(0);
   const tickCount = 6;
   const W = 360;
+  const H = 126;
   const pad = 30;
   const step = (W - 2 * pad) / (tickCount - 1);
   const xOfTick = (k: bigint) => pad + Number(k - firstTick) * step;
@@ -392,28 +467,49 @@ function TickRuler({ rounded }: { rounded: RoundedDelay }) {
         : "rounds to the nearest tick (§3.14.1, §22.7)";
   return (
     <ScrollRegion label="Tick ruler">
-      <svg viewBox={`0 0 ${W} 126`} role="img" aria-label={label} className="h-auto min-w-[360px] w-full max-w-[520px] text-foreground">
-        <line x1={pad} y1={78} x2={W - pad} y2={78} stroke="currentColor" strokeOpacity="0.7" />
+      {/* Below 640 px the drawing keeps the base's size (one unit per pixel at 390) and its text is set to 11 px, so the wake tick stays in view. */}
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto min-w-[360px] w-full max-w-[520px] text-foreground max-sm:[&_text]:[font-size:11px]">
+        <defs>
+          <FigureDepthDefs id={id} hues={["cyan"]} width={W} height={H} />
+        </defs>
+        {/* The screen the ruler is drawn on: opaque, so the prediction card's hue never shows behind the drawing. */}
+        <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={8} className="fig-fx fill-card" stroke="none" />
+        <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={8} className="fig-fx fig-well stroke-fig-generic" strokeWidth={1} />
+        <line x1={pad} y1={78} x2={W - pad} y2={78} className="stroke-fig-generic" strokeWidth={1.5} />
         {Array.from({ length: tickCount }, (_, i) => firstTick + BigInt(i)).map((k) => {
           const x = xOfTick(k);
           const hit = targets.includes(k);
           return (
             <g key={k.toString()}>
-              <line x1={x} y1={70} x2={x} y2={86} stroke="currentColor" strokeOpacity={hit ? 1 : 0.6} strokeWidth={hit ? 2 : 1} />
+              <line x1={x} y1={70} x2={x} y2={86} className="stroke-fig-generic" strokeWidth={1} visibility={hit ? "hidden" : undefined} />
               <text x={x} y={100} fontSize="9" textAnchor="middle" fill="currentColor" fontWeight={hit ? 700 : 400}>
                 {fsToDecimal(k * precFs, scale(1, unit))} {unit}
               </text>
-              {hit ? <circle cx={x} cy={78} r={5} fill="rgb(16,185,129)" stroke="currentColor" /> : null}
             </g>
           );
         })}
         {targets.map((k) => (
-          <line key={`a${k.toString()}`} x1={scaledPos} y1={40} x2={xOfTick(k)} y2={72} stroke="currentColor" strokeOpacity="0.6" strokeDasharray="4 3" />
+          <line key={`a${k.toString()}`} x1={scaledPos} y1={40} x2={xOfTick(k)} y2={72} className="stroke-fig-generic" strokeDasharray="4 3" />
         ))}
-        <circle cx={scaledPos} cy={34} r={5.5} fill="rgb(245,158,11)" stroke="currentColor" />
+        {/* The delay before rounding: a hollow neutral ring, not yet on the grid. */}
+        <circle cx={scaledPos} cy={34} r={5.5} className="fill-card stroke-foreground/75" strokeWidth={1.5} />
         <text x={Math.min(Math.max(scaledPos, 70), W - 70)} y={20} fontSize="9.5" textAnchor="middle" fill="currentColor">
           {isXz ? "x/z is treated as 0" : `scaled: ${rounded.scaledText}`}
         </text>
+        {/* The focal part: the tick the statement wakes on (both ticks at a tool-dependent half tick), a lit cyan mark. */}
+        <g data-fig-focus="wake-tick">
+          <g className="fig-fx fig-fx-blur" filter={glowFilter(id)}>
+            {targets.map((k) => (
+              <rect key={`g${k.toString()}`} x={xOfTick(k) - 8} y={70} width={16} height={16} rx={8} className="fig-glow fill-fig-cyan" stroke="none" />
+            ))}
+          </g>
+          {targets.map((k) => (
+            <g key={`w${k.toString()}`}>
+              <line x1={xOfTick(k)} y1={68} x2={xOfTick(k)} y2={88} className="stroke-fig-cyan" strokeWidth={2.5} />
+              <circle cx={xOfTick(k)} cy={78} r={5} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
+            </g>
+          ))}
+        </g>
         <text x={W / 2} y={116} fontSize="9" textAnchor="middle" fill="currentColor" fillOpacity="0.85">
           {caption}
         </text>
@@ -502,7 +598,7 @@ function RoundingLab({ preset }: { preset?: string }) {
               <RevealHeading>From the written delay to the wake time</RevealHeading>
               {current ? <p className="text-sm text-foreground" data-testid="rounding-note">{current.note}</p> : null}
               <TickRuler rounded={rounded} />
-              <dl className={cn("grid gap-2 text-sm grid-cols-[repeat(auto-fit,minmax(min(100%,140px),1fr))]", panel)}>
+              <dl className={cn("grid gap-2 text-sm grid-cols-[repeat(auto-fit,minmax(min(100%,140px),1fr))]", panel, quiet)}>
                 <div>
                   <dt className="text-label text-muted-foreground">Written</dt>
                   <dd className={mono}>#{delayText.replace(/^#/, "")}</dd>
@@ -522,7 +618,7 @@ function RoundingLab({ preset }: { preset?: string }) {
                 ))}
               </ol>
               {rounded.toolDependent ? (
-                <p className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-100">
+                <p className={cn("rounded-lg border px-3 py-2 text-xs text-foreground", quiet)}>
                   <span className="mr-2 rounded bg-warning-subtle px-1.5 py-0.5 text-label">Tool-dependent</span>
                   §3.14.1 states no tie rule. Half away from zero gives {rounded.tie ? tickCount(rounded.tie.awayFromZero) : ""} and half to even gives {rounded.tie ? tickCount(rounded.tie.toEven) : ""}. Keep delays clear of half ticks when two simulators must agree.
                   {binaryNote ? <span className="mt-1 block" data-testid="binary-remark">{binaryNote}</span> : null}
@@ -562,11 +658,38 @@ function placeMarkerLabels(marks: { key: string; x: number; text: string }[], W:
   });
 }
 
+/** Below 640 px the axis text is 11 units: 4.7 units a character at size 9, scaled to 11 (a little wider than the real glyphs). */
+const PHONE_LABEL_CHAR = (4.7 * 11) / 9;
+
+/**
+ * Below 640 px: places the labels the full drawing shows (`show` is decided there, so no label comes or goes with the
+ * width) at the real width of their 11-unit text. Each is kept inside the drawing and pushed clear of the shown label
+ * before it (3 units apart); then, from the right end back, each is pulled in so the last one ends inside the drawing.
+ */
+function spreadMarkerLabels<T extends { x: number; text: string; show: boolean }>(marks: T[], W: number): (T & { labelX: number })[] {
+  const widths = marks.map((m) => m.text.length * PHONE_LABEL_CHAR);
+  const xs = marks.map((m, i) => Math.min(Math.max(m.x, widths[i] / 2), W - widths[i] / 2));
+  let lastRight = -Infinity;
+  marks.forEach((m, i) => {
+    if (!m.show) return;
+    xs[i] = Math.max(xs[i], lastRight + 3 + widths[i] / 2);
+    lastRight = xs[i] + widths[i] / 2;
+  });
+  let nextLeft = W + 3;
+  for (let i = marks.length - 1; i >= 0; i--) {
+    if (!marks[i].show) continue;
+    xs[i] = Math.min(xs[i], nextLeft - 3 - widths[i] / 2);
+    nextLeft = xs[i] - widths[i] / 2;
+  }
+  return marks.map((m, i) => ({ ...m, labelX: xs[i] }));
+}
+
 const TB_TOP = TB_TOP_SCOPE;
 const U_SLOW = U_SLOW_SCOPE;
 const scopeText = (s: { unit: TimeScale; precision: TimeScale }) => `${formatScale(s.unit)}/${formatScale(s.precision)}`;
 
 function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidatesFs: bigint[] }[]; slow: { k: number; candidatesFs: bigint[] }[]; showMarkers: boolean }) {
+  const id = useSvgId();
   const all = [...fast, ...slow].flatMap((w) => w.candidatesFs);
   const maxFs = all.reduce((m, v) => (v > m ? v : m), BigInt(0));
   const axis = axisForWakes(maxFs);
@@ -574,34 +697,60 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
   const endText = `${fsToDecimal(axis.endFs, axisUnit)} ${axis.unit}`;
   /** The scale grows with the wake times, so before both predictions it would give them away: #5 would end at u_slow's wake. */
   const majors = showMarkers ? axis.majorsFs : [];
-  const W = 360;
+  /** Below 640 px the axis is drawn as wide as its scroller (300 to 360 units), so it ends inside its screen at 390. */
+  const FULL_W = 360;
+  const [W, regionRef, isPhone] = usePhoneDrawingWidth(FULL_W, 300);
+  const H = 154;
   const pad = 24;
-  const xOf = (fs: bigint) => pad + ratio(fs, axis.endFs) * (W - 2 * pad);
+  const xAt = (width: number) => (fs: bigint) => pad + ratio(fs, axis.endFs) * (width - 2 * pad);
+  const xOf = xAt(W);
   const describe = (ws: { k: number; candidatesFs: bigint[] }[]) => ws.map((w) => w.candidatesFs.map((c) => formatFsAuto(c)).join(" or ")).join(", then ");
   const label = showMarkers
     ? `Time axis 0 to ${endText}. ${TB_TOP.name} (${scopeText(TB_TOP)}) wakes at ${describe(fast)}; ${U_SLOW.name} (${scopeText(U_SLOW)}) wakes at ${describe(slow)}.`
     : "Time axis; its scale and the wake markers appear after both predictions.";
-  const marks = (ws: { k: number; candidatesFs: bigint[] }[], prefix: string) =>
-    placeMarkerLabels(
-      ws.flatMap((w) => w.candidatesFs.map((fs, ci) => ({ key: `${prefix}${w.k}-${ci}`, x: xOf(fs), text: formatFsAuto(fs) }))),
-      W,
-    );
+  /**
+   * Which labels show is decided on the full 360-unit drawing at every width, so no label comes or goes with the width;
+   * only the places follow W. Below 640 px they are placed at the width of their 11-unit text, so none overlaps another
+   * or runs past the drawing.
+   */
+  const marks = (ws: { k: number; candidatesFs: bigint[] }[], prefix: string) => {
+    const items = ws.flatMap((w) => w.candidatesFs.map((fs, ci) => ({ key: `${prefix}${w.k}-${ci}`, fs, text: formatFsAuto(fs) })));
+    const shown = placeMarkerLabels(items.map(({ key, fs, text }) => ({ key, x: xAt(FULL_W)(fs), text })), FULL_W);
+    if (isPhone) return spreadMarkerLabels(items.map(({ key, fs, text }, i) => ({ key, x: xOf(fs), text, show: shown[i].show })), W);
+    return placeMarkerLabels(items.map(({ key, fs, text }) => ({ key, x: xOf(fs), text })), W).map((m, i) => ({ ...m, show: shown[i].show }));
+  };
+  const slowMarks = showMarkers ? marks(slow, "s") : [];
+  const lane = (y: number) => ({ x: pad - 8, y: y - 7, width: W - 2 * pad + 16, height: 14, rx: 7 });
   return (
-    <ScrollRegion label="Absolute time axis">
-      <svg viewBox={`0 0 ${W} 154`} role="img" aria-label={label} className="h-auto min-w-[360px] w-full max-w-[560px] text-foreground">
+    <ScrollRegion label="Absolute time axis" regionRef={regionRef}>
+      {/* Below 640 px the drawing is drawn at its viewBox size (W units at one unit per pixel), so its text is set to 11 px there. */}
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={label}
+        className="h-auto min-w-[360px] w-full max-w-[560px] text-foreground max-sm:[&_text]:[font-size:11px]"
+        style={W < FULL_W ? { minWidth: W } : undefined}
+      >
+        <defs>
+          <FigureDepthDefs id={id} hues={["cyan"]} width={W} height={H} />
+        </defs>
         <text x={pad} y={14} fontSize="10" fontWeight="600" fill="currentColor">
           ● {TB_TOP.name}: {timeunitLine(TB_TOP)}
         </text>
-        <line x1={pad} y1={36} x2={W - pad} y2={36} stroke="currentColor" strokeOpacity="0.3" strokeDasharray="2 3" />
-        <text x={pad} y={64} fontSize="10" fontWeight="600" fill="currentColor">
+        {/* tb_top's lane, at rest: a recessed rail under its dotted time line. */}
+        <rect {...lane(36)} className="fig-fx fig-well stroke-fig-generic" strokeWidth={1} strokeOpacity={0.5} />
+        <line x1={pad} y1={36} x2={W - pad} y2={36} className="stroke-fig-generic" strokeDasharray="2 3" />
+        {/* Below 640 px this name sits 2 units higher, so its 11 px text keeps clear of the wake labels under it. */}
+        <text x={pad} y={64} fontSize="10" fontWeight="600" fill="currentColor" className="max-sm:-translate-y-[2px]">
           ◆ {U_SLOW.name}: {timeunitLine(U_SLOW)}
         </text>
-        <line x1={pad} y1={86} x2={W - pad} y2={86} stroke="currentColor" strokeOpacity="0.3" strokeDasharray="2 3" />
         {showMarkers
           ? marks(fast, "f").map((m) => (
               <g key={m.key}>
-                <line x1={m.x} y1={42} x2={m.x} y2={118} stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-                <circle cx={m.x} cy={36} r={5.5} fill="rgb(6,182,212)" stroke="currentColor" />
+                {/* The leader breaks where it crosses the u_slow name's row (y 52 to 69), so it never strikes through the name. */}
+                <line x1={m.x} y1={42} x2={m.x} y2={52} className="stroke-fig-generic" strokeDasharray="3 3" />
+                <line x1={m.x} y1={69} x2={m.x} y2={118} className="stroke-fig-generic" strokeDasharray="3 3" />
+                <circle cx={m.x} cy={36} r={5.5} className="fill-fig-cyan-fill stroke-fig-cyan" strokeWidth={1.5} />
                 {m.show ? (
                   <text x={m.labelX} y={28} fontSize="9" textAnchor="middle" fill="currentColor" data-testid="tb-top-label">
                     {m.text}
@@ -610,29 +759,38 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
               </g>
             ))
           : null}
-        {showMarkers
-          ? marks(slow, "s").map((m) => (
-              <g key={m.key}>
-                <line x1={m.x} y1={93} x2={m.x} y2={118} stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
-                <path d={`M${m.x},79 L${m.x + 7},86 L${m.x},93 L${m.x - 7},86 Z`} fill="rgb(139,92,246)" stroke="currentColor" />
-                {m.show ? (
-                  <text x={m.labelX} y={74} fontSize="9" textAnchor="middle" fill="currentColor" data-testid="u-slow-label">
-                    {m.text}
-                  </text>
-                ) : null}
-              </g>
-            ))
-          : null}
-        <line x1={pad} y1={122} x2={W - pad} y2={122} stroke="currentColor" strokeOpacity="0.7" />
+        {/* The focal part: u_slow's lane, the coarse module that a finer precision elsewhere does not help, and its wakes. Its pill has the figure's strongest outline (the foreground), and its wake diamonds a cyan text-strength rim. */}
+        <g data-fig-focus="u-slow-lane">
+          <g className="fig-fx fig-fx-blur" filter={glowFilter(id)}>
+            <rect {...lane(86)} className="fig-glow-soft fill-fig-generic" stroke="none" />
+            {slowMarks.map((m) => (
+              <rect key={`g${m.key}`} x={m.x - 9} y={77} width={18} height={18} rx={9} className="fig-glow fill-fig-cyan" stroke="none" />
+            ))}
+          </g>
+          <rect {...lane(86)} className="fill-foreground/[0.06] stroke-foreground" strokeWidth={1.5} />
+          <line x1={pad} y1={86} x2={W - pad} y2={86} className="stroke-fig-generic" strokeDasharray="2 3" />
+          {slowMarks.map((m) => (
+            <g key={m.key}>
+              <line x1={m.x} y1={93} x2={m.x} y2={118} className="stroke-fig-generic" strokeDasharray="3 3" />
+              <path d={`M${m.x},79 L${m.x + 7},86 L${m.x},93 L${m.x - 7},86 Z`} className="fig-solid fill-fig-cyan stroke-fig-cyan-text" strokeWidth={1.5} />
+              {m.show ? (
+                <text x={m.labelX} y={74} fontSize="9" textAnchor="middle" fill="currentColor" data-testid="u-slow-label">
+                  {m.text}
+                </text>
+              ) : null}
+            </g>
+          ))}
+        </g>
+        <line x1={pad} y1={122} x2={W - pad} y2={122} className="stroke-fig-generic" strokeWidth={1.5} />
         {majors.map((m) => (
           <g key={m.toString()}>
-            <line x1={xOf(m)} y1={118} x2={xOf(m)} y2={126} stroke="currentColor" strokeOpacity="0.7" />
-            <text x={xOf(m)} y={138} fontSize="9.5" textAnchor="middle" fill="currentColor">
+            <line x1={xOf(m)} y1={118} x2={xOf(m)} y2={125} className="stroke-fig-generic" />
+            <text x={xOf(m)} y={136.5} fontSize="9.5" textAnchor="middle" fill="currentColor">
               {fsToDecimal(m, axisUnit)}
             </text>
           </g>
         ))}
-        <text x={W / 2} y={149} fontSize="9" textAnchor="middle" fill="currentColor" fillOpacity="0.85">
+        <text x={W / 2} y={151} fontSize="9" textAnchor="middle" fill="currentColor" fillOpacity="0.85">
           {showMarkers ? `simulation time (${axis.unit})${axis.unit !== "ns" ? ": the axis grew to fit the wake times" : ""}` : "simulation time"}
         </text>
       </svg>
@@ -758,7 +916,8 @@ function TwoModulesLab() {
               )}
             </PredictionPrompt>
           </div>
-          <div className={panel} data-testid="two-modules-axis">
+          {/* The well is no wider than its drawing (max 560 px, plus padding and border), so no empty glass sits beside it. */}
+          <div className={cn(panel, well, "max-w-[586px]")} data-testid="two-modules-axis">
             {!bothRevealed ? <p className="mb-2 text-xs text-muted-foreground">Lock in both predictions to reveal the axis scale and the wake markers.</p> : null}
             <AbsoluteAxis fast={fastWakes} slow={slowWakes} showMarkers={bothRevealed} />
             {bothRevealed ? (
@@ -797,6 +956,8 @@ function TwoModulesLab() {
 // ---------------------------------------------------------------------------
 
 function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: TimeScale; precision: TimeScale; time: bigint }) {
+  /** How much of the 420-unit drawing its scroller shows (all of it at 640 px and up; about 298 units at 390). */
+  const [shown, regionRef] = usePhoneDrawingWidth(420, 0);
   const unitFs = scaleToFs(unit);
   const precFs = scaleToFs(precision);
   const unitsSpan = Number(absFs / unitFs) + 2;
@@ -808,6 +969,7 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
     );
   }
   const W = 420;
+  const H = 150;
   const pad = 28;
   const xOfUnits = (u: number) => pad + (u / unitsSpan) * (W - 2 * pad);
   const marker = xOfUnits(ratio(absFs, unitFs));
@@ -821,18 +983,39 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
     { y: 74, name: `caller units (${formatScale(unit)})`, labelOf: (u: number) => String(u) },
   ];
   const pastMiddle = marker > W / 2;
+  /**
+   * The "now" label runs right of the cursor before the middle and left of it after. Where the scroller shows only
+   * part of the drawing (below 640 px), it goes to whichever side of the cursor keeps it inside the part shown, so
+   * it is not cut at the scroller's edge; its 11 px text is estimated at 5.4 px a character.
+   */
+  let nowAnchor: "start" | "end" = pastMiddle ? "end" : "start";
+  let nowX = marker;
+  if (shown < W) {
+    const nowWidth = `now: ${formatFsAuto(absFs)} = ${rationalToDecimal({ num: absFs, den: unitFs })} units → $time ${time.toString()}`.length * 5.4;
+    if (marker + nowWidth <= shown - 2) nowAnchor = "start";
+    else if (marker - nowWidth >= 2) nowAnchor = "end";
+    else if (nowWidth <= shown - 4) [nowAnchor, nowX] = ["end", shown - 2];
+    else [nowAnchor, nowX] = ["start", 2];
+  }
   return (
-    <ScrollRegion label="Three time rulers">
-      <svg viewBox={`0 0 ${W} 150`} role="img" aria-label={label} className="h-auto min-w-[420px] w-full max-w-[640px] text-foreground">
+    <ScrollRegion label="Three time rulers" regionRef={regionRef}>
+      {/* Below 640 px the drawing keeps the base's size (one unit per pixel at 390) and its text is set to 11 px, so the cursor, the hit bin and the "now" label stay in view. */}
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto min-w-[420px] w-full max-w-[640px] text-foreground max-sm:[&_text]:[font-size:11px]">
+        {/* The screen the rulers are drawn on. */}
+        <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={8} className="fig-fx fill-card" stroke="none" />
+        <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={8} className="fig-fx fig-well stroke-fig-generic" strokeWidth={1} />
+        {/* The rulers, the bins and the cursor sit 7 units lower than the base drew them, so the "now" label has its own band at the top, inside the screen and clear of the top row's name. */}
+        <g transform="translate(0 7)">
         {rows.map((row) => (
           <g key={row.name}>
-            <text x={pad} y={row.y - 14} fontSize="9" fill="currentColor" fillOpacity="0.85">
+            {/* Below 640 px the top row's name sits 6 units lower, so its 11 px text keeps clear of the "now" label above it. */}
+            <text x={pad} y={row.y - 14} fontSize="9" fill="currentColor" fillOpacity="0.85" className={row.y === 28 ? "max-sm:translate-y-[6px]" : undefined}>
               {row.name}
             </text>
-            <line x1={pad} y1={row.y} x2={W - pad} y2={row.y} stroke="currentColor" strokeOpacity="0.7" />
+            <line x1={pad} y1={row.y} x2={W - pad} y2={row.y} className="stroke-fig-generic" strokeWidth={1.5} />
             {Array.from({ length: unitsSpan + 1 }, (_, u) => u).map((u) => (
               <g key={u}>
-                <line x1={xOfUnits(u)} y1={row.y - 5} x2={xOfUnits(u)} y2={row.y + 5} stroke="currentColor" strokeOpacity="0.7" />
+                <line x1={xOfUnits(u)} y1={row.y - 5} x2={xOfUnits(u)} y2={row.y + 5} className="stroke-fig-generic" visibility={Math.abs(xOfUnits(u) - marker) < 0.5 ? "hidden" : undefined} />
                 {u % unitStep === 0 ? (
                   <text x={xOfUnits(u)} y={row.y + 15} fontSize="9" textAnchor="middle" fill="currentColor">
                     {row.labelOf(u)}
@@ -840,9 +1023,10 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
                 ) : null}
               </g>
             ))}
+            {/* Precision ticks: the same stroke as the unit ticks, told apart by length only. One the cursor's dot covers is hidden, not drawn underneath. */}
             {showMinor && row.y === 28
               ? Array.from({ length: unitsSpan * precTicksPerUnit }, (_, i) => i).map((i) =>
-                  i % precTicksPerUnit === 0 ? null : <line key={`m${i}`} x1={xOfUnits(i / precTicksPerUnit)} y1={row.y - 2} x2={xOfUnits(i / precTicksPerUnit)} y2={row.y + 2} stroke="currentColor" strokeOpacity="0.4" />,
+                  i % precTicksPerUnit === 0 ? null : <line key={`m${i}`} x1={xOfUnits(i / precTicksPerUnit)} y1={row.y - 2} x2={xOfUnits(i / precTicksPerUnit)} y2={row.y + 2} className="stroke-fig-generic" visibility={Math.abs(xOfUnits(i / precTicksPerUnit) - marker) < 4.75 ? "hidden" : undefined} />,
                 )
               : null}
           </g>
@@ -856,7 +1040,11 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
           const hit = BigInt(k) === time;
           return (
             <g key={`b${k}`}>
-              <rect x={x0} y={112} width={Math.max(0, x1 - x0)} height={14} fill={hit ? "rgb(16,185,129)" : "currentColor"} fillOpacity={hit ? 0.55 : k % 2 ? 0.14 : 0.06} stroke="currentColor" strokeOpacity="0.3" />
+              {hit ? (
+                <rect x={x0} y={112} width={Math.max(0, x1 - x0)} height={14} className="fill-fig-cyan-fill stroke-fig-cyan" strokeWidth={1.5} />
+              ) : (
+                <rect x={x0} y={112} width={Math.max(0, x1 - x0)} height={14} fill="currentColor" fillOpacity={k % 2 ? 0.12 : 0.05} className="stroke-fig-generic" />
+              )}
               {k % unitStep === 0 ? (
                 <text x={(x0 + x1) / 2} y={138} fontSize="9" textAnchor="middle" fill="currentColor" fontWeight={hit ? 700 : 400}>
                   {k}
@@ -865,10 +1053,14 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
             </g>
           );
         })}
-        <line x1={marker} y1={10} x2={marker} y2={128} stroke="rgb(245,158,11)" strokeWidth={2} />
-        <circle cx={marker} cy={28} r={4} fill="rgb(245,158,11)" stroke="currentColor" />
-        <circle cx={marker} cy={74} r={4} fill="rgb(245,158,11)" stroke="currentColor" />
-        <text x={marker} y={8} fontSize="9" textAnchor={pastMiddle ? "end" : "start"} fill="currentColor" fontWeight="600" data-testid="now-label">
+        {/* The cursor: now, on every ruler, in the cursor's cyan. */}
+        {/* Gaps where the cursor crosses the tick-label bands (rows at y 28 and 74, labels 15 below): the cursor never strikes through a number. */}
+        <line x1={marker} y1={10} x2={marker} y2={128} className="stroke-fig-cyan" strokeWidth={2} strokeDasharray="24 13 33 13 35" />
+        <circle cx={marker} cy={28} r={4} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
+        <circle cx={marker} cy={74} r={4} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
+        </g>
+        {/* The label's band: inside the screen's top edge at every width. Below 640 px it sits 2 units lower, so its 11 px text stays as far inside. */}
+        <text x={nowX} y={11} fontSize="9" textAnchor={nowAnchor} fill="currentColor" fontWeight="600" data-testid="now-label" className="max-sm:translate-y-[2px]">
           now: {formatFsAuto(absFs)} = {rationalToDecimal({ num: absFs, den: unitFs })} units → $time {time.toString()}
         </text>
       </svg>
@@ -883,7 +1075,7 @@ type FormatMode = "default" | "called";
 function TimeFormatControls({ mode, setMode, format, setFormat, build, showDefaults }: { mode: FormatMode; setMode: (m: FormatMode) => void; format: TimeFormat; setFormat: (f: TimeFormat) => void; build: Build; showDefaults: boolean }) {
   const def = effectiveFormat(null, build);
   return (
-    <div className={cn(panel, "space-y-2")}>
+    <div className={cn(panel, well, "space-y-2")}>
       <p className="text-label text-muted-foreground">$timeformat in force before the code runs</p>
       <SegmentedControl<FormatMode>
         label="$timeformat before the code runs"
@@ -950,6 +1142,11 @@ const INITIAL_FORMAT: TimeFormat = { units: -9, precision: 3, suffix: " ns", min
 
 function ReadTimeLab({ preset }: { preset?: string }) {
   const initial = READ_TIME_PRESETS.find((p) => p.id === preset) ?? READ_TIME_PRESETS[0];
+  /**
+   * The focal part, from the lesson's words around each embed: F2D asks the reader to watch which lines of the log
+   * change; F3A points at the time readings and their %t columns.
+   */
+  const focal: "log" | "readings" = initial.id === "f2d-printing-time" ? "log" : "readings";
   const [presetId, setPresetId] = useState<string>(initial.id);
   const [unit, setUnit] = useState<TimeScale>(CUSTOM_DEFAULT.unit);
   const [precision, setPrecision] = useState<TimeScale>(CUSTOM_DEFAULT.precision);
@@ -1123,7 +1320,7 @@ function ReadTimeLab({ preset }: { preset?: string }) {
             <ScaleSelect label="Caller's time precision" value={precision} onChange={setPrecision} />
             <DelayField label="Delay sequence" value={delaysText} onChange={setDelaysText} invalid={delaysInvalid} errorId={errorId} onEditing={setEditingDelays} />
             <label className={cn(checkLabelClass, "self-end")}>
-              <input type="checkbox" checked={customTimescale} onChange={(e) => setCustomTimescale(e.target.checked)} className="size-5 shrink-0 accent-cyan-500" />
+              <input type="checkbox" checked={customTimescale} onChange={(e) => setCustomTimescale(e.target.checked)} className="size-5 shrink-0 accent-primary" />
               the build has a `timescale with this precision
             </label>
           </>
@@ -1139,7 +1336,7 @@ function ReadTimeLab({ preset }: { preset?: string }) {
       {!snapshot && trace.errors.length ? <CodeTrace label="The code, which cannot run" lines={code} /> : null}
 
       {!current && delayTokens.length === 0 ? (
-        <p className={cn(panel, "text-sm text-muted-foreground")} data-testid="empty-delays">
+        <p className={cn(panel, quiet, "text-sm text-muted-foreground")} data-testid="empty-delays">
           Type at least one delay above, such as <code className={mono}>#1.55</code>, to give the code something to run.
         </p>
       ) : null}
@@ -1212,15 +1409,15 @@ function ReadTimeLab({ preset }: { preset?: string }) {
           ) : null}
 
           {isRevealed(idx) ? (
-            <div className="space-y-3 rounded-xl border border-emerald-500/40 bg-emerald-500/[0.05] p-4" data-testid="read-time-reveal">
+            <div className={cn("space-y-3 rounded-xl border p-4", quiet)} data-testid="read-time-reveal">
               <>
                 <h4 ref={revealHeading} tabIndex={-1} data-testid="reveal-heading" className="text-sm font-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <span className="mr-2 rounded bg-emerald-500/20 px-1.5 py-0.5 text-label text-emerald-800 dark:text-emerald-200">Moment {idx + 1}</span>
+                  <span className="mr-2 rounded bg-muted px-1.5 py-0.5 text-label text-foreground">Moment {idx + 1}</span>
                   {/* The question the verdict below answers, even after the %t argument is toggled. */}
                   {questionFor(snapshot, answer?.asked ?? askedNow)}
                 </h4>
                 {answer?.optionId ? (
-                  <p className={cn("text-sm", answer.correct ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+                  <p className={cn("text-sm", answer.correct ? okText : errorText)}>
                     <strong>{answer.correct ? "Correct." : "Not quite. "}</strong>
                     {answer.correct ? null : answer.feedback}
                   </p>
@@ -1253,7 +1450,7 @@ function ReadTimeLab({ preset }: { preset?: string }) {
                   </div>
                 ) : null}
                 {snapshot.notes.length ? (
-                  <ul className="space-y-1 rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-100" aria-label="Notes on this run" data-testid="run-notes">
+                  <ul className={cn("space-y-1 rounded-lg border px-3 py-2 text-xs text-foreground", quiet)} aria-label="Notes on this run" data-testid="run-notes">
                     {snapshot.notes.map((n, i) => (
                       <li key={i}>{n}</li>
                     ))}
@@ -1275,7 +1472,7 @@ function ReadTimeLab({ preset }: { preset?: string }) {
             </div>
           ) : null}
 
-          <ScrollRegion label="Time readings of every moment">
+          <ScrollRegion label="Time readings of every moment" className={cn(tableFrame, focal === "readings" ? focalQuiet : quiet)} focus={focal === "readings" ? "time-readings" : undefined}>
             <table className="w-full min-w-[560px] text-left text-xs">
               <caption className="sr-only">Every moment with its time readings, %t shown without its padding; moments you have not predicted yet are hidden</caption>
               <thead className="text-label text-muted-foreground">
@@ -1299,7 +1496,7 @@ function ReadTimeLab({ preset }: { preset?: string }) {
                   const fmt = effectiveFormat(s.format, build);
                   const t = (which: "time" | "realtime") => (fmt ? formatPercentT(argumentFs(s.readings, which, s.unit), fmt, true) : "tool-dependent");
                   return (
-                    <tr key={i} aria-current={i === idx ? "true" : undefined} className={cn("border-t border-border/50", i === idx && "bg-cyan-500/10")}>
+                    <tr key={i} aria-current={i === idx ? "true" : undefined} className={cn("border-t border-border/50", i === idx && "bg-fig-cyan-fill")}>
                       <td className="py-1 pr-2">
                         {i === idx ? <span aria-hidden>▶ </span> : null}
                         {i + 1}
@@ -1363,9 +1560,9 @@ function ReadTimeLab({ preset }: { preset?: string }) {
                 : "%t of $time and %t of $realtime print the same text here, so there is nothing to toggle: every %t line runs at a whole number of the caller's units, or its format's digits hide the fraction."}
             </p>
           ) : null}
-          <figure className="overflow-hidden rounded-xl border border-border/70 bg-code-surface text-code-foreground">
-            <figcaption className="border-b border-code-border px-3 py-2 text-label text-code-muted">Log, as the code prints it</figcaption>
-            <pre role="region" tabIndex={0} aria-label="Printed log" className={cn("overflow-x-auto p-3 text-xs leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", mono)}>
+          <figure className="relative rounded-xl border border-border/70 bg-code-surface text-code-foreground">
+            <figcaption className="relative border-b border-code-border px-3 py-2 text-label text-code-muted">Log, as the code prints it</figcaption>
+            <pre role="region" tabIndex={0} aria-label="Printed log" className={cn("relative overflow-x-auto p-3 text-xs leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", mono)}>
               {trace.lines.map((l, i) =>
                 isRevealed(l.momentIndex) ? (
                   <div key={i}>
@@ -1379,9 +1576,11 @@ function ReadTimeLab({ preset }: { preset?: string }) {
                 ),
               )}
             </pre>
+            {/* The focal part in F2D: the outline, ring, raise and glow are on a plain div 5 px outside the figure's own box (its inside is clear, so nothing on the screen is covered). It is the figure's last child, so the figcaption stays first. */}
+            {focal === "log" ? <div className={cn("pointer-events-none absolute -inset-[5px] rounded-[16px] border", focalScreen)} data-fig-focus="log" /> : null}
           </figure>
           {trace.lines.some((l) => l.toolDependent && isRevealed(l.momentIndex)) ? (
-            <p className="text-xs text-amber-900 dark:text-amber-100">
+            <p className="text-xs text-foreground">
               ⟨tool-dependent⟩: no $timeformat was called and the source has no `timescale, so Table 20-3 gives no default units. Call $timeformat once at time 0.
             </p>
           ) : null}
@@ -1429,6 +1628,12 @@ function WhichUnitLab() {
   const includeReset = order.includes("reset");
   const files = useMemo(() => order.map((id) => WHICH_UNIT_FILES.find((f) => f.id === id)).filter((f): f is SourceFile => Boolean(f)), [order]);
   const resolution = useMemo(() => resolveTimeScopes(files, grouping), [files, grouping]);
+  /**
+   * With some elements specified and some not, the rose mixed-specification error below names every element that lacks
+   * a unit or a precision as its cause, so those missing cells take the error text hue; otherwise they stay muted.
+   */
+  const mixedSpecification = resolution.elements.some((e) => e.specified) && resolution.elements.some((e) => !e.specified);
+  const missingCell = mixedSpecification ? errorText : "text-muted-foreground";
   const [attempt, setAttempt] = useState(0);
   const resetKey = `${attempt}|${order.join(",")}|${grouping}`;
   const options = useMemo(() => toPredictionOptions(whichUnitOptions(resolution), resetKey), [resolution, resetKey]);
@@ -1472,11 +1677,11 @@ function WhichUnitLab() {
           ]}
         />
         <label className={checkLabelClass}>
-          <input type="checkbox" checked={includeReset} onChange={(e) => toggleReset(e.target.checked)} className="size-5 shrink-0 accent-cyan-500" />
+          <input type="checkbox" checked={includeReset} onChange={(e) => toggleReset(e.target.checked)} className="size-5 shrink-0 accent-primary" />
           include a `resetall file
         </label>
         <label className={checkLabelClass}>
-          <input type="checkbox" checked={includeCu} onChange={(e) => toggleCu(e.target.checked)} className="size-5 shrink-0 accent-cyan-500" />
+          <input type="checkbox" checked={includeCu} onChange={(e) => toggleCu(e.target.checked)} className="size-5 shrink-0 accent-primary" />
           include a compilation-unit timeunit (kept first: §3.14.2.2)
         </label>
       </div>
@@ -1502,7 +1707,7 @@ function WhichUnitLab() {
       {revealed ? (
         <div className="space-y-3" data-testid="which-unit-reveal">
           <RevealHeading>The unit of every design element</RevealHeading>
-          <ScrollRegion label="Resolved unit and precision of every design element">
+          <ScrollRegion label="Resolved unit and precision of every design element" className={cn(tableFrame, focalQuiet)} focus="resolved-units">
             <table className="w-full min-w-[640px] text-left text-xs">
               <caption className="sr-only">Resolved unit and precision of every design element</caption>
               <thead className="text-label text-muted-foreground">
@@ -1516,13 +1721,13 @@ function WhichUnitLab() {
               </thead>
               <tbody>
                 {resolution.elements.map((e) => (
-                  <tr key={e.id} aria-current={e.path === "b" ? "true" : undefined} className={cn("border-t border-border/50 align-top", e.path === "b" && "bg-cyan-500/10")}>
+                  <tr key={e.id} aria-current={e.path === "b" ? "true" : undefined} className={cn("border-t border-border/50 align-top", e.path === "b" && "bg-fig-cyan-fill")}>
                     <td className={cn("py-1 pr-2", mono)}>
                       {e.path === "b" ? <span aria-hidden>▶ </span> : null}
                       {e.elementKind} {e.path}
                     </td>
-                    <td className={cn("py-1 pr-2", mono, !e.unit && "text-amber-800 dark:text-amber-200")}>{scaleText(e.unit)}</td>
-                    <td className={cn("py-1 pr-2", mono, !e.precision && "text-amber-800 dark:text-amber-200")}>{scaleText(e.precision)}</td>
+                    <td className={cn("py-1 pr-2", mono, !e.unit && missingCell)}>{scaleText(e.unit)}</td>
+                    <td className={cn("py-1 pr-2", mono, !e.precision && missingCell)}>{scaleText(e.precision)}</td>
                     <td className="py-1 pr-2">
                       <div>unit: {PRECEDENCE_TEXT[e.unitRule]}</div>
                       <div className="text-muted-foreground">{e.unitSource}</div>
@@ -1542,14 +1747,14 @@ function WhichUnitLab() {
           {resolution.errors.length ? (
             <ul className="space-y-1" aria-label="Errors">
               {resolution.errors.map((err, i) => (
-                <li key={i} className="rounded-lg border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-sm text-rose-900 dark:text-rose-100">
+                <li key={i} className={cn("rounded-lg border px-3 py-2 text-sm text-foreground", errorLook)}>
                   <span aria-hidden>✕ </span>
                   {err.message} <span className="text-xs">({err.clause}: {err.toolNote})</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-emerald-800 dark:text-emerald-200">
+            <p className={cn("text-sm", okText)}>
               <span aria-hidden>✓ </span>No mixed specification: every design element has a unit and a precision (§3.14.2.3).
             </p>
           )}
@@ -1620,8 +1825,8 @@ function GlobalPrecisionLab() {
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
         <CodeTrace label="tb.sv (timeunit and timeprecision, no `timescale)" lines={(tbFile?.code ?? []).map((text) => ({ text }))} />
         <div className="space-y-2">
-          <label className={cn(panel, "flex cursor-pointer items-start gap-2 text-sm text-foreground")}>
-            <input type="checkbox" checked={withVendor} onChange={(e) => setWithVendor(e.target.checked)} className="mt-px size-5 shrink-0 accent-cyan-500" />
+          <label className={cn(controlPanel, "flex cursor-pointer items-start gap-2 text-sm text-foreground")}>
+            <input type="checkbox" checked={withVendor} onChange={(e) => setWithVendor(e.target.checked)} className="mt-px size-5 shrink-0 accent-primary" />
             <span>
               Add <code className={mono}>vendor_model.sv</code>, compiled under <code className={mono}>`timescale 1ns/1fs</code>. slow_gen and tb_top keep their own timeunit and timeprecision; vendor_model takes both from the directive.
             </span>
@@ -1664,7 +1869,7 @@ function GlobalPrecisionLab() {
       {revealed && unitsRevealed ? (
         <div className="space-y-2" data-testid="global-precision-reveal">
           <RevealHeading testId="comparison-heading">{vendorRevealed ? "What the vendor model changes" : "The design without the vendor model"}</RevealHeading>
-          <ScrollRegion label={vendorRevealed ? "What the vendor model changes" : "The design without the vendor model"}>
+          <ScrollRegion label={vendorRevealed ? "What the vendor model changes" : "The design without the vendor model"} className={cn(tableFrame, focalQuiet)} focus="comparison">
             <table className="w-full min-w-[520px] text-left text-xs">
               <caption className="sr-only">{vendorRevealed ? "What the vendor model changes" : "The design without the vendor model"}</caption>
               <thead className="text-label text-muted-foreground">
@@ -1689,7 +1894,7 @@ function GlobalPrecisionLab() {
                     {vendorRevealed ? (
                       <>
                         <td className={cn("py-1 pr-2", mono, withVendor && "font-semibold")}>{r.after}</td>
-                        <td className="py-1 pr-2">{r.before === r.after ? <span className="text-emerald-800 dark:text-emerald-200">unchanged</span> : <span className="text-amber-900 dark:text-amber-100">▲ changed</span>}</td>
+                        <td className="py-1 pr-2">{r.before === r.after ? <span className="text-muted-foreground">unchanged</span> : <span className="text-foreground">▲ changed</span>}</td>
                       </>
                     ) : null}
                   </tr>
@@ -1724,11 +1929,11 @@ function GlobalPrecisionLab() {
 const SCOPE_ORDER = ["caller", "boundary", "callee", "log"] as const;
 
 const CHIP_CAPTION_CLASS: Readonly<Record<UnitState, string>> = {
-  tagged: "text-amber-900 dark:text-amber-100",
-  count: "text-amber-900 dark:text-amber-100",
-  dropped: "text-rose-800 dark:text-rose-200",
+  tagged: "text-fig-indigo-text",
+  count: "text-fig-indigo-text",
+  dropped: "text-fig-rose-text",
   "never-had": "text-muted-foreground",
-  "resolved-time": "text-emerald-800 dark:text-emerald-200",
+  "resolved-time": "text-fig-emerald-text",
 };
 
 const codeOnly = (text: string) => text.replace(/\s*\/\/.*$/, "").trim();
@@ -1858,7 +2063,7 @@ function CrossScopeLab() {
             {stepNumber + 1}/{trace.steps.length}
           </span>
         </div>
-        <ScrollRegion label="The value moving through the scopes" className={panel}>
+        <ScrollRegion label="The value moving through the scopes" className={cn(panel, well)}>
           <p className="sr-only" data-testid="lane-state">
             Now in {lanes[laneIndex].title}: {unitSentence(step)}.
           </p>
@@ -1869,8 +2074,8 @@ function CrossScopeLab() {
                   key={lane.id}
                   className={cn(
                     "min-h-[110px] rounded-lg border p-2 text-label",
-                    lane.id === "boundary" ? "border-dashed border-border" : "border-border/70",
-                    i === laneIndex ? "bg-cyan-500/10 text-foreground" : "text-muted-foreground",
+                    lane.id === "boundary" ? "border-dashed" : null,
+                    i === laneIndex ? "border-fig-cyan bg-fig-cyan-fill text-foreground" : cn(quiet, "text-muted-foreground"),
                   )}
                 >
                   {lane.title}
@@ -1884,7 +2089,7 @@ function CrossScopeLab() {
               className={cn("pointer-events-none absolute top-11 w-1/4 px-2", reduced ? "" : "transition-[left] duration-300 motion-reduce:transition-none")}
               style={{ left: `${laneIndex * 25}%` }}
             >
-              <div className="mx-auto w-fit max-w-full rounded-lg border border-amber-500/70 bg-amber-500/15 px-2 py-1 text-center">
+              <div className={cn("mx-auto w-fit max-w-full rounded-lg border px-2 py-1 text-center", focalValue)} data-fig-focus="crossing-value">
                 <div className={cn("text-sm font-semibold text-foreground", mono)}>{step.value}</div>
                 <div className={cn("text-xs", CHIP_CAPTION_CLASS[step.unitState])}>
                   {step.unitState === "dropped" && step.lostTag ? (
@@ -1977,7 +2182,7 @@ function CrossScopeLab() {
                           aria-pressed={pressed}
                           aria-label={`Suspect line: ${row.code}`}
                           aria-describedby={pressed ? suspectVerdictId : undefined}
-                          className={cn(buttonClass, "w-full justify-between gap-3", pressed && "border-amber-500 bg-amber-500/15")}
+                          className={cn(buttonClass, "w-full justify-between gap-3", pressed && pressedClass)}
                         >
                           <span className="min-w-0">
                             <span className="block text-xs font-normal text-muted-foreground">
@@ -1999,7 +2204,7 @@ function CrossScopeLab() {
                     data-testid="suspect-verdict"
                     className={cn(
                       "space-y-1 rounded-lg border p-3 text-sm",
-                      suspect.verdict === "culprit" ? "border-emerald-500/50 bg-emerald-500/10" : suspect.verdict === "contributes" ? "border-amber-500/50 bg-amber-500/10" : "border-rose-500/50 bg-rose-500/10",
+                      suspect.verdict === "culprit" ? okLook : suspect.verdict === "contributes" ? quiet : errorLook,
                     )}
                   >
                     <p className="font-semibold text-foreground">
@@ -2038,7 +2243,7 @@ function CrossScopeLab() {
                             setLastAction("fix");
                           }}
                           aria-pressed={fixId === f.id}
-                          className={cn(buttonClass, "flex-wrap justify-between gap-2", fixId === f.id && "border-cyan-500 bg-cyan-500/10")}
+                          className={cn(buttonClass, "flex-wrap justify-between gap-2", fixId === f.id && pressedClass)}
                         >
                           <span className="min-w-0">{f.label}</span>
                           {fixId === f.id ? <span className="shrink-0 text-label text-muted-foreground">Chosen</span> : null}
@@ -2046,7 +2251,7 @@ function CrossScopeLab() {
                       ))}
                     </div>
                     {fix ? (
-                      <div data-testid="fix-verdict" className={cn("space-y-2 rounded-lg border p-3 text-sm", fix.robust ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10")}>
+                      <div data-testid="fix-verdict" className={cn("space-y-2 rounded-lg border p-3 text-sm", fix.robust ? okLook : fix.correctHere ? quiet : errorLook)}>
                         <p className="font-semibold text-foreground">Chosen fix: {fix.label}</p>
                         <pre role="region" tabIndex={0} aria-label="Code of this fix" className={cn("overflow-x-auto rounded bg-code-surface p-2 text-xs text-code-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", mono)}>{fix.code}</pre>
                         <table className="w-full text-left text-xs">
@@ -2063,7 +2268,7 @@ function CrossScopeLab() {
                               <tr key={formatScale(r.callerUnit)} className="border-t border-border/50">
                                 <td className="py-1 pr-2">{formatScale(r.callerUnit)}</td>
                                 <td className="py-1 pr-2">{r.wake}</td>
-                                <td className={cn("py-1 pr-2", r.ok ? "text-emerald-800 dark:text-emerald-200" : "text-rose-800 dark:text-rose-200")}>{r.ok ? "✓" : "✕"}</td>
+                                <td className={cn("py-1 pr-2", r.ok ? okText : errorText)}>{r.ok ? "✓" : "✕"}</td>
                               </tr>
                             ))}
                           </tbody>

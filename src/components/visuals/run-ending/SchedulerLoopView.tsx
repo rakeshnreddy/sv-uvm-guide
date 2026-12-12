@@ -49,31 +49,47 @@ const READOUT = cn("border-border bg-card", QUIET_BODY, AT_REST);
 
 /**
  * The step's kind, at rest height so the figure's focal part stays the only raised one. Cyan for a step that runs
- * (active), rose for a disable (error), the caution hue for the model horizon (a limit of the model, not an end).
+ * (active), rose for a disable and for the last step of a zero-delay loop, where time stops (error); the model horizon
+ * is a limit of the model, not an end and not a caution: a neutral glass note (no role) with a soft outline.
  */
 const KIND_CHIP: Record<"default" | "kill" | "horizon", string> = {
   default:
     "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] text-fig-cyan-text shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
   kill: "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] text-fig-rose-text shadow-[inset_0_0_0_1px_hsl(var(--fig-rose)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
-  horizon:
-    "bg-warning-subtle text-warning shadow-[inset_0_0_0_1px_hsl(var(--warning)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  horizon: cn(
+    QUIET_BODY,
+    "text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  ),
 };
 /** A scheduler choice or a model assumption: a caution tag (the amber family of the visual language), flat. */
 const CAVEAT_TAG = "bg-warning-subtle text-warning";
 /** Where the step runs: a neutral glass tag that holds its own text, with a soft outline. */
 const WHERE_TAG = cn("border-border/70", QUIET_BODY, "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]");
 
-/** How the run ended, a state at rest: emerald ended through $finish (ok), the info hue ended by itself, caution not ended. */
-const ENDING_TONE: Record<"emerald" | "sky" | "amber", string> = {
+/**
+ * How the run ended, a state at rest (40%, flat), always over bg-card so the amber prediction card never shows through:
+ * emerald ended through $finish (ok), rose time stopped by a zero-delay loop (error), the caution hue suspended by
+ * $stop. A run that ended by itself (nothing left booked) or is still running at the model horizon is a neutral note
+ * (neutral glass, no hue), so the focal part stays the one lit part.
+ */
+const ENDING_TONE: Record<"emerald" | "rose" | "neutral" | "amber", string> = {
   emerald:
     "border-fig-emerald bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]",
-  sky: "border-info bg-[linear-gradient(180deg,hsl(var(--info)/0.12),hsl(var(--info)/0.06))]",
+  rose: "border-fig-rose bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  neutral: cn("border-border", QUIET_BODY),
   amber: "border-warning bg-[linear-gradient(180deg,hsl(var(--warning)/0.12),hsl(var(--warning)/0.06))]",
 };
+const ENDING_TONE_OF: Record<SimResult["outcome"]["kind"], keyof typeof ENDING_TONE> = {
+  finish: "emerald",
+  "zero-delay-loop": "rose",
+  stop: "amber",
+  quiet: "neutral",
+  horizon: "neutral",
+};
 
-/** The flowchart's tray: a recessed, opaque well with the secondary neutral as its border. */
+/** The flowchart's tray: a recessed, opaque well; its border is the parts' own hairline, never brighter than a part's rim. */
 const TRAY =
-  "border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
 /** A loop box at rest: neutral glass (no role) with a soft outline, the box holds its own text. */
 const BOX_REST = cn("border-border bg-card", QUIET_BODY, AT_REST);
 /** The decision box keeps its dashed outline (its non-colour cue) in the secondary neutral, so the dashes read at rest. */
@@ -108,10 +124,12 @@ export function RevealSignal({ onReveal }: { onReveal: (revealed: boolean) => vo
 /** What happened and why at one step, with badges that never call a suspended or stuck run "ended". */
 export function RunNarration({ step, result }: { step: TraceStep; result: SimResult }) {
   const badges = runStepBadges(step, result.outcome, result);
+  // The last step of a zero-delay loop ("Time stopped") is an error, drawn like a disable.
+  const tone = step.kind === "end" && result.outcome.kind === "zero-delay-loop" ? "kill" : badges.tone;
   return (
     <div aria-live="polite" className={cn("rounded-xl border border-border bg-card p-4", AT_REST)}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className={cn("rounded px-1.5 py-0.5 font-bold", KIND_CHIP[badges.tone])}>{badges.kind}</span>
+        <span className={cn("rounded px-1.5 py-0.5 font-bold", KIND_CHIP[tone])}>{badges.kind}</span>
         <span className={cn("rounded border px-1.5 py-0.5 text-muted-foreground", WHERE_TAG)}>{badges.where}</span>
         {badges.choice ? <span className={cn("rounded px-1.5 py-0.5", CAVEAT_TAG)}>{badges.choice}</span> : null}
         {badges.assumption ? <span className={cn("rounded px-1.5 py-0.5", CAVEAT_TAG)}>Model assumption</span> : null}
@@ -165,11 +183,10 @@ export function RunLog({ step, result, prepared, index }: { step: TraceStep; res
 
 /** How the run ended: shown only at the last step. */
 export function EndingPanel({ result }: { result: SimResult }) {
-  const tone = result.outcome.kind === "finish" ? "emerald" : result.outcome.kind === "quiet" ? "sky" : "amber";
   return (
     <section
       aria-label="How the run ended"
-      className={cn("rounded-xl border bg-card p-4 text-sm", ENDING_TONE[tone], AT_REST)}
+      className={cn("rounded-xl border bg-card p-4 text-sm", ENDING_TONE[ENDING_TONE_OF[result.outcome.kind]], AT_REST)}
     >
       <p className="font-semibold text-foreground">{endingHeadline(result)}</p>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">

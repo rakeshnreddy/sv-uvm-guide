@@ -179,3 +179,49 @@ Each from an unmodified run after the last edit to the component (`--base 196de7
   default height.
 - The capture tool's states after a timed Play land on different steps before and after, so their heights were not
   compared; the 36 end states were compared instead.
+
+### Closing stage (2026-12-11)
+
+`RunEndingExplorer.tsx` was not edited in the closing stage. Its endings, narration and the F3A loop view are drawn by
+the shared `SchedulerLoopView` part, changed in `e833132f` (rulings T7, T8 and T9; see that part's closing section).
+
+- **T12 (W11).** No change, as ruled: the lanes' focal part stays `ProcessLanes`' dashed cursor. At 390 it is still
+  outside the visible part of the lanes scroller in later steps, and at 1440 it is the thin dashed line at the axis'
+  end beside full-strength bars (seen again in the F2E end states). A lane focal hook is a request for the owner of
+  `ForkJoinVisualizer.tsx`, with the opaque base request (S1, S8).
+- **T1.** G14 on F2E @630 ("first drawing pixels 0.00% changed", the drawing is the unchanged `ProcessLanes`): recorded
+  under S1, not chased.
+- **T3.** The G14 REVIEW notes on F2D @558 ("No drawing isolated in the default state or after the first reveal",
+  1440, both themes): accepted under S1.
+- **What the shared part's change shows here.** F2E @630: "$finish deleted" now ends on the neutral horizon panel with
+  a neutral "Model horizon" chip, "zero-delay wait loop" on the rose panel with a rose "Time stopped" chip; "normal
+  run" and "run hangs on a wait that never completes" stay emerald. F2D @558: the `$finish`, `$fatal` and `$error`
+  endings stay emerald and the `$stop` ending stays caution (not ruled; see the part's Unresolved).
+
+**Heights** (scratch script, `VisualFrame` section height; dark equal to light). Default: F2D @558 1358 / 928, F2E @630
+2233 / 1727, F3A @603 1277 / 975 (390 / 1440), each equal to its reserve in `lazy-mdx-interactives.ts`. End states:
+F2E @630 at 390 3538.88, 3827, 3783.13, 3981.5 and at 1440 2608, 2718, 2698.38, 2808.5 (normal, hang, `$finish`
+deleted, zero-delay); F2D @558 `$stop` 3045.75 and 2031.52: equal, to the rounding, to the batch's BEFORE and AFTER
+readings of the same states (`before/extra/` and `after/extra/heights.json`).
+
+**Looked at** (`test-results/design-previews/batch-6/RunEndingExplorer/close/`, not committed): the default of F2D
+@558 and F2E @630, the four F2E endings and the F2D `$stop` ending, at 390 and 1440 in both themes, with crops of the
+ending panel and the narration (the light 390 crop of the `$stop` panel was not written; the whole frame was looked
+at instead). The F3A @603 states are under `batch-6/SchedulerLoopView/close/`.
+
+**Unit tests and lint.** `RunEndingExplorer.test.tsx`, `lazy-mdx-heights.test.ts` and `a11y-phase0.test.tsx`: 52 of
+52 pass. `eslint --max-warnings 0` on `RunEndingExplorer.tsx` and `SchedulerLoopView.tsx`: exit 0. `npx tsc --noEmit
+-p .`: exit 0, no output.
+
+**Gate** (`node scripts/figure-gates.cjs <lesson> --base 196de72c7eb51089720bba50e128d9bded559731 --url
+http://127.0.0.1:3210 --only RunEndingExplorer@<line>`, each through `scripts/browser-slot.sh`, after the last source
+edit `e833132f`):
+
+| Embed | Gate, last line | Notes |
+|---|---|---|
+| F2D @558 | `PASS — every required gate passed` | G5 0 texts and 0 marks, G17 0 views (the gate never sees the nested lanes); two G14 REVIEW notes (T3). The first try ended `FAIL — 9 of 11 gates failed` with a partial JSON (a measurement that did not complete, load average about 25); the retry, from an unmodified run, passed. |
+| F2E @630 | `FAIL — 1 of 11 gates failed` | G14 first drawing pixels 0.00% changed (floor 5.5%), `ProcessLanes` (T1, S1); G5 68 texts (min 6.07:1), 28 marks (min 3.40:1); G17 8 views. |
+| F3A @603 | `PASS — every required gate passed` | G5 140 texts (min 5.51:1), 24 marks (min 4.07:1); G17 8 views (the box executing now). |
+
+Each result equals the wrap job's record gate for gate and number for number. The gate reaches no ending, so the
+ending panels changed in this stage are measured by no gate; they were looked at instead.

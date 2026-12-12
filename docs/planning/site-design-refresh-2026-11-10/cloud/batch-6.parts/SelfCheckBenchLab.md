@@ -205,3 +205,83 @@ brings them back to the reserved heights.
 - Unit tests after the last edit: `tests/components/SelfCheckBenchLab.test.tsx`, `tests/lib/block-diagram-overlap.test.ts`,
   `tests/components/lazy-mdx-heights.test.ts`: 126 of 126 pass (3 files). eslint on the component: clean.
 - `npx tsc --noEmit -p .`: exit 0, 0 errors (run once, before the two class-only fixes).
+
+### Closing stage (2026-12-11)
+
+The lead's rulings T13 and T15 (cloud/batch-6.md, "Lead's decision"), carried out on `figures/batch-6`. Files changed:
+`src/components/visuals/SelfCheckBenchLab.tsx` and its test `tests/components/SelfCheckBenchLab.test.tsx` (commit
+`bc9b7f0e`). No lesson, kit, gate, exceptions or baseline file was edited. Class changes only: no word, attribute, size,
+spacing, text size, weight or border width changed.
+
+- **T13 (W12), @722: the case card rests; the symptom log is the one rose-lit part.** The case card used `roseRest`, a
+  full-strength 1 px `border-fig-rose` over the rose body at 40%. It now has its own constant `caseCard`: the rose body
+  at 40% as before, the lit rim and soft shadow, and the soft hairline `border-border` instead of the rose outline. A
+  rose outline at 40% was not used: the gate counts a `border-fig-*` outline as a figure mark with a 3:1 floor, and rose
+  at 40% over white is about 2:1 by calculation (not measured). The dead clock, the escape note and a rejected fix's
+  grade box keep `roseRest` (parts in the error state, S3). Looked at @722's default at 390 and 1440, both themes, with
+  a crop of the case card and the log: the log, with its rose outline, ring and glow, is the only rose-outlined part;
+  the case card reads as a quiet card with a faint rose tint.
+- **T15, W30: no amber text on a rose body.** The BUG=1 grade line's △ outcomes ("caught, but the run never ends",
+  "caught, but $stop leaves the run suspended", "run hung, BUG=1 never exercised") were `text-fig-amber-text`; they are `text-foreground`. ✓ stays emerald text
+  and ✕ rose text. Looked at case 7 with "Add $stop; after report()" rerun (the rose grade box of a rejected fix) at 390
+  and 1440, both themes.
+- **T15, W31: one look for action buttons.** "Reveal the runs" (was solid amber), "Rerun with this fix" (was
+  `bg-cyan-700`) and "Next case" (was `bg-emerald-700`) share one plain-string constant, `actionButton`: the filled
+  `bg-primary` button with `text-primary-foreground`, `h-10 px-4 text-sm font-semibold`, `transition-opacity
+  hover:opacity-90`, the focus ring and the disabled pair (`disabled:cursor-not-allowed disabled:opacity-40`), the
+  classes of `SchedulerLoopView`'s "Jump to the next time slot" plus the disabled pair. Each keeps its `h-10` (none had
+  `min-h-10`); "Rerun with this fix" keeps its `mt-3`. The two hold-check checkboxes (step mode and the full matrix) are
+  `accent-primary` (were `accent-cyan-500`). Literal palette tokens in the file: 27 at the batch head, 17 now.
+  - Left as they were: the fix-choice radios (`accent-cyan-500`) together with the picked-fix card (`border-cyan-500
+    bg-cyan-500/10`), so a radio and its card keep one hue (the ruling names checkboxes); the folded prediction line
+    (the kit card's amber look); the suspect buttons and the log text on the dark code screen; kit buttons (S8).
+  - S9: the a11y source test reads only "Reveal without predicting" buttons; the lab's one (`GatedPrompt`) is
+    unchanged and keeps `min-h-10` in its class string.
+  - Test: "the next-case button meets AA contrast: white on emerald-700" checked `bg-emerald-700`; it now checks that
+    "Next case" is the filled primary button (`bg-primary`, `text-primary-foreground`, `h-10`) with no figure hue.
+
+**Proof (words and behaviour).** The batch's jsdom harness, copied to `test-results/proof-close-small/selfcheck/`
+(git-ignored) with the batch-head file (`a70381fc`) on the left and the final file on the right: 5,296 compared states
+(4,374 seeded, 395 clinic, 207 matrix, 320 step), **0 differences**; its 4 tests pass. Vitest then exited 1 on an
+unhandled worker RPC timeout ("Timeout calling onTaskUpdate") after the tests had passed, on a loaded machine. Check of
+the check: with the harness's altered phrases on the left, 200 of 2,380 states differ.
+
+**Heights.** Default, from the closing captures (both themes equal), against the reserve (390 / 1440): @375 1626 /
+2602.09, @512 687 / 599, @722 1463 / 1205, @1497 872 / 728, each equal to it (2602.09 is the 1440 reading of a 2602
+reserve). The changes are class swaps of colour, accent, transition and disabled styles, so no operated state was walked
+for heights; operated states captured: @512 revealed 877 (390) and 705 (1440), @1497 with the hold check on 1880 and
+1369, @722 case 1 accepted 2123 and 1605, case 7 with `$stop` rejected 2157 and 1661, both themes equal.
+
+**Unit tests and lint.** `tests/components/SelfCheckBenchLab.test.tsx` 81 of 81 after the test change, with
+`tests/components/a11y-phase0.test.tsx` and `tests/components/lazy-mdx-heights.test.ts` passing. eslint clean on the
+file and its test. On the final files: the five test files together, 157 of 157; `npx tsc --noEmit -p .`, 0 errors.
+
+**Gates** (unmodified `--only` runs after the last edit, base `196de72c`, through `scripts/browser-slot.sh`):
+
+| Embed | Result | Notes |
+| --- | --- | --- |
+| @375 | PASS, every required gate (second run) | G5: 24 texts (min 5.99:1), 8 marks (min 4.26:1); G14 (2 views) and G17 (6 views) 0 findings |
+| @512 | PASS, every required gate | G5: 32 texts (min 6.01:1), 4 marks (min 6.56:1); G17 16 views; two G14 REVIEW notes (1440, both themes) |
+| @722 | PASS, every required gate | G5: 52 texts (min 6.57:1), 12 marks (min 3.81:1); G14 and G17 (16 views) 0 findings |
+| @1497 | FAIL, 1 of 11 (G5) | G5: 48 texts (min 6.01:1), 4 marks (min 6.56:1), 0 below floor, 6 unmeasured: the kit `MutationMatrix` headers of columns 3 to 5 behind the kit's scroller at 390, both themes; G17 16 views; two G14 REVIEW notes |
+
+@1497's failure and the G14 REVIEW notes ("No drawing isolated in the default state or after the first reveal") are the
+batch's results, under the rulings T2 and T3. @375's first run failed G2 with one difference ("light initial:
+interactive SelfCheckBenchLab #2 figure text or aria changed"; the batch's run and an earlier run today passed). A scratch
+script then read the gate's own words function (strings and aria of every embed) on the F2E page at 1440 in both themes,
+twice, and compared it with the saved base capture: 13 embeds each time, 0 differences. The unmodified second run
+passed G2 (0 differences) and every other gate. Reports (head `d009ee2c`, not committed):
+`test-results/design-previews/codex/F2E_First_Self_Checking_Testbench/*.only-8.json`, `only-12`, `only-17` and
+`only-25.partial.json`.
+
+**Looked at** (`test-results/design-previews/batch-6/SelfCheckBenchLab/close/`, not committed; 390 and 1440, both
+themes): every embed's default; @722's case card and log (crop); @512's "Reveal the runs" (crop) and the revealed plan
+matrix; @1497 revealed with the hold question revealed and the check ticked, with a crop of the checkbox; @722 with
+case 1's culprit selected ("Rerun with this fix" disabled, crop), case 1's fix accepted with "Next case" (crop), and
+case 7 with `$stop` rejected (crop of the grade box).
+
+**Unresolved.**
+
+- The fix-choice radios and the picked-fix card keep their literal cyan (above); a ruling on the selected look of a
+  choice card would settle them with the folded prediction line.
+- W13 (faint dashed cells on the plate) is in the kit pass (T16).

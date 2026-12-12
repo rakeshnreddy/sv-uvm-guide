@@ -123,3 +123,89 @@ Not fixed:
 - F2D @663 at 390: at 10 ns of a 12-unit span the TripleRuler's cursor sits at 331 units, behind the edge of a 298 px view, and the label, kept at the cursor, is cut. BEFORE draws the same. Composing the ruler to its scroller's width like the AbsoluteAxis would show it, but crowds the tick labels of long spans (labels up to five digits every 24 units); not done.
 - No scroll cue on the ruler scrollers: a hint line would add words. BEFORE had none either.
 - At 1440 the top row's name and the "now" label still nearly touch when the label runs over the name (as in BEFORE; the gate's text boxes overlap by about 9 px).
+
+## Closing stage
+
+Commit `710a8e59` ("Figures batch 6: TimescaleLab closing fixes"), on the lead's rulings T4 to T6 and the standing rules S1 to S9. Only `src/components/visuals/TimescaleLab.tsx` changed; its test file did not. Before the edits, one scratch probe ran the gate's own pixel measure (`scripts/figure-gates/pixels.cjs`) on the batch head with every SVG line tagged by its coordinates (390 and 1440, light), so the failures below are named from that run.
+
+### What was done, per item
+
+1. **W18 and gate failure 3 (the TripleRuler "now" label).** The rulers, the bins and the cursor are drawn in a group 7 units lower (`translate(0 7)`), inside the same 150-unit drawing, and the label moved from y 8 to y 11, so it has its own band at the top. The bins' labels end at 145 of 150 units. Below 640 px the label still sits 2 units lower and the top row's name 6 units lower, as the fix round set. Measured on the captures: at 1440 the label's box (`getBBox`) starts at 1.81 units (it was −1.19 units, above the well's top edge) and 2.76 px below the drawing's top, where the well's border ends at 1.52 px. At 390 its box starts 2 px below the top. It now sits on its own line above "absolute time (ns)" and no longer prints over "(ns)". The font boxes still overlap by 2.8 px vertically at 1440 (the capture's overlap check), but the glyphs do not touch: G12 measures glyph bounds and has 0 findings on @663, @1666 and @1975. The label's ratio is no longer below the floor: G5's lowest text is 5.20:1 on @663, 5.40:1 on @1666 and 6.00:1 on @1975 (it was 1.95:1 dark and 2.45:1 light). The probe on the batch head named the low part: the text node " units → $time " at 2.45:1 in light at 1440, with its box from −1.19 to 10.63 units, across the border.
+2. **Gate failure 6 (@1264).** The probe named the marks. The lines under the floor were the dotted lane lines (`strokeOpacity` 0.7) and the wake leaders (0.5), at 2.25 to 2.91:1. The cyan wake diamonds were at 2.48 to 2.61:1 in light, over their own cyan glow. The G12 "line" that crossed "u_slow" was tb_top's 1.3 ns leader (x 38, y 42 to 118), which runs through the u_slow name row (y 53.7 to 66.6). The fixes: the u_slow lane pill takes the foreground outline (`stroke-foreground`, 1.5), so it is the figure's strongest outline. The diamonds take a `stroke-fig-cyan-text` rim (darker in light, lighter in dark) over their cyan fill. The dotted lines and the leaders are at full strength, still dashed. tb_top's leaders break between y 52 and 69, the u_slow name row, at every width. The name itself did not move. The capture probe measured the focal marks at 5.22:1 at the lowest in dark, and in light 3.93:1 at 390 and 4.25:1 at 1440 (that lowest mark is the u_slow dotted line on the lane's tint). Gate: PASS.
+3. **T5 (gate failure 4, W20), the precision minor ticks.** They now use the unit ticks' stroke at full strength (the `strokeOpacity` 0.6 is gone) and differ from the unit ticks only in length: 4 units against 10. Gate: no mark under 3:1 at 1440 in either theme on @1666 and @1975, where 26 were at 2.75:1 in light before. At 390 the only mark left under 3:1 is the one behind the scroller's edge (item 4).
+4. **Gate failure 5b (the 1.00:1 lines).** The probe on the batch head named them. On @1151 at 390, the 3 ns tick (x 330 of a 360-unit ruler) sits behind the edge of its 298 px scroller. On @1666 at 1440 and 390, a precision tick sits exactly under the cursor's dot (x 222, at 1.6 units). On @1975 at 1440 and 390, a precision tick sits under the dot at x 186 (1.3 units). At 390, both @1666 and @1975 also have a precision tick at x 307, behind the 298 px scroller's edge. Fix: a precision tick within 4.75 units of the cursor (the dot's radius with its stroke) is hidden, which is the same rule as for the unit ticks under the cursor. After the fix the probe (390 dark) finds only the ticks at x 330 (@1151) and x 307 (@1666, @1975), both behind the scroller's edge. These are accepted under R3. At 1440 none is left.
+5. **W4 and W29 (the @2677 crossing chip).** Captured after the trace in four states ("Skip the hunt and show the trace", then each "Next step": tagged, dropped, tagged, resolved-time) at 390 and 1440, both themes, and looked at. Caption against the chip body at the caption's height (computed from the chip's own gradient over the card):
+   - light: "1ns" (indigo) 7.55:1, "not passed on" (rose) 5.51 to 5.56:1, the struck "1ns" (muted) 5.52 to 5.70:1, "wake time" (emerald) 4.90:1;
+   - dark: every caption 6.57:1 or more.
+   The gate's own pixel measure on the resolved-time state found no text under 4.5:1 in any of the four views. All are over 4.5:1, so nothing was changed.
+6. **T6 (W28, @2182).** A missing unit or precision cell takes `text-fig-rose-text` when the mixed-specification error is shown (some elements specified, some not: the model's own condition for that error, which names every element without both). Without that error the cell stays muted. Captured with "each file its own" compilation units after the prediction, at 390 and 1440, both themes (`close/F3A-2182-mixed-specification/`). The cells of b, c (precision) and util_pkg are rose (rgb 253 155 168 dark, 176 17 57 light) and match the error below. The default grouping shows no error and keeps its muted look.
+7. **W5 (@1264 at 1440).** The axis well has `max-w-[586px]` (the drawing's 560 px plus padding and border), so it ends where the drawing ends: well 586 px and drawing 560 px at 1440 (the well was 750 px). At 390 it is 332 and 306 px, as before. Heights are unchanged in every state.
+8. **W25 and W27.**
+   - W25: the F2D log figure's focal overlay div is now the figure's last child, after the `<pre>`, so the `<figcaption>` is first. The overlay's inside is clear and its border and shadows sit 5 px outside the figure, so it covers nothing. The ring looks the same on the captures.
+   - W27: below 640 px (the hook now also reports when the phone layout applies) the axis labels are placed at the width of 11-unit text (4.7 × 11/9 = 5.74 units a character). Measured 11 px glyphs are narrower: "1.3 ns" is 30.4 units and "13 ns" 27.4 units. Each label is kept inside the drawing and pushed 3 units clear of the shown label before it, then pulled back from the right end. Which labels show is still decided on the full 360-unit drawing, so no label comes or goes. At 390 the captures of all four @1264 states record no clipped and no overlapping text in the axis. G12 at 390 has 0 findings.
+9. **jsdom walks.** Run with the batch's own harness (copied to `test-results/proof-timescalelab-close/`, not committed): ten seeded walks of up to 120 actions on each of the eight embeds' props, comparing words, aria-*, roles, titles, test ids, form values, live control state and focus.
+   - Review fix: base `196de72c` against the batch head (`238f134d`): 9,680 states, 0 differences.
+   - Closing edits: the batch head against the closing file: 9,680 states, 0 differences.
+   - Check of the harness: with five revealed-state phrases altered on one side it finds 2,734 differing states.
+   jsdom has no `matchMedia`, so the walks run the 640 px-and-up layout. The phone-only label placement changes only x positions.
+
+### Heights
+
+Default state, every embed, both themes (CSS px), equal to the reserved height in `lazy-mdx-interactives.ts`:
+
+| Embed | 390 | 1440 |
+| --- | --- | --- |
+| F2D @663 | 1739 | 1463 |
+| F3A @1151 | 1048 | 738 |
+| F3A @1264 | 1550 | 1050 |
+| F3A @1666 | 1870 | 1365 |
+| F3A @1975 | 2247 | 1757 |
+| F3A @2182 | 1542 | 1093 |
+| F3A @2359 | 1240 | 815 |
+| F3A @2677 | 1507 | 1084 |
+
+Every state that also has an `after-fix/` capture (whose heights equal BEFORE's) has the same height: 136 captures, 34 per width and theme (8 default and 26 operated states). The @2677 states after the hunt are new captures with no earlier measure: 2569, 2729, 2549 and 2605 px at 390, and 1916, 1976, 1916 and 1936 px at 1440.
+
+### Gate lines
+
+Base `196de72c`, `--only`, on `710a8e59` (one complete run each, none incomplete):
+
+- F2D @663: FAIL 1 of 11. G5: 636 texts (min 5.20:1), 224 marks (min 1.00:1), 10 below floor, 28 unmeasured. Everything under the floor is at 390, behind the 298 px scroller's edge, as is gate failure 5a: the cursor's two dots, the hit bin and two generic lines (accepted under R3). G12 and G17 pass.
+- F3A @1151: FAIL 1 of 11. G5: 80 texts (min 6.07:1), 48 marks (min 1.00:1), 2 below floor: the 3 ns tick behind the scroller's edge at 390, one per theme (R3).
+- F3A @1264: PASS. G5: 76 texts (min 10.61:1), 96 marks (min 3.93:1), 0 below floor. G12: 8 views, 0 findings. G17: 16 views, 0 findings.
+- F3A @1666: FAIL 1 of 11. G5: 256 texts (min 5.40:1), 212 marks (min 1.00:1), 2 below floor (the precision tick at x 307 behind the scroller's edge at 390, R3), 32 unmeasured at 390 (behind the scrollers, R3). G17 passes.
+- F3A @1975: FAIL 1 of 11. G5: 268 texts (min 6.00:1), 200 marks (min 1.00:1), 2 below floor (the same tick, R3), 32 unmeasured at 390 (R3).
+- F3A @2182: FAIL 1 of 11. G5: 0 below floor, 14 unmeasured ("Compilation unit" and "1 (all files)" behind the table's scroller at 390: gate failure 2, accepted under R3). REVIEW G14 "No drawing isolated" at 1440, both themes (S1).
+- F3A @2359: PASS. REVIEW G14 at 1440, both themes (S1).
+- F3A @2677: PASS. REVIEW G14 at 1440, both themes (S1). The gate still measures nothing here (G5 0 texts, G17 0 views), because it stops before the chip. Item 5 measured the chip.
+
+Before these fixes the failures were 53 G5 below floor on @1666 and @1975, 12 on @663, and three failed gates on @1264.
+
+### Checks
+
+- `tests/components/TimescaleLab.test.tsx`, `tests/components/a11y-phase0.test.tsx` and `tests/components/lazy-mdx-heights.test.ts`: 287 of 287 pass.
+- eslint is clean on the component.
+- `npx tsc --noEmit -p .` exits 0 with no errors.
+
+### What I looked at
+
+AFTER captures of `710a8e59` are in `test-results/design-previews/batch-6/TimescaleLab/close/`:
+
+- F3A: 128 captures of every embed, the default state and the predict, lock, step and reveal states, plus the @2677 trace states.
+- F2D @663: 24 captures.
+- Four mixed-specification captures of @2182.
+
+All are at 390 and 1440, both themes. I read these, cropped where the parts are thin:
+
+- the TripleRuler on @1666 after lock-in at 1440, both themes, and on @1975 after "Reveal every moment" at 390, both themes;
+- the AbsoluteAxis on @1264 after both reveals at 1440, both themes, and at 390 light;
+- the crossing chip on @2677 (dropped and resolved-time) at 1440, both themes;
+- the mixed-specification table on @2182 at 1440, both themes;
+- the whole F2D @663 reveal at 1440 dark and 390 light.
+
+### Left as it was
+
+- F2D @663 at 390: at 10 ns the cursor and its label sit behind the scroller's edge (gate failure 5a, accepted under R3). The label is cut at the edge there, as in BEFORE.
+- At 390 the top row's name sits just above its ticks. The 7-unit shift kept the spacing the fix round set below 640 px.
+- At 1440 the "now" label's font box and "absolute time (ns)" overlap by 2.8 px. Their glyphs are clear (G12 passes).
+- My scratch probe once read "Every value is computed by the sv-timescale-model …" (the frame's Assumptions disclosure, a kit part) at 2.21:1 on F2D @663 at 1440 light. The gate's own run of @663 found no text under 5.20:1, so I did not chase it.
