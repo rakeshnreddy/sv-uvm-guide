@@ -50,7 +50,8 @@ const READOUT = cn("border-border bg-card", QUIET_BODY, AT_REST);
 /**
  * The step's kind, at rest height so the figure's focal part stays the only raised one. Cyan for a step that runs
  * (active), rose for a disable and for the last step of a zero-delay loop, where time stops (error); the model horizon
- * is a limit of the model, not an end and not a caution: a neutral glass note (no role) with a soft outline.
+ * (a limit of the model, not an end and not a caution) and the result at every other last step are a neutral glass
+ * note (no role) with a soft outline.
  */
 const KIND_CHIP: Record<"default" | "kill" | "horizon", string> = {
   default:
@@ -68,21 +69,20 @@ const WHERE_TAG = cn("border-border/70", QUIET_BODY, "shadow-[inset_0_1px_hsl(va
 
 /**
  * How the run ended, a state at rest (40%, flat), always over bg-card so the amber prediction card never shows through:
- * emerald ended through $finish (ok), rose time stopped by a zero-delay loop (error), the caution hue suspended by
- * $stop. A run that ended by itself (nothing left booked) or is still running at the model horizon is a neutral note
- * (neutral glass, no hue), so the focal part stays the one lit part.
+ * emerald ended through $finish (ok), rose time stopped by a zero-delay loop (error). A run suspended by $stop, one
+ * that ended by itself (nothing left booked) and one still running at the model horizon are neutral notes (neutral
+ * glass, no hue): none is an error or a clean end, and the focal part stays the one lit part.
  */
-const ENDING_TONE: Record<"emerald" | "rose" | "neutral" | "amber", string> = {
+const ENDING_TONE: Record<"emerald" | "rose" | "neutral", string> = {
   emerald:
     "border-fig-emerald bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]",
   rose: "border-fig-rose bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]",
   neutral: cn("border-border", QUIET_BODY),
-  amber: "border-warning bg-[linear-gradient(180deg,hsl(var(--warning)/0.12),hsl(var(--warning)/0.06))]",
 };
 const ENDING_TONE_OF: Record<SimResult["outcome"]["kind"], keyof typeof ENDING_TONE> = {
   finish: "emerald",
   "zero-delay-loop": "rose",
-  stop: "amber",
+  stop: "neutral",
   quiet: "neutral",
   horizon: "neutral",
 };
@@ -124,8 +124,10 @@ export function RevealSignal({ onReveal }: { onReveal: (revealed: boolean) => vo
 /** What happened and why at one step, with badges that never call a suspended or stuck run "ended". */
 export function RunNarration({ step, result }: { step: TraceStep; result: SimResult }) {
   const badges = runStepBadges(step, result.outcome, result);
+  // The last step is the result, not a step that runs: a neutral note at rest, so the focal box stays the one lit part.
   // The last step of a zero-delay loop ("Time stopped") is an error, drawn like a disable.
-  const tone = step.kind === "end" && result.outcome.kind === "zero-delay-loop" ? "kill" : badges.tone;
+  const tone =
+    step.kind === "end" ? (result.outcome.kind === "zero-delay-loop" ? "kill" : "horizon") : badges.tone;
   return (
     <div aria-live="polite" className={cn("rounded-xl border border-border bg-card p-4", AT_REST)}>
       <div className="flex flex-wrap items-center gap-2 text-xs">

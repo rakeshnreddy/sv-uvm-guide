@@ -85,14 +85,15 @@ const CONTROLS_TRAY =
   "!mt-2.5 !-mb-1.5 rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] px-[2px] py-[5px] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
 /**
  * The focal part: the tray that holds the processes and their report queues. It sits lower than the lanes on it (an
- * opaque page-colour floor and an inset shade), with a heavier neutral outline (the 1 px border and a 1.5 px ring drawn
- * inside it) and a soft glow; neutral, because a queue has no role. It stands on the column's edges, in line with the
+ * opaque page-colour floor and an inset shade), with a heavier neutral outline (the 1 px border and a 1.5 px ring in
+ * the foreground colour drawn inside it, the strongest outline in the figure) and a soft glow; neutral, because a queue
+ * has no role. It stands on the column's edges, in line with the
  * narration above and the log below; its 1 px border and 5 px padding take 6 px of the gaps above and below. At the
  * sides its padding is 3 px, and below sm each lane's side padding is 4 px (it was 8), so a lane's content keeps its
  * width on a phone and no lane header wraps where it did not.
  */
 const QUEUES_TRAY =
-  "!mt-1.5 !-mb-1.5 rounded-xl border border-fig-generic bg-background px-[3px] py-[5px] shadow-[inset_0_0_0_1.5px_hsl(var(--muted-foreground)),inset_0_3.5px_4px_-2px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+  "!mt-1.5 !-mb-1.5 rounded-xl border border-fig-generic bg-background px-[3px] py-[5px] shadow-[inset_0_0_0_1.5px_hsl(var(--foreground)),inset_0_3.5px_4px_-2px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
 
 const TICKET_STYLES: Record<TicketStatus, { glyph: string; word: string; className: string; wordClassName: string }> = {
   queued: { glyph: "＋", word: "queued", className: cn("border-dashed border-fig-rose text-foreground", ROSE_REST, AT_REST), wordClassName: "text-fig-rose-text" },
