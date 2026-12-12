@@ -1473,6 +1473,62 @@ From the wrap record (12 of 20 pass). The JSON reports were read for the samples
   the 768 and 1280 bands were not measured by any job (the gate looks at them); no job reports trying forced colours or
   print.
 
+## Lead's decision on the release (2026-12-11)
+
+Released in part as checkpoint 44: `LoopTracer`, `DeferredReportVisualizer`, `SelfCheckBenchLab`, and
+`RunEndingExplorer` with the shared `SchedulerLoopView` (12 embeds in F2C flow-control, F2D, F2E, F3A and F3B), with the
+five gate bases and this write-up. **`TimescaleLab.tsx` and `tests/components/TimescaleLab.test.tsx` are held** on
+`figures/batch-6` (head `a70381fc`); its eight embeds stay in the old look on the live site until a closing stage
+fixes them.
+
+Rulings (T1 to T16; R1 to R14 of batch 5 and S1 to S9 of this batch still stand):
+
+- **T1.** Gate failure 1 (`RunEndingExplorer@630`, G14 on the unchanged `ProcessLanes`): accepted under S1.
+- **T2.** Gate failure 2 for `SelfCheckBenchLab@1497` (six kit `MutationMatrix` headers behind the kit's own scroller
+  at 390): accepted under batch 5's R3. Added to the gate change task (leave out text and marks clipped by a scrolling
+  ancestor).
+- **T3.** Gate item 7 (G14 REVIEW notes "No drawing isolated"): accepted under S1.
+- **T4.** `TimescaleLab` is held. Its closing stage takes fault W18 (keep the "now" label inside the well at every width)
+  and gate failures 3 and 6 (`@1264`: a focal lane outline that clears 3:1, the u_slow name clear of the line at 640 px
+  and up). It also takes 5b (one browser probe that names the six 1.00:1 lines, then a fix or a ruling) and W4 and W29
+  (capture and measure the @2677 crossing chip). The review fix `238f134d` gets a jsdom walk. Gate failure 2 for
+  `@2182` and 5a for `@663` are accepted under R3 when it is released.
+- **T5.** Gate failure 4 and W20 (precision minor ticks at 2.75:1 in light): not accepted. Raise the opacity until light
+  clears 3:1 and tell minor from major ticks by length only.
+- **T6.** W28: a cell that the rose error below names as its cause is not quieter than its neighbours. It takes the
+  error text hue.
+
+Decisions for the lead on the released components, ruled now and carried out in the same closing stage (minors; none
+blocks the release):
+
+- **T7.** W6: info blue is not a figure state hue. The "nothing left booked" ending panel rests as a neutral panel, so
+  the focal cyan box is the one lit part.
+- **T8.** W7: ending panels on the amber prediction card are opaque (S7). A zero-delay loop that stops time is an error
+  (rose). The model horizon ("still running at the 40/60 ns model horizon") is a neutral note at rest, not caution.
+- **T9.** W8: the flowchart tray is a well. Its border is no brighter than any part's rim.
+- **T10.** W9: active parts may stay at full strength (S3), so the focal part must win by its outline. The focal chip's
+  ring is the strongest outline in the figure, as other focal parts have.
+- **T11.** W10 and W17: no tray reaches past the column through negative margins. Trays line up with the screens above
+  and below them, and a focal ring takes an inset or the tray's own padding instead.
+- **T12.** W11: the `ProcessLanes` cursor stays the focal part for now. A lane focal hook is a request for the owner of
+  `ForkJoinVisualizer.tsx`, with the opaque base request.
+- **T13.** W12: the case card rests at 40%. The focal symptom log is the only rose-lit part.
+- **T14.** W15: a matured report is solid at full strength and a pending one dashed at 40%. The ✓ glyph takes the
+  foreground colour, not rose. W16: "Printed so far" is a log and becomes the dark code screen (S5).
+- **T15.** W30: no amber text on a rose body; the △ outcomes take the foreground colour. W31: batch 5's R4 stands (one
+  look for action buttons: filled `bg-primary`), so `SelfCheckBenchLab`'s own action buttons move to it. Kit buttons
+  keep the kit's look (S8).
+- **T16.** W32: accepted. A recessed tray that groups the controls is a real grouping, not a control painted as a figure
+  object. W33 is fixed in the closing stage. W13 (faint dashed cells on the plate) goes to the kit pass with
+  `MutationMatrix`'s other requests.
+
+Keyboard findings W21 (kit focus to `<body>`), W22 and W23 (likely older than the batch) join batch 5's V13 in the
+review queue.
+
+W14: the lead looked at `SelfCheckBenchLab` @375 (default, and after "Lock in prediction" with the waveform) and @512
+(default, matrix plate) at 390 in the light theme on the batch's dev server on 2026-12-11. Both read correctly: nothing
+clipped, the plate ring is clear, and the unpredicted cells are faint but readable (T16).
+
 ## For the release
 
 Files changed from `196de72c7eb51089720bba50e128d9bded559731` to the branch head (`git diff --name-only`), with this

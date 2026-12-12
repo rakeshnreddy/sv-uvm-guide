@@ -1,7 +1,10 @@
 # Figures batch 6: status
 
-- Not released. Branch `figures/batch-6`, cut from `curriculum-quality-program` at `196de72c` (checkpoint 43), which has
-  not moved since. Base commit for every gate run: `196de72c7eb51089720bba50e128d9bded559731`; gate bases of the five
+- Released in part as checkpoint 44 (2026-12-11): `LoopTracer`, `DeferredReportVisualizer`, `SelfCheckBenchLab`, and
+  `RunEndingExplorer` with `SchedulerLoopView` (12 embeds). `TimescaleLab` and its test are held on `figures/batch-6`
+  (head `a70381fc`) for a closing stage; see "Lead's decision on the release" in `batch-6.md` (rulings T1 to T16).
+- Branch `figures/batch-6`, cut from `curriculum-quality-program` at `196de72c` (checkpoint 43), which had
+  not moved by the wrap. Base commit for every gate run: `196de72c7eb51089720bba50e128d9bded559731`; gate bases of the five
   lessons in `a80ab119`.
 - State at the wrap (2026-12-11): five interactives and the shared `SchedulerLoopView` restyled, 20 embeds in 5 lessons
   (F2C flow-control, F2D, F2E, F3A, F3B). Words and behaviour proved unchanged in jsdom after each component's main
