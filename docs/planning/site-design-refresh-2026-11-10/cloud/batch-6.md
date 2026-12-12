@@ -1967,6 +1967,33 @@ files there (42) were kept. Every other image path named in this write-up and th
 `after/` and `after-fix/` went with them. The gate's own crops under `test-results/design-previews/codex/` (192 MB) are
 outside this prune and were left. The dev server on port 3210 was stopped after the checks.
 
+### The follow-up, carried out (2026-12-11)
+
+The lead made the six class changes of the follow-up on branch `figures/batch-6-followup` (from `46498692`), one per
+file; no word, aria attribute, role, test id or behaviour changed:
+
+- U2: `SchedulerLoopView` `ENDING_TONE_OF.stop` is `neutral`; the amber ending tone is gone. U9: at the last step
+  the narration's kind chip is the neutral glass chip, except a zero-delay loop's, which stays rose.
+- U3: `DeferredReportVisualizer` `QUEUES_TRAY` draws its 1.5 px ring in `--foreground`.
+- U4: `LoopTracer` `TRAY` border is `border-border` (the inputs tray no longer needs its own override).
+- U7: `TimescaleLab` tb_top wake labels sit at y 26.5 (were 28), clear above the lane outline (from y 29).
+- U8: `SelfCheckBenchLab` fix radios `accent-primary`, the picked fix card `border-primary bg-primary/10`.
+
+Checks: `eslint --max-warnings 0` on the five files, exit 0; `npx tsc --noEmit -p .`, exit 0; unit tests of the five
+components with `a11y-phase0` and `lazy-mdx-heights` (`--maxWorkers 2`), 7 files, 412 of 412 pass. AFTER captures
+with the closing jobs' scratch scripts and the capture tool at 390 and 1440 in both themes (git-ignored, pruned after
+the release). The lead looked at: the F2D @558 `$stop` ending at 390 light (a neutral panel); the F3A @603 "nothing
+booked" ending narration at 1440 dark (the "Result" chip neutral); F3B @1381 step 8/18 at 1440 dark (the focal tray's
+foreground ring is the strongest outline, above the running lane's cyan border); F2C @393 revealed at 1440 dark (the
+flowchart tray a quiet hairline under the cyan "Now" box); F2E @722 case 1 accepted at 1440 light and the fix choice
+at 390 light (the picked card in the primary look); the F3A @1264 axis after both reveals at 390 dark and 1440 light
+("1.3 ns" clear above the lane outline and below the name row).
+
+Gates (`--only`, base `196de72c`, unmodified runs, 2026-12-11 23:30 to 23:36 Pacific): `LoopTracer` @393, @427 and
+@911, `DeferredReportVisualizer` @809 and @1381, `RunEndingExplorer` @558 and @603, `SelfCheckBenchLab@722` and
+`TimescaleLab@1264` pass every required gate; `RunEndingExplorer@630` fails G14 only, on the unchanged `ProcessLanes`
+(T1). G5 minima unchanged from the closing record (@630 marks 3.40:1, @1264 marks 3.93:1, @1381 texts 6.07:1).
+
 ## For the release
 
 Files changed from `196de72c7eb51089720bba50e128d9bded559731` to the branch head (`git diff --name-only`), with this

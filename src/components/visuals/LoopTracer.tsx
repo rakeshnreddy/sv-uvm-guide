@@ -68,9 +68,12 @@ const mono = "font-mono [font-variant-ligatures:none]";
 const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 /** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
 const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
-/** A tray that sits lower than the parts on it (the inputs, the flowchart): opaque, the well tint, an inset shade. */
+/**
+ * A tray that sits lower than the parts on it (the inputs, the flowchart): opaque, the well tint, an inset shade. Its
+ * border is the parts' own hairline, never brighter than a part's rim.
+ */
 const TRAY =
-  "border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
 /**
  * A neutral part that is the figure's focal part (the pass counter): raised glass (offset 7), a 2.5 px outline (the
  * 1 px border and a 1.5 px ring) and a soft glow. The ring is the foreground, the strongest neutral, so the focal part's
@@ -87,7 +90,7 @@ const FOCAL_GLASS =
 const FOCAL_TRAY =
   "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
 /** The inputs: a tray of controls on the panel's field, recessed like the flowchart's tray but with a soft hairline (it holds controls, not the drawing). */
-const inputsTray = cn("rounded-xl border p-3", TRAY, "border-border");
+const inputsTray = cn("rounded-xl border p-3", TRAY);
 /** What happened at this step: an opaque readout of neutral glass. */
 const readout = cn("rounded-xl border border-border bg-card p-3", QUIET_BODY, AT_REST);
 /** A readout chip (passes, time, a variable): neutral glass at rest; it holds its own text, so its outline stays soft. */

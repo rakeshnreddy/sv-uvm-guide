@@ -1286,7 +1286,7 @@ function DebugClinic() {
           <legend className="mb-2 text-sm font-semibold text-foreground">Step 2 — choose a fix; the model reruns the bench</legend>
           <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
             {kase.fixes.map((f) => (
-              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", pickedFixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
+              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", pickedFixId === f.id ? "border-primary bg-primary/10" : "border-border/70")}>
                 <input
                   type="radio"
                   name={`fix-${caseId}`}
@@ -1295,7 +1295,7 @@ function DebugClinic() {
                     setPickedFixId(f.id);
                     setFixId(null);
                   }}
-                  className="size-5 shrink-0 mt-px accent-cyan-500"
+                  className="size-5 shrink-0 mt-px accent-primary"
                 />
                 <span className="font-mono text-[13px] [font-variant-ligatures:none]">{f.label}</span>
               </label>

@@ -752,7 +752,7 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
                 <line x1={m.x} y1={69} x2={m.x} y2={118} className="stroke-fig-generic" strokeDasharray="3 3" />
                 <circle cx={m.x} cy={36} r={5.5} className="fill-fig-cyan-fill stroke-fig-cyan" strokeWidth={1.5} />
                 {m.show ? (
-                  <text x={m.labelX} y={28} fontSize="9" textAnchor="middle" fill="currentColor" data-testid="tb-top-label">
+                  <text x={m.labelX} y={26.5} fontSize="9" textAnchor="middle" fill="currentColor" data-testid="tb-top-label">
                     {m.text}
                   </text>
                 ) : null}
