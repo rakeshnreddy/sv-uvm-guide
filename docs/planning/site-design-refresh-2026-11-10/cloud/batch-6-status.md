@@ -1,5 +1,11 @@
 # Figures batch 6: status
 
+- **Released in full as checkpoint 45 (2026-12-11).** The closing stage (branch head `46498692`) went to
+  `curriculum-quality-program` with TimescaleLab and its test, after the lead's rulings U1 to U11 on the closing review
+  (see "Lead's decision on the closing stage" in `batch-6.md`). Batch 6 is closed.
+- **Follow-up released as checkpoint 46 (2026-12-11).** U2, U3, U4, U7, U8 (radios and picked-fix card) and U9, one
+  class change per file, on branch `figures/batch-6-followup` ("The follow-up, carried out" in `batch-6.md`). The
+  branches `figures/batch-6` and `figures/batch-6-followup` may be deleted on the owner's word.
 - **State after the closing stage (2026-12-12).** Branch `figures/batch-6`, base `196de72c` (checkpoint 43). Released
   in part as checkpoint 44 (`33ad154d` on `curriculum-quality-program`, 2026-12-11): `LoopTracer`,
   `DeferredReportVisualizer`, `SelfCheckBenchLab`, and `RunEndingExplorer` with `SchedulerLoopView` at their batch-head

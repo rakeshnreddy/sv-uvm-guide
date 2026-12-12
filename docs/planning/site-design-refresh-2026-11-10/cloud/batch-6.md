@@ -1967,6 +1967,47 @@ files there (42) were kept. Every other image path named in this write-up and th
 `after/` and `after-fix/` went with them. The gate's own crops under `test-results/design-previews/codex/` (192 MB) are
 outside this prune and were left. The dev server on port 3210 was stopped after the checks.
 
+## Lead's decision on the closing stage (2026-12-11)
+
+I read the closing record, the gate record and the closing review (C1 to C10), and looked at three TimescaleLab
+contact sheets myself: @1264 default (390 and 1440, both themes), @1264 after "Reveal without predicting" at 1440
+(both themes: the focal u_slow lane has the strongest ring, the wake diamonds are clear in light, the u_slow name is
+clear of the leaders) and @2677 step 4/4 at 1440 (both themes: the "5 ps wake time" chip is whole and legible on its
+body). The closing stage is released as checkpoint 45, TimescaleLab with it. No finding is a fault, and every one is no
+worse than what the live site shows today (the batch-head versions of five components, and the base TimescaleLab).
+
+- **U1 (C1, and the gate parts T4 did not name).** Text and marks behind the ruler, table and lane scrollers at 390 on
+  TimescaleLab @663 (the 28 unmeasured), @1151, @1666 and @1975, and the @2677 chip cut at the scroller's edge on the
+  last step at 390, are accepted under R3, like 5a. The layout is the base's. Scrolling the focal lane into view at
+  each step changes behaviour, so it goes to the review queue as its own item, not to a figure stage.
+- **U2 (C2).** `$stop` suspends the run; it is neither an error nor a clean end. Its ending panel is a neutral note at
+  rest, as the model horizon is under T8. Not fixed in this release: it goes to the follow-up below.
+- **U3 (C3).** T10 applies to DeferredReportVisualizer too: the focal queues tray's ring takes `--foreground`, so it is
+  the strongest outline. Follow-up.
+- **U4 (C4).** T9 applies to LoopTracer too: its flowchart tray's border is the parts' hairline (`border-border`).
+  Follow-up.
+- **U5 (C5).** Accepted. Every default sits on its reserve; no operated state grows; the 52 shorter states change only
+  after the reader acts, so no reserved height is broken. The 5 px narrower flowchart wraps no line at 390 or 1440.
+- **U6 (C6).** Accepted. The axis well now ends where the drawing ends and shares the column's left edge with the text
+  and cards; T11 is about trays reaching past the column, which this does not.
+- **U7 (C7).** The "1.3 ns" wake label takes its own band above the lane outline, as the "now" label did under W18.
+  Follow-up.
+- **U8 (C8).** A selected choice in the lab's own controls takes the primary look: radios `accent-primary`, the picked
+  fix card `border-primary` with a primary tint at rest strength. The selected "suspected" button on the code screen
+  waits for the code-screen token set (kit request), with the "Printed so far" rose line (W16).
+- **U9 (C9).** At the ending the narration's "Result" kind chip rests as a neutral glass chip, so the focal box is the
+  one lit part. Follow-up.
+- **U10 (C10).** Accepted. Queued and pending are both "not yet matured"; matured is the change of paint that carries
+  the point, and the glyph and word still tell the two apart.
+- **U11 (left by the jobs).** The 6 px negative margins into the gaps above and below (not past the column's sides)
+  are accepted under T11. The 4 px scenario-button gap goes to the kit pass (the gap comes through the kit
+  `SegmentedControl`). The 2.8 px font-box overlap at 1440 with clear glyphs is accepted. The one G2 failure on
+  SelfCheckBenchLab@375 is accepted as transient: the rerun, the diagnostic and the wrap record all pass.
+
+**Follow-up (small, one job or the lead, before or with batch 7's closing stage):** U2, U3, U4, U7, U8 (radios and the
+picked-fix card) and U9, each a class change in one file, with AFTER captures at 390 and 1440 in both themes and the
+gates of the embeds they touch (F2C @393, @427, @911, @809; F3B @1381; F2D @558; F2E @630, @722; F3A @603, @1264).
+
 ### The follow-up, carried out (2026-12-11)
 
 The lead made the six class changes of the follow-up on branch `figures/batch-6-followup` (from `46498692`), one per
