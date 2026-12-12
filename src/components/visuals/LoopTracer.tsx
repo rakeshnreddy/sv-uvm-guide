@@ -59,9 +59,11 @@ const mono = "font-mono [font-variant-ligatures:none]";
 /* ========================================================================= */
 
 // Quiet glass around the tracer, lit objects inside it, one focal part. Depth is drawn with gradients and shadows
-// only, and every outline that is new is a ring, so no box grows. Everything that sits on the amber prediction card is
-// opaque (bg-card under its tint), so the card's hue never shows through it. Code and the console stay the dark code
-// screen in both themes.
+// only, and the focal part's heavier outline is a ring, so no box grows. The two trays stand on the edges of their
+// column, in line with the screens above and below them, and reach past it nowhere: their border and padding take room
+// from the gaps above and below them, and at the sides from inside the column (see each tray). Everything that sits on
+// the amber prediction card is opaque (bg-card under its tint), so the card's hue never shows through it. Code and the
+// console stay the dark code screen in both themes.
 /** The lit rim and the soft shadow of an object at rest (offset 3). */
 const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 /** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
@@ -69,9 +71,21 @@ const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-q
 /** A tray that sits lower than the parts on it (the inputs, the flowchart): opaque, the well tint, an inset shade. */
 const TRAY =
   "border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
-/** A neutral part that is the figure's focal part: raised glass (offset 7), a 2.5 px outline (the 1 px border and a 1.5 px ring) and a soft glow. */
+/**
+ * A neutral part that is the figure's focal part (the pass counter): raised glass (offset 7), a 2.5 px outline (the
+ * 1 px border and a 1.5 px ring) and a soft glow. The ring is the foreground, the strongest neutral, so the focal part's
+ * outline is the strongest in the figure: the box executing now may stay cyan beside it (S3), and the trays' borders
+ * are the secondary neutral.
+ */
 const FOCAL_GLASS =
-  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+/**
+ * The loop variables as the focal part: raised glass round the label and the chips, the same 2.5 px outline in the
+ * foreground drawn inside the tray (the 1 px border and a 1.5 px inset ring), so the tray stands on the column's edges
+ * and its outline reaches into no gap.
+ */
+const FOCAL_TRAY =
+  "border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
 /** The inputs: a tray of controls on the panel's field, recessed like the flowchart's tray but with a soft hairline (it holds controls, not the drawing). */
 const inputsTray = cn("rounded-xl border p-3", TRAY, "border-border");
 /** What happened at this step: an opaque readout of neutral glass. */
@@ -196,9 +210,12 @@ function Flowchart({ program, step, focal }: { program: LoopProgram; step: LoopS
     );
   };
   return (
-    // The drawing of the tracer: a recessed, opaque tray. Its 1 px border and 5 px padding sit in a 6 px negative
-    // margin, so the flowchart's content keeps its place and the grid row keeps its height.
-    <div data-fig-art="flowchart" className={cn("-m-1.5 space-y-2 rounded-xl border p-[5px]", TRAY)}>
+    // The drawing of the tracer: a recessed, opaque tray on the column's edges, in line with the screens above and
+    // below. Its 1 px border and 5 px padding take 6 px of the gaps above and below it (a 6 px negative margin at the
+    // top and bottom only), so the grid row keeps its height. At the sides the border and a 3 px padding sit inside
+    // the column; the grid's column gap is 10 px (it was 16), which gives 3 px back to each column, so no flowchart
+    // line wraps where it did not.
+    <div data-fig-art="flowchart" className={cn("-my-1.5 space-y-2 rounded-xl border px-[3px] py-[5px]", TRAY)}>
       <p className="text-label text-muted-foreground">Flowchart</p>
       <ol className="space-y-1.5" aria-label="Loop flowchart">
         {flow.map((box, i) => {
@@ -273,7 +290,7 @@ function Trace({ run, stepKey, focal }: { run: LoopRun; stepKey: string; focal: 
         </p>
       </div>
 
-      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
+      <div className="grid gap-x-2.5 gap-y-4 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
         <Flowchart program={run.program} step={step} focal={focal} />
 
         <div className="space-y-3">
@@ -300,10 +317,11 @@ function Trace({ run, stepKey, focal }: { run: LoopRun; stepKey: string; focal: 
             data-fig-focus={focal === "loop-vars" ? "loop-vars" : undefined}
             className={cn(
               "space-y-1",
-              // As the focal part: raised glass round the label and the chips. The 1 px border and 5 px padding sit in a
-              // 6 px negative margin, so nothing moves. The column's space-y-3 sets both vertical margins, so they are
-              // marked important: 6 px of the 12 px gap above, and -6 px below (it collapses with the 12 px under it).
-              focal === "loop-vars" && cn("!mt-1.5 -mx-1.5 !-mb-1.5 rounded-xl border p-[5px]", FOCAL_GLASS),
+              // As the focal part: a tray of raised glass round the label and the chips, on the column's edges (no
+              // negative margin). Its 1 px border and 5 px padding take 6 px of the 12 px gap above (the column's
+              // space-y-3 sets the top margin, so it is marked important) and 6 px of the gap below (the console's top
+              // margin is 6 px then), so the column keeps its height.
+              focal === "loop-vars" && cn("!mt-1.5 rounded-xl border p-[5px]", FOCAL_TRAY),
             )}
           >
             <p className="text-label text-muted-foreground">Loop variables</p>
@@ -314,7 +332,7 @@ function Trace({ run, stepKey, focal }: { run: LoopRun; stepKey: string; focal: 
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-code-border bg-code-surface text-code-foreground">
+          <div className={cn("overflow-hidden rounded-xl border border-code-border bg-code-surface text-code-foreground", focal === "loop-vars" && "!mt-1.5")}>
             <p className="border-b border-code-border px-3 py-1.5 text-label text-code-muted">Console</p>
             {/* Not live: the status line below already reads each step, including what $display prints. Focusable, so keyboard users can scroll it. */}
             <div
