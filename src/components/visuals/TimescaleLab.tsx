@@ -277,14 +277,19 @@ const tableFrame = "!-mb-0.5 rounded-lg border px-2";
  * its scroller (from `min` to `full`), drawn at one unit per pixel so its 11 px text stays 11 px and the whole
  * drawing sits inside its screen; at 640 px and up, and before the first measure (server, jsdom), it is `full`.
  */
-function usePhoneDrawingWidth(full: number, min: number): [number, (el: HTMLDivElement | null) => void] {
+function usePhoneDrawingWidth(full: number, min: number): [number, (el: HTMLDivElement | null) => void, boolean] {
   /** A callback ref, so a scroller that mounts after the first render (the TripleRuler after its text fallback) is measured too. */
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(full);
+  /** True below 640 px, where the drawing's text is set to 11 px (11 units). */
+  const [isPhone, setIsPhone] = useState(false);
   useEffect(() => {
     if (!el || typeof window.matchMedia !== "function" || typeof ResizeObserver === "undefined") return;
     const phone = window.matchMedia("(max-width: 639.98px)");
-    const measure = () => setWidth(phone.matches ? Math.min(full, Math.max(min, Math.floor(el.clientWidth))) : full);
+    const measure = () => {
+      setIsPhone(phone.matches);
+      setWidth(phone.matches ? Math.min(full, Math.max(min, Math.floor(el.clientWidth))) : full);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -294,7 +299,7 @@ function usePhoneDrawingWidth(full: number, min: number): [number, (el: HTMLDivE
       phone.removeEventListener("change", measure);
     };
   }, [el, full, min]);
-  return [width, setEl];
+  return [width, setEl, isPhone];
 }
 
 /** A panel that scrolls sideways at 390 px. Focusable and named, so a keyboard alone can scroll it in every browser. */
@@ -653,6 +658,32 @@ function placeMarkerLabels(marks: { key: string; x: number; text: string }[], W:
   });
 }
 
+/** Below 640 px the axis text is 11 units: 4.7 units a character at size 9, scaled to 11 (a little wider than the real glyphs). */
+const PHONE_LABEL_CHAR = (4.7 * 11) / 9;
+
+/**
+ * Below 640 px: places the labels the full drawing shows (`show` is decided there, so no label comes or goes with the
+ * width) at the real width of their 11-unit text. Each is kept inside the drawing and pushed clear of the shown label
+ * before it (3 units apart); then, from the right end back, each is pulled in so the last one ends inside the drawing.
+ */
+function spreadMarkerLabels<T extends { x: number; text: string; show: boolean }>(marks: T[], W: number): (T & { labelX: number })[] {
+  const widths = marks.map((m) => m.text.length * PHONE_LABEL_CHAR);
+  const xs = marks.map((m, i) => Math.min(Math.max(m.x, widths[i] / 2), W - widths[i] / 2));
+  let lastRight = -Infinity;
+  marks.forEach((m, i) => {
+    if (!m.show) return;
+    xs[i] = Math.max(xs[i], lastRight + 3 + widths[i] / 2);
+    lastRight = xs[i] + widths[i] / 2;
+  });
+  let nextLeft = W + 3;
+  for (let i = marks.length - 1; i >= 0; i--) {
+    if (!marks[i].show) continue;
+    xs[i] = Math.min(xs[i], nextLeft - 3 - widths[i] / 2);
+    nextLeft = xs[i] - widths[i] / 2;
+  }
+  return marks.map((m, i) => ({ ...m, labelX: xs[i] }));
+}
+
 const TB_TOP = TB_TOP_SCOPE;
 const U_SLOW = U_SLOW_SCOPE;
 const scopeText = (s: { unit: TimeScale; precision: TimeScale }) => `${formatScale(s.unit)}/${formatScale(s.precision)}`;
@@ -668,7 +699,7 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
   const majors = showMarkers ? axis.majorsFs : [];
   /** Below 640 px the axis is drawn as wide as its scroller (300 to 360 units), so it ends inside its screen at 390. */
   const FULL_W = 360;
-  const [W, regionRef] = usePhoneDrawingWidth(FULL_W, 300);
+  const [W, regionRef, isPhone] = usePhoneDrawingWidth(FULL_W, 300);
   const H = 154;
   const pad = 24;
   const xAt = (width: number) => (fs: bigint) => pad + ratio(fs, axis.endFs) * (width - 2 * pad);
@@ -677,10 +708,15 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
   const label = showMarkers
     ? `Time axis 0 to ${endText}. ${TB_TOP.name} (${scopeText(TB_TOP)}) wakes at ${describe(fast)}; ${U_SLOW.name} (${scopeText(U_SLOW)}) wakes at ${describe(slow)}.`
     : "Time axis; its scale and the wake markers appear after both predictions.";
-  /** Which labels show is decided on the full 360-unit drawing at every width, so no label comes or goes with the width; only the places follow W. */
+  /**
+   * Which labels show is decided on the full 360-unit drawing at every width, so no label comes or goes with the width;
+   * only the places follow W. Below 640 px they are placed at the width of their 11-unit text, so none overlaps another
+   * or runs past the drawing.
+   */
   const marks = (ws: { k: number; candidatesFs: bigint[] }[], prefix: string) => {
     const items = ws.flatMap((w) => w.candidatesFs.map((fs, ci) => ({ key: `${prefix}${w.k}-${ci}`, fs, text: formatFsAuto(fs) })));
     const shown = placeMarkerLabels(items.map(({ key, fs, text }) => ({ key, x: xAt(FULL_W)(fs), text })), FULL_W);
+    if (isPhone) return spreadMarkerLabels(items.map(({ key, fs, text }, i) => ({ key, x: xOf(fs), text, show: shown[i].show })), W);
     return placeMarkerLabels(items.map(({ key, fs, text }) => ({ key, x: xOf(fs), text })), W).map((m, i) => ({ ...m, show: shown[i].show }));
   };
   const slowMarks = showMarkers ? marks(slow, "s") : [];
@@ -703,7 +739,7 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
         </text>
         {/* tb_top's lane, at rest: a recessed rail under its dotted time line. */}
         <rect {...lane(36)} className="fig-fx fig-well stroke-fig-generic" strokeWidth={1} strokeOpacity={0.5} />
-        <line x1={pad} y1={36} x2={W - pad} y2={36} className="stroke-fig-generic" strokeOpacity="0.7" strokeDasharray="2 3" />
+        <line x1={pad} y1={36} x2={W - pad} y2={36} className="stroke-fig-generic" strokeDasharray="2 3" />
         {/* Below 640 px this name sits 2 units higher, so its 11 px text keeps clear of the wake labels under it. */}
         <text x={pad} y={64} fontSize="10" fontWeight="600" fill="currentColor" className="max-sm:-translate-y-[2px]">
           ◆ {U_SLOW.name}: {timeunitLine(U_SLOW)}
@@ -711,7 +747,9 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
         {showMarkers
           ? marks(fast, "f").map((m) => (
               <g key={m.key}>
-                <line x1={m.x} y1={42} x2={m.x} y2={118} className="stroke-fig-generic" strokeOpacity="0.5" strokeDasharray="3 3" />
+                {/* The leader breaks where it crosses the u_slow name's row (y 52 to 69), so it never strikes through the name. */}
+                <line x1={m.x} y1={42} x2={m.x} y2={52} className="stroke-fig-generic" strokeDasharray="3 3" />
+                <line x1={m.x} y1={69} x2={m.x} y2={118} className="stroke-fig-generic" strokeDasharray="3 3" />
                 <circle cx={m.x} cy={36} r={5.5} className="fill-fig-cyan-fill stroke-fig-cyan" strokeWidth={1.5} />
                 {m.show ? (
                   <text x={m.labelX} y={28} fontSize="9" textAnchor="middle" fill="currentColor" data-testid="tb-top-label">
@@ -721,7 +759,7 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
               </g>
             ))
           : null}
-        {/* The focal part: u_slow's lane, the coarse module that a finer precision elsewhere does not help, and its wakes. */}
+        {/* The focal part: u_slow's lane, the coarse module that a finer precision elsewhere does not help, and its wakes. Its pill has the figure's strongest outline (the foreground), and its wake diamonds a cyan text-strength rim. */}
         <g data-fig-focus="u-slow-lane">
           <g className="fig-fx fig-fx-blur" filter={glowFilter(id)}>
             <rect {...lane(86)} className="fig-glow-soft fill-fig-generic" stroke="none" />
@@ -729,12 +767,12 @@ function AbsoluteAxis({ fast, slow, showMarkers }: { fast: { k: number; candidat
               <rect key={`g${m.key}`} x={m.x - 9} y={77} width={18} height={18} rx={9} className="fig-glow fill-fig-cyan" stroke="none" />
             ))}
           </g>
-          <rect {...lane(86)} className="fill-foreground/[0.06] stroke-fig-generic" strokeWidth={1.5} />
-          <line x1={pad} y1={86} x2={W - pad} y2={86} className="stroke-fig-generic" strokeOpacity="0.7" strokeDasharray="2 3" />
+          <rect {...lane(86)} className="fill-foreground/[0.06] stroke-foreground" strokeWidth={1.5} />
+          <line x1={pad} y1={86} x2={W - pad} y2={86} className="stroke-fig-generic" strokeDasharray="2 3" />
           {slowMarks.map((m) => (
             <g key={m.key}>
-              <line x1={m.x} y1={93} x2={m.x} y2={118} className="stroke-fig-generic" strokeOpacity="0.5" strokeDasharray="3 3" />
-              <path d={`M${m.x},79 L${m.x + 7},86 L${m.x},93 L${m.x - 7},86 Z`} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
+              <line x1={m.x} y1={93} x2={m.x} y2={118} className="stroke-fig-generic" strokeDasharray="3 3" />
+              <path d={`M${m.x},79 L${m.x + 7},86 L${m.x},93 L${m.x - 7},86 Z`} className="fig-solid fill-fig-cyan stroke-fig-cyan-text" strokeWidth={1.5} />
               {m.show ? (
                 <text x={m.labelX} y={74} fontSize="9" textAnchor="middle" fill="currentColor" data-testid="u-slow-label">
                   {m.text}
@@ -878,7 +916,8 @@ function TwoModulesLab() {
               )}
             </PredictionPrompt>
           </div>
-          <div className={cn(panel, well)} data-testid="two-modules-axis">
+          {/* The well is no wider than its drawing (max 560 px, plus padding and border), so no empty glass sits beside it. */}
+          <div className={cn(panel, well, "max-w-[586px]")} data-testid="two-modules-axis">
             {!bothRevealed ? <p className="mb-2 text-xs text-muted-foreground">Lock in both predictions to reveal the axis scale and the wake markers.</p> : null}
             <AbsoluteAxis fast={fastWakes} slow={slowWakes} showMarkers={bothRevealed} />
             {bothRevealed ? (
@@ -965,6 +1004,8 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
         {/* The screen the rulers are drawn on. */}
         <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={8} className="fig-fx fill-card" stroke="none" />
         <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={8} className="fig-fx fig-well stroke-fig-generic" strokeWidth={1} />
+        {/* The rulers, the bins and the cursor sit 7 units lower than the base drew them, so the "now" label has its own band at the top, inside the screen and clear of the top row's name. */}
+        <g transform="translate(0 7)">
         {rows.map((row) => (
           <g key={row.name}>
             {/* Below 640 px the top row's name sits 6 units lower, so its 11 px text keeps clear of the "now" label above it. */}
@@ -982,9 +1023,10 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
                 ) : null}
               </g>
             ))}
+            {/* Precision ticks: the same stroke as the unit ticks, told apart by length only. One the cursor's dot covers is hidden, not drawn underneath. */}
             {showMinor && row.y === 28
               ? Array.from({ length: unitsSpan * precTicksPerUnit }, (_, i) => i).map((i) =>
-                  i % precTicksPerUnit === 0 ? null : <line key={`m${i}`} x1={xOfUnits(i / precTicksPerUnit)} y1={row.y - 2} x2={xOfUnits(i / precTicksPerUnit)} y2={row.y + 2} className="stroke-fig-generic" strokeOpacity="0.6" />,
+                  i % precTicksPerUnit === 0 ? null : <line key={`m${i}`} x1={xOfUnits(i / precTicksPerUnit)} y1={row.y - 2} x2={xOfUnits(i / precTicksPerUnit)} y2={row.y + 2} className="stroke-fig-generic" visibility={Math.abs(xOfUnits(i / precTicksPerUnit) - marker) < 4.75 ? "hidden" : undefined} />,
                 )
               : null}
           </g>
@@ -1016,8 +1058,9 @@ function TripleRuler({ absFs, unit, precision, time }: { absFs: bigint; unit: Ti
         <line x1={marker} y1={10} x2={marker} y2={128} className="stroke-fig-cyan" strokeWidth={2} strokeDasharray="24 13 33 13 35" />
         <circle cx={marker} cy={28} r={4} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
         <circle cx={marker} cy={74} r={4} className="fig-solid fill-fig-cyan stroke-fig-cyan" strokeWidth={1.5} />
-        {/* Below 640 px the label sits 2 units lower, so its 11 px text stays under the screen's top edge. */}
-        <text x={nowX} y={8} fontSize="9" textAnchor={nowAnchor} fill="currentColor" fontWeight="600" data-testid="now-label" className="max-sm:translate-y-[2px]">
+        </g>
+        {/* The label's band: inside the screen's top edge at every width. Below 640 px it sits 2 units lower, so its 11 px text stays as far inside. */}
+        <text x={nowX} y={11} fontSize="9" textAnchor={nowAnchor} fill="currentColor" fontWeight="600" data-testid="now-label" className="max-sm:translate-y-[2px]">
           now: {formatFsAuto(absFs)} = {rationalToDecimal({ num: absFs, den: unitFs })} units → $time {time.toString()}
         </text>
       </svg>
@@ -1518,8 +1561,6 @@ function ReadTimeLab({ preset }: { preset?: string }) {
             </p>
           ) : null}
           <figure className="relative rounded-xl border border-border/70 bg-code-surface text-code-foreground">
-            {/* The focal part in F2D: the outline, ring, raise and glow are on a plain div over the figure's own box, under the caption and the log. */}
-            {focal === "log" ? <div className={cn("pointer-events-none absolute -inset-[5px] rounded-[16px] border", focalScreen)} data-fig-focus="log" /> : null}
             <figcaption className="relative border-b border-code-border px-3 py-2 text-label text-code-muted">Log, as the code prints it</figcaption>
             <pre role="region" tabIndex={0} aria-label="Printed log" className={cn("relative overflow-x-auto p-3 text-xs leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", mono)}>
               {trace.lines.map((l, i) =>
@@ -1535,6 +1576,8 @@ function ReadTimeLab({ preset }: { preset?: string }) {
                 ),
               )}
             </pre>
+            {/* The focal part in F2D: the outline, ring, raise and glow are on a plain div 5 px outside the figure's own box (its inside is clear, so nothing on the screen is covered). It is the figure's last child, so the figcaption stays first. */}
+            {focal === "log" ? <div className={cn("pointer-events-none absolute -inset-[5px] rounded-[16px] border", focalScreen)} data-fig-focus="log" /> : null}
           </figure>
           {trace.lines.some((l) => l.toolDependent && isRevealed(l.momentIndex)) ? (
             <p className="text-xs text-foreground">
@@ -1585,6 +1628,12 @@ function WhichUnitLab() {
   const includeReset = order.includes("reset");
   const files = useMemo(() => order.map((id) => WHICH_UNIT_FILES.find((f) => f.id === id)).filter((f): f is SourceFile => Boolean(f)), [order]);
   const resolution = useMemo(() => resolveTimeScopes(files, grouping), [files, grouping]);
+  /**
+   * With some elements specified and some not, the rose mixed-specification error below names every element that lacks
+   * a unit or a precision as its cause, so those missing cells take the error text hue; otherwise they stay muted.
+   */
+  const mixedSpecification = resolution.elements.some((e) => e.specified) && resolution.elements.some((e) => !e.specified);
+  const missingCell = mixedSpecification ? errorText : "text-muted-foreground";
   const [attempt, setAttempt] = useState(0);
   const resetKey = `${attempt}|${order.join(",")}|${grouping}`;
   const options = useMemo(() => toPredictionOptions(whichUnitOptions(resolution), resetKey), [resolution, resetKey]);
@@ -1677,8 +1726,8 @@ function WhichUnitLab() {
                       {e.path === "b" ? <span aria-hidden>▶ </span> : null}
                       {e.elementKind} {e.path}
                     </td>
-                    <td className={cn("py-1 pr-2", mono, !e.unit && "text-muted-foreground")}>{scaleText(e.unit)}</td>
-                    <td className={cn("py-1 pr-2", mono, !e.precision && "text-muted-foreground")}>{scaleText(e.precision)}</td>
+                    <td className={cn("py-1 pr-2", mono, !e.unit && missingCell)}>{scaleText(e.unit)}</td>
+                    <td className={cn("py-1 pr-2", mono, !e.precision && missingCell)}>{scaleText(e.precision)}</td>
                     <td className="py-1 pr-2">
                       <div>unit: {PRECEDENCE_TEXT[e.unitRule]}</div>
                       <div className="text-muted-foreground">{e.unitSource}</div>
