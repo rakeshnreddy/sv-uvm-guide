@@ -47,14 +47,63 @@ export interface DeferredReportVisualizerProps {
   className?: string;
 }
 
-const TICKET_STYLES: Record<TicketStatus, { glyph: string; word: string; className: string }> = {
-  queued: { glyph: "＋", word: "queued", className: "border-dashed border-amber-500/80 bg-amber-500/10 text-amber-900 dark:text-amber-100" },
-  pending: { glyph: "⏳", word: "pending", className: "border-amber-500/70 bg-amber-500/10 text-amber-900 dark:text-amber-100" },
-  flushed: { glyph: "✕", word: "flushed", className: "border-slate-400/70 bg-slate-500/10 text-slate-700 line-through decoration-2 dark:text-slate-300" },
-  killed: { glyph: "✕", word: "flushed by Kill", className: "border-rose-500/70 bg-rose-500/10 text-rose-800 line-through decoration-2 dark:text-rose-200" },
-  matured: { glyph: "✓", word: "matured", className: "border-2 border-emerald-600/80 bg-emerald-500/15 font-semibold text-emerald-900 dark:text-emerald-100" },
-  maybe: { glyph: "?", word: "may still mature", className: "border-dotted border-2 border-amber-500/80 bg-amber-500/10 text-amber-900 dark:text-amber-100" },
-  blocked: { glyph: "⊘", word: "not queued", className: "border-dashed border-slate-400/70 text-slate-600 dark:text-slate-300" },
+/* ========================================================================= */
+/* Figure look (DESIGN.md section 14)                                         */
+/* ========================================================================= */
+
+// Quiet glass around the visualizer, lit objects inside it, one focal part: the pending-report queues (the lanes and
+// their trays), which both lessons ask the reader to watch ("Watch the queue", "watch each queued report get flushed
+// or mature"). Depth is drawn with gradients and shadows only; every new outline is a ring, and the one new frame (the
+// queues tray) sits in a negative margin of its own size, so no box grows. Everything that sits on the amber
+// prediction card is opaque (bg-card or bg-background under its paint), so the card's hue never shows through it. The
+// source stays the kit's dark code screen. A report is a violation or failure report, so its hue is rose (error): a
+// report still on a queue rests at 40%, a matured one (it is printed) is at full strength, a flushed one is neutral.
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET = "bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** The active hue (cyan) at rest: 40% of the body. Not raised and not glowing: the queues are the focal part. */
+const CYAN_REST =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+/** A report on a queue: rose (error) at rest, 40% of the body. */
+const ROSE_REST =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+/** A matured report (it is printed): rose at full strength, still at rest height (one raised part per figure). */
+const ROSE_FULL = "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+/**
+ * The focal part: the tray that holds the processes and their report queues. It sits lower than the lanes on it (an
+ * opaque page-colour floor and an inset shade), with a heavier neutral outline (the 1 px border and a 1.5 px ring) and
+ * a soft glow; neutral, because a queue has no role. Its 1 px border and 5 px padding sit in a 6 px negative margin.
+ */
+/**
+ * The scenario controls: a recessed tray of controls on the panel's field (opaque, the well tint, an inset shade, a soft
+ * hairline, since it holds controls and not the drawing). Its 1 px border and 5 px padding sit in a 6 px negative
+ * margin; the frame's space-y-4 sets the top margin, so it is marked important (10 px of the 16 px gap), and the -6 px
+ * bottom margin collapses with the 16 px above the next part.
+ */
+const CONTROLS_TRAY =
+  "!mt-2.5 -mx-1.5 !-mb-1.5 rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-[5px] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+const QUEUES_TRAY =
+  "!mt-1.5 -mx-1.5 !-mb-1.5 rounded-xl border border-fig-generic bg-background p-[5px] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow)),0_0_0_1.5px_hsl(var(--muted-foreground)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+
+const TICKET_STYLES: Record<TicketStatus, { glyph: string; word: string; className: string; wordClassName: string }> = {
+  queued: { glyph: "＋", word: "queued", className: cn("border-dashed border-fig-rose text-foreground", ROSE_REST, AT_REST), wordClassName: "text-fig-rose-text" },
+  pending: { glyph: "⏳", word: "pending", className: cn("border-fig-rose text-foreground", ROSE_REST, AT_REST), wordClassName: "text-fig-rose-text" },
+  flushed: {
+    glyph: "✕",
+    word: "flushed",
+    className: cn("border-fig-generic text-muted-foreground line-through decoration-2", QUIET, AT_REST),
+    wordClassName: "text-muted-foreground",
+  },
+  killed: {
+    glyph: "✕",
+    word: "flushed by Kill",
+    className: cn("border-fig-generic text-muted-foreground line-through decoration-2", QUIET, AT_REST),
+    wordClassName: "text-muted-foreground",
+  },
+  matured: { glyph: "✓", word: "matured", className: cn("border-2 border-fig-rose font-semibold text-foreground", ROSE_FULL, AT_REST), wordClassName: "text-fig-rose-text" },
+  maybe: { glyph: "?", word: "may still mature", className: cn("border-dotted border-2 border-fig-rose text-foreground", ROSE_REST, AT_REST), wordClassName: "text-fig-rose-text" },
+  blocked: { glyph: "⊘", word: "not queued", className: "border-dashed border-fig-generic bg-card text-muted-foreground", wordClassName: "text-muted-foreground" },
 };
 
 /** The testbench variant the toggle selects: a program's initial writes a with = (Reactive, §24.3.1) instead of a module's a <= 1'b1. */
@@ -80,9 +129,9 @@ function TicketChip({ ticket, reduced }: { ticket: TicketView; reduced: boolean 
       </span>
       <span className="font-mono">{ticket.label}</span>
       <span className="sr-only">, </span>
-      <span className="opacity-80">{ticket.detail}</span>
+      <span className="text-muted-foreground">{ticket.detail}</span>
       <span className="sr-only">: </span>
-      <span className="ml-auto text-label no-underline">{style.word}</span>
+      <span className={cn("ml-auto text-label no-underline", style.wordClassName)}>{style.word}</span>
     </li>
   );
 }
@@ -99,7 +148,8 @@ function RegionStrip({ stage, reported }: { stage: StripStage | null; reported: 
             className={cn(
               "min-w-0 rounded-md border px-1 py-1.5 text-center text-xs sm:text-xs",
               s === "postponed" ? "border-dashed" : "",
-              current ? "border-2 border-cyan-500 bg-cyan-500/15 font-semibold text-foreground" : "border-border/70 text-muted-foreground",
+              // The region the step is in: the active hue at rest. The others: neutral glass with a soft hairline.
+              current ? cn("border-2 border-fig-cyan font-semibold text-foreground", CYAN_REST, AT_REST) : cn("border-border text-muted-foreground", QUIET, AT_REST),
             )}
           >
             <span className="block truncate" title={STRIP_LABELS[s]}>
@@ -115,7 +165,7 @@ function RegionStrip({ stage, reported }: { stage: StripStage | null; reported: 
               <span className="sr-only sm:not-sr-only">{STRIP_LABELS[s]}</span>
             </span>
             {reported.has(s) ? (
-              <span className="block text-xs text-rose-700 dark:text-rose-300">
+              <span className="block text-xs text-fig-rose-text">
                 <span aria-hidden>✉ </span>report
               </span>
             ) : null}
@@ -128,7 +178,12 @@ function RegionStrip({ stage, reported }: { stage: StripStage | null; reported: 
 
 function Lanes({ scenario, step, reduced }: { scenario: DeferredScenario; step: ReportStep; reduced: boolean }) {
   return (
-    <ul aria-label="Processes and their pending-report trays" className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
+    <ul
+      aria-label="Processes and their pending-report trays"
+      data-fig-art="report-queues"
+      data-fig-focus="report-queues"
+      className={cn("grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]", QUEUES_TRAY)}
+    >
       {scenario.procedures.map((proc) => {
         const running = step.procedureId === proc.id;
         const tray = step.trays[proc.id] ?? [];
@@ -138,13 +193,14 @@ function Lanes({ scenario, step, reduced }: { scenario: DeferredScenario; step: 
           <li
             key={proc.id}
             data-procedure={proc.id}
-            className={cn("min-w-0 rounded-lg border bg-background/50 p-2", running ? "border-2 border-cyan-500" : "border-border/70")}
+            className={cn("min-w-0 rounded-lg border p-2", running ? cn("border-2 border-fig-cyan", CYAN_REST, AT_REST) : cn("border-border", QUIET, AT_REST))}
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn("border px-1 text-[9px] font-bold leading-4", owner.className)}>{owner.tag}</span>
+              {/* 11 px (it was 9 px, under the floor); 2 px side padding instead of 4, so the tag keeps about its width and the header wraps as before. */}
+              <span className={cn("border px-0.5 text-[11px] font-bold leading-4", owner.className)}>{owner.tag}</span>
               <span className="font-mono text-sm font-semibold text-foreground">{proc.label}</span>
               {running ? (
-                <span className="text-xs font-medium text-cyan-700 dark:text-cyan-300">
+                <span className="text-xs font-medium text-fig-cyan-text">
                   <span aria-hidden>▶ </span>
                   <span className="sr-only">, </span>running now
                 </span>
@@ -160,7 +216,7 @@ function Lanes({ scenario, step, reduced }: { scenario: DeferredScenario; step: 
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-1 rounded-md border border-dashed border-border/70 px-2 py-1 text-xs text-muted-foreground">empty</p>
+                  <p className="mt-1 rounded-md border border-dashed border-fig-generic bg-card px-2 py-1 text-xs text-muted-foreground">empty</p>
                 )}
               </div>
             ) : (
@@ -189,7 +245,7 @@ function Stepper({ scenario, run, onStep }: { scenario: DeferredScenario; run: D
     <div className="space-y-3">
       <PlaybackControls playback={playback} stepCount={run.steps.length} stepNoun="Step" describeStep={(i) => run.steps[i]?.text ?? ""} />
       <RegionStrip stage={step.stage} reported={reported} />
-      <p aria-live="polite" data-testid="deferred-narration" className="min-h-[3rem] rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-sm text-foreground">
+      <p aria-live="polite" data-testid="deferred-narration" className={cn("min-h-[3rem] rounded-lg border border-border px-3 py-2 text-sm text-foreground", QUIET, AT_REST)}>
         {step.text}
         {step.clauses.length ? <span className="ml-1 text-xs text-muted-foreground">[{step.clauses.join(", ")}]</span> : null}
       </p>
@@ -199,12 +255,13 @@ function Stepper({ scenario, run, onStep }: { scenario: DeferredScenario; run: D
         ))}
       </div>
       <Lanes scenario={scenario} step={step} reduced={reduced} />
-      <div className="rounded-lg border border-border/70 bg-background/50 p-2">
+      {/* The log of what was printed: an opaque card with a lit rim and soft shadow, no glass or gradient over its lines. */}
+      <div className={cn("rounded-lg border border-border bg-card p-2", AT_REST)}>
         <p className="text-label text-muted-foreground">Printed so far</p>
         {shownReports.length ? (
           <ul aria-label="Reports printed so far" className="mt-1 space-y-1 font-mono text-xs [font-variant-ligatures:none]">
             {shownReports.map((r) => (
-              <li key={r.id} className={cn("break-words", r.certain ? "text-rose-800 dark:text-rose-200" : "text-amber-800 dark:text-amber-200")}>
+              <li key={r.id} className={cn("break-words", r.certain ? "text-fig-rose-text" : "text-muted-foreground")}>
                 <span aria-hidden>{r.certain ? "✉ " : "? "}</span>
                 {r.certain ? null : <span className="sr-only">possibly: </span>}
                 [{STRIP_LABELS[r.stage]}] {r.text}
@@ -288,11 +345,12 @@ export default function DeferredReportVisualizer({ preset = "reset-nba-flush", p
       summary={meta.summary}
       fidelity="model"
       assumptions={[...DEFERRED_ASSUMPTIONS, ...scenario.notes]}
-      className={className}
+      className={cn("fig-panel", className)}
     >
       {offered.length > 1 ? (
         <SegmentedControl
           label="Scenario"
+          className={CONTROLS_TRAY}
           value={presetId}
           onChange={(v) => setPresetId(v)}
           options={offered.map((id) => ({ value: id, label: findPresetMeta(id).label }))}
@@ -313,7 +371,7 @@ export default function DeferredReportVisualizer({ preset = "reset-nba-flush", p
       ) : null}
 
       {isForms ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className={cn("flex flex-wrap items-center gap-3", CONTROLS_TRAY)}>
           <SegmentedControl
             label="Assertion to predict"
             mono
@@ -331,7 +389,8 @@ export default function DeferredReportVisualizer({ preset = "reset-nba-flush", p
             onClick={() => setReactive((r) => !r)}
             className={cn(
               "min-h-9 rounded-full border px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              reactive ? "border-violet-500 bg-violet-500/15 font-semibold text-foreground" : "border-border/70 text-muted-foreground hover:bg-muted",
+              // The pressed look of the segmented control beside it, from the tokens (a control, not a figure object).
+              reactive ? "border-fig-cyan bg-fig-cyan-fill font-semibold text-foreground" : "border-border/70 text-muted-foreground hover:bg-muted",
             )}
           >
             <span aria-hidden>{reactive ? "☑" : "☐"} </span>
