@@ -1,5 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import RunEndingExplorer from "@/components/visuals/RunEndingExplorer";
@@ -70,6 +71,24 @@ describe("RunEndingExplorer · severity-and-end", () => {
     scrubToEnd(/run step scrubber/i);
     expect(within(output()).getByText(/final block: FAIL=0/)).toBeInTheDocument();
     expect(screen.getAllByText(/printed an error but changed no variable/).length).toBeGreaterThan(0);
+  });
+
+  it("pressing Space on the counter checkbox keeps focus on the checkbox", async () => {
+    const user = userEvent.setup();
+    render(<RunEndingExplorer preset="severity-and-end" />);
+    const checkbox = screen.getByRole("checkbox", { name: /n_fail\+\+ in the failing branch/ });
+    checkbox.focus();
+    expect(document.activeElement).toBe(checkbox);
+
+    await user.keyboard(" ");
+    const updated = screen.getByRole("checkbox", { name: /n_fail\+\+ in the failing branch/ });
+    expect(updated).not.toBeChecked();
+    expect(document.activeElement).toBe(updated);
+
+    await user.keyboard(" ");
+    const restored = screen.getByRole("checkbox", { name: /n_fail\+\+ in the failing branch/ });
+    expect(restored).toBeChecked();
+    expect(document.activeElement).toBe(restored);
   });
 });
 
@@ -189,5 +208,43 @@ describe("RunEndingExplorer · scheduler-loop", () => {
     expect(screen.getByText(/The slot never empties/)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "This time slot" })).toHaveTextContent(/areg changed \d+ times/);
     expect(screen.queryByText(/raised objection/)).not.toBeInTheDocument();
+  });
+
+  it("Play advances past a pending jump only after its prediction is answered", async () => {
+    const user = userEvent.setup();
+    render(<RunEndingExplorer view="loop" preset="scheduler-loop" />);
+    lockIn("A $finish ends it");
+    scrubToEnd(/loop step scrubber/i);
+
+    expect(screen.getByText(/Which time does the loop visit next/)).toBeInTheDocument();
+    const playButton = screen.getByRole("button", { name: "Play" });
+    playButton.focus();
+    await user.keyboard("{Enter}");
+    expect(screen.queryByText(/Time advances to t = 5/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Which time does the loop visit next/)).toBeInTheDocument();
+    await user.keyboard("{Enter}");
+
+    lockIn("t = 5 ns");
+    expect(screen.getByRole("button", { name: /jump to the next time slot/i })).toBeInTheDocument();
+    const playAfterPredict = screen.getByRole("button", { name: "Play" });
+    playAfterPredict.focus();
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByText(/Time advances to t = 5/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /jump to the next time slot/i })).not.toBeInTheDocument();
+    const boxes = screen.getByRole("list", { name: /scheduler loop boxes/i });
+    expect(within(boxes).getByText(/Move to the first nonempty time slot/).closest("[aria-current]")).toHaveAttribute("aria-current", "step");
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+
+    scrubToEnd(/loop step scrubber/i);
+    expect(screen.getByText(/Which time does the loop visit next/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reveal without predicting" }));
+    expect(screen.getByRole("button", { name: /jump to the next time slot/i })).toBeInTheDocument();
+    const playAfterReveal = screen.getByRole("button", { name: "Play" });
+    playAfterReveal.focus();
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByText(/Time advances to t = 10/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /jump to the next time slot/i })).not.toBeInTheDocument();
   });
 });

@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
 import { PlaybackControls } from "@/components/visual-system/PlaybackControls";
 import { PredictionPrompt } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
-import { usePlayback } from "@/components/visual-system/usePlayback";
+import { usePlayback, type PlaybackApi } from "@/components/visual-system/usePlayback";
 import {
   LOOP_BOXES,
   LOOP_VARIANTS,
@@ -341,6 +341,30 @@ export default function SchedulerLoopView({ initialVariant = "finish" }: Schedul
   const step = result.trace[index];
   const atGate = gate !== undefined && index === gate - 1;
   const { seek } = playback;
+  const gateKey = gate !== undefined ? `${variant}:${gate}` : null;
+  const [revealedGateKey, setRevealedGateKey] = useState<string | null>(null);
+  const onJumpReveal = useCallback(
+    (isRevealed: boolean) => {
+      setRevealedGateKey((prev) => (isRevealed ? gateKey : prev === gateKey ? null : prev));
+    },
+    [gateKey],
+  );
+  const canJump = atGate && gate !== undefined && revealedGateKey === gateKey;
+  const takeJump = () => {
+    if (gate === undefined) return;
+    setPassed({ key: variant, gates: [...passedGates, gate] });
+    playback.stepForward();
+  };
+  const loopPlayback: PlaybackApi = canJump
+    ? {
+        ...playback,
+        play: takeJump,
+        toggle: () => {
+          if (playback.isPlaying) playback.pause();
+          else takeJump();
+        },
+      }
+    : playback;
 
   // A jump of time stays hidden until its prediction is made: clamp any step, play or scrub past it.
   useLayoutEffect(() => {
@@ -381,19 +405,19 @@ export default function SchedulerLoopView({ initialVariant = "finish" }: Schedul
               question={`The slot at t = ${step.time} ns is empty. Which time does the loop visit next?`}
               options={jumpOptions(result, gate)}
             >
-              <button
-                type="button"
-                onClick={() => {
-                  setPassed({ key: variant, gates: [...passedGates, gate] });
-                  playback.stepForward();
-                }}
-                className={JUMP_BUTTON}
-              >
-                Jump to the next time slot
-              </button>
+              <>
+                <RevealSignal onReveal={onJumpReveal} />
+                <button
+                  type="button"
+                  onClick={takeJump}
+                  className={JUMP_BUTTON}
+                >
+                  Jump to the next time slot
+                </button>
+              </>
             </PredictionPrompt>
           ) : null}
-          <PlaybackControls playback={playback} stepCount={result.trace.length} stepNoun="Loop step" describeStep={(i) => result.trace[Math.min(i, maxIndex)]?.what ?? ""} />
+          <PlaybackControls playback={loopPlayback} stepCount={result.trace.length} stepNoun="Loop step" describeStep={(i) => result.trace[Math.min(i, maxIndex)]?.what ?? ""} />
           {gate !== undefined && !atGate ? (
             <p className="text-xs text-muted-foreground">Stepping pauses before each jump of time and asks where the loop goes next.</p>
           ) : null}
