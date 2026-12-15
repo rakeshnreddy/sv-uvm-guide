@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDetailsForEmptyEmbeds } from "../../scripts/figure-gates/browser.cjs";
+import { visibleRect } from "../../scripts/figure-gates/pixels.cjs";
 import {
   addedPaints,
   changedLineColours,
@@ -594,4 +595,102 @@ it("prints a known G1 exception with its figure and line, and no undefined field
     .toBe("KNOWN G5 Graph dark 1440 rect bar: 2.67 (reviewer)");
   expect(knownLine({ gate: "G7", file: "src/x.tsx", line: 282, element: "border-cyan-500", measured: "border-cyan-500" }))
     .toBe("KNOWN G7 src/x.tsx @282 border-cyan-500: border-cyan-500 (reviewer)");
+});
+
+describe("figure gate G5 overflow clipping", () => {
+  const box = { x: 10, y: 20, width: 100, height: 50 };
+
+  it("keeps a rectangle wholly inside a clipper or with no clippers unchanged", () => {
+    expect(visibleRect(box, [])).toEqual(box);
+    expect(visibleRect(box, [{ x: 0, y: 0, width: 200, height: 100 }])).toEqual(box);
+    expect(visibleRect(box, [box])).toEqual(box);
+  });
+
+  it("clips a rectangle partly outside on each side and across multiple sides", () => {
+    expect(visibleRect(box, [{ x: 30, y: 0, width: 200, height: 200 }])).toEqual({
+      x: 30,
+      y: 20,
+      width: 80,
+      height: 50,
+    });
+    expect(visibleRect(box, [{ x: 0, y: 0, width: 80, height: 200 }])).toEqual({
+      x: 10,
+      y: 20,
+      width: 70,
+      height: 50,
+    });
+    expect(visibleRect(box, [{ x: 0, y: 35, width: 200, height: 200 }])).toEqual({
+      x: 10,
+      y: 35,
+      width: 100,
+      height: 35,
+    });
+    expect(visibleRect(box, [{ x: 0, y: 0, width: 200, height: 55 }])).toEqual({
+      x: 10,
+      y: 20,
+      width: 100,
+      height: 35,
+    });
+    expect(visibleRect(box, [{ x: 25, y: 30, width: 60, height: 25 }])).toEqual({
+      x: 25,
+      y: 30,
+      width: 60,
+      height: 25,
+    });
+  });
+
+  it("returns null when a rectangle is wholly outside or only touches an edge", () => {
+    expect(visibleRect(box, [{ x: 120, y: 0, width: 50, height: 100 }])).toBeNull();
+    expect(visibleRect(box, [{ x: 0, y: 0, width: 5, height: 100 }])).toBeNull();
+    expect(visibleRect(box, [{ x: 0, y: 80, width: 200, height: 50 }])).toBeNull();
+    expect(visibleRect(box, [{ x: 0, y: 0, width: 200, height: 15 }])).toBeNull();
+    expect(visibleRect(box, [{ x: 110, y: 20, width: 40, height: 50 }])).toBeNull();
+    expect(visibleRect(box, [{ x: 10, y: 70, width: 100, height: 40 }])).toBeNull();
+  });
+
+  it("intersects nested clippers and drops disjoint ones", () => {
+    expect(
+      visibleRect(box, [
+        { x: 20, y: 10, width: 80, height: 100 },
+        { x: 0, y: 30, width: 90, height: 30 },
+      ]),
+    ).toEqual({
+      x: 20,
+      y: 30,
+      width: 70,
+      height: 30,
+    });
+    expect(
+      visibleRect(box, [
+        { x: 0, y: 0, width: 50, height: 100 },
+        { x: 60, y: 0, width: 100, height: 100 },
+      ]),
+    ).toBeNull();
+  });
+
+  it("returns null for a zero-size clipper or zero-size rectangle", () => {
+    expect(visibleRect(box, [{ x: 20, y: 20, width: 0, height: 50 }])).toBeNull();
+    expect(visibleRect(box, [{ x: 20, y: 20, width: 50, height: 0 }])).toBeNull();
+    expect(visibleRect(box, [{ x: 20, y: 20, width: 0, height: 0 }])).toBeNull();
+    expect(visibleRect({ x: 10, y: 20, width: 0, height: 50 }, [{ x: 0, y: 0, width: 200, height: 200 }])).toBeNull();
+  });
+
+  it("clips only along the axes marked as clipping", () => {
+    expect(
+      visibleRect(box, [{ x: 30, y: 40, width: 50, height: 10, clipX: true, clipY: false }]),
+    ).toEqual({
+      x: 30,
+      y: 20,
+      width: 50,
+      height: 50,
+    });
+    expect(
+      visibleRect(box, [{ x: 30, y: 40, width: 50, height: 10, clipX: false, clipY: true }]),
+    ).toEqual({
+      x: 10,
+      y: 40,
+      width: 100,
+      height: 10,
+    });
+  });
 });

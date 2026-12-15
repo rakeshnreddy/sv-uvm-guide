@@ -11,6 +11,91 @@ const lum = (r, g, b) =>
   0.0722 * linear[Math.round(b)];
 const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
+function visibleRect(rect, clipBoxes = []) {
+  if (!rect) return null;
+  let left = rect.x;
+  let top = rect.y;
+  let right = rect.x + rect.width;
+  let bottom = rect.y + rect.height;
+  if (!(right > left && bottom > top)) return null;
+  for (const clip of clipBoxes) {
+    if (clip.clipX !== false) {
+      left = Math.max(left, clip.x);
+      right = Math.min(right, clip.x + clip.width);
+    }
+    if (clip.clipY !== false) {
+      top = Math.max(top, clip.y);
+      bottom = Math.min(bottom, clip.y + clip.height);
+    }
+    if (!(right > left && bottom > top)) return null;
+  }
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+function isTrimmed(base, clipped) {
+  if (!clipped) return true;
+  return (
+    clipped.x > base.x + 1e-6 ||
+    clipped.y > base.y + 1e-6 ||
+    clipped.x + clipped.width < base.x + base.width - 1e-6 ||
+    clipped.y + clipped.height < base.y + base.height - 1e-6
+  );
+}
+function pointVisible(x, y, clips) {
+  return clips.every(
+    (clip) =>
+      (clip.clipX === false || (x >= clip.x && x <= clip.x + clip.width)) &&
+      (clip.clipY === false || (y >= clip.y && y <= clip.y + clip.height)),
+  );
+}
+function clipText(t) {
+  const clips = t.clips || [];
+  if (!clips.length) return { rects: t.rects, trimmed: false };
+  const rects = [];
+  let trimmed = false;
+  for (const [x, y, width, height] of t.rects) {
+    const base = { x, y, width, height };
+    const clipped = visibleRect(base, clips);
+    if (isTrimmed(base, clipped)) trimmed = true;
+    if (clipped) rects.push([clipped.x, clipped.y, clipped.width, clipped.height]);
+  }
+  return { rects, trimmed };
+}
+function clipMark(m) {
+  const clips = m.clips || [];
+  if (!clips.length || !m.rect) return { pts: m.pts, trimmed: false };
+  const base = { x: m.rect[0], y: m.rect[1], width: m.rect[2], height: m.rect[3] };
+  const clipped = visibleRect(base, clips);
+  if (!clipped) return { pts: [], trimmed: true };
+  if (!isTrimmed(base, clipped)) return { pts: m.pts, trimmed: false };
+  if (m.kind === "css-solid") {
+    const pts = [];
+    const y = clipped.y + clipped.height / 2;
+    for (let k = 2; k <= 8; k++) pts.push([clipped.x + (clipped.width * k) / 10, y]);
+    return { pts, trimmed: true };
+  }
+  if (m.kind === "css-border" && m.borders) {
+    const pts = [];
+    const topY = base.y + m.borders.top / 2;
+    const leftX = base.x + m.borders.left / 2;
+    const bottomY = base.y + base.height - m.borders.bottom / 2;
+    const rightX = base.x + base.width - m.borders.right / 2;
+    const showTop = m.borders.top > 0 && topY >= clipped.y && topY <= clipped.y + clipped.height;
+    const showLeft = m.borders.left > 0 && leftX >= clipped.x && leftX <= clipped.x + clipped.width;
+    const showBottom = m.borders.bottom > 0 && bottomY >= clipped.y && bottomY <= clipped.y + clipped.height;
+    const showRight = m.borders.right > 0 && rightX >= clipped.x && rightX <= clipped.x + clipped.width;
+    for (let k = 2; k <= 8; k++) {
+      const x = clipped.x + (clipped.width * k) / 10;
+      const y = clipped.y + (clipped.height * k) / 10;
+      if (showTop) pts.push([x, topY]);
+      if (showLeft) pts.push([leftX, y]);
+      if (showBottom) pts.push([x, bottomY]);
+      if (showRight) pts.push([rightX, y]);
+    }
+    return { pts, trimmed: true };
+  }
+  return { pts: m.pts.filter(([x, y]) => pointVisible(x, y, clips)), trimmed: true };
+}
+
 // Run inside the page. Retain glyph bounds, actual CTM and per-element sample
 // points. The two swatches of a legend are two marks even if their CSS matches.
 function collectRegions(rows) {
@@ -146,6 +231,61 @@ function readInk(root, focusOnly) {
       a *= Number(getComputedStyle(n).opacity);
     return a;
   }
+  const stop = root.closest("[data-gate-item]") || root;
+  const clipCache = new Map();
+  const ownClip = (el) => {
+    if (clipCache.has(el)) return clipCache.get(el);
+    const cs = getComputedStyle(el);
+    const clipX = cs.overflowX !== "visible";
+    const clipY = cs.overflowY !== "visible";
+    if (
+      (!clipX && !clipY) ||
+      cs.display === "contents" ||
+      (cs.display === "inline" && !(el instanceof SVGElement))
+    ) {
+      clipCache.set(el, null);
+      return null;
+    }
+    const r = el.getBoundingClientRect();
+    const bl = parseFloat(cs.borderLeftWidth) || 0;
+    const br = parseFloat(cs.borderRightWidth) || 0;
+    const bt = parseFloat(cs.borderTopWidth) || 0;
+    const bb = parseFloat(cs.borderBottomWidth) || 0;
+    let sbRight = 0;
+    let sbBottom = 0;
+    if (el instanceof HTMLElement && el.offsetWidth > 0 && el.offsetHeight > 0) {
+      const sx = r.width / el.offsetWidth;
+      const sy = r.height / el.offsetHeight;
+      const rawSbX = el.offsetWidth - el.clientWidth - bl - br;
+      const rawSbY = el.offsetHeight - el.clientHeight - bt - bb;
+      if (rawSbX >= 2) sbRight = rawSbX * sx;
+      if (rawSbY >= 2) sbBottom = rawSbY * sy;
+    }
+    const left = r.left + bl;
+    const top = r.top + bt;
+    const right = Math.max(left, r.right - br - sbRight);
+    const bottom = Math.max(top, r.bottom - bb - sbBottom);
+    const clip = {
+      x: left - box.x,
+      y: top - box.y,
+      width: right - left,
+      height: bottom - top,
+      clipX,
+      clipY,
+    };
+    clipCache.set(el, clip);
+    return clip;
+  };
+  const clipBoxesFor = (e) => {
+    if (!e || e === stop) return [];
+    const clips = [];
+    for (let el = e.parentElement; el; el = el.parentElement) {
+      const clip = ownClip(el);
+      if (clip) clips.push(clip);
+      if (el === stop) break;
+    }
+    return clips;
+  };
   const tree = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (!focusOnly && tree.nextNode()) {
     const n = tree.currentNode,
@@ -204,6 +344,7 @@ function readInk(root, focusOnly) {
       opacity: alpha(e) * (svg ? Number(c.fillOpacity) : 1),
       size: parseFloat(c.fontSize) * (m ? Math.hypot(m.c, m.d) : 1),
       rects: rects.map((r) => [r.x - box.x, r.y - box.y, r.width, r.height]),
+      clips: clipBoxesFor(e),
     });
   }
   const layers = [];
@@ -223,6 +364,9 @@ function readInk(root, focusOnly) {
       continue;
     const c = getComputedStyle(e);
     let rect = e.getBoundingClientRect();
+    let markEl = e;
+    let borders = null;
+    let markRect = [rect.x - box.x, rect.y - box.y, rect.width, rect.height];
     const cls = e.getAttribute("class") || "";
     let pts = [],
       kind,
@@ -273,6 +417,8 @@ function readInk(root, focusOnly) {
       );
       kind = "solid-outline";
       rect = parent.getBoundingClientRect();
+      markEl = parent;
+      markRect = [rect.x - box.x, rect.y - box.y, rect.width, rect.height];
     } else if (e instanceof SVGGeometryElement) {
       // DESIGN section 14 explicitly classifies label-pill outlines and
       // non-cursor edge guides as decoration. Their text is measured above.
@@ -329,6 +475,19 @@ function readInk(root, focusOnly) {
         const q = p.matrixTransform(m);
         return [q.x - box.x, q.y - box.y];
       });
+      if (!rect.width || !rect.height) {
+        const sw = parseFloat(c.strokeWidth) || 1;
+        if (!rect.width) {
+          const padX = Math.max(0.5, (sw * (m ? Math.hypot(m.a, m.b) : 1)) / 2);
+          markRect[0] -= padX;
+          markRect[2] = padX * 2;
+        }
+        if (!rect.height) {
+          const padY = Math.max(0.5, (sw * (m ? Math.hypot(m.c, m.d) : 1)) / 2);
+          markRect[1] -= padY;
+          markRect[3] = padY * 2;
+        }
+      }
     } else {
       if (!rect.width || !rect.height) continue;
       if (!kitElement && /--fig-well|fig-well/.test(cls)) continue;
@@ -338,6 +497,14 @@ function readInk(root, focusOnly) {
         e.matches(".fig-solid");
       if (!border && !solid) continue;
       kind = solid ? "css-solid" : "css-border";
+      if (!solid) {
+        borders = {
+          top: parseFloat(c.borderTopWidth) || 0,
+          left: parseFloat(c.borderLeftWidth) || 0,
+          bottom: parseFloat(c.borderBottomWidth) || 0,
+          right: parseFloat(c.borderRightWidth) || 0,
+        };
+      }
       for (let k = 2; k <= 8; k++) {
         const x = rect.x + (rect.width * k) / 10 - box.x,
           y = rect.y + (rect.height * k) / 10 - box.y;
@@ -393,6 +560,9 @@ function readInk(root, focusOnly) {
         .filter(Boolean)
         .join(" "),
       pts,
+      rect: markRect,
+      borders,
+      clips: clipBoxesFor(markEl),
     });
   }
   return { texts, marks };
@@ -423,7 +593,9 @@ async function sampleRegion(locator, focusOnly) {
   while (offsets.at(-1) < max)
     offsets.push(Math.min(max, offsets.at(-1) + step));
   const tr = data.texts.map(() => Infinity),
-    mr = data.marks.map(() => []);
+    mr = data.marks.map(() => []),
+    textTrimmed = data.texts.map(() => false),
+    markTrimmed = data.marks.map(() => false);
   for (const offset of offsets) {
     await scrollers.evaluateAll(
       (es, x) =>
@@ -433,6 +605,21 @@ async function sampleRegion(locator, focusOnly) {
       offset,
     );
     const geometry = offset ? await locator.evaluate(readInk, focusOnly) : data;
+    const clippedTexts = geometry.texts.map(clipText);
+    const clippedMarks = geometry.marks.map(clipMark);
+    for (let i = 0; i < clippedTexts.length; i++) {
+      if (clippedTexts[i].trimmed) textTrimmed[i] = true;
+    }
+    for (let i = 0; i < clippedMarks.length; i++) {
+      if (clippedMarks[i].trimmed) markTrimmed[i] = true;
+    }
+    const hasVisibleTexts = clippedTexts.some((t) => t.rects.length > 0);
+    const activeLayers = new Set(
+      geometry.marks
+        .filter((_, i) => clippedMarks[i].pts.length > 0)
+        .map((m) => m.layer),
+    );
+    if (!hasVisibleTexts && !activeLayers.size) continue;
     const shot = async (style) => {
       const tag = style
         ? await locator.page().addStyleTag({ content: style })
@@ -449,7 +636,7 @@ async function sampleRegion(locator, focusOnly) {
       }
     };
     const actual = await shot();
-    const bgText = data.texts.length ? await shot(hiddenText) : actual;
+    const bgText = hasVisibleTexts ? await shot(hiddenText) : actual;
 
     const w = actual.info.width,
       h = actual.info.height;
@@ -460,11 +647,13 @@ async function sampleRegion(locator, focusOnly) {
       x >= 0 && y >= 0 && Math.round(x) < w && Math.round(y) < h;
     const l = (buf, k) => lum(buf[k], buf[k + 1], buf[k + 2]);
     for (const [i, t] of geometry.texts.entries()) {
+      const rects = clippedTexts[i].rects;
+      if (!rects.length) continue;
       const bg = bgText.data,
         a = (t.opacity * t.rgba[3]) / 255;
       let fallback = Infinity,
         painted = Infinity;
-      for (const [rx, ry, rw, rh] of t.rects) {
+      for (const [rx, ry, rw, rh] of rects) {
         for (
           let y = Math.max(0, Math.ceil(ry * DPR));
           y < Math.min(h, (ry + rh) * DPR);
@@ -499,7 +688,7 @@ async function sampleRegion(locator, focusOnly) {
       }
       tr[i] = Math.min(tr[i], Number.isFinite(painted) ? painted : fallback);
     }
-    for (const layer of new Set(geometry.marks.map((m) => m.layer))) {
+    for (const layer of activeLayers) {
       const rule = hiddenMark.replaceAll(
         "[data-gate-mark",
         `[data-gate-layer="${layer}"][data-gate-mark`,
@@ -509,7 +698,7 @@ async function sampleRegion(locator, focusOnly) {
         throw Error("Mark resized during pixel capture");
       for (const [i, m] of geometry.marks.entries()) {
         if (m.layer !== layer) continue;
-        for (const [x, y] of m.pts) {
+        for (const [x, y] of clippedMarks[i].pts) {
           if (!valid(x * DPR, y * DPR)) continue;
           let best = 1;
           for (let dy = -2; dy <= 2; dy++)
@@ -543,35 +732,43 @@ async function sampleRegion(locator, focusOnly) {
       n.removeAttribute("data-gate-layer");
     }
   });
-  return {
-    texts: data.texts.map((t, i) => ({
+  const texts = [];
+  for (let i = 0; i < data.texts.length; i++) {
+    const t = data.texts[i];
+    if (textTrimmed[i] && !Number.isFinite(tr[i])) continue;
+    texts.push({
       label: t.s,
       kit: t.kit,
       size: t.size,
       ratio: Number.isFinite(tr[i]) ? tr[i] : null,
-    })),
-    marks: data.marks.map((m, i) => {
-      const visiblePoints =
-        m.kind === "solid-outline"
-          ? mr[i].filter((ratio) => ratio > 1.03)
-          : mr[i];
-      const rs = (visiblePoints.length ? visiblePoints : mr[i]).sort(
-        (a, b) => a - b,
-      );
-      return {
-        label: m.label,
-        kit: m.kit,
-        focal: m.focal,
-        ratio:
-          rs[
-            Math.floor(
-              rs.length *
-                (m.kind === "solid" || m.kind === "css-solid" ? 0.5 : 0.75),
-            )
-          ] ?? null,
-      };
-    }),
-  };
+    });
+  }
+  const marks = [];
+  for (let i = 0; i < data.marks.length; i++) {
+    const m = data.marks[i];
+    const visiblePoints =
+      m.kind === "solid-outline"
+        ? mr[i].filter((ratio) => ratio > 1.03)
+        : mr[i];
+    const rs = (visiblePoints.length ? visiblePoints : mr[i]).sort(
+      (a, b) => a - b,
+    );
+    const ratio =
+      rs[
+        Math.floor(
+          rs.length *
+            (m.kind === "solid" || m.kind === "css-solid" ? 0.5 : 0.75),
+        )
+      ] ?? null;
+    if (markTrimmed[i] && ratio == null) continue;
+    marks.push({
+      label: m.label,
+      kit: m.kit,
+      focal: m.focal,
+      ratio,
+    });
+  }
+  return { texts, marks };
 }
 async function measure(page, rows, { focusOnly = false } = {}) {
   // Sticky site navigation occludes pixels when Playwright scrolls its crop
@@ -600,4 +797,4 @@ async function measure(page, rows, { focusOnly = false } = {}) {
   await overlay.evaluate((e) => e.remove());
   return out;
 }
-module.exports = { measure, collectRegions };
+module.exports = { measure, collectRegions, visibleRect };
