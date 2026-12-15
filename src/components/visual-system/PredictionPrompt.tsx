@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -30,13 +30,27 @@ export function PredictionPrompt({ question, options, children, resetKey, onComm
   const [committed, setCommitted] = useState<string | null>(null);
   const [skipped, setSkipped] = useState(false);
   const [lastKey, setLastKey] = useState(resetKey);
+  // The button the learner pressed is removed on reveal; focus then moves to the feedback, not to the page body.
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const [focusFeedback, setFocusFeedback] = useState(false);
 
   if (resetKey !== lastKey) {
     setLastKey(resetKey);
     setSelected(null);
     setCommitted(null);
     setSkipped(false);
+    setFocusFeedback(false);
   }
+
+  useEffect(() => {
+    if (!focusFeedback) return;
+    setFocusFeedback(false);
+    // Focus placed by the revealed content (autoFocus, a ref or a child's effect) is already there: leave it.
+    // A parent that moves focus in its own effect runs after this one and wins; no scroll, so that move is quiet.
+    const active = document.activeElement;
+    if (active && active !== document.body && active.isConnected) return;
+    feedbackRef.current?.focus({ preventScroll: true });
+  }, [focusFeedback]);
 
   const revealed = committed !== null || skipped;
   const chosen = options.find((o) => o.id === committed);
@@ -89,6 +103,7 @@ export function PredictionPrompt({ question, options, children, resetKey, onComm
             onClick={() => {
               if (!selected) return;
               setCommitted(selected);
+              setFocusFeedback(true);
               const option = options.find((o) => o.id === selected);
               onCommit?.(selected, Boolean(option?.correct));
             }}
@@ -98,14 +113,22 @@ export function PredictionPrompt({ question, options, children, resetKey, onComm
           </button>
           <button
             type="button"
-            onClick={() => setSkipped(true)}
+            onClick={() => {
+              setSkipped(true);
+              setFocusFeedback(true);
+            }}
             className="inline-flex min-h-10 items-center rounded-md px-2 text-sm text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Reveal without predicting
           </button>
         </div>
       ) : (
-        <div className="mt-3 space-y-2 text-sm" aria-live="polite">
+        <div
+          ref={feedbackRef}
+          tabIndex={-1}
+          className="mt-3 space-y-2 rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-live="polite"
+        >
           {chosen ? (
             <p className={chosen.correct ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
               <strong>{chosen.correct ? "Correct. " : "Not quite. "}</strong>

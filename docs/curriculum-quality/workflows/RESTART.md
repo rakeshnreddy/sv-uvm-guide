@@ -3,7 +3,32 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 46, 2026-12-11 (current)
+## Start here: the week of 2026-12-13 (current)
+
+**The plan.** `docs/planning/site-design-refresh-2026-11-10/FINISH-PLAN-2026-12-15.md` puts the remaining figure
+work (302 old-look visuals: 217 hand-drawn figures, 85 interactive embeds) in three waves, ordered by lessons finished
+per meter point. It replaces the "Next, in order" lists of the blocks below.
+
+**Usage.** 61% all-models and 49% Fable on 2026-12-15 before any work this week (the owner's other projects ran
+early in the week). The owner has not set this week's line yet; the last line was about 80%. Reset 2026-12-20
+05:00 UTC.
+
+**Running (2026-12-15).** Figures batch 7 (`figures-batch.js` with `tools/figure-workflows/batch-7-args.json`):
+nine components, each the last old-look visual of a lesson; it finishes 10 lessons. Worktree `sv-uvm-guide-b7`,
+branch `figures/batch-7`, Opus drawers, Fable reviewers. Closing stage after it with `figures-close.js`.
+
+**Checkpoint 47 (2026-12-15).** The kit prediction step moves focus to its feedback after a reveal, unless the
+revealed content placed focus itself (V13, W21; 6 jsdom tests; an independent Opus review found no fault, and its
+minor points on scrolling and on clipping were taken). The gate treats Monaco's editor as a code screen (G11, G12,
+G14) and skips Monaco rows hidden under its sticky header or past its edge (G5, clipped to the edge). `InteractiveCode`
+on the live F4B page passes every gate with the change. Next for it: a branch from checkpoint 47 with the component
+from `figures/batch-4`, a fresh gate base there, the seven embeds gated, release.
+
+**Next after batch 7.** The hand-drawn lesson closers: `tools/figure-workflows/figures-lessons.js` (new; one Opus
+worker per lesson file, the method of cloud batch 3) with `batch-7h-args.json` (12 lessons, 18 figures). It needs
+port 3210, so it runs after batch 7 stops its server.
+
+## After checkpoint 46, 2026-12-11 (superseded by the block above)
 
 The resume prompt for a new session is `RESUME-PROMPT.md` in this folder.
 

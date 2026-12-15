@@ -115,7 +115,8 @@ function readVisual(root) {
     if (!text || !visible(element)) continue;
     const svgText = element.closest("svg text");
     if (element instanceof SVGElement && !svgText) continue;
-    if (!svgText && element.closest("button,pre,code,[role=tablist],select,textarea,summary")) continue;
+    // Monaco draws code lines in plain divs: it is a code screen, left out like pre and code.
+    if (!svgText && element.closest("button,pre,code,.monaco-editor,[role=tablist],select,textarea,summary")) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const style = getComputedStyle(element);
@@ -576,7 +577,7 @@ function markArtwork(root) {
   const isVisibleArt = (e) => {
     const box = e.getBoundingClientRect();
     return box.width >= 16 && box.height >= 16 &&
-      !e.closest(".fig-legend,button,pre,code,[hidden],.lucide,.sr-only,.fig-fx") &&
+      !e.closest(".fig-legend,button,pre,code,.monaco-editor,[hidden],.lucide,.sr-only,.fig-fx") &&
       getComputedStyle(e).visibility === "visible";
   };
   const visible = candidates.filter(isVisibleArt);

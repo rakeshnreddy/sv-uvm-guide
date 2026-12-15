@@ -163,6 +163,20 @@ function readInk(root, focusOnly) {
     const svg = e instanceof SVGElement;
     if (svg && !e.closest("text")) continue;
     if (e.closest("[data-gate-region]") !== root) continue;
+    // Monaco keeps rows in the DOM that the learner cannot see: rows scrolled
+    // past the editor's edge and rows under its sticky-scroll header. Their
+    // pixels are other rows' pixels, so they are left out, not measured.
+    // A row cut by the editor's edge is measured only inside the edge.
+    const editor = e.closest(".monaco-editor");
+    const guard = editor?.querySelector(".overflow-guard")?.getBoundingClientRect();
+    if (editor) {
+      const r = e.getBoundingClientRect();
+      if (guard && (r.bottom <= guard.top + 1 || r.top >= guard.bottom - 1)) continue;
+      if (!e.closest(".sticky-widget") && [...editor.querySelectorAll(".sticky-widget")].some((w) => {
+        const b = w.getBoundingClientRect();
+        return b.height > 0 && r.top < b.bottom - 1 && r.bottom > b.top + 1;
+      })) continue;
+    }
     const c = getComputedStyle(e);
     const range = new Range();
     range.selectNodeContents(n);
@@ -171,10 +185,10 @@ function readInk(root, focusOnly) {
     const rects = [...range.getClientRects()]
       .map((r) => {
         if (svg) return r;
-        const left = Math.max(r.x, borderBox.left + inset("Left"));
-        const top = Math.max(r.y, borderBox.top + inset("Top"));
-        const right = Math.min(r.right, borderBox.right - inset("Right"));
-        const bottom = Math.min(r.bottom, borderBox.bottom - inset("Bottom"));
+        const left = Math.max(r.x, borderBox.left + inset("Left"), guard ? guard.left : -Infinity);
+        const top = Math.max(r.y, borderBox.top + inset("Top"), guard ? guard.top : -Infinity);
+        const right = Math.min(r.right, borderBox.right - inset("Right"), guard ? guard.right : Infinity);
+        const bottom = Math.min(r.bottom, borderBox.bottom - inset("Bottom"), guard ? guard.bottom : Infinity);
         return { x: left, y: top, width: right - left, height: bottom - top };
       })
       .filter((r) => r.width > 0 && r.height > 0);
