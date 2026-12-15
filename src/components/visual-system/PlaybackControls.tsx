@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -20,11 +20,79 @@ interface PlaybackControlsProps {
 const buttonClass =
   "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg border border-border/70 bg-background/60 px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
 
+type ControlKey = "reset" | "prev" | "play" | "next";
+
+const FALLBACK_ORDER: Record<ControlKey, readonly ControlKey[]> = {
+  reset: ["prev", "play", "next"],
+  prev: ["play", "next", "reset"],
+  play: ["prev", "reset", "next"],
+  next: ["prev", "reset", "play"],
+};
+
 /**
  * Standard transport for every stepped visual. Keyboard: ←/→ step,
  * Space toggles play, Home resets — active while focus is inside the group.
  */
 export function PlaybackControls({ playback, stepCount, stepNoun = "Step", describeStep, className }: PlaybackControlsProps) {
+  const resetRef = useRef<HTMLButtonElement>(null);
+  const prevRef = useRef<HTMLButtonElement>(null);
+  const playRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const focusedKeyRef = useRef<ControlKey | null>(null);
+
+  const resetDisabled = playback.isFirst && !playback.isPlaying;
+  const prevDisabled = playback.isFirst;
+  const playDisabled = playback.isLast && !playback.isPlaying;
+  const nextDisabled = playback.isLast;
+
+  // When the focused transport button becomes disabled, move focus to the nearest enabled control in the group.
+  useEffect(() => {
+    const key = focusedKeyRef.current;
+    if (!key) return;
+    const isDisabled: Record<ControlKey, boolean> = {
+      reset: resetDisabled,
+      prev: prevDisabled,
+      play: playDisabled,
+      next: nextDisabled,
+    };
+    if (!isDisabled[key]) return;
+    const buttons: Record<ControlKey, HTMLButtonElement | null> = {
+      reset: resetRef.current,
+      prev: prevRef.current,
+      play: playRef.current,
+      next: nextRef.current,
+    };
+    const active = document.activeElement;
+    if (
+      active !== null &&
+      active !== document.body &&
+      active !== document.documentElement &&
+      active !== buttons[key]
+    ) {
+      focusedKeyRef.current = null;
+      return;
+    }
+    const fallbackKey = FALLBACK_ORDER[key].find((candidate) => !isDisabled[candidate]);
+    const target = fallbackKey ? buttons[fallbackKey] : null;
+    focusedKeyRef.current = null;
+    if (target && fallbackKey) {
+      target.focus({ preventScroll: true });
+      if (document.activeElement === target) {
+        focusedKeyRef.current = fallbackKey;
+      }
+    }
+  }, [resetDisabled, prevDisabled, playDisabled, nextDisabled]);
+
+  const onButtonFocus = (key: ControlKey) => () => {
+    focusedKeyRef.current = key;
+  };
+
+  const onButtonBlur = (key: ControlKey) => (event: React.FocusEvent<HTMLButtonElement>) => {
+    if (!event.currentTarget.disabled && focusedKeyRef.current === key) {
+      focusedKeyRef.current = null;
+    }
+  };
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
     const isRange = target instanceof HTMLInputElement && target.type === "range";
@@ -52,23 +120,53 @@ export function PlaybackControls({ playback, stepCount, stepNoun = "Step", descr
       className={cn("flex flex-col gap-3", className)}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={buttonClass} onClick={playback.reset} disabled={playback.isFirst && !playback.isPlaying} aria-label="Reset to the initial state">
+        <button
+          ref={resetRef}
+          type="button"
+          className={buttonClass}
+          onClick={playback.reset}
+          onFocus={onButtonFocus("reset")}
+          onBlur={onButtonBlur("reset")}
+          disabled={resetDisabled}
+          aria-label="Reset to the initial state"
+        >
           <RotateCcw className="h-4 w-4" aria-hidden />
         </button>
-        <button type="button" className={buttonClass} onClick={playback.stepBack} disabled={playback.isFirst} aria-label={`Previous ${stepNoun.toLowerCase()}`}>
+        <button
+          ref={prevRef}
+          type="button"
+          className={buttonClass}
+          onClick={playback.stepBack}
+          onFocus={onButtonFocus("prev")}
+          onBlur={onButtonBlur("prev")}
+          disabled={prevDisabled}
+          aria-label={`Previous ${stepNoun.toLowerCase()}`}
+        >
           <SkipBack className="h-4 w-4" aria-hidden />
         </button>
         <button
+          ref={playRef}
           type="button"
           className={cn(buttonClass, "min-w-[5.5rem] border-cyan-500/50 bg-cyan-500/10")}
           onClick={playback.toggle}
-          disabled={playback.isLast && !playback.isPlaying}
+          onFocus={onButtonFocus("play")}
+          onBlur={onButtonBlur("play")}
+          disabled={playDisabled}
           aria-label={playback.isPlaying ? "Pause" : "Play"}
         >
           {playback.isPlaying ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
           <span>{playback.isPlaying ? "Pause" : "Play"}</span>
         </button>
-        <button type="button" className={buttonClass} onClick={playback.stepForward} disabled={playback.isLast} aria-label={`Next ${stepNoun.toLowerCase()}`}>
+        <button
+          ref={nextRef}
+          type="button"
+          className={buttonClass}
+          onClick={playback.stepForward}
+          onFocus={onButtonFocus("next")}
+          onBlur={onButtonBlur("next")}
+          disabled={nextDisabled}
+          aria-label={`Next ${stepNoun.toLowerCase()}`}
+        >
           <SkipForward className="h-4 w-4" aria-hidden />
         </button>
         <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
