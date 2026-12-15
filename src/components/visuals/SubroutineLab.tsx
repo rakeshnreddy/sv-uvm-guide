@@ -214,7 +214,7 @@ function OperatorSwitch({ nba, onChange, invalid, name }: { nba: boolean; onChan
       aria-label={`${name} uses a nonblocking assignment`}
       aria-invalid={invalid || undefined}
       onClick={() => onChange(!nba)}
-      className={cn(lineControlClass, invalid && "border-code-foreground bg-fig-rose-fill text-code-foreground dark:border-fig-rose")}
+      className={cn(lineControlClass, "inline-flex min-w-6 items-center justify-center", invalid && "border-code-foreground bg-fig-rose-fill text-code-foreground dark:border-fig-rose")}
     >
       {nba ? "<=" : "="}
     </button>
@@ -2140,18 +2140,18 @@ function DebugLab() {
         )}
       </section>
       <details className={cn("rounded-xl border p-3 text-sm", quiet)}>
-        <summary className="cursor-pointer font-medium text-foreground">Show the worked solution</summary>
+        <summary className="min-h-6 cursor-pointer font-medium leading-6 text-foreground">Show the worked solution</summary>
         <p className="mt-2 text-muted-foreground">
           {allFound ? "You found all three declarations. " : ""}
           The fixes, one word each:
         </p>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]">
+        <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {`task automatic log_after(input int delay_ns, input string msg);   // 1: automatic
 function automatic int sum_to(input int n);                        // 2: automatic
 task automatic pulse(ref logic flag);                              // 3: ref, not output`}
         </pre>
         <p className="mt-2 text-muted-foreground">The corrected log:</p>
-        <pre className="mt-1 overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]">{KATA_EXPECTED_LOG.join("\n")}</pre>
+        <pre tabIndex={0} className="mt-1 overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{KATA_EXPECTED_LOG.join("\n")}</pre>
       </details>
     </div>
   );

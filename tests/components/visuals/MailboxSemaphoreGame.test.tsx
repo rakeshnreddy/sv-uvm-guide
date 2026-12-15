@@ -107,6 +107,107 @@ describe("MailboxSemaphoreGame", () => {
     expect(screen.queryByRole("radiogroup", { name: "Bench change" })).not.toBeInTheDocument();
     expect(screen.queryByRole("radiogroup", { name: "Same-time program" })).not.toBeInTheDocument();
   });
+
+  it("keeps focus inside the semaphore sandbox when a get button disables its process", () => {
+    render(<MailboxSemaphoreGame />);
+    const sandbox = screen.getByRole("region", { name: "Semaphore sandbox" });
+
+    const aGet1 = within(sandbox).getByRole("button", { name: "A: sem.get(1)" });
+    aGet1.focus();
+    fireEvent.click(aGet1);
+    expect(aGet1).toBeEnabled();
+    expect(document.activeElement).toBe(aGet1);
+    expect(document.activeElement).not.toBe(document.body);
+    expect(sandbox.contains(document.activeElement)).toBe(true);
+
+    const bGet1 = within(sandbox).getByRole("button", { name: "B: sem.get(1)" });
+    bGet1.focus();
+    fireEvent.click(bGet1);
+    expect(bGet1).toBeDisabled();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).not.toBe(bGet1);
+    expect(sandbox.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBeEnabled();
+
+    const cGet1 = within(sandbox).getByRole("button", { name: "C: sem.get(1)" });
+    cGet1.focus();
+    fireEvent.click(cGet1);
+    expect(cGet1).toBeDisabled();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).not.toBe(cGet1);
+    expect(sandbox.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBeEnabled();
+
+    fireEvent.click(within(sandbox).getByRole("button", { name: "Reset" }));
+
+    const aGet2 = within(sandbox).getByRole("button", { name: "A: sem.get(2)" });
+    aGet2.focus();
+    fireEvent.click(aGet2);
+    expect(aGet2).toBeDisabled();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).not.toBe(aGet2);
+    expect(sandbox.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBeEnabled();
+
+    const bGet2 = within(sandbox).getByRole("button", { name: "B: sem.get(2)" });
+    bGet2.focus();
+    fireEvent.click(bGet2);
+    expect(bGet2).toBeDisabled();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(sandbox.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBeEnabled();
+
+    const cGet2 = within(sandbox).getByRole("button", { name: "C: sem.get(2)" });
+    cGet2.focus();
+    fireEvent.click(cGet2);
+    expect(cGet2).toBeDisabled();
+    expect(document.activeElement).toBe(within(sandbox).getByRole("button", { name: "Reset" }));
+    expect(document.activeElement).not.toBe(document.body);
+    expect(sandbox.contains(document.activeElement)).toBe(true);
+  });
+
+  it("keeps focus inside the mailbox sandbox when a blocking call disables its process", () => {
+    render(<MailboxSemaphoreGame mode="mailbox" />);
+    const sandbox = screen.getByRole("region", { name: "Mailbox sandbox" });
+
+    const c1Get = within(sandbox).getByRole("button", { name: "consumer 1: mbx.get(v)" });
+    c1Get.focus();
+    fireEvent.click(c1Get);
+    expect(c1Get).toBeDisabled();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).not.toBe(c1Get);
+    expect(sandbox.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBeEnabled();
+
+    const c2Get = within(sandbox).getByRole("button", { name: "consumer 2: mbx.get(v)" });
+    c2Get.focus();
+    fireEvent.click(c2Get);
+    expect(c2Get).toBeDisabled();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).not.toBe(c2Get);
+    expect(sandbox.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBeEnabled();
+
+    fireEvent.click(within(sandbox).getByRole("button", { name: "Reset" }));
+    fireEvent.click(within(sandbox).getByRole("button", { name: "producer: mbx.put(1)" }));
+    fireEvent.click(within(sandbox).getByRole("button", { name: "producer: mbx.put(2)" }));
+    const put3 = within(sandbox).getByRole("button", { name: "producer: mbx.put(3)" });
+    put3.focus();
+    fireEvent.click(put3);
+    expect(put3).toBeDisabled();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).not.toBe(put3);
+    expect(sandbox.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBeEnabled();
+  });
+
+  it("gives the failing-run toggle button at least a 24 px target height", () => {
+    render(<MailboxSemaphoreGame mode="debug" />);
+    const toggle = screen.getByRole("button", { name: "Step through the failing run" });
+    expect(toggle).toHaveClass("inline-flex", "min-h-6", "items-center");
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "Hide the failing run" })).toHaveClass("inline-flex", "min-h-6", "items-center");
+  });
 });
 
 const lockIn = (label: string | RegExp) => {

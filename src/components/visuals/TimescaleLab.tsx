@@ -1941,6 +1941,51 @@ const codeOnly = (text: string) => text.replace(/\s*\/\/.*$/, "").trim();
 /** The first form of the debug challenge, and what Start over returns to. */
 const FIRST_FORM: CallForm = "wait_t_5ns";
 
+/** Smallest scroll delta along one axis to bring [tStart, tEnd] inside [vStart, vEnd] (matches 'nearest' without scrolling ancestors). */
+function nearestScrollDelta(tStart: number, tEnd: number, vStart: number, vEnd: number): number {
+  if (tStart < vStart && tEnd < vEnd) return Math.max(tStart - vStart, tEnd - vEnd);
+  if (tEnd > vEnd && tStart > vStart) return Math.min(tEnd - vEnd, tStart - vStart);
+  return 0;
+}
+
+const prefersReducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  Boolean(window.matchMedia("(prefers-reduced-motion: reduce)")?.matches);
+
+/**
+ * Scrolls `scroller` itself (scrollLeft, and scrollTop if it overflows vertically) so `target` is fully visible
+ * with the least movement. Does nothing when there is no overflow or `target` is already visible, and never calls
+ * `scrollIntoView` or scrolls any ancestor.
+ */
+function scrollIntoScroller(scroller: HTMLElement, target: HTMLElement, smooth: boolean): void {
+  const maxLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+  const maxTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+  if (maxLeft === 0 && maxTop === 0) return;
+
+  const sr = scroller.getBoundingClientRect();
+  const tr = target.getBoundingClientRect();
+  const viewLeft = sr.left + scroller.clientLeft;
+  const viewRight = viewLeft + scroller.clientWidth;
+  const viewTop = sr.top + scroller.clientTop;
+  const viewBottom = viewTop + scroller.clientHeight;
+
+  const deltaX = maxLeft > 0 ? nearestScrollDelta(tr.left, tr.right, viewLeft, viewRight) : 0;
+  const deltaY = maxTop > 0 ? nearestScrollDelta(tr.top, tr.bottom, viewTop, viewBottom) : 0;
+  if (deltaX === 0 && deltaY === 0) return;
+
+  const nextLeft = Math.min(maxLeft, Math.max(0, scroller.scrollLeft + deltaX));
+  const nextTop = Math.min(maxTop, Math.max(0, scroller.scrollTop + deltaY));
+  if (nextLeft === scroller.scrollLeft && nextTop === scroller.scrollTop) return;
+
+  if (typeof scroller.scrollTo === "function") {
+    scroller.scrollTo({ left: nextLeft, top: nextTop, behavior: smooth ? "smooth" : "auto" });
+  } else {
+    if (nextLeft !== scroller.scrollLeft) scroller.scrollLeft = nextLeft;
+    if (nextTop !== scroller.scrollTop) scroller.scrollTop = nextTop;
+  }
+}
+
 function CrossScopeLab() {
   const reduced = usePrefersReducedMotion();
   const [form, setForm] = useState<CallForm>(FIRST_FORM);
@@ -1957,6 +2002,8 @@ function CrossScopeLab() {
   const suspectVerdictId = useId();
   const traceHeading = useRef<HTMLHeadingElement>(null);
   const focusTraceHeading = useRef(false);
+  const laneScrollerRef = useRef<HTMLDivElement>(null);
+  const laneRefs = useRef<(HTMLDivElement | null)[]>([]);
   const onReveal = useCallback((v: boolean) => setRevealed(v), []);
   const promptKey = `${attempt}|${form}`;
   const trace = useMemo(() => traceCrossScope(form), [form]);
@@ -2037,6 +2084,17 @@ function CrossScopeLab() {
     { id: "log", title: "wake / log" },
   ];
   const laneIndex = step ? SCOPE_ORDER.indexOf(step.scope) : 0;
+  useEffect(() => {
+    if (!revealed || hunting || !step) return;
+    const scroller = laneScrollerRef.current;
+    if (!scroller) return;
+    const laneEl = laneRefs.current[laneIndex] ?? null;
+    const focusEl = scroller.querySelector<HTMLElement>("[data-fig-focus]");
+    const laneRect = laneEl?.getBoundingClientRect();
+    const target = laneEl && laneRect && (laneRect.width > 0 || laneRect.height > 0) ? laneEl : (focusEl ?? laneEl);
+    if (!target) return;
+    scrollIntoScroller(scroller, target, !prefersReducedMotion());
+  }, [step, laneIndex, revealed, hunting]);
   const logLine = <p className={cn("rounded-lg border border-border/70 bg-code-surface px-3 py-2 text-xs text-code-foreground", mono)}>{trace.printed}</p>;
 
   const followTheValue =
@@ -2063,7 +2121,7 @@ function CrossScopeLab() {
             {stepNumber + 1}/{trace.steps.length}
           </span>
         </div>
-        <ScrollRegion label="The value moving through the scopes" className={cn(panel, well)}>
+        <ScrollRegion label="The value moving through the scopes" className={cn(panel, well)} regionRef={laneScrollerRef}>
           <p className="sr-only" data-testid="lane-state">
             Now in {lanes[laneIndex].title}: {unitSentence(step)}.
           </p>
@@ -2072,6 +2130,9 @@ function CrossScopeLab() {
               {lanes.map((lane, i) => (
                 <div
                   key={lane.id}
+                  ref={(el) => {
+                    laneRefs.current[i] = el;
+                  }}
                   className={cn(
                     "min-h-[110px] rounded-lg border p-2 text-label",
                     lane.id === "boundary" ? "border-dashed" : null,

@@ -11,10 +11,10 @@
 
 | Kind | Done | Kit-drawn | New look | Old look | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| hand-drawn | 52 | 0 | 39 | 217 | 308 |
+| hand-drawn | 52 | 0 | 41 | 215 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
 | interactive | 109 | 0 | 171 | 85 | 365 |
-| All | 200 | 1084 | 210 | 302 | 1796 |
+| All | 200 | 1084 | 212 | 300 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -87,9 +87,9 @@
 | I-UVM-2C_Configuration_and_Resources/index | 1 | 8 | 1 | 2 | open |
 | I-UVM-3A_Fundamentals/index | 1 | 8 | 4 | 2 | open |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab | 1 | 5 | 2 | 2 | open |
-| I-UVM-3B_Advanced_Sequencing_and_Layering/index | 1 | 12 | 1 | 1 | open |
+| I-UVM-3B_Advanced_Sequencing_and_Layering/index | 1 | 12 | 1 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling | 0 | 13 | 3 | 0 | finished |
-| I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences | 1 | 12 | 2 | 1 | open |
+| I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences | 1 | 12 | 2 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration | 2 | 9 | 3 | 3 | open |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-libraries | 0 | 9 | 0 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequencer-driver-handshake | 3 | 8 | 1 | 3 | open |

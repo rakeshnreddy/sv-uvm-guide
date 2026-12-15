@@ -4,6 +4,16 @@ Written at the start of the week that began at the reset on 2026-12-13. The owne
 work first and get as close to the finish line as possible this week. Counts are from `figure-tracker.json` after
 checkpoint 46.
 
+## Status at the handoff (2026-12-15, after checkpoint 48)
+
+- Wave 1: the focus fix (checkpoint 47) and the gate change for Monaco (47) and G5 (48) are live; six review-queue
+  keyboard and behaviour findings are fixed (48); two of the hand-drawn closer figures are live (48, I-UVM-3B).
+  Not done: batch 7 (stopped in setup, restarts from checkpoint 48), `InteractiveCode`, the other hand-drawn
+  closers, row 12 (an Antigravity task, not run).
+- Waves 2 and 3: not started.
+- Tracker: 212 new look, 300 old look (was 210 and 302). The next session's order is the "Next, in order" list of
+  the Start here block in `docs/curriculum-quality/workflows/RESTART.md`.
+
 ## Where things stand
 
 - 1796 visuals. 1494 are done, kit-drawn or in the new look; **302 are still in the old look**: 217 hand-drawn

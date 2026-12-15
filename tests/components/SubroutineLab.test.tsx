@@ -1961,3 +1961,36 @@ describe("SubroutineLab · prefers-reduced-motion", () => {
     expect(screen.getByTestId("box-static:send")).toHaveClass("motion-reduce:transition-none");
   });
 });
+
+describe("SubroutineLab · keyboard and target size (V15)", () => {
+  it("the operator switch keeps at least a 24 px target width and height", () => {
+    const first = render(<SubroutineLab mode="directions" />);
+    const bSwitch = screen.getByRole("switch", { name: "b uses a nonblocking assignment" });
+    expect(bSwitch).toHaveClass("inline-flex", "min-w-6", "min-h-10", "sm:h-7", "items-center", "justify-center");
+    first.unmount();
+
+    render(<SubroutineLab mode="directions" preset="pulse" />);
+    const flagSwitch = screen.getByRole("switch", { name: "flag uses a nonblocking assignment" });
+    expect(flagSwitch).toHaveClass("inline-flex", "min-w-6", "min-h-10", "sm:h-7", "items-center", "justify-center");
+  });
+
+  it("the worked-solution summary has at least a 24 px minimum height", () => {
+    render(<SubroutineLab mode="debug" />);
+    const summary = screen.getByText("Show the worked solution");
+    expect(summary.tagName).toBe("SUMMARY");
+    expect(summary).toHaveClass("min-h-6", "leading-6");
+  });
+
+  it("the kata worked-solution pre blocks are keyboard focusable with a visible ring and no added aria-label", () => {
+    render(<SubroutineLab mode="debug" />);
+    const details = screen.getByText("Show the worked solution").closest("details") as HTMLDetailsElement;
+    const pres = [...details.querySelectorAll("pre")];
+    expect(pres).toHaveLength(2);
+    expect(pres[1]).toHaveTextContent("t=10 first");
+    pres.forEach((pre) => {
+      expect(pre).toHaveAttribute("tabindex", "0");
+      expect(pre).toHaveClass("overflow-x-auto", "focus-visible:outline-none", "focus-visible:ring-2", "focus-visible:ring-ring");
+      expect(pre).not.toHaveAttribute("aria-label");
+    });
+  });
+});

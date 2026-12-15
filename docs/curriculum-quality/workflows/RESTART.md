@@ -3,7 +3,61 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: the week of 2026-12-13 (current)
+## Start here: handoff after checkpoint 48 (2026-12-15, current)
+
+The owner asked for a clean stop on 2026-12-15 ("wrap up ... clean handoff so that a new session or a new agent can
+pick up and close the tasks"). Start a new session with `RESUME-PROMPT.md`.
+
+**Live.** Checkpoint 48 (the commit titled 'Checkpoint 48') on `curriculum-quality-program` and `main`:
+- Six Antigravity backlog fixes, reviewed by an Opus reviewer in Chromium and then by the lead: the kit transport
+  (`PlaybackControls`) hands focus to its scrubber (to Next after Reset) when the pressed button becomes disabled (W21); `MailboxSemaphoreGame`
+  keeps focus after a sandbox get and has a 24 px target (V12, V14); `SubroutineLab` 24 px targets and a keyboard-
+  reachable worked solution (V15); `RunEndingExplorer` keeps focus on its checkbox (W22) and `SchedulerLoopView`'s Play
+  waits for the jump prediction (W23), and its jump button hands focus to the loop scrubber; `TimescaleLab` scrolls its
+  focal lane inside its own scroller at phone width (U1).
+- The G5 part of the gate change: samples are clipped to the visible box of scrolling or clipping ancestors (an
+  absolutely positioned box only at or above its containing block).
+- Two hand-drawn I-UVM-3B figures (index figure@314, layered-sequences svg@1166), drawn by the Antigravity lane.
+- The Antigravity drivers (`agy-backlog.py` command checks; `codex-figures.py --runner agy` with the review's fixes and
+  a self-test of its stop paths), their task lists, and the figure workflows in `figure-workflows/` (README there).
+- Tracker: 212 new look, 300 old look of 1796 visuals.
+
+**Nothing is running.** Batch 7 was stopped in its setup stage (BEFORE captures only, no edits). The dev servers on
+3210 and 3211, the watchdog and both Antigravity lanes are stopped. The week's worktrees are removed.
+
+**Next, in order** (planned cost on the all-models meter; the order and the waves are in
+`docs/planning/site-design-refresh-2026-11-10/FINISH-PLAN-2026-12-15.md`):
+1. Figures batch 7 from checkpoint 48: `figure-workflows/batch-7-args.json`, branch `figures/batch-7b`; nine
+   components that finish 10 lessons; about 9 points with its closing stage (`figures-close.js`). One batch a day.
+2. `InteractiveCode` (component held on `figures/batch-4`): a branch from checkpoint 48, a fresh gate base there, the
+   seven F4B embeds gated, review, release; 2 to 3 points. Consider turning off Monaco's sticky scroll (R14, B12).
+3. Figures batch 8: `figure-workflows/batch-8-args.json`, six components, 19 embeds; 6 to 7 points.
+4. Antigravity, only with the owner's word and above the Gemini line the owner sets: the backlog driver's last two tasks
+   (AGY-GATE-G14-KIT and AGY-FLASHCARDS, `TASKS.md` row 12) with the command in `agy-backlog-2026-12-15.md`; then the
+   hand-drawn figure lane from the third lesson of `agy-figures-tasks-2026-12-15.json` (about 3 Gemini points a
+   figure). On a new machine the drivers start fresh worktrees from `origin/curriculum-quality-program`.
+5. The open follow-ups of `REVIEW-QUEUE.md` ("Still waiting"), then wave 3 of the finish plan.
+
+**For the owner.**
+- The usage line for the week of 2026-12-20, and whether Antigravity may go below 50% of the Gemini week.
+- `TASKS.md` rows 6 to 11 are done in the repository but not marked; row 12 waits for the Antigravity task above;
+  row 16 (the stream-agent lab step) is a build-or-drop choice.
+- Local branches that are not on GitHub (the repository is public, so they were not pushed unreviewed). Their work
+  went live through earlier checkpoints, squashed; they can be deleted or pushed under `archive/` on the owner's
+  word: `claude/backlog-lane-1` to `-4`, `codex/figure-tracker`, `figures/operators`, `integrate/agy-batch-1`,
+  `kit/fixes`, `release/checkpoint-38-rc`, `release/checkpoint-39-rc`, `figures/batch-7` (stale gate bases only),
+  `integrate/cp48`, `antigravity/figures-2026-12-15` (both released in checkpoint 48), and
+  `figures/dynamic-structures` (51 commits ahead of its GitHub copy, released 2026-12-06). Older worktrees still on
+  disk: `sv-uvm-guide-agy`, `-b4` (keep: `InteractiveCode`), `-b5`, `-b6`, `-codex`, `-cp39`, `-deploy`, `-kf1` to `-kf4`.
+
+**Usage at the handoff.** 63% all-models and 49% Fable (reset 2026-12-20 05:00 UTC). Antigravity: Gemini 50% weekly
+remaining (reset 2026-12-20 13:21 UTC), Claude pool 54% (reset 2026-12-22).
+
+**Measured this week.** Checkpoint 47 (focus fix, gate change, release): at most 1 point against about 1 planned.
+Checkpoint 48's reviews: an Opus reviewer about 0.2M tokens, a Sonnet driver review about 0.1M. Antigravity: about 3
+Gemini points a figure, 2 to 3 a backlog task.
+
+## The week of 2026-12-13 before the handoff (superseded by the block above)
 
 **The plan.** `docs/planning/site-design-refresh-2026-11-10/FINISH-PLAN-2026-12-15.md` puts the remaining figure
 work (302 old-look visuals: 217 hand-drawn figures, 85 interactive embeds) in three waves, ordered by lessons finished
@@ -24,9 +78,24 @@ G14) and skips Monaco rows hidden under its sticky header or past its edge (G5, 
 on the live F4B page passes every gate with the change. Next for it: a branch from checkpoint 47 with the component
 from `figures/batch-4`, a fresh gate base there, the seven embeds gated, release.
 
-**Next after batch 7.** The hand-drawn lesson closers: `tools/figure-workflows/figures-lessons.js` (new; one Opus
-worker per lesson file, the method of cloud batch 3) with `batch-7h-args.json` (12 lessons, 18 figures). It needs
-port 3210, so it runs after batch 7 stops its server.
+**Antigravity lanes (owner, 2026-12-15: "delegate few tasks to antigravity"; a second dev server allowed for it).**
+- Backlog: `agy-backlog.py` with `agy-backlog-tasks-2026-12-15.json` (eight tasks: five keyboard and behaviour fixes,
+  the G5 clipping and G14 kit gate changes, `TASKS.md` row 12), branch `antigravity/backlog-2026-12-15`, worktree
+  `sv-uvm-guide-agy-2026-12-15`, state `tools/agy-backlog-2026-12-15` in the Claude project folder, stop at 50%
+  Gemini weekly remaining. Notes: `agy-backlog-2026-12-15.md`.
+- Hand-drawn figures: `codex-figures.py --runner agy` (new: Opus 5.5 from Antigravity's own Claude pool draws; the
+  driver checks, gates and captures, and sends the captures back for a look) with `agy-figures-tasks-2026-12-15.json`
+  (28 lessons that hand-drawn figures alone finish, then the rest), branch `antigravity/figures-2026-12-15`, worktree
+  `sv-uvm-guide-agyfig`, dev server port 3211 (`tools/agy-figures-2026-12-15/dev.sh`, watchdog `watchdog.sh` in the
+  same folder writes PAUSE). Template `AGY-FIGURE-TASK-2026-12-15.md`. The driver skips F3B@785 and F3C@1131 (it
+  finds figure tokens in them; the tracker calls them old look): look at them by hand.
+- Claude reviews both branches (rendered pages for the figures) before anything reaches main.
+- Result (2026-12-15): both lanes stopped at the 50% Gemini line. Released in checkpoint 48 after an Opus review in Chromium and a Sonnet review of the drivers: six backlog tasks and two I-UVM-3B figures, with the review's fixes (the kit transport hands focus to its scrubber, or to Next after Reset; G5 respects an absolute box's containing block; the driver commits a drawing that passed when a stop lands in a look, keeps unchecked edits as patches, and its self-test covers the stop paths). Left: G14 kit task, `TASKS.md` row 12, and the figure list from its third lesson on.
+- Measured cost, owner's request to use the Neon orchestrator (`gemini-pro-orchestrator-neon`, executor and drawer): about 3 points of Gemini's weekly quota per hand-drawn figure (25 steps, about 4.9M tokens with cache reads) and 2 to 3 points per lean backlog task. Opus 5.5 from Antigravity's Claude pool took 44% of that pool's week on one figure attempt and made no edit (it tried a command): do not draw from the Claude pool. Headless agy cannot run commands; the drivers do every check.
+
+**Next after batch 7.** Its closing stage, then `InteractiveCode`, then batch 8 (`batch-8-args.json`). The
+hand-drawn figures now go to the Antigravity lane; `tools/figure-workflows/figures-lessons.js` with
+`batch-7h-args.json` (Claude workers) stays as the fallback.
 
 ## After checkpoint 46, 2026-12-11 (superseded by the block above)
 

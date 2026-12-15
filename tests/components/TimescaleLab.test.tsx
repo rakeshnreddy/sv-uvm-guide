@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import TimescaleLab, { TIMESCALE_ASSUMPTIONS } from "@/components/visuals/TimescaleLab";
 import {
@@ -2328,4 +2328,260 @@ describe("TimescaleLab · fix round 1: the assumptions disclosure is a touch tar
       expect(frame.className).toContain("[@media(pointer:coarse)]:[&_summary]:py-3");
     });
   }
+});
+
+describe("TimescaleLab · cross-scope focal lane scrolls into view", () => {
+  const originalMatchMedia = window.matchMedia;
+  const originalWindowScrollTo = window.scrollTo;
+  const originalScrollIntoView = Element.prototype.scrollIntoView;
+
+  afterEach(() => {
+    Object.defineProperty(window, "matchMedia", { configurable: true, writable: true, value: originalMatchMedia });
+    Object.defineProperty(window, "scrollTo", { configurable: true, writable: true, value: originalWindowScrollTo });
+    Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, writable: true, value: originalScrollIntoView });
+  });
+
+  const makeRect = (left: number, top: number, width: number, height: number): DOMRect =>
+    ({
+      x: left,
+      y: top,
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      toJSON: () => ({}),
+    }) as DOMRect;
+
+  const mockMatchMedia = (reduce: boolean) =>
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: (query: string) => ({
+        matches: reduce && query.includes("prefers-reduced-motion: reduce"),
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }),
+    });
+
+  const setupScrollerGeometry = (
+    scroller: HTMLElement,
+    options: {
+      clientWidth: number;
+      scrollWidth: number;
+      clientHeight?: number;
+      scrollHeight?: number;
+      mockScrollTo?: boolean;
+      laneTops?: number[];
+    },
+  ) => {
+    const clientHeight = options.clientHeight ?? 136;
+    const scrollHeight = options.scrollHeight ?? clientHeight;
+    let currentLeft = 0;
+    let currentTop = 0;
+
+    Object.defineProperties(scroller, {
+      clientWidth: { configurable: true, get: () => options.clientWidth },
+      scrollWidth: { configurable: true, get: () => options.scrollWidth },
+      clientHeight: { configurable: true, get: () => clientHeight },
+      scrollHeight: { configurable: true, get: () => scrollHeight },
+      clientLeft: { configurable: true, get: () => 0 },
+      clientTop: { configurable: true, get: () => 0 },
+      scrollLeft: {
+        configurable: true,
+        get: () => currentLeft,
+        set: (value: number) => {
+          currentLeft = value;
+        },
+      },
+      scrollTop: {
+        configurable: true,
+        get: () => currentTop,
+        set: (value: number) => {
+          currentTop = value;
+        },
+      },
+    });
+
+    scroller.getBoundingClientRect = () => makeRect(0, 0, options.clientWidth, clientHeight);
+
+    const laneSpans: readonly [number, number][] = [
+      [12, 96],
+      [104, 188],
+      [196, 280],
+      [288, 372],
+    ];
+    const laneEls = Array.from(scroller.querySelector(".grid")?.children ?? []) as HTMLElement[];
+    laneEls.forEach((laneEl, i) => {
+      const [start, end] = laneSpans[i] ?? [12, 96];
+      const top = options.laneTops?.[i] ?? 12;
+      laneEl.getBoundingClientRect = () => makeRect(start - currentLeft, top - currentTop, end - start, 110);
+    });
+
+    const focusEl = scroller.querySelector<HTMLElement>("[data-fig-focus]");
+    if (focusEl) {
+      focusEl.getBoundingClientRect = () => {
+        const chip = focusEl.closest<HTMLElement>("[data-lane]");
+        const idx = chip?.style.left ? Math.round(parseFloat(chip.style.left) / 25) : 0;
+        const [start, end] = laneSpans[idx] ?? [12, 96];
+        const top = (options.laneTops?.[idx] ?? 12) + 32;
+        return makeRect(start - currentLeft, top - currentTop, end - start, 44);
+      };
+    }
+
+    const scrollToSpy = vi.fn((opts?: ScrollToOptions | number, y?: number) => {
+      if (typeof opts === "object" && opts !== null) {
+        if (typeof opts.left === "number") currentLeft = opts.left;
+        if (typeof opts.top === "number") currentTop = opts.top;
+      } else if (typeof opts === "number") {
+        currentLeft = opts;
+        if (typeof y === "number") currentTop = y;
+      }
+    });
+    Object.defineProperty(scroller, "scrollTo", {
+      configurable: true,
+      writable: true,
+      value: options.mockScrollTo === false ? undefined : scrollToSpy,
+    });
+    return scrollToSpy;
+  };
+
+  it("scrolls the focal lane into view with minimal movement and smooth behavior, without scrolling the page", () => {
+    mockMatchMedia(false);
+    const windowScrollTo = vi.fn();
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(window, "scrollTo", { configurable: true, writable: true, value: windowScrollTo });
+    Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, writable: true, value: scrollIntoView });
+
+    render(<TimescaleLab mode="cross-scope" />);
+    skip();
+    skipHunt();
+
+    const scroller = screen.getByRole("region", { name: "The value moving through the scopes" });
+    const scrollToSpy = setupScrollerGeometry(scroller, { clientWidth: 220, scrollWidth: 384, mockScrollTo: true });
+    const nextBtn = screen.getByRole("button", { name: "Next step" });
+    const prevBtn = screen.getByRole("button", { name: "Previous step" });
+
+    // Step 0 -> 1: lane 1 [104, 188] is already fully inside [0, 220].
+    fireEvent.click(nextBtn);
+    expect(scrollToSpy).not.toHaveBeenCalled();
+    expect(scroller.scrollLeft).toBe(0);
+
+    // Step 1 -> 2: lane 2 [196, 280] overflows right edge 220 by 60 px.
+    fireEvent.click(nextBtn);
+    expect(scrollToSpy).toHaveBeenCalledTimes(1);
+    expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 60, top: 0, behavior: "smooth" });
+    expect(scroller.scrollLeft).toBe(60);
+
+    // Step 2 -> 3: lane 3 [288 - 60, 372 - 60] = [228, 312] overflows right edge 220 by 92 px.
+    fireEvent.click(nextBtn);
+    expect(scrollToSpy).toHaveBeenCalledTimes(2);
+    expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 152, top: 0, behavior: "smooth" });
+    expect(scroller.scrollLeft).toBe(152);
+
+    // Step 3 -> 2: lane 2 [196 - 152, 280 - 152] = [44, 128] is already visible.
+    fireEvent.click(prevBtn);
+    expect(scrollToSpy).toHaveBeenCalledTimes(2);
+    expect(scroller.scrollLeft).toBe(152);
+
+    // Step 2 -> 1: lane 1 [104 - 152, 188 - 152] = [-48, 36] overflows left edge 0 by 48 px.
+    fireEvent.click(prevBtn);
+    expect(scrollToSpy).toHaveBeenCalledTimes(3);
+    expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 104, top: 0, behavior: "smooth" });
+    expect(scroller.scrollLeft).toBe(104);
+
+    // Step 1 -> 0: lane 0 [12 - 104, 96 - 104] = [-92, -8] overflows left edge 0 by 92 px.
+    fireEvent.click(prevBtn);
+    expect(scrollToSpy).toHaveBeenCalledTimes(4);
+    expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 12, top: 0, behavior: "smooth" });
+    expect(scroller.scrollLeft).toBe(12);
+
+    expect(windowScrollTo).not.toHaveBeenCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("uses behavior 'auto' when prefers-reduced-motion is reduce", () => {
+    mockMatchMedia(true);
+    const windowScrollTo = vi.fn();
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(window, "scrollTo", { configurable: true, writable: true, value: windowScrollTo });
+    Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, writable: true, value: scrollIntoView });
+
+    render(<TimescaleLab mode="cross-scope" />);
+    skip();
+    skipHunt();
+
+    const scroller = screen.getByRole("region", { name: "The value moving through the scopes" });
+    const scrollToSpy = setupScrollerGeometry(scroller, { clientWidth: 220, scrollWidth: 384, mockScrollTo: true });
+    const nextBtn = screen.getByRole("button", { name: "Next step" });
+
+    fireEvent.click(nextBtn);
+    fireEvent.click(nextBtn);
+    expect(scrollToSpy).toHaveBeenCalledTimes(1);
+    expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 60, top: 0, behavior: "auto" });
+    expect(windowScrollTo).not.toHaveBeenCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("falls back to updating scrollLeft and scrollTop directly when scrollTo is unavailable", () => {
+    mockMatchMedia(false);
+    const windowScrollTo = vi.fn();
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(window, "scrollTo", { configurable: true, writable: true, value: windowScrollTo });
+    Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, writable: true, value: scrollIntoView });
+
+    render(<TimescaleLab mode="cross-scope" />);
+    skip();
+    skipHunt();
+
+    const scroller = screen.getByRole("region", { name: "The value moving through the scopes" });
+    setupScrollerGeometry(scroller, {
+      clientWidth: 220,
+      scrollWidth: 384,
+      clientHeight: 140,
+      scrollHeight: 260,
+      mockScrollTo: false,
+      laneTops: [12, 12, 120, 120],
+    });
+    const nextBtn = screen.getByRole("button", { name: "Next step" });
+
+    fireEvent.click(nextBtn);
+    fireEvent.click(nextBtn);
+    expect(scroller.scrollLeft).toBe(60);
+    expect(scroller.scrollTop).toBe(90);
+    expect(windowScrollTo).not.toHaveBeenCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when there is no overflow", () => {
+    mockMatchMedia(false);
+    const windowScrollTo = vi.fn();
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(window, "scrollTo", { configurable: true, writable: true, value: windowScrollTo });
+    Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, writable: true, value: scrollIntoView });
+
+    render(<TimescaleLab mode="cross-scope" />);
+    skip();
+    skipHunt();
+
+    const scroller = screen.getByRole("region", { name: "The value moving through the scopes" });
+    const scrollToSpy = setupScrollerGeometry(scroller, {
+      clientWidth: 384,
+      scrollWidth: 384,
+      clientHeight: 136,
+      scrollHeight: 136,
+      mockScrollTo: true,
+    });
+    const nextBtn = screen.getByRole("button", { name: "Next step" });
+
+    fireEvent.click(nextBtn);
+    fireEvent.click(nextBtn);
+    fireEvent.click(nextBtn);
+    expect(scrollToSpy).not.toHaveBeenCalled();
+    expect(scroller.scrollLeft).toBe(0);
+    expect(windowScrollTo).not.toHaveBeenCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
 });

@@ -1,0 +1,509 @@
+{
+ "about": "Antigravity task list of 2026-12-15 (owner, 2026-12-15: 'delegate few tasks to antigravity to finish them and report'). Work that needs no dev server, while figures batch 7 holds the machine's one dev server: five keyboard and behaviour fixes from the batch 5 and 6 reviews, two figure-gate changes the lead's rulings asked for (checked against the live site through browser-slot), and TASKS.md row 12. Profile full: Gemini 4 Neon high plans and reviews, Gemini 4 Carbon high edits, the driver runs the checks. Branch antigravity/backlog-2026-12-15, cut from origin/curriculum-quality-program after checkpoint 47. Claude reviews every commit before any of it reaches main. Owner, 2026-12-15: use the Gemini 4 Neon orchestrator for token efficiency: after AGY-KEYS-PLAYBACK (run as full), every task is lean (no separate planning call) with --executor gemini-pro-orchestrator-neon; the lean reviewer is Gemini 4 Neon medium.",
+ "tasks": [
+  {
+   "id": "AGY-KEYS-PLAYBACK",
+   "profile": "full",
+   "commit_subject": "Keep keyboard focus in the kit playback controls when the pressed button becomes disabled (W21)",
+   "what": "Kit finding W21 (second half): in src/components/visual-system/PlaybackControls.tsx, pressing Next on the last step disables the Next button that has focus, and focus falls to the page body; the same happens for Previous on the first step, Reset after a reset, and Play when a run ends. A keyboard learner then has to tab from the top of the page. Fix it in the kit: when the button that has focus becomes disabled, move focus to the nearest control of the same group that is still enabled (for Next and Play at the end: Previous or Reset; for Previous and Reset at the start: Play or Next). Do not move focus in any other case (first render, a step change made by the mouse where focus was not on a control of the group, autoplay ticks). Do not replace disabled with aria-disabled. No visible word, label, aria attribute, role, test id or reading order changes (a figure gate compares them); no colour, spacing or layout change beyond what the task names. Keep every button's class constant a plain string or cn(\"...\") with min-h-10 in its first string where it has one (tests/components/a11y-phase0.test.tsx reads them). Add tests/components/PlaybackControlsFocus.test.tsx (jsdom, @testing-library/react, vitest): render a small harness that uses the kit's usePlayback with three steps and PlaybackControls; focus Next, press it to the last step, expect document.activeElement to be an enabled button of the group and not document.body; the same for Previous at the first step; and that nothing takes focus on first render.",
+   "read_first": [
+    "src/components/visual-system/PlaybackControls.tsx",
+    "src/components/visual-system/usePlayback.ts",
+    "src/components/visual-system/PredictionPrompt.tsx (the focus pattern used there after a reveal)",
+    "tests/components/PredictionPromptFocus.test.tsx",
+    "tests/components/DeferredReportVisualizer.test.tsx"
+   ],
+   "allowed": [
+    "src/components/visual-system/PlaybackControls.tsx",
+    "tests/components/PlaybackControlsFocus.test.tsx"
+   ],
+   "forbidden": [
+    "src/lib/",
+    "content/",
+    "scripts/"
+   ],
+   "done_means": [
+    "focus never falls to the body when a focused playback button becomes disabled",
+    "no focus move in any other case",
+    "the new test and the kit users' tests pass",
+    "no word, aria attribute or class change"
+   ],
+   "checks": [
+    {
+     "kind": "vitest",
+     "paths": [
+      "tests/components/PlaybackControlsFocus.test.tsx",
+      "tests/components/a11y-phase0.test.tsx",
+      "tests/components/DeferredReportVisualizer.test.tsx",
+      "tests/components/CounterBenchLab.test.tsx",
+      "tests/components/AnalysisBroadcastVisualizer.test.tsx",
+      "tests/components/ExpressionTreeExplorer.test.tsx"
+     ]
+    },
+    {
+     "kind": "tsc"
+    },
+    {
+     "kind": "eslint",
+     "paths": [
+      "src/components/visual-system/PlaybackControls.tsx",
+      "tests/components/PlaybackControlsFocus.test.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "AGY-KEYS-MAILBOX",
+   "profile": "lean",
+   "commit_subject": "MailboxSemaphoreGame: keep focus after a sandbox get, and a 24 px target for the failing-run button (V12, V14)",
+   "what": "Two findings in src/components/visuals/MailboxSemaphoreGame.tsx (batch 5 review, pre-existing): V12: in the sandbox (lesson I-SV-5 mailboxes), pressing Enter on 'A: sem.get(2)', 'B: sem.get(1)' or 'C: sem.get(1)' sends focus to the page body (the pressed button is removed or disabled when the process blocks or completes). After the press, focus must stay on that button if it is still there and enabled, or move to the next enabled control of the same sandbox (another process's button or the reset control); never to the body. V14: the text button 'Step through the failing run' is 150 x 16 px at 390 px width, under the 24 px minimum target; give it a target at least 24 px tall (for example inline-flex min-h-6 items-center, or padding) without changing its text, colour or position in the reading order. No visible word, label, aria attribute, role, test id or reading order changes (a figure gate compares them); no colour, spacing or layout change beyond what the task names. Keep every button's class constant a plain string or cn(\"...\") with min-h-10 in its first string where it has one (tests/components/a11y-phase0.test.tsx reads them). Add tests to tests/components/visuals/MailboxSemaphoreGame.test.tsx: focus each sandbox get button, press it, expect document.activeElement not to be document.body and to be inside the component; and that the failing-run button's class gives it a 24 px minimum height.",
+   "read_first": [
+    "src/components/visuals/MailboxSemaphoreGame.tsx",
+    "tests/components/visuals/MailboxSemaphoreGame.test.tsx",
+    "src/components/visual-system/PredictionPrompt.tsx (a focus-after-removal pattern)"
+   ],
+   "allowed": [
+    "src/components/visuals/MailboxSemaphoreGame.tsx",
+    "tests/components/visuals/MailboxSemaphoreGame.test.tsx"
+   ],
+   "forbidden": [
+    "src/lib/",
+    "src/components/visual-system/",
+    "content/",
+    "scripts/"
+   ],
+   "done_means": [
+    "no sandbox button press leaves focus on the body",
+    "the failing-run button has a 24 px minimum target",
+    "tests pass"
+   ],
+   "checks": [
+    {
+     "kind": "vitest",
+     "paths": [
+      "tests/components/visuals/MailboxSemaphoreGame.test.tsx",
+      "tests/components/a11y-phase0.test.tsx"
+     ]
+    },
+    {
+     "kind": "tsc"
+    },
+    {
+     "kind": "eslint",
+     "paths": [
+      "src/components/visuals/MailboxSemaphoreGame.tsx",
+      "tests/components/visuals/MailboxSemaphoreGame.test.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "AGY-KEYS-SUBROUTINE",
+   "profile": "lean",
+   "commit_subject": "SubroutineLab: 24 px targets for the assignment switch and the worked-solution summary, keyboard-scrollable expected log (V15)",
+   "what": "Finding V15 in src/components/visuals/SubroutineLab.tsx (batch 5 review, pre-existing; lesson F2D tasks-functions @604 and @1434 at 390 px): the switch 'b uses a nonblocking assignment' is 21 px wide, the summary 'Show the worked solution' is 20 px tall (both under the 24 px minimum target), and the kata's expected-log <pre> scrolls sideways but cannot be reached by keyboard. Give the switch's clickable target at least 24 x 24 px (the label or a wrapper may carry the size; keep the switch's look), give the summary a 24 px minimum height, and give the scrolling <pre> tabIndex={0} plus a visible focus ring (focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring). Do not add an aria-label (a figure gate compares aria labels as words). No visible word, label, aria attribute, role, test id or reading order changes (a figure gate compares them); no colour, spacing or layout change beyond what the task names. Keep every button's class constant a plain string or cn(\"...\") with min-h-10 in its first string where it has one (tests/components/a11y-phase0.test.tsx reads them). Add tests to tests/components/SubroutineLab.test.tsx for the three changes (class and attribute assertions).",
+   "read_first": [
+    "src/components/visuals/SubroutineLab.tsx",
+    "tests/components/SubroutineLab.test.tsx"
+   ],
+   "allowed": [
+    "src/components/visuals/SubroutineLab.tsx",
+    "tests/components/SubroutineLab.test.tsx"
+   ],
+   "forbidden": [
+    "src/lib/",
+    "src/components/visual-system/",
+    "content/",
+    "scripts/"
+   ],
+   "done_means": [
+    "the switch and the summary have 24 px targets",
+    "the expected-log pre takes keyboard focus with a ring",
+    "tests pass"
+   ],
+   "checks": [
+    {
+     "kind": "vitest",
+     "paths": [
+      "tests/components/SubroutineLab.test.tsx",
+      "tests/components/a11y-phase0.test.tsx"
+     ]
+    },
+    {
+     "kind": "tsc"
+    },
+    {
+     "kind": "eslint",
+     "paths": [
+      "src/components/visuals/SubroutineLab.tsx",
+      "tests/components/SubroutineLab.test.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "AGY-KEYS-RUNEND",
+   "profile": "lean",
+   "commit_subject": "RunEndingExplorer and SchedulerLoopView: keep focus on the n_fail++ checkbox; Play continues past a pending time-slot jump (W22, W23)",
+   "what": "Two keyboard findings (batch 6 review, likely pre-existing). W22: src/components/visuals/RunEndingExplorer.tsx, lesson F2D @558: Space on the 'n_fail++' checkbox works but focus drops to the page body (the checkbox is probably re-mounted by a key or a conditional when its state changes). Keep the same checkbox element mounted, or restore focus to it after the change. W23: src/components/visuals/run-ending/SchedulerLoopView.tsx (used by RunEndingExplorer), lesson F3A @603 after the jump prediction: with 'Jump to the next time slot' showing, pressing Play (Enter) does nothing and gives no sign that the Jump button is the way on. Make Play continue the run in that state by doing exactly what the Jump button does, but only once any prediction that guards the jump has been answered (read the component: if a prediction is still pending, keep Play as it is now). No visible word, label, aria attribute, role, test id or reading order changes (a figure gate compares them); no colour, spacing or layout change beyond what the task names. Keep every button's class constant a plain string or cn(\"...\") with min-h-10 in its first string where it has one (tests/components/a11y-phase0.test.tsx reads them). Add tests: in tests/components/RunEndingExplorer.test.tsx, Space on the checkbox keeps document.activeElement on it; Play with a pending jump (after its prediction) advances the run exactly as the Jump button does.",
+   "read_first": [
+    "src/components/visuals/RunEndingExplorer.tsx",
+    "src/components/visuals/run-ending/SchedulerLoopView.tsx",
+    "tests/components/RunEndingExplorer.test.tsx",
+    "tests/lib/run-ending-scenarios.test.ts"
+   ],
+   "allowed": [
+    "src/components/visuals/RunEndingExplorer.tsx",
+    "src/components/visuals/run-ending/SchedulerLoopView.tsx",
+    "tests/components/RunEndingExplorer.test.tsx"
+   ],
+   "forbidden": [
+    "src/lib/",
+    "src/components/visual-system/",
+    "content/",
+    "scripts/"
+   ],
+   "done_means": [
+    "the checkbox keeps focus",
+    "Play continues past a pending jump only after its prediction",
+    "existing tests unchanged and passing"
+   ],
+   "checks": [
+    {
+     "kind": "vitest",
+     "paths": [
+      "tests/components/RunEndingExplorer.test.tsx",
+      "tests/lib/run-ending-scenarios.test.ts",
+      "tests/components/a11y-phase0.test.tsx"
+     ]
+    },
+    {
+     "kind": "tsc"
+    },
+    {
+     "kind": "eslint",
+     "paths": [
+      "src/components/visuals/RunEndingExplorer.tsx",
+      "src/components/visuals/run-ending/SchedulerLoopView.tsx",
+      "tests/components/RunEndingExplorer.test.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "AGY-TIMESCALE-U1",
+   "profile": "lean",
+   "commit_subject": "TimescaleLab: keep the focal lane in view inside its scroller at each trace step (U1)",
+   "what": "Ruling U1 (batch 6): in src/components/visuals/TimescaleLab.tsx, lesson F3A @2677, at phone width the lanes sit in a horizontal scroller and the focal lane (data-fig-focus) can be out of view as the trace steps. At each step change, scroll the scroller itself (its scrollLeft, and scrollTop if it scrolls vertically) so the focal lane is fully visible, with the least movement (like scrollIntoView with block and inline 'nearest'), but never scroll the page or any other ancestor (so do not call element.scrollIntoView). Use behavior 'smooth' only when prefers-reduced-motion is not 'reduce'. Do nothing when the focal lane is already visible or there is no overflow. No visible word, label, aria attribute, role, test id or reading order changes (a figure gate compares them); no colour, spacing or layout change beyond what the task names. Keep every button's class constant a plain string or cn(\"...\") with min-h-10 in its first string where it has one (tests/components/a11y-phase0.test.tsx reads them). Add a test to tests/components/TimescaleLab.test.tsx: mock the scroller's geometry (scrollWidth, clientWidth, getBoundingClientRect of the scroller and the focal lane) so the lane is out of view, step the trace, and expect the scroller's scrollLeft (or a mocked scrollTo) to bring it into view; and that window.scrollTo and Element.prototype.scrollIntoView are never called.",
+   "read_first": [
+    "src/components/visuals/TimescaleLab.tsx",
+    "tests/components/TimescaleLab.test.tsx"
+   ],
+   "allowed": [
+    "src/components/visuals/TimescaleLab.tsx",
+    "tests/components/TimescaleLab.test.tsx"
+   ],
+   "forbidden": [
+    "src/lib/",
+    "src/components/visual-system/",
+    "content/",
+    "scripts/"
+   ],
+   "done_means": [
+    "the focal lane is scrolled into view inside its scroller at each step",
+    "the page never scrolls",
+    "tests pass"
+   ],
+   "checks": [
+    {
+     "kind": "vitest",
+     "paths": [
+      "tests/components/TimescaleLab.test.tsx",
+      "tests/components/a11y-phase0.test.tsx"
+     ]
+    },
+    {
+     "kind": "tsc"
+    },
+    {
+     "kind": "eslint",
+     "paths": [
+      "src/components/visuals/TimescaleLab.tsx",
+      "tests/components/TimescaleLab.test.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "AGY-GATE-G5-CLIP",
+   "profile": "lean",
+   "commit_subject": "Figure gate G5: measure text and marks only where a scrolling or clipping ancestor shows them",
+   "what": "The figure gate (scripts/figure-gates.cjs with scripts/figure-gates/*.cjs, run in Chromium through Playwright) fails G5 (contrast) on text and marks that sit behind the edge of a scroller at 390 px: their pixels are the scroller's background or other content, not the text's. The lead has ruled these accepted in every batch (rulings R3, T4, U1, S17); the gate should not report them. In scripts/figure-gates/pixels.cjs, for every text and mark sample G5 measures: clip its rectangles to the visible box of every ancestor up to the gate region whose computed overflow-x or overflow-y is not 'visible' (auto, scroll, hidden, clip), on the axes that clip; skip a sample whose clipped area is empty, and measure only the clipped part otherwise. Keep the existing Monaco handling (rows under .sticky-widget or past .overflow-guard are skipped) and do not change any floor, any other gate, or what a sample is. A text clipped this way is not 'unmeasured'. Put the clipping into a pure, exported function (for example visibleRect(rect, clipBoxes)) and add unit tests for it to tests/scripts/figure-gates.test.ts (inside, partly outside on each side, wholly outside, nested clippers, a zero-size clipper). The driver also runs the gate against the live site on embeds the lead ruled under R3 and expects their G5 line to pass; read scripts/figure-gates.cjs's header for the gate's output format.",
+   "read_first": [
+    "scripts/figure-gates.cjs (header and the G5 summary)",
+    "scripts/figure-gates/pixels.cjs",
+    "tests/scripts/figure-gates.test.ts",
+    "docs/planning/site-design-refresh-2026-11-10/cloud/batch-6.md (search for R3 and U1)"
+   ],
+   "allowed": [
+    "scripts/figure-gates/pixels.cjs",
+    "scripts/figure-gates.cjs",
+    "tests/scripts/figure-gates.test.ts"
+   ],
+   "forbidden": [
+    "src/",
+    "content/",
+    "scripts/figure-gates.exceptions.json",
+    "docs/planning/site-design-refresh-2026-11-10/reports/"
+   ],
+   "done_means": [
+    "G5 measures only the visible part of clipped samples and skips wholly hidden ones",
+    "unit tests for the clip function pass",
+    "the live gate runs below pass G5"
+   ],
+   "checks": [
+    {
+     "kind": "vitest",
+     "paths": [
+      "tests/scripts/figure-gates.test.ts"
+     ]
+    },
+    {
+     "kind": "node-check",
+     "files": [
+      "scripts/figure-gates/pixels.cjs",
+      "scripts/figure-gates.cjs"
+     ]
+    },
+    {
+     "kind": "command",
+     "argv": [
+      "scripts/browser-slot.sh",
+      "timeout",
+      "1500",
+      "node",
+      "scripts/figure-gates.cjs",
+      "content/curriculum/T1_Foundational/F3A_Simulation_Semantics/index.mdx",
+      "--base",
+      "196de72c",
+      "--url",
+      "https://sv-uvm-guide.rakesh-n99.workers.dev",
+      "--only",
+      "TimescaleLab@1151"
+     ],
+     "expect": [
+      "^PASS G5 "
+     ],
+     "any_exit": true,
+     "timeout": 1700
+    },
+    {
+     "kind": "command",
+     "argv": [
+      "scripts/browser-slot.sh",
+      "timeout",
+      "1500",
+      "node",
+      "scripts/figure-gates.cjs",
+      "content/curriculum/T1_Foundational/F3A_Simulation_Semantics/index.mdx",
+      "--base",
+      "196de72c",
+      "--url",
+      "https://sv-uvm-guide.rakesh-n99.workers.dev",
+      "--only",
+      "TimescaleLab@1975"
+     ],
+     "expect": [
+      "^PASS G5 "
+     ],
+     "any_exit": true,
+     "timeout": 1700
+    },
+    {
+     "kind": "command",
+     "argv": [
+      "scripts/browser-slot.sh",
+      "timeout",
+      "1500",
+      "node",
+      "scripts/figure-gates.cjs",
+      "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions.mdx",
+      "--base",
+      "36a3a3fe",
+      "--url",
+      "https://sv-uvm-guide.rakesh-n99.workers.dev",
+      "--only",
+      "SubroutineLab@604"
+     ],
+     "expect": [
+      "^PASS G5 "
+     ],
+     "any_exit": true,
+     "timeout": 1700
+    }
+   ]
+  },
+  {
+   "id": "AGY-GATE-G14-KIT",
+   "profile": "lean",
+   "commit_subject": "Figure gate G14: an unchanged kit or released shared drawing does not hide a figure's changed drawing",
+   "what": "G14 'first drawing pixels' (scripts/figure-gates/audit.cjs, artworkDifference) isolates every drawing of a visual and reports the SMALLEST change against the base, so a figure whose own drawing was redrawn still fails when it also shows a drawing that did not change: a diagram-kit drawing (inside [data-figure-kit] or [data-diagram]; the kit may not be edited by figure batches) or a shared part already released in the new look. The lead has accepted these every batch (ruling S1). Change G14: leave out of the minimum every drawing inside [data-figure-kit] or [data-diagram], and every drawing inside an element marked data-figure-part (a new attribute naming a released shared part), WHEN at least one other drawing of the visual remains; if every drawing is left out, keep today's behaviour (the minimum over all of them), so a visual made only of kit drawings is judged as now. Mark the released shared parts with data-figure-part=\"<PartName>\" on their outermost element: ProcessLanes (and ThreadTable if it is a separate drawing) in src/components/visuals/ForkJoinVisualizer.tsx, RegionLadder (src/components/visuals/scheduler/RegionLadder.tsx), RegionStrip (src/components/visuals/scheduler/RegionStrip.tsx) and WaitForGraph (src/components/visuals/ipc/WaitForGraph.tsx). The attribute changes nothing on screen. Do not change the floor, the design-declaration rule, the REVIEW notes or any other gate. Put the selection into a pure exported function and unit-test it in tests/scripts/figure-gates.test.ts (only kit drawings; kit plus a changed drawing; kit plus an unchanged own drawing, which must still fail; a shared part plus a changed drawing). The driver also runs the gate against the live site on TimeSlotTraceVisualizer@280 in F2D (ruled under S1: the kit StepWaveform is unchanged, the ladder above it was redrawn) and expects G14 to pass there; it fails today. The unit tests are the proof that an unchanged drawing of the figure's own still fails.",
+   "read_first": [
+    "scripts/figure-gates/audit.cjs (artworkDifference, markArtwork, the G14 block)",
+    "scripts/figure-gates.cjs (header)",
+    "tests/scripts/figure-gates.test.ts",
+    "src/components/visuals/ForkJoinVisualizer.tsx",
+    "src/components/visuals/scheduler/RegionLadder.tsx",
+    "src/components/visuals/scheduler/RegionStrip.tsx",
+    "src/components/visuals/ipc/WaitForGraph.tsx",
+    "docs/planning/site-design-refresh-2026-11-10/cloud/batch-4b.md (section 'Gate failures left', item 1)"
+   ],
+   "allowed": [
+    "scripts/figure-gates/audit.cjs",
+    "scripts/figure-gates.cjs",
+    "tests/scripts/figure-gates.test.ts",
+    "src/components/visuals/ForkJoinVisualizer.tsx",
+    "src/components/visuals/scheduler/RegionLadder.tsx",
+    "src/components/visuals/scheduler/RegionStrip.tsx",
+    "src/components/visuals/ipc/WaitForGraph.tsx"
+   ],
+   "forbidden": [
+    "content/",
+    "src/components/visual-system/",
+    "scripts/figure-gates.exceptions.json",
+    "docs/planning/site-design-refresh-2026-11-10/reports/"
+   ],
+   "done_means": [
+    "G14 ignores unchanged kit and marked shared drawings when another drawing remains",
+    "a visual with only kit drawings is judged as before",
+    "unit tests pass",
+    "the marked parts render exactly as before"
+   ],
+   "checks": [
+    {
+     "kind": "vitest",
+     "paths": [
+      "tests/scripts/figure-gates.test.ts",
+      "tests/components/ForkJoinVisualizer.test.tsx",
+      "tests/components/a11y-phase0.test.tsx"
+     ]
+    },
+    {
+     "kind": "node-check",
+     "files": [
+      "scripts/figure-gates/audit.cjs",
+      "scripts/figure-gates.cjs"
+     ]
+    },
+    {
+     "kind": "tsc"
+    },
+    {
+     "kind": "eslint",
+     "paths": [
+      "src/components/visuals/ForkJoinVisualizer.tsx",
+      "src/components/visuals/scheduler/RegionLadder.tsx",
+      "src/components/visuals/scheduler/RegionStrip.tsx",
+      "src/components/visuals/ipc/WaitForGraph.tsx"
+     ]
+    },
+    {
+     "kind": "command",
+     "argv": [
+      "scripts/browser-slot.sh",
+      "timeout",
+      "1500",
+      "node",
+      "scripts/figure-gates.cjs",
+      "content/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/index.mdx",
+      "--base",
+      "42ed5f9d",
+      "--url",
+      "https://sv-uvm-guide.rakesh-n99.workers.dev",
+      "--only",
+      "TimeSlotTraceVisualizer@280"
+     ],
+     "expect": [
+      "^PASS G14 "
+     ],
+     "any_exit": true,
+     "timeout": 1700
+    }
+   ]
+  },
+  {
+   "id": "AGY-FLASHCARDS",
+   "profile": "lean",
+   "backlog_row": 12,
+   "commit_subject": "Fold the three flashcard decks named after removed modules into the decks of the modules that now teach them",
+   "what": "TASKS.md row 12: content/flashcards/A-UVM-1_Advanced_Sequencing.json, A-UVM-2_The_UVM_Factory.json and A-UVM-3_Advanced_UVM_Techniques.json are named after modules that no longer exist (the module folders are under content/curriculum/T*/). Their cards are real. For each card: find the module that now teaches its topic (read the module folders, their lesson titles and the existing decks in content/flashcards; for example advanced sequencing is taught in T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering, the factory in an I-UVM module), and add the card to that module's deck unless the deck already has a card that asks the same thing (then drop it and list it in notes_for_reviewer). Keep each card's front and back text exactly; give a moved card an id unique in its new deck, following that deck's id pattern. A card whose topic no module teaches stays out; list it. Then delete the three files and remove their entries from src/lib/flashcard-deck-loaders.ts and src/lib/flashcard-decks.ts. Search src/ and content/ for the three deck keys (for example 'A-UVM-1_Advanced_Sequencing') and fix every other reference; stored learner review data keyed by an old deck id must not crash the review page (read src/app/(learning)/dashboard/review/ReviewPageClient.tsx and the review storage: an unknown deck id must be skipped, not thrown). Do not change any lesson MDX. In notes_for_reviewer give a table: card id, front (first 60 characters), where it went or why not.",
+   "read_first": [
+    "content/flashcards/A-UVM-1_Advanced_Sequencing.json",
+    "content/flashcards/A-UVM-2_The_UVM_Factory.json",
+    "content/flashcards/A-UVM-3_Advanced_UVM_Techniques.json",
+    "src/lib/flashcard-decks.ts",
+    "src/lib/flashcard-deck-loaders.ts",
+    "src/app/(learning)/dashboard/review/ReviewPageClient.tsx",
+    "tests/lib/flashcard-registry.test.ts",
+    "TASKS.md (row 12)"
+   ],
+   "allowed": [
+    "content/flashcards/",
+    "src/lib/flashcard-decks.ts",
+    "src/lib/flashcard-deck-loaders.ts",
+    "src/app/(learning)/dashboard/review/",
+    "src/lib/flashcards/",
+    "tests/lib/flashcard-registry.test.ts",
+    "tests/components/FlashcardWidget.test.tsx"
+   ],
+   "forbidden": [
+    "content/curriculum/",
+    "TASKS.md"
+   ],
+   "done_means": [
+    "the three decks are gone and every card is either in a current module's deck or listed with a reason",
+    "no reference to the old deck keys is left",
+    "an old deck id in stored review data is skipped",
+    "tests and type check pass"
+   ],
+   "checks": [
+    {
+     "kind": "json-valid",
+     "files": "changed"
+    },
+    {
+     "kind": "vitest",
+     "paths": [
+      "tests/lib/flashcard-registry.test.ts",
+      "tests/components/FlashcardWidget.test.tsx"
+     ]
+    },
+    {
+     "kind": "tsc"
+    },
+    {
+     "kind": "eslint",
+     "paths": "changed"
+    },
+    {
+     "kind": "command",
+     "argv": [
+      "git",
+      "grep",
+      "-n",
+      "-E",
+      "A-UVM-[123]_(Advanced_Sequencing|The_UVM_Factory|Advanced_UVM_Techniques)",
+      "--",
+      "src",
+      "content"
+     ],
+     "expect": [],
+     "any_exit": true,
+     "reject": [
+      "\\S"
+     ]
+    }
+   ]
+  }
+ ]
+}

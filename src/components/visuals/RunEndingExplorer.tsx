@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
 import { PlaybackControls } from "@/components/visual-system/PlaybackControls";
@@ -110,6 +110,15 @@ function SeverityAndEnd() {
   const lines = useCode(run.prepared);
   const playback = usePlayback(run.result.trace.length, key);
   const [revealed, setRevealed] = useState(false);
+  const checkboxRef = useRef<HTMLInputElement>(null);
+  const restoreCheckboxFocusRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!restoreCheckboxFocusRef.current) return;
+    restoreCheckboxFocusRef.current = false;
+    checkboxRef.current?.focus({ preventScroll: true });
+  }, [count]);
+
   const step = run.result.trace[Math.min(playback.index, run.result.trace.length - 1)];
   const ctlKey = run.prepared.lineKeyOf.get("ctl");
 
@@ -132,7 +141,16 @@ function SeverityAndEnd() {
           </select>
         </label>
         <label className="flex min-h-8 items-center gap-1 text-xs text-code-muted">
-          <input type="checkbox" checked={count} onChange={(e) => setCount(e.target.checked)} className="size-5 shrink-0 accent-primary" />
+          <input
+            ref={checkboxRef}
+            type="checkbox"
+            checked={count}
+            onChange={(e) => {
+              restoreCheckboxFocusRef.current = document.activeElement === e.currentTarget;
+              setCount(e.target.checked);
+            }}
+            className="size-5 shrink-0 accent-primary"
+          />
           n_fail++ in the failing branch
         </label>
       </span>

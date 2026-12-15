@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
 import { HintLadder } from "@/components/visual-system/HintLadder";
@@ -170,9 +170,57 @@ interface SemSandboxState {
 
 const freshSem = (keys: number): SemSandboxState => ({ sem: newSemaphore<SemWho>(keys), held: { A: 0, B: 0, C: 0 }, entries: [] });
 
+/** Keeps focus inside a sandbox when pressing a process button disables or removes it. */
+function useSandboxFocusRestore() {
+  const procsRef = useRef<HTMLDivElement>(null);
+  const resetRef = useRef<HTMLButtonElement>(null);
+  const pressedRef = useRef<{ button: HTMLButtonElement; index: number } | null>(null);
+  const [pressCount, setPressCount] = useState(0);
+
+  const capturePress = (button: HTMLButtonElement) => {
+    const buttons = Array.from(procsRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    pressedRef.current = { button, index: buttons.indexOf(button) };
+    setPressCount((n) => n + 1);
+  };
+
+  useEffect(() => {
+    if (pressCount === 0) return;
+    const pressed = pressedRef.current;
+    if (!pressed) return;
+    pressedRef.current = null;
+    const { button, index } = pressed;
+    if (button.isConnected && !button.disabled) return;
+    const active = document.activeElement;
+    if (
+      active &&
+      active !== document.body &&
+      active !== document.documentElement &&
+      active !== button &&
+      active.isConnected &&
+      !(active instanceof HTMLButtonElement && active.disabled)
+    ) {
+      return;
+    }
+    const buttons = Array.from(procsRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    const start = index >= 0 ? index + 1 : 0;
+    let next: HTMLButtonElement | null = null;
+    for (let offset = 0; offset < buttons.length; offset++) {
+      const candidate = buttons[(start + offset) % buttons.length];
+      if (!candidate.disabled) {
+        next = candidate;
+        break;
+      }
+    }
+    (next ?? resetRef.current)?.focus({ preventScroll: true });
+  }, [pressCount]);
+
+  return { procsRef, resetRef, capturePress };
+}
+
 function SemaphoreSandbox() {
   const [initialKeys, setInitialKeys] = useState<"1" | "2">("1");
   const [state, setState] = useState<SemSandboxState>(() => freshSem(1));
+  const { procsRef, resetRef, capturePress } = useSandboxFocusRestore();
   const blockedOn = (who: SemWho) => state.sem.waiters.find((w) => w.who === who);
 
   const act = (who: SemWho, op: "get" | "try_get" | "put", n: number) =>
@@ -237,7 +285,7 @@ function SemaphoreSandbox() {
             { value: "2", label: "semaphore sem = new(2);" },
           ]}
         />
-        <button type="button" className={actionButton} onClick={() => setState(freshSem(Number(initialKeys)))}>
+        <button ref={resetRef} type="button" className={actionButton} onClick={() => setState(freshSem(Number(initialKeys)))}>
           Reset
         </button>
       </div>
@@ -256,7 +304,7 @@ function SemaphoreSandbox() {
           Wait queue (FIFO): {state.sem.waiters.length ? state.sem.waiters.map((w, i) => `${i + 1}. ${w.who} needs ${w.keys}`).join(" · ") : "empty"}
         </p>
       </div>
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))]">
+      <div ref={procsRef} className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))]">
         {SEM_PROCS.map((who) => {
           const waiting = blockedOn(who);
           const statusId = `sem-status-${who}`;
@@ -285,7 +333,10 @@ function SemaphoreSandbox() {
                     disabled={Boolean(waiting)}
                     aria-describedby={statusId}
                     aria-label={`${who}: sem.${op}(${n})`}
-                    onClick={() => act(who, op, n)}
+                    onClick={(e) => {
+                      capturePress(e.currentTarget);
+                      act(who, op, n);
+                    }}
                   >
                     {op}({n})
                   </button>
@@ -318,6 +369,7 @@ const freshMbx = (bound: number): MbxSandboxState => ({ mbx: newMailbox<MbxWho>(
 function MailboxSandbox() {
   const [bound, setBound] = useState<"2" | "1" | "0">("2");
   const [state, setState] = useState<MbxSandboxState>(() => freshMbx(2));
+  const { procsRef, resetRef, capturePress } = useSandboxFocusRestore();
   const blockedPut = (who: MbxWho) => state.mbx.putWaiters.find((w) => w.who === who);
   const blockedGet = (who: MbxWho) => state.mbx.getWaiters.find((w) => w.who === who);
   const decl = `mailbox #(int) mbx = new(${bound === "0" ? "" : bound});`;
@@ -406,7 +458,7 @@ function MailboxSandbox() {
             { value: "0", label: "new() — unbounded" },
           ]}
         />
-        <button type="button" className={actionButton} onClick={() => setState(freshMbx(Number(bound)))}>
+        <button ref={resetRef} type="button" className={actionButton} onClick={() => setState(freshMbx(Number(bound)))}>
           Reset
         </button>
       </div>
@@ -431,7 +483,7 @@ function MailboxSandbox() {
           {state.mbx.putWaiters.length ? state.mbx.putWaiters.map((w) => `${w.who} (${formatVal(w.value)})`).join(" · ") : "nobody"}
         </p>
       </div>
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))]">
+      <div ref={procsRef} className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))]">
         {procs.map((who) => {
           const waitingPut = blockedPut(who);
           const waitingGet = blockedGet(who);
@@ -453,10 +505,30 @@ function MailboxSandbox() {
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {who === "producer" ? (
                   <>
-                    <button type="button" className={actionButton} disabled={blocked} aria-label={`producer: mbx.put(${state.next})`} aria-describedby={statusId} onClick={() => put(true)}>
+                    <button
+                      type="button"
+                      className={actionButton}
+                      disabled={blocked}
+                      aria-label={`producer: mbx.put(${state.next})`}
+                      aria-describedby={statusId}
+                      onClick={(e) => {
+                        capturePress(e.currentTarget);
+                        put(true);
+                      }}
+                    >
                       put({state.next})
                     </button>
-                    <button type="button" className={actionButton} disabled={blocked} aria-label={`producer: ok = mbx.try_put(${state.next})`} aria-describedby={statusId} onClick={() => put(false)}>
+                    <button
+                      type="button"
+                      className={actionButton}
+                      disabled={blocked}
+                      aria-label={`producer: ok = mbx.try_put(${state.next})`}
+                      aria-describedby={statusId}
+                      onClick={(e) => {
+                        capturePress(e.currentTarget);
+                        put(false);
+                      }}
+                    >
                       try_put({state.next})
                     </button>
                   </>
@@ -476,7 +548,10 @@ function MailboxSandbox() {
                       disabled={blocked}
                       aria-describedby={statusId}
                       aria-label={`${who}: mbx.${label}(v)`}
-                      onClick={() => take(who, peek, blocking)}
+                      onClick={(e) => {
+                        capturePress(e.currentTarget);
+                        take(who, peek, blocking);
+                      }}
                     >
                       {label}(v)
                     </button>
@@ -697,7 +772,7 @@ function KeyLeakDebug() {
           type="button"
           onClick={() => setShowTrace((s) => !s)}
           aria-expanded={showTrace}
-          className="mt-2 text-xs font-medium text-foreground/80 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mt-2 inline-flex min-h-6 items-center text-xs font-medium text-foreground/80 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {showTrace ? "Hide" : "Step through"} the failing run
         </button>

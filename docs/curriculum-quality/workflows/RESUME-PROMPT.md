@@ -5,43 +5,30 @@ after the usage reset, with Opus picked in the model menu. It replaces every ear
 that ends a week updates the dated facts in it (commits, branch heads, the order of work) before it archives
 itself; the structure stays.
 
-Current for the week that starts at the reset on 2026-12-13 05:00 UTC (2026-12-12 21:00 Pacific).
+Current for the week that starts at the reset on 2026-12-20 05:00 UTC (2026-12-19 21:00 Pacific). Written at the
+handoff of 2026-12-15, when the owner asked for a clean stop.
 
-Facts after checkpoint 46 (2026-12-11):
-- Usage: on 2026-12-09 the owner lifted the stop line for the rest of that week's Claude allowance (no paid extra
-  usage). The meters read 95% all-models and 100% Fable after figures batch 4 (the session went on with Opus). Ask the owner for the line of
-  the new week. Cloud sessions and the owner's other projects draw on the same limit.
-- Checkpoint 40 (the commit titled 'Checkpoint 40') is live: focal parts named in 26 kit diagrams of 23 Tier 2 to
-  Tier 4 lessons (91 lessons judged), container-overlap tests for every diagram component, three gate and tool
-  follow-ups, and local folders taken out of the workflow scripts. Before it, checkpoint 39 (`eeaa782c`). Details
-  are in the Start here block of `RESTART.md`.
-- Checkpoint 45 is live: figures batch 6 closed and fully released (`TimescaleLab` and the closing stage's rulings
-  T5 to T16; `cloud/batch-6.md`, "Lead's decision on the closing stage", rulings U1 to U11). Checkpoint 46 is the
-  follow-up (U2, U3, U4, U7, U8, U9). Usage on 2026-12-11: 76% all-models and 61% Fable after both.
-- Checkpoint 44 is live: figures batch 6 in part, `LoopTracer`, `DeferredReportVisualizer`, `SelfCheckBenchLab`, and
-  `RunEndingExplorer` with the shared `SchedulerLoopView` (12 embeds; `cloud/batch-6.md`, section "Lead's decision on
-  the release", rulings T1 to T16). `TimescaleLab` is held on `figures/batch-6` for a closing stage. Usage on
-  2026-12-11: 74% all-models and 61% Fable after batch 6, against the owner's line of about 80%.
-- Checkpoint 43 is live: figures batch 5, eight interactives and the shared `WaitForGraph` in the new figure look
-  (29 embeds in 7 lessons; `cloud/batch-5.md`, sections "Closing stage" and "Lead's decision on the release").
-  Usage on 2026-12-10: the owner's line was about 80% of the all-models meter; it read 59% after checkpoint 43.
-- Checkpoint 42 is live: the rest of figures batch 4 (the shared scheduler parts and four components;
-  `cloud/batch-4b.md`). `InteractiveCode` is still held until the gate skips Monaco's hidden rows.
-- Checkpoint 41 (the commit titled 'Checkpoint 41') is live: five interactives of figures batch 4. The other five
-  are held on `figures/batch-4` until the shared `RegionLadder` and `RegionStrip` are restyled and the Monaco
-  findings of `InteractiveCode` are ruled on (`cloud/batch-4.md`, first section).
-- Waiting: the old-look visuals left for later passes (list in `RESTART.md`); the open follow-ups in
-  `REVIEW-QUEUE.md`; `TASKS.md` rows 7, 12, 15 and 16.
-- Lanes: Claude models only until the reset on 2026-12-13 (owner, 2026-12-08). After it, Codex and Antigravity
-  only with the owner's word.
-- Cost facts: a lesson pass with a Sonnet draft and an Opus judge cost about 0.18M worker tokens per lesson, and 91
-  lessons about 6 points of the all-models meter. The checkpoint 39 review ran far past its plan; bounded stages
-  inside Workflows with a meter reading at each boundary held the plan on 2026-12-09.
-- The Workflow scripts under `docs/curriculum-quality/workflows` take their folders from `args` ("Folders in args"
-  in `RESTART.md`).
-- The order of work is `docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md` (by kind) and the
-  "Next, in order" list of the Start here block.
-- Worktrees may be gone. Recreate what you need from the branches; the only dev server runs on port 3210.
+Facts after checkpoint 48 (2026-12-15):
+- Live: checkpoint 48 (the commit titled 'Checkpoint 48'). It carries six Antigravity backlog fixes (kit transport
+  focus, `MailboxSemaphoreGame`, `SubroutineLab`, `RunEndingExplorer` and `SchedulerLoopView`, `TimescaleLab` U1),
+  the G5 part of the gate change, two I-UVM-3B hand-drawn figures, the Antigravity drivers with their review fixes,
+  and the figure workflows copied into `docs/curriculum-quality/workflows/figure-workflows/`. Checkpoint 47 before
+  it: the kit prediction step keeps focus after a reveal; the gate treats Monaco's editor as a code screen.
+- Nothing is running and nothing is parked on a branch that the next steps need: every reviewed change is on
+  `curriculum-quality-program` and `main`. Figures batch 7 was stopped in its setup stage (BEFORE captures only, no
+  edits); it restarts from checkpoint 48 on a new branch. Old local branches from earlier weeks hold work that went
+  live through checkpoints; they are listed in `RESTART.md` and wait for the owner's word.
+- Tracker after checkpoint 48: 212 new look, 300 old look of 1796 visuals (112 lessons).
+- Usage at the handoff: 63% all-models and 49% Fable (reset 2026-12-20 05:00 UTC); Antigravity Gemini 50% weekly
+  remaining (reset 2026-12-20 13:21 UTC), its Claude pool 54% (reset 2026-12-22). The owner's last line was about 80%
+  of the all-models meter; ask for the new week's line.
+- Cost facts (measured): an interactive component costs about 1 point of the all-models meter with its closing
+  stage; plan one batch a day. On Antigravity's Neon orchestrator a hand-drawn figure costs about 3 points of the
+  Gemini week and a backlog task 2 to 3; never draw from Antigravity's Claude pool (one failed attempt took 44% of it).
+- The order of work is `docs/planning/site-design-refresh-2026-11-10/FINISH-PLAN-2026-12-15.md` and the "Next, in
+  order" list of the Start here block in `RESTART.md`.
+- Worktrees from the week are removed. Recreate what you need from the branches; the dev server runs on port 3210
+  (a second on 3211 only for the Antigravity figure lane, owner 2026-12-15).
 
 ---
 
@@ -53,14 +40,17 @@ this project: every earlier session is archived, and what they knew is written d
    git fetch origin
    git checkout curriculum-quality-program
    git merge --ff-only origin/curriculum-quality-program
-   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 46 is in it:
-   git log --oneline --grep 'Checkpoint 46' -1
+   Then confirm HEAD = origin/main = origin/curriculum-quality-program, and that checkpoint 48 is in it:
+   git log --oneline --grep 'Checkpoint 48' -1
    Check the machine before anything heavy: df -h / and sysctl vm.swapusage, and that no dev server is running.
 
 2. Read, in this order:
-   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: after checkpoint 46". It is
+   - docs/curriculum-quality/workflows/RESTART.md, the top block "Start here: handoff after checkpoint 48". It is
      current; the older blocks are history.
-   - docs/planning/site-design-refresh-2026-11-10/PLAN-2026-12-06.md (the plan by kind, the lanes and models).
+   - docs/planning/site-design-refresh-2026-11-10/FINISH-PLAN-2026-12-15.md (the remaining work in three waves),
+     then PLAN-2026-12-06.md in the same folder (the lanes and models).
+   - docs/curriculum-quality/workflows/figure-workflows/README.md (how to run a figures batch, its closing stage
+     and the hand-drawn lesson pass).
    - docs/curriculum-quality/closure-report-2026-12-04.md (what the programme delivered and the decisions taken).
    - docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md (the status lines at the top),
      figure-tracker.md, and the last sections of reports/F2C_Procedural_Code_and_Flow_Control.md,
@@ -70,8 +60,8 @@ this project: every earlier session is archived, and what they knew is written d
      integration-hygiene.
 
 3. Usage and models (decided; do not ask me):
-   - Stop at 50% of the weekly all-models limit. State the line and both meters in your first report and at
-     every release.
+   - Ask me for the week's line once (the last was about 80% of the weekly all-models limit; use 50% until I
+     answer). State the line and both meters in your first report and at every release.
    - Main loop on Opus. Opus workers, Sonnet for mechanical steps, and every workflow agent names its model.
    - Fable only for bounded judgement stages: a lesson's design direction and its final independent review. One
      stage at a time, read the Fable meter after each, at most about 20 Fable points this week.
@@ -85,18 +75,18 @@ this project: every earlier session is archived, and what they knew is written d
 4. Work in this order, using multi-agent workflows (I opt in). Use the lanes of PLAN-2026-12-06.md: local
    workers, cloud sessions, Codex and Antigravity, with the cheapest model that does each job well, and count
    cloud sessions against the line.
-   a. Finish figures batch 4 (branch figures/batch-4): restyle the shared RegionLadder and RegionStrip, gate,
-      review and release the four components that use them; rule on InteractiveCode's Monaco findings.
-      Then stage B of the batch and the other later passes left in the old look: the Flow Control traffic light, EventRegionGame's sorter mode in
-      F3B, the F3B and F3C card figures, the interactives and kit figures of F3A, F3B, F3C, F4B and F4C.
-   b. Released gate baselines for Operators and Expressions and Dynamic Structures; the 21 px tablet finding in
-      F1B.
-   c. The open follow-ups in docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md, "Still waiting".
-   d. TASKS.md row 12 (flashcard files of removed modules); ask me about row 16 (the stream-agent lab step:
-      build or drop).
-   e. Ask me once whether Codex and Antigravity work again this week; one real figure through
-      docs/curriculum-quality/workflows/codex-figures.py when Codex is allowed.
-   f. Then the rest of PLAN-2026-12-06.md, as far as the line allows.
+   a. Figures batch 7 from checkpoint 48: `figure-workflows/batch-7-args.json` (fill in the folders), nine
+      components that finish 10 lessons, about 9 points; then its closing stage with `figures-close.js`; release.
+   b. `InteractiveCode` (held on `figures/batch-4`): bring the component onto a branch from checkpoint 48, take a
+      fresh gate base there, gate the seven F4B embeds, review, release (2 to 3 points).
+   c. Figures batch 8: `figure-workflows/batch-8-args.json`, six components, 19 embeds (6 to 7 points).
+   d. Antigravity, only with my word and above the Gemini line I set: the backlog driver's last two tasks (the G14
+      kit gate change and `TASKS.md` row 12) with the command in `agy-backlog-2026-12-15.md`, then the hand-drawn
+      figure lane (`codex-figures.py --runner agy --agy-model gemini-pro-orchestrator-neon`) from the third lesson
+      of `agy-figures-tasks-2026-12-15.json`. Review every commit on rendered pages before release.
+   e. The open follow-ups in REVIEW-QUEUE.md, "Still waiting"; ask me about `TASKS.md` row 16 and about the
+      status of rows 6 to 11 (done in the repo, not marked).
+   f. Wave 3 of FINISH-PLAN-2026-12-15.md as far as the line allows.
    A lesson is released in the new look only when every visual in it is redesigned and independently reviewed on
    the rendered page. A gate pass alone is not a review. Figure work changes no words and no behaviour of a
    lesson.

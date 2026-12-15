@@ -50,6 +50,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEFAULT_REPO = HERE.parents[2]
 CODEX = os.environ.get("CODEX_BIN", "codex")
+AGY = os.environ.get("AGY_BIN", "agy")
+AGY_TEMPLATE = "docs/planning/site-design-refresh-2026-11-10/AGY-FIGURE-TASK-2026-12-15.md"
+AGY_LIMIT_RE = re.compile(r"quota|rate limit|resource.?exhausted|credits balance|\b429\b", re.I)
 TEMPLATE = "docs/planning/site-design-refresh-2026-11-10/CODEX-TASK-3-2026-12-06.md"
 REPORTS = "docs/planning/site-design-refresh-2026-11-10/reports"
 ART = "test-results/design-previews/codex"
@@ -758,31 +761,73 @@ class Driver:
         k = F["ordinal"]
         F.update({"status": "running", "started": now()})
         F.setdefault("notes", "")
+        F.pop("passed", None)
         self.current_notes = []
         failure, previous_final = None, ""
+        lesson = self.wt / L["lesson"]
+        agy = self.args.runner == "agy"
+        # The last text that passed every check, with its gate line: a stop or a failed look never loses it.
+        passed = None
         self.save()
         try:
             while F["attempts"] < self.args.max_attempts:
                 F["attempts"] += 1
                 fig = self.figure_now(L, k)
                 F["id"] = fig["id"]
-                prompt = self.prompt(L, F, fig, failure, previous_final)
-                res = self.codex(L, F, fig, prompt)
+                if agy:
+                    if failure and F.get("conv"):
+                        prompt = ("The driver's checks failed:\n" + failure[-3000:]
+                                  + "\n\nFix what failed; keep what passed. End with your final message.")
+                    else:
+                        F["conv"] = None
+                        prompt = self.prompt(L, F, fig, failure, previous_final)
+                    res = self.agy_call(L, F, prompt, "draw" if not failure else "fix")
+                    if res["ok"] and not res["quota"] and F.get("conv") and not self.changed_files():
+                        # A headless turn ends when a blocked action is tried; continue it once, same conversation.
+                        res = self.agy_call(L, F, (
+                            "Your turn ended before you edited the figure. Commands, a browser and anything outside "
+                            "this folder are not available here: you read and edit files only, and the driver runs "
+                            "check-mdx, the gate and the captures after your turn. Do not try a command again. Make "
+                            f"the redraw now in {L['lesson']}, then end with your final message."), "continue")
+                else:
+                    prompt = self.prompt(L, F, fig, failure, previous_final)
+                    res = self.codex(L, F, fig, prompt)
                 previous_final = res["final"]
                 F["codex_final"] = res["final"][-2500:]
                 if res["quota"]:
-                    raise StopRun("Codex reported a usage limit: " + res["quota"][:300])
+                    raise StopRun(f"{'agy' if agy else 'Codex'} reported a usage limit: " + res["quota"][:300])
                 found = self.strays(L["lesson"])
                 if found:
                     self.current_notes += self.revert_strays(found)
                 if not self.changed_files():
                     if res["ok"]:
-                        self.finish(F, "stuck", "Codex changed nothing. Its final message: " + res["final"][-800:])
+                        self.finish(F, "stuck", "The model changed nothing. Its final message: " + res["final"][-800:])
                         return
                     failure = "Your call ended with an error and no change: " + res["error"][-800:]
                     continue
                 ok, failure, gate_line = self.verify(L, F, k)
                 F["gate"] = gate_line
+                if ok:
+                    passed = (lesson.read_text(), gate_line)
+                # Antigravity cannot run a browser: once the checks pass, the driver captures the figure and asks
+                # the same conversation to look at it; an edit made on a look is checked again before the commit.
+                while ok and agy and F.get("looks", 0) < self.args.looks:
+                    F["looks"] = F.get("looks", 0) + 1
+                    if not self.agy_look(L, F, k, gate_line):
+                        break
+                    ok, failure, gate_line = self.verify(L, F, k)
+                    F["gate"] = gate_line
+                    if ok:
+                        passed = (lesson.read_text(), gate_line)
+                        continue
+                    # The look's edit failed the checks: keep it as a patch and commit the drawing that passed.
+                    self.save_patch(L, F, k, "look-failed")
+                    lesson.write_text(passed[0])
+                    F["gate"] = passed[1]
+                    self.current_notes.append("a look edit failed the checks and was dropped (patch saved); "
+                                              "the drawing that passed is committed")
+                    ok = True
+                    break
                 if ok:
                     self.commit(L, F)
                     return
@@ -791,11 +836,34 @@ class Driver:
             self.finish(F, "stuck", f"failed after {F['attempts']} calls; lesson restored to its last commit. "
                                     f"Last failure: {failure[-1200:] if failure else 'none recorded'}")
         except StopRun:
+            found = self.strays(L["lesson"])
+            if found:
+                self.current_notes += self.revert_strays(found)
+            if passed is not None:
+                # The drawing passed every check before the stop (a look was running): commit that version.
+                if lesson.read_text() != passed[0]:
+                    self.save_patch(L, F, k, "unchecked")
+                    lesson.write_text(passed[0])
+                F["gate"] = passed[1]
+                self.current_notes.append("the run stopped during a look; the drawing that passed is committed")
+                self.commit(L, F)
+                raise
+            if self.changed_files():
+                self.save_patch(L, F, k, "unchecked")
             self.git("checkout", "-q", "--", L["lesson"])
             F["attempts"] = max(0, F["attempts"] - 1)
-            F.update({"status": "pending", "notes": "interrupted; reruns from the start"})
+            F.update({"status": "pending", "looks": 0, "conv": None, "notes": "interrupted; reruns from the start"})
             self.save()
             raise
+
+    def save_patch(self, L, F, k, why):
+        """Keep the lesson's uncommitted edit as a patch in the state folder."""
+        patches = self.state_dir / "patches"
+        patches.mkdir(parents=True, exist_ok=True)
+        fid = re.sub(r"[^A-Za-z0-9@._-]", "_", str(F.get("id", F["first_id"])))
+        name = f"{L['id'].replace('/', '--')}--{fid}--{why}-{int(time.time())}.patch"
+        (patches / name).write_text(self.git("diff", "--", L["lesson"]))
+        self.log(f"{L['id']} drawing {k + 1}: {why} edit saved to patches/{name}")
 
     def finish(self, F, status, notes):
         extra = ("; strays: " + "; ".join(self.current_notes)) if self.current_notes else ""
@@ -834,7 +902,8 @@ class Driver:
         return (not fails), "\n\n".join(fails), gate_line
 
     def commit(self, L, F):
-        self.git("commit", "-q", "--no-verify", "-m", f"WIP figures (Codex): {L['id']}, {F['id']}", "--", L["lesson"])
+        self.git("commit", "-q", "--no-verify", "-m", f"WIP figures ({'Antigravity' if self.args.runner == 'agy' else 'Codex'}): {L['id']}, {F['id']}", "--",
+                 L["lesson"])
         F["commit"] = self.git("rev-parse", "--short", "HEAD").strip()
         self.finish(F, "done", F.get("notes", ""))
 
@@ -849,7 +918,8 @@ class Driver:
             previous = ("\nTHIS IS A FIX CALL. Your last attempt is still in the file. The driver's checks failed:\n"
                         + failure[-3000:] + "\n\nYour last final message was:\n" + (previous_final or "(none)")[-1500:]
                         + "\nFix what failed; keep what passed.\n")
-        text = (self.repo / TEMPLATE).read_text() if not self.args.template else Path(self.args.template).read_text()
+        default = AGY_TEMPLATE if self.args.runner == "agy" else TEMPLATE
+        text = (self.repo / default).read_text() if not self.args.template else Path(self.args.template).read_text()
         fields = {
             "lesson": L["lesson"], "ordinal": str(F["ordinal"] + 1), "figure_id": fig["id"],
             "figure_name": fig["name"].replace("\n", " ")[:200], "line_start": str(fig["line"]),
@@ -936,6 +1006,139 @@ class Driver:
                                           "error": res["error"][-300:]})
         self.save()
         return res
+
+    # ---------- Antigravity (headless: edits files, runs no command; the driver captures and gates for it)
+    def agy_usage(self):
+        """Weekly and five-hour remaining (%) of the agy pool that serves --agy-model; StopRun if unreadable."""
+        code, out = self.sh_quiet([AGY, "usage"])
+        pool = "claude and gpt" if re.match(r"(claude|gpt)", self.args.agy_model) else "gemini"
+        found = {}
+        for line in out.splitlines():
+            if line.strip().lower().startswith(pool):
+                m = re.search(r"(Weekly|Five Hour) Limit Remaining\s+(\d+(?:\.\d+)?)\s*%", line, re.I)
+                if m:
+                    found["weekly" if m.group(1).lower() == "weekly" else "five_hour"] = float(m.group(2))
+        if "weekly" not in found:
+            raise StopRun(f"could not read the agy {pool} quota (exit {code}): {out.strip()[-300:]}")
+        return found
+
+    def sh_quiet(self, cmd):
+        try:
+            res = subprocess.run(cmd, cwd=self.wt, capture_output=True, text=True, timeout=120)
+            return res.returncode, res.stdout + res.stderr
+        except (subprocess.TimeoutExpired, OSError) as e:
+            return 1, str(e)
+
+    def agy_call(self, L, F, prompt, tag):
+        use = self.agy_usage()
+        if use.get("weekly") is not None and use["weekly"] <= self.args.agy_stop:
+            raise StopRun(f"agy weekly remaining {use['weekly']}% is at or under the stop line {self.args.agy_stop}%")
+        while use.get("five_hour") is not None and use["five_hour"] <= 3:
+            if self.stop_file():
+                raise StopRun("STOP file found in the state folder")
+            self.log(f"agy five-hour remaining is {use['five_hour']}%: waiting 10 minutes for the window")
+            time.sleep(600)
+            use = self.agy_usage()
+            if use["weekly"] <= self.args.agy_stop:
+                raise StopRun(f"agy weekly remaining {use['weekly']}% is at or under the stop line {self.args.agy_stop}%")
+        tdir = self.state_dir / "transcripts" / L["id"].replace("/", "--")
+        tdir.mkdir(parents=True, exist_ok=True)
+        n = len(F.get("calls", [])) + 1
+        stem = tdir / f"{F['ordinal'] + 1:02d}-c{n}-{tag}"
+        Path(f"{stem}.prompt.txt").write_text(prompt)
+        cmd = [AGY, "--print", prompt, "--model", self.args.agy_model, "--mode", "accept-edits",
+               "--output-format", "json", "--print-timeout", "0"]
+        if F.get("conv"):
+            cmd += ["--conversation", F["conv"]]
+        self.log(f"{L['id']} drawing {F['ordinal'] + 1}: agy {tag} ({self.args.agy_model}; weekly "
+                 f"{use.get('weekly', '?')}%, five-hour {use.get('five_hour', '?')}%)")
+        start = time.time()
+        proc = subprocess.Popen(cmd, cwd=self.wt, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, start_new_session=True)
+        timed_out = False
+        out = err = ""
+        try:
+            out, err = proc.communicate(timeout=self.args.call_timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+        finally:
+            # A timeout or a signal (StopRun from the handler) must not leave agy editing the worktree.
+            if proc.poll() is None:
+                for sig, wait in ((signal.SIGTERM, 20), (signal.SIGKILL, 10)):
+                    try:
+                        os.killpg(proc.pid, sig)
+                    except ProcessLookupError:
+                        break
+                    try:
+                        more_out, more_err = proc.communicate(timeout=wait)
+                        out, err = out + (more_out or ""), err + (more_err or "")
+                        break
+                    except subprocess.TimeoutExpired:
+                        continue
+        Path(f"{stem}.out.json").write_text(out)
+        Path(f"{stem}.err.txt").write_text(err[-8000:])
+        try:
+            data = json.loads(out, strict=False)
+        except json.JSONDecodeError:
+            data = None
+        if not isinstance(data, dict):
+            data = {"status": "BAD_OUTPUT", "response": (err or out)[-2000:]}
+        F["conv"] = data.get("conversation_id") or F.get("conv")
+        final = data.get("response") if isinstance(data.get("response"), str) else ""
+        ok = data.get("status") == "SUCCESS" and not timed_out
+        quota = "" if ok else next((l for l in (out + err).splitlines() if AGY_LIMIT_RE.search(l)), "")
+        error = "" if ok else ((err or out)[-800:] + (f" killed after {self.args.call_timeout} s" if timed_out else ""))
+        F.setdefault("calls", []).append({"at": now(), "tag": tag, "seconds": round(time.time() - start),
+                                          "status": data.get("status"), "usage": data.get("usage"),
+                                          "conversation": F["conv"], "error": error[-300:]})
+        self.save()
+        return {"ok": ok, "final": final, "quota": quota.strip()[:300], "error": error}
+
+    def agy_look(self, L, F, k, gate_line):
+        """Capture the figure, send the images to the conversation, and say whether the lesson changed."""
+        fig = self.figure_now(L, k)
+        st = self.lesson_state(L)
+        st["draw_n"] = st.get("draw_n", 0) + 1
+        self.save()
+        out = self.art(L) / "draw" / str(st["draw_n"])
+        argv = [self.slot, "node", "scripts/figure-capture.cjs", "--url", self.args.url, "--route", L["route"],
+                "--only", fig["id"], "--out", str(out), "--states", "all"]
+        if (self.before_dir(L) / "index.json").exists():
+            argv += ["--compare", str(self.before_dir(L))]
+        self.wait_pause()
+        code, cap = self.job(argv, f"look-{F['ordinal'] + 1}-{st['draw_n']}")
+        if code != 0:
+            self.current_notes.append(f"look capture failed (exit {code}); committed on the checks alone")
+            return False
+        images = sorted(str(p.relative_to(self.wt)) for p in out.rglob("*.png")
+                        if re.search(r"(sheet|compare)--|--(390|1440)-", p.name))
+        if not images:
+            self.current_notes.append("look capture made no images; committed on the checks alone")
+            return False
+        before = self.before_sheet(L, F["ordinal"]) or "(no BEFORE sheet)"
+        prompt = ("The driver's checks pass on your redraw (gate: " + (gate_line or "no verdict line") + "). It "
+                  "captured the figure; open and LOOK at these images (390 and 1440 px, both themes, the contact "
+                  "sheet and the before | after sheets):\n- " + "\n- ".join(images[:24])
+                  + f"\nBEFORE sheet: {before}\n\nCheck what the template asks: one idea and one focal part from "
+                  "the words; text at least 11 px at 390 and never cut off or overlapping; no label touching an "
+                  "outline; colour only with meaning; legibility not lower than BEFORE in any image; the drawing "
+                  "still true to its caption. If something is wrong, fix it in the lesson file now. If it is right, "
+                  "change nothing. End with one line: LOOKED-OK or FIXED: <what>.")
+        lesson = self.wt / L["lesson"]
+        before_text = lesson.read_text()
+        res = self.agy_call(L, F, prompt, f"look{F['looks']}")
+        F["codex_final"] = res["final"][-2500:]
+        if res["quota"]:
+            raise StopRun("agy reported a usage limit: " + res["quota"])
+        if not res["ok"]:
+            self.current_notes.append("look call failed: " + res["error"][-200:])
+        found = self.strays(L["lesson"])
+        if found:
+            self.current_notes += self.revert_strays(found)
+        changed = lesson.read_text() != before_text
+        F.setdefault("look_notes", []).append(("changed" if changed else "unchanged") + ": " + res["final"][-300:])
+        self.log(f"{L['id']} drawing {F['ordinal'] + 1}: look {F['looks']} -> {'edited' if changed else 'no change'}")
+        return changed
 
     # ---------- summary, list
     def write_summary(self):
@@ -1057,6 +1260,85 @@ def parse_events(events, stderr, last):
 
 
 # ---------------------------------------------------------------- self-test (no browser, no Codex)
+def selftest_agy_stops(scratch, check):
+    """The agy runner's stop and look paths: a drawing that passed is never lost; unchecked edits become patches."""
+    def make(script, n):
+        d = Path(scratch) / f"agy-stops-{n}"
+        shutil.rmtree(d, ignore_errors=True)
+        wt, st = d / "wt", d / "st"
+        wt.mkdir(parents=True); st.mkdir()
+        g = lambda *a: subprocess.run(["git", *a], cwd=wt, check=True, capture_output=True)
+        g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t")
+        (wt / "l.mdx").write_text("BASE\n"); g("add", "."); g("commit", "-qm", "base")
+        D = object.__new__(Driver)
+        D.wt, D.state_dir, D.state, D.current_notes = wt, st, {"lessons": {}}, []
+        D.args = argparse.Namespace(runner="agy", max_attempts=3, looks=2, agy_stop=50)
+        D.log, D.save = (lambda m: None), (lambda: None)
+        D.strays = lambda lesson: []
+        D.figure_now = lambda L, k: {"id": "svg@1"}
+        D.prompt = lambda *a: "p"
+        q = list(script)
+
+        def step(kind):
+            act = q.pop(0)
+            assert act[0] == kind, (act, kind)
+            return act
+
+        def agy_call(L, F, prompt, tag):
+            act = step("call")
+            if act[1] == "stop":
+                raise StopRun("quota")
+            (wt / "l.mdx").write_text(act[1])
+            F["conv"] = "c"
+            return {"ok": True, "final": "f", "quota": "", "error": ""}
+
+        def verify(L, F, k):
+            ok = step("verify")[1]
+            return ok, "" if ok else "fail", f"gate {ok}"
+
+        def agy_look(L, F, k, gate_line):
+            act = step("look")
+            if act[1] == "stop":
+                if len(act) > 2:
+                    (wt / "l.mdx").write_text(act[2])
+                raise StopRun("quota in look")
+            if act[1]:
+                (wt / "l.mdx").write_text(act[1])
+                return True
+            return False
+
+        D.agy_call, D.verify, D.agy_look = agy_call, verify, agy_look
+        return D, wt, st
+
+    cases = [
+        ("look no change", [("call", "A\n"), ("verify", True), ("look", False)], "A\n", "done", False),
+        ("look edit passes", [("call", "A\n"), ("verify", True), ("look", "B\n"), ("verify", True), ("look", False)],
+         "B\n", "done", False),
+        ("look edit fails: the passed drawing is committed",
+         [("call", "A\n"), ("verify", True), ("look", "B\n"), ("verify", False)], "A\n", "done", True),
+        ("stop in a look: the passed drawing is committed", [("call", "A\n"), ("verify", True), ("look", "stop")],
+         "A\n", "done", False),
+        ("stop in a look after its edit: passed drawing committed, edit kept as a patch",
+         [("call", "A\n"), ("verify", True), ("look", "stop", "B\n")], "A\n", "done", True),
+        ("stop in the second look", [("call", "A\n"), ("verify", True), ("look", "B\n"), ("verify", True),
+                                     ("look", "stop", "C\n")], "B\n", "done", True),
+        ("stop before anything passed: lesson restored, edit kept as a patch",
+         [("call", "A\n"), ("verify", False), ("call", "stop")], "BASE\n", "pending", True),
+        ("stop at the first call: lesson restored", [("call", "stop")], "BASE\n", "pending", False),
+    ]
+    for n, (name, script, text, status, patch) in enumerate(cases):
+        D, wt, st = make(script, n)
+        F = {"ordinal": 0, "attempts": 0, "first_id": "svg@1"}
+        try:
+            D.run_figure({"id": "les", "lesson": "l.mdx"}, {}, F)
+        except StopRun:
+            pass
+        head = subprocess.run(["git", "show", "HEAD:l.mdx"], cwd=wt, capture_output=True, text=True).stdout
+        patches = list((st / "patches").glob("*.patch")) if (st / "patches").exists() else []
+        got = (head, (wt / "l.mdx").read_text(), F["status"], bool(patches))
+        check("agy stops: " + name, got == (text, text, status, patch), got)
+
+
 def selftest(scratch):
     failures = []
 
@@ -1232,6 +1514,7 @@ def selftest(scratch):
     finally:
         CODEX = saved_codex
         os.environ.pop("FAKE_CODEX_MODE", None)
+    selftest_agy_stops(scratch, check)
     print(f"\n{'all passed' if not failures else str(len(failures)) + ' FAILED'}")
     return 1 if failures else 0
 
@@ -1279,6 +1562,12 @@ def main():
     p.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh"],
                    help="Codex reasoning effort (default high)")
     p.add_argument("--model", help="Codex model (default: Codex's configured model)")
+    p.add_argument("--runner", default="codex", choices=["codex", "agy"],
+                   help="codex: Codex with the browser queue; agy: Antigravity headless, the driver captures for it")
+    p.add_argument("--agy-model", default="claude-opus-5-5-high", help="agy model for --runner agy")
+    p.add_argument("--agy-stop", type=int, default=50,
+                   help="stop when the agy pool of --agy-model has this weekly % remaining or less")
+    p.add_argument("--looks", type=int, default=2, help="agy look rounds per figure after the checks pass")
     p.add_argument("--call-timeout", type=int, default=5400, help="seconds before one Codex call is killed")
     p.add_argument("--job-timeout", type=int, default=2400, help="seconds before one browser job is killed")
     p.add_argument("--poll", type=float, default=2.0, help="seconds between queue scans")
@@ -1313,7 +1602,7 @@ def main():
             for lid, st in driver.state["lessons"].items():
                 for F in st.get("figures", []):
                     if item in (F.get("id"), F["first_id"], f"{lid.split('/')[0]}:{F['ordinal'] + 1}"):
-                        F.update({"status": "pending", "attempts": 0, "notes": "retry requested"})
+                        F.update({"status": "pending", "attempts": 0, "looks": 0, "conv": None, "notes": "retry requested"})
                         st["status"] = "pending"
         driver.setup()
         driver.run()

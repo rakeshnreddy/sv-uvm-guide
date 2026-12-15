@@ -548,7 +548,7 @@ class Driver:
         checks = "\n".join(f"- {self.describe_check(c)}" for c in task["checks"])
         return (
             f"You are working in a git worktree of a Next.js 14 site that teaches SystemVerilog and UVM. "
-            f"Task {task['id']} (backlog row #{task['backlog_row']} in TASKS.md).\n\n"
+            f"Task {task['id']} ({row_text(task)}).\n\n"
             f"WHAT TO DO\n{task['what']}\n\n"
             f"READ FIRST\n" + "\n".join(f"- {p}" for p in task.get("read_first", [])) + "\n\n"
             f"ALLOWED PATHS (edit or create only these; a trailing / means the folder)\n"
@@ -583,7 +583,7 @@ class Driver:
         hints = self.hints(spec)
         return (
             f"You are working in a git worktree of a Next.js 14 site that teaches SystemVerilog and UVM. "
-            f"Batch {bid}: {len(members)} lessons, backlog row #{members[0]['backlog_row']} in TASKS.md.\n\n"
+            f"Batch {bid}: {len(members)} lessons, {row_text(members[0])}.\n\n"
             f"WHAT TO DO\n{spec['what']}\n\n"
             f"LESSONS AND THE KNOWN-ISSUES ENTRIES TO CLEAR\n" + "\n\n".join(lessons) + "\n\n"
             f"READ FIRST (only the parts you need)\n" + "\n".join(f"- {p}" for p in spec.get("read_first", []))
@@ -629,6 +629,9 @@ class Driver:
         if kind == "figure-report":
             return (f"{c['file']}: your `figures` list has one line per kit figure (matched by title), each focus you "
                     "set is in that line, and its words appear verbatim in the lesson")
+        if kind == "command":
+            return (" ".join(c["argv"]) + (f" (expects: {'; '.join(c['expect'])})" if c.get("expect") else "")
+                    + (f" (must not print: {'; '.join(c['reject'])})" if c.get("reject") else ""))
         files = c.get("files")
         return f"{kind} " + (" ".join(files) if isinstance(files, list) else "<changed files>")
 
@@ -683,6 +686,17 @@ class Driver:
 
     def run_check(self, c, task, base):
         kind = c["kind"]
+        if kind == "command":
+            # A fixed argument list from the task file (never from the model), run without a shell in the
+            # worktree. It passes when it exits 0 (unless any_exit) and its output matches every `expect`
+            # pattern and no `reject` pattern. Browser jobs go through scripts/browser-slot.sh in the argv.
+            code, out = self.sh(list(c["argv"]), env=c.get("env"), timeout=c.get("timeout", 1800))
+            missing = [rx for rx in c.get("expect", []) if not re.search(rx, out, re.M)]
+            found = [rx for rx in c.get("reject", []) if re.search(rx, out, re.M)]
+            ok = (code == 0 or c.get("any_exit", False)) and not missing and not found
+            notes = ([f"exit {code}"] if code and not c.get("any_exit") else []) + \
+                [f"expected output not found: {rx}" for rx in missing] + [f"output must not match: {rx}" for rx in found]
+            return ok, ("\n".join(notes) + "\n" if notes else "") + out
         if kind == "vitest":
             absent = [p for p in c["paths"] if not (self.wt / p).exists()]
             if absent:  # vitest quietly skips a missing path, so a test the task must add would never fail
@@ -945,7 +959,7 @@ class Driver:
         tid = task["id"]
         st = self.state["tasks"][tid]
         body = (f"{summary.strip()[:1500]}\n\n" if summary.strip() else "") + (
-            f"Backlog row #{task['backlog_row']} ({tid}). {how}, checked by the agy-backlog driver "
+            f"{row_text(task)[0].upper() + row_text(task)[1:]} ({tid}). {how}, checked by the agy-backlog driver "
             f"({', '.join(['hygiene'] + [c['kind'] for c in task['checks']])}), Neon review: {st['review']}. "
             "Not yet reviewed by Claude.")
         if extra:
@@ -1489,6 +1503,12 @@ def co_author_for(model):
     if m:
         return f"Co-Authored-By: Claude {m.group(1).title()} {m.group(2)}.{m.group(3)} (Antigravity) <noreply@anthropic.com>"
     return CO_AUTHOR
+
+
+def row_text(task):
+    """Where a task comes from: its TASKS.md row, or the review queue when it has none."""
+    row = task.get("backlog_row")
+    return f"backlog row #{row} in TASKS.md" if row else "from the review queue, no TASKS.md row"
 
 
 def agy_command(prompt, model, mode, conversation=None, schema_path=None):

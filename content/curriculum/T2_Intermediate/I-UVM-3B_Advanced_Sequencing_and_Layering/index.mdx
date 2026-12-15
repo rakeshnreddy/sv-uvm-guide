@@ -312,78 +312,368 @@ Trace them with the Make It Work bench. The configuration driver takes 10 ns per
 | D. `ctrl`; then `fork data; thr; join_none` | 10 | — | — | **10 ns** | `body()` returns as soon as the fork starts, the test ends at 10 ns, and the forked sequences are killed before any of their items completes |
 
 <figure role="group" aria-label="The four body() shapes on one time axis">
-  <p><strong>The four shapes on one time axis</strong></p>
-  <svg viewBox="0 0 352 298" role="img" aria-label="Four timelines from 0 to 42 ns, each with a cfg lane and a data lane. A, sequential: ctrl 0 to 10, data items end at 14, 18 and 22, thr items end at 32 and 42; body() returns at 42 ns. B, the Make It Work shape: ctrl 0 to 10, then data items end at 14, 18 and 22 while thr items end at 20 and 30; returns at 30 ns. C: data items end at 4, 8 and 12 while ctrl runs 0 to 10, so the items at 4 and 8 ns are ordering errors; thr items end at 22 and 32; returns at 32 ns. D: ctrl 0 to 10, then body() returns at 10 ns and the forked data and thr are killed before any item completes." style={{ width: "100%", maxWidth: 520, height: "auto" }}>
-    <text x="44" y="11" fontSize="10" textAnchor="middle" fill="currentColor">0</text>
-    <line x1="44" y1="14" x2="44" y2="19" stroke="currentColor" strokeOpacity="0.5" />
-    <text x="114" y="11" fontSize="10" textAnchor="middle" fill="currentColor">10</text>
-    <line x1="114" y1="14" x2="114" y2="19" stroke="currentColor" strokeOpacity="0.5" />
-    <text x="184" y="11" fontSize="10" textAnchor="middle" fill="currentColor">20</text>
-    <line x1="184" y1="14" x2="184" y2="19" stroke="currentColor" strokeOpacity="0.5" />
-    <text x="254" y="11" fontSize="10" textAnchor="middle" fill="currentColor">30</text>
-    <line x1="254" y1="14" x2="254" y2="19" stroke="currentColor" strokeOpacity="0.5" />
-    <text x="324" y="11" fontSize="10" textAnchor="middle" fill="currentColor">40 ns</text>
-    <line x1="324" y1="14" x2="324" y2="19" stroke="currentColor" strokeOpacity="0.5" />
-    <text x="4" y="34" fontSize="10" fontWeight="600" fill="currentColor">A. ctrl; data; thr in sequence: returns at 42 ns</text>
-    <text x="4" y="51" fontSize="10" fill="currentColor">cfg</text>
-    <line x1="44" y1="54" x2="338" y2="54" stroke="currentColor" strokeOpacity="0.25" />
-    <text x="4" y="69" fontSize="10" fill="currentColor">data</text>
-    <line x1="44" y1="72" x2="338" y2="72" stroke="currentColor" strokeOpacity="0.25" />
-    <rect x="44.5" y="41" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="79.0" y="51" fontSize="10" textAnchor="middle" fill="currentColor">ctrl</text>
-    <rect x="198.5" y="41" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="233.0" y="51" fontSize="10" textAnchor="middle" fill="currentColor">thr</text>
-    <rect x="268.5" y="41" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="303.0" y="51" fontSize="10" textAnchor="middle" fill="currentColor">thr</text>
-    <rect x="114.5" y="59" width="27" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <rect x="142.5" y="59" width="27" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <rect x="170.5" y="59" width="27" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <line x1="338" y1="38" x2="338" y2="74" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" />
-    <text x="4" y="85" fontSize="10" fill="currentColor">cfg idles from 10 to 22 ns while data runs</text>
-    <text x="4" y="102" fontSize="10" fontWeight="600" fill="currentColor">B. ctrl; fork data; thr; join: returns at 30 ns</text>
-    <text x="4" y="119" fontSize="10" fill="currentColor">cfg</text>
-    <line x1="44" y1="122" x2="338" y2="122" stroke="currentColor" strokeOpacity="0.25" />
-    <text x="4" y="137" fontSize="10" fill="currentColor">data</text>
-    <line x1="44" y1="140" x2="338" y2="140" stroke="currentColor" strokeOpacity="0.25" />
-    <rect x="44.5" y="109" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="79.0" y="119" fontSize="10" textAnchor="middle" fill="currentColor">ctrl</text>
-    <rect x="114.5" y="109" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="149.0" y="119" fontSize="10" textAnchor="middle" fill="currentColor">thr</text>
-    <rect x="184.5" y="109" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="219.0" y="119" fontSize="10" textAnchor="middle" fill="currentColor">thr</text>
-    <rect x="114.5" y="127" width="27" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <rect x="142.5" y="127" width="27" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <rect x="170.5" y="127" width="27" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <line x1="254" y1="106" x2="254" y2="142" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" />
-    <text x="4" y="153" fontSize="10" fill="currentColor">after ctrl, the two agents overlap</text>
-    <text x="4" y="170" fontSize="10" fontWeight="600" fill="currentColor">C. ctrl in join_none; data; thr: returns at 32 ns</text>
-    <text x="4" y="187" fontSize="10" fill="currentColor">cfg</text>
-    <line x1="44" y1="190" x2="338" y2="190" stroke="currentColor" strokeOpacity="0.25" />
-    <text x="4" y="205" fontSize="10" fill="currentColor">data</text>
-    <line x1="44" y1="208" x2="338" y2="208" stroke="currentColor" strokeOpacity="0.25" />
-    <rect x="44.5" y="177" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="79.0" y="187" fontSize="10" textAnchor="middle" fill="currentColor">ctrl</text>
-    <rect x="128.5" y="177" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="163.0" y="187" fontSize="10" textAnchor="middle" fill="currentColor">thr</text>
-    <rect x="198.5" y="177" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="233.0" y="187" fontSize="10" textAnchor="middle" fill="currentColor">thr</text>
-    <rect x="44.5" y="195" width="27" height="12" rx="2" fill="rgb(220,38,38)" fillOpacity="0.15" stroke="rgb(220,38,38)" strokeWidth="1.5" />
-    <text x="58.0" y="205" fontSize="10" textAnchor="middle" fill="currentColor">✕</text>
-    <rect x="72.5" y="195" width="27" height="12" rx="2" fill="rgb(220,38,38)" fillOpacity="0.15" stroke="rgb(220,38,38)" strokeWidth="1.5" />
-    <text x="86.0" y="205" fontSize="10" textAnchor="middle" fill="currentColor">✕</text>
-    <rect x="100.5" y="195" width="27" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <line x1="268" y1="174" x2="268" y2="210" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" />
-    <text x="4" y="221" fontSize="10" fill="currentColor">✕ data at 4, 8 ns precedes CTRL.enable: 2 ORDER errors</text>
-    <text x="4" y="238" fontSize="10" fontWeight="600" fill="currentColor">D. ctrl; fork data; thr; join_none: returns at 10 ns</text>
-    <text x="4" y="255" fontSize="10" fill="currentColor">cfg</text>
-    <line x1="44" y1="258" x2="338" y2="258" stroke="currentColor" strokeOpacity="0.25" />
-    <text x="4" y="273" fontSize="10" fill="currentColor">data</text>
-    <line x1="44" y1="276" x2="338" y2="276" stroke="currentColor" strokeOpacity="0.25" />
-    <rect x="44.5" y="245" width="69" height="12" rx="2" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="79.0" y="255" fontSize="10" textAnchor="middle" fill="currentColor">ctrl</text>
-    <line x1="114" y1="242" x2="114" y2="278" stroke="rgb(220,38,38)" strokeWidth="1.5" strokeDasharray="3 2" />
-    <text x="4" y="289" fontSize="10" fill="currentColor">✕ body() returns at 10 ns; data, thr killed unfinished</text>
-  </svg>
+<div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 576 }}>
+<div className="fig-stage max-[479px]:!px-1">
+<svg viewBox="0 0 352 298" role="img" aria-label="Four timelines from 0 to 42 ns, each with a cfg lane and a data lane. A, sequential: ctrl 0 to 10, data items end at 14, 18 and 22, thr items end at 32 and 42; body() returns at 42 ns. B, the Make It Work shape: ctrl 0 to 10, then data items end at 14, 18 and 22 while thr items end at 20 and 30; returns at 30 ns. C: data items end at 4, 8 and 12 while ctrl runs 0 to 10, so the items at 4 and 8 ns are ordering errors; thr items end at 22 and 32; returns at 32 ns. D: ctrl 0 to 10, then body() returns at 10 ns and the forked data and thr are killed before any item completes." className="hidden h-auto w-full sm:block">
+  <defs>
+    <linearGradient id="uvm3b-shapes-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="uvm3b-shapes-rose" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="uvm3b-shapes-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="uvm3b-shapes-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="392" height="338"><feGaussianBlur stdDeviation="2" /></filter>
+    <filter id="uvm3b-shapes-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="392" height="338"><feGaussianBlur stdDeviation="4.5" /></filter>
+  </defs>
+  <line x1="4" y1="17.5" x2="348" y2="17.5" className="fig-fx stroke-border" strokeWidth="1" />
+  <text x="44" y="27.5" fontSize="8.8" textAnchor="middle" fill="currentColor">0</text>
+  <line x1="44" y1="30.5" x2="44" y2="33" className="stroke-fig-generic" strokeWidth="1" />
+  <text x="114" y="27.5" fontSize="8.8" textAnchor="middle" fill="currentColor">10</text>
+  <line x1="114" y1="30.5" x2="114" y2="33" className="stroke-fig-generic" strokeWidth="1" />
+  <text x="184" y="27.5" fontSize="8.8" textAnchor="middle" fill="currentColor">20</text>
+  <line x1="184" y1="30.5" x2="184" y2="33" className="stroke-fig-generic" strokeWidth="1" />
+  <text x="254" y="27.5" fontSize="8.8" textAnchor="middle" fill="currentColor">30</text>
+  <line x1="254" y1="30.5" x2="254" y2="33" className="stroke-fig-generic" strokeWidth="1" />
+  <text x="324" y="27.5" fontSize="8.8" textAnchor="middle" fill="currentColor">40 ns</text>
+  <line x1="324" y1="30.5" x2="324" y2="33" className="stroke-fig-generic" strokeWidth="1" />
+  <line x1="44" y1="32.5" x2="338" y2="32.5" className="stroke-fig-generic" strokeWidth="1" />
+  <rect x="4" y="36" width="344" height="61" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#uvm3b-shapes-glow)" aria-hidden="true">
+    <rect x="4" y="101.5" width="344" height="61" rx="6" className="fill-tier-current" stroke="none" />
+  </g>
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-shadow)" aria-hidden="true">
+    <rect x="4" y="104.5" width="344" height="61" rx="6" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="4" y="101.5" width="344" height="61" rx="6" className="fill-card" stroke="none" />
+  <rect x="4" y="101.5" width="344" height="61" rx="6" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="5.3" y="102.8" width="341.4" height="58.4" rx="4.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="4" y="101.5" width="344" height="61" rx="6" fill="none" className="stroke-tier-current" strokeWidth="2.2" data-fig-focus="make-it-work-shape" />
+  <rect x="4" y="167" width="344" height="61" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="4" y="232.5" width="344" height="61" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <path d="M44,50 V82 M114,50 V82 M184,50 V82 M254,50 V82 M324,50 V82 M44,115.5 V147.5 M114,115.5 V147.5 M184,115.5 V147.5 M254,115.5 V147.5 M324,115.5 V147.5 M44,181 V213 M114,181 V213 M184,181 V213 M254,181 V213 M324,181 V213 M44,246.5 V278.5 M114,246.5 V278.5 M184,246.5 V278.5 M254,246.5 V278.5 M324,246.5 V278.5" fill="none" className="fig-fx stroke-border" strokeWidth="0.75" strokeDasharray="2 3" />
+  <text x="10" y="47.5" fontSize="9" fontWeight="600" fill="currentColor">A. ctrl; data; thr in sequence: returns at 42 ns</text>
+  <text x="10" y="62" fontSize="8.8" fill="currentColor">cfg</text>
+  <line x1="44" y1="59" x2="338" y2="59" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <text x="10" y="77" fontSize="8.8" fill="currentColor">data</text>
+  <line x1="44" y1="74" x2="338" y2="74" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-shadow)" aria-hidden="true">
+    <rect x="44.5" y="54.5" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="198.5" y="54.5" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="268.5" y="54.5" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="114.5" y="69.5" width="27" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="142.5" y="69.5" width="27" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="170.5" y="69.5" width="27" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="44.5" y="53" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="44.5" y="53" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="53" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="45.3" y="53.8" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="79.0" y="61.8" fontSize="8.8" textAnchor="middle" fill="currentColor">ctrl</text>
+  <rect x="198.5" y="53" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="198.5" y="53" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="198.5" y="53" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="199.3" y="53.8" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="233.0" y="61.8" fontSize="8.8" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="268.5" y="53" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="268.5" y="53" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="268.5" y="53" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="269.3" y="53.8" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="303.0" y="61.8" fontSize="8.8" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="114.5" y="68" width="27" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="114.5" y="68" width="27" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="114.5" y="68" width="27" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="115.3" y="68.8" width="25.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <rect x="142.5" y="68" width="27" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="142.5" y="68" width="27" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="142.5" y="68" width="27" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="143.3" y="68.8" width="25.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <rect x="170.5" y="68" width="27" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="170.5" y="68" width="27" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="170.5" y="68" width="27" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="171.3" y="68.8" width="25.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <line x1="338" y1="52" x2="338" y2="82" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="3.5 2.5" />
+  <text x="10" y="92.5" fontSize="8.8" className="fill-muted-foreground">cfg idles from 10 to 22 ns while data runs</text>
+  <text x="10" y="113" fontSize="9" fontWeight="600" fill="currentColor">B. ctrl; fork data; thr; join: returns at 30 ns</text>
+  <text x="10" y="127.5" fontSize="8.8" fill="currentColor">cfg</text>
+  <line x1="44" y1="124.5" x2="338" y2="124.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <text x="10" y="142.5" fontSize="8.8" fill="currentColor">data</text>
+  <line x1="44" y1="139.5" x2="338" y2="139.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-shadow)" aria-hidden="true">
+    <rect x="44.5" y="120" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="114.5" y="120" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="184.5" y="120" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="114.5" y="135" width="27" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="142.5" y="135" width="27" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="170.5" y="135" width="27" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="44.5" y="118.5" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="44.5" y="118.5" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="118.5" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="45.3" y="119.3" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="79.0" y="127.3" fontSize="8.8" textAnchor="middle" fill="currentColor">ctrl</text>
+  <rect x="114.5" y="118.5" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="114.5" y="118.5" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="114.5" y="118.5" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="115.3" y="119.3" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="149.0" y="127.3" fontSize="8.8" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="184.5" y="118.5" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="184.5" y="118.5" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="184.5" y="118.5" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="185.3" y="119.3" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="219.0" y="127.3" fontSize="8.8" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="114.5" y="133.5" width="27" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="114.5" y="133.5" width="27" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="114.5" y="133.5" width="27" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="115.3" y="134.3" width="25.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <rect x="142.5" y="133.5" width="27" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="142.5" y="133.5" width="27" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="142.5" y="133.5" width="27" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="143.3" y="134.3" width="25.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <rect x="170.5" y="133.5" width="27" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="170.5" y="133.5" width="27" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="170.5" y="133.5" width="27" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="171.3" y="134.3" width="25.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <line x1="254" y1="117.5" x2="254" y2="147.5" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="3.5 2.5" />
+  <text x="10" y="158" fontSize="8.8" fill="currentColor">after ctrl, the two agents overlap</text>
+  <text x="10" y="178.5" fontSize="9" fontWeight="600" fill="currentColor">C. ctrl in join_none; data; thr: returns at 32 ns</text>
+  <text x="10" y="193" fontSize="8.8" fill="currentColor">cfg</text>
+  <line x1="44" y1="190" x2="338" y2="190" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <text x="10" y="208" fontSize="8.8" fill="currentColor">data</text>
+  <line x1="44" y1="205" x2="338" y2="205" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-shadow)" aria-hidden="true">
+    <rect x="44.5" y="185.5" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="128.5" y="185.5" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="198.5" y="185.5" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="44.5" y="200.5" width="27" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="72.5" y="200.5" width="27" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+    <rect x="100.5" y="200.5" width="27" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="44.5" y="184" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="44.5" y="184" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="184" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="45.3" y="184.8" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="79.0" y="192.8" fontSize="8.8" textAnchor="middle" fill="currentColor">ctrl</text>
+  <rect x="128.5" y="184" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="128.5" y="184" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="128.5" y="184" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="129.3" y="184.8" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="163.0" y="192.8" fontSize="8.8" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="198.5" y="184" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="198.5" y="184" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="198.5" y="184" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="199.3" y="184.8" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="233.0" y="192.8" fontSize="8.8" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="44.5" y="199" width="27" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="44.5" y="199" width="27" height="12" rx="2.5" fill="url(#uvm3b-shapes-rose)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="199" width="27" height="12" rx="2.5" fill="none" className="stroke-fig-rose" strokeWidth="1.5" />
+  <rect x="45.3" y="199.8" width="25.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="58.0" y="207.9" fontSize="9" fontWeight="600" textAnchor="middle" className="fill-fig-rose-text">✕</text>
+  <rect x="72.5" y="199" width="27" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="72.5" y="199" width="27" height="12" rx="2.5" fill="url(#uvm3b-shapes-rose)" stroke="none" className="fig-fx" />
+  <rect x="72.5" y="199" width="27" height="12" rx="2.5" fill="none" className="stroke-fig-rose" strokeWidth="1.5" />
+  <rect x="73.3" y="199.8" width="25.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="86.0" y="207.9" fontSize="9" fontWeight="600" textAnchor="middle" className="fill-fig-rose-text">✕</text>
+  <rect x="100.5" y="199" width="27" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="100.5" y="199" width="27" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="100.5" y="199" width="27" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="101.3" y="199.8" width="25.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <line x1="268" y1="183" x2="268" y2="213" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="3.5 2.5" />
+  <text x="10" y="223.5" fontSize="8.8" fontWeight="500" className="fill-fig-rose-text">✕ data at 4, 8 ns precedes CTRL.enable: 2 ORDER errors</text>
+  <text x="10" y="244" fontSize="9" fontWeight="600" fill="currentColor">D. ctrl; fork data; thr; join_none: returns at 10 ns</text>
+  <text x="10" y="258.5" fontSize="8.8" fill="currentColor">cfg</text>
+  <line x1="44" y1="255.5" x2="338" y2="255.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <text x="10" y="273.5" fontSize="8.8" fill="currentColor">data</text>
+  <line x1="44" y1="270.5" x2="338" y2="270.5" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-shadow)" aria-hidden="true">
+    <rect x="44.5" y="251" width="69" height="12" rx="2.5" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="44.5" y="249.5" width="69" height="12" rx="2.5" className="fill-card" stroke="none" />
+  <rect x="44.5" y="249.5" width="69" height="12" rx="2.5" fill="url(#uvm3b-shapes-quiet)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="249.5" width="69" height="12" rx="2.5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="45.3" y="250.3" width="67.4" height="10.4" rx="1.8" fill="none" stroke="url(#uvm3b-shapes-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="79.0" y="258.3" fontSize="8.8" textAnchor="middle" fill="currentColor">ctrl</text>
+  <line x1="114" y1="248.5" x2="114" y2="278.5" className="stroke-fig-rose" strokeWidth="1.8" strokeDasharray="3.5 2.5" />
+  <text x="10" y="289" fontSize="8.8" fontWeight="500" className="fill-fig-rose-text">✕ body() returns at 10 ns; data, thr killed unfinished</text>
+  <text x="8" y="12.5" fontSize="10.5" fontWeight="600" fill="currentColor">The four shapes on one time axis</text>
+</svg>
+<svg viewBox="0 0 332 418" role="img" aria-label="Four timelines from 0 to 42 ns, each with a cfg lane and a data lane. A, sequential: ctrl 0 to 10, data items end at 14, 18 and 22, thr items end at 32 and 42; body() returns at 42 ns. B, the Make It Work shape: ctrl 0 to 10, then data items end at 14, 18 and 22 while thr items end at 20 and 30; returns at 30 ns. C: data items end at 4, 8 and 12 while ctrl runs 0 to 10, so the items at 4 and 8 ns are ordering errors; thr items end at 22 and 32; returns at 32 ns. D: ctrl 0 to 10, then body() returns at 10 ns and the forked data and thr are killed before any item completes." className="block h-auto w-full sm:hidden">
+  <defs>
+    <linearGradient id="uvm3b-shapes-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="uvm3b-shapes-s-rose" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="uvm3b-shapes-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="uvm3b-shapes-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="458"><feGaussianBlur stdDeviation="2" /></filter>
+    <filter id="uvm3b-shapes-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="458"><feGaussianBlur stdDeviation="4.5" /></filter>
+  </defs>
+  <line x1="4" y1="24" x2="328" y2="24" className="fig-fx stroke-border" strokeWidth="1" />
+  <text x="44" y="38" fontSize="11" textAnchor="middle" fill="currentColor">0</text>
+  <line x1="44" y1="42" x2="44" y2="45.5" className="stroke-fig-generic" strokeWidth="1" />
+  <text x="108" y="38" fontSize="11" textAnchor="middle" fill="currentColor">10</text>
+  <line x1="108" y1="42" x2="108" y2="45.5" className="stroke-fig-generic" strokeWidth="1" />
+  <text x="172" y="38" fontSize="11" textAnchor="middle" fill="currentColor">20</text>
+  <line x1="172" y1="42" x2="172" y2="45.5" className="stroke-fig-generic" strokeWidth="1" />
+  <text x="236" y="38" fontSize="11" textAnchor="middle" fill="currentColor">30</text>
+  <line x1="236" y1="42" x2="236" y2="45.5" className="stroke-fig-generic" strokeWidth="1" />
+  <text x="300" y="38" fontSize="11" textAnchor="middle" fill="currentColor">40 ns</text>
+  <line x1="300" y1="42" x2="300" y2="45.5" className="stroke-fig-generic" strokeWidth="1" />
+  <line x1="44" y1="45" x2="312.8" y2="45" className="stroke-fig-generic" strokeWidth="1" />
+  <rect x="4" y="49" width="324" height="86" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#uvm3b-shapes-s-glow)" aria-hidden="true">
+    <rect x="4" y="142" width="324" height="86" rx="6" className="fill-tier-current" stroke="none" />
+  </g>
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-s-shadow)" aria-hidden="true">
+    <rect x="4" y="145" width="324" height="86" rx="6" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="4" y="142" width="324" height="86" rx="6" className="fill-card" stroke="none" />
+  <rect x="4" y="142" width="324" height="86" rx="6" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="5.3" y="143.3" width="321.4" height="83.4" rx="4.8" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="4" y="142" width="324" height="86" rx="6" fill="none" className="stroke-tier-current" strokeWidth="2.2" data-fig-focus="make-it-work-shape" />
+  <rect x="4" y="235" width="324" height="86" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <rect x="4" y="328" width="324" height="86" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+  <path d="M44,72 V113.5 M108,72 V113.5 M172,72 V113.5 M236,72 V113.5 M300,72 V113.5 M44,165 V206.5 M108,165 V206.5 M172,165 V206.5 M236,165 V206.5 M300,165 V206.5 M44,258 V299.5 M108,258 V299.5 M172,258 V299.5 M236,258 V299.5 M300,258 V299.5 M44,351 V392.5 M108,351 V392.5 M172,351 V392.5 M236,351 V392.5 M300,351 V392.5" fill="none" className="fig-fx stroke-border" strokeWidth="0.75" strokeDasharray="2 3" />
+  <text x="10" y="65.5" fontSize="11" fontWeight="600" fill="currentColor">A. ctrl; data; thr in sequence: returns at 42 ns</text>
+  <text x="10" y="86" fontSize="11" fill="currentColor">cfg</text>
+  <line x1="44" y1="82" x2="312.8" y2="82" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <text x="10" y="107" fontSize="11" fill="currentColor">data</text>
+  <line x1="44" y1="103" x2="312.8" y2="103" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-s-shadow)" aria-hidden="true">
+    <rect x="44.5" y="76" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="185.3" y="76" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="249.3" y="76" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="108.5" y="97" width="24.6" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="134.1" y="97" width="24.6" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="159.7" y="97" width="24.6" height="16" rx="3" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="44.5" y="74" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="44.5" y="74" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="74" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="45.3" y="74.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="76.0" y="85.8" fontSize="11" textAnchor="middle" fill="currentColor">ctrl</text>
+  <rect x="185.3" y="74" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="185.3" y="74" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="185.3" y="74" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="186.1" y="74.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="216.8" y="85.8" fontSize="11" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="249.3" y="74" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="249.3" y="74" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="249.3" y="74" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="250.1" y="74.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="280.8" y="85.8" fontSize="11" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="108.5" y="95" width="24.6" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="108.5" y="95" width="24.6" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="108.5" y="95" width="24.6" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="109.3" y="95.8" width="23" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <rect x="134.1" y="95" width="24.6" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="134.1" y="95" width="24.6" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="134.1" y="95" width="24.6" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="134.9" y="95.8" width="23" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <rect x="159.7" y="95" width="24.6" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="159.7" y="95" width="24.6" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="159.7" y="95" width="24.6" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="160.5" y="95.8" width="23" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <line x1="312.8" y1="72" x2="312.8" y2="113.5" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="3.5 2.5" />
+  <text x="10" y="128" fontSize="11" className="fill-muted-foreground">cfg idles from 10 to 22 ns while data runs</text>
+  <text x="10" y="158.5" fontSize="11" fontWeight="600" fill="currentColor">B. ctrl; fork data; thr; join: returns at 30 ns</text>
+  <text x="10" y="179" fontSize="11" fill="currentColor">cfg</text>
+  <line x1="44" y1="175" x2="312.8" y2="175" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <text x="10" y="200" fontSize="11" fill="currentColor">data</text>
+  <line x1="44" y1="196" x2="312.8" y2="196" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-s-shadow)" aria-hidden="true">
+    <rect x="44.5" y="169" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="108.5" y="169" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="172.5" y="169" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="108.5" y="190" width="24.6" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="134.1" y="190" width="24.6" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="159.7" y="190" width="24.6" height="16" rx="3" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="44.5" y="167" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="44.5" y="167" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="167" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="45.3" y="167.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="76.0" y="178.8" fontSize="11" textAnchor="middle" fill="currentColor">ctrl</text>
+  <rect x="108.5" y="167" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="108.5" y="167" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="108.5" y="167" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="109.3" y="167.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="140.0" y="178.8" fontSize="11" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="172.5" y="167" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="172.5" y="167" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="172.5" y="167" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="173.3" y="167.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="204.0" y="178.8" fontSize="11" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="108.5" y="188" width="24.6" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="108.5" y="188" width="24.6" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="108.5" y="188" width="24.6" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="109.3" y="188.8" width="23" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <rect x="134.1" y="188" width="24.6" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="134.1" y="188" width="24.6" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="134.1" y="188" width="24.6" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="134.9" y="188.8" width="23" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <rect x="159.7" y="188" width="24.6" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="159.7" y="188" width="24.6" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="159.7" y="188" width="24.6" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="160.5" y="188.8" width="23" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <line x1="236" y1="165" x2="236" y2="206.5" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="3.5 2.5" />
+  <text x="10" y="221" fontSize="11" fill="currentColor">after ctrl, the two agents overlap</text>
+  <text x="10" y="251.5" fontSize="11" fontWeight="600" fill="currentColor">C. ctrl in join_none; data; thr: returns at 32 ns</text>
+  <text x="10" y="272" fontSize="11" fill="currentColor">cfg</text>
+  <line x1="44" y1="268" x2="312.8" y2="268" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <text x="10" y="293" fontSize="11" fill="currentColor">data</text>
+  <line x1="44" y1="289" x2="312.8" y2="289" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-s-shadow)" aria-hidden="true">
+    <rect x="44.5" y="262" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="121.3" y="262" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="185.3" y="262" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="44.5" y="283" width="24.6" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="70.1" y="283" width="24.6" height="16" rx="3" className="fig-shadow" stroke="none" />
+    <rect x="95.7" y="283" width="24.6" height="16" rx="3" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="44.5" y="260" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="44.5" y="260" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="260" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="45.3" y="260.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="76.0" y="271.8" fontSize="11" textAnchor="middle" fill="currentColor">ctrl</text>
+  <rect x="121.3" y="260" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="121.3" y="260" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="121.3" y="260" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="122.1" y="260.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="152.8" y="271.8" fontSize="11" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="185.3" y="260" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="185.3" y="260" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="185.3" y="260" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="186.1" y="260.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="216.8" y="271.8" fontSize="11" textAnchor="middle" fill="currentColor">thr</text>
+  <rect x="44.5" y="281" width="24.6" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="44.5" y="281" width="24.6" height="16" rx="3" fill="url(#uvm3b-shapes-s-rose)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="281" width="24.6" height="16" rx="3" fill="none" className="stroke-fig-rose" strokeWidth="1.5" />
+  <rect x="45.3" y="281.8" width="23" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="56.8" y="292.8" fontSize="11" fontWeight="600" textAnchor="middle" className="fill-fig-rose-text">✕</text>
+  <rect x="70.1" y="281" width="24.6" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="70.1" y="281" width="24.6" height="16" rx="3" fill="url(#uvm3b-shapes-s-rose)" stroke="none" className="fig-fx" />
+  <rect x="70.1" y="281" width="24.6" height="16" rx="3" fill="none" className="stroke-fig-rose" strokeWidth="1.5" />
+  <rect x="70.9" y="281.8" width="23" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="82.4" y="292.8" fontSize="11" fontWeight="600" textAnchor="middle" className="fill-fig-rose-text">✕</text>
+  <rect x="95.7" y="281" width="24.6" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="95.7" y="281" width="24.6" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="95.7" y="281" width="24.6" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="96.5" y="281.8" width="23" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <line x1="248.8" y1="258" x2="248.8" y2="299.5" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="3.5 2.5" />
+  <text x="10" y="314" fontSize="11" fontWeight="500" className="fill-fig-rose-text">✕ data at 4, 8 ns precedes CTRL.enable: 2 ORDER errors</text>
+  <text x="10" y="344.5" fontSize="11" fontWeight="600" fill="currentColor">D. ctrl; fork data; thr; join_none: returns at 10 ns</text>
+  <text x="10" y="365" fontSize="11" fill="currentColor">cfg</text>
+  <line x1="44" y1="361" x2="312.8" y2="361" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <text x="10" y="386" fontSize="11" fill="currentColor">data</text>
+  <line x1="44" y1="382" x2="312.8" y2="382" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.28" />
+  <g className="fig-fx fig-fx-blur" filter="url(#uvm3b-shapes-s-shadow)" aria-hidden="true">
+    <rect x="44.5" y="355" width="63" height="16" rx="3" className="fig-shadow" stroke="none" />
+  </g>
+  <rect x="44.5" y="353" width="63" height="16" rx="3" className="fill-card" stroke="none" />
+  <rect x="44.5" y="353" width="63" height="16" rx="3" fill="url(#uvm3b-shapes-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="44.5" y="353" width="63" height="16" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="45.3" y="353.8" width="61.4" height="14.4" rx="2.2" fill="none" stroke="url(#uvm3b-shapes-s-rim)" strokeWidth="0.8" className="fig-fx" />
+  <text x="76.0" y="364.8" fontSize="11" textAnchor="middle" fill="currentColor">ctrl</text>
+  <line x1="108" y1="351" x2="108" y2="392.5" className="stroke-fig-rose" strokeWidth="1.8" strokeDasharray="3.5 2.5" />
+  <text x="10" y="407" fontSize="11" fontWeight="500" className="fill-fig-rose-text">✕ body() returns at 10 ns; data, thr killed unfinished</text>
+  <text x="8" y="17" fontSize="12.5" fontWeight="600" fill="currentColor">The four shapes on one time axis</text>
+</svg>
+</div>
+</div>
   <figcaption>The x-axis is simulation time, 0 to 42 ns. Each bar is one item being driven: 10 ns on the cfg lane, 4 ns on the data lane. The dashed line marks when <code>body()</code> returns. Row C shows the two data items that finish before CTRL is enabled; in row D nothing runs after 10 ns, because the forked sequences are killed when the test ends.</figcaption>
 </figure>
 
