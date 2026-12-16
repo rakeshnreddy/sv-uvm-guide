@@ -20,12 +20,16 @@ type ViewMode = "generate" | "runtime";
 /** A recessed, opaque well; its border is the parts' own hairline. */
 const WELL =
   "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
-/** An elaborated instance: testbench code (every source line carries the TB tag), an opaque object at rest (40%). */
+/**
+ * An elaborated instance: testbench code (every source line carries the TB tag), an opaque object at rest. It rests in
+ * full: the body at 40%, the amber rim at 80% (the lowest that keeps 3:1 in light) and the path in the secondary text
+ * colour, so the asked path is the one lit part in both themes.
+ */
 const INSTANCE_REST =
-  "border-fig-amber bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+  "border-fig-amber/80 text-muted-foreground bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 /** The checker the question asks about (channel NUM_CH-1): the same object at full strength, raised. */
 const INSTANCE_FOCAL =
-  "border-fig-amber bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]";
+  "border-fig-amber text-foreground bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]";
 
 /**
  * The figure's focal part: the loop in the source until the answer is revealed (its label, or its place among the
@@ -43,7 +47,9 @@ function FocalRing({ id, placement }: { id: string; placement: "screen" | "chip"
         // Around the dark code screen (dark in both themes) the ring stands 5 px outside it, on the panel, so it reads
         // in both themes and covers nothing on the screen.
         placement === "screen" && "-inset-[5px] rounded-[16px]",
-        placement === "chip" && "-inset-[4px] rounded-md",
+        // On a path chip the ring stands 3 px out, clear of the chip's amber rim; the list spaces its chips 10 px apart so
+        // the ring keeps a 7 px band to the chips above and below.
+        placement === "chip" && "-inset-[3px] rounded-[5px]",
         placement === "well" && "inset-0 rounded-xl",
       )}
     />
@@ -216,7 +222,7 @@ export default function GenerateElaborationVisualizer() {
         </div>
       ) : null}
 
-      <div className="relative" data-fig-wrap="">
+      <div className="relative">
         <CodeTrace label={mode === "generate" ? "SystemVerilog source (generate)" : "SystemVerilog source (runtime loop)"} lines={source} contextKeys={["loop"]} />
         {mode === "generate" && !revealed ? <FocalRing id="generate-loop" placement="screen" /> : null}
       </div>
@@ -234,12 +240,12 @@ export default function GenerateElaborationVisualizer() {
           <div className="space-y-2" aria-live="polite">
             <RevealSignal onReveal={setRevealed} />
             <p className="text-label text-muted-foreground">Elaborated hierarchy (built before time 0)</p>
-            <ul aria-label="Elaborated instances" className="space-y-1.5">
+            <ul aria-label="Elaborated instances" className="space-y-2.5">
               {paths.map((p) => (
                 <li
                   key={p}
                   className={cn(
-                    "relative w-fit max-w-full break-all rounded-sm border px-2 py-1 font-mono text-xs text-foreground",
+                    "relative w-fit max-w-full break-all rounded-sm border px-2 py-1 font-mono text-xs",
                     p === correctPath ? INSTANCE_FOCAL : INSTANCE_REST,
                   )}
                 >
