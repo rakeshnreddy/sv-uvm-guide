@@ -85,12 +85,23 @@ describe("flashcard registry", () => {
     expect(owners.size).toBe(canonicalIds.reduce((total, id) => total + flashcardDecks[id].length, 0));
   });
 
-  it("gives the A-UVM-1/2/3 cards their stable ids in file order", () => {
-    const decks = ["A-UVM-1_Advanced_Sequencing", "A-UVM-2_The_UVM_Factory", "A-UVM-3_Advanced_UVM_Techniques"];
-    decks.forEach((deckId, deckIndex) => {
-      const ids = getDeckCards(deckId)?.cards.map((card) => card.id);
-      expect(ids).toEqual(Array.from({ length: 10 }, (_, index) => `auvm${deckIndex + 1}-${index + 1}`));
-    });
+  it("keeps retired UVM decks out of both the lesson registry and the review loader", async () => {
+    for (const id of ["A-UVM-1_Advanced_Sequencing", "A-UVM-2_The_UVM_Factory", "A-UVM-3_Advanced_UVM_Techniques"]) {
+      expect(getDeckCards(id)).toBeNull();
+      expect(hasDeckLoader(id)).toBe(false);
+      expect(await loadDeck(id)).toBeNull();
+    }
+  });
+
+  it.each([
+    ["I-UVM-3A_Fundamentals", ["iuvm3a-16", "iuvm3a-17"]],
+    ["I-UVM-3B_Virtual_Sequencer", ["i-uvm-3b-vsqr-14"]],
+    ["I-UVM-1B_The_UVM_Factory", ["i-uvm-1b-13", "i-uvm-1b-14", "i-uvm-1b-15", "i-uvm-1b-16"]],
+    ["I-UVM-2C_Configuration_and_Resources", ["iuvm2c-18"]],
+    ["I-UVM-1C_UVM_Phasing", ["i-uvm-1c-11", "i-uvm-1c-12"]],
+    ["I-UVM-2B_TLM_Connections", ["iuvm2b-16"]],
+  ] as const)("serves the moved cards through the lesson id %s", (lessonId, ids) => {
+    expect(getDeckCards(lessonId)?.cards.map((card) => card.id)).toEqual(expect.arrayContaining([...ids]));
   });
 
   it("lists canonical deck ids without the aliases, and resolves aliases to them", () => {

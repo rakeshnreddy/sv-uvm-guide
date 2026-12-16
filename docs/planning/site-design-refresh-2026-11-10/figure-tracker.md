@@ -13,8 +13,8 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | hand-drawn | 52 | 0 | 41 | 215 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
-| interactive | 109 | 0 | 171 | 85 | 365 |
-| All | 200 | 1084 | 212 | 300 | 1796 |
+| interactive | 109 | 0 | 180 | 76 | 365 |
+| All | 200 | 1084 | 221 | 291 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -69,14 +69,14 @@
 | I-SV-4B_Advanced_Temporal_Logic/index | 0 | 14 | 2 | 1 | open |
 | I-SV-4B_Advanced_Temporal_Logic/local-variables | 3 | 12 | 0 | 3 | open |
 | I-SV-4B_Advanced_Temporal_Logic/multi-clocking | 10 | 3 | 1 | 10 | open |
-| I-SV-4C_Checkers/index | 0 | 10 | 2 | 1 | open |
+| I-SV-4C_Checkers/index | 0 | 10 | 2 | 0 | finished |
 | I-SV-5_Synchronization_and_IPC/events | 2 | 11 | 1 | 2 | open |
 | I-SV-5_Synchronization_and_IPC/index | 0 | 12 | 1 | 0 | finished |
 | I-SV-5_Synchronization_and_IPC/mailboxes | 2 | 5 | 1 | 2 | open |
 | I-SV-5_Synchronization_and_IPC/semaphores | 4 | 7 | 2 | 4 | open |
-| I-SV-6_Compiler_Directives_and_Generates/index | 0 | 12 | 1 | 1 | open |
+| I-SV-6_Compiler_Directives_and_Generates/index | 0 | 12 | 1 | 0 | finished |
 | I-SV-7_DPI_and_Foreign_Language_Interfaces/index | 2 | 14 | 1 | 3 | open |
-| I-SV-8_Power_Intent_and_UPF/index | 0 | 15 | 1 | 1 | open |
+| I-SV-8_Power_Intent_and_UPF/index | 0 | 15 | 1 | 0 | finished |
 | I-SV-9_Why_UVM/index | 4 | 12 | 3 | 5 | open |
 | I-UVM-1A_Components/index | 3 | 5 | 1 | 4 | open |
 | I-UVM-1B_The_UVM_Factory/index | 2 | 7 | 2 | 4 | open |
@@ -104,11 +104,11 @@
 
 | Lesson | Hand-drawn | Kit | Interactive | Left | Status |
 | --- | ---: | ---: | ---: | ---: | --- |
-| A-UVM-4A_RAL_Fundamentals/index | 1 | 14 | 1 | 2 | open |
+| A-UVM-4A_RAL_Fundamentals/index | 1 | 14 | 1 | 1 | open |
 | A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences | 0 | 9 | 0 | 0 | finished |
-| A-UVM-4B_Advanced_RAL_Techniques/explicit-vs-implicit | 0 | 11 | 1 | 1 | open |
-| A-UVM-4B_Advanced_RAL_Techniques/frontdoor-vs-backdoor | 2 | 8 | 1 | 3 | open |
-| A-UVM-4B_Advanced_RAL_Techniques/index | 2 | 12 | 1 | 3 | open |
+| A-UVM-4B_Advanced_RAL_Techniques/explicit-vs-implicit | 0 | 11 | 1 | 0 | finished |
+| A-UVM-4B_Advanced_RAL_Techniques/frontdoor-vs-backdoor | 2 | 8 | 1 | 2 | open |
+| A-UVM-4B_Advanced_RAL_Techniques/index | 2 | 12 | 1 | 2 | open |
 | A-UVM-5_UVM_Callbacks/index | 3 | 8 | 2 | 5 | open |
 | A-UVM-6_Scoreboards_and_Reference_Models/index | 0 | 7 | 4 | 1 | open |
 | A-UVM-7_VIP_Construction/index | 0 | 16 | 4 | 1 | open |
@@ -117,7 +117,7 @@
 | B-AHB-1_AHB_Design_Timing_Mechanics/index | 3 | 11 | 3 | 6 | open |
 | B-AHB-2_AHB_Pitfalls_and_Deadlocks/index | 0 | 26 | 3 | 3 | open |
 | B-AHB-3_AHB_Verification/index | 2 | 12 | 1 | 3 | open |
-| B-AMBA-1_Protocol_Families_and_Tradeoffs/index | 0 | 21 | 1 | 1 | open |
+| B-AMBA-1_Protocol_Families_and_Tradeoffs/index | 0 | 21 | 1 | 0 | finished |
 | B-AMBA-2_Protocol_Intuition_and_Memory_Hooks/index | 3 | 18 | 3 | 6 | open |
 | B-AMBA-F1_Bridges_and_System_Integration/index | 1 | 20 | 1 | 2 | open |
 | B-AMBA-F2_Future_Protocols_ACE_CHI/index | 0 | 16 | 0 | 0 | finished |
@@ -143,7 +143,7 @@
 | E-INT-1_Integrating_UVM_with_Formal_Verification/index | 1 | 16 | 2 | 3 | open |
 | E-PERF-1_UVM_Performance/index | 3 | 12 | 2 | 4 | open |
 | E-PSS-1_Portable_Stimulus_Standard/index | 3 | 11 | 1 | 4 | open |
-| E-PWR-1_Power_Aware_Verification/index | 0 | 12 | 2 | 1 | open |
+| E-PWR-1_Power_Aware_Verification/index | 0 | 12 | 2 | 0 | finished |
 | E-PYUVM-1_Python_Based_Verification/index | 0 | 15 | 2 | 1 | open |
 | E-RISCV-1_RISC_V_Verification_Methodology/index | 1 | 14 | 1 | 1 | open |
 | E-SOC-1_SoC-Level_Verification_Strategies/index | 1 | 15 | 1 | 1 | open |
@@ -171,20 +171,14 @@
 | CallbackTimingVisualizer | 2 | 1 |
 | ConfigDbExplorer | 2 | 2 |
 | CovergroupBuilder | 2 | 2 |
-| PowerDomainVisualizer | 2 | 2 |
-| RALPredictorVisualizer | 2 | 2 |
-| RalRegisterMapVisualizer | 2 | 2 |
 | TemporalLogicExplorer | 2 | 2 |
 | UvmSequenceHierarchyVisualizer | 2 | 2 |
 | VirtualSequencerExplorer | 2 | 2 |
-| AmbaFamilyExplorer | 1 | 1 |
-| BindDirectiveVisualizer | 1 | 1 |
 | ConstraintSolverVisualizer | 1 | 1 |
 | ExclusiveAccessVisualizer | 1 | 1 |
 | FactoryOverrideExplorerVisualizer | 1 | 1 |
 | FactoryOverrideVisualizer | 1 | 1 |
 | FormalVsSimulationVisualizer | 1 | 1 |
-| GenerateElaborationVisualizer | 1 | 1 |
 | InteractiveUvmArchitectureDiagram | 1 | 1 |
 | MethodologyPhaseVisualizer | 1 | 1 |
 | ProtocolAnalogyExplorer | 1 | 1 |

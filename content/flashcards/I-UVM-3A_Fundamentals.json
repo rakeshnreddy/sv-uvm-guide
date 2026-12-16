@@ -73,5 +73,15 @@
     "id": "iuvm3a-15",
     "question": "How do you make a sequencer start a default sequence without touching the test?",
     "answer": "Use the plusarg `+uvm_set_default_sequence=uvm_test_top.env.agt.sqr,main_phase,bus_rw_seq` (IEEE 1800.2 Annex G.2.9). It sets the `default_sequence` resource for the scope `<sequencer>.main_phase`; the sequencer starts it in that phase and sets its starting phase, but the sequence must object for itself."
+  },
+  {
+    "id": "iuvm3a-16",
+    "question": "What is the difference between `uvm_do` and `start_item`/`finish_item`?",
+    "answer": "`uvm_do` is a macro that combines create, start_item, randomize, and finish_item into one step. The manual API gives explicit control over when randomization happens relative to arbitration."
+  },
+  {
+    "id": "iuvm3a-17",
+    "question": "How do you implement a sequence that sends items in a specific protocol order?",
+    "answer": "Call `start_item`/`finish_item` one after another in `body()`, in protocol order; one thread on one sequencer keeps that order. Items sent from forked threads (join, join_any or join_none) reach the driver in an order set by thread scheduling and the sequencer's arbitration, so fork only items whose order does not matter."
   }
 ]

@@ -83,5 +83,25 @@
     "id": "i-uvm-1b-12",
     "question": "How do you create an object whose class name is known only at run time, and what must you check?",
     "answer": "`uvm_factory::get().create_object_by_name(name, parent_inst_path, inst_name)` (or `create_component_by_name`), IEEE 1800.2-2020 §8.3.1.5. Overrides apply as for `type_id::create`. The result is a base handle, so `$cast` it, and check for null first: an unknown, misspelled or parameterized class name returns null (uvm-core warns `BDTYP`)."
+  },
+  {
+    "id": "i-uvm-1b-13",
+    "question": "What is the UVM factory and what problem does it solve?",
+    "answer": "The UVM factory is a singleton registry that maps types to their proxy (`type_id`) objects. It allows any registered type to be replaced at run time through overrides, enabling test-specific customization without editing source code."
+  },
+  {
+    "id": "i-uvm-1b-14",
+    "question": "What macros register a class with the UVM factory?",
+    "answer": "`uvm_component_utils(class_name)` for components and `uvm_object_utils(class_name)` for objects. These macros register the type with the factory and create the `type_id` typedef."
+  },
+  {
+    "id": "i-uvm-1b-15",
+    "question": "What is the correct way to create a UVM object through the factory?",
+    "answer": "Use `my_type::type_id::create(\"name\", parent)` instead of `new()`. This routes through the factory so overrides can be applied."
+  },
+  {
+    "id": "i-uvm-1b-16",
+    "question": "What is `set_type_override_by_type()` and how does it differ from `set_type_override_by_name()`?",
+    "answer": "`set_type_override_by_type()` takes `::get_type()` handles, so a misspelled type name fails to compile; an incompatible type still compiles and fails at `create()` when the `$cast` fails. `set_type_override_by_name()` takes strings, so a misspelling shows only at run time, or never matches."
   }
 ]

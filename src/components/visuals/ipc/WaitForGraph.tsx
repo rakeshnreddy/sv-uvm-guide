@@ -179,6 +179,7 @@ export function WaitForGraph({ graph, label, className }: WaitForGraphProps) {
 
   return (
     <figure
+      data-figure-part="WaitForGraph"
       className={cn(
         "fig-stage !p-2 rounded-xl border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow))]",
         hasCycle ? "border-fig-rose" : "border-fig-generic",

@@ -73,5 +73,10 @@
     "id": "iuvm2b-15",
     "question": "What is TLM-2 in UVM, and where do you meet it?",
     "answer": "IEEE 1800.2-2020 §12.3: a generic payload transaction (§12.3.4) passed through initiator and target sockets (§12.3.5) with `b_transport` or `nb_transport_fw`/`nb_transport_bw` and a timing argument. It is used mainly to connect SystemC or C++ models; ordinary UVM benches use TLM-1."
+  },
+  {
+    "id": "iuvm2b-16",
+    "question": "What is a UVM subscriber and how does it connect to analysis ports?",
+    "answer": "`uvm_subscriber #(T)` is a component with a built-in `analysis_export` and a pure virtual `write(T t)` method that you implement. Connect it to a monitor's analysis port to receive every transaction the port broadcasts."
   }
 ]

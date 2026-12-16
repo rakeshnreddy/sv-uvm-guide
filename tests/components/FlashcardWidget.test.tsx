@@ -8,6 +8,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import tailwindcss from 'tailwindcss';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import ReviewPageClient from '@/app/(learning)/dashboard/review/ReviewPageClient';
 import FlashcardWidget, { END_OF_DECK_MESSAGE, RATING_GROUP_LABEL } from '@/components/widgets/FlashcardWidget';
 import { FLASHCARDS_KEY } from '@/lib/learner-store/keys';
 import { __resetRecordsForTests } from '@/lib/learner-store/record';
@@ -285,6 +286,28 @@ describe('FlashcardWidget', () => {
     renderWidget();
     const link = screen.getByRole('link', { name: '2 due for review' });
     expect(link).toHaveAttribute('href', '/dashboard/review');
+  });
+
+  it('skips a retired deck in saved reviews and still shows the next live card', async () => {
+    const retired = 'A-UVM-1_Advanced_Sequencing';
+    const current = 'I-UVM-3A_Fundamentals';
+    seedFlashcards({
+      cards: {
+        'auvm1-4': { deckId: retired, interval: 1, ease: 2.5, dueAt: 1 },
+        'iuvm3a-16': { deckId: current, interval: 1, ease: 2.5, dueAt: 2 },
+      },
+      decks: {
+        [retired]: { cardIds: ['auvm1-4', 'auvm1-6'] },
+        [current]: { cardIds: ['iuvm3a-16'] },
+      },
+      positions: {},
+    });
+    render(<ReviewPageClient />);
+    expect(await screen.findByTestId('flashcard-front')).toHaveTextContent(
+      'What is the difference between `uvm_do` and `start_item`/`finish_item`?',
+    );
+    expect(flashcardRecord.read().decks[retired].cardIds).toEqual([]);
+    expect(flashcardRecord.read().cards['auvm1-4'].deckId).toBe(retired);
   });
 
   it('shows no due link when nothing is due', () => {

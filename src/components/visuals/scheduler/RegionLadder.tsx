@@ -130,6 +130,7 @@ export function RegionLadder({ currentRegion, sourceRegion, counts = {}, selecte
 
   return (
     <svg
+      data-figure-part="RegionLadder"
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       className={cn("block h-auto w-full min-w-[300px] max-w-[420px]", className)}
       role="group"

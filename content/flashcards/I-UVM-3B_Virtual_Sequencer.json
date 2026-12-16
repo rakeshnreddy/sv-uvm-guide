@@ -63,5 +63,10 @@
     "id": "i-uvm-3b-vsqr-13",
     "question": "Why type the virtual sequencer's handles as the agents' sequencer types rather than `uvm_sequencer_base`?",
     "answer": "Cross-wiring then fails at compile time, because different specializations are different types (IEEE 1800-2023 §8.25). With base handles, a child on the wrong agent fails only at its first `finish_item()` with `UVM_FATAL [SQRSNDREQCAST]`."
+  },
+  {
+    "id": "i-uvm-3b-vsqr-14",
+    "question": "What is a `p_sequencer` and what does it cost?",
+    "answer": "`p_sequencer` is a typed handle declared by `uvm_declare_p_sequencer` and cast from `m_sequencer` when the sequence starts. It is legal and common, but it ties the sequence to one sequencer type, so reusable sequences often take handles instead."
   }
 ]

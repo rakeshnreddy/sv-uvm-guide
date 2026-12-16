@@ -1,14 +1,69 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
 import { elaborateGenerate, generateBlockNames, type GenerateConstruct } from "@/lib/sv-elaboration-model";
+import { cn } from "@/lib/utils";
 
 type ViewMode = "generate" | "runtime";
+
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14)
+// Every outline that marks the focal part is an absolute overlay, so no box changes size. What sits on the amber
+// prediction card is opaque (bg-card under its tint), so the card's hue does not become structure behind it.
+// ---------------------------------------------------------------------------
+
+/** A recessed, opaque well; its border is the parts' own hairline. */
+const WELL =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/**
+ * An elaborated instance: testbench code (every source line carries the TB tag), an opaque object at rest. It rests in
+ * full: the body at 40%, the amber rim at 80% (the lowest that keeps 3:1 in light) and the path in the secondary text
+ * colour, so the asked path is the one lit part in both themes.
+ */
+const INSTANCE_REST =
+  "border-fig-amber/80 text-muted-foreground bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The checker the question asks about (channel NUM_CH-1): the same object at full strength, raised. */
+const INSTANCE_FOCAL =
+  "border-fig-amber text-foreground bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]";
+
+/**
+ * The figure's focal part: the loop in the source until the answer is revealed (its label, or its place among the
+ * generate constructs, names the block), then the path the question asks about. An empty overlay with a 2.5 px
+ * outline in the secondary neutral (the strongest outline in the figure), raised with a soft glow; it takes no layout
+ * and holds no text.
+ */
+function FocalRing({ id, placement }: { id: string; placement: "screen" | "chip" | "well" }) {
+  return (
+    <span
+      aria-hidden
+      data-fig-focus={id}
+      className={cn(
+        "pointer-events-none absolute !m-0 border-[2.5px] border-fig-generic shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]",
+        // Around the dark code screen (dark in both themes) the ring stands 5 px outside it, on the panel, so it reads
+        // in both themes and covers nothing on the screen.
+        placement === "screen" && "-inset-[5px] rounded-[16px]",
+        // On a path chip the ring stands 3 px out, clear of the chip's amber rim; the list spaces its chips 10 px apart so
+        // the ring keeps a 7 px band to the chips above and below.
+        placement === "chip" && "-inset-[3px] rounded-[5px]",
+        placement === "well" && "inset-0 rounded-xl",
+      )}
+    />
+  );
+}
+
+/** Tells the panel that the prediction was revealed (draws nothing), so the focal ring can move to the answer. */
+function RevealSignal({ onReveal }: { onReveal: (revealed: boolean) => void }) {
+  useEffect(() => {
+    onReveal(true);
+    return () => onReveal(false);
+  }, [onReveal]);
+  return null;
+}
 
 const MIN_CH = 1;
 const MAX_CH = 4;
@@ -66,6 +121,7 @@ export default function GenerateElaborationVisualizer() {
   const [numCh, setNumCh] = useState(2);
   const [labelled, setLabelled] = useState(true);
   const [covFirst, setCovFirst] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
   const constructs = useMemo(() => constructsFor(numCh, labelled, covFirst), [numCh, labelled, covFirst]);
   const names = useMemo(() => generateBlockNames(["NUM_CH", "EN_COV", "clk", "data_bus"], constructs), [constructs]);
@@ -111,6 +167,7 @@ export default function GenerateElaborationVisualizer() {
         </>
       }
       fidelity="model"
+      className="fig-panel"
       assumptions={[
         "Block names follow §27.4 (loop index) and §27.6 (genblk<n> numbering, leading zeros on clashes).",
         "generate/endgenerate keywords are optional and do not change any name.",
@@ -155,17 +212,20 @@ export default function GenerateElaborationVisualizer() {
       {mode === "generate" ? (
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <label className="flex items-center gap-2">
-            <input type="checkbox" className="size-5 shrink-0 accent-amber-500" checked={labelled} onChange={(e) => setLabelled(e.target.checked)} />
+            <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={labelled} onChange={(e) => setLabelled(e.target.checked)} />
             Label the loop block <code className="font-mono">: gen_chk</code>
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" className="size-5 shrink-0 accent-amber-500" checked={covFirst} onChange={(e) => setCovFirst(e.target.checked)} />
+            <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={covFirst} onChange={(e) => setCovFirst(e.target.checked)} />
             Put an <code className="font-mono">if (EN_COV)</code> generate block first
           </label>
         </div>
       ) : null}
 
-      <CodeTrace label={mode === "generate" ? "SystemVerilog source (generate)" : "SystemVerilog source (runtime loop)"} lines={source} contextKeys={["loop"]} />
+      <div className="relative">
+        <CodeTrace label={mode === "generate" ? "SystemVerilog source (generate)" : "SystemVerilog source (runtime loop)"} lines={source} contextKeys={["loop"]} />
+        {mode === "generate" && !revealed ? <FocalRing id="generate-loop" placement="screen" /> : null}
+      </div>
 
       {mode === "generate" ? (
         <PredictionPrompt
@@ -178,11 +238,19 @@ export default function GenerateElaborationVisualizer() {
           options={options}
         >
           <div className="space-y-2" aria-live="polite">
+            <RevealSignal onReveal={setRevealed} />
             <p className="text-label text-muted-foreground">Elaborated hierarchy (built before time 0)</p>
-            <ul aria-label="Elaborated instances" className="space-y-1.5">
+            <ul aria-label="Elaborated instances" className="space-y-2.5">
               {paths.map((p) => (
-                <li key={p} className="w-fit max-w-full break-all rounded-sm border border-emerald-500/50 bg-emerald-500/10 px-2 py-1 font-mono text-xs text-foreground">
+                <li
+                  key={p}
+                  className={cn(
+                    "relative w-fit max-w-full break-all rounded-sm border px-2 py-1 font-mono text-xs",
+                    p === correctPath ? INSTANCE_FOCAL : INSTANCE_REST,
+                  )}
+                >
                   {p}
+                  {p === correctPath ? <FocalRing id="asked-path" placement="chip" /> : null}
                 </li>
               ))}
             </ul>
@@ -194,7 +262,7 @@ export default function GenerateElaborationVisualizer() {
           </div>
         </PredictionPrompt>
       ) : (
-        <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm" aria-live="polite">
+        <div className={cn("relative space-y-2 rounded-xl border p-3 text-sm", WELL)} aria-live="polite">
           <p className="text-label text-muted-foreground">Runtime execution (simulation time)</p>
           <ol className="list-decimal space-y-1 pl-5 font-mono text-xs">
             {Array.from({ length: numCh }, (_, i) => (
@@ -207,6 +275,7 @@ export default function GenerateElaborationVisualizer() {
             One process repeats these {numCh} steps in order at every clock edge. Nothing new appears in the hierarchy, and a runtime loop cannot instantiate
             modules, interfaces or checkers.
           </p>
+          <FocalRing id="runtime-process" placement="well" />
         </div>
       )}
     </VisualFrame>

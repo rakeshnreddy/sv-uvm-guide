@@ -307,6 +307,7 @@ export function ProcessLanes({
   return (
     // The frame is a hairline (border-border): below sm the lanes scroll sideways and labels pass under it.
     <figure
+      data-figure-part="ProcessLanes"
       className={cn(
         "fig-stage rounded-xl border border-border bg-[hsl(var(--fig-well))] p-2",
         className,

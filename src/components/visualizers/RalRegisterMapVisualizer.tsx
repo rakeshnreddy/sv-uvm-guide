@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
 import { HintLadder } from "@/components/visual-system/HintLadder";
@@ -52,6 +52,56 @@ const buttonClass =
   "inline-flex min-h-10 items-center justify-center rounded-lg border border-border/70 bg-background/60 px-3 py-1.5 font-mono text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none [font-variant-ligatures:none]";
 
 // ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14)
+// Every outline that marks a state or the focal part is a ring, an inset shadow or an absolute overlay, so no box
+// changes size. Everything that can sit on the amber prediction card is opaque (bg-card under its tint).
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A readout (the value table, a step card): opaque neutral glass with its rim and soft shadow. */
+const READOUT = cn("border-border bg-card", QUIET_BODY, AT_REST);
+/** A recessed, opaque note well; its border is the parts' own hairline. */
+const WELL = "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** The three owners of a value, as tag chips: testbench amber, register model teal, design violet. */
+const TAG_TB = "border-fig-amber bg-fig-amber-fill text-fig-amber-text";
+const TAG_RAL = "border-fig-teal bg-fig-teal-fill text-fig-teal-text";
+const TAG_DUT = "border-fig-violet bg-fig-violet-fill text-fig-violet-text";
+/** A value the last call changed: the active hue's soft fill. */
+const CHANGED_CELL = "bg-fig-cyan-fill";
+/** A verdict at rest: emerald for a clean result (ok), rose for a rejected one (error). Opaque. */
+const VERDICT_OK =
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const VERDICT_BAD =
+  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+
+/**
+ * The figure's focal part: the register's value table the learner reads (desired, mirrored, DUT). The table holds all
+ * three owners, so it takes no role hue: an empty overlay with a 2.5 px outline in the secondary neutral (the strongest
+ * outline in the figure), raised with a soft glow; it takes no layout and holds no text.
+ */
+function FocalRing({ id }: { id: string }) {
+  return (
+    <span
+      aria-hidden
+      data-fig-focus={id}
+      className="pointer-events-none absolute inset-0 rounded-xl border-[2.5px] border-fig-generic shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]"
+    />
+  );
+}
+
+/** Tells the panel that a prediction was revealed (draws nothing), so the focal ring can move to the answer. */
+function RevealSignal({ onReveal }: { onReveal: (revealed: boolean) => void }) {
+  useEffect(() => {
+    onReveal(true);
+    return () => onReveal(false);
+  }, [onReveal]);
+  return null;
+}
+
+// ---------------------------------------------------------------------------
 // Shared views (also used by RALPredictorVisualizer)
 // ---------------------------------------------------------------------------
 
@@ -75,10 +125,10 @@ export function RegisterValueTable({
   const cell = (value: number, size: number, before: number | undefined, extra?: React.ReactNode) => {
     const ch = changed(value, before);
     return (
-      <td className={cn("px-2 py-1.5 font-mono tabular-nums", ch && "bg-cyan-500/10")}>
+      <td className={cn("px-2 py-1.5 font-mono tabular-nums", ch && CHANGED_CELL)}>
         <span aria-label={`${fieldHex(value, size)}${ch ? ", just changed" : ""}`}>{fieldHex(value, size)}</span>
         {ch ? (
-          <span aria-hidden className="ml-1 text-xs text-cyan-600 dark:text-cyan-300">
+          <span aria-hidden className="ml-1 text-xs text-fig-cyan-text">
             ▲
           </span>
         ) : null}
@@ -90,13 +140,13 @@ export function RegisterValueTable({
     const now = regValue(block, state, regName, key);
     const before = previous ? regValue(block, previous, regName, key) : undefined;
     return (
-      <td className={cn("px-2 py-1.5 font-mono font-semibold tabular-nums", changed(now, before) && "bg-cyan-500/10")}>
+      <td className={cn("px-2 py-1.5 font-mono font-semibold tabular-nums", changed(now, before) && CHANGED_CELL)}>
         {showHex(now, reg.nBits)}
       </td>
     );
   };
   return (
-    <div className="overflow-x-auto rounded-xl border border-border/70">
+    <div className={cn("overflow-x-auto rounded-xl border", READOUT)}>
       <table className="w-full min-w-[300px] border-collapse text-left text-xs [font-variant-ligatures:none]">
         <caption className="px-3 py-2 text-left text-label text-muted-foreground">{caption}</caption>
         <thead className="bg-muted/30 text-xs text-muted-foreground">
@@ -108,15 +158,15 @@ export function RegisterValueTable({
               Policy
             </th>
             <th scope="col" className="px-2 py-1.5 font-semibold">
-              <span className="mr-1 rounded-full border border-amber-500/60 bg-amber-500/10 px-1 text-[9px] font-bold text-amber-900 dark:text-amber-100">TB</span>
+              <span className={cn("mr-1 rounded-full border px-1 text-[11px] font-bold sm:text-[9px]", TAG_TB)}>TB</span>
               desired · get()
             </th>
             <th scope="col" className="px-2 py-1.5 font-semibold">
-              <span className="mr-1 rounded-md border border-cyan-500/60 bg-cyan-500/10 px-1 text-[9px] font-bold text-cyan-800 dark:text-cyan-100">RAL</span>
+              <span className={cn("mr-1 rounded-md border px-1 text-[11px] font-bold sm:text-[9px]", TAG_RAL)}>RAL</span>
               mirrored
             </th>
             <th scope="col" className="px-2 py-1.5 font-semibold">
-              <span className="mr-1 rounded-sm border border-violet-500/60 bg-violet-500/10 px-1 text-[9px] font-bold text-violet-800 dark:text-violet-100">DUT</span>
+              <span className={cn("mr-1 rounded-sm border px-1 text-[11px] font-bold sm:text-[9px]", TAG_DUT)}>DUT</span>
               actual
             </th>
           </tr>
@@ -136,8 +186,8 @@ export function RegisterValueTable({
                   {f.volatile ? <span className="ml-1 rounded border border-border px-1 text-label font-normal text-muted-foreground">vol</span> : null}
                 </th>
                 <td className="px-2 py-1.5 font-mono">{f.access}</td>
-                {cell(s.desired, f.size, p?.desired, pending ? <span className="ml-1 text-amber-700 dark:text-amber-300" aria-label="update pending">↻</span> : null)}
-                {cell(s.mirrored, f.size, p?.mirrored, stale ? <span className="ml-1 font-bold text-rose-700 dark:text-rose-300" aria-label="stale: differs from the DUT">✕</span> : null)}
+                {cell(s.desired, f.size, p?.desired, pending ? <span className="ml-1 text-fig-amber-text" aria-label="update pending">↻</span> : null)}
+                {cell(s.mirrored, f.size, p?.mirrored, stale ? <span className="ml-1 font-bold text-fig-rose-text" aria-label="stale: differs from the DUT">✕</span> : null)}
                 {cell(s.dut, f.size, p?.dut)}
               </tr>
             );
@@ -192,7 +242,7 @@ export function UvmLog({ messages, label = "Log" }: { messages: UvmMessage[]; la
 export function StepCard({ step, block }: { step: RalStep; block: RalBlockSpec }) {
   const reg = "reg" in step.op ? findReg(block, step.op.reg) : null;
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm">
+    <div className={cn("space-y-2 rounded-xl border p-3 text-sm", READOUT)}>
       <code className="block whitespace-pre-wrap break-words font-mono text-[12.5px] font-semibold text-foreground [font-variant-ligatures:none]">{step.code}</code>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
         <dt className="text-muted-foreground">Bus</dt>
@@ -202,7 +252,7 @@ export function StepCard({ step, block }: { step: RalStep; block: RalBlockSpec }
             : "no bus transfer"}
         </dd>
         <dt className="text-muted-foreground">Predicted by</dt>
-        <dd className={cn(step.predictions.length > 1 && "font-semibold text-rose-700 dark:text-rose-300")}>
+        <dd className={cn(step.predictions.length > 1 && "font-semibold text-fig-rose-text")}>
           {step.predictions.length ? step.predictions.map((p) => `${p.source} (${p.kind})`).join(", then ") : "nothing"}
           {step.predictions.length > 1 ? " ✕ twice" : ""}
         </dd>
@@ -217,7 +267,7 @@ export function StepCard({ step, block }: { step: RalStep; block: RalBlockSpec }
         {step.status ? (
           <>
             <dt className="text-muted-foreground">status</dt>
-            <dd className={cn("font-mono", step.status === "UVM_NOT_OK" && "text-rose-700 dark:text-rose-300")}>{step.status}</dd>
+            <dd className={cn("font-mono", step.status === "UVM_NOT_OK" && "text-fig-rose-text")}>{step.status}</dd>
           </>
         ) : null}
       </dl>
@@ -250,6 +300,8 @@ export function opLines(ops: RalOp[], block: RalBlockSpec, prefix: string): Code
 
 function ChallengePanel() {
   const [id, setId] = useState(RAL_CHALLENGES[0].id);
+  // The focal part is the table the learner reads: "Before the call" until the answer is revealed, then "After the call".
+  const [revealed, setRevealed] = useState(false);
   const ch = RAL_CHALLENGES.find((c) => c.id === id) ?? RAL_CHALLENGES[0];
   const graded = useMemo(() => challengeAnswer(I2C_BLOCK, ch), [ch]);
   const focusReg = "reg" in ch.ask ? ch.ask.reg : (ch.ops.find((o) => "reg" in o) as { reg: string } | undefined)?.reg ?? "CTRL";
@@ -274,13 +326,18 @@ function ChallengePanel() {
       </p>
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
         <CodeTrace label="Test code" lines={lines} contextKeys={ch.ops.map((_, i) => `q${i}`)} className="min-w-0" />
-        <div className="min-w-0">
+        <div className="relative min-w-0 self-start">
           <RegisterValueTable block={I2C_BLOCK} regName={focusReg} state={graded.setup.final} caption="Before the call" />
+          {revealed ? null : <FocalRing id="value-table" />}
         </div>
       </div>
       <PredictionPrompt question={ch.question} options={options} resetKey={ch.id}>
         <div className="space-y-3">
-          <RegisterValueTable block={I2C_BLOCK} regName={focusReg} state={graded.run.final} previous={graded.setup.final} caption="After the call (model)" />
+          <RevealSignal onReveal={setRevealed} />
+          <div className="relative">
+            <RegisterValueTable block={I2C_BLOCK} regName={focusReg} state={graded.run.final} previous={graded.setup.final} caption="After the call (model)" />
+            <FocalRing id="value-table" />
+          </div>
           <ol className="space-y-2" aria-label="What each call did">
             {graded.run.steps.map((step, i) => (
               <li key={i}>
@@ -456,7 +513,7 @@ function Sandbox() {
                 onClick={() => setFieldName(fieldName === f.name ? null : f.name)}
                 className={cn(
                   "min-h-10 rounded-md border px-2 py-1 text-left font-mono text-xs leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [font-variant-ligatures:none]",
-                  fieldName === f.name ? "border-cyan-500 bg-cyan-500/10" : "border-border/70 hover:bg-muted",
+                  fieldName === f.name ? "border-primary bg-primary/10" : "border-border/70 hover:bg-muted",
                 )}
               >
                 <span className="block font-semibold text-foreground">
@@ -470,7 +527,7 @@ function Sandbox() {
             ))}
         </div>
         {selectedField ? (
-          <div className="rounded-lg border border-border/70 bg-muted/20 p-3 text-xs" aria-live="polite">
+          <div className={cn("rounded-lg border p-3 text-xs", WELL)} aria-live="polite">
             <p className="font-semibold text-foreground">
               {reg.name}.{selectedField.name}: {selectedField.role}
             </p>
@@ -487,7 +544,10 @@ function Sandbox() {
         )}
       </div>
 
-      <RegisterValueTable block={block} regName={regName} state={state} previous={previous} caption={`${reg.name} now`} />
+      <div className="relative">
+        <RegisterValueTable block={block} regName={regName} state={state} previous={previous} caption={`${reg.name} now`} />
+        <FocalRing id="value-table" />
+      </div>
 
       <fieldset className="space-y-3 rounded-xl border border-border/70 p-3" disabled={Boolean(pending)}>
         <legend className="px-1 text-xs font-semibold text-foreground">Call the register model on {reg.name}</legend>
@@ -502,11 +562,11 @@ function Sandbox() {
               aria-describedby={`${ids}-value-msg`}
               className={cn(
                 "h-10 w-40 rounded-md border bg-background/60 px-2 font-mono text-sm [font-variant-ligatures:none]",
-                value === null ? "border-rose-500" : "border-border/70",
+                value === null ? "border-destructive" : "border-border/70",
               )}
             />
           </label>
-          <p id={`${ids}-value-msg`} className={cn("text-xs", value === null ? "text-rose-700 dark:text-rose-300" : "text-muted-foreground")}>
+          <p id={`${ids}-value-msg`} className={cn("text-xs", value === null ? "text-fig-rose-text" : "text-muted-foreground")}>
             {value === null ? `Enter a hex value that fits in ${reg.nBits} bits.` : `= ${showHex(value, reg.nBits)}`}
           </p>
         </div>
@@ -539,7 +599,7 @@ function Sandbox() {
               value={hwValue}
               onChange={(e) => setHwValue(e.target.value)}
               aria-invalid={hwParsed === null}
-              className={cn("h-10 w-24 rounded-md border bg-background/60 px-2 font-mono text-sm", hwParsed === null ? "border-rose-500" : "border-border/70")}
+              className={cn("h-10 w-24 rounded-md border bg-background/60 px-2 font-mono text-sm", hwParsed === null ? "border-destructive" : "border-border/70")}
             />
           </label>
           <button
@@ -553,7 +613,7 @@ function Sandbox() {
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t border-border/60 pt-3 text-xs">
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={predictFirst} onChange={(e) => setPredictFirst(e.target.checked)} className="size-5 shrink-0 accent-amber-500" />
+            <input type="checkbox" checked={predictFirst} onChange={(e) => setPredictFirst(e.target.checked)} className="size-5 shrink-0 accent-primary" />
             Predict the mirror before each call
           </label>
           <button type="button" className={buttonClass} onClick={() => run({ kind: "reset" })}>
@@ -578,7 +638,7 @@ function Sandbox() {
           <div className="space-y-2">
             <StepCard step={pending} block={block} />
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={cn(buttonClass, "border-cyan-500/60 bg-cyan-500/10 font-sans font-semibold")} onClick={() => commit(pending)}>
+              <button type="button" className={cn(buttonClass, "border-transparent bg-primary font-sans font-semibold text-primary-foreground hover:bg-primary/90")} onClick={() => commit(pending)}>
                 Apply to the model and continue
               </button>
               <button type="button" className={cn(buttonClass, "font-sans")} onClick={() => setPending(null)}>
@@ -716,7 +776,7 @@ function VolatileDebug() {
           }
         />
         {suspect ? (
-          <p aria-live="polite" className={cn("mt-2 text-sm", found ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+          <p aria-live="polite" className={cn("mt-2 text-sm", found ? "text-fig-emerald-text" : "text-fig-rose-text")}>
             <strong>{found ? "✓ " : "✕ Not this one. "}</strong>
             {DEBUG_SUSPECTS[suspect].feedback}
           </p>
@@ -737,8 +797,8 @@ function VolatileDebug() {
           <legend className="mb-2 text-sm font-semibold text-foreground">Step 2: choose a fix; the model reruns both checks</legend>
           <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
             {DEBUG_FIXES.map((f) => (
-              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
-                <input type="radio" name="ral-volatile-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-primary bg-primary/10" : "border-border/70")}>
+                <input type="radio" name="ral-volatile-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-primary" />
                 <span className="min-w-0 break-words font-mono text-[12px] [font-variant-ligatures:none]">{f.label}</span>
               </label>
             ))}
@@ -746,7 +806,7 @@ function VolatileDebug() {
           {fix && fixRun ? (
             <div
               aria-live="polite"
-              className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", fixErrors === 0 && fix.reviewOk ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10")}
+              className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", fixErrors === 0 && fix.reviewOk ? VERDICT_OK : VERDICT_BAD)}
             >
               <p className="font-medium text-foreground">
                 Model: {fixErrors === 0 ? "✓ no UVM_ERROR in either check" : `✕ ${fixErrors} UVM_ERROR${fixErrors > 1 ? "s" : ""}`}
@@ -786,6 +846,7 @@ export function RalRegisterMapVisualizer() {
       }
       fidelity="model"
       assumptions={RAL_MODEL_ASSUMPTIONS}
+      className="fig-panel"
     >
       <SegmentedControl
         label="Mode"

@@ -129,9 +129,6 @@ const DECK_LOADERS: Readonly<Record<string, () => Promise<DeckModule>>> = Object
   'I-UVM-4_Factory_and_Overrides': () => import('../../content/flashcards/I-UVM-4_Factory_and_Overrides.json'),
   'I-UVM-5_Phasing_and_Synchronization': () => import('../../content/flashcards/I-UVM-5_Phasing_and_Synchronization.json'),
   // T3 Advanced
-  'A-UVM-1_Advanced_Sequencing': () => import('../../content/flashcards/A-UVM-1_Advanced_Sequencing.json'),
-  'A-UVM-2_The_UVM_Factory': () => import('../../content/flashcards/A-UVM-2_The_UVM_Factory.json'),
-  'A-UVM-3_Advanced_UVM_Techniques': () => import('../../content/flashcards/A-UVM-3_Advanced_UVM_Techniques.json'),
   'A-UVM-4A_RAL_Fundamentals': () => import('../../content/flashcards/A-UVM-4A_RAL_Fundamentals.json'),
   'A-UVM-4B_Advanced_RAL': () => import('../../content/flashcards/A-UVM-4B_Advanced_RAL.json'),
   'A-UVM-4B_Explicit_vs_Implicit': () => import('../../content/flashcards/A-UVM-4B_Explicit_vs_Implicit.json'),

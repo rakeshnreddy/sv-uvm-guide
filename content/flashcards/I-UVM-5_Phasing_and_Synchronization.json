@@ -73,5 +73,15 @@
     "id": "i-uvm-1c-10",
     "question": "Why are custom domains and phase jumps advanced and hazardous?",
     "answer": "In uvm-core, a domain made with `set_domain()` runs its own run-time phases unsynchronized with the uvm domain, because `set_domain` never calls `sync()`; §9.8 says run-time components are synchronized by default, so call `sync()` or `unsync()` explicitly (§13.1.4.4.1, §9.3.1.8). `phase.jump()` kills the threads of the phase it leaves, sequences included, and clears its objections, while `run_phase` drivers keep running (§9.3.1.9.1)."
+  },
+  {
+    "id": "i-uvm-1c-11",
+    "question": "What is the UVM objection mechanism?",
+    "answer": "Objections control simulation shutdown. Components call `phase.raise_objection()` to prevent a phase from ending and `phase.drop_objection()` when done. When all objections drain, the phase completes."
+  },
+  {
+    "id": "i-uvm-1c-12",
+    "question": "What is the `uvm_barrier` and how does it differ from an event?",
+    "answer": "A `uvm_barrier` holds each process that calls `wait_for()` until a threshold count has arrived, then releases them all together. An event wakes only the processes already waiting when it is triggered, with no count. Barriers are for rendezvous synchronization."
   }
 ]

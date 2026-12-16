@@ -458,6 +458,69 @@ describe("per-visual figure gates", () => {
     expect(artworkDifference(original, [])).toBe(0);
   });
 
+  describe("G14 drawing selection", () => {
+    const original = Buffer.from([30, 30, 30]).toString("base64");
+    const reused = Buffer.from([90, 90, 90]).toString("base64");
+    const changed = Buffer.from([180, 180, 180]).toString("base64");
+
+    it("keeps every drawing of a kit-only visual and prefers a shared part over the kit", async () => {
+      const { selectArtwork } = await import("../../scripts/figure-gates/audit.cjs");
+      const parts = [original, reused];
+      expect(selectArtwork({ parts, partKinds: ["kit", "kit"] })).toEqual(parts);
+      expect(selectArtwork({ parts, partKinds: ["shared", "kit"] })).toEqual([original]);
+      expect(selectArtwork({ parts })).toEqual(parts);
+    });
+
+    it.each(["kit", "shared"])("ignores an unchanged %s drawing beside a redrawn one", async (kind) => {
+      const { auditResults } = await import("../../scripts/figure-gates/audit.cjs");
+      // Older base captures have pixels but no per-drawing metadata.
+      const base = { artwork: { light: { 0: { parts: [original, reused] } } } };
+      const view = {
+        rows: [{ name: "Trace", line: 20, domIndex: 0, hasStage: true, hasTokens: true }],
+        width: 1440, theme: "light", pixels: [],
+        audits: { 0: { findings: [], depth: true, focus: 1 } },
+        artwork: { 0: { parts: [changed, reused], partKinds: ["own", kind] } },
+      };
+      expect(auditResults([view], base, "", []).G14.status).toBe("PASS");
+    });
+
+    it("passes a redrawn shared part beside an unchanged kit drawing (TimeSlotTraceVisualizer@280)", async () => {
+      const { auditResults } = await import("../../scripts/figure-gates/audit.cjs");
+      const base = { artwork: { light: { 0: { parts: [original, reused] } } } };
+      const view = {
+        rows: [{ name: "Trace", line: 20, domIndex: 0, hasStage: true, hasTokens: true }],
+        width: 1440, theme: "light", pixels: [],
+        audits: { 0: { findings: [], depth: true, focus: 1 } },
+        artwork: { 0: { parts: [changed, reused], partKinds: ["shared", "kit"] } },
+      };
+      expect(auditResults([view], base, "", []).G14.status).toBe("PASS");
+    });
+
+    it("still fails an unchanged drawing of the visual beside kit and changed drawings", async () => {
+      const { artworkDifference, selectArtwork } = await import("../../scripts/figure-gates/audit.cjs");
+      const own = selectArtwork({ parts: [reused, original, changed], partKinds: ["kit", "own", "own"] });
+      expect(own).toEqual([original, changed]);
+      expect(artworkDifference([original, reused], own)).toBe(0);
+    });
+
+    it("recognizes both kit markers and shared parts on a drawing or its ancestor", async () => {
+      const { markArtwork } = await import("../../scripts/figure-gates/audit.cjs");
+      const root = document.createElement("div");
+      root.innerHTML = `
+        <figure data-figure-kit="timing"><svg></svg></figure>
+        <svg data-diagram="block"></svg>
+        <figure data-figure-part="ProcessLanes"><svg></svg></figure>
+        <svg data-figure-part="RegionLadder"></svg>
+        <svg></svg>`;
+      for (const svg of root.querySelectorAll("svg")) {
+        svg.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+      }
+      expect(markArtwork(root)).toMatchObject({
+        kitOnly: false, partKinds: ["kit", "kit", "shared", "shared", "own"],
+      });
+    });
+  });
+
   it("requires a reason tied to the visual to waive a focal part", async () => {
     const { focalWaiver } = await import("../../scripts/figure-gates/audit.cjs");
     const report = "## Two curves\nno focal part: the shape of both curves carries the comparison.\n\n## Another chart\n";

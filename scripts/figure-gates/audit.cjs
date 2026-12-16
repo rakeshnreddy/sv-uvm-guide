@@ -38,6 +38,18 @@ function focalWaiver(report, row, released = false) {
   return null;
 }
 
+// Keep all pixels in the capture. Legacy baselines have no per-drawing kinds.
+function selectArtwork(artwork) {
+  const parts = artwork?.parts;
+  if (!artwork?.partKinds || !parts) return parts;
+  // The first non-empty group wins: the visual's own drawings, then released shared parts, then everything (kit only).
+  for (const kind of ["own", "shared"]) {
+    const kept = parts.filter((_, index) => artwork.partKinds[index] === kind);
+    if (kept.length) return kept;
+  }
+  return parts;
+}
+
 function artworkDifference(before, after) {
   if (!before || !after) return null;
   if (!after.length) return 0;
@@ -589,9 +601,11 @@ function markArtwork(root) {
   const chosen = declared.length ? declared : physical.length ? physical : stages;
   const parts = chosen.filter(e => !chosen.some(parent => parent !== e && parent.contains(e)));
   for (const e of parts) e.setAttribute("data-gate-art", "");
+  const partKinds = parts.map(e => e.closest("[data-figure-kit],[data-diagram]") ? "kit" :
+    e.closest("[data-figure-part]") ? "shared" : "own");
   return {
-    parts: parts.length,
-    kitOnly: parts.length > 0 && parts.every(e => e.closest("[data-figure-kit],[data-diagram]")),
+    partKinds,
+    kitOnly: parts.length > 0 && partKinds.every(kind => kind === "kit"),
   };
 }
 
@@ -608,7 +622,7 @@ async function captureArtwork(locator) {
     root.removeAttribute("data-gate-art");
     for (const child of root.querySelectorAll("[data-gate-art]")) child.removeAttribute("data-gate-art");
   });
-  return { kitOnly: info.kitOnly, parts };
+  return { ...info, parts };
 }
 
 function auditResults(matrix, saved, report, kitNotes, { released = false, skipPixels = false, decisions = [] } = {}) {
@@ -650,7 +664,7 @@ function auditResults(matrix, saved, report, kitNotes, { released = false, skipP
               reason: "No focal part named in the released lesson records" });
           if (!kit && !skipPixels) {
             const before = saved?.artwork?.[view.theme]?.[index];
-            const delta = artworkDifference(before?.parts, artwork.parts);
+            const delta = artworkDifference(selectArtwork(before), selectArtwork(artwork));
             if (delta == null || delta < 0.055)
               add({ gate: "G14", label: "first drawing pixels", value: delta == null
                 ? "missing comparable art capture"
@@ -686,5 +700,5 @@ function auditResults(matrix, saved, report, kitNotes, { released = false, skipP
 
 module.exports = {
   allWidths, auditGates, selectVisuals, artworkDifference, focalWaiver, requireServer,
-  auditResults, auditVisual, captureArtwork, visualScreenshot,
+  auditResults, auditVisual, captureArtwork, markArtwork, selectArtwork, visualScreenshot,
 };

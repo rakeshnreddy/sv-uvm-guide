@@ -50,7 +50,7 @@ const markInk = { read: "text-fig-violet-text", write: "text-fig-amber-text" } a
  */
 export function RegionStrip({ marks, className }: { marks: RegionMark[]; className?: string }) {
   return (
-    <div className={cn("w-full", className)}>
+    <div data-figure-part="RegionStrip" className={cn("w-full", className)}>
       <ol className="grid grid-cols-9 gap-0.5" aria-label="Where reads and writes land in the time slot">
         {REGION_ORDER.map((region, index) => {
           const here = marks.filter((m) => m.region === region);

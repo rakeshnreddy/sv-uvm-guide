@@ -27,6 +27,7 @@
  *   role on an edge, port or message (the kit ignores it there)
  *
  * Warnings:
+ * - an ArchitectureDiagram focus on a node that already has a state
  * - H2 order differing from the template (Quick Take → Build Your Mental Model →
  *   Make It Work → Push Further → Practice & Reinforce → References & Next Topics)
  * - "Diagram data error" risks: kit components without a title or caption
@@ -352,6 +353,10 @@ for (const file of files) {
                   .find((o) => o.keys.get("id") === focus.value);
                 if (!focal) errors.push(`<ArchitectureDiagram> focus="${focus.value}" names no node of the figure at body line ${line}`);
                 else if (focal.container) errors.push(`<ArchitectureDiagram> focus="${focus.value}" names a container at body line ${line}; the focal part is a single part`);
+                else if (focal.keys.has("state")) {
+                  const state = focal.keys.get("state") ?? "expression";
+                  warnings.push(`<ArchitectureDiagram> focus="${focus.value}" names a node in a state ("${state}") at body line ${line}; the kit draws the state, not the focal part`);
+                }
               }
             }
             // A role belongs on a node or participant only; on an edge, port or message the kit ignores it.

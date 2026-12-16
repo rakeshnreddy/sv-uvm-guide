@@ -73,5 +73,10 @@
     "id": "iuvm2c-17",
     "question": "What does uvm_config_db#(T)::exists(cntxt, inst_name, field_name) return, and what does it never do?",
     "answer": "1 if a setting of type T with that exact field name has a scope that matches the path, 0 otherwise. It has no value argument: it never reads the value into a variable and never changes the database. Use it when only the presence of a setting matters; call get() when you need the value."
+  },
+  {
+    "id": "iuvm2c-18",
+    "question": "What are the four arguments to `uvm_config_db#(T)::set()`?",
+    "answer": "(1) `cntxt`: the starting component, usually `this`, or `null` for the top; (2) `inst_name`: a path below `cntxt`, wildcards allowed; (3) `field_name`: the config key; (4) `value`: the value."
   }
 ]
