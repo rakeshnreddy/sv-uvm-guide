@@ -47,19 +47,25 @@ const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-q
 const READOUT = cn("border-border bg-card", QUIET_BODY, AT_REST);
 /** A recessed, opaque well; its border is the parts' own hairline. */
 const WELL = "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
-/** A channel: interface traffic, indigo. Full strength while the strip is the focal part, at rest (40%) after. */
+/**
+ * A channel: interface traffic, indigo. Full strength while the strip is the focal part. After it rests in full: the
+ * body at 40%, the indigo rim at 70% (the lowest that keeps 3:1 in light) and its words in the secondary text colour.
+ */
 const LANE_FOCAL =
   "border-fig-indigo bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 const LANE_REST =
-  "border-fig-indigo bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+  "border-fig-indigo/70 bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 /** The best fit: ok (emerald), at full strength and raised, since it is the focal part once revealed. */
 const FIT_BEST = cn(
   "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]",
   RAISED,
 );
-/** An option ruled out because it lacks a need: error (rose), at rest strength. */
+/**
+ * An option ruled out because it lacks a need: error (rose), at rest in full: the body at 40% and the rose rim at 70%
+ * (the lowest that keeps 3:1 in light). Its "Lacks" line keeps the rose text, since that line is the error.
+ */
 const FIT_LACKS =
-  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+  "border-fig-rose/70 bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 
 /**
  * The figure's focal part: an empty overlay with a 2.5 px outline in the secondary neutral, fig-generic (the strongest outline in
@@ -109,7 +115,7 @@ function SupportBadge({ support, compact = false }: { support: Support; compact?
 function LaneStrip({ protocol, focal }: { protocol: AmbaProtocol; focal: boolean }) {
   return (
     <div className="relative">
-      {focal ? <FocalRing id="channel-strip" className="-inset-2 rounded-xl" /> : null}
+      {focal ? <FocalRing id="channel-strip" className="-inset-1.5 rounded-xl" /> : null}
       <p className="text-label text-muted-foreground">Channels and phases, initiator view</p>
       <ul className="mt-2 flex flex-wrap gap-2" aria-label={`${protocol.name} channels and phases`}>
         {protocol.lanes.map((lane) => (
@@ -117,8 +123,7 @@ function LaneStrip({ protocol, focal }: { protocol: AmbaProtocol; focal: boolean
             key={lane.name}
             className={cn(
               "min-w-0 rounded-lg border px-2.5 py-1.5 text-xs",
-              focal ? LANE_FOCAL : LANE_REST,
-              "text-fig-indigo-text",
+              focal ? cn(LANE_FOCAL, "text-fig-indigo-text") : cn(LANE_REST, "text-muted-foreground"),
               lane.dir === "in" && "border-dashed",
             )}
           >
@@ -126,7 +131,7 @@ function LaneStrip({ protocol, focal }: { protocol: AmbaProtocol; focal: boolean
               {lane.dir === "out" ? `${lane.name} →` : `← ${lane.name}`}
             </span>
             <span className="sr-only">{lane.dir === "out" ? ", initiator to completer: " : ", towards the initiator: "}</span>
-            <span className="ml-1.5 text-foreground/80">{lane.carries}</span>
+            <span className={cn("ml-1.5", focal ? "text-foreground/80" : "text-muted-foreground")}>{lane.carries}</span>
           </li>
         ))}
       </ul>
@@ -242,7 +247,7 @@ function FitResults({
         <span className="font-semibold text-foreground">The block needs: </span>
         {capabilityList(scenario.needs)}.
       </p>
-      <ul className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]" aria-label="Fit check for each option">
+      <ul className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]" aria-label="Fit check for each option">
         {scenario.options.map((option) => {
           const protocol = getProtocol(option.protocol);
           const fit = assessFit(option.protocol, scenario);
@@ -255,8 +260,9 @@ function FitResults({
                 isBest ? FIT_BEST : fit.missing.length > 0 ? FIT_LACKS : READOUT,
               )}
             >
-              {isBest ? <FocalRing id="best-fit" className="-inset-1 rounded-xl" /> : null}
-              <p className="font-semibold text-foreground">{protocol.name}</p>
+              {/* The ring stands 3 px out, clear of the card's emerald rim; the grid spaces the cards 12 px apart, so it keeps a 9 px band. */}
+              {isBest ? <FocalRing id="best-fit" className="-inset-[3px] rounded-[11px]" /> : null}
+              <p className={cn("font-semibold", isBest ? "text-foreground" : "text-muted-foreground")}>{protocol.name}</p>
               {isBest ? (
                 <p className="text-fig-emerald-text">
                   <span aria-hidden>✓ </span>Best fit: has everything the block needs and nothing it would waste.
@@ -268,7 +274,7 @@ function FitResults({
                 </p>
               ) : null}
               {!isBest && fit.missing.length === 0 ? (
-                <p className="text-foreground">
+                <p className="text-muted-foreground">
                   <span aria-hidden>◐ </span>Works, but pays for: {capabilityList(fit.extras)}.
                 </p>
               ) : null}
