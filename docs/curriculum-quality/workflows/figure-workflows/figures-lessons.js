@@ -10,6 +10,17 @@ export const meta = {
   ],
 }
 
+// Token ceiling (owner rule: every unattended workflow has one). args.ceiling counts output tokens of this turn
+// (budget.spent()); past it every agent call except the wrap throws, so the run stops at the next agent.
+const CEILING = args.ceiling || 0
+const capped = (prompt, opts) => {
+  if (CEILING && opts && opts.label !== 'wrap' && budget.spent() > CEILING) {
+    log(`token ceiling ${CEILING} reached at ${budget.spent()}: stopping before ${opts.label}`)
+    throw new Error('token ceiling reached')
+  }
+  return agent(prompt, opts)
+}
+
 const MAIN = args.root
 const WT = args.wt
 const B = args.batch
@@ -94,7 +105,7 @@ const CHECK_SCHEMA = { type: 'object', properties: { verdicts: { type: 'array', 
 const WRAP_SCHEMA = { type: 'object', properties: { head: { type: 'string' }, pushed: { type: 'boolean' }, gateSummary: { type: 'string' }, open: { type: 'array', items: { type: 'string' } }, problems: { type: 'array', items: { type: 'string' } } }, required: ['head', 'pushed', 'gateSummary', 'open', 'problems'] }
 
 phase('Setup')
-const setup = await agent(SETUP, { label: 'setup', phase: 'Setup', model: 'opus', schema: SETUP_SCHEMA })
+const setup = await capped(SETUP, { label: 'setup', phase: 'Setup', model: 'opus', schema: SETUP_SCHEMA })
 if (!setup || !setup.lessons || !setup.lessons.length) return { stopped: 'setup returned no lessons', setup }
 const base = setup.base
 log(`setup: base ${base.slice(0, 9)}, server ${setup.server}, ${setup.lessons.length} lessons, ${setup.lessons.reduce((n, l) => n + l.figures.length, 0)} figures, ${setup.problems.length} problems`)
@@ -105,7 +116,7 @@ const drawn = []
 const lane = async () => {
   while (queue.length) {
     const l = queue.shift()
-    const r = await agent(draw(l, base), { label: `draw:${slug(l)}`, phase: 'Draw', model: 'opus', schema: DRAW_SCHEMA })
+    const r = await capped(draw(l, base), { label: `draw:${slug(l)}`, phase: 'Draw', model: 'opus', schema: DRAW_SCHEMA })
     drawn.push({ lesson: l, result: r })
     log(`draw ${slug(l)}: ${r ? r.figures.filter(f => /pass/i.test(f.gate)).length + '/' + r.figures.length + ' figures pass' : 'NO RESULT'}`)
   }
@@ -113,7 +124,7 @@ const lane = async () => {
 await parallel([lane, lane])
 
 phase('Review')
-const reviews = await parallel(REVIEWS.map(r => () => agent(`${REVIEW_HEAD}\nBase commit: ${base}.\n\n${r.body}`, { label: `review:${r.key}`, phase: 'Review', model: REVIEW_MODEL, schema: FINDINGS })))
+const reviews = await parallel(REVIEWS.map(r => () => capped(`${REVIEW_HEAD}\nBase commit: ${base}.\n\n${r.body}`, { label: `review:${r.key}`, phase: 'Review', model: REVIEW_MODEL, schema: FINDINGS })))
 const all = reviews.filter(Boolean).flatMap((r, i) => r.findings.map(f => ({ ...f, lens: REVIEWS[i].key })))
 const faults = all.filter(f => f.severity === 'fault')
 log(`review: ${all.length} findings, ${faults.length} faults`)
@@ -125,7 +136,7 @@ const fixes = []
 const fixLane = async () => {
   while (fq.length) {
     const l = fq.shift()
-    const r = await agent(`${CTX}
+    const r = await capped(`${CTX}
 
 YOU ARE THE FIXER for ${l.lesson}. Another worker redrew its figures; independent reviewers found the faults below. Another fixer may work on another lesson: edit only this lesson file (and its report's waiver lines).
 Faults (JSON): ${JSON.stringify(faults.filter(f => hit(l, f)))}
@@ -137,12 +148,12 @@ Budget: about 60 tool calls. Return one result per fault, the commit and the gat
 await parallel([fixLane, fixLane])
 let check = null
 if (faults.length) {
-  check = await agent(`${REVIEW_HEAD}\nBase commit: ${base}.\n\nYOUR JOB: check that each fault below is closed, and nothing else. Faults (JSON): ${JSON.stringify(faults)}\nFixers' accounts (JSON): ${JSON.stringify(fixes)}\nFor each fault look at the place it names after the fix (a fresh capture through scripts/browser-slot.sh where it is visual; the diff where it is words or code) and say closed, still open, or new fault. HARD BUDGET: at most 8 tool calls per fault and 10 browser runs in all.`, { label: 'check', phase: 'Fix', model: REVIEW_MODEL, schema: CHECK_SCHEMA })
+  check = await capped(`${REVIEW_HEAD}\nBase commit: ${base}.\n\nYOUR JOB: check that each fault below is closed, and nothing else. Faults (JSON): ${JSON.stringify(faults)}\nFixers' accounts (JSON): ${JSON.stringify(fixes)}\nFor each fault look at the place it names after the fix (a fresh capture through scripts/browser-slot.sh where it is visual; the diff where it is words or code) and say closed, still open, or new fault. HARD BUDGET: at most 8 tool calls per fault and 10 browser runs in all.`, { label: 'check', phase: 'Fix', model: REVIEW_MODEL, schema: CHECK_SCHEMA })
   log(`check: ${check ? check.verdicts.filter(v => v.verdict === 'closed').length + '/' + check.verdicts.length + ' closed' : 'NO RESULT'}`)
 }
 
 phase('Wrap')
-const wrap = await agent(`${CTX}
+const wrap = await capped(`${CTX}
 
 YOU ARE THE WRAP JOB; every other job has ended. Inputs (JSON). Setup problems: ${JSON.stringify(setup.problems)}. Draw results: ${JSON.stringify(drawn.map(d => d.result || { lesson: d.lesson.lesson, figures: [], unresolved: ['the draw job returned nothing'] }))}. Review findings: ${JSON.stringify(all)}. Fixes: ${JSON.stringify(fixes)}. Check: ${JSON.stringify(check)}.
 1. Run the gate once more, unmodified, with --only for every redrawn figure (base ${base}; current ids; through scripts/browser-slot.sh, one at a time): this is the record.

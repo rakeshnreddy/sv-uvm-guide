@@ -11,6 +11,17 @@ export const meta = {
   ],
 }
 
+// Token ceiling (owner rule: every unattended workflow has one). args.ceiling counts output tokens of this turn
+// (budget.spent()); past it every agent call except the wrap throws, so the run stops at the next agent.
+const CEILING = args.ceiling || 0
+const capped = (prompt, opts) => {
+  if (CEILING && opts && opts.label !== 'wrap' && budget.spent() > CEILING) {
+    log(`token ceiling ${CEILING} reached at ${budget.spent()}: stopping before ${opts.label}`)
+    throw new Error('token ceiling reached')
+  }
+  return agent(prompt, opts)
+}
+
 const MAIN = args.root
 const WT = args.wt
 const B = args.batch
@@ -115,7 +126,7 @@ const CHECK_SCHEMA = { type: 'object', properties: { verdicts: { type: 'array', 
 const WRAP_SCHEMA = { type: 'object', properties: { head: { type: 'string' }, pushed: { type: 'boolean' }, gateSummary: { type: 'string' }, releaseFiles: { type: 'number' }, tracker: { type: 'string' }, open: { type: 'array', items: { type: 'string' } }, problems: { type: 'array', items: { type: 'string' } } }, required: ['head', 'pushed', 'gateSummary', 'open', 'problems'] }
 
 phase('Setup')
-const setup = await agent(SETUP, { label: 'setup', phase: 'Setup', model: 'opus', schema: SETUP_SCHEMA })
+const setup = await capped(SETUP, { label: 'setup', phase: 'Setup', model: 'opus', schema: SETUP_SCHEMA })
 if (!setup || !setup.orders || !setup.orders.length) return { stopped: 'setup returned no work orders', setup }
 log(`setup: base ${setup.base.slice(0, 9)}, server ${setup.server}, ${setup.orders.length} orders, ${setup.problems.length} problems`)
 const base = setup.base
@@ -145,7 +156,7 @@ const partResults = []
 const partLane = async () => {
   while (pq.length) {
     const p = pq.shift()
-    const r = await agent(partJob(p), { label: `part:${partName(p)}`, phase: 'Parts', model: 'opus', schema: PART_SCHEMA })
+    const r = await capped(partJob(p), { label: `part:${partName(p)}`, phase: 'Parts', model: 'opus', schema: PART_SCHEMA })
     partResults.push(r || { file: p.file, commit: '', gates: [], proof: '', unresolved: ['the part job returned nothing'] })
     log(`part ${partName(p)}: ${r ? r.gates.filter(g => /pass/i.test(g.result)).length + '/' + r.gates.length + ' embeds pass' : 'NO RESULT'}`)
   }
@@ -154,7 +165,7 @@ await parallel(Array.from({ length: Math.min(PART_LANES, Math.max(parts.length, 
 const EXTRA_SCHEMA = { type: 'object', properties: { summary: { type: 'string' }, findings: { type: 'array', items: { type: 'string' } }, proposals: { type: 'array', items: { type: 'string' } }, commit: { type: 'string' } }, required: ['summary', 'findings', 'proposals'] }
 const extraResults = []
 for (const x of EXTRA) {
-  const r = await agent(`${CTX}\n\nBase commit for every gate run: ${base}.\n\n${x.prompt}`, { label: x.label, phase: 'Parts', model: 'opus', schema: EXTRA_SCHEMA })
+  const r = await capped(`${CTX}\n\nBase commit for every gate run: ${base}.\n\n${x.prompt}`, { label: x.label, phase: 'Parts', model: 'opus', schema: EXTRA_SCHEMA })
   extraResults.push({ label: x.label, result: r })
   log(`extra ${x.label}: ${r ? r.summary.slice(0, 160) : 'NO RESULT'}`)
 }
@@ -165,7 +176,7 @@ const drawn = []
 const lane = async () => {
   while (queue.length) {
     const o = queue.shift()
-    const r = await agent(draw(o, base), { label: `draw:${o.component}`, phase: 'Draw', model: 'opus', schema: DRAW_SCHEMA })
+    const r = await capped(draw(o, base), { label: `draw:${o.component}`, phase: 'Draw', model: 'opus', schema: DRAW_SCHEMA })
     drawn.push({ order: o, result: r })
     log(`draw ${o.component}: ${r ? r.gates.filter(g => /pass/i.test(g.result)).length + '/' + r.gates.length + ' embeds pass, commit ' + (r.commit || '').slice(0, 9) : 'NO RESULT'}`)
   }
@@ -173,7 +184,7 @@ const lane = async () => {
 await parallel([lane, lane])
 
 phase('Review')
-const reviews = await parallel(REVIEWS.map(r => () => agent(`${REVIEW_HEAD}\nShared parts restyled in this batch (judge them through their users' embeds; a fault in one names the part file as its component): ${parts.map(p => p.file).join(', ') || 'none'}. Their write-ups are in ${P}/cloud/batch-${B}.parts/ and their images under ${EVID}/parts/.\nBase commit: ${base}.\n\n${r.body}`, { label: `review:${r.key}`, phase: 'Review', model: REVIEW_MODEL, schema: FINDINGS })))
+const reviews = await parallel(REVIEWS.map(r => () => capped(`${REVIEW_HEAD}\nShared parts restyled in this batch (judge them through their users' embeds; a fault in one names the part file as its component): ${parts.map(p => p.file).join(', ') || 'none'}. Their write-ups are in ${P}/cloud/batch-${B}.parts/ and their images under ${EVID}/parts/.\nBase commit: ${base}.\n\n${r.body}`, { label: `review:${r.key}`, phase: 'Review', model: REVIEW_MODEL, schema: FINDINGS })))
 const all = reviews.filter(Boolean).flatMap((r, i) => r.findings.map(f => ({ ...f, lens: REVIEWS[i].key })))
 const faults = all.filter(f => f.severity === 'fault')
 log(`review: ${all.length} findings, ${faults.length} faults`)
@@ -187,19 +198,19 @@ const fixes = []
 const fixLane = async () => {
   while (fq.length) {
     const o = fq.shift()
-    const r = await agent(fix(o, faults.filter(f => hit(o, f)), base), { label: `fix:${o.component}`, phase: 'Fix', model: 'opus', schema: FIX_SCHEMA })
+    const r = await capped(fix(o, faults.filter(f => hit(o, f)), base), { label: `fix:${o.component}`, phase: 'Fix', model: 'opus', schema: FIX_SCHEMA })
     fixes.push(r || { component: o.component, results: [], commit: '', gates: 'NO RESULT' })
   }
 }
 await parallel([fixLane, fixLane])
 let check = null
 if (faults.length) {
-  check = await agent(`${REVIEW_HEAD}\nBase commit: ${base}.\n\nYOUR JOB: check that each fault below is closed, and nothing else. The faults (JSON): ${JSON.stringify(faults)}\nThe fixers' accounts (JSON): ${JSON.stringify(fixes)}\nFor each fault look at the place it names after the fix (a fresh capture through scripts/browser-slot.sh where it is visual; the diff where it is code) and say closed, still open, or new fault (the fix broke something next to it). HARD BUDGET: at most 8 tool calls per fault and 12 browser runs in all.`, { label: 'check', phase: 'Fix', model: REVIEW_MODEL, schema: CHECK_SCHEMA })
+  check = await capped(`${REVIEW_HEAD}\nBase commit: ${base}.\n\nYOUR JOB: check that each fault below is closed, and nothing else. The faults (JSON): ${JSON.stringify(faults)}\nThe fixers' accounts (JSON): ${JSON.stringify(fixes)}\nFor each fault look at the place it names after the fix (a fresh capture through scripts/browser-slot.sh where it is visual; the diff where it is code) and say closed, still open, or new fault (the fix broke something next to it). HARD BUDGET: at most 8 tool calls per fault and 12 browser runs in all.`, { label: 'check', phase: 'Fix', model: REVIEW_MODEL, schema: CHECK_SCHEMA })
   log(`check: ${check ? check.verdicts.filter(v => v.verdict === 'closed').length + '/' + check.verdicts.length + ' closed' : 'NO RESULT'}`)
 }
 
 phase('Wrap')
-const wrap = await agent(`${CTX}
+const wrap = await capped(`${CTX}
 
 YOU ARE THE WRAP JOB; every other job has ended. Inputs (JSON). Setup problems: ${JSON.stringify(setup.problems)}. Part results: ${JSON.stringify(partResults)}. Extra jobs: ${JSON.stringify(extraResults)}. Draw results: ${JSON.stringify(drawn.map(d => d.result || { component: d.order.component, commit: '', gates: [], unresolved: ['the draw job returned nothing'] }))}. Review findings: ${JSON.stringify(all)}. Fix results: ${JSON.stringify(fixes)}. Check verdicts: ${JSON.stringify(check)}.
 1. Run the gate once more, unmodified, with --only for every embed of every component (base ${base}; through scripts/browser-slot.sh, one at a time): this is the record. Orders (JSON): ${JSON.stringify(orders.map(o => ({ component: o.component, embeds: o.embeds })))}. Also every embed of the other users of the shared parts: ${JSON.stringify(parts.flatMap(p => p.otherUsers))}.

@@ -9,6 +9,17 @@ export const meta = {
   ],
 }
 
+// Token ceiling (owner rule: every unattended workflow has one). args.ceiling counts output tokens of this turn
+// (budget.spent()); past it every agent call except the wrap throws, so the run stops at the next agent.
+const CEILING = args.ceiling || 0
+const capped = (prompt, opts) => {
+  if (CEILING && opts && opts.label !== 'wrap' && budget.spent() > CEILING) {
+    log(`token ceiling ${CEILING} reached at ${budget.spent()}: stopping before ${opts.label}`)
+    throw new Error('token ceiling reached')
+  }
+  return agent(prompt, opts)
+}
+
 const MAIN = args.root
 const WT = args.wt
 const B = args.batch
@@ -68,7 +79,7 @@ const done = []
 const lane = async () => {
   while (q.length) {
     const j = q.shift()
-    const r = await agent(job(j), { label: `close:${j.key}`, phase: 'Fix', model: 'opus', schema: JOB_SCHEMA })
+    const r = await capped(job(j), { label: `close:${j.key}`, phase: 'Fix', model: 'opus', schema: JOB_SCHEMA })
     done.push({ job: j, result: r })
     log(`close ${j.key}: ${r ? r.gates.filter(g => /pass/i.test(g.result)).length + '/' + r.gates.length + ' embeds pass; ' + r.items.filter(i => i.outcome !== 'done').length + ' items not done' : 'NO RESULT'}`)
   }
@@ -77,7 +88,7 @@ await parallel([lane, lane])
 
 phase('Review')
 const comps = JOBS.flatMap(j => j.components)
-const review = await agent(`${CTX}
+const review = await capped(`${CTX}
 
 YOU ARE THE INDEPENDENT REVIEWER of this closing stage. You drew nothing and you edit nothing: you report. The closing jobs' accounts (JSON): ${JSON.stringify(done.map(d => d.result))}.
 Look first at the components that nobody had looked at after the batch's edit (${args.unseen.join(', ')}): their new captures are in ${EVID}/<Component>/close/ . Then at the states the other jobs changed. Your lens is art direction and correctness on the rendered page: one idea and one focal part taken from the lesson's words with the rest at rest, depth and glass as DESIGN.md section 14 describes, a hue always means a role, a state or the ramp, code and logs stay the dark code screen, text legible at 390 (11 px floor), nothing cut off or overlapping, the lead's rulings carried out as written. Also read git diff for the closing commits (git log --oneline to find them) for any changed word, aria-* value, role, title, test id or behaviour.
@@ -95,7 +106,7 @@ const fixLane = async () => {
   while (fq.length) {
     const c = fq.shift()
     const list = faults.filter(f => f.component === c)
-    const r = await agent(`${CTX}
+    const r = await capped(`${CTX}
 
 YOU ARE THE FIXER for ${c}. The closing stage's reviewer found the faults below. Another fixer may work in this worktree on another component: edit only ${c}'s file(s) and tests.
 Faults (JSON): ${JSON.stringify(list)}
@@ -107,7 +118,7 @@ Budget: about 60 tool calls. Return one result per fault, the commit and the gat
 await parallel([fixLane, fixLane])
 let check = null
 if (faults.length) {
-  check = await agent(`${CTX}
+  check = await capped(`${CTX}
 
 YOUR JOB: check that each fault below is closed, and nothing else. Faults (JSON): ${JSON.stringify(faults)}. The fixers' accounts (JSON): ${JSON.stringify(fixes)}.
 For each fault look at the place it names after the fix (a fresh capture through scripts/browser-slot.sh where it is visual; the diff where it is code) and say closed, still open, or new fault. HARD BUDGET: at most 8 tool calls per fault and 8 browser runs in all.`, { label: 'check', phase: 'Faults', model: REVIEW_MODEL, schema: CHECK_SCHEMA })
@@ -115,7 +126,7 @@ For each fault look at the place it names after the fix (a fresh capture through
 }
 
 phase('Wrap')
-const wrap = await agent(`${CTX}
+const wrap = await capped(`${CTX}
 
 YOU ARE THE WRAP JOB; every other job has ended. Inputs (JSON). Closing jobs: ${JSON.stringify(done.map(d => d.result || { key: d.job.key, commits: [], items: [], gates: [], unresolved: ['the job returned nothing'] }))}. Review findings: ${JSON.stringify(findings)}. Fix results: ${JSON.stringify(fixes)}. Check verdicts: ${JSON.stringify(check)}.
 1. Run the gate once more, unmodified, with --only for EVERY embed of the batch (the list is in ${P}/cloud/batch-${B}.md, "Gate record"; grep -n each id first, ids carry line numbers), base ${BASE}, through scripts/browser-slot.sh, one at a time. This is the record. Return one line per embed.
