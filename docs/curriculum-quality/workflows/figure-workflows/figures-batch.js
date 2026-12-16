@@ -35,6 +35,9 @@ const EVID = `test-results/design-previews/batch-${B}`
 const T = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
 const COMPONENTS = args.components
 const SKIP_DRAW = args.skipDraw || []
+// args.defer: components left for a later run. Setup and parts prompts do not change, so a resume keeps them cached;
+// the drawing queue, the reviews, the fixes and the wrap leave the deferred components out.
+const DEFER = args.defer || []
 const PARTS_HINT = args.partsHint || ''
 const SETUP_EXTRA = args.setupExtra || ''
 const EXTRA = args.extra || []
@@ -103,7 +106,7 @@ const FINDINGS = { type: 'object', properties: { findings: { type: 'array', item
 
 const REVIEW_HEAD = `${CTX}
 
-YOU ARE AN INDEPENDENT REVIEWER. You drew nothing in this batch and you edit nothing: you report. The batch restyled these components on branch ${BRANCH} (git log --oneline <base>..HEAD): ${COMPONENTS.join(', ')}. The drawers' own accounts are in ${P}/cloud/batch-${B}.parts/ ; BEFORE and AFTER images are in ${EVID}/<Component>/before|after/ ; the pages are live at ${URL}.
+YOU ARE AN INDEPENDENT REVIEWER. You drew nothing in this batch and you edit nothing: you report. The batch restyled these components on branch ${BRANCH} (git log --oneline <base>..HEAD): ${COMPONENTS.filter(c => !DEFER.includes(c)).join(', ')}. The drawers' own accounts are in ${P}/cloud/batch-${B}.parts/ ; BEFORE and AFTER images are in ${EVID}/<Component>/before|after/ ; the pages are live at ${URL}.
 A "fault" is something a learner would notice as wrong or broken, a changed word or behaviour, or a rule of DESIGN.md section 14 plainly broken; everything else worth saying is "minor". Give each finding the component, the place (lesson, embed, state, width, theme), what is wrong, and the evidence (image path, measured value, or diff line). No praise, no restating of what is fine. At most 25 findings; if you have more, keep the faults and the worst minors.`
 
 const REVIEWS = [
@@ -171,7 +174,8 @@ for (const x of EXTRA) {
 }
 
 phase('Draw')
-const queue = orders.filter(o => drawList.includes(o.component))
+if (DEFER.length) log(`deferred to a later run: ${DEFER.join(', ')}`)
+const queue = orders.filter(o => drawList.includes(o.component) && !DEFER.includes(o.component))
 const drawn = []
 const lane = async () => {
   while (queue.length) {
@@ -190,7 +194,7 @@ const faults = all.filter(f => f.severity === 'fault')
 log(`review: ${all.length} findings, ${faults.length} faults`)
 
 phase('Fix')
-const targets = [...orders, ...parts.map(p => ({ component: partName(p), file: p.file, embeds: partEmbeds(p) }))]
+const targets = [...orders.filter(o => !DEFER.includes(o.component)), ...parts.map(p => ({ component: partName(p), file: p.file, embeds: partEmbeds(p) }))]
 const hit = (o, f) => f.component === o.component || f.component === o.file || (o.file && f.component.endsWith(o.file.split('/').pop()))
 const withFaults = targets.filter(o => faults.some(f => hit(o, f)))
 const fq = [...withFaults]
@@ -213,7 +217,7 @@ phase('Wrap')
 const wrap = await capped(`${CTX}
 
 YOU ARE THE WRAP JOB; every other job has ended. Inputs (JSON). Setup problems: ${JSON.stringify(setup.problems)}. Part results: ${JSON.stringify(partResults)}. Extra jobs: ${JSON.stringify(extraResults)}. Draw results: ${JSON.stringify(drawn.map(d => d.result || { component: d.order.component, commit: '', gates: [], unresolved: ['the draw job returned nothing'] }))}. Review findings: ${JSON.stringify(all)}. Fix results: ${JSON.stringify(fixes)}. Check verdicts: ${JSON.stringify(check)}.
-1. Run the gate once more, unmodified, with --only for every embed of every component (base ${base}; through scripts/browser-slot.sh, one at a time): this is the record. Orders (JSON): ${JSON.stringify(orders.map(o => ({ component: o.component, embeds: o.embeds })))}. Also every embed of the other users of the shared parts: ${JSON.stringify(parts.flatMap(p => p.otherUsers))}.
+1. Run the gate once more, unmodified, with --only for every embed of every component (base ${base}; through scripts/browser-slot.sh, one at a time): this is the record. Orders (JSON): ${JSON.stringify(orders.filter(o => !DEFER.includes(o.component)).map(o => ({ component: o.component, embeds: o.embeds })))}. Deferred to a later run, not restyled here (say so in the write-up): ${DEFER.join(', ') || 'none'}. Also every embed of the other users of the shared parts: ${JSON.stringify(parts.flatMap(p => p.otherUsers))}.
 2. Write ${P}/cloud/batch-${B}.md in the shape of ${P}/cloud/batch-1.md: branch and base; Result (what is restyled, embeds and lessons, the gate's last line per embed from step 1, tsc, eslint, unit tests); rules applied to all; decisions a reviewer may want to overturn; one section per component built from ${P}/cloud/batch-${B}.parts/<Component>.md (keep those files); "Independent review": every finding with its lens and severity, and for each fault how it was closed and the checker's verdict; "Gate failures left" with, for each, whether the restyle caused it and a proposed ruling for the lead; "Still open"; and "For the release": the list of changed files (git diff --name-only ${base}..HEAD) and a proposed checkpoint message. Also write ${P}/cloud/batch-${B}-status.md (one line per component: commit, gates, review, open items).
 3. npx tsc --noEmit -p . ; eslint on every changed .ts/.tsx; the touched unit test files and tests/components/a11y-phase0.test.tsx, which scans every source file (NODE_OPTIONS='--require @prisma/client' npx vitest --run --maxWorkers 1 <files>).
 4. Do NOT regenerate the figure tracker files (the lead does that at the release). Commit the docs (subject "Figures batch ${B}: write-up and status"). Push the branch: git push -u origin ${BRANCH} . Never push anything else.
