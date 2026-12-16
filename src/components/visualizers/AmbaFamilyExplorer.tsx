@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
@@ -31,12 +31,69 @@ export const AMBA_FAMILY_ASSUMPTIONS = [
   "'Typical use' lines are engineering practice, not specification text. Older issues say master/slave; newer Arm issues say manager/subordinate or requester/completer.",
 ];
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md sections 13 and 14)
+// The focal part is the channel strip of the picked protocol until a prediction is revealed, then the best-fit card.
+// Its outline is an absolute overlay, so no box changes size. Everything that sits on the prediction card is opaque.
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The lit rim and the deeper shadow of the focal object (offset 7). */
+const RAISED = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A readout with no role (the protocol profile, the comparison, a fit option that works): opaque neutral glass. */
+const READOUT = cn("border-border bg-card", QUIET_BODY, AT_REST);
+/** A recessed, opaque well; its border is the parts' own hairline. */
+const WELL = "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** A channel: interface traffic, indigo. Full strength while the strip is the focal part, at rest (40%) after. */
+const LANE_FOCAL =
+  "border-fig-indigo bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const LANE_REST =
+  "border-fig-indigo bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The best fit: ok (emerald), at full strength and raised, since it is the focal part once revealed. */
+const FIT_BEST = cn(
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]",
+  RAISED,
+);
+/** An option ruled out because it lacks a need: error (rose), at rest strength. */
+const FIT_LACKS =
+  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+
+/**
+ * The figure's focal part: an empty overlay with a 2.5 px outline in the secondary neutral, fig-generic (the strongest outline in
+ * the figure), raised with a soft glow. It takes no layout and holds no text.
+ */
+function FocalRing({ id, className }: { id: string; className: string }) {
+  return (
+    <span
+      aria-hidden
+      data-fig-focus={id}
+      className={cn(
+        "pointer-events-none absolute border-[2.5px] border-fig-generic shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]",
+        className,
+      )}
+    />
+  );
+}
+
+/** Tells the explorer that the prediction was revealed (draws nothing), so the focal ring can move to the best fit. */
+function RevealSignal({ onReveal }: { onReveal: (revealed: boolean) => void }) {
+  useEffect(() => {
+    onReveal(true);
+    return () => onReveal(false);
+  }, [onReveal]);
+  return null;
+}
+
+/** Support chips: yes is a match (emerald), no is logic 0 (slate); optional and limited have no protected hue. */
 const supportTone: Record<Support, string> = {
-  yes: "border-emerald-500/60 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200",
-  no: "border-slate-400/60 bg-slate-500/10 text-slate-700 dark:text-slate-200",
-  optional: "border-amber-500/60 bg-amber-500/10 text-amber-900 dark:text-amber-100",
-  limited: "border-amber-500/60 bg-amber-500/10 text-amber-900 dark:text-amber-100",
-  "n/a": "border-dashed border-slate-400/60 text-muted-foreground",
+  yes: "border-fig-emerald bg-fig-emerald-fill text-fig-emerald-text",
+  no: "border-fig-slate bg-fig-slate-fill text-fig-slate-text",
+  optional: "border-border bg-card text-foreground",
+  limited: "border-border bg-card text-foreground",
+  "n/a": "border-dashed border-fig-slate text-muted-foreground",
 };
 
 function SupportBadge({ support, compact = false }: { support: Support; compact?: boolean }) {
@@ -49,9 +106,10 @@ function SupportBadge({ support, compact = false }: { support: Support; compact?
   );
 }
 
-function LaneStrip({ protocol }: { protocol: AmbaProtocol }) {
+function LaneStrip({ protocol, focal }: { protocol: AmbaProtocol; focal: boolean }) {
   return (
-    <div>
+    <div className="relative">
+      {focal ? <FocalRing id="channel-strip" className="-inset-2 rounded-xl" /> : null}
       <p className="text-label text-muted-foreground">Channels and phases, initiator view</p>
       <ul className="mt-2 flex flex-wrap gap-2" aria-label={`${protocol.name} channels and phases`}>
         {protocol.lanes.map((lane) => (
@@ -59,16 +117,16 @@ function LaneStrip({ protocol }: { protocol: AmbaProtocol }) {
             key={lane.name}
             className={cn(
               "min-w-0 rounded-lg border px-2.5 py-1.5 text-xs",
-              lane.dir === "out"
-                ? "border-sky-500/60 bg-sky-500/10 text-sky-900 dark:text-sky-100"
-                : "border-dashed border-violet-500/60 bg-violet-500/10 text-violet-900 dark:text-violet-100",
+              focal ? LANE_FOCAL : LANE_REST,
+              "text-fig-indigo-text",
+              lane.dir === "in" && "border-dashed",
             )}
           >
             <span className="font-mono font-semibold [font-variant-ligatures:none]">
               {lane.dir === "out" ? `${lane.name} →` : `← ${lane.name}`}
             </span>
             <span className="sr-only">{lane.dir === "out" ? ", initiator to completer: " : ", towards the initiator: "}</span>
-            <span className="ml-1.5 text-muted-foreground">{lane.carries}</span>
+            <span className="ml-1.5 text-foreground/80">{lane.carries}</span>
           </li>
         ))}
       </ul>
@@ -76,9 +134,9 @@ function LaneStrip({ protocol }: { protocol: AmbaProtocol }) {
   );
 }
 
-function ProtocolCard({ protocol }: { protocol: AmbaProtocol }) {
+function ProtocolCard({ protocol, focal }: { protocol: AmbaProtocol; focal: boolean }) {
   return (
-    <article className="space-y-4 rounded-xl border border-border bg-card p-3 sm:p-4" aria-label={`${protocol.name} profile`}>
+    <article className={cn("space-y-4 rounded-xl border p-3 sm:p-4", READOUT)} aria-label={`${protocol.name} profile`}>
       <header>
         <h4 className="text-base font-semibold text-foreground">
           {protocol.name} <span className="font-normal text-muted-foreground">· {protocol.fullName}</span>
@@ -87,9 +145,9 @@ function ProtocolCard({ protocol }: { protocol: AmbaProtocol }) {
         <p className="mt-2 text-sm text-foreground">{protocol.summary}</p>
       </header>
 
-      <LaneStrip protocol={protocol} />
+      <LaneStrip protocol={protocol} focal={focal} />
 
-      <dl className="divide-y divide-border/60 rounded-lg border border-border/60">
+      <dl className={cn("divide-y divide-border rounded-lg border", WELL)}>
         {FACT_KEYS.map((key) => {
           const fact = protocol.facts[key];
           return (
@@ -111,7 +169,7 @@ function ProtocolCard({ protocol }: { protocol: AmbaProtocol }) {
         <span className="font-semibold">Typical use</span> <span className="text-xs text-muted-foreground">(engineering practice, not spec text)</span>: {protocol.typicalUse}
       </p>
       {protocol.caveat ? (
-        <p className="rounded-lg border border-amber-500/40 bg-amber-500/[0.06] p-3 text-sm text-foreground">
+        <p className={cn("rounded-lg border p-3 text-sm text-foreground", WELL)}>
           <span className="font-semibold">Note: </span>
           {protocol.caveat}
         </p>
@@ -123,7 +181,7 @@ function ProtocolCard({ protocol }: { protocol: AmbaProtocol }) {
 function CompareTable() {
   const keys = FACT_KEYS.filter((k) => k !== "channels");
   return (
-    <details className="rounded-xl border border-border bg-card p-3">
+    <details className={cn("rounded-xl border p-3", READOUT)}>
       <summary className="cursor-pointer text-sm font-semibold text-foreground">Compare all {AMBA_PROTOCOLS.length} protocols side by side</summary>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse text-xs">
@@ -142,7 +200,7 @@ function CompareTable() {
           </thead>
           <tbody>
             {keys.map((key) => (
-              <tr key={key} className="border-t border-border/60">
+              <tr key={key} className="border-t border-border">
                 <th scope="row" className="p-2 text-left font-medium text-foreground">
                   {FACT_LABELS[key]}
                 </th>
@@ -163,10 +221,19 @@ function capabilityList(items: Capability[]): string {
   return items.map((c) => CAPABILITY_LABELS[c]).join("; ");
 }
 
-function FitResults({ scenario, onOpen }: { scenario: FitScenario; onOpen: (id: AmbaProtocolId) => void }) {
+function FitResults({
+  scenario,
+  onOpen,
+  onReveal,
+}: {
+  scenario: FitScenario;
+  onOpen: (id: AmbaProtocolId) => void;
+  onReveal: (revealed: boolean) => void;
+}) {
   const best = bestFit(scenario);
   return (
     <div className="space-y-3" aria-live="polite">
+      <RevealSignal onReveal={onReveal} />
       <p className="text-sm text-foreground">
         <span className="font-semibold">Why: </span>
         {scenario.why}
@@ -184,23 +251,24 @@ function FitResults({ scenario, onOpen }: { scenario: FitScenario; onOpen: (id: 
             <li
               key={option.protocol}
               className={cn(
-                "flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm",
-                isBest ? "border-emerald-500/60 bg-emerald-500/10" : fit.missing.length > 0 ? "border-rose-500/50 bg-rose-500/[0.06]" : "border-amber-500/50 bg-amber-500/[0.06]",
+                "relative flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm",
+                isBest ? FIT_BEST : fit.missing.length > 0 ? FIT_LACKS : READOUT,
               )}
             >
+              {isBest ? <FocalRing id="best-fit" className="-inset-1 rounded-xl" /> : null}
               <p className="font-semibold text-foreground">{protocol.name}</p>
               {isBest ? (
-                <p className="text-emerald-800 dark:text-emerald-200">
+                <p className="text-fig-emerald-text">
                   <span aria-hidden>✓ </span>Best fit: has everything the block needs and nothing it would waste.
                 </p>
               ) : null}
               {fit.missing.length > 0 ? (
-                <p className="text-rose-800 dark:text-rose-200">
+                <p className="text-fig-rose-text">
                   <span aria-hidden>✕ </span>Lacks: {capabilityList(fit.missing)}.
                 </p>
               ) : null}
               {!isBest && fit.missing.length === 0 ? (
-                <p className="text-amber-900 dark:text-amber-100">
+                <p className="text-foreground">
                   <span aria-hidden>◐ </span>Works, but pays for: {capabilityList(fit.extras)}.
                 </p>
               ) : null}
@@ -225,6 +293,7 @@ export function AmbaFamilyExplorer() {
   const protocol = getProtocol(protocolId);
   const scenario = getFitScenario(scenarioId);
   const best = bestFit(scenario);
+  const [revealed, setRevealed] = useState(false);
 
   const predictionOptions: PredictionOption[] = scenario.options.map((option) => {
     const p = getProtocol(option.protocol);
@@ -249,6 +318,7 @@ export function AmbaFamilyExplorer() {
         summary="Pick a protocol to see its channels and capabilities, each with the spec section it comes from. Then predict which protocol fits a real block."
         fidelity="model"
         assumptions={AMBA_FAMILY_ASSUMPTIONS}
+        className="fig-panel"
       >
         <div className="space-y-3">
           <SegmentedControl
@@ -257,7 +327,7 @@ export function AmbaFamilyExplorer() {
             value={protocolId}
             onChange={setProtocolId}
           />
-          <ProtocolCard protocol={protocol} />
+          <ProtocolCard protocol={protocol} focal={!revealed} />
           <CompareTable />
         </div>
 
@@ -272,9 +342,9 @@ export function AmbaFamilyExplorer() {
             value={scenarioId}
             onChange={setScenarioId}
           />
-          <p className="rounded-lg border border-border/60 bg-muted/20 p-3 text-sm text-foreground">{scenario.block}</p>
+          <p className={cn("rounded-lg border p-3 text-sm text-foreground", WELL)}>{scenario.block}</p>
           <PredictionPrompt question="Which protocol fits this block best?" options={predictionOptions} resetKey={scenario.id}>
-            <FitResults scenario={scenario} onOpen={setProtocolId} />
+            <FitResults scenario={scenario} onOpen={setProtocolId} onReveal={setRevealed} />
           </PredictionPrompt>
         </div>
       </VisualFrame>
