@@ -144,3 +144,20 @@ http://127.0.0.1:3210 --only 'BindDirectiveVisualizer@346'`. This was an unmodif
 - I did not capture base heights for the clash and wrong-answer states (see Heights).
 - At 1440 the prediction option labels (`tb_top.dut.u_slave_0.chk_ins…`) are cut at their card's right edge, as at
   the base. That is the kit `PredictionPrompt`'s layout, and I left it unchanged (S8).
+
+## Closing stage
+
+No source change (rest-and-rings job).
+
+- **Leftover `data-fig-wrap`.** There is none in this file (`grep data-fig-wrap` finds nothing). The attribute the
+  review noted (finding 32) was in `GenerateElaborationVisualizer.tsx`, and it was removed there (`333146f7`).
+- **The ring after the reveal goes round the whole hierarchy well, not the bound `chk_inst` chip (finding 11).** Left
+  as the brief says, and recorded here for a later pass.
+
+Words and behaviour: the same jsdom comparison as the other two components, batch head against the current file, default
+and revealed: identical (the file is unchanged). Unit tests `BindDirectiveVisualizer.test.tsx` pass. No new captures:
+the file has not changed since its AFTER captures.
+
+Gate, an unmodified run: `node scripts/figure-gates.cjs content/curriculum/T2_Intermediate/I-SV-4C_Checkers/index.mdx
+--base ed12fb19… --url http://127.0.0.1:3210 --only 'BindDirectiveVisualizer@346'`: `PASS — every required gate passed`
+(G5 84 texts min 6.09:1, 48 marks min 4.22:1). REVIEW G14 "No drawing isolated", 1440 both themes: accepted (D2).

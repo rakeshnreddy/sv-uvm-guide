@@ -116,3 +116,48 @@ From an unmodified run after the last edit, `--base ed12fb1925789a24524105cd382c
 - Kit requests: `PredictionPrompt` still paints its card, chosen and revealed options with literal amber, emerald and
   rose (S8); `SegmentedControl` keeps its own pill look.
 - The ACE-with-DMA state has no base capture; its heights are reported after only.
+
+## Closing stage
+
+Commit `b132bdec` (only `src/components/visualizers/AmbaFamilyExplorer.tsx`). Rulings D7 and the closing brief
+(rest-and-rings job).
+
+- **Resting parts rest in full (S3, review finding 7).** After the reveal the channel chips rest with the indigo rim at
+  70% and their name and description in `text-muted-foreground` (they were indigo text and foreground at 80%). The
+  "Lacks" cards rest with the rose rim at 70% and the protocol name in `text-muted-foreground`; the "Works, but pays
+  for" line of a neutral card is `text-muted-foreground` too. Bodies stay at 40%. 70% is the lowest that keeps the 3:1
+  mark floor in light (computed 3.51:1 indigo, 3.31:1 rose; I took 70% rather than 50% after the 50% amber rim in
+  GenerateElaborationVisualizer failed G5). The "Lacks" line keeps its rose text: that line is the error, and muting it
+  would drop the meaning. In the DMA engine state, three rose lines are still the strongest text after the best fit.
+- **Rings clear their neighbours (S16, finding 8).** Channel strip ring from `-inset-2` to `-inset-1.5`: at 390 it now
+  sits about 6 px from the profile card's inner edge (was about 4) and about 10 px above the facts well (was about 8).
+  Best-fit ring: it stood 4 px out in an 8 px grid gap. I first put it on the card's edge (`inset-0`), then moved it
+  3 px out (`-inset-[3px]`) so it does not cover the emerald rim (the same G5 problem as GenerateElaborationVisualizer),
+  and widened the fit grid from `gap-2` to `gap-3` (12 px). Measured in the DMA engine state, ring box to the nearest
+  card: 10 px at 390 and 1440, both themes. No negative margins. The revealed grid grows by 4 px per gap; the default
+  state is unchanged.
+
+Words and behaviour: a jsdom comparison of the batch-head file (`cbe555ac`) against the new file (class, style and
+`data-fig-*` removed, empty `aria-hidden` ring spans dropped) over 23 states (four predictions locked, each followed by
+"Show the … profile"; ACE picked, another block, reveal without predicting, comparison opened): identical. Scratch
+script, not committed. Unit tests `AmbaFamilyExplorer.test.tsx`, `amba-curriculum-content.spec.ts` and
+`a11y-phase0.test.tsx` pass; eslint is clean on the file; `npx tsc --noEmit -p .` exits 0.
+
+Heights (default state, from the capture index): 390 dark and light 2842, 1440 dark and light 1908; reserved 2842 and
+1908. Difference 0.
+
+Gate, an unmodified run after the last edit: `node scripts/figure-gates.cjs
+content/curriculum/T3_Advanced/B-AMBA-1_Protocol_Families_and_Tradeoffs/index.mdx --base ed12fb19… --url
+http://127.0.0.1:3210 --only 'AmbaFamilyExplorer@633'`: `PASS — every required gate passed` (G2 0 differences; G5 488
+texts min 4.78:1, 412 marks min 3.29:1; G17 16 views, 0 findings). REVIEW G14 "No drawing isolated", 1440 both themes:
+accepted (D2). The gate's revealed state is the UART block, which has no "Lacks" card; the rose rim at 70% is checked
+by calculation, not by the gate.
+
+Captures after the last edit: `test-results/design-previews/batch-7/AmbaFamilyExplorer/close/` (44 captures, 0 errors)
+and `close/extra/dma-revealed-{390,1440}-{light,dark}.png` (DMA engine revealed, from a scratch Playwright script), not
+committed. Looked at: UART revealed at 1440 light (whole figure), the channel strip at 390 dark and light (default), and
+DMA engine revealed at 1440 light and dark and 390 light and dark. The best-fit card is the one lit card in both themes;
+the resting chips read quieter.
+
+Left for a later pass (per D7): comparison table cut at 1440 (finding 9), the grey profile card and compare bar in light
+(finding 10), the 20 px summary (25).

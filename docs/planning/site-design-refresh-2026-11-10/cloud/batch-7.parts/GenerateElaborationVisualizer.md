@@ -120,3 +120,46 @@ last edit.
   request).
 - The NUM_CH stepper buttons are `h-9 w-9` (36 px), as at the base; they never had `min-h-10`, and I did not change
   control sizes.
+
+## Closing stage
+
+Commit `333146f7` (only `src/components/visuals/GenerateElaborationVisualizer.tsx`). Rulings D7 and the closing brief
+(rest-and-rings job).
+
+- **Resting parts rest in full (S3, review finding 6).** A resting path chip now has the amber rim at 80% and its path
+  in `text-muted-foreground`; the body stays at 40%. The focal chip keeps the full rim and `text-foreground`. I tried
+  the rim at 50% first: G5 failed it in light at 2.03:1 (mark floor 3:1). 80% is the lowest that keeps 3:1 in light
+  (computed 3.26:1; the gate measured 3.27:1). So in light the resting rims are still visibly amber; the rest reads
+  through the 40% body and the secondary text colour, and the asked chip is the only one with the dark text, the full
+  body, the raised shadow and the ring.
+- **Ring clears its neighbours (S16, finding 31).** First try: ring on the chip's edge (`-inset-px`). G5 then read the
+  focal chip's own amber rim under the ring at 1.00:1, so I dropped it. Final: the ring stands 3 px out
+  (`-inset-[3px]`), clear of the rim, and the list spacing goes from `space-y-1.5` to `space-y-2.5` (6 px to 10 px), so
+  the ring keeps a 7 px band to the chips above and below (was about 2 px). No negative margins. This grows the
+  revealed list by 4 px per gap; the default state is unchanged.
+- **Leftover `data-fig-wrap=""` (finding 32).** Removed from the CodeTrace wrapper. Nothing changes on the page.
+- **Fresh AFTER captures.** Taken after the last edit, all states the capture tool reaches (36 captures, 0 errors), with
+  compare sheets against `before/`: `test-results/design-previews/batch-7/GenerateElaborationVisualizer/close/`
+  (not committed).
+
+Words and behaviour: a jsdom comparison of the batch-head file (`cbe555ac`) against the new file, class, style and
+`data-fig-*` removed and empty `aria-hidden` ring spans dropped, over 22 states (each of the four predictions locked,
+reveal without predicting after a channel change, both checkboxes then reveal, the runtime view): identical. Scratch
+script, not committed. Unit tests `GenerateElaborationVisualizer.test.tsx` and `a11y-phase0.test.tsx` pass; eslint is
+clean on the file; `npx tsc --noEmit -p .` exits 0.
+
+Heights (default state, from the capture index): 390 dark and light 1229, 1440 dark and light 859; reserved 1229 and
+859. Difference 0.
+
+Gate, an unmodified run after the last edit: `node scripts/figure-gates.cjs
+content/curriculum/T2_Intermediate/I-SV-6_Compiler_Directives_and_Generates/index.mdx --base ed12fb19… --url
+http://127.0.0.1:3210 --only 'GenerateElaborationVisualizer@438'`: `PASS — every required gate passed` (G2 0
+differences; G5 60 texts min 5.71:1, 12 marks min 3.27:1; G17 16 views, 0 findings). REVIEW G14 "No drawing isolated",
+1440 both themes: accepted (D2).
+
+Looked at: the revealed state (lock in prediction, `if (EN_COV)` first) at 1440 light and dark and 390 light, before and
+after the spacing fix, and crops of the elaborated hierarchy. The ring has a clear band on both sides; resting chips
+read quieter than the asked chip in both themes. 390 dark was measured by the gate, not viewed.
+
+Left for a later pass (per D7): kit `PredictionPrompt` layout (finding 12), keyboard focus at the channel minimum (22),
+20 px checkbox rows (24).
