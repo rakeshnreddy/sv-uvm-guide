@@ -139,3 +139,38 @@ From unmodified runs after the last edit, `--base ed12fb1925789a24524105cd382ce2
 - The gate does not reach the Debug state; the Debug ring was checked on the captures only.
 - Tests: `tests/components/RALPredictorVisualizer.test.tsx`, `tests/lib/block-diagram-overlap.test.ts`,
   `tests/components/a11y-phase0.test.tsx` 38 passed; eslint clean; tsc no errors.
+
+### Closing stage
+
+Commit `bc7b5c09`, only `src/components/visuals/RALPredictorVisualizer.tsx`. Ruling D7 (review 4) applied; D4 (the kit
+`BlockDiagram` at 390, F1) left as ruled, no change.
+
+- **The ring moves to the rerun verdict.** In Debug, once a fix is chosen (the rerun verdict shows), the focal ring
+  leaves the `connect_phase` code and stands around the verdict box (`data-fig-focus="rerun-verdict"`), 5 px outside
+  it so it is not read as the verdict's own rose or emerald border. Before a fix is chosen it stays on the code. The
+  same `FocalRing`; its `onScreen` prop is renamed `outset` (it now serves the verdict too). The verdict sits in a new
+  `relative` wrapper that took its `mt-3`; the `aria-live` box, its words and classes are otherwise unchanged. The
+  kit `PredictionPrompt` reveal is not involved here, so the ring follows the fix state directly, not a `RevealSignal`.
+- Proof: the earlier jsdom walk (scratch) with the batch-head file as base: 1,600 steps, 254 distinct states, 0
+  differences, 0 focus differences; 47 of the steps had the verdict ring. A planted extra space in "Review: " was
+  caught.
+
+Heights: default 2004 (390) and 1339 (1440) on both embeds and both themes, equal to the reserved heights. Debug
+(index route): start 1613 / 1072, culprit found 2005 / 1340, fix rejected 2279 / 1494, fix accepted 2279 / 1474,
+the same as the batch's measurements.
+
+Ring position (Debug): rejected fix 390 ring 697-969 around verdict 702-964; 1440 683-835 around 688-830. Ring
+clears the last fix card above by about 7 px and stays inside the panel at 390.
+
+Gates, unmodified runs after the last edit, `--base ed12fb1925789a24524105cd382ce24e9d9eb744`:
+
+- `explicit-vs-implicit.mdx --only RALPredictorVisualizer@237`: `PASS — every required gate passed` (G5 294 texts min
+  4.89:1, 78 marks min 3.75:1; G17 16 views 0 findings; NOTE G7 19 existing palette classes on untouched lines).
+- `index.mdx --only RALPredictorVisualizer@649`: `PASS — every required gate passed` (same figures).
+- The gate does not reach Debug; the moved ring was checked on the captures.
+
+Looked at (`test-results/design-previews/batch-7/RALPredictorVisualizer/close/`, not committed): Debug with a rejected
+fix at 390 light (verdict crop and the frame), with the accepted fix at 1440 dark (whole frame; the site's sticky header
+is painted over the middle by the screenshot method). Captured but not opened: the other theme/width pairs. Tests
+`tests/components/RALPredictorVisualizer.test.tsx`, `tests/lib/block-diagram-overlap.test.ts`,
+`tests/components/a11y-phase0.test.tsx` pass; eslint clean; `npx tsc --noEmit -p .` rc 0.

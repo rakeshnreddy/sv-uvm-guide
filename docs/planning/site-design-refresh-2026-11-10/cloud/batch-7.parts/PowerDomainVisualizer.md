@@ -135,3 +135,58 @@ These are unmodified runs after the last edit, with `--base ed12fb1925789a245241
   instead ("Power off before isolation", step 2). The same script's first attempt to pick "Release isolation before
   restore" did not take: the capture shows the default preset. I did not retry it.
 - The amber prediction card, the Predict chip and the playback controls are kit parts and keep their look.
+
+### Closing stage
+
+Commit `78b9cd5a`, only `src/components/curriculum/interactives/visuals/PowerDomainVisualizer.tsx`. Rulings applied: D7
+(rest in full, ring strongest, the 390 operated height); D1 (G14 recorded, not chased).
+
+- **Resting parts rest in full, border included (S3, review 14).** `ctx`, `scratch` (while not X) and `RET` keep violet
+  only in their 40% body; their outline is now the neutral part edge (`stroke-fig-generic`), not full violet. A 40%
+  violet outline was tried first: G5 measured it at 1.90:1 (12 marks under 3:1), so the neutral edge was used. Only the
+  focal cell and parts in a state (X rose, ISO cyan while it clamps) keep a hue outline.
+- **The ring is the strongest outline (S11, review 28).** The focal ring is now 3 units in the foreground colour and
+  the `top_cpu_out` cell's own outline 2 units (was ring 2, cell 2.5).
+- **No role tint under the X hatch (review 29).** An X part (`ctx`, `scratch`, the focal cell) now has the rose hatch
+  over neutral glass (the quiet gradient), not over its violet or indigo body.
+- **The 390 operated-state height (D7).** Cause: the batch's recomposed schematic (viewBox 300 x 336, stacked) was
+  taller than the base's (360 x 210); measured on the live site the base schematic renders 300 x 175 at 390. The
+  restyle caused it, so the schematic was recomposed again at 300 x 176: the switch and PD_CPU (ctx, scratch, RET) on
+  top, then the isolation cell and PD_TOP side by side, the value flowing down out of ctx and across into PD_TOP. Text
+  stays 11.5 units (G6: 0 phone samples under 11 px). Every `<text>` keeps its words, condition and DOM order.
+  Review 27 (tablet height) goes with it: the drawing keeps the base's proportion.
+- **Focal ring clears its neighbours (S16).** Ring outer edge about 6 units from the PD_TOP well, 8 from
+  `top_cpu_out` below and from "✕ X reached PD_TOP"; checked on the captures.
+
+Proof: the earlier jsdom walk (scratch, not committed) with the batch-head file (`git show HEAD:`, `cbe555ac`) as base:
+1,200 steps, 219 distinct states, 0 differences; the planted change ("always-on (VDD)") gave 966.
+
+Heights (scratch Playwright, same script on the live base site and on the worktree, frame height in CSS px; both
+embeds and both themes give the same numbers):
+
+| State | 390 base | 390 after | 1440 base | 1440 after |
+|---|---|---|---|---|
+| default (reserved 1109 / 712) | 1109 | 1109 | 712 | 712 |
+| clean preset, locked in, step 0 | 4109.3 | 4112.3 | 3025 | 3025 |
+| clean preset, step 2 (save) | 4109.3 | 4112.3 | 3025 | 3025 |
+| clean preset, last step | 4083.9 | 4086.9 | 3025 | 3025 |
+| power off before isolation, step 2 | 4205.2 | 4208.2 | 3045 | 3045 |
+| schematic | 300 x 175 | 300 x 176 | 350 x 204.2 | 348 x 204.2 |
+
+At 390 every operated state is now +3 px over the base (was +163): 1 px of drawing and the 2 px border of the opaque
+screen the batch added.
+
+Gates, unmodified runs after the last edit, `--base ed12fb1925789a24524105cd382ce24e9d9eb744`:
+
+- `I-SV-8 index.mdx --only PowerDomainVisualizer@302`: `FAIL — 1 of 11 gates failed`: G14 "first drawing pixels 0.00%"
+  at 1440 (the kit `CycleWaveform`, ruled D1). G5 200 texts min 6.01:1, 108 marks min 4.02:1, 0 below floor; G6, G12
+  and G17 pass. Kit notes as before (G5 `CycleWaveform` grid lines, `stroke-border/70`).
+- `E-PWR-1 index.mdx --only PowerDomainVisualizer@169`: the same result and figures.
+
+Looked at (in `test-results/design-previews/batch-7/PowerDomainVisualizer/close/`, not committed; base images in
+`close/base/`): the schematic at 390 dark and light with X reaching PD_TOP, 390 light at the save step, 1440 dark at the
+last step, and the whole frame at 390 dark at step 0. Unit tests `tests/components/visuals/PowerDomainVisualizer.test.tsx`
+pass (with the RAL and a11y tests, 43 of 43); eslint clean; `npx tsc --noEmit -p .` rc 0.
+
+Left (later pass, per D7): the very short switch stub between its label and PD_CPU (6 units; the open dash shows as a
+dot); "◆ save / restore" amber (13); the 900 px of bare panel under the schematic at 1440 (16, base layout).
