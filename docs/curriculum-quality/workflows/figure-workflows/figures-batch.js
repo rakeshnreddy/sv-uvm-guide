@@ -12,11 +12,13 @@ export const meta = {
 }
 
 // Token ceiling (owner rule: every unattended workflow has one). args.ceiling counts output tokens of this turn
-// (budget.spent()); past it every agent call except the wrap throws, so the run stops at the next agent.
+// spent by this run (budget.spent() counts the whole turn, so it is measured from the run's start); past it every
+// agent call except the wrap throws, so the run stops at the next agent.
 const CEILING = args.ceiling || 0
+const SPENT_AT_START = budget.spent()
 const capped = (prompt, opts) => {
-  if (CEILING && opts && opts.label !== 'wrap' && budget.spent() > CEILING) {
-    log(`token ceiling ${CEILING} reached at ${budget.spent()}: stopping before ${opts.label}`)
+  if (CEILING && opts && opts.label !== 'wrap' && budget.spent() - SPENT_AT_START > CEILING) {
+    log(`token ceiling ${CEILING} reached at ${budget.spent() - SPENT_AT_START}: stopping before ${opts.label}`)
     throw new Error('token ceiling reached')
   }
   return agent(prompt, opts)
