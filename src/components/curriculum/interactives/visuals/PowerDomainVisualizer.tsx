@@ -87,78 +87,163 @@ function predictionOptions(run: PowerRun): PredictionOption[] {
   });
 }
 
-/** Schematic of the two domains at one step. Text carries every state; colour only reinforces it. */
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14)
+// The point of both lessons is the step at which the always-on side first sees X, so the focal part is the value
+// PD_TOP receives (top_cpu_out). Everything that can sit on the amber prediction card is opaque (bg-card under its tint).
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A readout (the narration, the assertion list): opaque neutral glass with its rim and soft shadow. */
+const READOUT = cn("border-border bg-card", QUIET_BODY, AT_REST);
+/** A chip of the sequence under test: opaque neutral glass. */
+const SEQUENCE_CHIP = cn("border-border bg-card", QUIET_BODY);
+/** The outcome at rest: emerald for a clean end (ok), rose for a fault (error). Opaque; its text stays the foreground. */
+const VERDICT_OK =
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] text-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const VERDICT_BAD =
+  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] text-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+
+type Box = { x: number; y: number; w: number; h: number; rx: number };
+
+/** One drawn object: shadow (or raised shadow and glow), the body gradient, the outline and the lit rim. */
+function ObjectBox({ box, gradient, stroke, x, strokeWidth = 1.5, rimId }: { box: Box; gradient: string; stroke: string; x?: string; strokeWidth?: number; rimId: string }) {
+  const { x: bx, y, w, h, rx } = box;
+  return (
+    <>
+      <rect x={bx} y={y} width={w} height={h} rx={rx} className="fill-card" stroke="none" />
+      <rect x={bx} y={y} width={w} height={h} rx={rx} fill={`url(#${gradient})`} stroke="none" className="fig-fx" aria-hidden="true" />
+      {x ? <rect x={bx} y={y} width={w} height={h} rx={rx} fill={x} stroke="none" /> : null}
+      <rect x={bx} y={y} width={w} height={h} rx={rx} fill="none" className={stroke} strokeWidth={strokeWidth} />
+      <rect x={bx + 1} y={y + 1} width={w - 2} height={h - 2} rx={Math.max(0, rx - 0.8)} fill="none" stroke={`url(#${rimId})`} strokeWidth={1} className="fig-fx" aria-hidden="true" />
+    </>
+  );
+}
+
+/**
+ * Schematic of the two domains at one step, stacked in the order the value flows: the switch, PD_CPU, the isolation
+ * cell, then PD_TOP. Text carries every state; colour only reinforces it. Drawn 300 units wide, so its smallest text
+ * (11.5 units) stays at 11 px or more at 390.
+ */
 function PowerDiagram({ snap }: { snap: PowerSnapshot }) {
-  const id = useId();
+  const id = useId().replace(/:/g, "");
   const off = !snap.supplyOn;
   const xFill = `url(#${id}-x)`;
-  const wire = (v: PowerValue) => (v === "X" ? "stroke-rose-500" : "stroke-cyan-600 dark:stroke-cyan-400");
+  const wire = (v: PowerValue) => (v === "X" ? "stroke-fig-rose" : "stroke-fig-indigo");
+  const topX = snap.topSees === "X";
+  // Geometry (viewBox units)
+  const scratchBox: Box = { x: 18, y: 99, w: 84, h: 26, rx: 3 };
+  const ctxBox: Box = { x: 18, y: 149, w: 84, h: 26, rx: 3 };
+  const retBox: Box = { x: 160, y: 134, w: 120, h: 44, rx: 3 };
+  const isoBox: Box = { x: 30, y: 196, w: 60, h: 44, rx: 3 };
+  const topBox: Box = { x: 18, y: 270, w: 84, h: 28, rx: 4 };
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <svg
-        viewBox="0 0 360 210"
+        viewBox="0 0 300 336"
         className="block h-auto w-full min-w-[300px]"
         role="img"
         aria-label={`Step ${snap.step}: VDD_CPU ${off ? "off" : "on"}, isolation ${snap.isoEn ? "clamping to 0" : "passing"}, ctx ${hex(snap.ctx)}, retention ${hex(snap.retained)}, PD_TOP sees ${hex(snap.topSees)}`}
       >
         <defs>
           <pattern id={`${id}-x`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" fill="rgba(244,63,94,0.12)" />
-            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(244,63,94,0.7)" strokeWidth="2" />
+            <rect width="6" height="6" className="fill-fig-rose-fill" />
+            <line x1="0" y1="0" x2="0" y2="6" className="stroke-fig-rose" strokeWidth="2" />
           </pattern>
+          <linearGradient id={`${id}-design`} x2="0" y2="1" className="text-fig-violet-body fig-grad-rest">
+            <stop className="fig-stop-top" />
+            <stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id={`${id}-value`} x2="0" y2="1" className="text-fig-indigo-body">
+            <stop className="fig-stop-top" />
+            <stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id={`${id}-active`} x2="0" y2="1" className="text-fig-cyan-body">
+            <stop className="fig-stop-top" />
+            <stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id={`${id}-quiet`} x2="0" y2="1" className="fig-grad-quiet">
+            <stop className="fig-stop-top" />
+            <stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" />
+            <stop offset="0.7" className="fig-rim-end" />
+          </linearGradient>
+          <filter id={`${id}-shadow`} filterUnits="userSpaceOnUse" x={-20} y={-20} width={340} height={376}>
+            <feGaussianBlur stdDeviation="1.6" />
+          </filter>
+          <filter id={`${id}-raise`} filterUnits="userSpaceOnUse" x={-20} y={-20} width={340} height={376}>
+            <feGaussianBlur stdDeviation="3.5" />
+          </filter>
         </defs>
+
+        {/* The two domains are recessed wells; PD_CPU is dashed while its supply is off. */}
+        <rect x={6} y={252} width={288} height={78} rx={10} className="fig-well stroke-fig-generic" strokeWidth={1.5} />
+        <rect x={6} y={34} width={288} height={150} rx={10} className="fig-well stroke-fig-generic" strokeWidth={1.5} strokeDasharray={off ? "6 4" : undefined} />
+
+        {/* The boundary path: lit traces under the lines, painted before the parts so they stop at each part's edge. */}
+        <g className="fig-fx" aria-hidden="true">
+          <line x1={60} y1={175} x2={60} y2={196} className={cn("fig-trace", wire(snap.cpuOut))} strokeWidth={6} />
+          <line x1={60} y1={240} x2={60} y2={270} className={cn("fig-trace", wire(snap.topSees))} strokeWidth={6} />
+        </g>
+
+        {/* Shadows: every part at offset 3; the focal value raised (offset 7) with a glow in its own hue. */}
+        <g className="fig-fx fig-fx-blur" filter={`url(#${id}-shadow)`} aria-hidden="true">
+          {[scratchBox, ctxBox, retBox, isoBox].map((b, i) => (
+            <rect key={i} x={b.x + 1} y={b.y + 3} width={b.w - 2} height={b.h} rx={b.rx} className="fig-shadow" />
+          ))}
+        </g>
+        <g className="fig-fx fig-fx-blur" filter={`url(#${id}-raise)`} aria-hidden="true">
+          <rect x={topBox.x + 2} y={topBox.y + 7} width={topBox.w - 4} height={topBox.h} rx={topBox.rx} className="fig-shadow" />
+          <rect x={topBox.x - 2} y={topBox.y - 2} width={topBox.w + 4} height={topBox.h + 4} rx={topBox.rx + 2} className={cn("fig-glow", topX ? "fill-fig-rose" : "fill-fig-indigo")} />
+        </g>
+
         {/* PD_TOP */}
-        <rect x={6} y={30} width={130} height={150} rx={10} className="fill-emerald-500/5 stroke-emerald-600 dark:stroke-emerald-400" strokeWidth={1.5} />
-        <text x={16} y={50} className="fill-foreground text-[12px] font-semibold">PD_TOP</text>
-        <text x={16} y={65} className="fill-muted-foreground text-[10px]">always on (VDD)</text>
-        <text x={16} y={100} className="fill-muted-foreground text-[10px]">top_cpu_out</text>
-        <rect x={16} y={108} width={90} height={26} rx={4} fill={snap.topSees === "X" ? xFill : undefined} className={snap.topSees === "X" ? "stroke-rose-500" : "fill-background stroke-border"} />
-        <text x={61} y={125} textAnchor="middle" className="fill-foreground font-mono text-[12px] font-semibold">
+        <text x={282} y={274} textAnchor="end" className="fill-foreground text-[13px] font-semibold">PD_TOP</text>
+        <text x={282} y={291} textAnchor="end" className="fill-muted-foreground text-[11.5px]">always on (VDD)</text>
+        <text x={112} y={289} className="fill-muted-foreground text-[11.5px]">top_cpu_out</text>
+        <ObjectBox box={topBox} gradient={`${id}-value`} stroke={topX ? "stroke-fig-rose" : "stroke-fig-indigo"} x={topX ? xFill : undefined} strokeWidth={2.5} rimId={`${id}-rim`} />
+        <rect data-fig-focus="top-cpu-out" x={topBox.x - 4} y={topBox.y - 4} width={topBox.w + 8} height={topBox.h + 8} rx={topBox.rx + 3} fill="none" className="stroke-foreground" strokeWidth={2} />
+        <text x={60} y={289} textAnchor="middle" className="fill-foreground font-mono text-[13px] font-semibold">
           {hex(snap.topSees)}
         </text>
         {snap.topSees === "X" ? (
-          <text x={16} y={152} className="fill-rose-600 text-[10px] font-semibold dark:fill-rose-300">✕ X reached PD_TOP</text>
+          <text x={18} y={321} className="fill-fig-rose-text text-[11.5px] font-semibold">✕ X reached PD_TOP</text>
         ) : null}
 
-        {/* Isolation cell */}
-        <line x1={196} y1={121} x2={180} y2={121} className={wire(snap.cpuOut)} strokeWidth={2.5} />
-        <line x1={140} y1={121} x2={106} y2={121} className={wire(snap.topSees)} strokeWidth={2.5} />
-        <rect x={140} y={100} width={40} height={42} rx={3} className={snap.isoEn ? "fill-amber-500/20 stroke-amber-500" : "fill-background stroke-border"} strokeWidth={1.5} />
-        <text x={160} y={117} textAnchor="middle" className="fill-foreground text-[9px] font-bold">ISO</text>
-        <text x={160} y={131} textAnchor="middle" className="fill-foreground text-[8.5px]">{snap.isoEn ? "clamp 0" : "pass"}</text>
-        <text x={160} y={156} textAnchor="middle" className="fill-muted-foreground text-[9px]">iso_en={snap.isoEn}</text>
+        {/* Isolation cell: active (cyan) while it clamps, neutral glass while it passes. */}
+        <line x1={60} y1={175} x2={60} y2={196} className={wire(snap.cpuOut)} strokeWidth={2.5} />
+        <line x1={60} y1={240} x2={60} y2={266} className={wire(snap.topSees)} strokeWidth={2.5} />
+        <ObjectBox box={isoBox} gradient={snap.isoEn ? `${id}-active` : `${id}-quiet`} stroke={snap.isoEn ? "stroke-fig-cyan" : "stroke-fig-generic"} rimId={`${id}-rim`} />
+        <text x={60} y={214} textAnchor="middle" className="fill-foreground text-[11.5px] font-bold">ISO</text>
+        <text x={60} y={231} textAnchor="middle" className="fill-foreground text-[11.5px]">{snap.isoEn ? "clamp 0" : "pass"}</text>
+        <text x={100} y={222} className="fill-muted-foreground text-[11.5px]">iso_en={snap.isoEn}</text>
 
         {/* PD_CPU */}
-        <rect
-          x={196}
-          y={30}
-          width={158}
-          height={150}
-          rx={10}
-          className={off ? "fill-slate-500/10 stroke-slate-400" : "fill-sky-500/5 stroke-sky-600 dark:stroke-sky-400"}
-          strokeWidth={1.5}
-          strokeDasharray={off ? "6 4" : undefined}
-        />
-        <text x={206} y={50} className="fill-foreground text-[12px] font-semibold">PD_CPU</text>
-        <text x={206} y={65} className="fill-muted-foreground text-[10px]">VDD_CPU {off ? "OFF (corrupt)" : "ON"}</text>
-        <text x={206} y={92} className="fill-muted-foreground text-[10px]">ctx (retained)</text>
-        <rect x={206} y={98} width={68} height={24} rx={3} fill={snap.ctx === "X" ? xFill : undefined} className={snap.ctx === "X" ? "stroke-rose-500" : "fill-background stroke-violet-500/60"} />
-        <text x={240} y={114} textAnchor="middle" className="fill-foreground font-mono text-[11px] font-semibold">{hex(snap.ctx)}</text>
-        <text x={206} y={140} className="fill-muted-foreground text-[10px]">scratch</text>
-        <rect x={206} y={146} width={68} height={24} rx={3} fill={snap.scratch === "X" ? xFill : undefined} className={snap.scratch === "X" ? "stroke-rose-500" : "fill-background stroke-violet-500/60"} />
-        <text x={240} y={162} textAnchor="middle" className="fill-foreground font-mono text-[11px] font-semibold">{hex(snap.scratch)}</text>
-        {/* Retention element: always-on supply, drawn solid even when the domain is off */}
-        <rect x={280} y={98} width={70} height={46} rx={3} className="fill-background stroke-emerald-600 dark:stroke-emerald-400" strokeWidth={1.5} />
-        <text x={315} y={112} textAnchor="middle" className="fill-foreground text-[8.5px] font-bold">RET (VDD_LV)</text>
-        <text x={315} y={130} textAnchor="middle" className="fill-foreground font-mono text-[11px]">{hex(snap.retained)}</text>
-        {snap.save ? <text x={315} y={160} textAnchor="middle" className="fill-amber-600 text-[9px] font-bold dark:fill-amber-300">◆ save</text> : null}
-        {snap.restore ? <text x={315} y={160} textAnchor="middle" className="fill-amber-600 text-[9px] font-bold dark:fill-amber-300">◆ restore</text> : null}
+        <text x={18} y={54} className="fill-foreground text-[13px] font-semibold">PD_CPU</text>
+        <text x={18} y={71} className="fill-muted-foreground text-[11.5px]">VDD_CPU {off ? "OFF (corrupt)" : "ON"}</text>
+        <text x={18} y={143} className="fill-muted-foreground text-[11.5px]">ctx (retained)</text>
+        <ObjectBox box={ctxBox} gradient={`${id}-design`} stroke={snap.ctx === "X" ? "stroke-fig-rose" : "stroke-fig-violet"} x={snap.ctx === "X" ? xFill : undefined} rimId={`${id}-rim`} />
+        <text x={60} y={167} textAnchor="middle" className="fill-foreground font-mono text-[13px] font-semibold">{hex(snap.ctx)}</text>
+        <text x={18} y={93} className="fill-muted-foreground text-[11.5px]">scratch</text>
+        <ObjectBox box={scratchBox} gradient={`${id}-design`} stroke={snap.scratch === "X" ? "stroke-fig-rose" : "stroke-fig-violet"} x={snap.scratch === "X" ? xFill : undefined} rimId={`${id}-rim`} />
+        <text x={60} y={117} textAnchor="middle" className="fill-foreground font-mono text-[13px] font-semibold">{hex(snap.scratch)}</text>
+        {/* Retention element: a design register on the always-on supply, drawn solid even when the domain is off */}
+        <ObjectBox box={retBox} gradient={`${id}-design`} stroke="stroke-fig-violet" rimId={`${id}-rim`} />
+        <text x={220} y={152} textAnchor="middle" className="fill-foreground text-[11.5px] font-bold">RET (VDD_LV)</text>
+        <text x={220} y={170} textAnchor="middle" className="fill-foreground font-mono text-[13px]">{hex(snap.retained)}</text>
+        {snap.save ? <text x={220} y={125} textAnchor="middle" className="fill-fig-amber-text text-[11.5px] font-bold">◆ save</text> : null}
+        {snap.restore ? <text x={220} y={125} textAnchor="middle" className="fill-fig-amber-text text-[11.5px] font-bold">◆ restore</text> : null}
 
-        {/* Power switch */}
-        <text x={275} y={18} textAnchor="middle" className="fill-foreground text-[10px]">
+        {/* Power switch: closed is a logic 1 (cyan), open a dashed logic 0 (slate). */}
+        <text x={150} y={14} textAnchor="middle" className="fill-foreground text-[11.5px]">
           psw_cpu: {snap.pwrEn ? "closed (pwr_en=1)" : "open (pwr_en=0)"}
         </text>
-        <line x1={275} y1={22} x2={275} y2={30} className={off ? "stroke-slate-400" : "stroke-sky-600"} strokeWidth={2} strokeDasharray={off ? "2 3" : undefined} />
+        <line x1={150} y1={19} x2={150} y2={34} className={off ? "stroke-fig-slate" : "stroke-fig-cyan"} strokeWidth={2} strokeDasharray={off ? "2 3" : undefined} />
       </svg>
     </div>
   );
@@ -195,7 +280,7 @@ function SequenceView({ run, playbackKey }: { run: PowerRun; playbackKey: string
 
   return (
     <div className="space-y-4">
-      <p className={cn("rounded-lg border p-3 text-sm font-medium", run.outcome === "clean" ? "border-emerald-500/50 text-emerald-800 dark:text-emerald-200" : "border-rose-500/50 text-rose-800 dark:text-rose-200")} aria-live="polite">
+      <p className={cn("rounded-lg border p-3 text-sm font-medium", run.outcome === "clean" ? VERDICT_OK : VERDICT_BAD)} aria-live="polite">
         <span aria-hidden className="mr-1">{run.outcome === "clean" ? "✓" : "✕"}</span>
         {run.summary}
       </p>
@@ -203,7 +288,7 @@ function SequenceView({ run, playbackKey }: { run: PowerRun; playbackKey: string
       <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
         <div className="min-w-0 space-y-3">
           <PowerDiagram snap={snap} />
-          <div aria-live="polite" className="rounded-lg border border-border/70 bg-background/50 p-3 text-[15px]">
+          <div aria-live="polite" className={cn("rounded-lg border p-3 text-[15px]", READOUT)}>
             <p className="text-label text-muted-foreground">
               Step {snap.step} of {run.snapshots.length - 1}
               {snap.event ? ` · ${EVENT_LABELS[snap.event]}` : " · initial state"}
@@ -220,13 +305,13 @@ function SequenceView({ run, playbackKey }: { run: PowerRun; playbackKey: string
         </div>
         <div className="min-w-0 space-y-3">
           <CodeTrace label="power_intent.upf (illustrative)" lines={upf} activeKey={snap.upfKeys[snap.upfKeys.length - 1]} contextKeys={snap.upfKeys} />
-          <section aria-label="Power-aware assertions" className="rounded-lg border border-border/70 p-3 text-sm">
+          <section aria-label="Power-aware assertions" className={cn("rounded-lg border p-3 text-sm", READOUT)}>
             <p className="mb-1 text-label text-muted-foreground">Power-aware assertions (up to this step)</p>
             <ul className="space-y-1">
               {CHECK_IDS.map((id) => {
                 const fail = failingSoFar(id);
                 return (
-                  <li key={id} className={fail !== undefined ? "text-rose-700 dark:text-rose-300" : "text-foreground"}>
+                  <li key={id} className={fail !== undefined ? "text-fig-rose-text" : "text-foreground"}>
                     <span aria-hidden className="mr-1 font-bold">{fail !== undefined ? "✕" : "✓"}</span>
                     <code className="font-mono text-[12px] [font-variant-ligatures:none]">{CHECKS[id].sva}</code>
                     <span className="text-muted-foreground"> — {fail !== undefined ? `fails at step ${fail}` : "holds so far"}</span>
@@ -266,6 +351,7 @@ export const PowerDomainVisualizer: React.FC = () => {
       summary="Pick a PMU sequence, predict what the always-on domain sees, then step through it with the UPF command that governs each step."
       fidelity="model"
       assumptions={ASSUMPTIONS}
+      className="fig-panel"
     >
       <SegmentedControl
         label="PMU sequence"
@@ -279,7 +365,7 @@ export const PowerDomainVisualizer: React.FC = () => {
       <ol aria-label="Sequence under test" className="flex flex-wrap gap-2 text-xs">
         {events.length === 0 ? <li className="text-muted-foreground">No actions yet: add PMU actions below.</li> : null}
         {events.map((e, i) => (
-          <li key={`${e}-${i}`} className="rounded-full border border-border/70 bg-background/60 px-2.5 py-1 font-mono [font-variant-ligatures:none]">
+          <li key={`${e}-${i}`} className={cn("rounded-full border px-2.5 py-1 font-mono [font-variant-ligatures:none]", SEQUENCE_CHIP)}>
             {i + 1}. {EVENT_LABELS[e]}
           </li>
         ))}
