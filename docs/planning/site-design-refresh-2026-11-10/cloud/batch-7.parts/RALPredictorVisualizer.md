@@ -119,3 +119,23 @@ From unmodified runs after the last edit, `--base ed12fb1925789a24524105cd382ce2
   a phone layout for wide block diagrams.
 - The suspect buttons on the code screen keep literal palette classes (no code-screen token).
 - The Debug and broken-step states have no base capture; their heights are reported after only.
+
+### Review fixes
+
+- Fault (default focal ring on the code screen, light): the `env-wiring` ring (Experiment, before the reveal) and the
+  Debug `connect-phase` ring were `inset-0` overlays on the edge of the dark CodeTrace screen; in light the ring read as
+  the screen's own rim (G17 noted 2.81:1). `FocalRing` now takes `onScreen`: around a code screen the ring stands 5 px
+  outside it (`-inset-[5px] rounded-[16px]`, as in BindDirectiveVisualizer and GenerateElaborationVisualizer), on the
+  panel. Both code-screen rings use it; the diagram ring (`access-path`) is unchanged. No word, role, aria value or
+  behaviour changed; the ring takes no layout, so no height changed.
+- Looked at: default state of @237 at 390 and 1440, both themes (ring clear of the screen, not clipped at 390); default
+  and first operated states of @649 at 390 and 1440, both themes; the Debug state (scratch Playwright script, 390 and
+  1440, both themes): the ring sits in the 12 px grid gap beside the register table and clears it. Images in
+  `test-results/design-previews/batch-7/RALPredictorVisualizer/fix1/` (not committed).
+- Gates, `--base ed12fb1925789a24524105cd382ce24e9d9eb744`: `explicit-vs-implicit.mdx --only RALPredictorVisualizer@237`
+  and `index.mdx --only RALPredictorVisualizer@649` both `PASS — every required gate passed` (G5 min 4.89:1 text /
+  3.75:1 marks, G17 16 views 0 findings). The G17 2.81:1 focal-outline note is gone; the kit notes (G5, G6, G12 of the
+  kit BlockDiagram) and the G7 note of 19 existing palette classes remain as before.
+- The gate does not reach the Debug state; the Debug ring was checked on the captures only.
+- Tests: `tests/components/RALPredictorVisualizer.test.tsx`, `tests/lib/block-diagram-overlap.test.ts`,
+  `tests/components/a11y-phase0.test.tsx` 38 passed; eslint clean; tsc no errors.

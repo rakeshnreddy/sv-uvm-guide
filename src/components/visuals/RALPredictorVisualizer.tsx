@@ -72,12 +72,17 @@ const VERDICT_BAD =
  * The figure's focal part: an empty overlay with a 2.5 px outline in the secondary neutral (the strongest outline in the
  * figure), raised with a soft glow. It takes no layout and holds no text.
  */
-function FocalRing({ id }: { id: string }) {
+function FocalRing({ id, onScreen = false }: { id: string; onScreen?: boolean }) {
   return (
     <span
       aria-hidden
       data-fig-focus={id}
-      className="pointer-events-none absolute inset-0 rounded-xl border-[2.5px] border-fig-generic shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]"
+      className={cn(
+        "pointer-events-none absolute rounded-xl border-[2.5px] border-fig-generic shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]",
+        // Around the dark code screen (dark in both themes) the ring stands 5 px outside it, on the panel, so it reads in
+        // both themes and is not taken for the screen's own edge.
+        onScreen ? "-inset-[5px] rounded-[16px]" : "inset-0",
+      )}
     />
   );
 }
@@ -318,7 +323,7 @@ function PathExperiment() {
 
       <div className="relative">
         <CodeTrace label="Generated env wiring" lines={envCode(env)} />
-        {revealed ? null : <FocalRing id="env-wiring" />}
+        {revealed ? null : <FocalRing id="env-wiring" onScreen />}
       </div>
 
       <PredictionPrompt
@@ -480,7 +485,7 @@ function ConnectionDebug() {
               ) : null
             }
           />
-          <FocalRing id="connect-phase" />
+          <FocalRing id="connect-phase" onScreen />
         </div>
         <div className="min-w-0">
           <RegisterValueTable block={B} regName="CTRL" state={symptom.final} caption="CTRL after write + mirror" />
