@@ -1112,9 +1112,151 @@ not the restyle.
 - **Deferred components**: `TemporalLogicExplorer`, `ConfigDbExplorer`, `AxiIdOrderingVisualizer` and
   `MethodologyPhaseVisualizer` wait for a later run; their bases are committed.
 
+## Closing stage (2026-12-16)
+
+The lead ruled on the open questions above. Two closing jobs carried out ruling D7 (`power-and-ral` and
+`rest-and-rings`), each on its own files, with its own write-up in `batch-7.parts/`; a reviewer then looked at the
+rendered result; the wrap job ran the gate record below. "Gate failures left" and "Still open" above describe the state
+before this stage; this section supersedes them.
+
+### Lead's decision
+
+Lead's rulings on batch 7 (2026-12-16), as given:
+
+- D1. G14 'first drawing pixels 0.00%' on PowerDomainVisualizer@302 and @169 comes from the unchanged kit CycleWaveform:
+  accepted under S1 (a pending gate change, branch codex/tooling-2026-12-16, makes G14 judge the figure's own drawing
+  first).
+- D2. The G14 REVIEW notes 'No drawing isolated in the default state or after the first reveal' on five embeds: accepted
+  under S1.
+- D3. Focal rings drawn in border-fig-generic rather than the foreground colour: accepted (G17 measures only fig-
+  borders); a ring must still be the strongest outline of its figure (S11).
+- D4. F1, RALPredictorVisualizer @237 at 390: the access-path BlockDiagram is shrunk to scale 0.455 by the kit. Base
+  layout and a kit part: accepted for release; recorded as a kit request (BlockDiagram phone layout). No change in this
+  stage.
+- D5. '✓ no UVM_ERROR' on a rose verdict body: accepted; a fix that only hides the error is a fault, so rose is the true
+  state; the glyph takes the foreground colour (S15).
+- D6. Literal suspect-button and log-severity classes on the dark code screen, and the amber save/restore marks: accepted
+  until the code-screen token set (kit pass).
+- D7. Taken now (the closing jobs below): resting parts rest in full, border included (S3); focal rings clear their
+  neighbours (S16); PowerDomain's ring is the strongest outline (S11); PowerDomain's 390 operated-state height; the
+  leftover data-fig-wrap attribute; fresh AFTER captures of GenerateElaborationVisualizer. Every other minor finding is
+  left for a later pass and listed as such.
+
+### What the closing jobs did
+
+**`power-and-ral`**: `78b9cd5a` (`PowerDomainVisualizer`), `bc7b5c09` (`RALPredictorVisualizer`), write-up `1de1e0c2`.
+
+| Item | Outcome | How |
+|---|---|---|
+| `PowerDomainVisualizer`: resting parts rest in full, border included (S3); ring strongest (S11); no role tint under the X hatch (finding 29) | done | ctx, scratch (when not X) and RET keep violet only in their 40% body; their outline is now the neutral `stroke-fig-generic`. A 40% violet outline was tried first and failed G5 at 1.90:1 (12 marks under 3:1). The focal ring is now 3 units in the foreground colour and the cell's own outline 2 units (was ring 2, cell 2.5). An X part shows the rose hatch over the neutral quiet gradient, not over its role body. On the captures the ring sits about 6 to 8 units clear of the well, the `top_cpu_out` label and the X message (S16). jsdom walk against the batch-head file: 0 differences over 1,200 steps. |
+| `PowerDomainVisualizer`: the 390 operated state was 163 px taller than the base | done | The schematic was recomposed again at a 300 x 176 viewBox (switch and PD_CPU on top, ISO and PD_TOP side by side; was 300 x 336 stacked; the base renders 300 x 175 at 390). Text stays 11.5 units (G6 passes); every `<text>` keeps its words and DOM order. Measured with the same scratch script against the live base: every operated state at 390 is now +3 px (4109.3 to 4112.3, 4083.9 to 4086.9, 4205.2 to 4208.2): 1 px of drawing plus the 2 px border of the opaque screen. 1440 unchanged (3025 / 3045); default 1109 / 712. |
+| `RALPredictorVisualizer`: move the focal ring to the rerun verdict after a fix is chosen (finding 4) | done | In Debug the ring stays on the `connect_phase` code until a fix is chosen; then `FocalRing data-fig-focus=rerun-verdict` stands 5 px outside the verdict box, in a new relative wrapper that took the verdict's `mt-3`. The prop `onScreen` is renamed `outset`. Kit `BlockDiagram` untouched (D4). No `RevealSignal` (the verdict is the component's own state). jsdom walk against the batch-head file: 0 differences and 0 focus differences over 1,600 steps, 47 with the verdict ring; a planted change was caught. Debug heights unchanged (2279/1494 rejected, 2279/1474 accepted, 1613/1072 start). |
+| Tests, eslint, tsc | done | Vitest 43 of 43 (PowerDomain, RALPredictor, block-diagram-overlap, a11y-phase0); eslint clean on both files; tsc rc 0. |
+
+**`rest-and-rings`**: `333146f7` (`GenerateElaborationVisualizer`), `b132bdec` (`AmbaFamilyExplorer`), write-up
+`fe666080`.
+
+| Item | Outcome | How |
+|---|---|---|
+| Resting parts rest in full: `GenerateElaborationVisualizer` (finding 6) | done, partly reached | Resting path chips: amber rim at 80% and `text-muted-foreground`; body stays at 40%; the focal chip is unchanged. A 50% rim failed G5 in light at 2.03:1; 80% is the lowest level that clears the 3:1 mark floor (gate 3.27:1), so in light the resting rims are still visibly amber. |
+| Resting parts rest in full: `AmbaFamilyExplorer` (finding 7) | done | After the reveal the channel chips take the indigo rim at 70% and muted text (name and description); the Lacks cards the rose rim at 70% and a muted protocol name; the neutral "Works, but pays for" line is muted. 70% is the lowest level that keeps 3:1 in light (computed 3.51:1 indigo, 3.31:1 rose). The "Lacks" line keeps its rose text (it is the error). |
+| Focal rings clear their neighbours: `GenerateElaborationVisualizer` (finding 31) | done | A ring on the chip's own edge was tried first: G5 then read the focal chip's rim under the ring at 1.00:1. Final: the ring sits 3 px out (`-inset-[3px]`) and the list spacing goes from `space-y-1.5` to `space-y-2.5`, leaving a 7 px band to the chips above and below (was about 2 px). The revealed list grows 4 px per gap; the default state is unchanged. |
+| Focal rings clear their neighbours: `AmbaFamilyExplorer` (finding 8) | done | Channel-strip ring from `-inset-2` to `-inset-1.5` (about 6 px from the card's inner edge, about 10 px above the facts well at 390). Best-fit ring to `-inset-[3px]`, clear of the emerald rim; fit grid gap from `gap-2` to `gap-3` (10 px from the ring to the nearest card at 390 and 1440, both themes). The revealed grid grows 4 px per gap. |
+| Leftover `data-fig-wrap` (finding 32) | done in another file | The brief named `BindDirectiveVisualizer`, which has none; the attribute was in `GenerateElaborationVisualizer.tsx` (line 219) and was removed there in `333146f7`. `BindDirectiveVisualizer` is unchanged. |
+| Fresh AFTER captures of `GenerateElaborationVisualizer` | done | 36 captures after the last edit (390 and 1440, both themes, every state the capture tool reaches, 0 errors), with compare sheets against `before/`, in `test-results/design-previews/batch-7/GenerateElaborationVisualizer/close/` (not committed). |
+
+Heights after the stage: every default state equals its reserved height at 390 and 1440 in both themes
+(`PowerDomainVisualizer` 1109 / 712, `RALPredictorVisualizer` 2004 / 1339, `GenerateElaborationVisualizer` 1229 / 859,
+`AmbaFamilyExplorer` 2842 / 1908; `BindDirectiveVisualizer` unchanged and not re-measured). Operated states:
+`PowerDomainVisualizer` +3 px at 390 against the live base (was +163), equal at 1440; the revealed list of
+`GenerateElaborationVisualizer` and fit grid of `AmbaFamilyExplorer` grow 4 px per gap.
+
+The jobs' own gate runs and what they looked at are in their part write-ups. Each job reported that it opened only some
+of its captures (listed in the part write-ups); the remaining width and theme pairs were captured but not opened.
+
+### Gate record (closing stage, 2026-12-16)
+
+Every line is the last line of an unmodified run on `fe666080`, `node scripts/figure-gates.cjs <lesson> --base
+ed12fb1925789a24524105cd382ce24e9d9eb744 --url http://127.0.0.1:3210 --only '<id>'`, through `scripts/browser-slot.sh`,
+one at a time (the embed ids and lines were checked with grep first; none moved). **7 of 9 embeds pass; the two
+failures are covered by D1.** At the start memory free was 41%, swap used 7.8 GB and disk free 30 GB; no run timed out.
+
+| Embed | Last line | Notes | Ruling |
+|---|---|---|---|
+| `PowerDomainVisualizer@302` (I-SV-8) | `FAIL — 1 of 11 gates failed` | G14 "first drawing pixels (0.00% changed (floor 5.5%))", 1440 dark and light. G5 200 texts min 6.01:1, 108 marks min 4.02:1, 0 below floor; G6 0 under 11 px; G7 0 new; G11 to G13, G15 to G17 0 findings. Kit notes: G5 kit `CycleWaveform` lines, G6 kit waveform labels 10 to 10.5 px. | D1 |
+| `PowerDomainVisualizer@169` (E-PWR-1) | `FAIL — 1 of 11 gates failed` | The same G14 finding and the same figures as @302. | D1 |
+| `BindDirectiveVisualizer@346` (I-SV-4C) | `PASS — every required gate passed` | G5 84 texts min 6.09:1, 48 marks min 4.22:1; G17 16 views 0 findings. REVIEW G14 "No drawing isolated…", 1440 both themes. | D2 (REVIEW) |
+| `GenerateElaborationVisualizer@438` (I-SV-6) | `PASS — every required gate passed` | G5 60 texts min 5.71:1, 12 marks min 3.27:1; G17 16 views 0 findings. REVIEW G14 as above. | D2 (REVIEW) |
+| `RALPredictorVisualizer@237` (A-UVM-4B explicit-vs-implicit) | `PASS — every required gate passed` | G5 294 texts min 4.89:1, 78 marks min 3.75:1; G17 16 views 0 findings. NOTE G7 19 existing palette classes on untouched lines. | D6 (NOTE) |
+| `RALPredictorVisualizer@649` (A-UVM-4B index) | `PASS — every required gate passed` | The same figures as @237. | D6 (NOTE) |
+| `AmbaFamilyExplorer@633` (B-AMBA-1) | `PASS — every required gate passed` | G5 488 texts min 4.78:1, 412 marks min 3.29:1; G17 16 views 0 findings. REVIEW G14 as above. | D2 (REVIEW) |
+| `RalRegisterMapVisualizer@406` (A-UVM-4A) | `PASS — every required gate passed` | G5 342 texts min 4.89:1, 126 marks min 3.75:1. REVIEW G14 as above. NOTE G7 12 existing palette classes. | D2, D6 |
+| `RalRegisterMapVisualizer@271` (A-UVM-4B frontdoor-vs-backdoor) | `PASS — every required gate passed` | The same figures as @406. | D2, D6 |
+
+The gate does not reach `RALPredictorVisualizer` Debug (where the ring moved) nor the `AmbaFamilyExplorer` DMA engine
+state (the Lacks cards' 70% rose rim): those were checked on the jobs' scratch captures, not by the gate.
+
+### Checks at the end of the stage
+
+- `npx tsc --noEmit -p .`: rc 0, no output.
+- `eslint --max-warnings 0` on the six changed `.tsx` files: rc 0.
+- `NODE_OPTIONS='--require @prisma/client' npx vitest --run --maxWorkers 1` on the same nine files as the batch wrap
+  (the six components' tests, `tests/amba-curriculum-content.spec.ts`, `tests/lib/block-diagram-overlap.test.ts`,
+  `tests/components/a11y-phase0.test.tsx`): 9 files, 73 of 73 tests pass. No test file changed.
+
+### Review of the closing stage
+
+The reviewer looked at the closing jobs' captures and diffs. It found **no faults** and 13 minor findings, so there was
+no fix job and no checker verdict in this stage. None of the minor findings was taken; they are left for a later pass
+(D7).
+
+| # | Component | Severity | Finding | Status |
+|---|---|---|---|---|
+| C1 | `GenerateElaborationVisualizer` | minor | In dark, the two resting path chips keep an amber rim at 80% that looks about as bright as the focal chip's; the asked path is told apart by its ring, darker body and white text. S3 is reached in light, only partly in dark. The G5 3:1 mark floor stops a lower rim. | Open: needs a rest-rim token or a ruling. |
+| C2 | `GenerateElaborationVisualizer` (kit `PredictionPrompt`) | minor | Revealed with a wrong pick at 1440: long mono paths fill the option cards; the cross of the wrong pick is half hidden under the next card and the tick stands outside its card. Finding 12 (base, kit). | Open: kit request. |
+| C3 | `GenerateElaborationVisualizer` | minor | The fresh AFTER captures reach the revealed state in one configuration only (NUM_CH = 2, unlabelled, if-block first, wrong pick); more channels, a labelled loop, a correct pick and Runtime Loop after a reveal were not captured. | Open: evidence gap. |
+| C4 | `PowerDomainVisualizer` | minor | The power-switch stub between `psw_cpu` and PD_CPU is 6 units long; dashed `2 3`, the open switch reads as a stray dot and closed as a short tick. Reported by the job itself. | Open: later pass. |
+| C5 | `PowerDomainVisualizer` | minor | With the neutral outline, the resting design registers (ctx, scratch, RET) cannot be told from the neutral ISO cell in "pass" in dark; the violet role shows only in the text labels. A consequence of D7/S3 and the G5 floor, not a ruling missed. | Recorded. |
+| C6 | `PowerDomainVisualizer` | minor | In the 300 x 176 composition the lower-left corner is tight (ISO, its wire, the well edge and the ring within about 20 units). Nothing overlaps, no text is cut; S16 and S11 are met. | Recorded. |
+| C7 | `PowerDomainVisualizer` | minor | Finding 27 made smaller, not closed: the schematic is still `w-full h-auto` with no max width; at a 700 px column about 410 px high with text near 27 px. Proportion is now the base's (no height regression), but no tablet width was measured. | Open: tablet width not measured. |
+| C8 | `RALPredictorVisualizer` | minor | The verdict ring stands 5 px outside the verdict box, so it breaks the column's left and right edge by 5 px and comes to about 5 px from the frame edge at 390. About 7 px under the last fix card, so it clears it. | Open: later pass. |
+| C9 | `RALPredictorVisualizer` | minor | The eight `debug-fix-*--focal--*` crops are cut at the verdict box, so the ring is not in them; only the whole-frame captures and `crop-rejected-390-light.png` show it. The reviewer checked the ring on whole frames at 1440 dark and light and 390 dark and light. | Evidence note. |
+| C10 | `RALPredictorVisualizer` | minor | Base layout (finding 5): the half-width code column breaks `agent.mon.ap.connect(predictor.bus_in)` mid-word on the code screen and in the first fix card at 1440. | Open: base layout. |
+| C11 | `AmbaFamilyExplorer` | minor | DMA engine revealed: the three Lacks cards (full rose text, 70% rose rim) still carry more colour than the one emerald best-fit card, most of all at 390. The best-fit card wins by its ring, filled body and dark title. Reported by the job. | Open: later pass. |
+| C12 | `AmbaFamilyExplorer` | minor | The Lacks cards' 70% rose rim is not measured by any gate (the gate's revealed state is UART); 3.31:1 is the job's calculation. On the captures it reads clearly in both themes. | Evidence note. |
+| C13 | `BindDirectiveVisualizer` | minor | Nothing changed. Finding 11 stays: the ring goes round the whole recessed well, not the bound `chk_inst` chip. Not in D7's list. | Open: later pass. |
+
+### Still open after the closing stage
+
+- **Gate**: G14 on the two `PowerDomainVisualizer` embeds (kit `CycleWaveform`), accepted under D1; it should clear when
+  the G14 change on `codex/tooling-2026-12-16` lands. The G14 REVIEW notes on five embeds, accepted under D2.
+- **Accepted by ruling, not changed**: F1 / finding 17, kit `BlockDiagram` at 390 (D4, kit request); the rose body under
+  "✓ no UVM_ERROR" (D5); literal suspect-button and `UvmLog` severity classes and the amber "◆ save / restore" marks
+  (D6, until the code-screen token set); `border-fig-generic` rings (D3).
+- **Resting depth limited by G5**: resting role rims cannot go under about 80% (amber) or 70% (indigo, rose) in light
+  without failing the 3:1 mark floor, so Generate's resting chips stay visibly amber in light and about as bright as the
+  focal rim in dark (C1); `PowerDomainVisualizer` uses a neutral outline instead, which loses the violet role in dark
+  (C5). A deeper rest needs a rest-rim token or a rule from the lead.
+- **Left for a later pass (D7)**: findings 1, 2, 3, 5, 9, 10, 11, 12, 15, 16, 18 to 26 and 34 of the batch review, and
+  closing findings C2, C4, C6 to C8, C10, C11, C13. Taken in this stage: 4, 6, 7, 8, 14, 28, 29, 31, 32, and 27 in part
+  (C7). Accepted by ruling: F1 and 17 (D4), 30 (D5), 13 and 33 (D6). On D5, the wrap job read the source: the
+  "✓ no UVM_ERROR" line is already a `text-foreground` paragraph in `RalRegisterMapVisualizer.tsx`, so the glyph takes
+  the foreground colour without a change; no job edited it.
+- **Kit requests**: `BlockDiagram` phone layout (F1, 17); `PredictionPrompt` option overflow (12, 20, C2);
+  `CycleWaveform` row names at 390, sub-11 px labels and width in a wide well (15, 26); `SegmentedControl`, ValueChip,
+  CodeTrace and the playback controls in the old look.
+- **Evidence gaps**: the gate does not reach `RALPredictorVisualizer` Debug or the `AmbaFamilyExplorer` DMA engine state
+  (C9, C12); the Generate AFTER captures cover one revealed configuration (C3); no tablet width measured for the
+  `PowerDomainVisualizer` schematic (C7); the `RALPredictorVisualizer` review fix `88a6597e` was not walked in jsdom, but
+  the closing walk of `bc7b5c09` against the batch head covers the file after it. The wrap job did not open any image;
+  it relied on the closing jobs' and the reviewer's viewing.
+- **Deferred components**: `TemporalLogicExplorer`, `ConfigDbExplorer`, `AxiIdOrderingVisualizer` and
+  `MethodologyPhaseVisualizer` (bases committed in `18c3c7d0`).
+
 ## For the release
 
-Changed files against `ed12fb19` (`git diff --name-only ed12fb1925789a24524105cd382ce24e9d9eb744..HEAD`), 30 files:
+Changed files against `ed12fb19` (`git diff --name-only ed12fb1925789a24524105cd382ce24e9d9eb744..HEAD`), 30 files
+(unchanged by the closing stage, which edited four of the six source files and five of the part write-ups):
 
 - Source (6):
   - `src/components/curriculum/interactives/visuals/PowerDomainVisualizer.tsx`
@@ -1143,6 +1285,8 @@ Proposed checkpoint message:
 > in 8 lessons: I-SV-4C, I-SV-6, I-SV-8, E-PWR-1, A-UVM-4A, A-UVM-4B index, explicit-vs-implicit and
 > frontdoor-vs-backdoor, B-AMBA-1); words and behaviour proved unchanged in jsdom; independent review on rendered pages
 > (fault F2, the RALPredictor code-screen ring, fixed and checked closed; F1, the kit BlockDiagram at 390, left as a kit
-> request); gate: 7 of 9 embeds pass, the two PowerDomainVisualizer embeds fail G14 only on the unchanged kit
-> CycleWaveform (S1); gate bases for the four deferred components (TemporalLogicExplorer, ConfigDbExplorer,
+> request, D4); closing stage on the lead's rulings D1 to D7: resting parts rest border included, focal rings clear their
+> neighbours, PowerDomainVisualizer's ring the strongest outline and its 390 operated height back to +3 px, the
+> RALPredictor ring moves to the rerun verdict; gate: 7 of 9 embeds pass, the two PowerDomainVisualizer embeds fail G14
+> only on the unchanged kit CycleWaveform (D1, S1); gate bases for the four deferred components (TemporalLogicExplorer, ConfigDbExplorer,
 > AxiIdOrderingVisualizer, MethodologyPhaseVisualizer); see cloud/batch-7.md
