@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import {
   RAL_MODEL_ASSUMPTIONS,
@@ -45,6 +45,51 @@ import {
 import { cn } from "@/lib/utils";
 
 const B = I2C_BLOCK;
+
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md sections 13 and 14)
+// Outlines that mark the focal part are absolute overlays, so no box changes size. Everything that can sit on the
+// prediction card is opaque (bg-card under its tint). Code, logs and traces stay the kit's dark code screen.
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A readout (the modes table): opaque neutral glass with its rim and soft shadow. */
+const READOUT = cn("border-border bg-card", QUIET_BODY, AT_REST);
+/** A recessed, opaque note well; its border is the parts' own hairline. */
+const WELL = "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/** A part in a state, at rest strength (0.4 of the object alphas), opaque: active cyan, ok emerald, error rose. */
+const STATE_ACTIVE =
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const VERDICT_OK =
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const VERDICT_BAD =
+  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+
+/**
+ * The figure's focal part: an empty overlay with a 2.5 px outline in the secondary neutral (the strongest outline in the
+ * figure), raised with a soft glow. It takes no layout and holds no text.
+ */
+function FocalRing({ id }: { id: string }) {
+  return (
+    <span
+      aria-hidden
+      data-fig-focus={id}
+      className="pointer-events-none absolute inset-0 rounded-xl border-[2.5px] border-fig-generic shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]"
+    />
+  );
+}
+
+/** Tells the experiment that the prediction was revealed (draws nothing), so the focal ring can move to the path. */
+function RevealSignal({ onReveal }: { onReveal: (revealed: boolean) => void }) {
+  useEffect(() => {
+    onReveal(true);
+    return () => onReveal(false);
+  }, [onReveal]);
+  return null;
+}
 
 // ---------------------------------------------------------------------------
 // Diagram
@@ -149,16 +194,19 @@ function PathDiagram({ env, regName, beat }: { env: RalEnv; regName: string; bea
   const { nodes, ports, edges: shownEdges, tokens } = ralPathDiagram(env, regName, beat);
   return (
     <div>
-      <BlockDiagram
-        title={`Register access path. ${beat ? `Now: ${beat.what}` : ""}`}
-        width={660}
-        height={330}
-        nodes={nodes}
-        ports={ports}
-        edges={shownEdges}
-        tokens={tokens}
-        minWidth={300}
-      />
+      <div className="relative">
+        <BlockDiagram
+          title={`Register access path. ${beat ? `Now: ${beat.what}` : ""}`}
+          width={660}
+          height={330}
+          nodes={nodes}
+          ports={ports}
+          edges={shownEdges}
+          tokens={tokens}
+          minWidth={300}
+        />
+        <FocalRing id="access-path" />
+      </div>
       <p className="mt-1 text-xs text-muted-foreground">
         ◆ analysis port (mon.ap) · ● analysis imp (predictor.bus_in) · ■ DUT pin · solid arrow = data · dashed = call (do_predict) · dotted = backdoor
       </p>
@@ -204,10 +252,12 @@ function PathExperiment() {
   const playback = usePlayback(beats.length, key);
   const beat = beats[Math.min(playback.index, beats.length - 1)] ?? null;
   const regName = "reg" in op ? op.reg : "CTRL";
+  // The focal part: the env wiring that decides who predicts, until the answer is revealed; then the access path.
+  const [revealed, setRevealed] = useState(false);
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-border/70">
+      <div className={cn("overflow-x-auto rounded-xl border", READOUT)}>
         <table className="w-full min-w-[300px] border-collapse text-left text-xs">
           <caption className="px-3 py-2 text-left text-label text-muted-foreground">Three ways the mirror gets updated</caption>
           <thead className="bg-muted/30 text-muted-foreground">
@@ -266,7 +316,10 @@ function PathExperiment() {
         </div>
       </div>
 
-      <CodeTrace label="Generated env wiring" lines={envCode(env)} />
+      <div className="relative">
+        <CodeTrace label="Generated env wiring" lines={envCode(env)} />
+        {revealed ? null : <FocalRing id="env-wiring" />}
+      </div>
 
       <PredictionPrompt
         resetKey={key}
@@ -279,6 +332,7 @@ function PathExperiment() {
         options={choices.map((c) => ({ id: c.id, label: <span className="font-mono">{c.label}</span>, correct: c.correct, feedback: c.feedback }))}
       >
         <div className="space-y-3">
+          <RevealSignal onReveal={setRevealed} />
           <PathDiagram env={env} regName={regName} beat={beat} />
           <PlaybackControls playback={playback} stepCount={beats.length} stepNoun="Path step" describeStep={(i) => beats[i]?.what ?? ""} />
           {beat ? (
@@ -286,7 +340,7 @@ function PathExperiment() {
               aria-live="polite"
               className={cn(
                 "rounded-xl border p-3 text-sm",
-                beat.tone === "error" ? "border-rose-500/50 bg-rose-500/10" : beat.tone === "skip" ? "border-border/70 bg-muted/20" : "border-cyan-500/40 bg-cyan-500/[0.06]",
+                beat.tone === "error" ? VERDICT_BAD : beat.tone === "skip" ? WELL : STATE_ACTIVE,
               )}
             >
               <p className="text-label text-muted-foreground">
@@ -404,7 +458,7 @@ function ConnectionDebug() {
       </p>
       <UvmLog messages={symptom.steps.flatMap((s) => s.messages).filter((m) => m.verbosity !== "UVM_HIGH")} label="Test log" />
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-        <div className="min-w-0">
+        <div className="relative min-w-0 self-start">
           <CodeTrace
             label="Env connect_phase"
             lines={DEBUG_CODE}
@@ -426,13 +480,14 @@ function ConnectionDebug() {
               ) : null
             }
           />
+          <FocalRing id="connect-phase" />
         </div>
         <div className="min-w-0">
           <RegisterValueTable block={B} regName="CTRL" state={symptom.final} caption="CTRL after write + mirror" />
         </div>
       </div>
       {suspect ? (
-        <p aria-live="polite" className={cn("text-sm", found ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+        <p aria-live="polite" className={cn("text-sm", found ? "text-fig-emerald-text" : "text-fig-rose-text")}>
           <strong>{found ? "✓ " : "✕ Not this one. "}</strong>
           {SUSPECTS[suspect].feedback}
         </p>
@@ -450,8 +505,8 @@ function ConnectionDebug() {
           <legend className="mb-2 text-sm font-semibold text-foreground">Choose a fix; the model reruns three probes from reset</legend>
           <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
             {FIXES.map((f) => (
-              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
-                <input type="radio" name="ral-predictor-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-primary bg-primary/10" : "border-border/70")}>
+                <input type="radio" name="ral-predictor-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-primary" />
                 <span className="min-w-0 break-words font-mono text-[12px] [font-variant-ligatures:none]">{f.label}</span>
               </label>
             ))}
@@ -459,12 +514,12 @@ function ConnectionDebug() {
           {fix && probes ? (
             <div
               aria-live="polite"
-              className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", allOk && fix.reviewOk ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10")}
+              className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", allOk && fix.reviewOk ? VERDICT_OK : VERDICT_BAD)}
             >
               <ul className="space-y-1">
                 {probes.map((p) => (
                   <li key={p.id} className="font-mono text-[12px] [font-variant-ligatures:none]">
-                    <span className={p.ok ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>{p.ok ? "✓" : "✕"}</span> {p.label}: mirror{" "}
+                    <span className="text-foreground">{p.ok ? "✓" : "✕"}</span> {p.label}: mirror{" "}
                     {showHex(p.mirrored)} · DUT {showHex(p.dut)} — {p.note}
                   </li>
                 ))}
@@ -502,6 +557,7 @@ export default function RALPredictorVisualizer() {
       }
       fidelity="model"
       assumptions={[...RAL_MODEL_ASSUMPTIONS, "Firmware shares the bus the monitor watches. The predictor runs before auto-predict; the order does not change any result."]}
+      className="fig-panel"
     >
       <SegmentedControl
         label="Mode"
