@@ -109,24 +109,29 @@ const VERDICT_BAD =
 
 type Box = { x: number; y: number; w: number; h: number; rx: number };
 
-/** One drawn object: shadow (or raised shadow and glow), the body gradient, the outline and the lit rim. */
-function ObjectBox({ box, gradient, stroke, x, strokeWidth = 1.5, rimId }: { box: Box; gradient: string; stroke: string; x?: string; strokeWidth?: number; rimId: string }) {
+/**
+ * One drawn object: shadow (or raised shadow and glow), the body gradient, the outline and the lit rim. A part at rest
+ * (`rest`) keeps its hue only in its 40% body; its outline is the neutral part edge (a hue outline at 40% falls under
+ * 3:1), so only the focal part and a part in a state have a lit outline.
+ */
+function ObjectBox({ box, gradient, stroke, x, strokeWidth = 1.5, rest = false, rimId }: { box: Box; gradient: string; stroke: string; x?: string; strokeWidth?: number; rest?: boolean; rimId: string }) {
   const { x: bx, y, w, h, rx } = box;
   return (
     <>
       <rect x={bx} y={y} width={w} height={h} rx={rx} className="fill-card" stroke="none" />
       <rect x={bx} y={y} width={w} height={h} rx={rx} fill={`url(#${gradient})`} stroke="none" className="fig-fx" aria-hidden="true" />
       {x ? <rect x={bx} y={y} width={w} height={h} rx={rx} fill={x} stroke="none" /> : null}
-      <rect x={bx} y={y} width={w} height={h} rx={rx} fill="none" className={stroke} strokeWidth={strokeWidth} />
+      <rect x={bx} y={y} width={w} height={h} rx={rx} fill="none" className={rest ? "stroke-fig-generic" : stroke} strokeWidth={strokeWidth} />
       <rect x={bx + 1} y={y + 1} width={w - 2} height={h - 2} rx={Math.max(0, rx - 0.8)} fill="none" stroke={`url(#${rimId})`} strokeWidth={1} className="fig-fx" aria-hidden="true" />
     </>
   );
 }
 
 /**
- * Schematic of the two domains at one step, stacked in the order the value flows: the switch, PD_CPU, the isolation
- * cell, then PD_TOP. Text carries every state; colour only reinforces it. Drawn 300 units wide, so its smallest text
- * (11.5 units) stays at 11 px or more at 390.
+ * Schematic of the two domains at one step: the switch and PD_CPU on top, then the isolation cell and PD_TOP side by
+ * side, so the value flows down out of ctx and across into PD_TOP. Text carries every state; colour only reinforces
+ * it. Drawn 300 units wide and 176 high (the base drawing's proportion, so the operated states keep their height), its
+ * smallest text (11.5 units) stays at 11 px or more at 390.
  */
 function PowerDiagram({ snap }: { snap: PowerSnapshot }) {
   const id = useId().replace(/:/g, "");
@@ -134,16 +139,18 @@ function PowerDiagram({ snap }: { snap: PowerSnapshot }) {
   const xFill = `url(#${id}-x)`;
   const wire = (v: PowerValue) => (v === "X" ? "stroke-fig-rose" : "stroke-fig-indigo");
   const topX = snap.topSees === "X";
+  // An X part shows the rose hatch over neutral glass: its role tint would be a second lit hue under the error.
+  const body = (v: PowerValue, role: string) => (v === "X" ? `${id}-quiet` : role);
   // Geometry (viewBox units)
-  const scratchBox: Box = { x: 18, y: 99, w: 84, h: 26, rx: 3 };
-  const ctxBox: Box = { x: 18, y: 149, w: 84, h: 26, rx: 3 };
-  const retBox: Box = { x: 160, y: 134, w: 120, h: 44, rx: 3 };
-  const isoBox: Box = { x: 30, y: 196, w: 60, h: 44, rx: 3 };
-  const topBox: Box = { x: 18, y: 270, w: 84, h: 28, rx: 4 };
+  const ctxBox: Box = { x: 14, y: 77, w: 84, h: 22, rx: 3 };
+  const scratchBox: Box = { x: 108, y: 77, w: 66, h: 22, rx: 3 };
+  const retBox: Box = { x: 190, y: 30, w: 96, h: 40, rx: 3 };
+  const isoBox: Box = { x: 28, y: 115, w: 56, h: 36, rx: 3 };
+  const topBox: Box = { x: 104, y: 120, w: 64, h: 26, rx: 4 };
   return (
     <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <svg
-        viewBox="0 0 300 336"
+        viewBox="0 0 300 176"
         className="block h-auto w-full min-w-[300px]"
         role="img"
         aria-label={`Step ${snap.step}: VDD_CPU ${off ? "off" : "on"}, isolation ${snap.isoEn ? "clamping to 0" : "passing"}, ctx ${hex(snap.ctx)}, retention ${hex(snap.retained)}, PD_TOP sees ${hex(snap.topSees)}`}
@@ -173,22 +180,22 @@ function PowerDiagram({ snap }: { snap: PowerSnapshot }) {
             <stop offset="0" className="fig-rim-top" />
             <stop offset="0.7" className="fig-rim-end" />
           </linearGradient>
-          <filter id={`${id}-shadow`} filterUnits="userSpaceOnUse" x={-20} y={-20} width={340} height={376}>
+          <filter id={`${id}-shadow`} filterUnits="userSpaceOnUse" x={-20} y={-20} width={340} height={216}>
             <feGaussianBlur stdDeviation="1.6" />
           </filter>
-          <filter id={`${id}-raise`} filterUnits="userSpaceOnUse" x={-20} y={-20} width={340} height={376}>
+          <filter id={`${id}-raise`} filterUnits="userSpaceOnUse" x={-20} y={-20} width={340} height={216}>
             <feGaussianBlur stdDeviation="3.5" />
           </filter>
         </defs>
 
         {/* The two domains are recessed wells; PD_CPU is dashed while its supply is off. */}
-        <rect x={6} y={252} width={288} height={78} rx={10} className="fig-well stroke-fig-generic" strokeWidth={1.5} />
-        <rect x={6} y={34} width={288} height={150} rx={10} className="fig-well stroke-fig-generic" strokeWidth={1.5} strokeDasharray={off ? "6 4" : undefined} />
+        <rect x={6} y={22} width={288} height={82} rx={10} className="fig-well stroke-fig-generic" strokeWidth={1.5} strokeDasharray={off ? "6 4" : undefined} />
+        <rect x={92} y={108} width={202} height={66} rx={10} className="fig-well stroke-fig-generic" strokeWidth={1.5} />
 
         {/* The boundary path: lit traces under the lines, painted before the parts so they stop at each part's edge. */}
         <g className="fig-fx" aria-hidden="true">
-          <line x1={60} y1={175} x2={60} y2={196} className={cn("fig-trace", wire(snap.cpuOut))} strokeWidth={6} />
-          <line x1={60} y1={240} x2={60} y2={270} className={cn("fig-trace", wire(snap.topSees))} strokeWidth={6} />
+          <line x1={56} y1={99} x2={56} y2={115} className={cn("fig-trace", wire(snap.cpuOut))} strokeWidth={6} />
+          <line x1={84} y1={133} x2={104} y2={133} className={cn("fig-trace", wire(snap.topSees))} strokeWidth={6} />
         </g>
 
         {/* Shadows: every part at offset 3; the focal value raised (offset 7) with a glow in its own hue. */}
@@ -203,47 +210,48 @@ function PowerDiagram({ snap }: { snap: PowerSnapshot }) {
         </g>
 
         {/* PD_TOP */}
-        <text x={282} y={274} textAnchor="end" className="fill-foreground text-[13px] font-semibold">PD_TOP</text>
-        <text x={282} y={291} textAnchor="end" className="fill-muted-foreground text-[11.5px]">always on (VDD)</text>
-        <text x={112} y={289} className="fill-muted-foreground text-[11.5px]">top_cpu_out</text>
-        <ObjectBox box={topBox} gradient={`${id}-value`} stroke={topX ? "stroke-fig-rose" : "stroke-fig-indigo"} x={topX ? xFill : undefined} strokeWidth={2.5} rimId={`${id}-rim`} />
-        <rect data-fig-focus="top-cpu-out" x={topBox.x - 4} y={topBox.y - 4} width={topBox.w + 8} height={topBox.h + 8} rx={topBox.rx + 3} fill="none" className="stroke-foreground" strokeWidth={2} />
-        <text x={60} y={289} textAnchor="middle" className="fill-foreground font-mono text-[13px] font-semibold">
+        <text x={288} y={125} textAnchor="end" className="fill-foreground text-[13px] font-semibold">PD_TOP</text>
+        <text x={288} y={141} textAnchor="end" className="fill-muted-foreground text-[11.5px]">always on (VDD)</text>
+        <text x={104} y={167} className="fill-muted-foreground text-[11.5px]">top_cpu_out</text>
+        <ObjectBox box={topBox} gradient={body(snap.topSees, `${id}-value`)} stroke={topX ? "stroke-fig-rose" : "stroke-fig-indigo"} x={topX ? xFill : undefined} strokeWidth={2} rimId={`${id}-rim`} />
+        {/* The focal ring: the strongest outline in the figure (3 units in the foreground colour, over the cell's 2). */}
+        <rect data-fig-focus="top-cpu-out" x={topBox.x - 4} y={topBox.y - 4} width={topBox.w + 8} height={topBox.h + 8} rx={topBox.rx + 3} fill="none" className="stroke-foreground" strokeWidth={3} />
+        <text x={136} y={138} textAnchor="middle" className="fill-foreground font-mono text-[13px] font-semibold">
           {hex(snap.topSees)}
         </text>
         {snap.topSees === "X" ? (
-          <text x={18} y={321} className="fill-fig-rose-text text-[11.5px] font-semibold">✕ X reached PD_TOP</text>
+          <text x={288} y={163} textAnchor="end" className="fill-fig-rose-text text-[11.5px] font-semibold">✕ X reached PD_TOP</text>
         ) : null}
 
         {/* Isolation cell: active (cyan) while it clamps, neutral glass while it passes. */}
-        <line x1={60} y1={175} x2={60} y2={196} className={wire(snap.cpuOut)} strokeWidth={2.5} />
-        <line x1={60} y1={240} x2={60} y2={266} className={wire(snap.topSees)} strokeWidth={2.5} />
+        <line x1={56} y1={99} x2={56} y2={115} className={wire(snap.cpuOut)} strokeWidth={2.5} />
+        <line x1={84} y1={133} x2={98} y2={133} className={wire(snap.topSees)} strokeWidth={2.5} />
         <ObjectBox box={isoBox} gradient={snap.isoEn ? `${id}-active` : `${id}-quiet`} stroke={snap.isoEn ? "stroke-fig-cyan" : "stroke-fig-generic"} rimId={`${id}-rim`} />
-        <text x={60} y={214} textAnchor="middle" className="fill-foreground text-[11.5px] font-bold">ISO</text>
-        <text x={60} y={231} textAnchor="middle" className="fill-foreground text-[11.5px]">{snap.isoEn ? "clamp 0" : "pass"}</text>
-        <text x={100} y={222} className="fill-muted-foreground text-[11.5px]">iso_en={snap.isoEn}</text>
+        <text x={56} y={130} textAnchor="middle" className="fill-foreground text-[11.5px] font-bold">ISO</text>
+        <text x={56} y={145} textAnchor="middle" className="fill-foreground text-[11.5px]">{snap.isoEn ? "clamp 0" : "pass"}</text>
+        <text x={56} y={167} textAnchor="middle" className="fill-muted-foreground text-[11.5px]">iso_en={snap.isoEn}</text>
 
         {/* PD_CPU */}
-        <text x={18} y={54} className="fill-foreground text-[13px] font-semibold">PD_CPU</text>
-        <text x={18} y={71} className="fill-muted-foreground text-[11.5px]">VDD_CPU {off ? "OFF (corrupt)" : "ON"}</text>
-        <text x={18} y={143} className="fill-muted-foreground text-[11.5px]">ctx (retained)</text>
-        <ObjectBox box={ctxBox} gradient={`${id}-design`} stroke={snap.ctx === "X" ? "stroke-fig-rose" : "stroke-fig-violet"} x={snap.ctx === "X" ? xFill : undefined} rimId={`${id}-rim`} />
-        <text x={60} y={167} textAnchor="middle" className="fill-foreground font-mono text-[13px] font-semibold">{hex(snap.ctx)}</text>
-        <text x={18} y={93} className="fill-muted-foreground text-[11.5px]">scratch</text>
-        <ObjectBox box={scratchBox} gradient={`${id}-design`} stroke={snap.scratch === "X" ? "stroke-fig-rose" : "stroke-fig-violet"} x={snap.scratch === "X" ? xFill : undefined} rimId={`${id}-rim`} />
-        <text x={60} y={117} textAnchor="middle" className="fill-foreground font-mono text-[13px] font-semibold">{hex(snap.scratch)}</text>
+        <text x={14} y={39} className="fill-foreground text-[13px] font-semibold">PD_CPU</text>
+        <text x={14} y={54} className="fill-muted-foreground text-[11.5px]">VDD_CPU {off ? "OFF (corrupt)" : "ON"}</text>
+        <text x={14} y={72} className="fill-muted-foreground text-[11.5px]">ctx (retained)</text>
+        <ObjectBox box={ctxBox} gradient={body(snap.ctx, `${id}-design`)} stroke={snap.ctx === "X" ? "stroke-fig-rose" : "stroke-fig-violet"} x={snap.ctx === "X" ? xFill : undefined} rest={snap.ctx !== "X"} rimId={`${id}-rim`} />
+        <text x={56} y={93} textAnchor="middle" className="fill-foreground font-mono text-[13px] font-semibold">{hex(snap.ctx)}</text>
+        <text x={108} y={72} className="fill-muted-foreground text-[11.5px]">scratch</text>
+        <ObjectBox box={scratchBox} gradient={body(snap.scratch, `${id}-design`)} stroke={snap.scratch === "X" ? "stroke-fig-rose" : "stroke-fig-violet"} x={snap.scratch === "X" ? xFill : undefined} rest={snap.scratch !== "X"} rimId={`${id}-rim`} />
+        <text x={141} y={93} textAnchor="middle" className="fill-foreground font-mono text-[13px] font-semibold">{hex(snap.scratch)}</text>
         {/* Retention element: a design register on the always-on supply, drawn solid even when the domain is off */}
-        <ObjectBox box={retBox} gradient={`${id}-design`} stroke="stroke-fig-violet" rimId={`${id}-rim`} />
-        <text x={220} y={152} textAnchor="middle" className="fill-foreground text-[11.5px] font-bold">RET (VDD_LV)</text>
-        <text x={220} y={170} textAnchor="middle" className="fill-foreground font-mono text-[13px]">{hex(snap.retained)}</text>
-        {snap.save ? <text x={220} y={125} textAnchor="middle" className="fill-fig-amber-text text-[11.5px] font-bold">◆ save</text> : null}
-        {snap.restore ? <text x={220} y={125} textAnchor="middle" className="fill-fig-amber-text text-[11.5px] font-bold">◆ restore</text> : null}
+        <ObjectBox box={retBox} gradient={`${id}-design`} stroke="stroke-fig-violet" rest rimId={`${id}-rim`} />
+        <text x={238} y={46} textAnchor="middle" className="fill-foreground text-[11.5px] font-bold">RET (VDD_LV)</text>
+        <text x={238} y={63} textAnchor="middle" className="fill-foreground font-mono text-[13px]">{hex(snap.retained)}</text>
+        {snap.save ? <text x={238} y={90} textAnchor="middle" className="fill-fig-amber-text text-[11.5px] font-bold">◆ save</text> : null}
+        {snap.restore ? <text x={238} y={90} textAnchor="middle" className="fill-fig-amber-text text-[11.5px] font-bold">◆ restore</text> : null}
 
         {/* Power switch: closed is a logic 1 (cyan), open a dashed logic 0 (slate). */}
-        <text x={150} y={14} textAnchor="middle" className="fill-foreground text-[11.5px]">
+        <text x={150} y={12} textAnchor="middle" className="fill-foreground text-[11.5px]">
           psw_cpu: {snap.pwrEn ? "closed (pwr_en=1)" : "open (pwr_en=0)"}
         </text>
-        <line x1={150} y1={19} x2={150} y2={34} className={off ? "stroke-fig-slate" : "stroke-fig-cyan"} strokeWidth={2} strokeDasharray={off ? "2 3" : undefined} />
+        <line x1={150} y1={16} x2={150} y2={22} className={off ? "stroke-fig-slate" : "stroke-fig-cyan"} strokeWidth={2} strokeDasharray={off ? "2 3" : undefined} />
       </svg>
     </div>
   );
