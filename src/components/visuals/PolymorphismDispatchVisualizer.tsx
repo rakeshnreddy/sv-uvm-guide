@@ -133,42 +133,68 @@ function printOptions(table: ClassTable, config: CallConfig, result: CallResult)
 // Class hierarchy picture
 // ---------------------------------------------------------------------------
 
+const well =
+  "rounded-xl bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+const quiet =
+  "bg-card bg-[linear-gradient(hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const focus =
+  "[outline-style:solid] outline-2 outline-offset-1 outline-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]";
+// Keep the existing play symbol in the text colour on systems with a colour emoji font.
+const playText = "[font-family:var(--font-plex-sans),'DejaVu_Sans','Segoe_UI_Symbol',sans-serif] [font-variant-emoji:text]";
+const failure =
+  "border-fig-rose bg-card bg-[linear-gradient(hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+
 function HierarchyCards({ table, config, result, revealed }: { table: ClassTable; config: CallConfig; result: CallResult; revealed: boolean }) {
   const visible = ancestry(table, config.handleType);
   const executed = revealed && result.kind === "ok" ? result.executed : [];
   return (
-    <ol className="space-y-1" aria-label="Class hierarchy">
+    <ol className={cn(well, "px-2 py-2")} aria-label="Class hierarchy">
       {table.map((c, i) => {
         const isHandle = c.name === config.handleType;
         const isObject = c.name === config.objectType;
         const runs = executed.includes(c.name);
         const isBinding = revealed && result.kind === "ok" && result.implementation === c.name;
+        // The handle limits what can compile. Once the call binds, follow its implementation.
+        const compileError = revealed && result.kind !== "ok" && isHandle;
+        const focal = revealed ? isBinding || compileError : isHandle;
         return (
           <li key={c.name}>
             {i > 0 ? (
-              <p className="ml-5 border-l border-border pl-3 font-mono text-xs leading-5 text-muted-foreground [font-variant-ligatures:none]">extends {c.extends}</p>
+              <p className="relative pl-8 font-mono text-xs leading-5 text-muted-foreground [font-variant-ligatures:none]">
+                <span className="absolute inset-y-0 left-4 w-0.5 bg-fig-generic before:absolute before:left-1/2 before:top-1 before:size-2 before:-translate-x-1/2 before:rotate-45 before:border-l-2 before:border-t-2 before:border-fig-generic" />
+                extends {c.extends}
+              </p>
             ) : null}
             <div
+              data-fig-focus={focal ? c.name : undefined}
               className={cn(
-                "rounded-lg border p-2 transition-colors duration-200 motion-reduce:transition-none",
-                isBinding ? "border-cyan-500 bg-cyan-500/10" : runs ? "border-cyan-500/50 bg-cyan-500/[0.05]" : "border-border/70 bg-background/60",
+                "relative rounded-lg border bg-card bg-clip-padding px-1.5 py-1.5",
+                focal ? focus : rim,
+                compileError
+                  ? failure
+                  : isBinding
+                    ? "border-fig-cyan bg-[linear-gradient(hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]"
+                    : runs
+                      ? "border-fig-cyan bg-[linear-gradient(hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))]"
+                      : [quiet, focal ? "border-fig-generic" : "border-border"],
                 !visible.includes(c.name) && "border-dashed",
               )}
             >
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
                 <span className="font-mono text-sm font-semibold text-foreground [font-variant-ligatures:none]">{c.name}</span>
-                {isHandle ? <span className="rounded-full border border-amber-500/70 bg-amber-500/15 px-1.5 text-label text-amber-900 dark:text-amber-100">Handle type</span> : null}
-                {isObject ? <span className="rounded-sm border border-indigo-500/70 bg-indigo-500/15 px-1.5 text-label text-indigo-900 dark:text-indigo-100">Object</span> : null}
-                {isBinding ? <span className="rounded-sm bg-cyan-500/20 px-1.5 text-label text-cyan-900 dark:text-cyan-100">▶ call binds here</span> : null}
-                {!isBinding && runs ? <span className="text-xs font-semibold text-cyan-800 dark:text-cyan-200">▶ runs via super</span> : null}
+                {isHandle ? <span className="ml-auto rounded-full border border-foreground/50 bg-card px-1.5 text-label text-foreground">Handle type</span> : null}
+                {isObject ? <span className="rounded-sm border border-foreground bg-foreground px-1.5 text-label text-background">Object</span> : null}
+                {isBinding ? <span className={cn(playText, "rounded-sm bg-card px-1.5 text-label font-semibold text-fig-cyan-text")}>▶ call binds here</span> : null}
+                {!isBinding && runs ? <span className={cn(playText, "text-xs font-semibold text-foreground")}>▶ runs via super</span> : null}
                 {!visible.includes(c.name) ? <span className="text-xs text-muted-foreground">(members hidden from h)</span> : null}
               </div>
               <ul className="mt-1 space-y-0.5 font-mono text-xs text-foreground [font-variant-ligatures:none]">
                 {c.methods.map((m) => {
                   const inherited = !m.isVirtual && c.extends ? isVirtualFrom(table, c.extends, m.name) : false;
                   return (
-                    <li key={m.name}>
-                      {m.isVirtual ? <span className="text-violet-700 dark:text-violet-300">virtual </span> : null}
+                    <li key={m.name} className={runs && m.name === config.method ? "font-bold text-fig-cyan-text" : undefined}>
+                      {m.isVirtual ? <span className="font-bold underline decoration-1 underline-offset-2">virtual </span> : null}
                       {m.name}()
                       {inherited ? <span className="text-muted-foreground"> · virtual (inherited)</span> : null}
                       {m.callsSuper ? <span className="text-muted-foreground"> · calls super.{m.name}()</span> : null}
@@ -230,8 +256,9 @@ function DispatchExplorer() {
       summary="Pick the handle's declared class, the class of the object it holds, and whether describe() is virtual. Predict which body runs, then reveal the rule."
       fidelity="model"
       assumptions={DISPATCH_MODEL_ASSUMPTIONS}
+      className={cn("fig-panel max-[389px]:px-1 sm:max-md:px-2 sm:max-md:space-y-2 xl:px-4 min-[1340px]:px-6", !revealed && "min-h-[2437px] sm:min-h-[1704px] lg:min-h-[1684px]")}
     >
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <p className="text-label text-muted-foreground">Handle declared as</p>
           <SegmentedControl label="Handle type" mono options={CLASSES.map((c) => ({ value: c, label: c }))} value={handleType} onChange={setHandleType} />
@@ -240,34 +267,36 @@ function DispatchExplorer() {
           <p className="text-label text-muted-foreground">Object created with new</p>
           <SegmentedControl label="Object type" mono options={CLASSES.map((c) => ({ value: c, label: c }))} value={objectType} onChange={setObjectType} />
         </div>
-        <div className="space-y-1">
-          <p className="text-label text-muted-foreground">
-            <code className="font-mono normal-case tracking-normal [font-variant-ligatures:none]">describe()</code> is
-          </p>
-          <SegmentedControl
-            label="Where describe() is first declared virtual"
-            options={[
-              { value: "base_txn" as const, label: "virtual in base_txn" },
-              { value: "none" as const, label: "never virtual" },
-              ...(advanced ? [{ value: "crc_txn" as const, label: "first virtual in crc_txn" }] : []),
-            ]}
-            value={origin}
-            onChange={setOrigin}
-          />
-        </div>
-        <div className="space-y-1">
-          <p className="text-label text-muted-foreground">Call</p>
-          <SegmentedControl
-            label="Method call"
-            mono
-            options={[
-              { value: "describe" as const, label: "h.describe()" },
-              { value: "print" as const, label: "h.print()" },
-              { value: "corrupt" as const, label: "h.corrupt()" },
-            ]}
-            value={method}
-            onChange={setMethod}
-          />
+        <div className="grid gap-3 sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(20.5rem,1fr)] sm:max-md:gap-x-1">
+          <div className="space-y-1">
+            <p className="text-label text-muted-foreground">
+              <code className="font-mono normal-case tracking-normal [font-variant-ligatures:none]">describe()</code> is
+            </p>
+            <SegmentedControl
+              label="Where describe() is first declared virtual"
+              options={[
+                { value: "base_txn" as const, label: "virtual in base_txn" },
+                { value: "none" as const, label: "never virtual" },
+                ...(advanced ? [{ value: "crc_txn" as const, label: "first virtual in crc_txn" }] : []),
+              ]}
+              value={origin}
+              onChange={setOrigin}
+            />
+          </div>
+          <div className="space-y-1">
+            <p className="text-label text-muted-foreground">Call</p>
+            <SegmentedControl
+              label="Method call"
+              mono
+              options={[
+                { value: "describe" as const, label: "h.describe()" },
+                { value: "print" as const, label: "h.print()" },
+                { value: "corrupt" as const, label: "h.corrupt()" },
+              ]}
+              value={method}
+              onChange={setMethod}
+            />
+          </div>
         </div>
       </div>
       <button
@@ -282,7 +311,7 @@ function DispatchExplorer() {
         {advanced ? "Hide advanced" : "Show advanced: virtual added mid-hierarchy"}
       </button>
 
-      <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+      <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(21.5rem,1fr)]">
         <HierarchyCards table={table} config={config} result={result} revealed={revealed} />
         <div className="min-w-0">
           <PredictionPrompt question={question} options={options} resetKey={configKey}>
@@ -292,9 +321,9 @@ function DispatchExplorer() {
                 {result.kind === "ok" ? (
                   <>
                     <p className="font-medium text-foreground">
-                      <span aria-hidden>▶ </span>
+                      <span aria-hidden className={playText}>▶ </span>
                       The call binds to <code className="font-mono [font-variant-ligatures:none]">{`${result.implementation}::${method}()`}</code>{" "}
-                      <span className={cn("ml-1 rounded-sm px-1.5 py-0.5 text-xs font-semibold", result.binding === "dynamic" ? "bg-violet-500/15 text-violet-800 dark:text-violet-200" : "bg-slate-500/15 text-slate-800 dark:text-slate-200")}>
+                      <span className="ml-1 rounded-sm bg-card px-1.5 py-0.5 text-xs font-semibold text-fig-cyan-text">
                         {result.binding === "dynamic" ? "dynamic: object's class" : "static: handle's class"}
                       </span>
                     </p>
@@ -309,7 +338,7 @@ function DispatchExplorer() {
                     </p>
                   </>
                 ) : (
-                  <p className="text-rose-800 dark:text-rose-200">
+                  <p className="text-fig-rose-text">
                     <strong>✕ Compile error ({result.rule}). </strong>
                     {result.reason}
                   </p>
@@ -392,8 +421,9 @@ function CastExplorer() {
       summary="src is declared as one class and holds an object of that class or a subclass. Choose the destination type and how you assign it, then predict."
       fidelity="model"
       assumptions={DISPATCH_MODEL_ASSUMPTIONS}
+      className={cn("fig-panel max-[389px]:px-1 sm:max-md:p-2 sm:max-md:space-y-2", !revealed && "min-h-[1386px] sm:min-h-[980px] lg:min-h-[1000px]")}
     >
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <p className="text-label text-muted-foreground">src declared as</p>
           <SegmentedControl label="Source handle type" mono options={CLASSES.map((c) => ({ value: c, label: c }))} value={srcType} onChange={changeSrc} />
@@ -427,14 +457,34 @@ function CastExplorer() {
           />
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className={cn(well, "relative isolate px-2 text-xs text-muted-foreground")}>
+        <span
+          data-fig-focus={revealed ? undefined : "cast-direction"}
+          className={cn(
+            "pointer-events-none absolute inset-x-0 -inset-y-1.5 -z-10 rounded-lg border",
+            quiet,
+            revealed ? ["border-border", rim] : ["border-fig-generic", focus],
+          )}
+        />
         Direction: <strong className="text-foreground">{directionLabel}</strong>. Object classes that a {srcType} variable cannot hold are disabled.
       </p>
       <PredictionPrompt question="What happens?" options={options} resetKey={key}>
           {() => (
             <div className="space-y-2 text-sm" aria-live="polite">
               <RevealSignal id={key} onReveal={onReveal} />
-              <p className="font-medium text-foreground">
+              <p className="relative isolate px-2 font-medium text-foreground">
+                <span
+                  data-fig-focus="cast-outcome"
+                  className={cn(
+                    "pointer-events-none absolute inset-x-0 -inset-y-0.5 -z-10 rounded-md border bg-clip-padding",
+                    focus,
+                    result.assigned
+                      ? "border-fig-emerald bg-card bg-[linear-gradient(hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]"
+                      : !result.compiles || result.runtimeError
+                        ? failure
+                        : [quiet, "border-fig-generic"],
+                  )}
+                />
                 {!result.compiles
                   ? "✕ Compile error."
                   : result.assigned
