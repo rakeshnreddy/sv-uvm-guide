@@ -3,7 +3,29 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoints 49 and 50 (2026-12-16, current)
+## Start here: after checkpoint 53 (2026-12-17, current)
+
+**Live.** Checkpoint 53 (`fb645190a`): Codex task 5 packages B to F (20 components in the new look; `TASKS.md`
+rows 6, 8 and 10 done in the repository, for the owner to mark) and Codex round 3 (39 hand-drawn figures in 21
+lessons), integrated on one branch and reviewed by Claude (`reports/integration-review-2026-12-17.md`: 6 faults
+fixed). Checkpoint 52 carried package A. Tracker: 602 of the 712 designed visuals done or in the new look (85%);
+110 old look (77 hand-drawn, 33 interactive embeds in 11 components); 35 of 112 lessons still hold an old-look
+visual. CI twice hit `[vitest-worker]: Timeout calling "onTaskUpdate"` with every test passing; a rerun passed both
+times. Cap Vitest workers in CI if it recurs.
+
+**Clean state.** Every extra worktree folder is removed; only the main checkout remains. Branches are kept locally
+(work not on `main`: `figures/batch-4` and `figures/interactivecode-2026-12-16` for InteractiveCode, unreviewed;
+`antigravity/backlog-2026-12-04` and `codex/backlog-2026-12-07`, older versions; batch 7's deferred four, setup
+only). Ten branches exist only on this machine; the owner decides on deleting or pushing them (the repo is public).
+
+**Next, in order.** 1. Batch 7's four deferred components and batch 8's six (19 embeds), as Claude batches or as
+Codex app packages with `CODEX-TASK-5-2026-12-17.md` as the template (the Codex app packages were fast and good;
+review each with `figure-workflows/integrate-review.js`). 2. `InteractiveCode` (7 embeds): re-gate locally. 3. The
+77 hand-drawn figures left (largest: I-SV-2A index 13, I-SV-3A index 12, I-SV-2B randomization-methods 9): Codex
+CLI round 4 with `codex-figures.py`, after the components of those lessons. 4. `TASKS.md` rows 7, 9, 11, 15 to 17.
+5. The open minors in `reports/integration-review-2026-12-17.md` and `cloud/codex-5-a.md`.
+
+## Start here (older): after checkpoints 49 and 50 (2026-12-16)
 
 The owner set the line to 90% of the all-models meter for the week ending at the 2026-12-20 05:00 UTC reset, and
 asked for Codex on GPT-6.3-astra beside Opus workers ("maximum progress"). Memory note `codex-astra-lane`.
