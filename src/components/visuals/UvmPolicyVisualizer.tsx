@@ -40,12 +40,17 @@ export const POLICY_MODEL_ASSUMPTIONS = [
 
 type Mode = "compare" | "copy" | "print";
 
+const well =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+const focal =
+  "border-fig-generic shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+
 const statusCue: Record<CompareStatus, { glyph: string; label: string; className: string }> = {
-  equal: { glyph: "✓", label: "equal", className: "text-emerald-700 dark:text-emerald-300" },
-  miscompare: { glyph: "✕", label: "miscompare", className: "text-rose-700 dark:text-rose-300" },
+  equal: { glyph: "✓", label: "equal", className: "text-fig-emerald-text" },
+  miscompare: { glyph: "✕", label: "miscompare", className: "text-foreground" },
   "skipped-flag": { glyph: "⊘", label: "not compared (flag)", className: "text-muted-foreground" },
-  "skipped-threshold": { glyph: "⏹", label: "not compared (threshold)", className: "text-amber-700 dark:text-amber-300" },
-  "same-handle": { glyph: "≡", label: "same handle", className: "text-emerald-700 dark:text-emerald-300" },
+  "skipped-threshold": { glyph: "⏹", label: "not compared (threshold)", className: "text-muted-foreground" },
+  "same-handle": { glyph: "≡", label: "same handle", className: "text-fig-emerald-text" },
 };
 
 const INT_FLAG_CHOICES: { id: string; flags: FieldFlags }[] = [
@@ -85,8 +90,10 @@ function FlagSelect({
       value={choiceId(choices, field.flags)}
       onChange={(e) => onChange((choices.find((c) => c.id === e.target.value) ?? choices[0]).flags)}
       className={cn(
-        "h-10 max-w-[11rem] rounded border border-input px-1 font-mono text-xs",
-        surface === "code" ? "bg-code-surface text-code-foreground" : "bg-muted text-foreground",
+        "h-10 rounded border border-input px-1 font-mono text-xs",
+        surface === "code"
+          ? "max-w-[7.5rem] max-sm:my-12 sm:mb-12 sm:max-w-[14rem] lg:mb-4 bg-code-surface text-code-foreground"
+          : "max-w-[11rem] bg-muted text-foreground",
       )}
     >
       {choices.map((c) => (
@@ -120,7 +127,7 @@ function classLines(fields: FieldSpec[], userDoCompare?: string[]): CodeTraceLin
 
 function CodePanel({ label, lines }: { label: string; lines: string[] }) {
   return (
-    <figure aria-label={label} className="min-w-0 overflow-hidden rounded-xl border border-border/70 bg-code-surface text-code-foreground">
+    <figure aria-label={label} className="min-w-0 overflow-hidden rounded-xl border border-code-border bg-code-surface text-code-foreground">
       <figcaption className="border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</figcaption>
       <pre className="overflow-x-auto p-3 font-mono text-[12px] leading-5 [font-variant-ligatures:none]">{lines.join("\n")}</pre>
     </figure>
@@ -150,36 +157,39 @@ function CompareMode() {
   const warnings = fields.map(noFlagWarning).filter(Boolean) as string[];
 
   return (
-    <div className="space-y-4">
+    <div className="grid grid-cols-1 content-between gap-2.5 sm:gap-4">
       <SegmentedControl label="Compare scenario" options={compareScenarios.map((s) => ({ value: s.id, label: s.title }))} value={scenarioId} onChange={pick} />
       <p className="text-sm text-muted-foreground">{base.summary} Change a flag or a comparer knob to predict again.</p>
 
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-        <CodeTrace
-          label="packet: field macros (flags are editable)"
-          lines={classLines(fields, setup.userDoCompare)}
-          renderLineControl={(line) => {
-            if (!line.key?.startsWith("field:")) return null;
-            const name = line.key.slice(6);
-            const field = fields.find((f) => f.name === name);
-            if (!field) return null;
-            return (
-              <FlagSelect
-                field={field}
-                choices={field.kind === "int" ? INT_FLAG_CHOICES : OBJ_FLAG_CHOICES}
-                onChange={(flags) => setFields((cur) => cur.map((f) => (f.name === name ? { ...f, flags } : f)))}
-              />
-            );
-          }}
-        />
+      <div className="grid grid-cols-1 gap-3">
+        {/* Let the editable class use the full line before the values and knobs. */}
+        <div className="min-w-0">
+          <CodeTrace
+            label="packet: field macros (flags are editable)"
+            lines={classLines(fields, setup.userDoCompare)}
+            renderLineControl={(line) => {
+              if (!line.key?.startsWith("field:")) return null;
+              const name = line.key.slice(6);
+              const field = fields.find((f) => f.name === name);
+              if (!field) return null;
+              return (
+                <FlagSelect
+                  field={field}
+                  choices={field.kind === "int" ? INT_FLAG_CHOICES : OBJ_FLAG_CHOICES}
+                  onChange={(flags) => setFields((cur) => cur.map((f) => (f.name === name ? { ...f, flags } : f)))}
+                />
+              );
+            }}
+          />
+        </div>
         <div className="min-w-0 space-y-3">
-          <div className="overflow-x-auto rounded-xl border border-border/70">
-            <table className="w-full min-w-[260px] text-left font-mono text-xs [font-variant-ligatures:none]">
+          <div className={cn("overflow-x-auto rounded-xl border", well)}>
+            <table className="w-full min-w-[260px] text-left sm:[&_td]:py-2 font-mono text-xs [font-variant-ligatures:none]">
               <caption className="sr-only">Expected and actual packet values</caption>
-              <thead className="bg-muted/40 text-label text-muted-foreground">
+              <thead className="bg-card text-label text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-2 py-1.5">field</th>
-                  <th scope="col" className="px-2 py-1.5">EXP (lhs)</th>
+                  <th scope="col" className="px-2 py-1.5 text-fig-teal-text">EXP (lhs)</th>
                   <th scope="col" className="px-2 py-1.5">ACT (rhs)</th>
                 </tr>
               </thead>
@@ -187,16 +197,16 @@ function CompareMode() {
                 {INT_FIELDS.map((f) => (
                   <tr key={f} className="border-t border-border/50">
                     <td className="px-2 py-1">{f}</td>
-                    <td className="px-2 py-1">{hex(lhs[f])}</td>
-                    <td className="px-2 py-1">
+                    <td className="bg-fig-teal-fill px-2 py-1 text-fig-teal-text">{hex(lhs[f])}</td>
+                    <td className={cn("px-2 py-1", lhs[f] !== rhs[f] && "bg-fig-rose-fill font-bold text-fig-rose-text")}>
                       {hex(rhs[f])}
-                      {lhs[f] !== rhs[f] ? <span className="ml-1 text-rose-700 dark:text-rose-300">≠</span> : null}
+                      {lhs[f] !== rhs[f] ? <span className="ml-1 text-foreground">≠</span> : null}
                     </td>
                   </tr>
                 ))}
                 <tr className="border-t border-border/50">
                   <td className="px-2 py-1">cfg</td>
-                  <td className="px-2 py-1">@{lhs.cfg} {"{"}burst_len {heap[lhs.cfg as number].burst_len}{"}"}</td>
+                  <td className="bg-fig-teal-fill px-2 py-1 text-fig-teal-text">@{lhs.cfg} {"{"}burst_len {heap[lhs.cfg as number].burst_len}{"}"}</td>
                   <td className="px-2 py-1">
                     @{rhs.cfg} {"{"}burst_len {heap[rhs.cfg as number].burst_len}{"}"}
                     {lhs.cfg !== rhs.cfg ? <span className="ml-1 text-muted-foreground">(other object)</span> : null}
@@ -205,7 +215,7 @@ function CompareMode() {
               </tbody>
             </table>
           </div>
-          <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))]">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2">
             <div>
               <p className="mb-1 font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">set_threshold()</p>
               <SegmentedControl
@@ -242,10 +252,10 @@ function CompareMode() {
         options={options.map((o) => ({ id: o.id, label: `returns ${o.returned}, get_result() = ${o.result}`, correct: o.correct, feedback: o.feedback }))}
       >
         <div className="space-y-3">
-          <div className="overflow-x-auto rounded-xl border border-border/70">
-            <table className="w-full min-w-[300px] text-left text-xs">
+          <div className={cn("overflow-x-auto rounded-xl border", well)}>
+            <table className="w-full min-w-[276px] text-left text-xs max-sm:[&_td]:px-1 max-sm:[&_td]:py-1 max-sm:[&_th]:px-1">
               <caption className="sr-only">How the comparer walked the fields</caption>
-              <thead className="bg-muted/40 text-label text-muted-foreground">
+              <thead className="bg-card text-label text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-2 py-1.5">Field (declaration order)</th>
                   <th scope="col" className="px-2 py-1.5">Outcome</th>
@@ -254,9 +264,9 @@ function CompareMode() {
               </thead>
               <tbody>
                 {result.steps.map((s) => (
-                  <tr key={s.field} className="border-t border-border/50 align-top">
+                  <tr key={s.field} className={cn("border-t border-border align-top", s.status === "miscompare" && "bg-fig-rose-fill")}>
                     <td className="px-2 py-1.5 font-mono [font-variant-ligatures:none]">{s.field}</td>
-                    <td className={cn("whitespace-nowrap px-2 py-1.5 font-semibold", statusCue[s.status].className)}>
+                    <td className={cn("px-2 py-1.5 font-semibold", statusCue[s.status].className)}>
                       <span aria-hidden>{statusCue[s.status].glyph} </span>
                       {statusCue[s.status].label}
                     </td>
@@ -264,7 +274,7 @@ function CompareMode() {
                   </tr>
                 ))}
                 {result.doCompareReturned !== undefined ? (
-                  <tr className="border-t border-border/50">
+                  <tr className="border-t border-dashed border-fig-generic bg-card">
                     <td className="px-2 py-1.5 font-mono">do_compare()</td>
                     <td className="px-2 py-1.5 font-semibold">returns {result.doCompareReturned}</td>
                     <td className="px-2 py-1.5">Runs after the field macros; both results count.</td>
@@ -274,7 +284,15 @@ function CompareMode() {
             </table>
           </div>
           <CodePanel label="Log" lines={[...warnings, ...result.printed].length ? [...warnings, ...result.printed] : ["(no MISCMP messages)"]} />
-          <p aria-live="polite" className="rounded-xl border border-border bg-card p-3 text-sm">
+          <p
+            aria-live="polite"
+            data-fig-focus="compare-result"
+            className={cn(
+              "rounded-xl border p-3 text-sm",
+              focal,
+              result.returned ? "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]" : "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]",
+            )}
+          >
             <strong>compare() returned {result.returned}</strong>, get_result() = {result.result}
             {result.miscompares.length > result.printed.filter((p) => p.includes("Miscompare for")).length
               ? `; get_miscompares() holds all ${result.miscompares.length}, but show_max limits what is printed.`
@@ -308,24 +326,31 @@ function HeapPicture({ impl }: { impl: CopyImpl }) {
   const r = runCopy(impl);
   const row = (name: string, packetId: number, cfg: number | null) => (
     <li className="flex flex-wrap items-center gap-1.5 font-mono text-xs [font-variant-ligatures:none]">
-      <span className="rounded-full border border-amber-500/60 bg-amber-500/10 px-2 py-0.5">{name}</span>
+      <span className="rounded-full border border-border bg-card font-bold px-2 py-0.5">{name}</span>
       <span aria-hidden>─▶</span>
-      <span className="rounded border border-border/80 px-2 py-0.5">packet@{packetId}</span>
+      <span className="rounded-lg border border-border bg-card px-2 py-0.5">packet@{packetId}</span>
       <span aria-hidden>─cfg▶</span>
-      <span className={cn("rounded border px-2 py-0.5", r.shared ? "border-rose-500/70 bg-rose-500/10" : "border-border/80")}>
+      <span
+        data-fig-focus={name === "p1" ? "original-cfg" : undefined}
+        className={cn(
+          "rounded-lg border px-2 py-0.5 max-sm:ml-auto",
+          name === "p1" ? focal : "border-border",
+          r.shared ? "bg-card text-fig-rose-text" : "bg-card text-fig-indigo-text",
+        )}
+      >
         pkt_cfg@{cfg} {"{"}burst_len = {cfg !== null ? r.heap[cfg].burst_len : "—"}
         {"}"}
       </span>
     </li>
   );
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-card p-3">
+    <div className={cn("space-y-2 rounded-xl border p-3", well)}>
       <p className="text-label text-muted-foreground">Heap after the last line</p>
       <ul className="space-y-1.5" aria-label="Handles and objects after p2.cfg.burst_len = 8">
         {row("p1", r.p1.id, r.p1.cfg)}
         {row("p2", r.p2.id, r.p2.cfg)}
       </ul>
-      <p className={cn("text-sm", r.shared ? "text-rose-700 dark:text-rose-300" : "text-emerald-700 dark:text-emerald-300")}>
+      <p className={cn("text-sm", r.shared ? "text-fig-rose-text" : "text-fig-emerald-text")}>
         <span aria-hidden>{r.shared ? "⚠ " : "✓ "}</span>
         {r.shared ? "One pkt_cfg is shared by both packets." : "Each packet owns its pkt_cfg."} {r.why}
       </p>
@@ -410,7 +435,7 @@ function PrintMode() {
         ]}
       >
         <div className="space-y-3">
-          <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]">
+          <div className={cn("grid grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))] gap-2 rounded-xl px-1 py-0.5", well)}>
             <div>
               <p className="mb-1 text-xs text-muted-foreground">Default printer</p>
               <SegmentedControl
@@ -443,7 +468,9 @@ function PrintMode() {
               label="Test code (IEEE 1800.2)"
               lines={[printerDefaultCall[printer], "p1.print();   // printer == null → uvm_printer::get_default()", "", "// UVM 1.2 only, not in 1800.2:", "// uvm_default_printer = uvm_default_tree_printer;"]}
             />
-            <CodePanel label="Output" lines={[...warnings, ...output]} />
+            <div data-fig-focus="printer-output" className={cn("grid min-w-0 rounded-xl border", focal)}>
+              <CodePanel label="Output" lines={[...warnings, ...output]} />
+            </div>
           </div>
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {cfg.flags.reference ? "UVM_REFERENCE prints only cfg's handle, not its fields. " : "cfg is printed recursively. "}
@@ -466,6 +493,10 @@ export default function UvmPolicyVisualizer() {
   const [mode, setMode] = useState<Mode>("compare");
   return (
     <VisualFrame
+      className={cn(
+        "fig-panel grid grid-cols-1 content-between space-y-3 md:p-4",
+        mode === "compare" && "grid-rows-[auto_auto_1fr] min-h-[2239px] sm:min-h-[1885px] lg:min-h-[1498px] xl:min-h-[1382px] has-[[aria-live]]:min-h-0",
+      )}
       label="UVM policy explorer"
       eyebrow="Experiment"
       title="What do compare(), copy() and print() really do?"
