@@ -189,22 +189,45 @@ check_q(with_parity(8'h35), "load 35");  // a function call inside a task call`}
   mistake="Putting @(posedge clk) or a task call such as write_word() inside a function. Both are compile errors: the function is evaluated inside an expression, which must get its value without suspending the process that evaluates it."
   inTestbench="Reference models, expected-value calculations, parity and CRC helpers, and formatting code are functions. Anything that waits for the DUT, such as driving, sampling or waiting for a handshake, is a task."
 >
-  <svg viewBox="0 0 320 150" role="img" aria-label="Timeline from 15 to 45 ns. The task call write_word(8'h35) spans 20 to 35 ns while its caller waits. The function call with_parity(8'h35) happens at 35 ns and takes zero time." style={{ width: "100%", maxWidth: 360 }}>
-    <text x="8" y="16" fontSize="11" fill="currentColor">{"task write_word(8'h35)"}</text>
-    <rect x="75" y="24" width="135" height="20" rx="4" fill="rgba(6,182,212,0.15)" stroke="rgb(6,182,212)" />
-    <text x="82" y="38" fontSize="10" fill="currentColor">{"caller waits 15 ns"}</text>
-    <text x="8" y="66" fontSize="11" fill="currentColor">{"function with_parity(8'h35)"}</text>
-    <line x1="210" y1="74" x2="210" y2="96" stroke="rgb(139,92,246)" strokeWidth="3" />
-    <text x="216" y="89" fontSize="10" fill="currentColor">{"0 ns: value now"}</text>
-    <line x1="30" y1="114" x2="300" y2="114" stroke="currentColor" strokeOpacity="0.5" />
-    <line x1="75" y1="110" x2="75" y2="118" stroke="currentColor" strokeOpacity="0.7" />
-    <line x1="120" y1="110" x2="120" y2="118" stroke="currentColor" strokeOpacity="0.7" />
-    <line x1="210" y1="110" x2="210" y2="118" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="75" y="130" fontSize="10" fill="currentColor" textAnchor="middle">20</text>
-    <text x="120" y="130" fontSize="10" fill="currentColor" textAnchor="middle">25</text>
-    <text x="210" y="130" fontSize="10" fill="currentColor" textAnchor="middle">35</text>
-    <text x="300" y="130" fontSize="10" fill="currentColor" textAnchor="end">t (ns)</text>
-    <text x="8" y="146" fontSize="10" fill="currentColor" fillOpacity="0.75">{"The caller resumes at 35 ns; with_parity adds no time."}</text>
+  <svg viewBox="0 0 320 150" role="img" aria-label="Timeline from 15 to 45 ns. The task call write_word(8'h35) spans 20 to 35 ns while its caller waits. The function call with_parity(8'h35) happens at 35 ns and takes zero time." style={{ width: "100%", maxWidth: 360, aspectRatio: "320 / 150", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-wait-body" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-wait-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-wait-shadow" filterUnits="userSpaceOnUse" x="46" y="14" width="170" height="48"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f2d-now-glow" filterUnits="userSpaceOnUse" x="184" y="4" width="42" height="118"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="2" y="2" width="316" height="126" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <path d="M9 101 H303 M58 97 V105 M107 97 V105" fill="none" className="stroke-fig-generic" strokeWidth="1.75" />
+    <path d="M58 50 V59 M58 83 V97 M107 83 V97 M156 83 V101 M254 83 V101" className="fig-fx stroke-fig-generic" strokeOpacity="0.32" />
+    <rect x="59" y="28" width="145" height="25" rx="5" className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-wait-shadow)" />
+    <rect x="58" y="25" width="147" height="25" rx="5" className="fill-card" />
+    <rect x="58" y="25" width="147" height="25" rx="5" fill="url(#f2d-wait-body)" className="stroke-fig-generic" strokeWidth="1.75" />
+    <rect x="59.5" y="26.5" width="144" height="22" rx="3.5" fill="none" stroke="url(#f2d-wait-rim)" className="fig-fx" />
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-now-glow)" aria-hidden="true">
+      <rect x="202" y="20" width="6" height="85" rx="3" className="fill-tier-current" />
+      <circle cx="205" cy="71" r="8" className="fill-tier-current" />
+    </g>
+    <g data-fig-focus="with-parity-at-35-ns" className="stroke-tier-current" strokeWidth="2.75">
+      <line x1="205" y1="20" x2="205" y2="105" strokeLinecap="round" />
+      <circle cx="205" cy="71" r="5" className="fill-card" />
+    </g>
+    <g fontSize="12.5" style={{ fontSize: "min(14.4px, calc(12.5px * (320px / 100cqw)))" }} fill="currentColor">
+      <text x="11" y="18" fontWeight="600">{"task write_word(8'h35)"}</text>
+      <text x="131.5" y="42" textAnchor="middle">{"caller waits 15 ns"}</text>
+      <text x="11" y="75.5" fontWeight="600">{"function with_parity(8'h35)"}</text>
+    </g>
+    <g fontSize="11.75" style={{ fontSize: "min(13.25px, calc(11.5px * (320px / 100cqw)))" }} fill="currentColor" textAnchor="middle">
+      <text x="216" y="75" textAnchor="start" fontWeight="650" letterSpacing="-0.015em" className="fill-tier-current">{"0 ns: value now"}</text>
+      <text x="58" y="121">20</text>
+      <text x="107" y="121">25</text>
+      <text x="205" y="121" className="fill-tier-current" fontWeight="700">35</text>
+      <text x="303" y="121" textAnchor="end">t (ns)</text>
+      <text x="160" y="145" letterSpacing="-0.015em">{"The caller resumes at 35 ns; with_parity adds no time."}</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -771,43 +794,68 @@ endfunction`}
   mistake="Leaving off 'automatic' in module subroutines so concurrent calls or recursion corrupt shared variables, or driving pins through 'output' arguments that copy out only at return."
   inTestbench="Every driver and pin-level task is 'task automatic'; all reference models and scoreboard prediction math are 'function automatic'; large buffers pass via 'const ref'."
 >
-  <svg viewBox="0 0 320 226" role="img" aria-label="Summary of subroutine rules: tasks may consume time and return results through output or inout arguments; functions execute in zero time and return a value, and may also use output or inout arguments. ref and const ref need automatic: they are illegal in a static subroutine and legal in an automatic one. Static subroutines share one copy of their storage across activations; automatic subroutines get a fresh copy per call. Directions: input copies in, output copies out, inout does both, ref is an alias." style={{ width: "100%", maxWidth: 380 }}>
-    <rect x="2" y="2" width="154" height="88" rx="5" fill="rgba(244,63,94,0.1)" stroke="rgb(244,63,94)" strokeWidth="1.2" />
-    <text x="10" y="18" fontSize="11" fontWeight="bold" fill="currentColor">Task · Static</text>
-    <text x="10" y="33" fontSize="10" fill="currentColor">Waits? Yes (#, @, wait)</text>
-    <text x="10" y="47" fontSize="10" fill="currentColor">Results: output/inout</text>
-    <text x="10" y="61" fontSize="10" fill="currentColor">✕ ref, const ref illegal</text>
-    <text x="10" y="75" fontSize="10" fill="currentColor">Storage: Shared board</text>
+  <svg viewBox="0 0 320 226" role="img" aria-label="Summary of subroutine rules: tasks may consume time and return results through output or inout arguments; functions execute in zero time and return a value, and may also use output or inout arguments. ref and const ref need automatic: they are illegal in a static subroutine and legal in an automatic one. Static subroutines share one copy of their storage across activations; automatic subroutines get a fresh copy per call. Directions: input copies in, output copies out, inout does both, ref is an alias." style={{ width: "100%", maxWidth: 380, aspectRatio: "320 / 226", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-lifetime-body" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-lifetime-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-lifetime-shadow" filterUnits="userSpaceOnUse" x="150" y="-8" width="180" height="225"><feGaussianBlur stdDeviation="2.5" /></filter>
+      <filter id="f2d-lifetime-glow" filterUnits="userSpaceOnUse" x="150" y="-8" width="180" height="220"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="2" y="3" width="154" height="194" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="165" y="10" width="151" height="194" rx="8" className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-lifetime-shadow)" />
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-lifetime-glow)" aria-hidden="true">
+      <rect x="164" y="3" width="153" height="194" rx="8" fill="none" className="stroke-tier-current" strokeWidth="5" />
+    </g>
+    <rect x="164" y="3" width="153" height="194" rx="8" className="fill-card" />
+    <rect data-fig-focus="automatic-lifetime" x="164" y="3" width="153" height="194" rx="8" fill="url(#f2d-lifetime-body)" className="stroke-tier-current" strokeWidth="2.5" />
+    <rect x="165.75" y="4.75" width="149.5" height="190.5" rx="6.25" fill="none" stroke="url(#f2d-lifetime-rim)" className="fig-fx" />
+    <path d="M3 11 Q3 4 10 4 H148 Q155 4 155 11 V24 H3 Z M3 93 H155 V114 H3 Z" className="fig-fx" fill="url(#f2d-lifetime-body)" />
+    <path d="M166 11 Q166 5 172 5 H309 Q315 5 315 11 V24 H166 Z M166 93 H315 V114 H166 Z" className="fig-fx fill-tier-current" fillOpacity="0.1" />
+    <path d="M2 93 H156 M165 93 H316" className="stroke-fig-generic" strokeWidth="1.5" />
+    <path d="M3 24 H155 M166 24 H315 M3 114 H155 M166 114 H315" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" />
+    <g className="fig-fx" aria-hidden="true">
+      <rect x="6" y="56" width="146" height="18" rx="4" className="fill-fig-rose-fill" />
+      <rect x="168" y="161" width="145" height="18" rx="4" className="fill-fig-emerald-fill" />
+      <rect x="6" y="161" width="146" height="18" rx="4" className="fill-fig-rose-fill" />
+      <rect x="168" y="56" width="145" height="18" rx="4" className="fill-fig-emerald-fill" />
+    </g>
+    <g fontSize="11.75" style={{ fontSize: "min(13.2px, calc(11.5px * (320px / 100cqw)))" }} fill="currentColor">
+      <text x="10" y="18" fontSize="1.1em" fontWeight="700">Task · Static</text>
+      <text x="10" y="37">Waits? Yes (#, @, wait)</text>
+      <text x="10" y="52">Results: output/inout</text>
+      <text x="10" y="69" fontWeight="600" className="fill-fig-rose-text">✕ ref, const ref illegal</text>
+      <text x="10" y="86">Storage: Shared board</text>
 
-    <rect x="164" y="2" width="154" height="88" rx="5" fill="rgba(16,185,129,0.1)" stroke="rgb(16,185,129)" strokeWidth="1.2" />
-    <text x="172" y="18" fontSize="11" fontWeight="bold" fill="currentColor">Task · Automatic</text>
-    <text x="172" y="33" fontSize="10" fill="currentColor">Waits? Yes (#, @, wait)</text>
-    <text x="172" y="47" fontSize="10" fill="currentColor">Results: output/inout</text>
-    <text x="172" y="61" fontSize="10" fill="currentColor">✓ ref, const ref legal</text>
-    <text x="172" y="75" fontSize="10" fill="currentColor">Storage: Fresh notepad</text>
+      <text x="172" y="18" fontSize="1.1em" fontWeight="700" className="fill-tier-current">Task · Automatic</text>
+      <text x="172" y="37">Waits? Yes (#, @, wait)</text>
+      <text x="172" y="52">Results: output/inout</text>
+      <text x="172" y="69" fontWeight="600" className="fill-fig-emerald-text">✓ ref, const ref legal</text>
+      <text x="172" y="86">Storage: Fresh notepad</text>
 
-    <rect x="2" y="96" width="154" height="102" rx="5" fill="rgba(244,63,94,0.1)" stroke="rgb(244,63,94)" strokeWidth="1.2" />
-    <text x="10" y="112" fontSize="11" fontWeight="bold" fill="currentColor">Function · Static</text>
-    <text x="10" y="127" fontSize="10" fill="currentColor">Waits? Never (0 time)</text>
-    <text x="10" y="141" fontSize="10" fill="currentColor">Results: return value</text>
-    <text x="10" y="155" fontSize="10" fill="currentColor">(also output/inout)</text>
-    <text x="10" y="169" fontSize="10" fill="currentColor">✕ ref, const ref illegal</text>
-    <text x="10" y="183" fontSize="10" fill="currentColor">Storage: Shared board</text>
+      <text x="10" y="108" fontSize="1.1em" fontWeight="700">Function · Static</text>
+      <text x="10" y="127">Waits? Never (0 time)</text>
+      <text x="10" y="142">Results: return value</text>
+      <text x="10" y="157">(also output/inout)</text>
+      <text x="10" y="174" fontWeight="600" className="fill-fig-rose-text">✕ ref, const ref illegal</text>
+      <text x="10" y="191">Storage: Shared board</text>
 
-    <rect x="164" y="96" width="154" height="102" rx="5" fill="rgba(16,185,129,0.1)" stroke="rgb(16,185,129)" strokeWidth="1.2" />
-    <text x="172" y="112" fontSize="11" fontWeight="bold" fill="currentColor">Function · Automatic</text>
-    <text x="172" y="127" fontSize="10" fill="currentColor">Waits? Never (0 time)</text>
-    <text x="172" y="141" fontSize="10" fill="currentColor">Results: return value</text>
-    <text x="172" y="155" fontSize="10" fill="currentColor">(also output/inout)</text>
-    <text x="172" y="169" fontSize="10" fill="currentColor">✓ ref, const ref legal</text>
-    <text x="172" y="183" fontSize="10" fill="currentColor">Storage: Fresh notepad</text>
+      <text x="172" y="108" fontSize="1.1em" fontWeight="700" className="fill-tier-current">Function · Automatic</text>
+      <text x="172" y="127">Waits? Never (0 time)</text>
+      <text x="172" y="142">Results: return value</text>
+      <text x="172" y="157">(also output/inout)</text>
+      <text x="172" y="174" fontWeight="600" className="fill-fig-emerald-text">✓ ref, const ref legal</text>
+      <text x="172" y="191">Storage: Fresh notepad</text>
 
-    <line x1="2" y1="204" x2="318" y2="204" stroke="currentColor" strokeOpacity="0.2" />
-    <text x="2" y="220" fontSize="10" fill="currentColor" fontWeight="bold">Directions:</text>
-    <text x="64" y="220" fontSize="10" fill="currentColor">input →</text>
-    <text x="112" y="220" fontSize="10" fill="currentColor">← output</text>
-    <text x="168" y="220" fontSize="10" fill="currentColor">↔ inout</text>
-    <text x="218" y="220" fontSize="10" fill="currentColor">= ref (alias)</text>
+      <text x="2" y="218" fontWeight="700">Directions:</text>
+      <text x="96" y="218" textAnchor="middle">input →</text>
+      <text x="154" y="218" textAnchor="middle">← output</text>
+      <text x="213" y="218" textAnchor="middle">↔ inout</text>
+      <text x="318" y="218" textAnchor="end">= ref (alias)</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -1046,23 +1094,65 @@ endtask
 - **Outdated references (§13.5.2).** Pass an element of a dynamic array, queue or associative array by `ref`, then resize the dynamic array with `new[]`, `delete()` it, assign to the whole queue or dynamic array, or delete the referenced queue or associative-array element while the subroutine runs. Under §7.10.3, whole-queue assignment and methods that remove the element (such as `delete`, `pop_front`, `pop_back`) outdate references, whereas queue methods that keep the element (`push_back`, `insert`, and so on) do not outdate it. The element survives inside the subroutine, but its writes no longer reach the container.
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 380 140" role="img" aria-label="Before and after diagram showing an outdated reference when a dynamic array is resized with new[8]. The ref formal continues pointing to the orphaned old element while the container allocates fresh storage." style={{ width: "100%", maxWidth: 420 }}>
-    <text x="10" y="16" fontSize="11" fontWeight="bold" fill="currentColor">Outdated reference: dynamic array new[N] (§13.5.2)</text>
-    <rect x="10" y="26" width="155" height="50" rx="4" fill="rgba(6,182,212,0.1)" stroke="rgb(6,182,212)" strokeWidth="1" />
-    <text x="18" y="42" fontSize="10" fontWeight="bold" fill="currentColor">Before: dyn_arr</text>
-    <text x="18" y="56" fontSize="10" fill="currentColor">dyn_arr[0] buffer</text>
-    <text x="18" y="69" fontSize="10" fill="currentColor">✓ ref: bound to element</text>
-    <text x="190" y="44" fontSize="10" fontWeight="bold" fill="currentColor" textAnchor="middle">new[8]</text>
-    <line x1="170" y1="51" x2="204" y2="51" stroke="currentColor" strokeWidth="1.5" />
-    <polygon points="204,48 210,51 204,54" fill="currentColor" />
-    <rect x="215" y="26" width="155" height="50" rx="4" fill="rgba(244,63,94,0.1)" stroke="rgb(244,63,94)" strokeWidth="1" />
-    <text x="223" y="42" fontSize="10" fontWeight="bold" fill="currentColor">After: dyn_arr = new[8]</text>
-    <text x="223" y="56" fontSize="10" fill="currentColor">new 8-element storage</text>
-    <text x="223" y="69" fontSize="10" fill="currentColor">✕ ref: orphaned old [0]</text>
-    <rect x="10" y="84" width="360" height="46" rx="4" fill="currentColor" fillOpacity="0.05" />
-    <text x="18" y="101" fontSize="10" fill="currentColor">Writes to the ref formal update only the orphaned old storage.</text>
-    <text x="18" y="117" fontSize="10" fill="currentColor">They never reach the reallocated container dyn_arr.</text>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 422 }}>
+<div className="fig-stage" style={{ padding: 0 }}>
+  <svg viewBox="0 0 380 140" role="img" aria-label="Before and after diagram showing an outdated reference when a dynamic array is resized with new[8]. The ref formal continues pointing to the orphaned old element while the container allocates fresh storage." className="block h-auto w-full" style={{ aspectRatio: "380 / 140", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-ref-bound" x2="0" y2="1" className="text-fig-emerald-body fig-grad-rest">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-ref-orphan" x2="0" y2="1" className="text-fig-rose-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-ref-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-ref-shadow" filterUnits="userSpaceOnUse" x="0" y="66" width="380" height="48"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f2d-ref-glow" filterUnits="userSpaceOnUse" x="202" y="62" width="178" height="51"><feGaussianBlur stdDeviation="3.5" /></filter>
+    </defs>
+    <g className="fig-fx" aria-hidden="true">
+      <rect width="380" height="22" className="fill-tier-current" fillOpacity="0.08" />
+      <rect x="10" y="8" width="7" height="7" rx="2" className="fill-tier-current" />
+      <path d="M0 22 H380 M0 105 H380" className="stroke-fig-generic" strokeOpacity="0.35" />
+    </g>
+    <rect x="7" y="27" width="157" height="73" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1.6" />
+    <rect x="216" y="27" width="157" height="41" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1.6" />
+    <path d="M216 61 H373 M236 61 V68 M255.5 61 V68 M275 61 V68 M294.5 61 V68 M314 61 V68 M333.5 61 V68 M353 61 V68" className="stroke-fig-generic" strokeWidth="1.6" />
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M171 54 H209" strokeDasharray="5 4" />
+      <path d="M203 49 L209 54 L203 59" />
+      <path d="M157 85 H226" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-ref-shadow)" aria-hidden="true">
+      <rect x="14" y="77" width="143" height="22" rx="5" />
+      <rect x="227" y="81" width="135" height="23" rx="6" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-ref-glow)" aria-hidden="true">
+      <rect x="226" y="77" width="137" height="23" rx="6" fill="none" className="stroke-fig-rose" strokeWidth="5" />
+    </g>
+    <rect x="13" y="74" width="145" height="22" rx="5" className="fill-card" />
+    <rect x="13" y="74" width="145" height="22" rx="5" fill="url(#f2d-ref-bound)" className="stroke-fig-emerald" strokeWidth="1.6" />
+    <rect x="14.5" y="75.5" width="142" height="19" rx="3.5" fill="none" stroke="url(#f2d-ref-rim)" className="fig-fx" />
+    <rect x="226" y="77" width="137" height="23" rx="6" className="fill-card" />
+    <rect data-fig-focus="orphaned-old-element" x="226" y="77" width="137" height="23" rx="6" fill="url(#f2d-ref-orphan)" className="stroke-fig-rose" strokeWidth="2.5" />
+    <rect x="228" y="79" width="133" height="19" rx="4" fill="none" stroke="url(#f2d-ref-rim)" className="fig-fx" />
+    <g fontSize="12.25" style={{ fontSize: "min(12.5px, calc(11.5px * (380px / 100cqw)))" }} fill="currentColor">
+      <text x="24" y="15.5" fontSize="1.1em" fontWeight="700">Outdated reference: dynamic array new[N] (§13.5.2)</text>
+      <g textAnchor="middle">
+        <text x="85.5" y="41" fontSize="1.05em" fontWeight="700">Before: dyn_arr</text>
+        <text x="85.5" y="59">dyn_arr[0] buffer</text>
+        <text x="85.5" y="89" fontWeight="600" className="fill-fig-emerald-text">✓ ref: bound to element</text>
+        <text x="190" y="44" fontWeight="650">new[8]</text>
+        <text x="294.5" y="41" fontSize="1.05em" fontWeight="700">After: dyn_arr = new[8]</text>
+        <text x="294.5" y="55">new 8-element storage</text>
+        <text x="294.5" y="92.5" fontWeight="700" className="fill-fig-rose-text">✕ ref: orphaned old [0]</text>
+      </g>
+      <text x="11" y="119">Writes to the ref formal update only the orphaned old storage.</text>
+      <text x="11" y="133">They never reach the reallocated container dyn_arr.</text>
+    </g>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">When dyn_arr is resized with new[], the container allocates fresh storage. A ref formal passed before resizing remains bound to the original orphaned element, so subsequent writes do not update the resized array (§13.5.2).</figcaption>
 </figure>
 

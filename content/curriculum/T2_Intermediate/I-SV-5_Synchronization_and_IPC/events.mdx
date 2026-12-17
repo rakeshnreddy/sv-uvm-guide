@@ -179,32 +179,122 @@ Every event has a built-in method, `triggered()`, that returns 1 if the event ha
 Waiters 1 and 3 proceed; waiters 2 and 4 stay blocked until the next trigger. `@` catches only later triggers (§15.5.2), and the triggered state is 1 from the trigger to the end of the t = 10 ns time slot, then 0 again (§15.5.3).
 
 <figure className="my-4">
-  <svg viewBox="0 0 340 214" role="img" aria-label="Timeline of two time slots. In the t = 10 ns slot, -> done fires part-way through, and done.triggered goes from 0 to 1 at the trigger and stays 1 to the end of the slot. In the t = 11 ns slot it is 0. Waiter 1, @(done) armed before the trigger, wakes. Waiter 2, @(done) reached after the trigger, misses it. Waiter 3, wait (done.triggered) after the trigger in the same slot, passes. Waiter 4, wait (done.triggered) at 11 ns, blocks." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="6" y="6" width="240" height="108" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.5" />
-    <rect x="254" y="6" width="80" height="108" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 3" />
-    <text x="14" y="22" fontSize="11" fill="currentColor">{"t = 10 ns"}</text>
-    <text x="262" y="22" fontSize="11" fill="currentColor">{"t = 11 ns"}</text>
-    <line x1="120" y1="28" x2="120" y2="110" stroke="rgb(8,145,178)" strokeWidth="1.5" strokeDasharray="3 3" />
-    <text x="126" y="38" fontSize="10" fill="currentColor">{"-> done fires"}</text>
-    <text x="14" y="52" fontSize="10" fill="currentColor">{"done.triggered"}</text>
-    <path d="M12 76 H120 V62 H240 V76" fill="none" stroke="rgb(8,145,178)" strokeWidth="2" />
-    <path d="M260 76 H328" fill="none" stroke="rgb(8,145,178)" strokeWidth="2" />
-    <text x="60" y="72" fontSize="10" fill="currentColor">{"0"}</text>
-    <text x="176" y="58" fontSize="10" fill="currentColor">{"1"}</text>
-    <text x="290" y="72" fontSize="10" fill="currentColor">{"0"}</text>
-    <circle cx="60" cy="96" r="9" fill="none" stroke="currentColor" />
-    <text x="60" y="100" fontSize="10" textAnchor="middle" fill="currentColor">{"1"}</text>
-    <circle cx="160" cy="96" r="9" fill="none" stroke="currentColor" />
-    <text x="160" y="100" fontSize="10" textAnchor="middle" fill="currentColor">{"2"}</text>
-    <circle cx="200" cy="96" r="9" fill="none" stroke="currentColor" />
-    <text x="200" y="100" fontSize="10" textAnchor="middle" fill="currentColor">{"3"}</text>
-    <circle cx="294" cy="96" r="9" fill="none" stroke="currentColor" />
-    <text x="294" y="100" fontSize="10" textAnchor="middle" fill="currentColor">{"4"}</text>
-    <text x="10" y="138" fontSize="10.5" fill="currentColor">{"1. @(done) armed before the trigger: wakes ✓"}</text>
-    <text x="10" y="158" fontSize="10.5" fill="currentColor">{"2. @(done) reached after it: misses it ✕"}</text>
-    <text x="10" y="178" fontSize="10.5" fill="currentColor">{"3. wait (done.triggered) after it: passes ✓"}</text>
-    <text x="10" y="198" fontSize="10.5" fill="currentColor">{"4. wait (done.triggered) at 11 ns: blocks ✕"}</text>
-  </svg>
+  <div className="glass-liquid fig-panel not-prose mx-auto max-w-[346px] sm:grid sm:min-h-[227px] sm:max-w-[714px] sm:grid-cols-2 sm:items-center">
+    <div className="fig-stage" style={{ containerType: "inline-size", paddingBlock: 5 }}>
+      <svg viewBox="0 0 340 214" role="img" aria-label="Timeline of two time slots. In the t = 10 ns slot, -> done fires part-way through, and done.triggered goes from 0 to 1 at the trigger and stays 1 to the end of the slot. In the t = 11 ns slot it is 0. Waiter 1, @(done) armed before the trigger, wakes. Waiter 2, @(done) reached after the trigger, misses it. Waiter 3, wait (done.triggered) after the trigger in the same slot, passes. Waiter 4, wait (done.triggered) at 11 ns, blocks." className="hidden h-auto w-full sm:block text-foreground" fontSize="13" style={{ fontSize: "min(15px, calc(13px * (340px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="done-level" x2="0" y2="1" className="text-fig-cyan">
+            <stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" />
+          </linearGradient>
+          <linearGradient id="done-marker" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="done-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="done-glow" filterUnits="userSpaceOnUse" x="106" y="77" width="146" height="32"><feGaussianBlur stdDeviation="4" /></filter>
+          <filter id="done-shadow" filterUnits="userSpaceOnUse" x="0" y="154" width="340" height="42"><feGaussianBlur stdDeviation="2" /></filter>
+        </defs>
+        <rect x="2" y="2" width="245" height="210" rx="9" className="fig-well stroke-fig-generic" />
+        <rect x="255" y="2" width="83" height="210" rx="9" className="fig-well stroke-fig-generic" strokeDasharray="4 3" />
+        <path d="M2 36 H247 M255 36 H338" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+        <g fill="currentColor" fontWeight="600" textAnchor="middle">
+          <text x="124" y="25">{"t = 10 ns"}</text>
+          <text x="296" y="25">{"t = 11 ns"}</text>
+        </g>
+        <path d="M120 38 V91 M120 135 V208" className="stroke-fig-generic" strokeDasharray="3 3" strokeWidth="1.5" />
+        <text x="128" y="59" fill="currentColor">{"-> done fires"}</text>
+        <text x="13" y="59" fill="currentColor" fontWeight="500">{"done.triggered"}</text>
+        <path d="M65 139 V160 M155 95 V160 M203 95 V160 M296 139 V160" fill="none" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" strokeDasharray="2 2" />
+        <rect x="120" y="91" width="118" height="44" fill="url(#done-level)" stroke="none" className="fig-fx" />
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#done-glow)" aria-hidden="true">
+          <path d="M120 93 H238" className="stroke-fig-cyan" strokeWidth="5" strokeOpacity="0.55" />
+        </g>
+        <path d="M12 135 H120 M238 91 V135 M262 135 H328" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+        <path d="M120 135 V91 H238" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+        <path d="M120 135 V91 H238" fill="none" className="stroke-fig-cyan" strokeWidth="2.5" data-fig-focus="done-triggered-high" />
+        <g textAnchor="middle" fontWeight="700">
+          <text x="65" y="129" className="fill-fig-slate-text">{"0"}</text>
+          <text x="179" y="86" className="fill-fig-cyan-text">{"1"}</text>
+          <text x="296" y="129" className="fill-fig-slate-text">{"0"}</text>
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#done-shadow)" stroke="none" aria-hidden="true">
+          <circle cx="65" cy="177" r="13" /><circle cx="155" cy="177" r="13" /><circle cx="203" cy="177" r="13" /><circle cx="296" cy="177" r="13" />
+        </g>
+        <g className="fill-card stroke-fig-generic" strokeWidth="1.5">
+          <circle cx="65" cy="174" r="14" /><circle cx="155" cy="174" r="14" /><circle cx="203" cy="174" r="14" /><circle cx="296" cy="174" r="14" />
+        </g>
+        <g className="fig-fx" fill="url(#done-marker)" stroke="url(#done-rim)">
+          <circle cx="65" cy="174" r="12.75" /><circle cx="155" cy="174" r="12.75" /><circle cx="203" cy="174" r="12.75" /><circle cx="296" cy="174" r="12.75" />
+        </g>
+        <g textAnchor="middle" fill="currentColor" fontWeight="600">
+          <text x="65" y="174" dy="0.35em">{"1"}</text>
+          <text x="155" y="174" dy="0.35em">{"2"}</text>
+          <text x="203" y="174" dy="0.35em">{"3"}</text>
+          <text x="296" y="174" dy="0.35em">{"4"}</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 314 112" role="img" aria-label="Timeline of two time slots. In the t = 10 ns slot, -> done fires part-way through, and done.triggered goes from 0 to 1 at the trigger and stays 1 to the end of the slot. In the t = 11 ns slot it is 0. Waiter 1, @(done) armed before the trigger, wakes. Waiter 2, @(done) reached after the trigger, misses it. Waiter 3, wait (done.triggered) after the trigger in the same slot, passes. Waiter 4, wait (done.triggered) at 11 ns, blocks." className="block h-auto w-full sm:hidden text-foreground" fontSize="11.75" style={{ fontSize: "min(13px, calc(11.75px * (314px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="done-level-s" x2="0" y2="1" className="text-fig-cyan">
+            <stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" />
+          </linearGradient>
+          <linearGradient id="done-marker-s" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="done-rim-s" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="done-glow-s" filterUnits="userSpaceOnUse" x="96" y="42" width="138" height="32"><feGaussianBlur stdDeviation="4" /></filter>
+          <filter id="done-shadow-s" filterUnits="userSpaceOnUse" x="0" y="73" width="314" height="42"><feGaussianBlur stdDeviation="2" /></filter>
+        </defs>
+        <rect x="2" y="2" width="224" height="108" rx="9" className="fig-well stroke-fig-generic" />
+        <rect x="234" y="2" width="78" height="108" rx="9" className="fig-well stroke-fig-generic" strokeDasharray="4 3" />
+        <path d="M2 22 H226 M234 22 H312" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+        <g fill="currentColor" fontWeight="600" textAnchor="middle">
+          <text x="114" y="16">{"t = 10 ns"}</text>
+          <text x="272" y="16">{"t = 11 ns"}</text>
+        </g>
+        <path d="M110 24 V56 M110 75 V106" className="stroke-fig-generic" strokeDasharray="3 3" strokeWidth="1.5" />
+        <text x="118" y="37" fill="currentColor">{"-> done fires"}</text>
+        <text x="10" y="37" fill="currentColor" fontWeight="500">{"done.triggered"}</text>
+        <path d="M58 79 V82.5 M144 60 V82.5 M186 60 V82.5 M272 79 V82.5" fill="none" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" strokeDasharray="2 2" />
+        <rect x="110" y="56" width="110" height="19" fill="url(#done-level-s)" stroke="none" className="fig-fx" />
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#done-glow-s)" aria-hidden="true">
+          <path d="M110 58 H220" className="stroke-fig-cyan" strokeWidth="5" strokeOpacity="0.55" />
+        </g>
+        <path d="M9 75 H110 M220 56 V75 M241 75 H305" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+        <path d="M110 75 V56 H220" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+        <path d="M110 75 V56 H220" fill="none" className="stroke-fig-cyan" strokeWidth="2.5" data-fig-focus="done-triggered-high" />
+        <g textAnchor="middle" fontWeight="700">
+          <text x="58" y="69" className="fill-fig-slate-text">{"0"}</text>
+          <text x="165" y="51" className="fill-fig-cyan-text">{"1"}</text>
+          <text x="272" y="69" className="fill-fig-slate-text">{"0"}</text>
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#done-shadow-s)" stroke="none" aria-hidden="true">
+          <circle cx="58" cy="96" r="9.5" /><circle cx="144" cy="96" r="9.5" /><circle cx="186" cy="96" r="9.5" /><circle cx="272" cy="96" r="9.5" />
+        </g>
+        <g className="fill-card stroke-fig-generic" strokeWidth="1.5">
+          <circle cx="58" cy="93" r="10.5" /><circle cx="144" cy="93" r="10.5" /><circle cx="186" cy="93" r="10.5" /><circle cx="272" cy="93" r="10.5" />
+        </g>
+        <g className="fig-fx" fill="url(#done-marker-s)" stroke="url(#done-rim-s)">
+          <circle cx="58" cy="93" r="9.25" /><circle cx="144" cy="93" r="9.25" /><circle cx="186" cy="93" r="9.25" /><circle cx="272" cy="93" r="9.25" />
+        </g>
+        <g textAnchor="middle" fill="currentColor" fontWeight="600">
+          <text x="58" y="93" dy="0.35em">{"1"}</text>
+          <text x="144" y="93" dy="0.35em">{"2"}</text>
+          <text x="186" y="93" dy="0.35em">{"3"}</text>
+          <text x="272" y="93" dy="0.35em">{"4"}</text>
+        </g>
+      </svg>
+    </div>
+    <div className="fig-legend text-xs text-foreground max-sm:!pt-0 sm:border-l sm:border-border" data-fig-key style={{ display: "grid", gap: "clamp(2px, calc(2vw - 6px), 10px)", padding: "5px 8px", borderTop: 0 }}>
+      <span className="fig-chip !rounded-lg !py-0 leading-[17px] sm:!py-2 sm:leading-5">{"1. @(done) armed before the trigger: wakes ✓"}</span>
+      <span className="fig-chip !rounded-lg !py-0 leading-[17px] sm:!py-2 sm:leading-5">{"2. @(done) reached after it: misses it ✕"}</span>
+      <span className="fig-chip !rounded-lg !py-0 leading-[17px] sm:!py-2 sm:leading-5">{"3. wait (done.triggered) after it: passes ✓"}</span>
+      <span className="fig-chip !rounded-lg !py-0 leading-[17px] sm:!py-2 sm:leading-5">{"4. wait (done.triggered) at 11 ns: blocks ✕"}</span>
+    </div>
+  </div>
   <figcaption className="text-sm text-muted-foreground">Two time slots, left to right, not to scale. The numbered circles mark where each waiter reaches its statement. Only the triggered state outlasts the trigger, and only until time advances (§15.5.2, §15.5.3).</figcaption>
 </figure>
 
@@ -534,19 +624,45 @@ wait (done.triggered);  // also passes if done fired earlier at this time`}
   mistake="Waiting with @(done) for a trigger that can fire earlier in the same time slot, or looping on wait (done.triggered) without advancing time."
   inTestbench="Reset-done and end-of-stimulus milestones, request and acknowledge handshakes between TB threads, and covergroup sampling events. uvm_event follows the same rules (I-UVM-1C)."
 >
-  <svg viewBox="0 0 320 214" role="img" aria-label="One time slot, read top to bottom. Active region: -> done fires and wakes every process already waiting in @(done). Later in the Active region: a process that reaches @(done) misses the trigger, while wait (done.triggered) passes at once. NBA region: a ->> done trigger would fire here instead, after the Active region has emptied, so it wakes every process that started waiting before the NBA region. When time advances, done.triggered is 0 again." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="6" y="6" width="308" height="44" rx="8" fill="rgba(6,182,212,0.12)" stroke="rgb(8,145,178)" />
-    <text x="14" y="24" fontSize="11" fill="currentColor">{"Active region: -> done fires"}</text>
-    <text x="14" y="42" fontSize="11" fill="currentColor">{"✓ every process already in @(done) wakes"}</text>
-    <rect x="6" y="56" width="308" height="62" rx="8" fill="rgba(6,182,212,0.12)" stroke="rgb(8,145,178)" />
-    <text x="14" y="74" fontSize="11" fill="currentColor">{"Later in Active, after the trigger:"}</text>
-    <text x="14" y="92" fontSize="11" fill="currentColor">{"✕ @(done) waits for the next trigger"}</text>
-    <text x="14" y="110" fontSize="11" fill="currentColor">{"✓ wait (done.triggered) passes at once"}</text>
-    <rect x="6" y="124" width="308" height="44" rx="8" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="14" y="142" fontSize="11" fill="currentColor">{"NBA region: ->> done would fire here"}</text>
-    <text x="14" y="160" fontSize="11" fill="currentColor">{"✓ wakes every process armed before NBA"}</text>
-    <rect x="6" y="174" width="308" height="34" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 3" />
-    <text x="14" y="195" fontSize="11" fill="currentColor">{"Time advances: done.triggered is 0 again"}</text>
+  <svg viewBox="0 0 320 214" role="img" aria-label="One time slot, read top to bottom. Active region: -> done fires and wakes every process already waiting in @(done). Later in the Active region: a process that reaches @(done) misses the trigger, while wait (done.triggered) passes at once. NBA region: a ->> done trigger would fire here instead, after the Active region has emptied, so it wakes every process that started waiting before the NBA region. When time advances, done.triggered is 0 again." className="block h-auto w-full text-foreground" style={{ maxWidth: 360, containerType: "inline-size", aspectRatio: "320 / 214" }}>
+    <defs>
+      <linearGradient id="event-recap-active" x2="0" y2="1" className="text-fig-cyan-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="event-recap-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <linearGradient id="event-recap-level" x2="1" y2="0" className="text-fig-cyan">
+        <stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-level" />
+      </linearGradient>
+      <filter id="event-recap-shadow" filterUnits="userSpaceOnUse" x="18" y="40" width="310" height="100"><feGaussianBlur stdDeviation="2.5" /></filter>
+      <filter id="event-recap-glow" filterUnits="userSpaceOnUse" x="18" y="35" width="310" height="100"><feGaussianBlur stdDeviation="4.5" /></filter>
+    </defs>
+    <rect x="6" y="16" width="13" height="177" fill="url(#event-recap-level)" className="fig-fx" />
+    <path d="M6 3V16 M19 193H6V211" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+    <path d="M6 16H19V193" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+    <path d="M6 16H19V193" fill="none" className="stroke-fig-cyan" strokeWidth="2.5" />
+    <circle cx="19" cy="16" r="4.5" className="fig-solid fill-fig-cyan" />
+    <path d="M30 176H315" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#event-recap-shadow)" aria-hidden="true">
+      <rect x="32" y="58" width="281" height="69" rx="8" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#event-recap-glow)" aria-hidden="true">
+      <rect x="30" y="51" width="285" height="69" rx="8" className="fill-fig-cyan" fillOpacity="0.55" />
+    </g>
+    <rect x="30" y="51" width="285" height="69" rx="8" className="fill-card" />
+    <rect x="30" y="51" width="285" height="69" rx="8" fill="url(#event-recap-active)" className="stroke-fig-cyan" strokeWidth="2.5" data-fig-focus="late-active-waits" />
+    <rect x="31.75" y="52.75" width="281.5" height="65.5" rx="6.25" className="fig-fx" fill="none" stroke="url(#event-recap-rim)" />
+    <g fill="currentColor" fontSize="13" style={{ fontSize: "min(14.2px, calc(12.5px * (320px / 100cqw)))" }}>
+      <text x="39" y="21" fontWeight="600">{"Active region: -> done fires"}</text>
+      <text x="39" y="40">{"✓ every process already in @(done) wakes"}</text>
+      <text x="39" y="70" fontWeight="600">{"Later in Active, after the trigger:"}</text>
+      <text x="39" y="90" fontWeight="500" className="fill-fig-rose-text">{"✕ @(done) waits for the next trigger"}</text>
+      <text x="39" y="110" fontWeight="500" className="fill-fig-emerald-text">{"✓ wait (done.triggered) passes at once"}</text>
+      <text x="39" y="142" fontWeight="600">{"NBA region: ->> done would fire here"}</text>
+      <text x="39" y="161">{"✓ wakes every process armed before NBA"}</text>
+      <text x="39" y="198" fontWeight="500">{"Time advances: done.triggered is 0 again"}</text>
+    </g>
   </svg>
 </VisualRecap>
 

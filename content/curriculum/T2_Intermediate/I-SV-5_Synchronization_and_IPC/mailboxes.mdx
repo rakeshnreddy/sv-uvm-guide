@@ -48,63 +48,146 @@ The polling costs in the middle column are general practice, not rules of the st
 ### The picture: one FIFO, two waiting lines
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 340 292" role="img" aria-labelledby="isv5-mbx-queue-title" style={{ width: "100%", maxWidth: 520, height: "auto" }}>
+<div className="glass-liquid fig-panel mx-auto max-w-[520px]">
+<div className="fig-stage" style={{ containerType: "inline-size", padding: 2 }}>
+<svg viewBox="0 0 340 292" role="img" aria-labelledby="isv5-mbx-queue-title" className="block h-auto w-full text-foreground" fill="currentColor" fontSize="11.5" style={{ fontSize: "min(11.5px, calc(15px * (340px / 100cqw)))" }}>
   <title id="isv5-mbx-queue-title">Two snapshots of a mailbox created with new(3). Top, full: messages t2, t1 and t0 fill the three slots, t0 the oldest; producers gen_a and gen_b are suspended in put(); the driver's next get() takes t0. Bottom, empty: no messages; consumers c1, waiting since 10 ns, and c2, waiting since 12 ns, are suspended in get(); the next put() goes to c1.</title>
   <defs>
-    <marker id="isv5-mbx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 Z" fill="currentColor" />
+    <linearGradient id="isv5-mbx-wait" x2="0" y2="1" className="text-fig-amber-body">
+      <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+    </linearGradient>
+    <linearGradient id="isv5-mbx-run" x2="0" y2="1" className="fig-grad-quiet">
+      <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+    </linearGradient>
+    <linearGradient id="isv5-mbx-message" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest">
+      <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+    </linearGradient>
+    <linearGradient id="isv5-mbx-rim" x2="0" y2="1">
+      <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+    </linearGradient>
+    <filter id="isv5-mbx-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="312"><feGaussianBlur stdDeviation="2.2" /></filter>
+    <filter id="isv5-mbx-glow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="312"><feGaussianBlur stdDeviation="4" /></filter>
+    <marker id="isv5-mbx-arrow" viewBox="0 0 8 8" refX="6.5" refY="4" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" className="fig-solid fill-fig-indigo" />
+    </marker>
+    <marker id="isv5-mbx-pending" viewBox="0 0 8 8" refX="6.5" refY="4" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" className="fig-solid fill-fig-generic" />
     </marker>
   </defs>
-  <rect x="1" y="1" width="338" height="144" rx="10" fill="none" stroke="currentColor" strokeOpacity="0.25" />
-  <text x="12" y="20" fontSize="11.5" fontWeight="600" fill="currentColor">Full: mbx = new(3) holds 3 messages</text>
-  <rect x="12" y="30" width="84" height="32" rx="6" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="4 3" />
-  <text x="54" y="44" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="currentColor">gen_a waits</text>
-  <text x="54" y="57" textAnchor="middle" fontSize="9.5" fill="currentColor">in put(t3)</text>
-  <rect x="12" y="70" width="84" height="32" rx="6" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="4 3" />
-  <text x="54" y="84" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="currentColor">gen_b waits</text>
-  <text x="54" y="97" textAnchor="middle" fontSize="9.5" fill="currentColor">in put(t4)</text>
-  <line x1="96" y1="46" x2="109" y2="59" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 3" markerEnd="url(#isv5-mbx-arrow)" />
-  <line x1="96" y1="86" x2="109" y2="73" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 3" markerEnd="url(#isv5-mbx-arrow)" />
-  <rect x="112" y="49" width="120" height="34" rx="4" fill="none" stroke="currentColor" strokeWidth="1.4" />
-  <rect x="113" y="50" width="38" height="32" className="fill-indigo-500/20" />
-  <rect x="153" y="50" width="38" height="32" className="fill-indigo-500/20" />
-  <rect x="193" y="50" width="38" height="32" className="fill-indigo-500/20" />
-  <line x1="152" y1="49" x2="152" y2="83" stroke="currentColor" strokeOpacity="0.6" />
-  <line x1="192" y1="49" x2="192" y2="83" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="132" y="70" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">t2</text>
-  <text x="172" y="70" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">t1</text>
-  <text x="212" y="70" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">t0</text>
-  <text x="132" y="96" textAnchor="middle" fontSize="9.5" fill="currentColor" fillOpacity="0.75">newest</text>
-  <text x="212" y="96" textAnchor="middle" fontSize="9.5" fill="currentColor" fillOpacity="0.75">oldest</text>
-  <line x1="232" y1="66" x2="262" y2="66" stroke="currentColor" strokeWidth="1.4" markerEnd="url(#isv5-mbx-arrow)" />
-  <rect x="264" y="49" width="68" height="34" rx="6" fill="none" stroke="currentColor" />
-  <text x="298" y="63" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="currentColor">drv runs</text>
-  <text x="298" y="76" textAnchor="middle" fontSize="9.5" fill="currentColor">get() takes t0</text>
-  <text x="12" y="123" fontSize="9.5" fill="currentColor">put() waits while the mailbox is full (§15.4.3).</text>
-  <text x="12" y="136" fontSize="9.5" fill="currentColor">Which waiting put() completes first is not specified.</text>
-  <rect x="1" y="153" width="338" height="137" rx="10" fill="none" stroke="currentColor" strokeOpacity="0.25" />
-  <text x="12" y="172" fontSize="11.5" fontWeight="600" fill="currentColor">Empty: consumers wait in get()</text>
-  <rect x="12" y="200" width="84" height="36" rx="6" fill="none" stroke="currentColor" />
-  <text x="54" y="215" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="currentColor">gen runs</text>
-  <text x="54" y="229" textAnchor="middle" fontSize="9.5" fill="currentColor">next: put(t5)</text>
-  <line x1="96" y1="218" x2="109" y2="218" stroke="currentColor" strokeWidth="1.4" markerEnd="url(#isv5-mbx-arrow)" />
-  <rect x="112" y="201" width="120" height="34" rx="4" fill="none" stroke="currentColor" strokeWidth="1.4" />
-  <line x1="152" y1="201" x2="152" y2="235" stroke="currentColor" strokeOpacity="0.35" strokeDasharray="3 3" />
-  <line x1="192" y1="201" x2="192" y2="235" stroke="currentColor" strokeOpacity="0.35" strokeDasharray="3 3" />
-  <text x="172" y="222" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.7">empty</text>
-  <rect x="264" y="180" width="68" height="34" rx="6" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="4 3" />
-  <text x="298" y="194" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="currentColor">c1 waits</text>
-  <text x="298" y="207" textAnchor="middle" fontSize="9.5" fill="currentColor">since 10 ns</text>
-  <rect x="264" y="222" width="68" height="34" rx="6" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="4 3" />
-  <text x="298" y="236" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="currentColor">c2 waits</text>
-  <text x="298" y="249" textAnchor="middle" fontSize="9.5" fill="currentColor">since 12 ns</text>
-  <line x1="232" y1="212" x2="262" y2="199" stroke="currentColor" strokeWidth="1.4" markerEnd="url(#isv5-mbx-arrow)" />
-  <text x="240" y="197" fontSize="9.5" fill="currentColor">1st</text>
-  <line x1="232" y1="224" x2="262" y2="237" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 3" markerEnd="url(#isv5-mbx-arrow)" />
-  <text x="240" y="247" fontSize="9.5" fill="currentColor">2nd</text>
-  <text x="12" y="270" fontSize="9.5" fill="currentColor">The next put() goes to c1: get() waiters keep arrival order.</text>
-  <text x="12" y="282" fontSize="9.5" fill="currentColor">Two get() calls in one time slot arrive in any order (§4.7).</text>
+  <path d="M9 23 H331 M9 172 H331" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+  <path d="M5 147 H335" className="stroke-fig-generic" />
+  <g className="fig-well stroke-fig-generic" strokeWidth="1.4">
+    <rect x="107" y="46" width="117" height="40" rx="6" />
+    <rect x="107" y="196" width="117" height="40" rx="6" />
+  </g>
+  <path d="M146 196 V205 M146 226 V236 M185 196 V205 M185 226 V236" className="stroke-fig-generic" strokeDasharray="3 3" strokeWidth="1.2" />
+  <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#isv5-mbx-shadow)" aria-hidden="true">
+    <rect x="10" y="35" width="76" height="34" rx="8" />
+    <rect x="10" y="77" width="76" height="34" rx="8" />
+    <rect x="252" y="184" width="78" height="34" rx="8" />
+    <rect x="252" y="226" width="78" height="34" rx="8" />
+    <rect x="251" y="51" width="80" height="36" rx="7" />
+    <rect x="9" y="201" width="78" height="36" rx="7" />
+    <rect x="112" y="53" width="31" height="32" rx="4" />
+    <rect x="150" y="53" width="31" height="32" rx="4" />
+    <rect x="188" y="53" width="31" height="32" rx="4" />
+  </g>
+  <g className="fig-fx fig-fx-blur fig-glow-soft fill-fig-amber" filter="url(#isv5-mbx-glow)" aria-hidden="true">
+    <rect x="8" y="29" width="80" height="34" rx="8" />
+    <rect x="8" y="71" width="80" height="34" rx="8" />
+    <rect x="250" y="178" width="82" height="34" rx="8" />
+    <rect x="250" y="220" width="82" height="34" rx="8" />
+  </g>
+  <g fill="none">
+    <path d="M225 66 H246.5 M89 216 H103.5 M225 209 L246.5 196" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="6" />
+    <g className="stroke-fig-indigo" strokeWidth="1.8" markerEnd="url(#isv5-mbx-arrow)">
+      <path d="M225 66 H246.5" />
+      <path d="M89 216 H103.5" />
+      <path d="M225 209 L246.5 196" />
+    </g>
+    <g className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2.5" markerEnd="url(#isv5-mbx-pending)">
+      <path d="M89 46 L104 58" />
+      <path d="M89 88 L104 74" />
+      <path d="M225 223 L246.5 236" />
+    </g>
+  </g>
+  <g className="fill-card">
+    <rect x="111" y="50" width="33" height="32" rx="4" />
+    <rect x="149" y="50" width="33" height="32" rx="4" />
+    <rect x="187" y="50" width="33" height="32" rx="4" />
+    <rect x="8" y="29" width="80" height="34" rx="8" />
+    <rect x="8" y="71" width="80" height="34" rx="8" />
+    <rect x="250" y="178" width="82" height="34" rx="8" />
+    <rect x="250" y="220" width="82" height="34" rx="8" />
+    <rect x="250" y="48" width="82" height="36" rx="7" />
+    <rect x="8" y="198" width="80" height="36" rx="7" />
+  </g>
+  <g data-fig-focus="suspended-processes" fill="url(#isv5-mbx-wait)" className="stroke-fig-amber" strokeWidth="2.2" strokeDasharray="5 3">
+    <rect x="8" y="29" width="80" height="34" rx="8" />
+    <rect x="8" y="71" width="80" height="34" rx="8" />
+    <rect x="250" y="178" width="82" height="34" rx="8" />
+    <rect x="250" y="220" width="82" height="34" rx="8" />
+  </g>
+  <g fill="url(#isv5-mbx-run)" className="stroke-fig-generic" strokeWidth="1.4">
+    <rect x="250" y="48" width="82" height="36" rx="7" />
+    <rect x="8" y="198" width="80" height="36" rx="7" />
+  </g>
+  <g className="fig-fx fill-fig-indigo-fill">
+    <rect x="111" y="50" width="33" height="32" rx="4" />
+    <rect x="149" y="50" width="33" height="32" rx="4" />
+    <rect x="187" y="50" width="33" height="32" rx="4" />
+  </g>
+  <g fill="url(#isv5-mbx-message)" className="stroke-fig-indigo" strokeWidth="1.3">
+    <rect x="111" y="50" width="33" height="32" rx="4" />
+    <rect x="149" y="50" width="33" height="32" rx="4" />
+    <rect x="187" y="50" width="33" height="32" rx="4" />
+  </g>
+  <g fill="none" stroke="url(#isv5-mbx-rim)" className="fig-fx" aria-hidden="true">
+    <rect x="9.6" y="30.6" width="76.8" height="30.8" rx="6.4" />
+    <rect x="9.6" y="72.6" width="76.8" height="30.8" rx="6.4" />
+    <rect x="251.6" y="179.6" width="78.8" height="30.8" rx="6.4" />
+    <rect x="251.6" y="221.6" width="78.8" height="30.8" rx="6.4" />
+    <rect x="251.3" y="49.3" width="79.4" height="33.4" rx="5.7" />
+    <rect x="9.3" y="199.3" width="77.4" height="33.4" rx="5.7" />
+    <rect x="112.2" y="51.2" width="30.6" height="29.6" rx="3" />
+    <rect x="150.2" y="51.2" width="30.6" height="29.6" rx="3" />
+    <rect x="188.2" y="51.2" width="30.6" height="29.6" rx="3" />
+  </g>
+  <text x="9" y="17" fontSize="1.2em" fontWeight="700">Full: mbx = new(3) holds 3 messages</text>
+  <g textAnchor="middle">
+    <text x="48" y="44" fontSize="1.07em" fontWeight="700" className="fill-fig-amber-text">gen_a waits</text>
+    <text x="48" y="57">in put(t3)</text>
+    <text x="48" y="86" fontSize="1.07em" fontWeight="700" className="fill-fig-amber-text">gen_b waits</text>
+    <text x="48" y="99">in put(t4)</text>
+    <g fontFamily="monospace" fontSize="1.18em" fontWeight="600" className="fill-fig-indigo-text">
+      <text x="127.5" y="70">t2</text>
+      <text x="165.5" y="70">t1</text>
+      <text x="203.5" y="70">t0</text>
+    </g>
+    <text x="127.5" y="101" className="fill-muted-foreground">newest</text>
+    <text x="203.5" y="101" className="fill-muted-foreground">oldest</text>
+    <text x="291" y="63" fontSize="1.07em" fontWeight="600">drv runs</text>
+    <text x="291" y="77">get() takes t0</text>
+  </g>
+  <text x="9" y="122">put() waits while the mailbox is full (§15.4.3).</text>
+  <text x="9" y="137">Which waiting put() completes first is not specified.</text>
+  <text x="9" y="166" fontSize="1.2em" fontWeight="700">Empty: consumers wait in get()</text>
+  <g textAnchor="middle">
+    <text x="48" y="213" fontSize="1.07em" fontWeight="600">gen runs</text>
+    <text x="48" y="227">next: put(t5)</text>
+    <text x="165.5" y="220" className="fill-muted-foreground">empty</text>
+    <text x="291" y="193" fontSize="1.07em" fontWeight="700" className="fill-fig-amber-text">c1 waits</text>
+    <text x="291" y="206">since 10 ns</text>
+    <text x="291" y="235" fontSize="1.07em" fontWeight="700" className="fill-fig-amber-text">c2 waits</text>
+    <text x="291" y="248">since 12 ns</text>
+    <text x="235" y="190" className="fill-fig-indigo-text" fontWeight="600">1st</text>
+    <text x="235" y="249" fontWeight="600">2nd</text>
+  </g>
+  <text x="9" y="269">The next put() goes to c1: get() waiters keep arrival order.</text>
+  <text x="9" y="284">Two get() calls in one time slot arrive in any order (§4.7).</text>
 </svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Two snapshots of one mailbox created with <code>new(3)</code>. Dashed amber boxes are processes suspended inside a mailbox call; solid boxes are running. Producers wait only on a full mailbox and consumers only on an empty one, so the two cases are drawn separately.</figcaption>
 </figure>
 
@@ -471,39 +554,99 @@ gen2drv.put(t);                  // waits while gen2drv is full`}
   mistake="One object reused for every message: put() stores the handle, so every queued message is the same object and the consumer reads the producer's last write. The second classic: a bounded observation path, which suspends the monitor in put() so it misses bus transactions."
   inTestbench="Generator to driver: bounded and small. Monitor to scoreboard, and expected items: unbounded. Each mailbox is created once and both ends hold its handle; at the end of the test, num() == 0 shows that nothing was left unchecked."
 >
-  <svg viewBox="0 0 340 162" role="img" aria-label="Two mailboxes. Top, the stimulus path gen2drv made with new(2): gen puts into a mailbox whose two slots are both full, so put() waits until drv's get() frees a slot. Bottom, the observation path mon2scb made with new(): mon puts into a mailbox with no limit, so put() never waits, and scb gets from it." style={{ width: "100%", maxWidth: 400, height: "auto" }}>
-    <text x="8" y="16" fontSize="11" fontWeight="600" fill="currentColor">Stimulus path: gen2drv = new(2)</text>
-    <rect x="8" y="28" width="48" height="28" rx="8" className="fill-amber-500/10 stroke-amber-500" />
-    <text x="32" y="46" textAnchor="middle" fontSize="11" fill="currentColor">gen</text>
-    <line x1="56" y1="42" x2="92" y2="42" stroke="currentColor" strokeOpacity="0.7" />
-    <path d="M92,38 L99,42 L92,46 Z" fill="currentColor" fillOpacity="0.7" />
-    <text x="76" y="35" textAnchor="middle" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">put()</text>
-    <rect x="100" y="28" width="100" height="28" rx="4" fill="none" stroke="currentColor" strokeWidth="1.4" />
-    <rect x="101" y="29" width="48" height="26" className="fill-indigo-500/20" />
-    <rect x="151" y="29" width="48" height="26" className="fill-indigo-500/20" />
-    <line x1="150" y1="28" x2="150" y2="56" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="125" y="46" textAnchor="middle" fontSize="10.5" fill="currentColor">msg</text>
-    <text x="175" y="46" textAnchor="middle" fontSize="10.5" fill="currentColor">msg</text>
-    <line x1="200" y1="42" x2="238" y2="42" stroke="currentColor" strokeOpacity="0.7" />
-    <path d="M238,38 L245,42 L238,46 Z" fill="currentColor" fillOpacity="0.7" />
-    <text x="222" y="35" textAnchor="middle" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">get()</text>
-    <rect x="246" y="28" width="48" height="28" rx="8" fill="none" stroke="currentColor" />
-    <text x="270" y="46" textAnchor="middle" fontSize="11" fill="currentColor">drv</text>
-    <text x="8" y="74" fontSize="10.5" fill="currentColor">Full: put() waits until a get() frees a slot.</text>
-    <text x="8" y="98" fontSize="11" fontWeight="600" fill="currentColor">Observation path: mon2scb = new()</text>
-    <rect x="8" y="110" width="48" height="28" rx="8" fill="none" stroke="currentColor" />
-    <text x="32" y="128" textAnchor="middle" fontSize="11" fill="currentColor">mon</text>
-    <line x1="56" y1="124" x2="92" y2="124" stroke="currentColor" strokeOpacity="0.7" />
-    <path d="M92,120 L99,124 L92,128 Z" fill="currentColor" fillOpacity="0.7" />
-    <text x="76" y="117" textAnchor="middle" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">put()</text>
-    <rect x="100" y="110" width="100" height="28" rx="4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="5 3" />
-    <text x="150" y="128" textAnchor="middle" fontSize="10.5" fill="currentColor">no limit</text>
-    <line x1="200" y1="124" x2="238" y2="124" stroke="currentColor" strokeOpacity="0.7" />
-    <path d="M238,120 L245,124 L238,128 Z" fill="currentColor" fillOpacity="0.7" />
-    <text x="222" y="117" textAnchor="middle" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">get()</text>
-    <rect x="246" y="110" width="48" height="28" rx="8" fill="none" stroke="currentColor" />
-    <text x="270" y="128" textAnchor="middle" fontSize="11" fill="currentColor">scb</text>
-    <text x="8" y="156" fontSize="10.5" fill="currentColor">Never full: put() never waits, so no beat is missed.</text>
+  <svg viewBox="0 0 340 162" role="img" aria-label="Two mailboxes. Top, the stimulus path gen2drv made with new(2): gen puts into a mailbox whose two slots are both full, so put() waits until drv's get() frees a slot. Bottom, the observation path mon2scb made with new(): mon puts into a mailbox with no limit, so put() never waits, and scb gets from it." className="block h-auto w-full text-foreground" style={{ maxWidth: 400, containerType: "inline-size", aspectRatio: "340 / 162" }}>
+    <defs>
+      <linearGradient id="mbx-recap-process" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="mbx-recap-run" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="mbx-recap-full" x2="0" y2="1" className="text-fig-indigo-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="mbx-recap-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="mbx-recap-shadow" filterUnits="userSpaceOnUse" x="-8" y="12" width="356" height="144"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="mbx-recap-glow" filterUnits="userSpaceOnUse" x="90" y="10" width="160" height="66"><feGaussianBlur stdDeviation="4.5" /></filter>
+      <marker id="mbx-recap-arrow" viewBox="0 0 8 10" refX="2" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="10" orient="auto">
+        <path d="M0 0L8 5L0 10Z" className="fig-solid fill-fig-indigo" />
+      </marker>
+      <marker id="mbx-recap-arrow-rest" viewBox="0 0 8 10" refX="2" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="10" orient="auto">
+        <path d="M0 0L8 5L0 10Z" className="fig-solid fill-fig-generic" />
+      </marker>
+    </defs>
+    <path d="M4 81H336" className="fig-fx stroke-fig-generic" strokeOpacity="0.45" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#mbx-recap-shadow)" aria-hidden="true">
+      <rect x="5" y="31" width="46" height="28" rx="14" />
+      <rect x="289" y="31" width="46" height="28" rx="14" />
+      <rect x="112" y="33" width="116" height="32" rx="7" />
+      <rect x="5" y="114" width="46" height="28" rx="14" />
+      <rect x="289" y="114" width="46" height="28" rx="14" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#mbx-recap-glow)" aria-hidden="true">
+      <rect x="110" y="26" width="120" height="32" rx="7" className="fill-fig-indigo" fillOpacity="0.65" />
+    </g>
+    <path d="M52 45H95 M230 45H280" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="7" />
+    <g className="stroke-fig-indigo" strokeWidth="1.8" markerEnd="url(#mbx-recap-arrow)">
+      <path d="M52 45H95" />
+      <path d="M230 45H280" />
+    </g>
+    <g className="stroke-fig-generic" strokeWidth="1.6" markerEnd="url(#mbx-recap-arrow-rest)">
+      <path d="M52 128H102" />
+      <path d="M230 128H280" />
+    </g>
+    <path d="M105 38V52" className="stroke-fig-indigo" strokeWidth="2.5" />
+    <g className="fill-card">
+      <rect x="4" y="28" width="48" height="28" rx="14" />
+      <rect x="288" y="28" width="48" height="28" rx="14" />
+      <rect x="4" y="111" width="48" height="28" rx="14" />
+      <rect x="288" y="111" width="48" height="28" rx="14" />
+      <rect x="110" y="26" width="120" height="32" rx="7" />
+    </g>
+    <rect x="4" y="28" width="48" height="28" rx="14" fill="url(#mbx-recap-process)" className="stroke-fig-amber" strokeWidth="1.8" strokeDasharray="5 3" />
+    <g fill="url(#mbx-recap-run)" className="stroke-fig-generic" strokeWidth="1.4">
+      <rect x="288" y="28" width="48" height="28" rx="14" />
+      <rect x="4" y="111" width="48" height="28" rx="14" />
+      <rect x="288" y="111" width="48" height="28" rx="14" />
+    </g>
+    <rect x="110" y="26" width="120" height="32" rx="7" fill="url(#mbx-recap-full)" className="stroke-fig-indigo" strokeWidth="2.5" data-fig-focus="full-gen2drv" />
+    <path d="M170 26V58" className="stroke-fig-indigo" strokeWidth="1.8" />
+    <g className="fig-fx" fill="none" stroke="url(#mbx-recap-rim)" aria-hidden="true">
+      <rect x="5.25" y="29.25" width="45.5" height="25.5" rx="12.75" />
+      <rect x="289.25" y="29.25" width="45.5" height="25.5" rx="12.75" />
+      <rect x="5.25" y="112.25" width="45.5" height="25.5" rx="12.75" />
+      <rect x="289.25" y="112.25" width="45.5" height="25.5" rx="12.75" />
+      <rect x="112" y="28" width="56.5" height="28" rx="5" />
+      <rect x="171.5" y="28" width="56.5" height="28" rx="5" />
+    </g>
+    <g fill="none" className="stroke-fig-indigo-text" strokeWidth="1.5" strokeLinejoin="round">
+      <path d="M118 37H132V47H118Z M118 37L125 43L132 37" />
+      <path d="M178 37H192V47H178Z M178 37L185 43L192 37" />
+    </g>
+    <rect x="110" y="109" width="120" height="32" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1.8" strokeDasharray="5 3" />
+    <g fill="currentColor" fontSize="14" style={{ fontSize: "min(14.4px, calc(11.8px * (340px / 100cqw)))" }}>
+      <text x="4" y="15" fontSize="1.1em" fontWeight="700">Stimulus path: gen2drv = new(2)</text>
+      <g textAnchor="middle" fontWeight="600">
+        <text x="28" y="46" className="fill-fig-amber-text">gen</text>
+        <text x="80" y="34" className="font-mono fill-fig-indigo-text">put()</text>
+        <text x="149" y="46" className="fill-fig-indigo-text">msg</text>
+        <text x="209" y="46" className="fill-fig-indigo-text">msg</text>
+        <text x="259" y="34" className="font-mono fill-fig-indigo-text">get()</text>
+        <text x="312" y="46">drv</text>
+      </g>
+      <text x="4" y="73">Full: put() waits until a get() frees a slot.</text>
+      <text x="4" y="98" fontSize="1.1em" fontWeight="700">Observation path: mon2scb = new()</text>
+      <g textAnchor="middle" fontWeight="600">
+        <text x="28" y="129">mon</text>
+        <text x="80" y="117" className="font-mono">put()</text>
+        <text x="170" y="129">no limit</text>
+        <text x="259" y="117" className="font-mono">get()</text>
+        <text x="312" y="129">scb</text>
+      </g>
+      <text x="4" y="156">Never full: put() never waits, so no beat is missed.</text>
+    </g>
   </svg>
 </VisualRecap>
 

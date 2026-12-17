@@ -353,18 +353,58 @@ cg.set_inst_name("tb_top.dut1");`}
   mistake="Setting the plan ID once on the covergroup, leaving instances with tool-generated names, and reporting a row as closed because its coverage is at 100 % while no check is mapped to it."
   inTestbench="The collector is a uvm_subscriber fed by a monitor's analysis port. The vplan (spreadsheet or tool format) lists each row's coverage items and checks; the regression report is read row by row against it."
 >
-  <svg viewBox="0 0 260 120" role="img" aria-label="A plan row ALU-4 links to the coverage item x_op_a, which shows it ran, and to the result compare, which shows it was correct. The row closes only when both are satisfied." className="w-full max-w-xs text-foreground">
-    <rect x="90" y="45" width="80" height="30" rx="6" fill="none" stroke="currentColor" />
-    <text x="130" y="64" textAnchor="middle" fontSize="12" fill="currentColor">ALU-4</text>
-    <rect x="4" y="8" width="76" height="30" rx="6" fill="none" stroke="currentColor" />
-    <text x="42" y="27" textAnchor="middle" fontSize="11" fill="currentColor">x_op_a</text>
-    <rect x="180" y="8" width="76" height="30" rx="6" fill="none" stroke="currentColor" strokeDasharray="4 3" />
-    <text x="218" y="27" textAnchor="middle" fontSize="11" fill="currentColor">compare</text>
-    <line x1="90" y1="55" x2="80" y2="35" stroke="currentColor" />
-    <line x1="170" y1="55" x2="180" y2="35" stroke="currentColor" strokeDasharray="4 3" />
-    <text x="42" y="56" textAnchor="middle" fontSize="10" fill="currentColor">it ran</text>
-    <text x="218" y="56" textAnchor="middle" fontSize="10" fill="currentColor">it was right</text>
-    <text x="130" y="105" textAnchor="middle" fontSize="10" fill="currentColor">closed only when both hold</text>
+  <svg viewBox="0 0 260 120" role="img" aria-label="A plan row ALU-4 links to the coverage item x_op_a, which shows it ran, and to the result compare, which shows it was correct. The row closes only when both are satisfied." className="block h-auto w-full max-w-xs text-foreground" style={{ containerType: "inline-size", aspectRatio: "260 / 120" }}>
+    <defs>
+      <linearGradient id="alu4-evidence" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="alu4-row" x2="0" y2="1" className="text-tier-current">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="alu4-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="alu4-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="280" height="140"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="alu4-glow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="280" height="140"><feGaussianBlur stdDeviation="4.5" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#alu4-shadow)" aria-hidden="true">
+      <rect x="6" y="7" width="114" height="41" rx="8" className="fig-shadow" />
+      <rect x="140" y="7" width="114" height="41" rx="8" className="fig-shadow" />
+      <rect x="33" y="74" width="194" height="43" rx="9" className="fig-shadow" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#alu4-glow)" aria-hidden="true">
+      <rect x="32" y="67" width="196" height="43" rx="9" className="fill-tier-current" />
+    </g>
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.7">
+      <path d="M63 45 C63 59 93 53 93 67" />
+      <path d="M197 45 C197 59 167 53 167 67" strokeDasharray="4 3" />
+    </g>
+    <rect x="5" y="4" width="116" height="41" rx="8" className="fill-card" />
+    <rect x="139" y="4" width="116" height="41" rx="8" className="fill-card" />
+    <g className="fig-fx" fill="url(#alu4-evidence)">
+      <rect x="5" y="4" width="116" height="41" rx="8" />
+      <rect x="139" y="4" width="116" height="41" rx="8" />
+    </g>
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="5" y="4" width="116" height="41" rx="8" />
+      <rect x="139" y="4" width="116" height="41" rx="8" strokeDasharray="4 3" />
+    </g>
+    <rect x="32" y="67" width="196" height="43" rx="9" className="fill-card" />
+    <rect x="32" y="67" width="196" height="43" rx="9" fill="url(#alu4-row)" className="fig-fx opacity-70 dark:opacity-30" />
+    <rect x="32" y="67" width="196" height="43" rx="9" fill="none" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="alu-4" />
+    <g className="fig-fx" fill="none" stroke="url(#alu4-rim)">
+      <rect x="6.25" y="5.25" width="113.5" height="38.5" rx="6.75" />
+      <rect x="140.25" y="5.25" width="113.5" height="38.5" rx="6.75" />
+      <rect x="34" y="69" width="192" height="39" rx="7" />
+    </g>
+    <g textAnchor="middle" fill="currentColor" fontSize="11.8" style={{ fontSize: "clamp(10.5px, calc(13px * (260px / 100cqw)), 13.5px)" }}>
+      <text x="130" y="84" fontSize="1.22em" fontWeight="700" className="font-mono">ALU-4</text>
+      <text x="63" y="20" fontSize="1.1em" fontWeight="600" className="font-mono">x_op_a</text>
+      <text x="197" y="20" fontSize="1.1em" fontWeight="600" className="font-mono">compare</text>
+      <text x="63" y="36">it ran</text>
+      <text x="197" y="36">it was right</text>
+      <text x="130" y="101" fontWeight="500">closed only when both hold</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -604,80 +644,157 @@ PASS=21 FAIL=0
 - Each of the 21 transactions is compared once, and the DUT matches the model, so `PASS=21 FAIL=0`.
 
 <figure className="my-6">
-  <p className="mb-2 text-sm font-semibold">Lane 1's crosses, cell by cell</p>
-  <svg viewBox="0 0 340 210" role="img" aria-label="Lane 1's two crosses as grids, operations down the side. x_op_a, operation by a edge: all seven operations are hit with a equal to 00, and all seven cells with a equal to FF are holes, 7 of 14 cells, 50 percent. x_op_b, operation by b edge: ADD, MUL, AND and XOR are hit with b equal to 00 and holes with FF; SUB and OR are holes with 00 and hit with FF; DIV with b equal to 00 is the illegal cell and DIV with FF is hit, 7 of 13 cells, 53.85 percent." style={{ width: "100%", maxWidth: 380 }}>
-    <text x="128" y="14" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">x_op_a (op x a)</text>
-    <text x="268" y="14" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">x_op_b (op x b)</text>
-    <text x="98" y="32" textAnchor="middle" fontSize="10" fill="currentColor">a = 00</text>
-    <text x="158" y="32" textAnchor="middle" fontSize="10" fill="currentColor">a = FF</text>
-    <text x="238" y="32" textAnchor="middle" fontSize="10" fill="currentColor">b = 00</text>
-    <text x="298" y="32" textAnchor="middle" fontSize="10" fill="currentColor">b = FF</text>
-    <text x="8" y="53" fontSize="10" fill="currentColor">ADD</text>
-    <rect x="70" y="40" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="98" y="53" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="130" y="40" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="158" y="53" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <rect x="210" y="40" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="238" y="53" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="270" y="40" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="298" y="53" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <text x="8" y="73" fontSize="10" fill="currentColor">SUB</text>
-    <rect x="70" y="60" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="98" y="73" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="130" y="60" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="158" y="73" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <rect x="210" y="60" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="238" y="73" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <rect x="270" y="60" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="298" y="73" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <text x="8" y="93" fontSize="10" fill="currentColor">MUL</text>
-    <rect x="70" y="80" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="98" y="93" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="130" y="80" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="158" y="93" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <rect x="210" y="80" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="238" y="93" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="270" y="80" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="298" y="93" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <text x="8" y="113" fontSize="10" fill="currentColor">DIV</text>
-    <rect x="70" y="100" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="98" y="113" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="130" y="100" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="158" y="113" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <rect x="210" y="100" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
-    <text x="238" y="113" textAnchor="middle" fontSize="10" fill="currentColor">illegal</text>
-    <rect x="270" y="100" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="298" y="113" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <text x="8" y="133" fontSize="10" fill="currentColor">AND</text>
-    <rect x="70" y="120" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="98" y="133" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="130" y="120" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="158" y="133" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <rect x="210" y="120" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="238" y="133" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="270" y="120" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="298" y="133" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <text x="8" y="153" fontSize="10" fill="currentColor">OR</text>
-    <rect x="70" y="140" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="98" y="153" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="130" y="140" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="158" y="153" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <rect x="210" y="140" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="238" y="153" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <rect x="270" y="140" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="298" y="153" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <text x="8" y="173" fontSize="10" fill="currentColor">XOR</text>
-    <rect x="70" y="160" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="98" y="173" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="130" y="160" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="158" y="173" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <rect x="210" y="160" width="56" height="18" rx="3" fill="currentColor" fillOpacity="0.18" stroke="currentColor" />
-    <text x="238" y="173" textAnchor="middle" fontSize="10" fill="currentColor">hit</text>
-    <rect x="270" y="160" width="56" height="18" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="298" y="173" textAnchor="middle" fontSize="10" fill="currentColor">hole</text>
-    <text x="128" y="198" textAnchor="middle" fontSize="10" fill="currentColor">7 of 14 cells: 50 %</text>
-    <text x="268" y="198" textAnchor="middle" fontSize="10" fill="currentColor">7 of 13 cells: 53.85 %</text>
-  </svg>
+  <div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 378 }}>
+    <p className="m-0 border-b border-border/70 px-3 py-1 text-sm font-semibold text-foreground">Lane 1's crosses, cell by cell</p>
+    <div className="fig-stage" style={{ containerType: "inline-size", paddingBlock: 5 }}>
+      <svg viewBox="0 0 340 210" role="img" aria-label="Lane 1's two crosses as grids, operations down the side. x_op_a, operation by a edge: all seven operations are hit with a equal to 00, and all seven cells with a equal to FF are holes, 7 of 14 cells, 50 percent. x_op_b, operation by b edge: ADD, MUL, AND and XOR are hit with b equal to 00 and holes with FF; SUB and OR are holes with 00 and hit with FF; DIV with b equal to 00 is the illegal cell and DIV with FF is hit, 7 of 13 cells, 53.85 percent." className="block h-auto w-full text-foreground" fontSize="12" style={{ fontSize: "min(13px, calc(12px * (340px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="lane1-hit" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="lane1-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="lane1-shadow" filterUnits="userSpaceOnUse" x="0" y="30" width="340" height="165"><feGaussianBlur stdDeviation="1.6" /></filter>
+          <filter id="lane1-glow" filterUnits="userSpaceOnUse" x="185" y="87" width="92" height="48"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <path d="M187.5 4 V206 M42 189 H176 M199 189 H333" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#lane1-shadow)" aria-hidden="true">
+          <rect x="43" y="41" width="62" height="17" rx="4" />
+          <rect x="200" y="41" width="62" height="17" rx="4" />
+          <rect x="43" y="62" width="62" height="17" rx="4" />
+          <rect x="270" y="62" width="62" height="17" rx="4" />
+          <rect x="43" y="83" width="62" height="17" rx="4" />
+          <rect x="200" y="83" width="62" height="17" rx="4" />
+          <rect x="43" y="104" width="62" height="17" rx="4" />
+          <rect x="270" y="104" width="62" height="17" rx="4" />
+          <rect x="43" y="125" width="62" height="17" rx="4" />
+          <rect x="200" y="125" width="62" height="17" rx="4" />
+          <rect x="43" y="146" width="62" height="17" rx="4" />
+          <rect x="270" y="146" width="62" height="17" rx="4" />
+          <rect x="43" y="167" width="62" height="17" rx="4" />
+          <rect x="200" y="167" width="62" height="17" rx="4" />
+          <path d="M201 121 H261" fill="none" stroke="currentColor" strokeWidth="3" className="text-foreground/20" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#lane1-glow)" aria-hidden="true">
+          <rect x="199" y="101" width="64" height="17" rx="4" fill="none" className="stroke-fig-rose" strokeWidth="4" />
+        </g>
+        <g className="fill-foreground/15 stroke-fig-generic" strokeWidth="1.5">
+          <rect x="42" y="38" width="64" height="17" rx="4" />
+          <rect x="199" y="38" width="64" height="17" rx="4" />
+          <rect x="42" y="59" width="64" height="17" rx="4" />
+          <rect x="269" y="59" width="64" height="17" rx="4" />
+          <rect x="42" y="80" width="64" height="17" rx="4" />
+          <rect x="199" y="80" width="64" height="17" rx="4" />
+          <rect x="42" y="101" width="64" height="17" rx="4" />
+          <rect x="269" y="101" width="64" height="17" rx="4" />
+          <rect x="42" y="122" width="64" height="17" rx="4" />
+          <rect x="199" y="122" width="64" height="17" rx="4" />
+          <rect x="42" y="143" width="64" height="17" rx="4" />
+          <rect x="269" y="143" width="64" height="17" rx="4" />
+          <rect x="42" y="164" width="64" height="17" rx="4" />
+          <rect x="199" y="164" width="64" height="17" rx="4" />
+        </g>
+        <g className="fig-fx" fill="url(#lane1-hit)" stroke="url(#lane1-rim)">
+          <rect x="43.25" y="39.25" width="61.5" height="14.5" rx="3" />
+          <rect x="200.25" y="39.25" width="61.5" height="14.5" rx="3" />
+          <rect x="43.25" y="60.25" width="61.5" height="14.5" rx="3" />
+          <rect x="270.25" y="60.25" width="61.5" height="14.5" rx="3" />
+          <rect x="43.25" y="81.25" width="61.5" height="14.5" rx="3" />
+          <rect x="200.25" y="81.25" width="61.5" height="14.5" rx="3" />
+          <rect x="43.25" y="102.25" width="61.5" height="14.5" rx="3" />
+          <rect x="270.25" y="102.25" width="61.5" height="14.5" rx="3" />
+          <rect x="43.25" y="123.25" width="61.5" height="14.5" rx="3" />
+          <rect x="200.25" y="123.25" width="61.5" height="14.5" rx="3" />
+          <rect x="43.25" y="144.25" width="61.5" height="14.5" rx="3" />
+          <rect x="270.25" y="144.25" width="61.5" height="14.5" rx="3" />
+          <rect x="43.25" y="165.25" width="61.5" height="14.5" rx="3" />
+          <rect x="200.25" y="165.25" width="61.5" height="14.5" rx="3" />
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3">
+          <rect x="112" y="38" width="64" height="17" rx="4" />
+          <rect x="269" y="38" width="64" height="17" rx="4" />
+          <rect x="112" y="59" width="64" height="17" rx="4" />
+          <rect x="199" y="59" width="64" height="17" rx="4" />
+          <rect x="112" y="80" width="64" height="17" rx="4" />
+          <rect x="269" y="80" width="64" height="17" rx="4" />
+          <rect x="112" y="101" width="64" height="17" rx="4" />
+          <rect x="112" y="122" width="64" height="17" rx="4" />
+          <rect x="269" y="122" width="64" height="17" rx="4" />
+          <rect x="112" y="143" width="64" height="17" rx="4" />
+          <rect x="199" y="143" width="64" height="17" rx="4" />
+          <rect x="112" y="164" width="64" height="17" rx="4" />
+          <rect x="269" y="164" width="64" height="17" rx="4" />
+        </g>
+        <rect x="199" y="101" width="64" height="17" rx="4" className="fill-card stroke-fig-rose" strokeWidth="2.5" data-fig-focus="div-b-zero" />
+        <g textAnchor="middle" fill="currentColor">
+          <g fontWeight="700" fontSize="1.12em">
+            <text x="109" y="13">x_op_a (op x a)</text>
+            <text x="266" y="13">x_op_b (op x b)</text>
+          </g>
+          <g className="font-mono" fontWeight="500">
+            <text x="74" y="31">a = 00</text>
+            <text x="144" y="31">a = FF</text>
+            <text x="231" y="31">b = 00</text>
+            <text x="301" y="31">b = FF</text>
+          </g>
+          <g transform="translate(0 51)">
+            <text x="19" className="font-mono" fontWeight="600">ADD</text>
+            <text x="74" fontWeight="600">hit</text>
+            <text x="144" className="fill-muted-foreground">hole</text>
+            <text x="231" fontWeight="600">hit</text>
+            <text x="301" className="fill-muted-foreground">hole</text>
+          </g>
+          <g transform="translate(0 72)">
+            <text x="19" className="font-mono" fontWeight="600">SUB</text>
+            <text x="74" fontWeight="600">hit</text>
+            <text x="144" className="fill-muted-foreground">hole</text>
+            <text x="231" className="fill-muted-foreground">hole</text>
+            <text x="301" fontWeight="600">hit</text>
+          </g>
+          <g transform="translate(0 93)">
+            <text x="19" className="font-mono" fontWeight="600">MUL</text>
+            <text x="74" fontWeight="600">hit</text>
+            <text x="144" className="fill-muted-foreground">hole</text>
+            <text x="231" fontWeight="600">hit</text>
+            <text x="301" className="fill-muted-foreground">hole</text>
+          </g>
+          <g transform="translate(0 114)">
+            <text x="19" className="font-mono" fontWeight="600">DIV</text>
+            <text x="74" fontWeight="600">hit</text>
+            <text x="144" className="fill-muted-foreground">hole</text>
+            <text x="231" y="-1" className="fill-fig-rose-text" fontWeight="700">illegal</text>
+            <text x="301" fontWeight="600">hit</text>
+          </g>
+          <g transform="translate(0 135)">
+            <text x="19" className="font-mono" fontWeight="600">AND</text>
+            <text x="74" fontWeight="600">hit</text>
+            <text x="144" className="fill-muted-foreground">hole</text>
+            <text x="231" fontWeight="600">hit</text>
+            <text x="301" className="fill-muted-foreground">hole</text>
+          </g>
+          <g transform="translate(0 156)">
+            <text x="19" className="font-mono" fontWeight="600">OR</text>
+            <text x="74" fontWeight="600">hit</text>
+            <text x="144" className="fill-muted-foreground">hole</text>
+            <text x="231" className="fill-muted-foreground">hole</text>
+            <text x="301" fontWeight="600">hit</text>
+          </g>
+          <g transform="translate(0 177)">
+            <text x="19" className="font-mono" fontWeight="600">XOR</text>
+            <text x="74" fontWeight="600">hit</text>
+            <text x="144" className="fill-muted-foreground">hole</text>
+            <text x="231" fontWeight="600">hit</text>
+            <text x="301" className="fill-muted-foreground">hole</text>
+          </g>
+          <g fontWeight="600" className="tabular-nums">
+            <text x="109" y="204">7 of 14 cells: 50 %</text>
+            <text x="266" y="204">7 of 13 cells: 53.85 %</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Lane 1's crosses, one row per operation. Filled cells are hit, dashed cells are holes, and the bold cell is the illegal cell, which is not one of x_op_b's 13 (§19.6.3, §19.11.2). The b column of each operation follows b_for(): b = 00 on even items, FF on odd ones, FF always for DIV. On lane 0 every legal cell is hit: 14 of 14 and 13 of 13.</figcaption>
 </figure>
 

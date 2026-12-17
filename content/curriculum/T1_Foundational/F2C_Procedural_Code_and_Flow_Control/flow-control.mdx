@@ -240,32 +240,81 @@ end`}
   mistake="Adding a default to make a unique case quiet. The default runs for every value that matches no item, so the no-match check can never fire again, including for the x select you wanted to catch."
   inTestbench="State and opcode decoders in the DUT, and decode logic in monitors and checkers: a free run-time check that an unexpected value reached the decision."
 >
-  <svg viewBox="0 0 330 162" role="img" aria-label="Outcome by number of matching items. No match: plain case is silent, unique reports, unique0 is silent, priority reports. One match: every form runs it. Two or more matches: every form runs the first; unique and unique0 also report." style={{ width: "100%", maxWidth: 380 }}>
-    <text x="8" y="16" fontSize="10" fill="currentColor" fillOpacity="0.75">items matching</text>
-    <text x="120" y="16" fontSize="10" textAnchor="middle" fill="currentColor">none</text>
-    <text x="195" y="16" fontSize="10" textAnchor="middle" fill="currentColor">one</text>
-    <text x="272" y="16" fontSize="10" textAnchor="middle" fill="currentColor">two or more</text>
-    <line x1="8" y1="24" x2="322" y2="24" stroke="currentColor" strokeOpacity="0.4" />
-    <text x="8" y="44" fontSize="11" fill="currentColor">case</text>
-    <text x="120" y="44" fontSize="10" textAnchor="middle" fill="currentColor">silent</text>
-    <text x="195" y="44" fontSize="10" textAnchor="middle" fill="currentColor">runs it</text>
-    <text x="272" y="44" fontSize="10" textAnchor="middle" fill="currentColor">runs first</text>
-    <line x1="8" y1="54" x2="322" y2="54" stroke="currentColor" strokeOpacity="0.15" />
-    <text x="8" y="72" fontSize="11" fill="currentColor">unique</text>
-    <text x="120" y="72" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">✕ report</text>
-    <text x="195" y="72" fontSize="10" textAnchor="middle" fill="currentColor">runs it</text>
-    <text x="272" y="72" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">first + ✕ report</text>
-    <line x1="8" y1="82" x2="322" y2="82" stroke="currentColor" strokeOpacity="0.15" />
-    <text x="8" y="100" fontSize="11" fill="currentColor">unique0</text>
-    <text x="120" y="100" fontSize="10" textAnchor="middle" fill="currentColor">silent</text>
-    <text x="195" y="100" fontSize="10" textAnchor="middle" fill="currentColor">runs it</text>
-    <text x="272" y="100" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">first + ✕ report</text>
-    <line x1="8" y1="110" x2="322" y2="110" stroke="currentColor" strokeOpacity="0.15" />
-    <text x="8" y="128" fontSize="11" fill="currentColor">priority</text>
-    <text x="120" y="128" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">✕ report</text>
-    <text x="195" y="128" fontSize="10" textAnchor="middle" fill="currentColor">runs it</text>
-    <text x="272" y="128" fontSize="10" textAnchor="middle" fill="currentColor">runs first</text>
-    <text x="8" y="154" fontSize="10" fill="currentColor" fillOpacity="0.75">With a default, "none" runs the default, silently.</text>
+  <svg viewBox="0 0 330 162" role="img" aria-label="Outcome by number of matching items. No match: plain case is silent, unique reports, unique0 is silent, priority reports. One match: every form runs it. Two or more matches: every form runs the first; unique and unique0 also report." style={{ width: "100%", maxWidth: 380, aspectRatio: "330 / 162", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2c-match-header" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2c-match-report" x2="0" y2="1" className="text-fig-rose-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2c-match-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2c-match-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="350" height="182"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f2c-match-glow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="350" height="182"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="2" y="2" width="326" height="135" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <path d="M3 10 Q3 3 10 3 H320 Q327 3 327 10 V26 H3 Z" className="fig-fx" fill="url(#f2c-match-header)" />
+    <path d="M2 26 H328" className="stroke-fig-generic" strokeWidth="1.5" />
+    <path d="M3 54 H327 M3 82 H327 M3 110 H327 M85 27 V136" className="fig-fx stroke-fig-generic" strokeOpacity="0.32" fill="none" />
+    <g data-fig-focus="qualifier-reports">
+      <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2c-match-shadow)" aria-hidden="true" transform="translate(0 5)">
+        <rect x="93" y="58" width="66" height="20" rx="5" />
+        <rect x="217" y="58" width="104" height="20" rx="5" />
+        <rect x="217" y="86" width="104" height="20" rx="5" />
+        <rect x="93" y="114" width="66" height="20" rx="5" />
+      </g>
+      <g className="fig-fx fig-fx-blur fig-glow-soft fill-fig-rose" filter="url(#f2c-match-glow)" aria-hidden="true">
+        <rect x="91" y="57" width="70" height="22" rx="6" />
+        <rect x="215" y="57" width="108" height="22" rx="6" />
+        <rect x="215" y="85" width="108" height="22" rx="6" />
+        <rect x="91" y="113" width="70" height="22" rx="6" />
+      </g>
+      <g className="fill-card">
+        <rect x="91" y="57" width="70" height="22" rx="6" />
+        <rect x="215" y="57" width="108" height="22" rx="6" />
+        <rect x="215" y="85" width="108" height="22" rx="6" />
+        <rect x="91" y="113" width="70" height="22" rx="6" />
+      </g>
+      <g fill="url(#f2c-match-report)" className="stroke-fig-rose" strokeWidth="2">
+        <rect x="91" y="57" width="70" height="22" rx="6" />
+        <rect x="215" y="57" width="108" height="22" rx="6" />
+        <rect x="215" y="85" width="108" height="22" rx="6" />
+        <rect x="91" y="113" width="70" height="22" rx="6" />
+      </g>
+      <g className="fig-fx" fill="none" stroke="url(#f2c-match-rim)" strokeWidth="1" aria-hidden="true">
+        <rect x="92.5" y="58.5" width="67" height="19" rx="4.5" />
+        <rect x="216.5" y="58.5" width="105" height="19" rx="4.5" />
+        <rect x="216.5" y="86.5" width="105" height="19" rx="4.5" />
+        <rect x="92.5" y="114.5" width="67" height="19" rx="4.5" />
+      </g>
+    </g>
+    <g fontSize="12.5" style={{ fontSize: "min(14.25px, calc(12px * (330px / 100cqw)))" }} fill="currentColor" textAnchor="middle">
+      <g fontWeight="600">
+        <text x="8" y="18.5" textAnchor="start" fontSize="0.94em" fontWeight="400">items matching</text>
+        <text x="126" y="18.5">none</text>
+        <text x="188" y="18.5">one</text>
+        <text x="269" y="18.5">two or more</text>
+      </g>
+      <text x="10" y="44.5" textAnchor="start" fontWeight="600" fontSize="1.04em" className="font-mono">case</text>
+      <text x="126" y="44.5">silent</text>
+      <text x="188" y="44.5">runs it</text>
+      <text x="269" y="44.5">runs first</text>
+      <text x="10" y="72.5" textAnchor="start" fontWeight="600" fontSize="1.04em" className="font-mono">unique</text>
+      <text x="126" y="72.5" fontWeight="700" className="fill-fig-rose-text">✕ report</text>
+      <text x="188" y="72.5">runs it</text>
+      <text x="269" y="72.5" fontWeight="700" className="fill-fig-rose-text">first + ✕ report</text>
+      <text x="10" y="100.5" textAnchor="start" fontWeight="600" fontSize="1.04em" className="font-mono">unique0</text>
+      <text x="126" y="100.5">silent</text>
+      <text x="188" y="100.5">runs it</text>
+      <text x="269" y="100.5" fontWeight="700" className="fill-fig-rose-text">first + ✕ report</text>
+      <text x="10" y="128.5" textAnchor="start" fontWeight="600" fontSize="1.04em" className="font-mono">priority</text>
+      <text x="126" y="128.5" fontWeight="700" className="fill-fig-rose-text">✕ report</text>
+      <text x="188" y="128.5">runs it</text>
+      <text x="269" y="128.5">runs first</text>
+      <text x="4" y="155" textAnchor="start">With a default, "none" runs the default, silently.</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -528,34 +577,60 @@ endcase`}
   mistake="Reading a clean-looking result as proof that the value was known. if takes the else branch, casex runs a real item, and case and repeat quietly do nothing. Only a check that looks for the unknown makes it visible: unique or priority without a default, === and !==, or $isunknown."
   inTestbench="Monitors and scoreboards compare with !== and ===, DUT decoders use unique case with seeded outputs and no default, retry loops check their counts with $isunknown first, and checkers assert (!$isunknown(sel)) on DUT selects."
 >
-  <svg viewBox="0 0 330 266" role="img" aria-label="What an x or z input does to each construct. if (a): the else branch runs and looks clean. if (!a): not x is x, so else runs again. a ? 1 : 0: the result is x, so the unknown stays visible. for and while: an x condition is false, so the loop ends. repeat (n): zero passes, no message. For a select 2'bx1 against the items 2'b01 and 2'b11 with no default: case, no item matches; casez, the x is not skipped, so no item matches; casex, the x is skipped and the real item 2'b01 runs; case inside, the x meets a fixed bit, so no item matches; unique case, the miss is reported. Legend: warning sign, a clean-looking result; empty set, nothing runs and there is no message; check mark, the x stays visible; cross, a violation report." style={{ width: "100%", maxWidth: 380 }}>
-    <text x="8" y="14" fontSize="10" fill="currentColor" fillOpacity="0.85">{"construct"}</text>
-    <text x="118" y="14" fontSize="10" fill="currentColor" fillOpacity="0.85">{"with an x or z input"}</text>
-    <line x1="8" y1="21" x2="322" y2="21" stroke="currentColor" strokeOpacity="0.4" />
-    <text x="8" y="36" fontSize="10.5" fill="currentColor" fillOpacity="0.85">{"CONDITIONS AND COUNTS"}</text>
-    <text x="8" y="53" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"if (a)"}</text>
-    <text x="118" y="53" fontSize="10" fontWeight="700" fill="currentColor">{"⚠ else runs"}</text>
-    <text x="8" y="70" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"if (!a)"}</text>
-    <text x="118" y="70" fontSize="10" fontWeight="700" fill="currentColor">{"⚠ !x is x: else runs again"}</text>
-    <text x="8" y="87" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"a ? 1 : 0"}</text>
-    <text x="118" y="87" fontSize="10" fill="currentColor">{"✓ the result is x"}</text>
-    <text x="8" y="104" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"for, while"}</text>
-    <text x="118" y="104" fontSize="10" fill="currentColor">{"∅ x is false: the loop ends"}</text>
-    <text x="8" y="121" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"repeat (n)"}</text>
-    <text x="118" y="121" fontSize="10" fill="currentColor">{"∅ zero passes"}</text>
-    <line x1="8" y1="130" x2="322" y2="130" stroke="currentColor" strokeOpacity="0.15" />
-    <text x="8" y="146" fontSize="10.5" fill="currentColor" fillOpacity="0.85">{"SELECT 2'bx1, ITEMS 2'b01 AND 2'b11, NO DEFAULT"}</text>
-    <text x="8" y="163" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"case"}</text>
-    <text x="118" y="163" fontSize="10" fill="currentColor">{"∅ x must match an x: no item"}</text>
-    <text x="8" y="180" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"casez"}</text>
-    <text x="118" y="180" fontSize="10" fill="currentColor">{"∅ x is not skipped: no item"}</text>
-    <text x="8" y="197" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"casex"}</text>
-    <text x="118" y="197" fontSize="10" fontWeight="700" fill="currentColor">{"⚠ x skipped: 2'b01 runs"}</text>
-    <text x="8" y="214" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"case inside"}</text>
-    <text x="118" y="214" fontSize="10" fill="currentColor">{"∅ x meets a fixed bit: no item"}</text>
-    <text x="8" y="231" fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace" fill="currentColor">{"unique case"}</text>
-    <text x="118" y="231" fontSize="10" fontWeight="700" fill="currentColor">{"✕ the miss is reported"}</text>
-    <text x="8" y="256" fontSize="10.5" fill="currentColor" fillOpacity="0.85">{"⚠ looks clean · ∅ silent · ✓ x visible · ✕ report"}</text>
+  <svg viewBox="0 0 330 266" role="img" aria-label="What an x or z input does to each construct. if (a): the else branch runs and looks clean. if (!a): not x is x, so else runs again. a ? 1 : 0: the result is x, so the unknown stays visible. for and while: an x condition is false, so the loop ends. repeat (n): zero passes, no message. For a select 2'bx1 against the items 2'b01 and 2'b11 with no default: case, no item matches; casez, the x is not skipped, so no item matches; casex, the x is skipped and the real item 2'b01 runs; case inside, the x meets a fixed bit, so no item matches; unique case, the miss is reported. Legend: warning sign, a clean-looking result; empty set, nothing runs and there is no message; check mark, the x stays visible; cross, a violation report." style={{ width: "100%", maxWidth: 380, aspectRatio: "330 / 266", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2c-x-header" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2c-x-result" x2="0" y2="1" className="text-fig-rose-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2c-x-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2c-x-shadow" filterUnits="userSpaceOnUse" x="-10" y="60" width="350" height="55"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f2c-x-glow" filterUnits="userSpaceOnUse" x="-10" y="60" width="350" height="55"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="2" y="19" width="326" height="110" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="2" y="135" width="326" height="106" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <path d="M3 27 Q3 20 10 20 H320 Q327 20 327 27 V39 H3 Z M3 143 Q3 136 10 136 H320 Q327 136 327 143 V155 H3 Z" fill="url(#f2c-x-header)" className="fig-fx" />
+    <path d="M2 39 H328 M2 155 H328" className="stroke-fig-generic" strokeWidth="1.5" />
+    <path d="M3 56 H327 M3 112 H327 M3 172 H327 M3 189 H327 M3 206 H327 M3 223 H327 M112 40 V72 M112 95 V128 M112 156 V240" className="fig-fx stroke-fig-generic" strokeOpacity="0.3" fill="none" />
+    <g className="fig-fx fig-fx-blur" aria-hidden="true">
+      <rect x="9" y="80" width="312" height="18" rx="5" filter="url(#f2c-x-shadow)" className="fig-shadow" />
+      <rect x="7" y="74" width="316" height="19" rx="5" filter="url(#f2c-x-glow)" className="fig-glow-soft fill-fig-rose" />
+    </g>
+    <rect x="7" y="74" width="316" height="19" rx="5" className="fill-card" />
+    <rect data-fig-focus="ternary-keeps-x" x="7" y="74" width="316" height="19" rx="5" fill="url(#f2c-x-result)" className="stroke-fig-rose" strokeWidth="2.5" />
+    <rect x="8.75" y="75.75" width="312.5" height="15.5" rx="3.25" fill="none" stroke="url(#f2c-x-rim)" className="fig-fx" />
+    <path d="M280 89 l7 -11 M287 89 l7 -11 M294 89 l7 -11 M301 89 l7 -11 M308 89 l7 -11" className="stroke-fig-rose" strokeWidth="2" />
+    <g fontSize="12" style={{ fontSize: "min(13.75px, calc(11.6px * (330px / 100cqw)))" }} fill="currentColor">
+      <text x="14" y="13" fontWeight="600">{"construct"}</text>
+      <text x="121" y="13" fontWeight="600">{"with an x or z input"}</text>
+      <text x="12" y="33" fontWeight="650" letterSpacing="-0.02em" style={{ fontSize: "min(13.1px, 1em)" }}>{"CONDITIONS AND COUNTS"}</text>
+      <text x="14" y="52" className="font-mono" fontWeight="600">{"if (a)"}</text>
+      <text x="121 135" y="52" fontWeight="700">{"⚠ else runs"}</text>
+      <text x="14" y="69" className="font-mono" fontWeight="600">{"if (!a)"}</text>
+      <text x="121 135" y="69" fontWeight="700">{"⚠ !x is x: else runs again"}</text>
+      <text x="14" y="88" className="font-mono" fontWeight="600">{"a ? 1 : 0"}</text>
+      <text x="121 135" y="88" fontWeight="700">{"✓ the result is x"}</text>
+      <text x="14" y="108" className="font-mono" fontWeight="600">{"for, while"}</text>
+      <text x="121 135" y="108">{"∅ x is false: the loop ends"}</text>
+      <text x="14" y="125" className="font-mono" fontWeight="600">{"repeat (n)"}</text>
+      <text x="121 135" y="125">{"∅ zero passes"}</text>
+      <text x="12" y="149" fontWeight="650" letterSpacing="-0.02em" style={{ fontSize: "min(13.1px, 1em)" }}>{"SELECT 2'bx1, ITEMS 2'b01 AND 2'b11, NO DEFAULT"}</text>
+      <text x="14" y="168" className="font-mono" fontWeight="600">{"case"}</text>
+      <text x="121 135" y="168">{"∅ x must match an x: no item"}</text>
+      <text x="14" y="185" className="font-mono" fontWeight="600">{"casez"}</text>
+      <text x="121 135" y="185">{"∅ x is not skipped: no item"}</text>
+      <text x="14" y="202" className="font-mono" fontWeight="600">{"casex"}</text>
+      <text x="121 135" y="202" fontWeight="700">{"⚠ x skipped: 2'b01 runs"}</text>
+      <text x="14" y="219" className="font-mono" fontWeight="600">{"case inside"}</text>
+      <text x="121 135" y="219">{"∅ x meets a fixed bit: no item"}</text>
+      <text x="14" y="236" className="font-mono" fontWeight="600">{"unique case"}</text>
+      <text x="121 135" y="236" fontWeight="700">{"✕ the miss is reported"}</text>
+      <text x="165" y="259" textAnchor="middle" fontWeight="500">{"⚠ looks clean · ∅ silent · ✓ x visible · ✕ report"}</text>
+    </g>
   </svg>
 </VisualRecap>
 

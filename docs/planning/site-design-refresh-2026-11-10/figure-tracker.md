@@ -11,10 +11,10 @@
 
 | Kind | Done | Kit-drawn | New look | Old look | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| hand-drawn | 52 | 0 | 41 | 215 | 308 |
+| hand-drawn | 52 | 0 | 77 | 179 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
 | interactive | 109 | 0 | 180 | 76 | 365 |
-| All | 200 | 1084 | 221 | 291 | 1796 |
+| All | 200 | 1084 | 257 | 255 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -29,12 +29,12 @@
 | F2A_Core_Data_Types/operators-and-expressions | 5 | 3 | 20 | 0 | finished |
 | F2A_Core_Data_Types/structs-unions-enums | 7 | 4 | 10 | 0 | finished |
 | F2B_Dynamic_Structures/index | 15 | 4 | 12 | 0 | finished |
-| F2C_Procedural_Code_and_Flow_Control/flow-control | 2 | 5 | 9 | 2 | open |
+| F2C_Procedural_Code_and_Flow_Control/flow-control | 2 | 5 | 9 | 0 | finished |
 | F2C_Procedural_Code_and_Flow_Control/index | 4 | 6 | 16 | 0 | finished |
-| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 15 | open |
-| F2D_Reusable_Code_and_Parallelism/ipc | 4 | 9 | 9 | 4 | open |
-| F2D_Reusable_Code_and_Parallelism/tasks-functions | 3 | 11 | 8 | 3 | open |
-| F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 4 | open |
+| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 2 | open |
+| F2D_Reusable_Code_and_Parallelism/ipc | 4 | 9 | 9 | 0 | finished |
+| F2D_Reusable_Code_and_Parallelism/tasks-functions | 3 | 11 | 8 | 0 | finished |
+| F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 1 | open |
 | F3A_Simulation_Semantics/index | 14 | 4 | 13 | 0 | finished |
 | F3B_Scheduling_Regions/index | 9 | 6 | 12 | 1 | open |
 | F3C_Delta_Cycles_and_Race_Conditions/index | 6 | 11 | 6 | 1 | open |
@@ -47,7 +47,7 @@
 | Lesson | Hand-drawn | Kit | Interactive | Left | Status |
 | --- | ---: | ---: | ---: | ---: | --- |
 | I-SV-1_OOP/constructors | 4 | 5 | 0 | 4 | open |
-| I-SV-1_OOP/copying-and-cloning | 2 | 9 | 1 | 2 | open |
+| I-SV-1_OOP/copying-and-cloning | 2 | 9 | 1 | 0 | finished |
 | I-SV-1_OOP/index | 2 | 8 | 5 | 3 | open |
 | I-SV-1_OOP/parameterized-classes | 3 | 10 | 0 | 3 | open |
 | I-SV-1_OOP/polymorphism-pitfalls | 5 | 5 | 2 | 7 | open |
@@ -63,16 +63,16 @@
 | I-SV-3B_Advanced_Functional_Coverage/closure-workflow | 4 | 4 | 1 | 4 | open |
 | I-SV-3B_Advanced_Functional_Coverage/coverage-apis | 0 | 5 | 0 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/index | 3 | 6 | 1 | 3 | open |
-| I-SV-3B_Advanced_Functional_Coverage/linking-coverage | 2 | 5 | 0 | 2 | open |
-| I-SV-4A_SVA_Fundamentals/immediate-vs-concurrent | 2 | 5 | 1 | 2 | open |
+| I-SV-3B_Advanced_Functional_Coverage/linking-coverage | 2 | 5 | 0 | 0 | finished |
+| I-SV-4A_SVA_Fundamentals/immediate-vs-concurrent | 2 | 5 | 1 | 0 | finished |
 | I-SV-4A_SVA_Fundamentals/index | 4 | 12 | 2 | 5 | open |
 | I-SV-4B_Advanced_Temporal_Logic/index | 0 | 14 | 2 | 1 | open |
 | I-SV-4B_Advanced_Temporal_Logic/local-variables | 3 | 12 | 0 | 3 | open |
 | I-SV-4B_Advanced_Temporal_Logic/multi-clocking | 10 | 3 | 1 | 10 | open |
 | I-SV-4C_Checkers/index | 0 | 10 | 2 | 0 | finished |
-| I-SV-5_Synchronization_and_IPC/events | 2 | 11 | 1 | 2 | open |
+| I-SV-5_Synchronization_and_IPC/events | 2 | 11 | 1 | 0 | finished |
 | I-SV-5_Synchronization_and_IPC/index | 0 | 12 | 1 | 0 | finished |
-| I-SV-5_Synchronization_and_IPC/mailboxes | 2 | 5 | 1 | 2 | open |
+| I-SV-5_Synchronization_and_IPC/mailboxes | 2 | 5 | 1 | 0 | finished |
 | I-SV-5_Synchronization_and_IPC/semaphores | 4 | 7 | 2 | 4 | open |
 | I-SV-6_Compiler_Directives_and_Generates/index | 0 | 12 | 1 | 0 | finished |
 | I-SV-7_DPI_and_Foreign_Language_Interfaces/index | 2 | 14 | 1 | 3 | open |
@@ -145,7 +145,7 @@
 | E-PSS-1_Portable_Stimulus_Standard/index | 3 | 11 | 1 | 4 | open |
 | E-PWR-1_Power_Aware_Verification/index | 0 | 12 | 2 | 0 | finished |
 | E-PYUVM-1_Python_Based_Verification/index | 0 | 15 | 2 | 1 | open |
-| E-RISCV-1_RISC_V_Verification_Methodology/index | 1 | 14 | 1 | 1 | open |
+| E-RISCV-1_RISC_V_Verification_Methodology/index | 1 | 14 | 1 | 0 | finished |
 | E-SOC-1_SoC-Level_Verification_Strategies/index | 1 | 15 | 1 | 1 | open |
 | E-SOC-1_SoC-Level_Verification_Strategies/pss | 0 | 12 | 0 | 0 | finished |
 | E-UVM-ML-1_Multi_Language_Verification/index | 2 | 13 | 2 | 4 | open |

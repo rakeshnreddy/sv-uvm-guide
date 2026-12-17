@@ -43,42 +43,88 @@ while (!reset_done_flag) #1;
 ```
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 340 170" role="img" aria-labelledby="f2d-poll-title f2d-poll-desc" style={{ width: "100%", maxWidth: 520, height: "auto" }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 578 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Polling loop versus event wake-up, 18 to 21 ns</span></div>
+<div className="fig-stage" style={{ containerType: "inline-size" }}>
+<svg viewBox="0 0 340 170" role="img" aria-labelledby="f2d-poll-title f2d-poll-desc" className="block h-auto w-full" fontSize="11.5" style={{ fontSize: "min(12px, calc(15px * (340px / 100cqw)))" }}>
   <title id="f2d-poll-title">Polling loop versus event wake-up, 18 to 21 ns</title>
   <desc id="f2d-poll-desc">Two lanes on a simulation-time axis. The flag is set and the event is triggered at t = 20.5 ns. The polling loop wakes at 18, 19 and 20 ns and finds the flag 0, then wakes at 21 ns, finds it 1 and exits, 0.5 ns late. The process in @(reset_done) has no wake-ups until it resumes at t = 20.5 ns.</desc>
-  <text x="4" y="12" fontSize="11" fontWeight="600" fill="currentColor">Polling versus event wake-up</text>
-  <line x1="274" y1="36" x2="274" y2="152" stroke="rgb(245,158,11)" strokeWidth="1.5" strokeDasharray="4 3" />
-  <text x="334" y="30" fontSize="10" fontWeight="600" textAnchor="end" fill="currentColor">t = 20.5 ns: flag set, -&gt; reset_done</text>
-  <text x="4" y="64" fontSize="10.5" fontWeight="600" fill="currentColor">poll</text>
-  <text x="4" y="76" fontSize="9.5" fill="currentColor">#1 loop</text>
-  <line x1="64" y1="66" x2="326" y2="66" stroke="currentColor" strokeOpacity="0.3" />
-  <line x1="64" y1="54" x2="64" y2="78" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
-  <line x1="148" y1="54" x2="148" y2="78" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
-  <line x1="232" y1="54" x2="232" y2="78" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
-  <line x1="316" y1="54" x2="316" y2="78" stroke="currentColor" strokeWidth="2.5" />
-  <text x="64" y="90" fontSize="9.5" textAnchor="middle" fill="currentColor">flag 0</text>
-  <text x="148" y="90" fontSize="9.5" textAnchor="middle" fill="currentColor">flag 0</text>
-  <text x="232" y="90" fontSize="9.5" textAnchor="middle" fill="currentColor">flag 0</text>
-  <text x="316" y="90" fontSize="9.5" fontWeight="600" textAnchor="middle" fill="currentColor">flag 1 ✓</text>
-  <line x1="276" y1="49" x2="314" y2="49" stroke="currentColor" strokeOpacity="0.7" />
-  <text x="295" y="45" fontSize="9.5" textAnchor="middle" fill="currentColor">+0.5 ns</text>
-  <text x="4" y="114" fontSize="10.5" fontWeight="600" fill="currentColor">event</text>
-  <text x="4" y="126" fontSize="9.5" fill="currentColor">sleeps</text>
-  <line x1="64" y1="116" x2="326" y2="116" stroke="currentColor" strokeOpacity="0.3" strokeDasharray="2 4" />
-  <text x="160" y="110" fontSize="9.5" textAnchor="middle" fill="currentColor">asleep: no wake-ups</text>
-  <line x1="274" y1="104" x2="274" y2="128" stroke="rgb(16,185,129)" strokeWidth="2.5" />
-  <text x="268" y="140" fontSize="9.5" fontWeight="600" textAnchor="end" fill="currentColor">wakes in this slot ✓</text>
-  <line x1="64" y1="152" x2="326" y2="152" stroke="currentColor" strokeOpacity="0.6" />
-  <line x1="64" y1="149" x2="64" y2="155" stroke="currentColor" strokeOpacity="0.6" />
-  <line x1="148" y1="149" x2="148" y2="155" stroke="currentColor" strokeOpacity="0.6" />
-  <line x1="232" y1="149" x2="232" y2="155" stroke="currentColor" strokeOpacity="0.6" />
-  <line x1="316" y1="149" x2="316" y2="155" stroke="currentColor" strokeOpacity="0.6" />
-  <text x="4" y="156" fontSize="9.5" fill="currentColor">time</text>
-  <text x="64" y="166" fontSize="9.5" textAnchor="middle" fill="currentColor">18 ns</text>
-  <text x="148" y="166" fontSize="9.5" textAnchor="middle" fill="currentColor">19 ns</text>
-  <text x="232" y="166" fontSize="9.5" textAnchor="middle" fill="currentColor">20 ns</text>
-  <text x="316" y="166" fontSize="9.5" textAnchor="middle" fill="currentColor">21 ns</text>
+  <defs>
+    <linearGradient id="f2d-poll-label" x2="0" y2="1" className="fig-grad-quiet">
+      <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+    </linearGradient>
+    <linearGradient id="f2d-poll-wake" x2="0" y2="1" className="text-fig-emerald-body">
+      <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+    </linearGradient>
+    <linearGradient id="f2d-poll-rim" x2="0" y2="1">
+      <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+    </linearGradient>
+    <filter id="f2d-poll-shadow" filterUnits="userSpaceOnUse" x="-8" y="32" width="288" height="116"><feGaussianBlur stdDeviation="2.2" /></filter>
+    <filter id="f2d-poll-glow" filterUnits="userSpaceOnUse" x="245" y="84" width="46" height="62"><feGaussianBlur stdDeviation="3.5" /></filter>
+  </defs>
+  <rect x="2" y="39" width="336" height="99" rx="8" className="fig-well stroke-fig-generic" />
+  <path d="M3 88 H337" className="fig-fx stroke-fig-generic" strokeOpacity="0.32" />
+  <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-poll-shadow)" aria-hidden="true">
+    <rect x="7" y="48" width="50" height="37" rx="5" />
+    <rect x="7" y="97" width="50" height="37" rx="5" />
+    <rect x="134" y="120" width="121" height="19" rx="5" />
+  </g>
+  <g className="fill-card">
+    <rect x="6" y="45" width="52" height="37" rx="5" />
+    <rect x="6" y="94" width="52" height="37" rx="5" />
+  </g>
+  <g fill="url(#f2d-poll-label)" className="stroke-fig-generic">
+    <rect x="6" y="45" width="52" height="37" rx="5" />
+    <rect x="6" y="94" width="52" height="37" rx="5" />
+  </g>
+  <g className="fig-fx" fill="none" stroke="url(#f2d-poll-rim)">
+    <rect x="7" y="46" width="50" height="35" rx="4" />
+    <rect x="7" y="95" width="50" height="35" rx="4" />
+  </g>
+  <text x="0.6em" y="9" dy="0.35em" fill="currentColor" fontWeight="600">Polling versus event wake-up</text>
+  <path d="M268 30 V94 M268 128 V147" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2.5" />
+  <text x="260" y="31" fontWeight="600" textAnchor="end" fill="currentColor">t = 20.5 ns: flag set, -&gt; reset_done</text>
+  <g textAnchor="middle" fill="currentColor">
+    <text x="32" y="60" fontSize="1.08em" fontWeight="700">poll</text>
+    <text x="32" y="74">#1 loop</text>
+  </g>
+  <path d="M78 58 H306" className="stroke-fig-generic" strokeWidth="1.5" />
+  <path d="M78 48 V68 M154 48 V68 M230 48 V68" className="stroke-fig-slate" strokeWidth="1.8" />
+  <path d="M306 48 V68" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+  <path d="M306 48 V68" className="stroke-fig-cyan" strokeWidth="2.5" />
+  <g textAnchor="middle" className="fill-fig-slate-text">
+    <text x="78" y="81">flag 0</text>
+    <text x="154" y="81">flag 0</text>
+    <text x="230" y="81">flag 0</text>
+    <text x="306" y="81" fontWeight="650" className="fill-fig-cyan-text">flag 1 ✓</text>
+  </g>
+  <path d="M268 34 V27 H306 V34" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="287" y="20" textAnchor="middle" fill="currentColor" fontWeight="600">+0.5 ns</text>
+  <g textAnchor="middle" fill="currentColor">
+    <text x="32" y="109" fontSize="1.08em" fontWeight="700">event</text>
+    <text x="32" y="123">sleeps</text>
+  </g>
+  <path d="M78 109 H268" className="stroke-fig-generic" strokeDasharray="2 4" strokeWidth="1.5" />
+  <text x="164" y="103" textAnchor="middle" fill="currentColor">asleep: no wake-ups</text>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-poll-glow)" aria-hidden="true">
+    <rect x="264" y="95" width="8" height="31" rx="4" className="fill-fig-emerald" fillOpacity="0.58" />
+  </g>
+  <path d="M138 114 H251 Q256 114 256 119 L263 124 L256 129 Q256 134 251 134 H138 Q133 134 133 129 V119 Q133 114 138 114Z" className="fill-card" />
+  <path d="M138 114 H251 Q256 114 256 119 L263 124 L256 129 Q256 134 251 134 H138 Q133 134 133 129 V119 Q133 114 138 114Z" fill="url(#f2d-poll-wake)" className="stroke-fig-emerald" strokeWidth="1.5" />
+  <path d="M134.5 128 V119 Q134.5 115.5 138 115.5 H251 Q254.5 115.5 254.5 119 V128" fill="none" className="fig-fx" stroke="url(#f2d-poll-rim)" />
+  <path data-fig-focus="event-wake-at-20-5-ns" d="M268 95 V126" className="stroke-fig-emerald" strokeWidth="3" />
+  <text x="194.5" y="128" fontWeight="650" textAnchor="middle" className="fill-fig-emerald-text">wakes in this slot ✓</text>
+  <path d="M78 147 H306 M78 143 V151 M154 143 V151 M230 143 V151 M306 143 V151" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <g textAnchor="middle" fill="currentColor">
+    <text x="32" y="165" fontWeight="600">time</text>
+    <text x="78" y="165">18 ns</text>
+    <text x="154" y="165">19 ns</text>
+    <text x="230" y="165">20 ns</text>
+    <text x="306" y="165">21 ns</text>
+  </g>
 </svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Each tick is a zero-width instant on a simulation-time axis. The poll wakes every 1 ns, finds the flag 0 three times and sees the 20.5 ns set only at 21 ns (it can be up to 1 ns late), while <code>@(reset_done)</code> stays asleep and resumes in the 20.5 ns slot itself.</figcaption>
 </figure>
 
@@ -211,26 +257,62 @@ wait (done.triggered);        // wakes at 10 ns ✓
   mistake="The missed trigger: calling @(ev) after -> ev already executed in that time slot or at an earlier time. The process waits for the next trigger, which may never occur, and the run ends or hangs quietly."
   inTestbench="Marking one-shot milestones between processes: reset released, configuration loaded, driver finished, or watchdog shutdown. In UVM, replaced by uvm_event or sequence-driver responses."
 >
-  <svg viewBox="0 0 340 130" role="img" aria-label="Mini timeline at t = 10 ns. An early waiter blocked before the trigger wakes. A same-slot process using wait(done.triggered) passes because the triggered state persists through the time step. A later waiter arriving at 20 ns misses the trigger completely." style={{ width: "100%", maxWidth: 360 }}>
-    <line x1="20" y1="65" x2="320" y2="65" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
-    <circle cx="50" cy="65" r="4" fill="currentColor" />
-    <text x="50" y="55" fontSize="10" textAnchor="middle" fill="currentColor">t = 0 ns</text>
-    <rect x="8" y="75" width="84" height="34" rx="6" fill="rgba(16,185,129,0.12)" stroke="rgb(16,185,129)" />
-    <text x="50" y="89" fontSize="9.5" textAnchor="middle" fill="currentColor">waiting since 0</text>
-    <text x="50" y="102" fontSize="9.5" textAnchor="middle" fill="currentColor">wakes at 10 ✓</text>
-
-    <line x1="160" y1="25" x2="160" y2="65" stroke="rgb(245,158,11)" strokeWidth="2" strokeDasharray="3 2" />
-    <polygon points="160,65 156,53 164,53" fill="rgb(245,158,11)" />
-    <text x="160" y="18" fontSize="10.5" fontWeight="bold" textAnchor="middle" fill="currentColor">t = 10 ns: -&gt; done</text>
-    <rect x="110" y="75" width="100" height="34" rx="6" fill="rgba(16,185,129,0.12)" stroke="rgb(16,185,129)" />
-    <text x="160" y="89" fontSize="9" textAnchor="middle" fill="currentColor">wait(done.triggered)</text>
-    <text x="160" y="102" fontSize="9" textAnchor="middle" fill="currentColor">persists in slot ✓</text>
-
-    <circle cx="280" cy="65" r="4" fill="currentColor" />
-    <text x="280" y="55" fontSize="10" textAnchor="middle" fill="currentColor">t = 20 ns</text>
-    <rect x="245" y="75" width="70" height="34" rx="6" fill="rgba(244,63,94,0.12)" stroke="rgb(244,63,94)" />
-    <text x="280" y="89" fontSize="9.5" textAnchor="middle" fill="currentColor">@(done)</text>
-    <text x="280" y="102" fontSize="9" textAnchor="middle" fill="currentColor">missed! ✕</text>
+  <svg viewBox="0 0 340 130" role="img" aria-label="Mini timeline at t = 10 ns. An early waiter blocked before the trigger wakes. A same-slot process using wait(done.triggered) passes because the triggered state persists through the time step. A later waiter arriving at 20 ns misses the trigger completely." style={{ width: "100%", maxWidth: 360, aspectRatio: "340 / 130", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-event-pass" x2="0" y2="1" className="text-fig-emerald-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-event-miss" x2="0" y2="1" className="text-fig-rose-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-event-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-event-shadow" filterUnits="userSpaceOnUse" x="-6" y="58" width="352" height="76"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f2d-event-glow" filterUnits="userSpaceOnUse" x="98" y="32" width="166" height="100"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <path d="M6 51 H51 M59 51 H171 M182 51 H294 M302 51 H334 M55 55 V72 M298 55 V72" fill="none" className="stroke-fig-generic" strokeWidth="1.7" />
+    <circle cx="55" cy="51" r="4.5" className="fig-solid fill-fig-generic" />
+    <circle cx="298" cy="51" r="4.5" className="fig-solid fill-fig-generic" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-event-shadow)" aria-hidden="true">
+      <rect x="6" y="75" width="98" height="44" rx="7" />
+      <rect x="117" y="71" width="129" height="52" rx="8" />
+      <rect x="259" y="75" width="75" height="44" rx="7" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow fill-fig-emerald" filter="url(#f2d-event-glow)" aria-hidden="true">
+      <circle cx="176.5" cy="51" r="8" />
+      <rect x="118" y="66" width="127" height="46" rx="8" />
+    </g>
+    <g className="fill-card">
+      <rect x="5" y="72" width="100" height="44" rx="7" />
+      <rect x="115" y="64" width="133" height="52" rx="8" />
+      <rect x="258" y="72" width="77" height="44" rx="7" />
+    </g>
+    <rect x="5" y="72" width="100" height="44" rx="7" fill="url(#f2d-event-pass)" className="stroke-fig-emerald" strokeWidth="1.5" />
+    <rect x="258" y="72" width="77" height="44" rx="7" fill="url(#f2d-event-miss)" className="stroke-fig-rose" strokeWidth="1.5" />
+    <g data-fig-focus="triggered-in-the-10-ns-slot" strokeWidth="2.5">
+      <path d="M176.5 25 V41" stroke="currentColor" strokeDasharray="4 3" />
+      <path d="M171 36 L176.5 42 L182 36" fill="none" stroke="currentColor" strokeLinejoin="round" />
+      <path d="M176.5 56 V64" className="stroke-fig-emerald" />
+      <circle cx="176.5" cy="51" r="5.5" className="fill-card stroke-fig-emerald" />
+      <rect x="115" y="64" width="133" height="52" rx="8" fill="url(#f2d-event-pass)" className="stroke-fig-emerald" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#f2d-event-rim)">
+      <rect x="6.5" y="73.5" width="97" height="41" rx="5.5" />
+      <rect x="117" y="66" width="129" height="48" rx="6" />
+      <rect x="259.5" y="73.5" width="74" height="41" rx="5.5" />
+    </g>
+    <g fontSize="13" style={{ fontSize: "min(14.2px, calc(11.5px * (340px / 100cqw)))" }} textAnchor="middle" fill="currentColor">
+      <text x="55" y="37" fontWeight="600">t = 0 ns</text>
+      <text x="55" y="89">waiting since 0</text>
+      <text x="55" y="107" fontWeight="600" className="fill-fig-emerald-text">wakes at 10 ✓</text>
+      <text x="176.5" y="18" fontSize="1.14em" fontWeight="700">t = 10 ns: -&gt; done</text>
+      <text x="181.5" y="85" letterSpacing="-0.015em">wait(done.triggered)</text>
+      <text x="181.5" y="105" fontWeight="700" className="fill-fig-emerald-text">persists in slot ✓</text>
+      <text x="298" y="37" fontWeight="600">t = 20 ns</text>
+      <text x="296.5" y="89">@(done)</text>
+      <text x="296.5" y="107" fontWeight="600" className="fill-fig-rose-text">missed! ✕</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -288,25 +370,66 @@ bus.put(1);   // every path out must return it`}
   mistake="Leaving the critical section through an early return, a disable or a disable fork while holding the key. Nothing gives it back, so every later get() waits forever, and no error is printed."
   inTestbench="Several drivers, or a test thread and an interrupt process, sharing one physical bus; also a shared log file or reference model. In UVM, the sequencer's arbitration usually does this job (I-UVM-3B)."
 >
-  <svg viewBox="0 0 340 130" role="img" aria-label="Process A holds the only key and the bucket is empty. B is first and C second in the first-in first-out wait queue. When A calls put(1), the key goes to B, the oldest waiter." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="8" y="30" width="76" height="40" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="18" y="47" fontSize="11" fill="currentColor">A</text>
-    <text x="18" y="62" fontSize="9" fill="currentColor">holds the key</text>
-    <line x1="84" y1="50" x2="112" y2="50" stroke="currentColor" />
-    <polygon points="112,50 105,46 105,54" fill="currentColor" />
-    <text x="85" y="26" fontSize="9" fill="currentColor">put(1)</text>
-    <rect x="112" y="30" width="84" height="40" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="122" y="47" fontSize="11" fill="currentColor">bucket</text>
-    <text x="122" y="62" fontSize="9" fill="currentColor">0 keys</text>
-    <line x1="196" y1="50" x2="224" y2="50" stroke="currentColor" strokeDasharray="5 3" />
-    <polygon points="224,50 217,46 217,54" fill="currentColor" />
-    <text x="224" y="22" fontSize="10" fill="currentColor">wait queue (FIFO)</text>
-    <rect x="224" y="30" width="50" height="40" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="234" y="55" fontSize="11" fill="currentColor">1. B</text>
-    <rect x="280" y="30" width="50" height="40" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="290" y="55" fontSize="11" fill="currentColor">2. C</text>
-    <text x="8" y="100" fontSize="10" fill="currentColor">A calls put(1): the key goes to B, the oldest waiter,</text>
-    <text x="8" y="118" fontSize="10" fill="currentColor">and B wakes by itself. C waits for the next put().</text>
+  <svg viewBox="0 0 340 130" role="img" aria-label="Process A holds the only key and the bucket is empty. B is first and C second in the first-in first-out wait queue. When A calls put(1), the key goes to B, the oldest waiter." style={{ width: "100%", maxWidth: 360, aspectRatio: "340 / 130", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-sem-body" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-sem-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-sem-shadow" filterUnits="userSpaceOnUse" x="-8" y="16" width="356" height="74"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f2d-sem-glow" filterUnits="userSpaceOnUse" x="203" y="9" width="90" height="80"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <path d="M211 40 V13 Q211 3 221 3 H324 Q334 3 334 13 V71 Q334 81 324 81 H221 Q211 81 211 71 V58" className="fig-well stroke-fig-generic" strokeWidth="1.6" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-sem-shadow)" aria-hidden="true">
+      <rect x="4" y="30" width="94" height="44" rx="8" />
+      <path d="M130 30 H197 L192 69 Q191 74 186 74 H141 Q136 74 135 69 Z" />
+      <rect x="223" y="34" width="51" height="44" rx="7" />
+      <rect x="282" y="34" width="44" height="36" rx="6" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-sem-glow)" aria-hidden="true">
+      <rect x="223" y="28" width="51" height="42" rx="7" className="fill-tier-current" />
+    </g>
+    <g className="fill-card">
+      <rect x="3" y="27" width="96" height="44" rx="8" />
+      <path d="M129 27 H198 L193 66 Q192 71 187 71 H140 Q135 71 134 66 Z" />
+      <rect x="222" y="27" width="53" height="44" rx="7" />
+      <rect x="281" y="31" width="46" height="36" rx="6" />
+    </g>
+    <g fill="url(#f2d-sem-body)" className="stroke-fig-generic" strokeWidth="1.6">
+      <rect x="3" y="27" width="96" height="44" rx="8" />
+      <path d="M129 27 H198 L193 66 Q192 71 187 71 H140 Q135 71 134 66 Z" strokeLinejoin="round" />
+      <rect x="281" y="31" width="46" height="36" rx="6" />
+    </g>
+    <rect x="222" y="27" width="53" height="44" rx="7" className="fig-fx fill-tier-current" fillOpacity="0.13" />
+    <rect data-fig-focus="oldest-waiter-b" x="222" y="27" width="53" height="44" rx="7" fill="url(#f2d-sem-body)" className="stroke-tier-current" strokeWidth="2.5" />
+    <g className="fig-fx" fill="none" stroke="url(#f2d-sem-rim)">
+      <rect x="4.5" y="28.5" width="93" height="41" rx="6.5" />
+      <path d="M135.5 66 L130.7 28.5 H196.3 L191.5 66" />
+      <rect x="224" y="29" width="49" height="40" rx="5" />
+      <rect x="282.5" y="32.5" width="43" height="33" rx="4.5" />
+    </g>
+    <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+      <circle cx="52" cy="41" r="4.5" />
+      <path d="M56.5 41 H70 V45 M64 41 V44" strokeLinecap="round" />
+      <path d="M100 49 H122" />
+      <path d="M196 49 H219" strokeDasharray="5 3" />
+      <path d="M213 43.5 L220 49 L213 54.5" />
+    </g>
+    <path d="M120 44 L129 49 L120 54 Z" className="fig-solid fill-foreground" />
+    <g fontSize="13" style={{ fontSize: "min(14.2px, calc(11.5px * (340px / 100cqw)))" }} fill="currentColor" textAnchor="middle">
+      <text x="36" y="46" fontSize="1.15em" fontWeight="700">A</text>
+      <text x="51" y="63">holds the key</text>
+      <text x="114" y="19" fontWeight="600">put(1)</text>
+      <text x="163.5" y="45" fontWeight="600">bucket</text>
+      <text x="163.5" y="62">0 keys</text>
+      <text x="272.5" y="19" fontWeight="600">wait queue (FIFO)</text>
+      <text x="248.5" y="54" fontSize="1.17em" fontWeight="700" className="fill-tier-current">1. B</text>
+      <text x="304" y="54" fontSize="1.08em" fontWeight="600">2. C</text>
+      <text x="5" y="102" textAnchor="start">A calls put(1): the key goes to B, the oldest waiter,</text>
+      <text x="5" y="121" textAnchor="start">and B wakes by itself. C waits for the next put().</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -401,34 +524,76 @@ mbx.get(tx);  // blocks if mailbox is empty`}
   mistake="Leaving a mailbox unbounded (new() or new(0)) when a producer can outrun a consumer, causing memory consumption to grow unchecked; or expecting a full mailbox to overwrite old entries."
   inTestbench="Point-to-point transaction hand-offs: generator to driver, monitor to scoreboard. In UVM, wrapped by uvm_tlm_fifo #(T) (size default 1) and uvm_tlm_analysis_fifo #(T) (unbounded, size 0)."
 >
-  <svg viewBox="0 0 340 130" role="img" aria-label="A bounded mailbox with 2 slots holding messages. The producer blocks in put() when both slots are occupied (backpressure). The consumer retrieves the oldest message from the front via get()." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="10" y="35" width="60" height="36" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="40" y="50" fontSize="10" textAnchor="middle" fill="currentColor">Producer</text>
-    <text x="40" y="63" fontSize="9.5" textAnchor="middle" fill="currentColor">put(msg)</text>
-
-    <line x1="70" y1="53" x2="98" y2="53" stroke="currentColor" />
-    <polygon points="98,53 90,49 90,57" fill="currentColor" />
-
-    <rect x="100" y="28" width="140" height="50" rx="8" fill="rgba(56,189,248,0.08)" stroke="currentColor" strokeWidth="1.5" />
-    <text x="170" y="20" fontSize="10" fontWeight="bold" textAnchor="middle" fill="currentColor">mailbox #(T) · bound = 2</text>
-
-    <rect x="108" y="35" width="58" height="36" rx="4" fill="rgba(16,185,129,0.15)" stroke="rgb(16,185,129)" />
-    <text x="137" y="49" fontSize="9.5" textAnchor="middle" fill="currentColor">slot 0</text>
-    <text x="137" y="63" fontSize="9.5" textAnchor="middle" fill="currentColor">newest</text>
-
-    <rect x="174" y="35" width="58" height="36" rx="4" fill="rgba(16,185,129,0.15)" stroke="rgb(16,185,129)" />
-    <text x="203" y="49" fontSize="9.5" textAnchor="middle" fill="currentColor">slot 1</text>
-    <text x="203" y="63" fontSize="9.5" textAnchor="middle" fill="currentColor">oldest</text>
-
-    <line x1="240" y1="53" x2="268" y2="53" stroke="currentColor" />
-    <polygon points="268,53 260,49 260,57" fill="currentColor" />
-
-    <rect x="270" y="35" width="60" height="36" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="300" y="50" fontSize="10" textAnchor="middle" fill="currentColor">Consumer</text>
-    <text x="300" y="63" fontSize="9.5" textAnchor="middle" fill="currentColor">get(msg)</text>
-
-    <text x="170" y="100" fontSize="9.5" textAnchor="middle" fill="currentColor">Full (2 msgs) → put() blocks (backpressure)</text>
-    <text x="170" y="116" fontSize="9.5" textAnchor="middle" fill="currentColor">Empty (0 msgs) → get() blocks until put()</text>
+  <svg viewBox="0 0 340 130" role="img" aria-label="A bounded mailbox with 2 slots holding messages. The producer blocks in put() when both slots are occupied (backpressure). The consumer retrieves the oldest message from the front via get()." style={{ width: "100%", maxWidth: 360, aspectRatio: "340 / 130", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-mbx-body" x2="0" y2="1" className="text-fig-amber-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-mbx-quiet" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-mbx-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-mbx-shadow" filterUnits="userSpaceOnUse" x="-8" y="15" width="356" height="82"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f2d-mbx-glow" filterUnits="userSpaceOnUse" x="80" y="8" width="180" height="88"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-mbx-shadow)" aria-hidden="true">
+      <rect x="3" y="35" width="72" height="40" rx="8" />
+      <rect x="99" y="32" width="142" height="54" rx="11" />
+      <rect x="265" y="35" width="72" height="40" rx="8" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-mbx-glow)" aria-hidden="true">
+      <rect x="99" y="26" width="142" height="52" rx="10" className="fill-fig-amber" />
+    </g>
+    <path d="M76 52 H84 M242 52 H254" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="7" />
+    <path d="M76 51 H84 V47 L92 52 L84 57 V53 H76 Z" className="fig-solid fill-fig-indigo" />
+    <path d="M242 51 H254 V47 L263 52 L254 57 V53 H242 Z" className="fig-solid fill-fig-indigo" />
+    <rect x="98" y="25" width="144" height="54" rx="11" className="fill-card" />
+    <g data-fig-focus="full-two-slot-mailbox">
+      <rect x="98" y="25" width="144" height="54" rx="11" fill="url(#f2d-mbx-body)" className="stroke-fig-amber" strokeWidth="2.5" />
+      <rect x="94" y="41" width="5" height="22" rx="2" className="fig-solid fill-fig-amber" />
+    </g>
+    <g className="fill-card">
+      <rect x="2" y="32" width="74" height="40" rx="8" />
+      <rect x="105" y="32" width="62" height="40" rx="5" />
+      <rect x="173" y="32" width="62" height="40" rx="5" />
+      <rect x="264" y="32" width="74" height="40" rx="8" />
+    </g>
+    <g fill="url(#f2d-mbx-quiet)" className="stroke-fig-generic" strokeWidth="1.6">
+      <rect x="2" y="32" width="74" height="40" rx="8" />
+      <rect x="264" y="32" width="74" height="40" rx="8" />
+    </g>
+    <g className="stroke-fig-generic" strokeWidth="1.6">
+      <rect x="105" y="32" width="62" height="40" rx="5" className="fig-solid fill-fig-generic" fillOpacity="0.35" />
+      <rect x="173" y="32" width="62" height="40" rx="5" className="fig-solid fill-fig-generic" fillOpacity="0.35" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#f2d-mbx-rim)">
+      <rect x="100" y="27" width="140" height="50" rx="9" />
+      <rect x="3.5" y="33.5" width="71" height="37" rx="6.5" />
+      <rect x="106.5" y="33.5" width="59" height="37" rx="3.5" />
+      <rect x="174.5" y="33.5" width="59" height="37" rx="3.5" />
+      <rect x="265.5" y="33.5" width="71" height="37" rx="6.5" />
+    </g>
+    <g className="stroke-fig-generic" strokeWidth="1.6" aria-hidden="true">
+      <rect x="17" y="93" width="9" height="10" rx="2" className="fig-solid fill-fig-generic" fillOpacity="0.35" />
+      <rect x="30" y="93" width="9" height="10" rx="2" className="fig-solid fill-fig-generic" fillOpacity="0.35" />
+      <rect x="17" y="113" width="9" height="10" rx="2" fill="none" />
+      <rect x="30" y="113" width="9" height="10" rx="2" fill="none" />
+    </g>
+    <g fontSize="13" style={{ fontSize: "min(14.2px, calc(11.5px * (340px / 100cqw)))" }} textAnchor="middle" fill="currentColor">
+      <text x="39" y="48" fontWeight="600">Producer</text>
+      <text x="39" y="64" className="fill-fig-indigo-text font-mono">put(msg)</text>
+      <text x="170" y="16" fontSize="1.1em" fontWeight="700" className="fill-fig-amber-text">mailbox #(T) · bound = 2</text>
+      <text x="136" y="48">slot 0</text>
+      <text x="136" y="64" fontWeight="600">newest</text>
+      <text x="204" y="48">slot 1</text>
+      <text x="204" y="64" fontWeight="600">oldest</text>
+      <text x="301" y="48" fontWeight="600">Consumer</text>
+      <text x="301" y="64" className="fill-fig-indigo-text font-mono">get(msg)</text>
+      <text x="48" y="102" textAnchor="start" fontWeight="600">Full (2 msgs) → put() blocks (backpressure)</text>
+      <text x="48" y="122" textAnchor="start">Empty (0 msgs) → get() blocks until put()</text>
+    </g>
   </svg>
 </VisualRecap>
 

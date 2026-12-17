@@ -695,21 +695,53 @@ Two metadata rules matter most for a compare. `rvfi_trap` is set for an instruct
 **What a pass means.** The checks `genchecks.py` generates are **bounded model checks** by default (configuration `mode`, which also accepts `prove`): each check explores every input sequence up to a configured `[depth]` from reset. A pass in `bmc` mode means no violation within that depth, not "correct for all programs". And riscv-formal states its own limit for multiply and divide: they are beyond practical model checkers, so with `RISCV_FORMAL_ALTOPS` the core implements stand-in operations (an add or subtract, then an XOR with a fixed mask). That checks the forwarding and control around the M unit, not the multiplier itself.
 
 <figure className="my-4" aria-labelledby="riscv-bmc-title">
-  <p id="riscv-bmc-title" className="mb-2 text-sm font-semibold">What a bmc pass at depth N covers</p>
-  <svg viewBox="0 0 340 104" role="img" aria-label="A timeline from reset. The first part, up to depth N, is shaded and labelled every input explored; a violation of a checked property there is found, marked with a check in a solid circle. The part after depth N is dashed and labelled not explored; a violation there is missed, marked with a question mark in a dashed circle." style={{ width: "100%", maxWidth: 480 }}>
-    <text x="12" y="20" fontSize="10.5" fill="currentColor">reset</text>
-    <text x="200" y="20" fontSize="10.5" fill="currentColor" textAnchor="middle">depth N</text>
-    <rect x="12" y="28" width="188" height="26" fill="currentColor" fillOpacity="0.12" stroke="currentColor" />
-    <rect x="200" y="28" width="128" height="26" fill="none" stroke="currentColor" strokeDasharray="4 3" />
-    <text x="106" y="45" fontSize="10.5" fill="currentColor" textAnchor="middle">every input explored</text>
-    <text x="264" y="45" fontSize="10.5" fill="currentColor" textAnchor="middle">not explored</text>
-    <circle cx="106" cy="70" r="9" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M101 70 L105 74 L112 65" fill="none" stroke="currentColor" strokeWidth="2" />
-    <circle cx="264" cy="70" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" />
-    <text x="264" y="74" fontSize="11" fill="currentColor" textAnchor="middle">?</text>
-    <text x="106" y="94" fontSize="10.5" fill="currentColor" textAnchor="middle">violation here: found</text>
-    <text x="264" y="94" fontSize="10.5" fill="currentColor" textAnchor="middle">violation here: missed</text>
-  </svg>
+  <div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 490 }}>
+    <p id="riscv-bmc-title" className="m-0 flex items-center gap-2.5 border-b border-border px-3 py-1 text-sm font-semibold">
+      <span className="h-2 w-2 shrink-0 rounded-sm bg-tier-current" style={{ boxShadow: "0 0 0 3px hsl(var(--tier-current) / 0.2), 0 0 10px hsl(var(--tier-current) / 0.8)" }} />
+      What a bmc pass at depth N covers
+    </p>
+    <div className="fig-stage" style={{ containerType: "inline-size", paddingBlock: 0 }}>
+      <svg viewBox="0 0 340 104" role="img" aria-label="A timeline from reset. The first part, up to depth N, is shaded and labelled every input explored; a violation of a checked property there is found, marked with a check in a solid circle. The part after depth N is dashed and labelled not explored; a violation there is missed, marked with a question mark in a dashed circle." className="block h-auto w-full" fontSize="11.5" style={{ fontSize: "min(15px, calc(15px * (340px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="riscv-bmc-body" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="riscv-bmc-rim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="riscv-bmc-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="124"><feGaussianBlur stdDeviation="2" /></filter>
+          <filter id="riscv-bmc-glow" filterUnits="userSpaceOnUse" x="150" y="0" width="60" height="80"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur" filter="url(#riscv-bmc-shadow)" aria-hidden="true">
+          <rect x="7" y="35" width="173" height="26" rx="5" className="fig-shadow" />
+          <rect x="150" y="8" width="60" height="20" rx="5" className="fig-shadow" />
+        </g>
+        <path d="M180 32 H6 V52 Q6 58 12 58 H180 Z" className="fill-card" />
+        <path d="M180 32 H6 V52 Q6 58 12 58 H180 Z" className="fig-fx" fill="currentColor" fillOpacity="0.06" />
+        <path d="M180 32 H6 V52 Q6 58 12 58 H180 Z" fill="url(#riscv-bmc-body)" className="stroke-fig-generic" strokeWidth="1.3" />
+        <path d="M179 33.3 H7.3 V52" className="fig-fx" stroke="url(#riscv-bmc-rim)" fill="none" />
+        <path d="M180 32 H328 Q334 32 334 38 V52 Q334 58 328 58 H180" className="stroke-fig-generic" fill="none" strokeWidth="1.3" strokeDasharray="4 3" />
+        <path d="M6 24 V32" fill="none" className="stroke-fig-generic" strokeWidth="1.3" />
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#riscv-bmc-glow)" aria-hidden="true">
+          <rect x="177" y="22" width="6" height="43" rx="3" className="fill-tier-current" />
+        </g>
+        <line x1="180" y1="24" x2="180" y2="65" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="depth-N" />
+        <rect x="148" y="4" width="64" height="21" rx="5" className="fill-card stroke-tier-current" strokeWidth="1.5" />
+        <rect x="148" y="4" width="64" height="21" rx="5" className="fig-fx fill-tier-current" fillOpacity="0.14" />
+        <rect x="149.3" y="5.3" width="61.4" height="18.4" rx="4" fill="none" stroke="url(#riscv-bmc-rim)" className="fig-fx" />
+        <text x="6" y="19" fill="currentColor">reset</text>
+        <text x="180" y="19" fill="currentColor" textAnchor="middle" fontWeight="700">depth N</text>
+        <text x="93" y="45" dy="0.35em" fill="currentColor" textAnchor="middle" fontWeight="600">every input explored</text>
+        <text x="257" y="45" dy="0.35em" fill="currentColor" textAnchor="middle">not explored</text>
+        <circle cx="93" cy="72" r="9" fill="url(#riscv-bmc-body)" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M88.5 72 L92 75.5 L98 68" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="257" cy="72" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" />
+        <text x="257" y="72" dy="0.35em" fontSize="1.05em" fill="currentColor" textAnchor="middle" fontWeight="600">?</text>
+        <text x="93" y="97" fill="currentColor" textAnchor="middle">violation here: found</text>
+        <text x="257" y="97" fill="currentColor" textAnchor="middle">violation here: missed</text>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">A conceptual illustration, not a tool run. The x-axis is cycles from reset. A bounded check explores every input sequence up to its [depth], so a violation of a checked property within that horizon is found, and one that first appears later is not. State a result as "insn checks pass to depth N in bmc mode". Under RISCV_FORMAL_ALTOPS the checked M-extension results are the stand-ins, so the real multiplier is outside the check at any depth.</figcaption>
 </figure>
 

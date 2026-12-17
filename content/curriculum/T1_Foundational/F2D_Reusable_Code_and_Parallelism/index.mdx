@@ -219,37 +219,70 @@ end`}
   mistake="Declaring 'int count = 0;' in a block and expecting it to re-zero on each execution. In SV it fails to compile because a static variable with an initializer needs an explicit static or automatic (§6.21)."
   inTestbench="Declare local task variables 'automatic' to ensure concurrency safety. Use 'static' only for deliberate cross-invocation accumulators."
 >
-  <svg viewBox="0 0 320 112" role="img" aria-label="Storage cells. Static kept: passes 1, 2 and 3 all use one shared cell, set to 0 at time 0, which counts 1, 2, 3. Automatic fresh: each pass gets a new cell of its own, which starts at 0 and ends at 1." style={{ width: "100%", maxWidth: 360 }}>
-    <g transform="translate(10, 8)">
-      <rect x="0" y="0" width="140" height="96" rx="8" fill="rgba(6,182,212,0.08)" stroke="rgb(6,182,212)" strokeWidth="1.2" />
-      <text x="70" y="15" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">static int kept = 0</text>
-      <text x="70" y="27" fontSize="9" textAnchor="middle" fill="currentColor">one cell, set at time 0</text>
-      <text x="8" y="45" fontSize="9.5" fill="currentColor">pass 1</text>
-      <text x="8" y="63" fontSize="9.5" fill="currentColor">pass 2</text>
-      <text x="8" y="81" fontSize="9.5" fill="currentColor">pass 3</text>
-      <path d="M 40 42 L 72 60 M 40 60 L 72 60 M 40 78 L 72 60" fill="none" stroke="currentColor" strokeWidth="1" strokeOpacity="0.7" />
-      <polygon points="71,56.5 77,60 71,63.5" fill="currentColor" />
-      <rect x="78" y="36" width="54" height="48" rx="4" fill="rgba(6,182,212,0.2)" stroke="rgb(6,182,212)" strokeWidth="0.8" />
-      <text x="105" y="56" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">kept</text>
-      <text x="105" y="71" fontSize="9" textAnchor="middle" fill="currentColor">1 → 2 → 3</text>
+  <svg viewBox="0 0 320 112" role="img" aria-label="Storage cells. Static kept: passes 1, 2 and 3 all use one shared cell, set to 0 at time 0, which counts 1, 2, 3. Automatic fresh: each pass gets a new cell of its own, which starts at 0 and ends at 1." style={{ width: "100%", maxWidth: 360, aspectRatio: "320 / 112", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-cells-body" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-cells-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-cells-shadow" filterUnits="userSpaceOnUse" x="60" y="30" width="260" height="90"><feGaussianBlur stdDeviation="2.2" /></filter>
+      <filter id="f2d-cells-glow" filterUnits="userSpaceOnUse" x="60" y="28" width="105" height="90"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="1" y="36" width="156" height="75" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="163" y="36" width="156" height="75" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1.2" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-cells-shadow)" aria-hidden="true">
+      <rect x="77" y="50" width="71" height="58" rx="7" />
+      <rect x="230" y="44" width="81" height="19" rx="5" />
+      <rect x="230" y="67" width="81" height="19" rx="5" />
+      <rect x="230" y="90" width="81" height="19" rx="5" />
     </g>
-    <g transform="translate(170, 8)">
-      <rect x="0" y="0" width="140" height="96" rx="8" fill="rgba(168,85,247,0.08)" stroke="rgb(168,85,247)" strokeWidth="1.2" />
-      <text x="70" y="15" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">automatic int fresh = 0</text>
-      <text x="70" y="27" fontSize="9" textAnchor="middle" fill="currentColor">a new cell every pass</text>
-      <text x="8" y="45" fontSize="9.5" fill="currentColor">pass 1</text>
-      <text x="8" y="63" fontSize="9.5" fill="currentColor">pass 2</text>
-      <text x="8" y="81" fontSize="9.5" fill="currentColor">pass 3</text>
-      <path d="M 40 42 L 54 42 M 40 60 L 54 60 M 40 78 L 54 78" fill="none" stroke="currentColor" strokeWidth="1" strokeOpacity="0.7" />
-      <polygon points="53,39 59,42 53,45" fill="currentColor" />
-      <polygon points="53,57 59,60 53,63" fill="currentColor" />
-      <polygon points="53,75 59,78 53,81" fill="currentColor" />
-      <rect x="60" y="34" width="72" height="16" rx="4" fill="rgba(168,85,247,0.2)" stroke="rgb(168,85,247)" strokeWidth="0.8" />
-      <text x="96" y="45" fontSize="9" textAnchor="middle" fill="currentColor">fresh 0 → 1</text>
-      <rect x="60" y="52" width="72" height="16" rx="4" fill="rgba(168,85,247,0.2)" stroke="rgb(168,85,247)" strokeWidth="0.8" />
-      <text x="96" y="63" fontSize="9" textAnchor="middle" fill="currentColor">fresh 0 → 1</text>
-      <rect x="60" y="70" width="72" height="16" rx="4" fill="rgba(168,85,247,0.2)" stroke="rgb(168,85,247)" strokeWidth="0.8" />
-      <text x="96" y="81" fontSize="9" textAnchor="middle" fill="currentColor">fresh 0 → 1</text>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-cells-glow)" aria-hidden="true">
+      <rect x="77" y="44" width="71" height="56" rx="7" className="fill-tier-current" />
+    </g>
+    <g className="fill-card">
+      <rect x="76" y="43" width="73" height="58" rx="7" />
+      <rect x="229" y="41" width="83" height="19" rx="5" />
+      <rect x="229" y="64" width="83" height="19" rx="5" />
+      <rect x="229" y="87" width="83" height="19" rx="5" />
+    </g>
+    <rect x="76" y="43" width="73" height="58" rx="7" className="fig-fx fill-tier-current" fillOpacity="0.14" />
+    <rect data-fig-focus="shared-kept-cell" x="76" y="43" width="73" height="58" rx="7" fill="url(#f2d-cells-body)" className="stroke-tier-current" strokeWidth="2.5" />
+    <g fill="url(#f2d-cells-body)" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="229" y="41" width="83" height="19" rx="5" />
+      <rect x="229" y="64" width="83" height="19" rx="5" />
+      <rect x="229" y="87" width="83" height="19" rx="5" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#f2d-cells-rim)" strokeWidth="1">
+      <rect x="78" y="45" width="69" height="54" rx="5" />
+      <rect x="230.5" y="42.5" width="80" height="16" rx="3.5" />
+      <rect x="230.5" y="65.5" width="80" height="16" rx="3.5" />
+      <rect x="230.5" y="88.5" width="80" height="16" rx="3.5" />
+    </g>
+    <path d="M49 50.5 H52 Q59 50.5 59 57.5 V89.5 Q59 96.5 52 96.5 H49 M49 73.5 H66" fill="none" className="stroke-fig-generic" strokeWidth="1.8" />
+    <circle cx="59" cy="73.5" r="3" className="fig-solid fill-fig-generic" />
+    <polygon points="66,69.5 73,73.5 66,77.5" className="fig-solid fill-fig-generic" />
+    <path d="M211 50.5 H220 M211 73.5 H220 M211 96.5 H220" fill="none" className="stroke-fig-generic" strokeWidth="1.8" />
+    <polygon points="220,46.5 227,50.5 220,54.5" className="fig-solid fill-fig-generic" />
+    <polygon points="220,69.5 227,73.5 220,77.5" className="fig-solid fill-fig-generic" />
+    <polygon points="220,92.5 227,96.5 220,100.5" className="fig-solid fill-fig-generic" />
+    <g fontSize="11.75" style={{ fontSize: "min(13.25px, calc(11.5px * (320px / 100cqw)))" }} fill="currentColor" textAnchor="middle">
+      <text x="79" y="13" fontWeight="700" fontSize="1.04em">static int kept = 0</text>
+      <text x="79" y="29">one cell, set at time 0</text>
+      <text x="26" y="55">pass 1</text>
+      <text x="26" y="78">pass 2</text>
+      <text x="26" y="101">pass 3</text>
+      <text x="112.5" y="67" fontSize="1.14em" fontWeight="700">kept</text>
+      <text x="112.5" y="86" fontWeight="600">1 → 2 → 3</text>
+      <text x="241" y="13" fontWeight="700" fontSize="1.04em">automatic int fresh = 0</text>
+      <text x="241" y="29">a new cell every pass</text>
+      <text x="188" y="55">pass 1</text>
+      <text x="188" y="78">pass 2</text>
+      <text x="188" y="101">pass 3</text>
+      <text x="270.5" y="55" fontWeight="500">fresh 0 → 1</text>
+      <text x="270.5" y="78" fontWeight="500">fresh 0 → 1</text>
+      <text x="270.5" y="101" fontWeight="500">fresh 0 → 1</text>
     </g>
   </svg>
 </VisualRecap>
@@ -306,91 +339,130 @@ endmodule
 <details className="my-4 rounded-xl border border-border/60 bg-muted/20 p-4">
 <summary className="font-semibold text-sm cursor-pointer">Predict, then open to check: what does this code print at 30 ns, and what at 50 ns?</summary>
 
-<figure className="my-6 rounded-2xl border border-border/60 bg-muted/20 p-4" aria-labelledby="f2d-monitor-title">
-  <div id="f2d-monitor-title" className="mb-2 text-sm font-semibold text-foreground">Trace timeline: the <code>$monitor</code> watch list across 60 ns</div>
-  <svg viewBox="0 0 340 326" role="img" aria-label="Timeline of one $monitor replaced by another. Watching a: 0 ns prints t=0 a=0, 10 ns prints t=10 a=1, 20 ns prints t=20 a=3, and at 30 ns b changes but nothing prints. Watching b: the second $monitor call at 40 ns prints t=40 b=5, 50 ns prints t=50 b=6 and ignores a, and 60 ns is $finish." style={{ width: "100%", maxWidth: 360 }}>
-    {/* Column headers */}
-    <text x="46" y="11" fontSize="9" fontWeight="700" fill="currentColor" opacity="0.75">time</text>
-    <text x="86" y="11" fontSize="9" fontWeight="700" fill="currentColor" opacity="0.75">in the time slot</text>
-    <text x="276" y="11" fontSize="9" fontWeight="700" textAnchor="middle" fill="currentColor" opacity="0.75">prints at end of slot</text>
-
-    <g transform="translate(0, 16)">
-      {/* Left watch-list bracket indicators */}
-      <rect x="4" y="10" width="8" height="155" rx="3" fill="rgba(6,182,212,0.4)" />
-      <text x="18" y="20" fontSize="9.5" fill="currentColor" fontWeight="600">Active watch list: a ($monitor "t=%0d a=%0d")</text>
-
-      <rect x="4" y="175" width="8" height="125" rx="3" fill="rgba(168,85,247,0.4)" />
-      <text x="18" y="185" fontSize="9.5" fill="currentColor" fontWeight="600">New watch list: b (new $monitor)</text>
-
-      {/* Vertical timeline spine, broken around the "New watch list" label */}
-      <line x1="36" y1="28" x2="36" y2="171" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.4" />
-      <line x1="36" y1="192" x2="36" y2="295" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.4" />
-
-      {/* 0 ns */}
-      <g transform="translate(36, 35)">
-        <circle cx="0" cy="0" r="3.5" fill="currentColor" />
-        <text x="10" y="4" fontSize="10" fontWeight="700" fill="currentColor">0 ns</text>
-        <text x="50" y="4" fontSize="9.5" fill="currentColor">a=0 b=0</text>
-        <rect x="185" y="-10" width="110" height="20" rx="4" fill="rgba(16,185,129,0.18)" stroke="rgb(16,185,129)" strokeWidth="0.8" />
-        <text x="240" y="4" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">t=0 a=0</text>
-      </g>
-
-      {/* 10 ns */}
-      <g transform="translate(36, 75)">
-        <circle cx="0" cy="0" r="3.5" fill="currentColor" />
-        <text x="10" y="4" fontSize="10" fontWeight="700" fill="currentColor">10 ns</text>
-        <text x="50" y="4" fontSize="9.5" fill="currentColor">a=1</text>
-        <rect x="185" y="-10" width="110" height="20" rx="4" fill="rgba(16,185,129,0.18)" stroke="rgb(16,185,129)" strokeWidth="0.8" />
-        <text x="240" y="4" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">t=10 a=1</text>
-      </g>
-
-      {/* 20 ns */}
-      <g transform="translate(36, 115)">
-        <circle cx="0" cy="0" r="3.5" fill="currentColor" />
-        <text x="10" y="4" fontSize="10" fontWeight="700" fill="currentColor">20 ns</text>
-        <text x="50" y="4" fontSize="9.5" fill="currentColor">a=2; a=3</text>
-        <rect x="185" y="-10" width="110" height="20" rx="4" fill="rgba(16,185,129,0.18)" stroke="rgb(16,185,129)" strokeWidth="0.8" />
-        <text x="240" y="4" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">t=20 a=3</text>
-      </g>
-
-      {/* 30 ns */}
-      <g transform="translate(36, 155)">
-        <circle cx="0" cy="0" r="3.5" fill="currentColor" />
-        <text x="10" y="4" fontSize="10" fontWeight="700" fill="currentColor">30 ns</text>
-        <text x="50" y="4" fontSize="9.5" fill="currentColor">b=5 (b not watched)</text>
-        <rect x="185" y="-10" width="110" height="20" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="0.8" strokeDasharray="3 2" />
-        <text x="240" y="4" fontSize="9.5" textAnchor="middle" fill="currentColor" fontStyle="italic">nothing printed</text>
-      </g>
-
-      {/* 40 ns */}
-      <g transform="translate(36, 200)">
-        <circle cx="0" cy="0" r="3.5" fill="currentColor" />
-        <text x="10" y="4" fontSize="10" fontWeight="700" fill="currentColor">40 ns</text>
-        <text x="50" y="4" fontSize="9.5" fill="currentColor">new $monitor</text>
-        <rect x="185" y="-10" width="110" height="20" rx="4" fill="rgba(16,185,129,0.18)" stroke="rgb(16,185,129)" strokeWidth="0.8" />
-        <text x="240" y="4" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">t=40 b=5</text>
-      </g>
-
-      {/* 50 ns */}
-      <g transform="translate(36, 240)">
-        <circle cx="0" cy="0" r="3.5" fill="currentColor" />
-        <text x="10" y="4" fontSize="10" fontWeight="700" fill="currentColor">50 ns</text>
-        <text x="50" y="4" fontSize="9.5" fill="currentColor">a=4; b=6 (a ignored)</text>
-        <rect x="185" y="-10" width="110" height="20" rx="4" fill="rgba(16,185,129,0.18)" stroke="rgb(16,185,129)" strokeWidth="0.8" />
-        <text x="240" y="4" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">t=50 b=6</text>
-      </g>
-
-      {/* 60 ns */}
-      <g transform="translate(36, 280)">
-        <circle cx="0" cy="0" r="3.5" fill="currentColor" />
-        <text x="10" y="4" fontSize="10" fontWeight="700" fill="currentColor">60 ns</text>
-        <text x="50" y="4" fontSize="9.5" fill="currentColor">$finish</text>
-        <rect x="185" y="-10" width="110" height="20" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="0.8" strokeDasharray="3 2" />
-        <text x="240" y="4" fontSize="9.5" textAnchor="middle" fill="currentColor" fontStyle="italic">$finish report</text>
-      </g>
-    </g>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Solid boxes on the right are the lines <code>$monitor</code> prints; dashed boxes are not <code>$monitor</code> output. Only one list is active at a time. At 30 ns, <code>b</code> changes from 0 to 5, but <code>b</code> is not in the active watch list so nothing prints. At 40 ns, the second <code>$monitor</code> call replaces the first; subsequent changes to <code>a</code> at 50 ns are ignored.</figcaption>
+<figure className="my-6 flex flex-wrap items-center gap-x-5 gap-y-2" aria-labelledby="f2d-monitor-title">
+  <div className="glass-liquid fig-panel mx-auto min-w-0" style={{ flex: "1 1 376px", maxWidth: 456 }}>
+    <div id="f2d-monitor-title" className="border-b border-border/70 bg-tier-current/[0.06] px-4 py-[9px] text-sm font-semibold text-foreground">Trace timeline: the <code>$monitor</code> watch list across 60 ns</div>
+    <div className="fig-stage" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 326" role="img" aria-label="Timeline of one $monitor replaced by another. Watching a: 0 ns prints t=0 a=0, 10 ns prints t=10 a=1, 20 ns prints t=20 a=3, and at 30 ns b changes but nothing prints. Watching b: the second $monitor call at 40 ns prints t=40 b=5, 50 ns prints t=50 b=6 and ignores a, and 60 ns is $finish." className="block h-auto w-full" fill="currentColor" fontSize="12.5" style={{ fontSize: "min(13.6px, calc(12.25px * (340px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="f2d-monitor-body" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-monitor-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="f2d-monitor-shadow" filterUnits="userSpaceOnUse" x="-10" y="10" width="360" height="320"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="f2d-monitor-glow" filterUnits="userSpaceOnUse" x="-12" y="170" width="364" height="60"><feGaussianBlur stdDeviation="4.5" /></filter>
+        </defs>
+        {/* Column headers */}
+        <g fontWeight="600" className="fill-fig-generic">
+          <text x="28" y="14">time</text>
+          <text x="75" y="14">in the time slot</text>
+          <text x="273" y="14" textAnchor="middle">prints at end of slot</text>
+        </g>
+        <path d="M28 81 H330 M28 115 H330 M28 149 H330 M28 249 H330 M28 283 H330" className="fig-fx stroke-fig-generic" strokeOpacity="0.22" fill="none" />
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-monitor-shadow)" aria-hidden="true">
+          <rect x="5" y="25" width="330" height="24" rx="6" />
+          <rect x="5" y="193" width="330" height="26" rx="6" />
+          <rect x="217" y="55" width="112" height="24" rx="5" />
+          <rect x="217" y="89" width="112" height="24" rx="5" />
+          <rect x="217" y="123" width="112" height="24" rx="5" />
+          <rect x="217" y="223" width="112" height="24" rx="5" />
+          <rect x="217" y="257" width="112" height="24" rx="5" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-monitor-glow)" aria-hidden="true">
+          <rect x="5" y="187" width="330" height="24" rx="6" className="fill-tier-current" />
+        </g>
+        <g className="fill-card">
+          <rect x="4" y="22" width="332" height="24" rx="6" />
+          <rect x="4" y="186" width="332" height="26" rx="6" />
+          <rect x="216" y="52" width="114" height="24" rx="5" />
+          <rect x="216" y="86" width="114" height="24" rx="5" />
+          <rect x="216" y="120" width="114" height="24" rx="5" />
+          <rect x="216" y="220" width="114" height="24" rx="5" />
+          <rect x="216" y="254" width="114" height="24" rx="5" />
+        </g>
+        <g fill="url(#f2d-monitor-body)" className="stroke-fig-generic" strokeWidth="1.5">
+          <rect x="4" y="22" width="332" height="24" rx="6" />
+          <rect x="216" y="52" width="114" height="24" rx="5" />
+          <rect x="216" y="86" width="114" height="24" rx="5" />
+          <rect x="216" y="120" width="114" height="24" rx="5" />
+          <rect x="216" y="220" width="114" height="24" rx="5" />
+          <rect x="216" y="254" width="114" height="24" rx="5" />
+        </g>
+        <rect x="4" y="186" width="332" height="26" rx="6" className="fig-fx fill-tier-current" fillOpacity="0.14" />
+        <rect data-fig-focus="watch-list-replacement" x="4" y="186" width="332" height="26" rx="6" fill="url(#f2d-monitor-body)" className="stroke-tier-current" strokeWidth="2.5" />
+        <g className="fig-fx" fill="none" stroke="url(#f2d-monitor-rim)" strokeWidth="1">
+          <rect x="5.5" y="23.5" width="329" height="21" rx="4.5" />
+          <rect x="6" y="188" width="328" height="22" rx="4" />
+          <rect x="217.5" y="53.5" width="111" height="21" rx="3.5" />
+          <rect x="217.5" y="87.5" width="111" height="21" rx="3.5" />
+          <rect x="217.5" y="121.5" width="111" height="21" rx="3.5" />
+          <rect x="217.5" y="221.5" width="111" height="21" rx="3.5" />
+          <rect x="217.5" y="255.5" width="111" height="21" rx="3.5" />
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3">
+          <rect x="216" y="154" width="114" height="24" rx="5" />
+          <rect x="216" y="288" width="114" height="24" rx="5" />
+        </g>
+        {/* Left watch-list bracket indicators */}
+        <text x="16" y="34" dy="0.35em" fontWeight="600">Active watch list: a ($monitor "t=%0d a=%0d")</text>
+        <text x="16" y="199" dy="0.35em" fontWeight="700" fontSize="1.08em">New watch list: b (new $monitor)</text>
+        {/* Vertical timeline spine, broken around the "New watch list" label */}
+        <path d="M16 46 V166 M16 212 V300" className="stroke-fig-generic" strokeWidth="1.8" fill="none" />
+        {/* 0 ns */}
+        <g transform="translate(0, 64)">
+          <circle cx="16" r="4" className="fig-solid fill-fig-generic" />
+          <text x="28" dy="0.35em" fontWeight="700">0 ns</text>
+          <text x="75" dy="0.35em">a=0 b=0</text>
+          <text x="273" dy="0.35em" textAnchor="middle" className="font-mono" fontWeight="600">t=0 a=0</text>
+        </g>
+        {/* 10 ns */}
+        <g transform="translate(0, 98)">
+          <circle cx="16" r="4" className="fig-solid fill-fig-generic" />
+          <text x="28" dy="0.35em" fontWeight="700">10 ns</text>
+          <text x="75" dy="0.35em">a=1</text>
+          <text x="273" dy="0.35em" textAnchor="middle" className="font-mono" fontWeight="600">t=10 a=1</text>
+        </g>
+        {/* 20 ns */}
+        <g transform="translate(0, 132)">
+          <circle cx="16" r="4" className="fig-solid fill-fig-generic" />
+          <text x="28" dy="0.35em" fontWeight="700">20 ns</text>
+          <text x="75" dy="0.35em">a=2; a=3</text>
+          <text x="273" dy="0.35em" textAnchor="middle" className="font-mono" fontWeight="600">t=20 a=3</text>
+        </g>
+        {/* 30 ns */}
+        <g transform="translate(0, 166)">
+          <circle cx="16" r="4" className="fig-solid fill-fig-generic" />
+          <text x="28" dy="0.35em" fontWeight="700">30 ns</text>
+          <text x="75" dy="0.35em">b=5 (b not watched)</text>
+          <text x="273" dy="0.35em" textAnchor="middle" fontStyle="italic">nothing printed</text>
+        </g>
+        {/* 40 ns */}
+        <g transform="translate(0, 232)">
+          <circle cx="16" r="4" className="fig-solid fill-fig-generic" />
+          <text x="28" dy="0.35em" fontWeight="700">40 ns</text>
+          <text x="75" dy="0.35em">new $monitor</text>
+          <text x="273" dy="0.35em" textAnchor="middle" className="font-mono" fontWeight="600">t=40 b=5</text>
+        </g>
+        {/* 50 ns */}
+        <g transform="translate(0, 266)">
+          <circle cx="16" r="4" className="fig-solid fill-fig-generic" />
+          <text x="28" dy="0.35em" fontWeight="700">50 ns</text>
+          <text x="75" dy="0.35em">a=4; b=6 (a ignored)</text>
+          <text x="273" dy="0.35em" textAnchor="middle" className="font-mono" fontWeight="600">t=50 b=6</text>
+        </g>
+        {/* 60 ns */}
+        <g transform="translate(0, 300)">
+          <circle cx="16" r="4" className="fig-solid fill-fig-generic" />
+          <text x="28" dy="0.35em" fontWeight="700">60 ns</text>
+          <text x="75" dy="0.35em">$finish</text>
+          <text x="273" dy="0.35em" textAnchor="middle" fontStyle="italic">$finish report</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="min-w-0 flex-[1_1_192px] text-sm text-muted-foreground">Solid boxes on the right are the lines <code>$monitor</code> prints; dashed boxes are not <code>$monitor</code> output. Only one list is active at a time. At 30 ns, <code>b</code> changes from 0 to 5, but <code>b</code> is not in the active watch list so nothing prints. At 40 ns, the second <code>$monitor</code> call replaces the first; subsequent changes to <code>a</code> at 50 ns are ignored.</figcaption>
 </figure>
 
 | Time | What happens in the time slot | Line printed at its end |
@@ -425,13 +497,54 @@ end`}
   mistake="Debugging a flop with $display and concluding that the nonblocking update failed. It had not landed yet; $strobe shows the settled value."
   inTestbench="Use $display for event logs, because it shows what a process saw. Use $strobe for end-of-step snapshots, and $monitor only in small benches."
 >
-  <svg viewBox="0 0 320 122" role="img" aria-label="One time slot from top to bottom: in the Active region $display prints q equal to 0; in the NBA region q becomes 5; in the Postponed region $strobe and $monitor print q equal to 5." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="8" y="8" width="300" height="28" rx="8" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="16" y="26" fontSize="11" fill="currentColor">{"▶ Active: $display prints q=0"}</text>
-    <rect x="8" y="46" width="300" height="28" rx="8" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="16" y="64" fontSize="11" fill="currentColor">{"◆ NBA: q <= d lands, q becomes 5"}</text>
-    <rect x="8" y="84" width="300" height="28" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-    <text x="16" y="102" fontSize="11" fill="currentColor">{"Postponed: $strobe and $monitor print q=5"}</text>
+  <svg viewBox="0 0 320 122" role="img" aria-label="One time slot from top to bottom: in the Active region $display prints q equal to 0; in the NBA region q becomes 5; in the Postponed region $strobe and $monitor print q equal to 5." style={{ width: "100%", maxWidth: 360, aspectRatio: "320 / 122", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-slot-active" x2="0" y2="1" className="text-fig-slate-body fig-grad-rest">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-slot-nba" x2="0" y2="1" className="text-fig-cyan-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-slot-readonly" x2="0" y2="1" className="text-fig-slate-body fig-grad-rest">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-slot-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-slot-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="320" height="122"><feGaussianBlur stdDeviation="2.2" /></filter>
+      <filter id="f2d-slot-glow" filterUnits="userSpaceOnUse" x="0" y="30" width="320" height="62"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <path d="M28 19 H12 V103 H28 M12 61 H28" fill="none" className="stroke-fig-generic" strokeWidth="1.8" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-slot-shadow)" aria-hidden="true">
+      <rect x="29" y="8" width="284" height="28" rx="7" />
+      <rect x="29" y="51" width="284" height="34" rx="7" />
+      <rect x="29" y="92" width="284" height="28" rx="5" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow fill-fig-cyan" filter="url(#f2d-slot-glow)" aria-hidden="true">
+      <rect x="30" y="46" width="282" height="30" rx="6" />
+      <circle cx="12" cy="61" r="7" />
+    </g>
+    <circle cx="12" cy="19" r="4.5" className="fig-solid fill-fig-generic" />
+    <path d="M12 53 L20 61 L12 69 L4 61 Z" className="fig-solid fill-fig-cyan" />
+    <circle cx="12" cy="103" r="4.5" className="fill-card stroke-fig-slate" strokeWidth="2" />
+    <g className="fill-card">
+      <rect x="28" y="5" width="286" height="28" rx="7" />
+      <rect x="28" y="44" width="286" height="34" rx="7" />
+      <rect x="28" y="89" width="286" height="28" rx="5" />
+    </g>
+    <rect x="28" y="5" width="286" height="28" rx="7" fill="url(#f2d-slot-active)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect data-fig-focus="nba-update" x="28" y="44" width="286" height="34" rx="7" fill="url(#f2d-slot-nba)" className="stroke-fig-cyan" strokeWidth="2.5" />
+    <rect x="28" y="89" width="286" height="28" rx="5" fill="url(#f2d-slot-readonly)" className="stroke-fig-slate" strokeWidth="1.5" strokeDasharray="4 3" />
+    <g className="fig-fx" fill="none" stroke="url(#f2d-slot-rim)" strokeWidth="1">
+      <rect x="29.5" y="6.5" width="283" height="25" rx="5.5" />
+      <rect x="30" y="46" width="282" height="30" rx="5" />
+      <rect x="29.5" y="90.5" width="283" height="25" rx="3.5" />
+    </g>
+    <g fill="currentColor" fontSize="12.5" style={{ fontSize: "min(13.25px, calc(12.5px * (320px / 100cqw)))", fontVariantLigatures: "none" }}>
+      <text x="38" y="19" dy="0.35em" fontWeight="500">{"▶ Active: $display prints q=0"}</text>
+      <text x="38" y="61" dy="0.35em" fontWeight="700">{"◆ NBA: q <= d lands, q becomes 5"}</text>
+      <text x="38" y="103" dy="0.35em" fontWeight="500">{"Postponed: $strobe and $monitor print q=5"}</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -499,26 +612,60 @@ if (timed_out)
   mistake="Calling $error without incrementing an error counter in your testbench. The error appears in the transcript, but the summary line still prints FAIL=0 and the regression script declares the run passed."
   inTestbench="Never rely on $error alone to fail a test. Every check failure must increment n_fail. Derive the final verdict line strictly from bench counters."
 >
-  <svg viewBox="0 0 320 120" role="img" aria-label="Severity tasks: $info, $warning, and $error return and continue; on a failed check with $error you add n_fail++; $fatal calls $finish and terminates." style={{ width: "100%", maxWidth: 360 }}>
-    <g transform="translate(8, 8)">
-      <rect x="0" y="0" width="145" height="102" rx="6" fill="rgba(6,182,212,0.08)" stroke="rgb(6,182,212)" strokeWidth="1" />
-      <text x="72" y="16" fontSize="9" textAnchor="middle" fill="currentColor" fontWeight="600">$info / $warning / $error</text>
-      <text x="72" y="34" fontSize="9.5" textAnchor="middle" fill="currentColor">Prints location & time</text>
-      <rect x="12" y="44" width="121" height="20" rx="4" fill="rgba(16,185,129,0.15)" />
-      <text x="72" y="58" fontSize="9.5" textAnchor="middle" fill="currentColor">Returns: run continues</text>
-      <rect x="8" y="68" width="129" height="28" rx="4" fill="rgba(244,63,94,0.15)" stroke="rgb(244,63,94)" strokeWidth="0.8" />
-      <text x="72" y="80" fontSize="9" textAnchor="middle" fill="currentColor" fontWeight="600">$error on failed check:</text>
-      <text x="72" y="92" fontSize="9" textAnchor="middle" fill="currentColor" fontWeight="600">you add n_fail++</text>
+  <svg viewBox="0 0 320 120" role="img" aria-label="Severity tasks: $info, $warning, and $error return and continue; on a failed check with $error you add n_fail++; $fatal calls $finish and terminates." style={{ width: "100%", maxWidth: 360, aspectRatio: "320 / 120", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-severity-quiet" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-severity-failure" x2="0" y2="1" className="text-fig-rose-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-severity-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-severity-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="320" height="120"><feGaussianBlur stdDeviation="2.2" /></filter>
+      <filter id="f2d-severity-glow" filterUnits="userSpaceOnUse" x="0" y="62" width="182" height="58"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-severity-shadow)" aria-hidden="true">
+      <rect x="4" y="6" width="167" height="63" rx="8" />
+      <rect x="182" y="6" width="134" height="109" rx="8" />
+      <rect x="6" y="81" width="163" height="38" rx="7" />
     </g>
-    <g transform="translate(165, 8)">
-      <rect x="0" y="0" width="145" height="102" rx="6" fill="rgba(244,63,94,0.08)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="72" y="16" fontSize="10" textAnchor="middle" fill="currentColor" fontWeight="600">$fatal(n, ...)</text>
-      <text x="72" y="34" fontSize="9.5" textAnchor="middle" fill="currentColor">Prints Fatal message</text>
-      <rect x="12" y="44" width="121" height="20" rx="4" fill="rgba(244,63,94,0.2)" />
-      <text x="72" y="58" fontSize="9.5" textAnchor="middle" fill="currentColor">Calls $finish(n)</text>
-      <rect x="12" y="68" width="121" height="28" rx="4" fill="rgba(6,182,212,0.15)" />
-      <text x="72" y="80" fontSize="9" textAnchor="middle" fill="currentColor">Runs final block;</text>
-      <text x="72" y="92" fontSize="9" textAnchor="middle" fill="currentColor">simulation ends</text>
+    <g className="fig-fx fig-fx-blur fig-glow fill-fig-rose" filter="url(#f2d-severity-glow)" aria-hidden="true">
+      <rect x="7" y="76" width="161" height="34" rx="6" />
+    </g>
+    <g className="fill-card">
+      <rect x="3" y="3" width="169" height="63" rx="8" />
+      <rect x="181" y="3" width="136" height="109" rx="8" />
+      <rect x="5" y="74" width="165" height="38" rx="7" />
+    </g>
+    <g fill="url(#f2d-severity-quiet)" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="3" y="3" width="169" height="63" rx="8" />
+      <rect x="181" y="3" width="136" height="109" rx="8" />
+    </g>
+    <rect data-fig-focus="failed-check-counter" x="5" y="74" width="165" height="38" rx="7" fill="url(#f2d-severity-failure)" className="stroke-fig-rose" strokeWidth="2.5" />
+    <g className="fig-fx" fill="none" stroke="url(#f2d-severity-rim)" strokeWidth="1">
+      <rect x="4.5" y="4.5" width="166" height="60" rx="6.5" />
+      <rect x="182.5" y="4.5" width="133" height="106" rx="6.5" />
+      <rect x="7" y="76" width="161" height="34" rx="5" />
+    </g>
+    <path d="M12 43 H163 M190 43 H308" className="fig-fx stroke-fig-generic" strokeOpacity="0.55" />
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M22 50 V54 Q22 57 19 57 H12 M16 53 L12 57 L16 61" />
+      <path d="M249 65 V76" strokeDasharray="3 3" />
+      <path d="M245 72 L249 76 L253 72" />
+    </g>
+    <g fill="currentColor" textAnchor="middle" fontSize="12" style={{ fontSize: "min(13.4px, calc(11.5px * (320px / 100cqw)))", fontVariantLigatures: "none" }}>
+      <text x="87.5" y="16" dy="0.35em" fontWeight="600">$info / $warning / $error</text>
+      <text x="87.5" y="33" dy="0.35em">Prints location & time</text>
+      <text x="96" y="55" dy="0.35em" fontWeight="500">Returns: run continues</text>
+      <text x="87.5" y="85" dy="0.35em" fontWeight="600">$error on failed check:</text>
+      <text x="87.5" y="101" dy="0.35em" fontWeight="700" className="fill-fig-rose-text">you add n_fail++</text>
+      <text x="249" y="16" dy="0.35em" fontWeight="600">$fatal(n, ...)</text>
+      <text x="249" y="33" dy="0.35em">Prints Fatal message</text>
+      <text x="249" y="55" dy="0.35em" fontWeight="500">Calls $finish(n)</text>
+      <text x="249" y="85" dy="0.35em">Runs final block;</text>
+      <text x="249" y="101" dy="0.35em" fontWeight="600">simulation ends</text>
     </g>
   </svg>
 </VisualRecap>
@@ -563,62 +710,109 @@ Now run it yourself. In the explorer below, which runs a shortened version of th
 - `%t` prints a time value in the units chosen with `$timeformat`, converting from the unit of the calling module. By default the unit is the smallest time precision of every `` `timescale `` in the design, with no fractional digits, no suffix and a minimum width of 20 characters (§20.4.3, Table 20-3).
 - `$timeformat(units, precision, suffix, min_width)` sets that format for every `%t` in the design until the next call. The units are powers of ten: -9 is 1 ns and -12 is 1 ps (Table 20-2).
 
-<figure className="my-6 rounded-2xl border border-border/60 bg-muted/20 p-4" aria-labelledby="f2d-time-title">
-  <div id="f2d-time-title" className="mb-2 text-sm font-semibold text-foreground">Conversion chain: simulation time to transcript output</div>
-  <svg viewBox="0 0 340 250" role="img" aria-label="Conversion chain from simulation time (12.4 ns) to transcript output: integer $time rounds to 12 producing default %t output 12000 ps (width 20); real $realtime retains 12.4 producing default %t output 12400 ps (width 20). With $timeformat(-9, 0, ' ns', 8), both branches print 12 ns, because precision 0 rounds 12.4 to 12." style={{ width: "100%", maxWidth: 360 }}>
-    <defs>
-      <marker id="f2d-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
-        <path d="M 0 0 L 6 3 L 0 6 z" fill="currentColor" />
-      </marker>
-    </defs>
-
-    <rect x="70" y="6" width="200" height="34" rx="6" fill="rgba(6,182,212,0.15)" stroke="rgb(6,182,212)" strokeWidth="1.2" />
-    <text x="170" y="21" fontSize="10" textAnchor="middle" fill="currentColor" fontWeight="600">Current Time: 12.4 ns</text>
-    <text x="170" y="33" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.8">#10 then #2.4 (`timescale 1ns/1ps)</text>
-
-    {/* Left branch ($time) */}
-    <path fill="none" d="M 120 40 L 85 58" stroke="currentColor" strokeWidth="1.2" markerEnd="url(#f2d-arrow)" />
-    <text x="94" y="50" fontSize="9.5" textAnchor="end" fill="currentColor">integer</text>
-    <rect x="8" y="60" width="154" height="40" rx="6" fill="rgba(99,102,241,0.12)" stroke="rgb(99,102,241)" strokeWidth="1" />
-    <text x="85" y="75" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">$time (integer 1 ns)</text>
-    <text x="85" y="90" fontSize="9.5" textAnchor="middle" fill="currentColor">rounds 12.4 → 12</text>
-
-    <path fill="none" d="M 85 100 L 85 118" stroke="currentColor" strokeWidth="1.2" markerEnd="url(#f2d-arrow)" />
-    <text x="95" y="112" fontSize="9.5" fill="currentColor">%t</text>
-    <rect x="8" y="120" width="154" height="50" rx="6" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" strokeWidth="1" />
-    <text x="85" y="135" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">%t on $time</text>
-    <text x="85" y="150" fontSize="9.5" textAnchor="middle" fill="currentColor" fontFamily="monospace" xmlSpace="preserve" style={{ whiteSpace: "pre" }}>{"[               12000]"}</text>
-    <text x="85" y="162" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.8">12000 ps (width 20)</text>
-
-    <path fill="none" d="M 85 170 L 85 188" stroke="currentColor" strokeWidth="1.2" markerEnd="url(#f2d-arrow)" />
-    <text x="95" y="182" fontSize="9.5" fill="currentColor">$timeformat</text>
-    <rect x="8" y="190" width="154" height="48" rx="6" fill="rgba(16,185,129,0.12)" stroke="rgb(16,185,129)" strokeWidth="1" />
-    <text x="85" y="205" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">$timeformat(-9,0," ns",8)</text>
-    <text x="85" y="220" fontSize="9.5" textAnchor="middle" fill="currentColor" fontFamily="monospace" xmlSpace="preserve" style={{ whiteSpace: "pre" }}>{"[   12 ns]"}</text>
-    <text x="85" y="231" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.8">scaled to 1 ns, suffix</text>
-
-    {/* Right branch ($realtime) */}
-    <path fill="none" d="M 220 40 L 255 58" stroke="currentColor" strokeWidth="1.2" markerEnd="url(#f2d-arrow)" />
-    <text x="246" y="50" fontSize="9.5" fill="currentColor">real</text>
-    <rect x="178" y="60" width="154" height="40" rx="6" fill="rgba(168,85,247,0.12)" stroke="rgb(168,85,247)" strokeWidth="1" />
-    <text x="255" y="75" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">$realtime (real 1 ns)</text>
-    <text x="255" y="90" fontSize="9.5" textAnchor="middle" fill="currentColor">keeps fraction → 12.4</text>
-
-    <path fill="none" d="M 255 100 L 255 118" stroke="currentColor" strokeWidth="1.2" markerEnd="url(#f2d-arrow)" />
-    <text x="265" y="112" fontSize="9.5" fill="currentColor">%t</text>
-    <rect x="178" y="120" width="154" height="50" rx="6" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" strokeWidth="1" />
-    <text x="255" y="135" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">%t on $realtime</text>
-    <text x="255" y="150" fontSize="9.5" textAnchor="middle" fill="currentColor" fontFamily="monospace" xmlSpace="preserve" style={{ whiteSpace: "pre" }}>{"[               12400]"}</text>
-    <text x="255" y="162" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.8">12400 ps (width 20)</text>
-
-    <path fill="none" d="M 255 170 L 255 188" stroke="currentColor" strokeWidth="1.2" markerEnd="url(#f2d-arrow)" />
-    <text x="265" y="182" fontSize="9.5" fill="currentColor">$timeformat</text>
-    <rect x="178" y="190" width="154" height="48" rx="6" fill="rgba(16,185,129,0.12)" stroke="rgb(16,185,129)" strokeWidth="1" />
-    <text x="255" y="205" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">$timeformat(-9,0," ns",8)</text>
-    <text x="255" y="220" fontSize="9.5" textAnchor="middle" fill="currentColor" fontFamily="monospace" xmlSpace="preserve" style={{ whiteSpace: "pre" }}>{"[   12 ns]"}</text>
-    <text x="255" y="231" fontSize="9" textAnchor="middle" fill="currentColor" opacity="0.8">precision 0 rounds 12.4 to 12</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Default %t uses the design's smallest precision (1 ps here). When passed integer $time (rounded to 12), %t prints 12000 ps with 20-character space padding; only $realtime retains the fraction 12.4 to print 12400 ps. After $timeformat(-9, 0, " ns", 8) both branches print 12 ns: precision 0 asks for no fractional digits, so the $realtime branch rounds 12.4 to 12 as well.</figcaption>
+<figure className="my-6 flex flex-wrap items-center gap-x-5 gap-y-2" aria-labelledby="f2d-time-title">
+  <div className="glass-liquid fig-panel mx-auto min-w-0" style={{ flex: "1 1 424px", maxWidth: 500 }}>
+    <div id="f2d-time-title" className="flex items-start gap-2.5 border-b border-border/70 bg-tier-current/[0.06] px-3.5 py-2.5 text-sm font-semibold text-foreground">
+      <span className="mt-1.5 size-2 shrink-0 rounded-sm bg-tier-current ring-[3px] ring-tier-current/20" />
+      <span>Conversion chain: simulation time to transcript output</span>
+    </div>
+    <div className="fig-stage flex items-center sm:min-h-[372px]" style={{ containerType: "inline-size", paddingInline: "min(2%, 8px)" }}>
+      <svg viewBox="0 0 340 250" role="img" aria-label="Conversion chain from simulation time (12.4 ns) to transcript output: integer $time rounds to 12 producing default %t output 12000 ps (width 20); real $realtime retains 12.4 producing default %t output 12400 ps (width 20). With $timeformat(-9, 0, ' ns', 8), both branches print 12 ns, because precision 0 rounds 12.4 to 12." className="block h-auto w-full" fill="currentColor" fontSize="11.5" style={{ fontSize: "min(11.5px, calc(11.5px * (340px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="f2d-time-body" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-time-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="f2d-time-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="270"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="f2d-time-glow" filterUnits="userSpaceOnUse" x="160" y="42" width="190" height="66"><feGaussianBlur stdDeviation="4.5" /></filter>
+          <marker id="f2d-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L8 4 L0 8 Z" className="fig-solid fill-fig-indigo" />
+          </marker>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-time-shadow)" aria-hidden="true">
+          <rect x="45" y="6" width="250" height="34" rx="12" />
+          <rect x="6" y="61" width="158" height="34" rx="7" />
+          <rect x="176" y="65" width="158" height="34" rx="7" />
+          <rect x="6" y="116" width="158" height="55" rx="7" />
+          <rect x="176" y="116" width="158" height="55" rx="7" />
+          <rect x="6" y="192" width="328" height="55" rx="7" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-time-glow)" aria-hidden="true">
+          <rect x="176" y="59" width="158" height="32" rx="7" className="fill-tier-current" />
+        </g>
+        <g fill="none" className="stroke-fig-indigo">
+          <path className="fig-fx fig-trace" d="M85 37 V57 M255 37 V57 M85 92 V112 M255 92 V112 M85 168 V188 M255 168 V188" strokeWidth="7" />
+          <g strokeWidth="1.8" markerEnd="url(#f2d-arrow)">
+            <path d="M85 37 V57" /><path d="M255 37 V56.5" />
+            <path d="M85 92 V112" /><path d="M255 92 V112" />
+            <path d="M85 168 V188" /><path d="M255 168 V188" />
+          </g>
+        </g>
+        <g className="fill-card">
+          <rect x="44" y="3" width="252" height="34" rx="12" />
+          <rect x="5" y="58" width="160" height="34" rx="7" />
+          <rect x="175" y="58" width="160" height="34" rx="7" />
+          <rect x="5" y="113" width="160" height="55" rx="7" />
+          <rect x="175" y="113" width="160" height="55" rx="7" />
+          <rect x="5" y="189" width="330" height="55" rx="7" />
+        </g>
+        <g className="stroke-fig-generic" fill="url(#f2d-time-body)" strokeWidth="1.5">
+          <rect x="44" y="3" width="252" height="34" rx="12" />
+          <rect x="5" y="58" width="160" height="34" rx="7" />
+          <rect x="5" y="113" width="160" height="55" rx="7" />
+          <rect x="175" y="113" width="160" height="55" rx="7" />
+          <rect x="5" y="189" width="330" height="55" rx="7" />
+        </g>
+        <rect x="175" y="58" width="160" height="34" rx="7" className="fig-fx fill-tier-current" fillOpacity="0.14" />
+        <rect data-fig-focus="realtime-retains-fraction" x="175" y="58" width="160" height="34" rx="7" fill="url(#f2d-time-body)" className="stroke-tier-current" strokeWidth="2.5" />
+        <g className="fig-fx" fill="none" stroke="url(#f2d-time-rim)">
+          <rect x="45.5" y="4.5" width="249" height="31" rx="10.5" />
+          <rect x="6.5" y="59.5" width="157" height="31" rx="5.5" />
+          <rect x="177" y="60" width="156" height="30" rx="5" />
+          <rect x="6.5" y="114.5" width="157" height="52" rx="5.5" />
+          <rect x="176.5" y="114.5" width="157" height="52" rx="5.5" />
+          <rect x="6.5" y="190.5" width="327" height="52" rx="5.5" />
+        </g>
+        <g className="fig-fx fig-well">
+          <rect x="7" y="131" width="156" height="19" rx="3" />
+          <rect x="177" y="131" width="156" height="19" rx="3" />
+          <rect x="7" y="207" width="326" height="19" rx="3" />
+        </g>
+        <path d="M170 194 V239" className="fig-fx stroke-fig-generic" strokeOpacity="0.45" />
+        <g textAnchor="middle">
+          <text x="170" y="12.5" dy="0.35em" fontSize="1.08em" fontWeight="600">Current Time: 12.4 ns</text>
+          <text x="170" y="27.5" dy="0.35em">#10 then #2.4 (`timescale 1ns/1ps)</text>
+          {/* Left branch ($time) */}
+          <text x="94" y="47.5" dy="0.35em" textAnchor="start" className="fill-fig-indigo-text" fontWeight="500">integer</text>
+          <text x="85" y="67.5" dy="0.35em" fontSize="1.08em" fontWeight="600">$time (integer 1 ns)</text>
+          <text x="85" y="82.5" dy="0.35em">rounds 12.4 → 12</text>
+          <text x="94" y="102.5" dy="0.35em" textAnchor="start" className="fill-fig-indigo-text" fontWeight="500">%t</text>
+          <text x="85" y="122.5" dy="0.35em" fontSize="1.08em" fontWeight="600">%t on $time</text>
+          <text x="85" y="140.5" dy="0.35em" fontFamily="monospace" fontWeight="600" xmlSpace="preserve" style={{ whiteSpace: "pre" }}>{"[               12000]"}</text>
+          <text x="85" y="158" dy="0.35em" fontWeight="500">12000 ps (width 20)</text>
+          <text x="94" y="178.5" dy="0.35em" textAnchor="start" className="fill-fig-indigo-text" fontWeight="500">$timeformat</text>
+          <text x="85" y="198.5" dy="0.35em" fontWeight="600">$timeformat(-9,0," ns",8)</text>
+          <text x="85" y="216.5" dy="0.35em" fontFamily="monospace" fontWeight="600" xmlSpace="preserve" style={{ whiteSpace: "pre" }}>{"[   12 ns]"}</text>
+          <text x="85" y="234" dy="0.35em">scaled to 1 ns, suffix</text>
+          {/* Right branch ($realtime) */}
+          <text x="246" y="47.5" dy="0.35em" textAnchor="end" className="fill-fig-indigo-text" fontWeight="500">real</text>
+          <text x="255" y="67.5" dy="0.35em" fontSize="1.08em" fontWeight="600">$realtime (real 1 ns)</text>
+          <text x="255" y="82.5" dy="0.35em" fontWeight="600">keeps fraction → 12.4</text>
+          <text x="246" y="102.5" dy="0.35em" textAnchor="end" className="fill-fig-indigo-text" fontWeight="500">%t</text>
+          <text x="255" y="122.5" dy="0.35em" fontSize="1.08em" fontWeight="600">%t on $realtime</text>
+          <text x="255" y="140.5" dy="0.35em" fontFamily="monospace" fontWeight="600" xmlSpace="preserve" style={{ whiteSpace: "pre" }}>{"[               12400]"}</text>
+          <text x="255" y="158" dy="0.35em" fontWeight="500">12400 ps (width 20)</text>
+          <text x="246" y="178.5" dy="0.35em" textAnchor="end" className="fill-fig-indigo-text" fontWeight="500">$timeformat</text>
+          <text x="255" y="198.5" dy="0.35em" fontWeight="600">$timeformat(-9,0," ns",8)</text>
+          <text x="255" y="216.5" dy="0.35em" fontFamily="monospace" fontWeight="600" xmlSpace="preserve" style={{ whiteSpace: "pre" }}>{"[   12 ns]"}</text>
+          <text x="255" y="234" dy="0.35em">precision 0 rounds 12.4 to 12</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="min-w-0 flex-[1_1_188px] text-sm text-muted-foreground">Default %t uses the design's smallest precision (1 ps here). When passed integer $time (rounded to 12), %t prints 12000 ps with 20-character space padding; only $realtime retains the fraction 12.4 to print 12400 ps. After $timeformat(-9, 0, " ns", 8) both branches print 12 ns: precision 0 asks for no fractional digits, so the $realtime branch rounds 12.4 to 12 as well.</figcaption>
 </figure>
 
 ```systemverilog
@@ -759,31 +953,77 @@ end`}
   mistake="Ignoring the return value of $fopen. If vectors.txt is missing, $fopen returns 0 silently; subsequent reads fail, 0 checks run, and the bench falsely reports PASS at time 0."
   inTestbench="Immediately abort with $fatal(1, ...) on critical missing files. Separate normal EOF (-1) from parse errors (0 to N-1 where N is expected fields). Wrap intentionally discarded returns in void'(...) to document intent."
 >
-  <svg viewBox="0 0 340 104" role="img" aria-label="System function return sentinels: $fopen returns 0 on error, which leads to $fatal; $fscanf separates clean EOF (-1), which breaks the loop, from bad data (0 to N-1 where N = fields expected), which leads to n_fail++ and $error." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="6" y="8" width="94" height="28" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="53" y="25" fontSize="10" textAnchor="middle" fill="currentColor" fontWeight="600">$fopen()</text>
-    <path fill="none" d="M 100 22 L 132 22" stroke="currentColor" strokeWidth="1.5" />
-    <rect x="134" y="8" width="70" height="28" rx="6" fill="rgba(244,63,94,0.15)" stroke="rgb(244,63,94)" />
-    <text x="169" y="25" fontSize="9.5" textAnchor="middle" fill="currentColor">0 (error)</text>
-    <path fill="none" d="M 204 22 L 232 22" stroke="currentColor" strokeWidth="1.5" />
-    <rect x="234" y="8" width="100" height="28" rx="6" fill="rgba(244,63,94,0.15)" stroke="rgb(244,63,94)" />
-    <text x="284" y="25" fontSize="9.5" textAnchor="middle" fill="currentColor">$fatal(1, ...)</text>
-
-    <rect x="6" y="44" width="94" height="52" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="53" y="73" fontSize="10" textAnchor="middle" fill="currentColor" fontWeight="600">$fscanf()</text>
-    <path fill="none" d="M 100 56 L 132 56" stroke="currentColor" strokeWidth="1.2" />
-    <rect x="134" y="42" width="70" height="24" rx="5" fill="rgba(100,116,139,0.15)" stroke="currentColor" strokeOpacity="0.4" />
-    <text x="169" y="58" fontSize="9.5" textAnchor="middle" fill="currentColor">-1 (EOF)</text>
-    <path fill="none" d="M 204 56 L 232 56" stroke="currentColor" strokeWidth="1.2" />
-    <rect x="234" y="42" width="100" height="24" rx="5" fill="rgba(16,185,129,0.15)" stroke="rgb(16,185,129)" />
-    <text x="284" y="58" fontSize="9.5" textAnchor="middle" fill="currentColor">break loop (clean)</text>
-
-    <path fill="none" d="M 100 84 L 128 84" stroke="currentColor" strokeWidth="1.2" />
-    <rect x="130" y="72" width="76" height="24" rx="5" fill="rgba(244,63,94,0.15)" stroke="rgb(244,63,94)" />
-    <text x="168" y="88" fontSize="9.5" textAnchor="middle" fill="currentColor">0..N-1 (bad)</text>
-    <path fill="none" d="M 206 84 L 232 84" stroke="currentColor" strokeWidth="1.2" />
-    <rect x="234" y="72" width="100" height="24" rx="5" fill="rgba(244,63,94,0.15)" stroke="rgb(244,63,94)" />
-    <text x="284" y="88" fontSize="9.5" textAnchor="middle" fill="currentColor">n_fail++; $error</text>
+  <svg viewBox="0 0 340 104" role="img" aria-label="System function return sentinels: $fopen returns 0 on error, which leads to $fatal; $fscanf separates clean EOF (-1), which breaks the loop, from bad data (0 to N-1 where N = fields expected), which leads to n_fail++ and $error." style={{ width: "100%", maxWidth: 360, aspectRatio: "340 / 104", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-return-quiet" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-return-error" x2="0" y2="1" className="text-fig-rose-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-return-clean" x2="0" y2="1" className="text-fig-emerald-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-return-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-return-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="340" height="104"><feGaussianBlur stdDeviation="2.2" /></filter>
+      <filter id="f2d-return-glow" filterUnits="userSpaceOnUse" x="80" y="0" width="127" height="104"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-return-shadow)" aria-hidden="true">
+      <rect x="4" y="7" width="70" height="26" rx="6" />
+      <rect x="4" y="58" width="70" height="26" rx="6" />
+      <rect x="96" y="11" width="95" height="26" rx="7" />
+      <rect x="96" y="45" width="95" height="26" rx="7" />
+      <rect x="96" y="79" width="95" height="26" rx="7" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f2d-return-glow)" aria-hidden="true">
+      <rect x="95" y="4" width="97" height="26" rx="7" className="fill-fig-rose" />
+      <rect x="95" y="38" width="97" height="26" rx="7" className="fill-fig-emerald" />
+      <rect x="95" y="72" width="97" height="26" rx="7" className="fill-fig-rose" />
+    </g>
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.8">
+      <path d="M75 17 H95 M75 68 H85 M95 51 H90 Q85 51 85 56 V80 Q85 85 90 85 H95" />
+      <path d="M192 17 H201 M192 51 H201 M192 85 H201" />
+    </g>
+    <circle cx="85" cy="68" r="2.5" className="fig-solid fill-fig-generic" />
+    <g className="fill-card">
+      <rect x="3" y="4" width="72" height="26" rx="6" />
+      <rect x="3" y="55" width="72" height="26" rx="6" />
+      <rect x="95" y="4" width="97" height="26" rx="7" />
+      <rect x="95" y="38" width="97" height="26" rx="7" />
+      <rect x="95" y="72" width="97" height="26" rx="7" />
+    </g>
+    <g fill="url(#f2d-return-quiet)" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="3" y="4" width="72" height="26" rx="6" />
+      <rect x="3" y="55" width="72" height="26" rx="6" />
+    </g>
+    <g data-fig-focus="return-sentinels" strokeWidth="2.5">
+      <rect x="95" y="4" width="97" height="26" rx="7" fill="url(#f2d-return-error)" className="stroke-fig-rose" />
+      <rect x="95" y="38" width="97" height="26" rx="7" fill="url(#f2d-return-clean)" className="stroke-fig-emerald" />
+      <rect x="95" y="72" width="97" height="26" rx="7" fill="url(#f2d-return-error)" className="stroke-fig-rose" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#f2d-return-rim)" strokeWidth="1">
+      <rect x="4.5" y="5.5" width="69" height="23" rx="4.5" />
+      <rect x="4.5" y="56.5" width="69" height="23" rx="4.5" />
+      <rect x="97" y="6" width="93" height="22" rx="5" />
+      <rect x="97" y="40" width="93" height="22" rx="5" />
+      <rect x="97" y="74" width="93" height="22" rx="5" />
+    </g>
+    <g fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M206 13 L214 21 M214 13 L206 21 M206 81 L214 89 M214 81 L206 89" className="stroke-fig-rose" />
+      <path d="M205 51 L209 55 L215 47" className="stroke-fig-emerald" />
+    </g>
+    <g fill="currentColor" fontSize="12.5" style={{ fontSize: "min(14.2px, calc(11.5px * (340px / 100cqw)))", fontVariantLigatures: "none" }}>
+      <text x="39" y="17" dy="0.35em" textAnchor="middle" fontWeight="600">$fopen()</text>
+      <text x="143.5" y="17" dy="0.35em" textAnchor="middle" fontWeight="700">0 (error)</text>
+      <text x="220" y="17" dy="0.35em">$fatal(1, ...)</text>
+      <text x="39" y="68" dy="0.35em" textAnchor="middle" fontWeight="600">$fscanf()</text>
+      <text x="143.5" y="51" dy="0.35em" textAnchor="middle" fontWeight="700">-1 (EOF)</text>
+      <text x="220" y="51" dy="0.35em">break loop (clean)</text>
+      <text x="143.5" y="85" dy="0.35em" textAnchor="middle" fontWeight="700">0..N-1 (bad)</text>
+      <text x="220" y="85" dy="0.35em">n_fail++; $error</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -811,106 +1051,199 @@ endmodule
 ff        // address 8
 ```
 
-<figure className="my-6 rounded-2xl border border-border/60 bg-muted/20 p-4" aria-labelledby="f2d-rom-title">
-  <div id="f2d-rom-title" className="mb-2 text-sm font-semibold text-foreground">Memory layout: <code>logic [7:0] rom [0:15]</code> after <code>$readmemh("rom.hex", rom)</code></div>
-  <svg viewBox="0 0 340 180" role="img" aria-label="16-cell memory 4x4 grid: cells 0 and 1 hold 12 and 34; cells 2 to 7 hold X; cell 8 holds ff; cells 9 to 15 hold X." style={{ width: "100%", maxWidth: 360 }}>
-    <defs>
-      <pattern id="f2d-hatch-x" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-        <line x1="0" y1="0" x2="0" y2="6" stroke="rgb(244,63,94)" strokeWidth="1.2" strokeOpacity="0.4" />
-      </pattern>
-    </defs>
-
-    {/* Row 0: indices 0..3 */}
-    <g transform="translate(15, 12)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="rgba(6,182,212,0.18)" stroke="rgb(6,182,212)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[0]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'h12</text>
-    </g>
-    <g transform="translate(92, 12)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="rgba(6,182,212,0.18)" stroke="rgb(6,182,212)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[1]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'h34</text>
-    </g>
-    <g transform="translate(169, 12)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[2]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-    <g transform="translate(246, 12)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[3]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-
-    {/* Row 1: indices 4..7 */}
-    <g transform="translate(15, 48)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[4]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-    <g transform="translate(92, 48)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[5]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-    <g transform="translate(169, 48)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[6]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-    <g transform="translate(246, 48)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[7]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-
-    {/* Row 2: indices 8..11 */}
-    <g transform="translate(15, 84)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="rgba(6,182,212,0.18)" stroke="rgb(6,182,212)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[8]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hff</text>
-    </g>
-    <g transform="translate(92, 84)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[9]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-    <g transform="translate(169, 84)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[10]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-    <g transform="translate(246, 84)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[11]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-
-    {/* Row 3: indices 12..15 */}
-    <g transform="translate(15, 120)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[12]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-    <g transform="translate(92, 120)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[13]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-    <g transform="translate(169, 120)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[14]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-    <g transform="translate(246, 120)">
-      <rect x="0" y="0" width="70" height="32" rx="4" fill="url(#f2d-hatch-x)" stroke="rgb(244,63,94)" strokeWidth="1" />
-      <text x="35" y="14" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.75">[15]</text>
-      <text x="35" y="27" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">8'hxx</text>
-    </g>
-
-    <text x="15" y="168" fontSize="9.5" fill="currentColor">@0 loads [0]=12, [1]=34 | @8 loads [8]=ff | rest hold 8'hxx</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Solid cells hold the numbers from the file. Hatched cells were never reached, so they keep their old values (8'hxx if never written).</figcaption>
+<figure className="my-6 flex flex-wrap items-center gap-x-5 gap-y-1.5" aria-labelledby="f2d-rom-title">
+  <div className="glass-liquid fig-panel mx-auto min-w-0" style={{ flex: "1 1 440px", maxWidth: 440 }}>
+    <div id="f2d-rom-title" className="flex items-start gap-2.5 border-b border-border/70 bg-tier-current/[0.06] px-3.5 py-[9px] text-sm font-semibold text-foreground">
+      <span className="mt-1.5 size-2 shrink-0 rounded-sm bg-tier-current ring-[3px] ring-tier-current/20" />
+      <span>Memory layout: <code>logic [7:0] rom [0:15]</code> after <code>$readmemh("rom.hex", rom)</code></span>
+    </div>
+    <div className="fig-stage" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 180" role="img" aria-label="16-cell memory 4x4 grid: cells 0 and 1 hold 12 and 34; cells 2 to 7 hold X; cell 8 holds ff; cells 9 to 15 hold X." className="block h-auto w-full" fontSize="11.5" style={{ fontSize: "min(11.5px, calc(11.5px * (340px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="f2d-rom-loaded" x2="0" y2="1" className="text-fig-indigo-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-rom-unknown" x2="0" y2="1" className="fig-grad-rest text-fig-rose-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-rom-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <pattern id="f2d-hatch-x" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+            <path d="M3 0 V6" className="stroke-fig-rose" strokeWidth="1.2" strokeOpacity="0.55" />
+          </pattern>
+          <filter id="f2d-rom-shadow" filterUnits="userSpaceOnUse" x="-8" y="-8" width="356" height="180"><feGaussianBlur stdDeviation="2.2" /></filter>
+          <filter id="f2d-rom-glow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="192" height="145"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-rom-shadow)" aria-hidden="true">
+          <rect x="6" y="10" width="76" height="34" rx="6" />
+          <rect x="90" y="10" width="76" height="34" rx="6" />
+          <rect x="174" y="6" width="76" height="34" rx="6" />
+          <rect x="258" y="6" width="76" height="34" rx="6" />
+          <rect x="6" y="47" width="76" height="34" rx="6" />
+          <rect x="90" y="47" width="76" height="34" rx="6" />
+          <rect x="174" y="47" width="76" height="34" rx="6" />
+          <rect x="258" y="47" width="76" height="34" rx="6" />
+          <rect x="6" y="92" width="76" height="34" rx="6" />
+          <rect x="90" y="88" width="76" height="34" rx="6" />
+          <rect x="174" y="88" width="76" height="34" rx="6" />
+          <rect x="258" y="88" width="76" height="34" rx="6" />
+          <rect x="6" y="129" width="76" height="34" rx="6" />
+          <rect x="90" y="129" width="76" height="34" rx="6" />
+          <rect x="174" y="129" width="76" height="34" rx="6" />
+          <rect x="258" y="129" width="76" height="34" rx="6" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow-soft fill-fig-indigo" filter="url(#f2d-rom-glow)" aria-hidden="true">
+          <rect x="5" y="3" width="78" height="34" rx="6" />
+          <rect x="89" y="3" width="78" height="34" rx="6" />
+          <rect x="5" y="85" width="78" height="34" rx="6" />
+        </g>
+        <g className="fill-card">
+          <rect x="5" y="3" width="78" height="34" rx="6" />
+          <rect x="89" y="3" width="78" height="34" rx="6" />
+          <rect x="173" y="3" width="78" height="34" rx="6" />
+          <rect x="257" y="3" width="78" height="34" rx="6" />
+          <rect x="5" y="44" width="78" height="34" rx="6" />
+          <rect x="89" y="44" width="78" height="34" rx="6" />
+          <rect x="173" y="44" width="78" height="34" rx="6" />
+          <rect x="257" y="44" width="78" height="34" rx="6" />
+          <rect x="5" y="85" width="78" height="34" rx="6" />
+          <rect x="89" y="85" width="78" height="34" rx="6" />
+          <rect x="173" y="85" width="78" height="34" rx="6" />
+          <rect x="257" y="85" width="78" height="34" rx="6" />
+          <rect x="5" y="126" width="78" height="34" rx="6" />
+          <rect x="89" y="126" width="78" height="34" rx="6" />
+          <rect x="173" y="126" width="78" height="34" rx="6" />
+          <rect x="257" y="126" width="78" height="34" rx="6" />
+        </g>
+        <g data-fig-focus="loaded-words" fill="url(#f2d-rom-loaded)" className="stroke-fig-indigo" strokeWidth="2.5">
+          <rect x="5" y="3" width="78" height="34" rx="6" />
+          <rect x="89" y="3" width="78" height="34" rx="6" />
+          <rect x="5" y="85" width="78" height="34" rx="6" />
+        </g>
+        <g fill="url(#f2d-rom-unknown)" className="stroke-fig-generic" strokeWidth="1.2">
+          <rect x="173" y="3" width="78" height="34" rx="6" />
+          <rect x="257" y="3" width="78" height="34" rx="6" />
+          <rect x="5" y="44" width="78" height="34" rx="6" />
+          <rect x="89" y="44" width="78" height="34" rx="6" />
+          <rect x="173" y="44" width="78" height="34" rx="6" />
+          <rect x="257" y="44" width="78" height="34" rx="6" />
+          <rect x="89" y="85" width="78" height="34" rx="6" />
+          <rect x="173" y="85" width="78" height="34" rx="6" />
+          <rect x="257" y="85" width="78" height="34" rx="6" />
+          <rect x="5" y="126" width="78" height="34" rx="6" />
+          <rect x="89" y="126" width="78" height="34" rx="6" />
+          <rect x="173" y="126" width="78" height="34" rx="6" />
+          <rect x="257" y="126" width="78" height="34" rx="6" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#f2d-rom-rim)" strokeWidth="1">
+          <rect x="7" y="5" width="74" height="30" rx="4" />
+          <rect x="91" y="5" width="74" height="30" rx="4" />
+          <rect x="175" y="5" width="74" height="30" rx="4" />
+          <rect x="259" y="5" width="74" height="30" rx="4" />
+          <rect x="7" y="46" width="74" height="30" rx="4" />
+          <rect x="91" y="46" width="74" height="30" rx="4" />
+          <rect x="175" y="46" width="74" height="30" rx="4" />
+          <rect x="259" y="46" width="74" height="30" rx="4" />
+          <rect x="7" y="87" width="74" height="30" rx="4" />
+          <rect x="91" y="87" width="74" height="30" rx="4" />
+          <rect x="175" y="87" width="74" height="30" rx="4" />
+          <rect x="259" y="87" width="74" height="30" rx="4" />
+          <rect x="7" y="128" width="74" height="30" rx="4" />
+          <rect x="91" y="128" width="74" height="30" rx="4" />
+          <rect x="175" y="128" width="74" height="30" rx="4" />
+          <rect x="259" y="128" width="74" height="30" rx="4" />
+        </g>
+        <g fill="url(#f2d-hatch-x)">
+          <path transform="translate(173 3)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(257 3)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(5 44)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(89 44)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(173 44)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(257 44)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(89 85)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(173 85)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(257 85)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(5 126)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(89 126)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(173 126)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+          <path transform="translate(257 126)" d="M4 4 H11 V30 H4 Z M67 4 H74 V30 H67 Z" />
+        </g>
+        <g textAnchor="middle" fill="currentColor" className="font-mono">
+          {/* Row 0: indices 0..3 */}
+          <g transform="translate(44 3)">
+            <text y="14" fontWeight="500">[0]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700" className="fill-fig-indigo-text">8'h12</text>
+          </g>
+          <g transform="translate(128 3)">
+            <text y="14" fontWeight="500">[1]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700" className="fill-fig-indigo-text">8'h34</text>
+          </g>
+          <g transform="translate(212 3)">
+            <text y="14" fontWeight="500">[2]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          <g transform="translate(296 3)">
+            <text y="14" fontWeight="500">[3]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          {/* Row 1: indices 4..7 */}
+          <g transform="translate(44 44)">
+            <text y="14" fontWeight="500">[4]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          <g transform="translate(128 44)">
+            <text y="14" fontWeight="500">[5]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          <g transform="translate(212 44)">
+            <text y="14" fontWeight="500">[6]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          <g transform="translate(296 44)">
+            <text y="14" fontWeight="500">[7]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          {/* Row 2: indices 8..11 */}
+          <g transform="translate(44 85)">
+            <text y="14" fontWeight="500">[8]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700" className="fill-fig-indigo-text">8'hff</text>
+          </g>
+          <g transform="translate(128 85)">
+            <text y="14" fontWeight="500">[9]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          <g transform="translate(212 85)">
+            <text y="14" fontWeight="500">[10]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          <g transform="translate(296 85)">
+            <text y="14" fontWeight="500">[11]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          {/* Row 3: indices 12..15 */}
+          <g transform="translate(44 126)">
+            <text y="14" fontWeight="500">[12]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          <g transform="translate(128 126)">
+            <text y="14" fontWeight="500">[13]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          <g transform="translate(212 126)">
+            <text y="14" fontWeight="500">[14]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+          <g transform="translate(296 126)">
+            <text y="14" fontWeight="500">[15]</text>
+            <text y="29" fontSize="1.1em" fontWeight="700">8'hxx</text>
+          </g>
+        </g>
+        <text x="170" y="175" textAnchor="middle" fill="currentColor" fontWeight="500">@0 loads [0]=12, [1]=34 | @8 loads [8]=ff | rest hold 8'hxx</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-0 min-w-0 flex-[1_1_180px] text-sm text-muted-foreground">Solid cells hold the numbers from the file. Hatched cells were never reached, so they keep their old values (8'hxx if never written).</figcaption>
 </figure>
 
 The run prints `12 34 xx ff`.
@@ -996,30 +1329,42 @@ if (!$value$plusargs("SEED=%d", seed))
   mistake={"Using a short prefix like $test$plusargs(\"V\") or assuming misspelled plusargs produce an error. Short prefixes match unexpectedly (the query \"V\" matches +VECTORS=...), and typos like +SEDD=5 silently leave seed at its default."}
   inTestbench="Always print the resolved configuration at time 0. Use '=' in value queries (e.g. 'SEED=') to prevent partial key collisions."
 >
-  <svg viewBox="0 0 340 130" role="img" aria-label="Prefix matching on the command line sim +VECTORS=vectors_bad.txt +VERBOSE. The query VECTORS=%s matches +VECTORS=vectors_bad.txt, updating vec_file; the query SEED=%d finds no +SEED, returns 0 and keeps the default seed=1; the short query V matches +VECTORS unintentionally." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="6" y="8" width="328" height="26" rx="5" fill="rgba(6,182,212,0.08)" stroke="currentColor" strokeOpacity="0.3" />
-    <text x="14" y="24" fontSize="9.5" fontFamily="monospace" fill="currentColor">sim +VECTORS=vectors_bad.txt +VERBOSE</text>
-
-    <g transform="translate(6, 42)">
-      <rect x="0" y="0" width="104" height="42" rx="4" fill="rgba(16,185,129,0.15)" stroke="rgb(16,185,129)" strokeWidth="0.8" />
-      <text x="52" y="16" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">"VECTORS=%s" ✓</text>
-      <text x="52" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">vec_file updated</text>
+  <svg viewBox="0 0 340 130" role="img" aria-label="Prefix matching on the command line sim +VECTORS=vectors_bad.txt +VERBOSE. The query VECTORS=%s matches +VECTORS=vectors_bad.txt, updating vec_file; the query SEED=%d finds no +SEED, returns 0 and keeps the default seed=1; the short query V matches +VECTORS unintentionally." style={{ width: "100%", maxWidth: 360, aspectRatio: "340 / 130", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="f2d-prefix-collision" x2="0" y2="1" className="text-fig-rose-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="f2d-prefix-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="f2d-prefix-shadow" filterUnits="userSpaceOnUse" x="0" y="60" width="340" height="48"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="f2d-prefix-glow" filterUnits="userSpaceOnUse" x="0" y="55" width="340" height="50"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="4" y="1.5" width="332" height="25" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <g className="fig-fx fig-fx-blur" aria-hidden="true">
+      <rect x="7" y="76" width="326" height="23" rx="6" className="fig-shadow" filter="url(#f2d-prefix-shadow)" />
+      <rect x="5" y="69" width="330" height="23" rx="6" className="fig-glow-soft fill-fig-rose" filter="url(#f2d-prefix-glow)" />
     </g>
-
-    <g transform="translate(118, 42)">
-      <rect x="0" y="0" width="104" height="42" rx="4" fill="rgba(245,158,11,0.15)" stroke="rgb(245,158,11)" strokeWidth="0.8" />
-      <text x="52" y="16" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">"SEED=%d" (miss)</text>
-      <text x="52" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">keeps seed=1</text>
+    <rect x="5" y="69" width="330" height="23" rx="6" className="fill-card" />
+    <rect data-fig-focus="short-prefix-collision" x="5" y="69" width="330" height="23" rx="6" fill="url(#f2d-prefix-collision)" className="stroke-fig-rose" strokeWidth="2.5" />
+    <rect x="7" y="71" width="326" height="19" rx="4" fill="none" stroke="url(#f2d-prefix-rim)" className="fig-fx" />
+    <path d="M143 38 H185 M143 58 H185 M143 80.5 H185" className="fig-fx stroke-fig-generic" strokeWidth="1.5" strokeLinecap="round" />
+    <g fill="currentColor" fontSize="12.5" style={{ fontSize: "min(14.2px, calc(11.5px * (340px / 100cqw)))", fontVariantLigatures: "none" }}>
+      <g transform="translate(170 0)" className="font-mono" fontWeight="600">
+        <text x="0" y="12.5" dy="0.35em" textAnchor="middle">sim +VECTORS=vectors_bad.txt +VERBOSE</text>
+        <rect x="-8.07em" y="21" width="0.55em" height="2.5" rx="1" className="fig-solid fill-fig-rose" />
+      </g>
+      <text x="15" y="38" dy="0.35em" fontWeight="600" className="fill-fig-emerald-text">"VECTORS=%s" ✓</text>
+      <text x="198" y="38" dy="0.35em">vec_file updated</text>
+      <text x="15" y="58" dy="0.35em" fontWeight="600">"SEED=%d" (miss)</text>
+      <text x="198" y="58" dy="0.35em">keeps seed=1</text>
+      <text x="15" y="80.5" dy="0.35em" fontWeight="700" className="fill-fig-rose-text">"V" (collision! ⚠)</text>
+      <text x="198" y="80.5" dy="0.35em" fontWeight="600">matches +VECTORS</text>
+      <g textAnchor="middle" style={{ fontSize: "min(13.6px, calc(11.1px * (340px / 100cqw)))" }}>
+        <text x="170" y="105" dy="0.35em" style={{ letterSpacing: "clamp(-0.04em, (100cqw - 304px) / 54, 0px)" }}>First match on command line wins; misses return 0 silently</text>
+        <text x="170" y="122" dy="0.35em">Default seed (1) preserved when +SEED is omitted</text>
+      </g>
     </g>
-
-    <g transform="translate(230, 42)">
-      <rect x="0" y="0" width="104" height="42" rx="4" fill="rgba(244,63,94,0.15)" stroke="rgb(244,63,94)" strokeWidth="0.8" />
-      <text x="52" y="16" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">"V" (collision! ⚠)</text>
-      <text x="52" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">matches +VECTORS</text>
-    </g>
-
-    <text x="170" y="105" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.85">First match on command line wins; misses return 0 silently</text>
-    <text x="170" y="120" fontSize="9.5" textAnchor="middle" fill="currentColor" opacity="0.7">Default seed (1) preserved when +SEED is omitted</text>
   </svg>
 </VisualRecap>
 
@@ -1041,30 +1386,73 @@ repeat ($urandom_range(3, 1)) @(posedge clk);   // 1 to 3 idle cycles
 
 Older code often calls `$random` instead. It returns a **signed** 32-bit value, so `$random % 10` can be anything from -9 to 9 (§20.14.1). Used as an array index, that reads outside the array; used as a delay, a negative value is read as a huge unsigned one and the run seems to hang (§9.4.1). `$urandom_range(9)` can never go below 0.
 
-<figure className="my-6 rounded-2xl border border-border/60 bg-muted/20 p-4" aria-labelledby="f2d-random-title">
-  <div id="f2d-random-title" className="mb-2 text-sm font-semibold text-foreground">Range comparison: <code>$random % 10</code> vs <code>$urandom_range(9)</code></div>
-  <svg viewBox="0 0 340 134" role="img" aria-label="Two bars on the same number line from -9 to +9. Signed $random % 10 covers the whole line, and its part from -9 to -1 is negative. Unsigned $urandom_range(9) covers only 0 to 9 and is never negative." style={{ width: "100%", maxWidth: 360 }}>
-    <text x="8" y="16" fontSize="9.5" fontWeight="600" fill="currentColor">$random % 10 (signed 32-bit % 10): range -9 to +9</text>
-    <rect x="12" y="20" width="154" height="24" rx="3" fill="rgba(244,63,94,0.18)" stroke="rgb(244,63,94)" strokeWidth="0.8" />
-    <text x="89" y="36" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">-9..-1: negative!</text>
-    <rect x="172" y="20" width="156" height="24" rx="3" fill="rgba(16,185,129,0.12)" stroke="rgb(16,185,129)" strokeWidth="0.8" />
-    <text x="250" y="36" fontSize="9.5" textAnchor="middle" fill="currentColor">0..9: not negative</text>
-    <line x1="12" y1="46" x2="328" y2="46" stroke="currentColor" strokeWidth="1.2" />
-    <text x="14" y="58" fontSize="9.5" textAnchor="middle" fill="currentColor">-9</text>
-    <text x="169" y="58" fontSize="9.5" textAnchor="middle" fill="currentColor">0</text>
-    <text x="325" y="58" fontSize="9.5" textAnchor="middle" fill="currentColor">+9</text>
-
-    <text x="8" y="80" fontSize="9.5" fontWeight="600" fill="currentColor">$urandom_range(9) (unsigned): range 0 to 9</text>
-    <rect x="12" y="84" width="154" height="24" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeDasharray="3 2" />
-    <text x="89" y="100" fontSize="9.5" textAnchor="middle" fill="currentColor" fontStyle="italic" opacity="0.8">never here</text>
-    <rect x="172" y="84" width="156" height="24" rx="3" fill="rgba(16,185,129,0.22)" stroke="rgb(16,185,129)" strokeWidth="1" />
-    <text x="250" y="100" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">0..9: safe</text>
-    <line x1="12" y1="110" x2="328" y2="110" stroke="currentColor" strokeWidth="1.2" />
-    <text x="14" y="122" fontSize="9.5" textAnchor="middle" fill="currentColor">-9</text>
-    <text x="169" y="122" fontSize="9.5" textAnchor="middle" fill="currentColor">0</text>
-    <text x="325" y="122" fontSize="9.5" textAnchor="middle" fill="currentColor">+9</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">On one number line, signed $random % 10 can yield negative values (an array index then reads outside the array, and a delay is interpreted as a huge unsigned number, so the run seems to hang), whereas $urandom_range(9) guarantees safe, non-negative results for delays and arrays.</figcaption>
+<figure className="my-6" aria-labelledby="f2d-random-title">
+  <div className="glass-liquid fig-panel">
+    <div id="f2d-random-title" className="flex items-start gap-2.5 border-b border-border/70 bg-tier-current/[0.06] px-3.5 py-2.5 text-sm font-semibold text-foreground">
+      <span className="mt-1.5 size-2 shrink-0 rounded-sm bg-tier-current ring-[3px] ring-tier-current/20" />
+      <span>Range comparison: <code>$random % 10</code> vs <code>$urandom_range(9)</code></span>
+    </div>
+    <div className="fig-stage sm:py-3" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 134" role="img" aria-label="Two bars on the same number line from -9 to +9. Signed $random % 10 covers the whole line, and its part from -9 to -1 is negative. Unsigned $urandom_range(9) covers only 0 to 9 and is never negative." preserveAspectRatio="none" className="block h-[134px] w-full [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(340px/100cqw))]">
+        <defs>
+          <linearGradient id="f2d-random-negative" x2="0" y2="1" className="text-fig-rose-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-random-safe" x2="0" y2="1" className="fig-grad-rest text-fig-emerald-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-random-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="f2d-random-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="154"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="f2d-random-glow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="154"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur" filter="url(#f2d-random-shadow)" aria-hidden="true">
+          <rect x="11" y="25" width="146" height="21" rx="5" className="fig-shadow" />
+          <rect x="165" y="21" width="165" height="23" rx="5" className="fig-shadow" />
+          <rect x="165" y="90" width="165" height="23" rx="5" className="fig-shadow" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-random-glow)" aria-hidden="true">
+          <rect x="10" y="18" width="148" height="23" rx="5" className="fill-fig-rose" />
+        </g>
+        <g className="fill-card">
+          <rect x="9" y="18" width="150" height="23" rx="5" />
+          <rect x="164" y="18" width="167" height="23" rx="5" />
+          <rect x="164" y="87" width="167" height="23" rx="5" />
+        </g>
+        <rect data-fig-focus="signed-negative-range" x="9" y="18" width="150" height="23" rx="5" fill="url(#f2d-random-negative)" className="stroke-fig-rose" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        <rect x="9" y="87" width="150" height="23" rx="5" fill="none" className="stroke-fig-generic" strokeDasharray="4 3" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <g fill="url(#f2d-random-safe)" className="stroke-fig-emerald" strokeWidth="1.5">
+          <rect x="164" y="18" width="167" height="23" rx="5" vectorEffect="non-scaling-stroke" />
+          <rect x="164" y="87" width="167" height="23" rx="5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#f2d-random-rim)">
+          <rect x="11" y="20" width="146" height="19" rx="3" vectorEffect="non-scaling-stroke" />
+          <rect x="165.5" y="19.5" width="164" height="20" rx="3.5" vectorEffect="non-scaling-stroke" />
+          <rect x="165.5" y="88.5" width="164" height="20" rx="3.5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.5">
+          <path d="M17 47 H323 M17 44 V51 M170 44 V51 M323 44 V51 M34 47 v3 M51 47 v3 M68 47 v3 M85 47 v3 M102 47 v3 M119 47 v3 M136 47 v3 M153 47 v3 M187 47 v3 M204 47 v3 M221 47 v3 M238 47 v3 M255 47 v3 M272 47 v3 M289 47 v3 M306 47 v3" vectorEffect="non-scaling-stroke" />
+          <path transform="translate(0 69)" d="M17 47 H323 M17 44 V51 M170 44 V51 M323 44 V51 M34 47 v3 M51 47 v3 M68 47 v3 M85 47 v3 M102 47 v3 M119 47 v3 M136 47 v3 M153 47 v3 M187 47 v3 M204 47 v3 M221 47 v3 M238 47 v3 M255 47 v3 M272 47 v3 M289 47 v3 M306 47 v3" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="currentColor" textAnchor="middle" fontSize="11.5" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <text x="170" y="11" fontSize="12" fontWeight="600" style={{ fontSize: "min(12px, 4.1cqw)" }}>$random % 10 (signed 32-bit % 10): range -9 to +9</text>
+          <text x="84" y="34" fontSize="12.5" fontWeight="700" className="fill-fig-rose-text">-9..-1: negative!</text>
+          <text x="247.5" y="34" fontSize="12.5" fontWeight="500" className="fill-fig-emerald-text">0..9: not negative</text>
+          <text x="17" y="62">-9</text>
+          <text x="170" y="62" fontWeight="700">0</text>
+          <text x="323" y="62">+9</text>
+          <text x="170" y="80" fontSize="12" fontWeight="600" style={{ fontSize: "min(12px, 4.1cqw)" }}>$urandom_range(9) (unsigned): range 0 to 9</text>
+          <text x="84" y="103" fontSize="12.5" fontStyle="italic" className="fill-muted-foreground">never here</text>
+          <text x="247.5" y="103" fontSize="12.5" fontWeight="600" className="fill-fig-emerald-text">0..9: safe</text>
+          <text x="17" y="131">-9</text>
+          <text x="170" y="131" fontWeight="700">0</text>
+          <text x="323" y="131">+9</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-4 text-sm text-muted-foreground">On one number line, signed $random % 10 can yield negative values (an array index then reads outside the array, and a delay is interpreted as a huge unsigned number, so the run seems to hang), whereas $urandom_range(9) guarantees safe, non-negative results for delays and arrays.</figcaption>
 </figure>
 
 The same seed gives the same sequence, and each thread draws from its own generator, so the values a thread gets do not depend on the order in which threads run (§18.14.2). Use these functions for random gaps and simple random data. Constrained stimulus uses class `randomize()`, taught in [I-SV-2A](/curriculum/T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/index); seeds are in Push Further.
@@ -1558,76 +1946,104 @@ These sections are for practitioners who run regressions and for interview prepa
 - `$fatal(n, ...)` takes the same 0, 1 or 2 as `$finish` and ends the run through an implicit `$finish`, which still runs `final` blocks (§20.10, §9.2.3).
 - §20.10 says that `$fatal` ends the run with an error code, but not what exit status the shell sees, and it defines no code at all for `$error`. The simulator's exit status after `$error` or `$fatal` is therefore tool-dependent, so do not rely on it alone. A regression script should require the bench's own summary line with `FAIL=0` and also scan the log for error and fatal messages. A missing summary line means the run died, and `PASS=0 FAIL=0` means it tested nothing; treat both as failures.
 
-<figure className="my-6 rounded-2xl border border-border/60 bg-muted/20 p-4" aria-labelledby="f2d-verdict-title">
-  <div id="f2d-verdict-title" className="mb-2 text-sm font-semibold text-foreground">Regression verdict decision pipeline</div>
-  <svg viewBox="0 0 340 330" role="img" aria-label="Decision flow for regression verdict: four sequential checks (summary line exists, checks ran, zero failures, log clean); failure at any check branches to FAIL; passing all four leads to PASS." style={{ width: "100%", maxWidth: 360 }}>
-    <defs>
-      <marker id="f2d-arr-green" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
-        <path d="M 0 0 L 6 3 L 0 6 z" fill="rgb(5,150,105)" />
-      </marker>
-      <marker id="f2d-arr-red" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
-        <path d="M 0 0 L 6 3 L 0 6 z" fill="rgb(225,29,72)" />
-      </marker>
-    </defs>
-
-    {/* Step 1 */}
-    <g transform="translate(10, 10)">
-      <rect x="0" y="0" width="165" height="42" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" strokeWidth="1" />
-      <text x="82" y="17" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">1. Summary line exists?</text>
-      <text x="82" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">PASS=\d+ FAIL=\d+</text>
-    </g>
-    <path fill="none" d="M 92 52 L 92 76" stroke="rgb(5,150,105)" strokeWidth="1.2" markerEnd="url(#f2d-arr-green)" />
-    <text x="102" y="66" fontSize="9.5" fill="rgb(5,150,105)" fontWeight="700">yes</text>
-    <path d="M 175 31 L 240 31 L 240 144" fill="none" stroke="rgb(225,29,72)" strokeWidth="1" strokeDasharray="3 2" markerEnd="url(#f2d-arr-red)" />
-    <text x="195" y="27" fontSize="9.5" fill="rgb(225,29,72)" fontWeight="600">no</text>
-
-    {/* Step 2 */}
-    <g transform="translate(10, 78)">
-      <rect x="0" y="0" width="165" height="42" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" strokeWidth="1" />
-      <text x="82" y="17" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">2. Checks ran?</text>
-      <text x="82" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">PASS + FAIL &gt; 0</text>
-    </g>
-    <path fill="none" d="M 92 120 L 92 144" stroke="rgb(5,150,105)" strokeWidth="1.2" markerEnd="url(#f2d-arr-green)" />
-    <text x="102" y="134" fontSize="9.5" fill="rgb(5,150,105)" fontWeight="700">yes</text>
-    <path d="M 175 99 L 240 99 L 240 144" fill="none" stroke="rgb(225,29,72)" strokeWidth="1" strokeDasharray="3 2" markerEnd="url(#f2d-arr-red)" />
-    <text x="195" y="95" fontSize="9.5" fill="rgb(225,29,72)" fontWeight="600">no</text>
-
-    {/* Step 3 */}
-    <g transform="translate(10, 146)">
-      <rect x="0" y="0" width="165" height="42" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" strokeWidth="1" />
-      <text x="82" y="17" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">3. Zero failures?</text>
-      <text x="82" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">FAIL == 0</text>
-    </g>
-    <path fill="none" d="M 92 188 L 92 212" stroke="rgb(5,150,105)" strokeWidth="1.2" markerEnd="url(#f2d-arr-green)" />
-    <text x="102" y="202" fontSize="9.5" fill="rgb(5,150,105)" fontWeight="700">yes</text>
-    <path d="M 175 167 L 228 167" fill="none" stroke="rgb(225,29,72)" strokeWidth="1" strokeDasharray="3 2" markerEnd="url(#f2d-arr-red)" />
-    <text x="195" y="163" fontSize="9.5" fill="rgb(225,29,72)" fontWeight="600">no</text>
-
-    {/* Step 4 */}
-    <g transform="translate(10, 214)">
-      <rect x="0" y="0" width="165" height="42" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" strokeWidth="1" />
-      <text x="82" y="17" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">4. Log clean?</text>
-      <text x="82" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">No &lt;Error&gt; / &lt;Fatal&gt;</text>
-    </g>
-    <path fill="none" d="M 92 256 L 92 280" stroke="rgb(5,150,105)" strokeWidth="1.2" markerEnd="url(#f2d-arr-green)" />
-    <text x="102" y="270" fontSize="9.5" fill="rgb(5,150,105)" fontWeight="700">yes</text>
-    {/* Dashed red path from box 4 to FAIL */}
-    <path d="M 175 235 L 240 235 L 240 190" fill="none" stroke="rgb(225,29,72)" strokeWidth="1" strokeDasharray="3 2" markerEnd="url(#f2d-arr-red)" />
-    <text x="195" y="231" fontSize="9.5" fill="rgb(225,29,72)" fontWeight="600">no</text>
-
-    {/* PASS box */}
-    <g transform="translate(42, 282)">
-      <rect x="0" y="0" width="100" height="34" rx="6" fill="rgba(16,185,129,0.2)" stroke="rgb(16,185,129)" strokeWidth="1.5" />
-      <text x="50" y="21" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">✓ PASS</text>
-    </g>
-
-    {/* FAIL box */}
-    <g transform="translate(230, 146)">
-      <rect x="0" y="0" width="95" height="42" rx="6" fill="rgba(244,63,94,0.2)" stroke="rgb(244,63,94)" strokeWidth="1.5" />
-      <text x="47" y="25" fontSize="11" textAnchor="middle" fill="currentColor" fontWeight="700">✕ FAIL</text>
-    </g>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Shell exit status after $error or $fatal is simulator-dependent (§20.10). A robust regression parser checks that the summary line exists, verifies FAIL=0 and non-zero total checks, and asserts that no tool severity messages bypassed testbench counters.</figcaption>
+<figure className="my-6 flex flex-wrap items-center gap-x-5 gap-y-1" aria-labelledby="f2d-verdict-title">
+  <div className="glass-liquid fig-panel mx-auto min-w-0" style={{ flex: "1 1 444px", maxWidth: 444 }}>
+    <div id="f2d-verdict-title" className="flex items-start gap-2.5 border-b border-border/70 bg-tier-current/[0.06] px-3.5 py-2.5 text-sm font-semibold text-foreground">
+      <span className="mt-1.5 size-2 shrink-0 rounded-sm bg-tier-current ring-[3px] ring-tier-current/20" />
+      <span>Regression verdict decision pipeline</span>
+    </div>
+    <div className="fig-stage sm:py-3" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 330" role="img" aria-label="Decision flow for regression verdict: four sequential checks (summary line exists, checks ran, zero failures, log clean); failure at any check branches to FAIL; passing all four leads to PASS." className="block h-auto w-full" fill="currentColor" textAnchor="middle" fontSize="12.5" style={{ fontSize: "min(14.5px, calc(12.5px * (340px / 100cqw)))", fontVariantLigatures: "none" }}>
+        <defs>
+          <linearGradient id="f2d-verdict-check" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-verdict-pass" x2="0" y2="1" className="fig-grad-rest text-fig-emerald-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-verdict-fail" x2="0" y2="1" className="text-fig-rose-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-verdict-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="f2d-verdict-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="350"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="f2d-verdict-glow" filterUnits="userSpaceOnUse" x="204" y="260" width="146" height="80"><feGaussianBlur stdDeviation="4.5" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#f2d-verdict-shadow)" aria-hidden="true">
+          <rect x="7" y="8" width="190" height="44" rx="7" />
+          <rect x="7" y="77" width="190" height="44" rx="7" />
+          <rect x="7" y="146" width="190" height="44" rx="7" />
+          <rect x="7" y="215" width="190" height="44" rx="7" />
+          <rect x="48" y="284" width="108" height="36" rx="10" />
+          <rect x="224" y="288" width="108" height="36" rx="10" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-verdict-glow)" aria-hidden="true">
+          <rect x="226" y="283" width="104" height="32" rx="8" className="fill-fig-rose" />
+        </g>
+        <path d="M102 49 V67 M102 118 V136 M102 187 V205 M102 256 V274" className="fig-fx fig-trace stroke-fig-emerald" strokeWidth="6" />
+        <path d="M102 49 V67 M102 118 V136 M102 187 V205 M102 256 V274" fill="none" className="stroke-fig-emerald" strokeWidth="1.8" />
+        <path d="M98 66 h8 l-4 7 Z M98 135 h8 l-4 7 Z M98 204 h8 l-4 7 Z M98 273 h8 l-4 7 Z" className="fig-solid fill-fig-emerald" />
+        <path d="M197 27 H270 Q278 27 278 35 V274 M197 96 H278 M197 165 H278 M197 234 H278" fill="none" className="stroke-fig-rose" strokeDasharray="5 3" strokeWidth="1.8" />
+        <circle cx="278" cy="96" r="3.2" className="fig-solid fill-fig-rose" />
+        <circle cx="278" cy="165" r="3.2" className="fig-solid fill-fig-rose" />
+        <circle cx="278" cy="234" r="3.2" className="fig-solid fill-fig-rose" />
+        <path d="M274 273 h8 l-4 7 Z" className="fig-solid fill-fig-rose" />
+        {/* Step 1 */}
+        <g transform="translate(0, 5)">
+          <rect x="7" width="190" height="44" rx="7" className="fill-card" />
+          <rect x="7" width="190" height="44" rx="7" fill="url(#f2d-verdict-check)" className="stroke-fig-generic" strokeWidth="1.4" />
+          <rect x="8.4" y="1.4" width="187.2" height="41.2" rx="5.6" fill="none" stroke="url(#f2d-verdict-rim)" className="fig-fx" />
+          <text x="102" y="13" dy="0.35em" fontWeight="650">1. Summary line exists?</text>
+          <text x="102" y="31" dy="0.35em" className="font-mono" fillOpacity="0.85">PASS=\d+ FAIL=\d+</text>
+          <text x="123" y="56" dy="0.35em" className="fill-fig-emerald-text" fontWeight="700">yes</text>
+          <text x="237" y="15" className="fill-fig-rose-text" fontWeight="700">no</text>
+        </g>
+        {/* Step 2 */}
+        <g transform="translate(0, 74)">
+          <rect x="7" width="190" height="44" rx="7" className="fill-card" />
+          <rect x="7" width="190" height="44" rx="7" fill="url(#f2d-verdict-check)" className="stroke-fig-generic" strokeWidth="1.4" />
+          <rect x="8.4" y="1.4" width="187.2" height="41.2" rx="5.6" fill="none" stroke="url(#f2d-verdict-rim)" className="fig-fx" />
+          <text x="102" y="13" dy="0.35em" fontWeight="650">2. Checks ran?</text>
+          <text x="102" y="31" dy="0.35em" className="font-mono" fillOpacity="0.85">PASS + FAIL &gt; 0</text>
+          <text x="123" y="56" dy="0.35em" className="fill-fig-emerald-text" fontWeight="700">yes</text>
+          <text x="237" y="15" className="fill-fig-rose-text" fontWeight="700">no</text>
+        </g>
+        {/* Step 3 */}
+        <g transform="translate(0, 143)">
+          <rect x="7" width="190" height="44" rx="7" className="fill-card" />
+          <rect x="7" width="190" height="44" rx="7" fill="url(#f2d-verdict-check)" className="stroke-fig-generic" strokeWidth="1.4" />
+          <rect x="8.4" y="1.4" width="187.2" height="41.2" rx="5.6" fill="none" stroke="url(#f2d-verdict-rim)" className="fig-fx" />
+          <text x="102" y="13" dy="0.35em" fontWeight="650">3. Zero failures?</text>
+          <text x="102" y="31" dy="0.35em" className="font-mono" fillOpacity="0.85">FAIL == 0</text>
+          <text x="123" y="56" dy="0.35em" className="fill-fig-emerald-text" fontWeight="700">yes</text>
+          <text x="237" y="15" className="fill-fig-rose-text" fontWeight="700">no</text>
+        </g>
+        {/* Step 4 */}
+        <g transform="translate(0, 212)">
+          <rect x="7" width="190" height="44" rx="7" className="fill-card" />
+          <rect x="7" width="190" height="44" rx="7" fill="url(#f2d-verdict-check)" className="stroke-fig-generic" strokeWidth="1.4" />
+          <rect x="8.4" y="1.4" width="187.2" height="41.2" rx="5.6" fill="none" stroke="url(#f2d-verdict-rim)" className="fig-fx" />
+          <text x="102" y="13" dy="0.35em" fontWeight="650">4. Log clean?</text>
+          <text x="102" y="31" dy="0.35em" className="font-mono" fillOpacity="0.85">No &lt;Error&gt; / &lt;Fatal&gt;</text>
+          <text x="123" y="56" dy="0.35em" className="fill-fig-emerald-text" fontWeight="700">yes</text>
+          {/* Dashed red path from box 4 to FAIL */}
+          <text x="237" y="15" className="fill-fig-rose-text" fontWeight="700">no</text>
+        </g>
+        {/* PASS box */}
+        <rect x="48" y="281" width="108" height="36" rx="10" className="fill-card" />
+        <rect x="48" y="281" width="108" height="36" rx="10" fill="url(#f2d-verdict-pass)" className="stroke-fig-emerald" strokeWidth="1.6" />
+        <rect x="49.5" y="282.5" width="105" height="33" rx="8.5" fill="none" stroke="url(#f2d-verdict-rim)" className="fig-fx" />
+        <text x="102" y="299" dy="0.35em" className="fill-fig-emerald-text" fontSize="1.16em" fontWeight="700">✓ PASS</text>
+        {/* FAIL box */}
+        <rect x="224" y="281" width="108" height="36" rx="10" className="fill-card" />
+        <rect data-fig-focus="any-check-fails" x="224" y="281" width="108" height="36" rx="10" fill="url(#f2d-verdict-fail)" className="stroke-fig-rose" strokeWidth="2.5" />
+        <rect x="226" y="283" width="104" height="32" rx="8" fill="none" stroke="url(#f2d-verdict-rim)" className="fig-fx" />
+        <text x="278" y="299" dy="0.35em" className="fill-fig-rose-text" fontSize="1.16em" fontWeight="700">✕ FAIL</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="min-w-0 flex-[1_1_172px] text-sm text-muted-foreground">Shell exit status after $error or $fatal is simulator-dependent (§20.10). A robust regression parser checks that the summary line exists, verifies FAIL=0 and non-zero total checks, and asserts that no tool severity messages bypassed testbench counters.</figcaption>
 </figure>
 
 - Assertions report through the same tasks. An assertion with no `else` branch calls `$error` when it fails (§20.10), so assertion failures do not stop the run either ([I-SV-4A](/curriculum/T2_Intermediate/I-SV-4A_SVA_Fundamentals/index)).
@@ -1659,35 +2075,84 @@ initial begin
 end
 ```
 
-<figure className="my-6 rounded-2xl border border-border/60 bg-muted/20 p-4" aria-labelledby="f2d-desc-title">
-  <div id="f2d-desc-title" className="mb-2 text-sm font-semibold text-foreground">Descriptor layout: file descriptors (fd) vs multichannel descriptors (mcd)</div>
-  <svg viewBox="0 0 340 160" role="img" aria-label="Comparison of a 32-bit file descriptor, where bit 31 is 1 and the other bits hold a small file number, and a multichannel descriptor, where bit 31 is 0, bit 0 is standard output and bits 30 to 1 each stand for one file." style={{ width: "100%", maxWidth: 360 }}>
-    {/* File Descriptor */}
-    <g transform="translate(10, 8)">
-      <text x="0" y="10" fontSize="9.5" fontWeight="600" fill="currentColor">File descriptor (fd): $fopen("file", "w"), bit 31 set</text>
-      <rect x="0" y="16" width="38" height="24" rx="3" fill="rgba(6,182,212,0.25)" stroke="rgb(6,182,212)" />
-      <text x="19" y="32" fontSize="10" textAnchor="middle" fill="currentColor" fontWeight="700">1</text>
-      <text x="19" y="50" fontSize="9.5" textAnchor="middle" fill="currentColor">b31</text>
-      <rect x="42" y="16" width="278" height="24" rx="3" fill="rgba(6,182,212,0.08)" stroke="currentColor" strokeOpacity="0.3" />
-      <text x="181" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">Bits 30..0: a small number for the open file</text>
-      <text x="175" y="60" fontSize="9" textAnchor="middle" fill="currentColor" opacity="0.85">STDIN 8000_0000 | STDOUT 8000_0001 | STDERR 8000_0002</text>
-    </g>
-
-    {/* Multichannel Descriptor */}
-    <g transform="translate(10, 84)">
-      <text x="0" y="10" fontSize="9.5" fontWeight="600" fill="currentColor">Multichannel descriptor (mcd): $fopen("file"), bit 31 is 0</text>
-      <rect x="0" y="16" width="38" height="24" rx="3" fill="rgba(100,116,139,0.2)" stroke="currentColor" strokeOpacity="0.4" />
-      <text x="19" y="32" fontSize="10" textAnchor="middle" fill="currentColor" fontWeight="700">0</text>
-      <text x="19" y="50" fontSize="9.5" textAnchor="middle" fill="currentColor">b31</text>
-      <rect x="42" y="16" width="206" height="24" rx="3" fill="rgba(168,85,247,0.12)" stroke="rgb(168,85,247)" />
-      <text x="145" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">Bits 30..1: one bit per file</text>
-      <rect x="252" y="16" width="68" height="24" rx="3" fill="rgba(245,158,11,0.15)" stroke="rgb(245,158,11)" />
-      <text x="286" y="32" fontSize="9.5" textAnchor="middle" fill="currentColor">STDOUT</text>
-      <text x="286" y="50" fontSize="9.5" textAnchor="middle" fill="currentColor">b0</text>
-      <text x="160" y="66" fontSize="9" textAnchor="middle" fill="currentColor" opacity="0.85">one bit set for a file; OR with 1 (run_log | 1) to add STDOUT</text>
-    </g>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Bit 31 set distinguishes 32-bit file descriptors (fd) from 32-bit multichannel descriptors (mcd), where bit 0 is standard output and bits 1 to 30 are the other channels; 31 channels in all (§21.3.1).</figcaption>
+<figure className="my-6" aria-labelledby="f2d-desc-title">
+  <div className="glass-liquid fig-panel">
+    <div id="f2d-desc-title" className="flex items-start gap-2.5 border-b border-border/70 bg-tier-current/[0.06] px-3.5 py-2.5 text-sm font-semibold text-foreground">
+      <span className="mt-1.5 size-2 shrink-0 rounded-sm bg-tier-current ring-[3px] ring-tier-current/20" />
+      <span>Descriptor layout: file descriptors (fd) vs multichannel descriptors (mcd)</span>
+    </div>
+    <div className="fig-stage sm:py-3" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 160" role="img" aria-label="Comparison of a 32-bit file descriptor, where bit 31 is 1 and the other bits hold a small file number, and a multichannel descriptor, where bit 31 is 0, bit 0 is standard output and bits 30 to 1 each stand for one file." preserveAspectRatio="none" className="block h-[160px] w-full [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(340px/100cqw))]">
+        <defs>
+          <linearGradient id="f2d-desc-high" x2="0" y2="1" className="text-fig-cyan-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-desc-low" x2="0" y2="1" className="text-fig-slate-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-desc-field" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-desc-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="f2d-desc-shadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="364" height="184"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="f2d-desc-glow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="364" height="184"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur" filter="url(#f2d-desc-shadow)" aria-hidden="true">
+          <rect x="8" y="26" width="42" height="38" rx="6" className="fig-shadow" />
+          <rect x="60" y="24" width="273" height="34" rx="5" className="fig-shadow" />
+          <rect x="8" y="109" width="42" height="38" rx="6" className="fig-shadow" />
+          <rect x="60" y="107" width="197" height="34" rx="5" className="fig-shadow" />
+          <rect x="265" y="107" width="68" height="34" rx="5" className="fig-shadow" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#f2d-desc-glow)" aria-hidden="true">
+          <rect x="7" y="19" width="44" height="38" rx="6" className="fill-fig-cyan" />
+          <rect x="7" y="102" width="44" height="38" rx="6" className="fill-fig-slate" />
+        </g>
+        <g className="fill-card">
+          <rect x="6" y="19" width="46" height="38" rx="6" />
+          <rect x="59" y="21" width="275" height="34" rx="5" />
+          <rect x="6" y="102" width="46" height="38" rx="6" />
+          <rect x="59" y="104" width="199" height="34" rx="5" />
+          <rect x="264" y="104" width="70" height="34" rx="5" />
+        </g>
+        <g data-fig-focus="bit-31" strokeWidth="2.5">
+          <rect x="6" y="19" width="46" height="38" rx="6" fill="url(#f2d-desc-high)" className="stroke-fig-cyan" vectorEffect="non-scaling-stroke" />
+          <rect x="6" y="102" width="46" height="38" rx="6" fill="url(#f2d-desc-low)" className="stroke-fig-slate" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="url(#f2d-desc-field)" className="stroke-fig-generic" strokeWidth="1.5">
+          <rect x="59" y="21" width="275" height="34" rx="5" vectorEffect="non-scaling-stroke" />
+          <rect x="59" y="104" width="199" height="34" rx="5" vectorEffect="non-scaling-stroke" />
+          <rect x="264" y="104" width="70" height="34" rx="5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#f2d-desc-rim)">
+          <rect x="8" y="21" width="42" height="34" rx="4" vectorEffect="non-scaling-stroke" />
+          <rect x="60.5" y="22.5" width="272" height="31" rx="3.5" vectorEffect="non-scaling-stroke" />
+          <rect x="8" y="104" width="42" height="34" rx="4" vectorEffect="non-scaling-stroke" />
+          <rect x="60.5" y="105.5" width="196" height="31" rx="3.5" vectorEffect="non-scaling-stroke" />
+          <rect x="265.5" y="105.5" width="67" height="31" rx="3.5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g textAnchor="middle" fill="currentColor" fontSize="11.5" style={{ fontVariantNumeric: "tabular-nums" }}>
+          {/* File Descriptor */}
+          <text x="170" y="12" fontWeight="600" style={{ fontSize: "min(12.5px, 3.9cqw)" }}>File descriptor (fd): $fopen("file", "w"), bit 31 set</text>
+          <text x="29" y="36" className="fill-fig-cyan-text" fontWeight="700" fontSize="17">1</text>
+          <text x="29" y="51" className="fill-fig-cyan-text" fontWeight="600">b31</text>
+          <text x="196.5" y="42" style={{ fontSize: "min(12.5px, 3.9cqw)" }}>Bits 30..0: a small number for the open file</text>
+          <text x="170" y="73" className="fill-muted-foreground" style={{ fontSize: "min(11.5px, 3.45cqw)" }}>STDIN 8000_0000 | STDOUT 8000_0001 | STDERR 8000_0002</text>
+          {/* Multichannel Descriptor */}
+          <text x="170" y="95" fontWeight="600" style={{ fontSize: "min(12.5px, 3.7cqw)" }}>Multichannel descriptor (mcd): $fopen("file"), bit 31 is 0</text>
+          <text x="29" y="119" className="fill-fig-slate-text" fontWeight="700" fontSize="17">0</text>
+          <text x="29" y="134" className="fill-fig-slate-text" fontWeight="600">b31</text>
+          <text x="158.5" y="125" fontSize="12.5">Bits 30..1: one bit per file</text>
+          <text x="299" y="119" fontWeight="600">STDOUT</text>
+          <text x="299" y="133">b0</text>
+          <text x="170" y="156" className="fill-muted-foreground" style={{ fontSize: "min(11.5px, 3.5cqw)" }}>one bit set for a file; OR with 1 (run_log | 1) to add STDOUT</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-1 px-4 text-sm sm:mt-3 text-muted-foreground">Bit 31 set distinguishes 32-bit file descriptors (fd) from 32-bit multichannel descriptors (mcd), where bit 0 is standard output and bits 1 to 30 are the other channels; 31 channels in all (§21.3.1).</figcaption>
 </figure>
 
 `$fclose` cancels any `$fmonitor` or `$fstrobe` on that descriptor, and later `$fopen` calls reuse closed channels (§21.3.1). `$fflush` writes buffered output out at once (§21.3.6), which helps before a step that might crash the simulator. How many files can be open at once depends on the operating system.
@@ -1723,35 +2188,82 @@ The plusargs lab below starts on `+SEED=7 +SEED=2`; neither value is the default
 - The values a thread draws therefore depend on the order in which threads are created and numbers are drawn, not on the order in which threads run (§18.14.1, §18.14.2). Add new threads and new random calls at the end of a block, so that earlier values stay the same from run to run.
 - `$urandom(seed)` seeds the generator and returns a number (§18.13.1). Manual seeding of processes and objects is covered with class randomization in [I-SV-2B](/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/index).
 
-<figure className="my-6 rounded-2xl border border-border/60 bg-muted/20 p-4" aria-labelledby="f2d-seed-title">
-  <div id="f2d-seed-title" className="mb-2 text-sm font-semibold text-foreground">Hierarchical seeding and creation order (§18.14.1, §18.14.2)</div>
-  <svg viewBox="0 0 340 166" role="img" aria-label="A parent thread's generator hands out seeds r1, r2, r3 in creation order. Appending new thread C after A and B: A keeps r1 and B keeps r2, and C gets r3. Inserting new thread N first: N takes r1, so A changes to r2 and B changes to r3." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="50" y="6" width="240" height="26" rx="6" fill="rgba(6,182,212,0.15)" stroke="rgb(6,182,212)" strokeWidth="1" />
-    <text x="170" y="23" fontSize="10" textAnchor="middle" fill="currentColor" fontWeight="600">Parent thread's generator: r1, r2, r3, ...</text>
-
-    <text x="10" y="50" fontSize="9.5" fill="currentColor" fontWeight="600">Append a new thread last: earlier seeds stay the same</text>
-    <rect x="10" y="56" width="98" height="38" rx="5" fill="rgba(16,185,129,0.12)" stroke="rgb(16,185,129)" strokeWidth="1" />
-    <text x="59" y="71" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">Thread A</text>
-    <text x="59" y="86" fontSize="9.5" textAnchor="middle" fill="currentColor">seed r1 ✓ same</text>
-    <rect x="121" y="56" width="98" height="38" rx="5" fill="rgba(16,185,129,0.12)" stroke="rgb(16,185,129)" strokeWidth="1" />
-    <text x="170" y="71" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">Thread B</text>
-    <text x="170" y="86" fontSize="9.5" textAnchor="middle" fill="currentColor">seed r2 ✓ same</text>
-    <rect x="232" y="56" width="98" height="38" rx="5" fill="rgba(99,102,241,0.12)" stroke="rgb(99,102,241)" strokeWidth="1" strokeDasharray="3 2" />
-    <text x="281" y="71" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">Thread C (new)</text>
-    <text x="281" y="86" fontSize="9.5" textAnchor="middle" fill="currentColor">seed r3</text>
-
-    <text x="10" y="114" fontSize="9.5" fill="currentColor" fontWeight="600">Insert a new thread first: later seeds shift</text>
-    <rect x="10" y="120" width="98" height="38" rx="5" fill="rgba(99,102,241,0.12)" stroke="rgb(99,102,241)" strokeWidth="1" strokeDasharray="3 2" />
-    <text x="59" y="135" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">Thread N (new)</text>
-    <text x="59" y="150" fontSize="9.5" textAnchor="middle" fill="currentColor">seed r1</text>
-    <rect x="121" y="120" width="98" height="38" rx="5" fill="rgba(244,63,94,0.12)" stroke="rgb(244,63,94)" strokeWidth="1" />
-    <text x="170" y="135" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">Thread A</text>
-    <text x="170" y="150" fontSize="9.5" textAnchor="middle" fill="currentColor">seed r2 ✕ changed</text>
-    <rect x="232" y="120" width="98" height="38" rx="5" fill="rgba(244,63,94,0.12)" stroke="rgb(244,63,94)" strokeWidth="1" />
-    <text x="281" y="135" fontSize="9.5" textAnchor="middle" fill="currentColor" fontWeight="600">Thread B</text>
-    <text x="281" y="150" fontSize="9.5" textAnchor="middle" fill="currentColor">seed r3 ✕ changed</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Each new thread takes the next random value from its parent as its seed (§18.14.1), so the order of creation decides every seed (§18.14.2). Adding new threads at the end keeps the values A and B draw; inserting a thread earlier shifts the seeds of all the threads created after it.</figcaption>
+<figure className="my-6" aria-labelledby="f2d-seed-title">
+  <div className="glass-liquid fig-panel">
+    <div id="f2d-seed-title" className="flex items-start gap-2.5 border-b border-border/70 bg-tier-current/[0.06] px-3.5 py-1.5 text-sm font-semibold text-foreground sm:py-2.5">
+      <span className="mt-1.5 size-2 shrink-0 rounded-sm bg-tier-current ring-[3px] ring-tier-current/20" />
+      <span>Hierarchical seeding and creation order (§18.14.1, §18.14.2)</span>
+    </div>
+    <div className="fig-stage px-1 sm:px-2 sm:py-3" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 166" role="img" aria-label="A parent thread's generator hands out seeds r1, r2, r3 in creation order. Appending new thread C after A and B: A keeps r1 and B keeps r2, and C gets r3. Inserting new thread N first: N takes r1, so A changes to r2 and B changes to r3." preserveAspectRatio="none" className="block h-[166px] w-full overflow-visible [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(340px/100cqw))]">
+        <defs>
+          <linearGradient id="f2d-seed-parent" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-seed-kept" x2="0" y2="1" className="fig-grad-rest text-fig-emerald-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-seed-shift" x2="0" y2="1" className="text-fig-rose-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-seed-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="f2d-seed-shadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="364" height="190"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="f2d-seed-glow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="364" height="190"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur" filter="url(#f2d-seed-shadow)" aria-hidden="true">
+          <rect x="51" y="6" width="238" height="24" rx="8" className="fig-shadow" />
+          <rect x="5" y="55" width="219" height="40" rx="7" className="fig-shadow" />
+          <rect x="116" y="125" width="219" height="37" rx="7" className="fig-shadow" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-seed-glow)" aria-hidden="true">
+          <rect x="116" y="118" width="219" height="40" rx="7" className="fill-fig-rose" />
+        </g>
+        <g className="fill-card">
+          <rect x="50" y="3" width="240" height="24" rx="8" />
+          <rect x="4" y="52" width="221" height="40" rx="7" />
+          <rect x="115" y="118" width="221" height="40" rx="7" />
+        </g>
+        <rect x="50" y="3" width="240" height="24" rx="8" fill="url(#f2d-seed-parent)" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3">
+          <rect x="231" y="52" width="105" height="40" rx="7" vectorEffect="non-scaling-stroke" />
+          <rect x="4" y="118" width="105" height="40" rx="7" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="stroke-fig-emerald" strokeWidth="1.5">
+          <rect x="4" y="52" width="221" height="40" rx="7" fill="url(#f2d-seed-kept)" vectorEffect="non-scaling-stroke" />
+          <path d="M114.5 58 V86" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g data-fig-focus="shifted-seeds" className="stroke-fig-rose">
+          <rect x="115" y="118" width="221" height="40" rx="7" fill="url(#f2d-seed-shift)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          <path d="M225.5 124 V152" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#f2d-seed-rim)">
+          <rect x="51.5" y="4.5" width="237" height="21" rx="6.5" vectorEffect="non-scaling-stroke" />
+          <rect x="5.5" y="53.5" width="218" height="37" rx="5.5" vectorEffect="non-scaling-stroke" />
+          <rect x="117" y="120" width="217" height="36" rx="5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g textAnchor="middle" fill="currentColor" fontSize="12.5" fontWeight="600" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <text x="170" y="19.5" style={{ fontSize: "min(12.5px, 3.55cqw)" }}>Parent thread's generator: r1, r2, r3, ...</text>
+          <text x="170" y="44.5" style={{ fontSize: "min(12.5px, 3.8cqw)" }}>Append a new thread last: earlier seeds stay the same</text>
+          <text x="59" y="68">Thread A</text>
+          <text x="59" y="84" className="fill-fig-emerald-text" style={{ fontSize: "min(11.5px, 3.8cqw)" }}>seed r1 ✓ same</text>
+          <text x="170" y="68">Thread B</text>
+          <text x="170" y="84" className="fill-fig-emerald-text" style={{ fontSize: "min(11.5px, 3.8cqw)" }}>seed r2 ✓ same</text>
+          <text x="283.5" y="68" style={{ fontSize: "min(12.5px, 3.65cqw)" }}>Thread C (new)</text>
+          <text x="283.5" y="84" fontSize="11.5" fontWeight="500">seed r3</text>
+          <text x="170" y="110.5">Insert a new thread first: later seeds shift</text>
+          <text x="56.5" y="134" style={{ fontSize: "min(12.5px, 3.65cqw)" }}>Thread N (new)</text>
+          <text x="56.5" y="150" fontSize="11.5" fontWeight="500">seed r1</text>
+          <text x="170" y="134">Thread A</text>
+          <text x="170" y="150" className="fill-fig-rose-text" style={{ fontSize: "min(11.5px, 3.31cqw)" }}>seed r2 ✕ changed</text>
+          <text x="281" y="134">Thread B</text>
+          <text x="281" y="150" className="fill-fig-rose-text" style={{ fontSize: "min(11.5px, 3.31cqw)" }}>seed r3 ✕ changed</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="px-4 text-sm text-muted-foreground sm:mt-3">Each new thread takes the next random value from its parent as its seed (§18.14.1), so the order of creation decides every seed (§18.14.2). Adding new threads at the end keeps the values A and B draw; inserting a thread earlier shifts the seeds of all the threads created after it.</figcaption>
 </figure>
 
 ### Expert: What to dump and what it costs
@@ -1761,53 +2273,84 @@ The plusargs lab below starts on `+SEED=7 +SEED=2`; neither value is the default
 - `$dumplimit(bytes)` stops recording when the file reaches that size, and notes it in the file (§21.7.1.5).
 - Standard VCD has no memories and no signal strengths (§21.7.2.1). Vendor formats record more; their options, file sizes and simulation slowdown are tool-dependent, so measure before you dump everything in a regression.
 
-<figure className="my-6 rounded-2xl border border-border/60 bg-muted/20 p-4" aria-labelledby="f2d-dump-title">
-  <div id="f2d-dump-title" className="mb-2 text-sm font-semibold text-foreground">Windowed waveform dumping: <code>$dumpoff</code> and <code>$dumpon</code> (§21.7.1.3)</div>
-  <svg viewBox="0 0 340 112" role="img" aria-label="Waveform dumping timeline: $dumpvars starts recording; $dumpoff checkpoints variables to X and pauses recording; $dumpon writes live values and resumes dumping during the failure window." style={{ width: "100%", maxWidth: 360 }}>
-    {/* Stage 1 */}
-    <rect x="8" y="24" width="86" height="38" rx="5" fill="rgba(6,182,212,0.15)" stroke="rgb(6,182,212)" strokeWidth="1" />
-    <text x="51" y="40" fontSize="9" textAnchor="middle" fill="currentColor" fontWeight="600">Dumping active</text>
-    <text x="51" y="54" fontSize="9.5" textAnchor="middle" fill="currentColor">t=0: $dumpvars</text>
-
-    {/* Transition to Divider 1 */}
-    <line x1="94" y1="43" x2="102" y2="43" stroke="currentColor" strokeWidth="1.2" />
-
-    {/* Divider 1 ($dumpoff) */}
-    <line x1="102" y1="18" x2="102" y2="68" stroke="rgb(225,29,72)" strokeWidth="1.8" />
-    <polygon points="99,18 105,18 102,13" fill="rgb(225,29,72)" />
-    <text x="102" y="10" fontSize="10" textAnchor="middle" fill="rgb(225,29,72)" fontWeight="700">$dumpoff</text>
-    <text x="102" y="80" fontSize="9.5" textAnchor="middle" fill="rgb(225,29,72)" fontWeight="500">writes 'x'</text>
-
-    {/* Transition from Divider 1 to Stage 2 */}
-    <line x1="102" y1="43" x2="110" y2="43" stroke="currentColor" strokeWidth="1.2" />
-
-    {/* Stage 2 (Paused) */}
-    <rect x="110" y="28" width="94" height="30" rx="4" fill="rgba(100,116,139,0.12)" stroke="currentColor" strokeWidth="1" strokeDasharray="3 2" opacity="0.8" />
-    <text x="157" y="47" fontSize="9" textAnchor="middle" fill="currentColor" fontWeight="600">Recording paused</text>
-
-    {/* Transition from Stage 2 to Divider 2 */}
-    <line x1="204" y1="43" x2="212" y2="43" stroke="currentColor" strokeWidth="1.2" />
-
-    {/* Divider 2 ($dumpon) */}
-    <line x1="212" y1="18" x2="212" y2="68" stroke="rgb(5,150,105)" strokeWidth="1.8" />
-    <polygon points="209,18 215,18 212,13" fill="rgb(5,150,105)" />
-    <text x="212" y="10" fontSize="10" textAnchor="middle" fill="rgb(5,150,105)" fontWeight="700">$dumpon</text>
-    <text x="212" y="80" fontSize="9.5" textAnchor="middle" fill="rgb(5,150,105)" fontWeight="500">writes live</text>
-
-    {/* Transition from Divider 2 to Stage 3 */}
-    <line x1="212" y1="43" x2="220" y2="43" stroke="currentColor" strokeWidth="1.2" />
-
-    {/* Stage 3 */}
-    <rect x="220" y="24" width="112" height="38" rx="5" fill="rgba(6,182,212,0.15)" stroke="rgb(6,182,212)" strokeWidth="1" />
-    <text x="276" y="40" fontSize="9" textAnchor="middle" fill="currentColor" fontWeight="600">Dumping resumed</text>
-    <text x="276" y="54" fontSize="9.5" textAnchor="middle" fill="currentColor">failure window</text>
-
-    {/* Timeline base arrow */}
-    <line x1="8" y1="92" x2="324" y2="92" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" opacity="0.35" />
-    <polygon points="324,89 332,92 324,95" fill="currentColor" opacity="0.5" />
-    <text x="170" y="106" fontSize="9" textAnchor="middle" fill="currentColor" opacity="0.75">Simulation time</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">$dumpoff checkpoints variables to X and pauses recording to keep files small; $dumpon records live values and resumes dumping during the suspected failure window.</figcaption>
+<figure className="my-6" aria-labelledby="f2d-dump-title">
+  <div className="glass-liquid fig-panel">
+    <div id="f2d-dump-title" className="flex items-start gap-2.5 border-b border-border/70 bg-tier-current/[0.06] px-3.5 py-2.5 text-sm font-semibold text-foreground">
+      <span className="mt-1.5 size-2 shrink-0 rounded-sm bg-tier-current ring-[3px] ring-tier-current/20" />
+      <span>Windowed waveform dumping: <code>$dumpoff</code> and <code>$dumpon</code> (§21.7.1.3)</span>
+    </div>
+    <div className="fig-stage px-1 sm:px-2 sm:py-3" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 112" role="img" aria-label="Waveform dumping timeline: $dumpvars starts recording; $dumpoff checkpoints variables to X and pauses recording; $dumpon writes live values and resumes dumping during the failure window." preserveAspectRatio="none" className="block h-[112px] w-full [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(340px/100cqw))]">
+        <defs>
+          <linearGradient id="f2d-dump-active" x2="0" y2="1" className="fig-grad-rest text-fig-slate-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-dump-window" x2="0" y2="1" className="text-fig-cyan-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="f2d-dump-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="f2d-dump-shadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="364" height="136"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="f2d-dump-glow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="364" height="136"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur" filter="url(#f2d-dump-shadow)" aria-hidden="true">
+          <rect x="4" y="28" width="95" height="38" rx="7" className="fig-shadow" />
+          <rect x="231" y="29" width="105" height="42" rx="7" className="fig-shadow" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#f2d-dump-glow)" aria-hidden="true">
+          <rect x="231" y="22" width="105" height="44" rx="7" className="fill-fig-cyan" />
+        </g>
+        <g textAnchor="middle" fill="currentColor" fontWeight="600" style={{ fontSize: "min(12px, 3.35cqw)" }}>
+          {/* Stage 1 */}
+          <rect x="3" y="25" width="97" height="38" rx="7" className="fill-card" />
+          <rect x="3" y="25" width="97" height="38" rx="7" fill="url(#f2d-dump-active)" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <g className="fig-fx" fill="none" stroke="url(#f2d-dump-rim)">
+            <rect x="4.5" y="26.5" width="94" height="35" rx="5.5" vectorEffect="non-scaling-stroke" />
+          </g>
+          <text x="51.5" y="40.5">Dumping active</text>
+          <text x="51.5" y="55.5" fontWeight="500">t=0: $dumpvars</text>
+          {/* Transition to Divider 1 */}
+          <path d="M100 44 H106.5" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Divider 1 ($dumpoff) */}
+          <path d="M106.5 20 V69" className="stroke-fig-rose" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <polygon points="103,21 106.5,16 110,21" className="fig-solid fill-fig-rose" />
+          <text x="106.5" y="12" className="fill-fig-rose-text font-mono" fontSize="12.5" fontWeight="700">$dumpoff</text>
+          <text x="106.5" y="82" className="fill-fig-rose-text">writes 'x'</text>
+          {/* Transition from Divider 1 to Stage 2 */}
+          <path d="M106.5 44 H113" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Stage 2 (Paused) */}
+          <rect x="113" y="29" width="104" height="30" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+          <text x="165" y="48">Recording paused</text>
+          {/* Transition from Stage 2 to Divider 2 */}
+          <path d="M217 44 H223.5" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Divider 2 ($dumpon) */}
+          <path d="M223.5 20 V69" className="stroke-fig-cyan" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <polygon points="220,21 223.5,16 227,21" className="fig-solid fill-fig-cyan" />
+          <text x="223.5" y="12" className="fill-fig-cyan-text font-mono" fontSize="12.5" fontWeight="700">$dumpon</text>
+          <text x="223.5" y="82" className="fill-fig-cyan-text">writes live</text>
+          {/* Transition from Divider 2 to Stage 3 */}
+          <path d="M223.5 44 H230" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Stage 3 */}
+          <rect x="230" y="22" width="107" height="44" rx="7" className="fill-card" />
+          <rect data-fig-focus="resumed-failure-window" x="230" y="22" width="107" height="44" rx="7" fill="url(#f2d-dump-window)" className="stroke-fig-cyan" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          <g className="fig-fx" fill="none" stroke="url(#f2d-dump-rim)">
+            <rect x="232" y="24" width="103" height="40" rx="5" vectorEffect="non-scaling-stroke" />
+          </g>
+          <text x="283.5" y="40.5" fontWeight="700">Dumping resumed</text>
+          <text x="283.5" y="55.5" className="fill-fig-cyan-text">failure window</text>
+          {/* Timeline base arrow */}
+          <g className="stroke-fig-generic" strokeWidth="1.5">
+            <path d="M3 92 H329" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+            <path d="M106.5 88 V96 M223.5 88 V96" vectorEffect="non-scaling-stroke" />
+          </g>
+          <polygon points="329,88 337,92 329,96" className="fig-solid fill-fig-generic" />
+          <text x="170" y="108" className="fill-muted-foreground" fontSize="11.5" fontWeight="500">Simulation time</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-4 text-sm text-muted-foreground">$dumpoff checkpoints variables to X and pauses recording to keep files small; $dumpon records live values and resumes dumping during the suspected failure window.</figcaption>
 </figure>
 
 ### Interview angles

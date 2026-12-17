@@ -21,83 +21,166 @@ sources:
 - **The Analogy:** Photocopying a folder gives you new pages you can scribble on freely. But a sticky note in the folder saying "the header is in drawer 3" is photocopied too, and both notes still point at the same drawer: change what is in the drawer and both folders see it. A deep copy also copies drawer 3's contents into a new drawer 4 and updates the copied note to point there. *Where it breaks:* a folder never changes its kind when you copy it, but an object reached through a base-class handle can be a subclass object, and a `clone()` written in the base class quietly builds the wrong kind of object unless it is `virtual`.
 
 <figure className="my-6">
-<svg viewBox="0 0 360 294" role="img" aria-labelledby="cc-qt-title" aria-describedby="cc-qt-desc" style={{ width: "100%", maxWidth: 360 }}>
+<div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 578 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>How far each kind of copy reaches, drawn as folders, sticky notes and drawers</span></div>
+<div className="fig-stage" style={{ containerType: "inline-size" }}>
+<svg viewBox="0 0 360 294" role="img" aria-labelledby="cc-qt-title" aria-describedby="cc-qt-desc" className="block h-auto w-full" fontSize="12.5" style={{ fontSize: "min(13.35px, calc(13px * (360px / 100cqw)))" }}>
   <title id="cc-qt-title">How far each kind of copy reaches, drawn as folders, sticky notes and drawers</title>
   <desc id="cc-qt-desc">Three panels. Panel 1, p2 = p1: the labels p1 and p2 are both stuck on one folder, whose sticky note points at drawer 3. That is one packet object and one header object. Panel 2, p2 = new p1: two folders, the original and a photocopy, each with its own label, but both sticky notes point at drawer 3, which is marked shared. That is two packet objects and one header object. Panel 3, p2 = new; p2.copy(p1): two folders; the original's note points at drawer 3 and the photocopy's note points at a new drawer 4. That is two packet objects and two header objects. Key: a folder is a packet object, a sticky note is the hdr handle, a drawer is a header object, and a label is a handle variable.</desc>
   <defs>
-    <marker id="cc-qt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(8,145,178)" />
+    <linearGradient id="cc-qt-glass" x2="0" y2="1" className="fig-grad-quiet">
+      <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+    </linearGradient>
+    <linearGradient id="cc-qt-shared" x2="0" y2="1" className="text-tier-current">
+      <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+    </linearGradient>
+    <linearGradient id="cc-qt-rim" x2="0" y2="1">
+      <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+    </linearGradient>
+    <filter id="cc-qt-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="380" height="314"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="cc-qt-glow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="380" height="314"><feGaussianBlur stdDeviation="4.5" /></filter>
+    <marker id="cc-qt-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" className="fig-solid fill-fig-generic" />
     </marker>
   </defs>
-  <text x="4" y="16" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"p2 = p1;"}</text>
-  <text x="356" y="16" fontSize="10" textAnchor="end" fill="currentColor" fillOpacity="0.75">{"1 packet, 1 header"}</text>
-  <rect x="4" y="24" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-  <text x="22" y="38" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p1"}</text>
-  <rect x="4" y="52" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-  <text x="22" y="66" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p2"}</text>
-  <path d="M 40 34 L 62 44" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <path d="M 40 62 L 62 52" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <rect x="64" y="34" width="30" height="6" rx="2" fill="rgba(99,102,241,0.18)" stroke="rgb(99,102,241)" />
-  <rect x="64" y="38" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-  <text x="72" y="52" fontSize="10.5" fill="currentColor">{"folder"}</text>
-  <rect x="140" y="41" width="38" height="14" rx="2" fill="rgba(245,158,11,0.18)" stroke="rgb(217,119,6)" />
-  <text x="159" y="51.5" fontSize="9.5" textAnchor="middle" fill="currentColor">{"note"}</text>
-  <path d="M 178 48 L 254 48" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <rect x="256" y="38" width="96" height="20" rx="2" fill="rgba(100,116,139,0.12)" stroke="rgb(100,116,139)" />
-  <text x="264" y="52" fontSize="10.5" fill="currentColor">{"drawer 3"}</text>
-  <line x1="0" y1="86" x2="360" y2="86" stroke="currentColor" strokeOpacity="0.15" />
-  <text x="4" y="104" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"p2 = new p1;"}</text>
-  <text x="356" y="104" fontSize="10" textAnchor="end" fill="currentColor" fillOpacity="0.75">{"2 packets, 1 header"}</text>
-  <rect x="4" y="112" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-  <text x="22" y="126" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p1"}</text>
-  <rect x="4" y="140" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-  <text x="22" y="154" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p2"}</text>
-  <path d="M 40 122 L 62 122" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <path d="M 40 150 L 62 150" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <rect x="64" y="108" width="30" height="6" rx="2" fill="rgba(99,102,241,0.18)" stroke="rgb(99,102,241)" />
-  <rect x="64" y="112" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-  <text x="72" y="126" fontSize="10.5" fill="currentColor">{"folder"}</text>
-  <rect x="140" y="115" width="38" height="14" rx="2" fill="rgba(245,158,11,0.18)" stroke="rgb(217,119,6)" />
-  <text x="159" y="125.5" fontSize="9.5" textAnchor="middle" fill="currentColor">{"note"}</text>
-  <rect x="64" y="136" width="30" height="6" rx="2" fill="rgba(99,102,241,0.18)" stroke="rgb(99,102,241)" />
-  <rect x="64" y="140" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-  <text x="72" y="154" fontSize="10.5" fill="currentColor">{"photocopy"}</text>
-  <rect x="140" y="143" width="38" height="14" rx="2" fill="rgba(245,158,11,0.18)" stroke="rgb(217,119,6)" />
-  <text x="159" y="153.5" fontSize="9.5" textAnchor="middle" fill="currentColor">{"note"}</text>
-  <path d="M 178 122 L 254 132" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <path d="M 178 150 L 254 140" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <rect x="256" y="126" width="96" height="20" rx="2" fill="rgba(225,29,72,0.1)" stroke="rgb(225,29,72)" strokeWidth="2" />
-  <text x="264" y="140" fontSize="10.5" fill="currentColor">{"drawer 3"}</text>
-  <text x="304" y="160" fontSize="9.5" fontWeight="bold" textAnchor="middle" fill="currentColor">{"shared by both notes"}</text>
-  <line x1="0" y1="174" x2="360" y2="174" stroke="currentColor" strokeOpacity="0.15" />
-  <text x="4" y="192" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"p2 = new; p2.copy(p1);"}</text>
-  <text x="356" y="192" fontSize="10" textAnchor="end" fill="currentColor" fillOpacity="0.75">{"2 packets, 2 headers"}</text>
-  <rect x="4" y="200" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-  <text x="22" y="214" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p1"}</text>
-  <rect x="4" y="228" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-  <text x="22" y="242" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p2"}</text>
-  <path d="M 40 210 L 62 210" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <path d="M 40 238 L 62 238" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <rect x="64" y="196" width="30" height="6" rx="2" fill="rgba(99,102,241,0.18)" stroke="rgb(99,102,241)" />
-  <rect x="64" y="200" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-  <text x="72" y="214" fontSize="10.5" fill="currentColor">{"folder"}</text>
-  <rect x="140" y="203" width="38" height="14" rx="2" fill="rgba(245,158,11,0.18)" stroke="rgb(217,119,6)" />
-  <text x="159" y="213.5" fontSize="9.5" textAnchor="middle" fill="currentColor">{"note"}</text>
-  <rect x="64" y="224" width="30" height="6" rx="2" fill="rgba(99,102,241,0.18)" stroke="rgb(99,102,241)" />
-  <rect x="64" y="228" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-  <text x="72" y="242" fontSize="10.5" fill="currentColor">{"photocopy"}</text>
-  <rect x="140" y="231" width="38" height="14" rx="2" fill="rgba(245,158,11,0.18)" stroke="rgb(217,119,6)" />
-  <text x="159" y="241.5" fontSize="9.5" textAnchor="middle" fill="currentColor">{"note"}</text>
-  <path d="M 178 210 L 254 210" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <path d="M 178 238 L 254 238" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-qt-arrow)" />
-  <rect x="256" y="200" width="96" height="20" rx="2" fill="rgba(100,116,139,0.12)" stroke="rgb(100,116,139)" />
-  <text x="264" y="214" fontSize="10.5" fill="currentColor">{"drawer 3"}</text>
-  <rect x="256" y="228" width="96" height="20" rx="2" fill="rgba(16,185,129,0.1)" stroke="rgb(16,185,129)" />
-  <text x="264" y="242" fontSize="10.5" fill="currentColor">{"drawer 4 (new)"}</text>
-  <line x1="0" y1="262" x2="360" y2="262" stroke="currentColor" strokeOpacity="0.15" />
-  <text x="4" y="277" fontSize="10" fill="currentColor" fillOpacity="0.8">{"folder = packet object · note = hdr handle"}</text>
-  <text x="4" y="290" fontSize="10" fill="currentColor" fillOpacity="0.8">{"drawer = header object · label = handle variable"}</text>
+  <path d="M4 91 H356 M4 197 H356" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+  <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#cc-qt-shadow)" aria-hidden="true">
+    <rect x="9" y="31" width="173" height="52" rx="4" />
+    <rect x="218" y="43" width="133" height="28" rx="4" />
+    <rect x="9" y="126" width="173" height="28" rx="4" />
+    <rect x="9" y="163" width="173" height="28" rx="4" />
+    <rect x="9" y="225" width="173" height="28" rx="4" />
+    <rect x="9" y="262" width="173" height="28" rx="4" />
+    <rect x="218" y="135" width="133" height="54" rx="4" />
+    <rect x="218" y="225" width="133" height="28" rx="4" />
+    <rect x="218" y="262" width="133" height="28" rx="4" />
+  </g>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#cc-qt-glow)" aria-hidden="true">
+    <rect x="217" y="128" width="135" height="54" rx="4" className="fill-tier-current" />
+  </g>
+  <g>
+    <path d="M8 32 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v44 q0 4 -4 4 H12 q-4 0 -4 -4 Z" className="fill-card" />
+    <path d="M8 32 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v44 q0 4 -4 4 H12 q-4 0 -4 -4 Z" fill="url(#cc-qt-glass)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <path d="M9.5 32 Q9.5 29.5 12 29.5 H179 Q181.5 29.5 181.5 32" fill="none" stroke="url(#cc-qt-rim)" className="fig-fx" />
+    <path d="M9 28 H54" className="fig-fx stroke-fig-generic" strokeOpacity="0.55" />
+    <rect x="14" y="33" width="32" height="20" rx="6" className="fill-card stroke-fig-generic" />
+    <rect x="14" y="55" width="32" height="20" rx="6" className="fill-card stroke-fig-generic" />
+    <path d="M128 44 h49 v13 l-7 7 h-42 Z" className="fill-card stroke-fig-generic" strokeLinejoin="round" />
+    <path d="M170 64 v-7 h7" fill="none" className="stroke-fig-generic" strokeLinejoin="round" />
+  </g>
+  <g>
+    <rect x="217" y="40" width="135" height="28" rx="4" className="fill-card" />
+    <rect x="217" y="40" width="135" height="28" rx="4" fill="url(#cc-qt-glass)" className="fig-fx" />
+    <rect x="217" y="40" width="135" height="28" rx="4" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="219" y="42" width="131" height="24" rx="2.5" fill="none" stroke="url(#cc-qt-rim)" className="fig-fx" />
+    <path d="M272 44 v1 q0 2 2 2 h21 q2 0 2 -2 v-1" fill="none" className="stroke-fig-generic" strokeWidth="1.6" strokeLinecap="round" />
+  </g>
+  <path d="M177 54 H215" className="stroke-fig-generic" strokeWidth="1.6" markerEnd="url(#cc-qt-arrow)" />
+  <g fill="currentColor" textAnchor="middle" dominantBaseline="central">
+    <text x="8" y="10" textAnchor="start" className="font-mono" fontWeight="700">{"p2 = p1;"}</text>
+    <text x="352" y="10" textAnchor="end" fontSize="0.94em" className="fill-fig-generic">{"1 packet, 1 header"}</text>
+    <text x="30" y="42.25" className="font-mono" fontWeight="600">{"p1"}</text>
+    <text x="30" y="64.25" className="font-mono" fontWeight="600">{"p2"}</text>
+    <text x="87" y="54" fontWeight="500">{"folder"}</text>
+    <text x="151" y="54" fontSize="0.94em">{"note"}</text>
+    <text x="284.5" y="57" fontWeight="500">{"drawer 3"}</text>
+  </g>
+  <g>
+    <path d="M8 127 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v20 q0 4 -4 4 H12 q-4 0 -4 -4 Z" className="fill-card" />
+    <path d="M8 127 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v20 q0 4 -4 4 H12 q-4 0 -4 -4 Z" fill="url(#cc-qt-glass)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <path d="M9.5 127 Q9.5 124.5 12 124.5 H179 Q181.5 124.5 181.5 127" fill="none" stroke="url(#cc-qt-rim)" className="fig-fx" />
+    <path d="M9 123 H54" className="fig-fx stroke-fig-generic" strokeOpacity="0.55" />
+    <rect x="14" y="127" width="32" height="20" rx="6" className="fill-card stroke-fig-generic" />
+    <path d="M128 127 h49 v13 l-7 7 h-42 Z" className="fill-card stroke-fig-generic" strokeLinejoin="round" />
+    <path d="M170 147 v-7 h7" fill="none" className="stroke-fig-generic" strokeLinejoin="round" />
+  </g>
+  <g>
+    <path d="M8 164 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v20 q0 4 -4 4 H12 q-4 0 -4 -4 Z" className="fill-card" />
+    <path d="M8 164 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v20 q0 4 -4 4 H12 q-4 0 -4 -4 Z" fill="url(#cc-qt-glass)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <path d="M9.5 164 Q9.5 161.5 12 161.5 H179 Q181.5 161.5 181.5 164" fill="none" stroke="url(#cc-qt-rim)" className="fig-fx" />
+    <path d="M9 160 H54" className="fig-fx stroke-fig-generic" strokeOpacity="0.55" />
+    <rect x="14" y="164" width="32" height="20" rx="6" className="fill-card stroke-fig-generic" />
+    <path d="M128 164 h49 v13 l-7 7 h-42 Z" className="fill-card stroke-fig-generic" strokeLinejoin="round" />
+    <path d="M170 184 v-7 h7" fill="none" className="stroke-fig-generic" strokeLinejoin="round" />
+  </g>
+  <g>
+    <rect x="217" y="128" width="135" height="54" rx="4" className="fill-card" />
+    <rect x="217" y="128" width="135" height="54" rx="4" fill="url(#cc-qt-shared)" className="fig-fx opacity-70 dark:opacity-30" />
+    <rect x="217" y="128" width="135" height="54" rx="4" fill="none" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="shared-drawer-3" />
+    <rect x="219" y="130" width="131" height="50" rx="2.5" fill="none" stroke="url(#cc-qt-rim)" className="fig-fx" />
+    <path d="M272 134 v1 q0 2 2 2 h21 q2 0 2 -2 v-1" fill="none" className="stroke-tier-current" strokeWidth="1.6" strokeLinecap="round" />
+  </g>
+  <g className="stroke-fig-generic" fill="none" strokeWidth="1.6" markerEnd="url(#cc-qt-arrow)">
+    <path d="M177 137 H184 C196 137 196 147 208 147 H214" />
+    <path d="M177 174 H184 C196 174 196 163 208 163 H214" />
+  </g>
+  <g fill="currentColor" textAnchor="middle" dominantBaseline="central">
+    <text x="8" y="106" textAnchor="start" className="font-mono" fontWeight="700">{"p2 = new p1;"}</text>
+    <text x="352" y="106" textAnchor="end" fontSize="0.94em" className="fill-fig-generic">{"2 packets, 1 header"}</text>
+    <text x="30" y="136.25" className="font-mono" fontWeight="600">{"p1"}</text>
+    <text x="30" y="173.25" className="font-mono" fontWeight="600">{"p2"}</text>
+    <text x="87" y="137" fontWeight="500">{"folder"}</text>
+    <text x="151" y="137" fontSize="0.94em">{"note"}</text>
+    <text x="87" y="174" fontWeight="500">{"photocopy"}</text>
+    <text x="151" y="174" fontSize="0.94em">{"note"}</text>
+    <text x="284.5" y="150" fontWeight="700">{"drawer 3"}</text>
+    <text x="284.5" y="169" fontSize="0.92em" fontWeight="600">{"shared by both notes"}</text>
+  </g>
+  <g>
+    <path d="M8 226 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v20 q0 4 -4 4 H12 q-4 0 -4 -4 Z" className="fill-card" />
+    <path d="M8 226 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v20 q0 4 -4 4 H12 q-4 0 -4 -4 Z" fill="url(#cc-qt-glass)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <path d="M9.5 226 Q9.5 223.5 12 223.5 H179 Q181.5 223.5 181.5 226" fill="none" stroke="url(#cc-qt-rim)" className="fig-fx" />
+    <path d="M9 222 H54" className="fig-fx stroke-fig-generic" strokeOpacity="0.55" />
+    <rect x="14" y="226" width="32" height="20" rx="6" className="fill-card stroke-fig-generic" />
+    <path d="M128 226 h49 v13 l-7 7 h-42 Z" className="fill-card stroke-fig-generic" strokeLinejoin="round" />
+    <path d="M170 246 v-7 h7" fill="none" className="stroke-fig-generic" strokeLinejoin="round" />
+  </g>
+  <g>
+    <path d="M8 263 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v20 q0 4 -4 4 H12 q-4 0 -4 -4 Z" className="fill-card" />
+    <path d="M8 263 v-6 q0 -3 3 -3 h34 q3 0 5 2 l3 3 H179 q4 0 4 4 v20 q0 4 -4 4 H12 q-4 0 -4 -4 Z" fill="url(#cc-qt-glass)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <path d="M9.5 263 Q9.5 260.5 12 260.5 H179 Q181.5 260.5 181.5 263" fill="none" stroke="url(#cc-qt-rim)" className="fig-fx" />
+    <path d="M9 259 H54" className="fig-fx stroke-fig-generic" strokeOpacity="0.55" />
+    <rect x="14" y="263" width="32" height="20" rx="6" className="fill-card stroke-fig-generic" />
+    <path d="M128 263 h49 v13 l-7 7 h-42 Z" className="fill-card stroke-fig-generic" strokeLinejoin="round" />
+    <path d="M170 283 v-7 h7" fill="none" className="stroke-fig-generic" strokeLinejoin="round" />
+  </g>
+  <g>
+    <rect x="217" y="222" width="135" height="28" rx="4" className="fill-card" />
+    <rect x="217" y="222" width="135" height="28" rx="4" fill="url(#cc-qt-glass)" className="fig-fx" />
+    <rect x="217" y="222" width="135" height="28" rx="4" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="219" y="224" width="131" height="24" rx="2.5" fill="none" stroke="url(#cc-qt-rim)" className="fig-fx" />
+    <path d="M272 226 v1 q0 2 2 2 h21 q2 0 2 -2 v-1" fill="none" className="stroke-fig-generic" strokeWidth="1.6" strokeLinecap="round" />
+  </g>
+  <g>
+    <rect x="217" y="259" width="135" height="28" rx="4" className="fill-card" />
+    <rect x="217" y="259" width="135" height="28" rx="4" fill="url(#cc-qt-glass)" className="fig-fx" />
+    <rect x="217" y="259" width="135" height="28" rx="4" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="219" y="261" width="131" height="24" rx="2.5" fill="none" stroke="url(#cc-qt-rim)" className="fig-fx" />
+    <path d="M272 263 v1 q0 2 2 2 h21 q2 0 2 -2 v-1" fill="none" className="stroke-fig-generic" strokeWidth="1.6" strokeLinecap="round" />
+  </g>
+  <g className="stroke-fig-generic" fill="none" strokeWidth="1.6" markerEnd="url(#cc-qt-arrow)">
+    <path d="M177 236 H215" />
+    <path d="M177 273 H215" />
+  </g>
+  <g fill="currentColor" textAnchor="middle" dominantBaseline="central">
+    <text x="8" y="208" textAnchor="start" className="font-mono" fontWeight="700">{"p2 = new; p2.copy(p1);"}</text>
+    <text x="352" y="208" textAnchor="end" fontSize="0.94em" className="fill-fig-generic">{"2 packets, 2 headers"}</text>
+    <text x="30" y="235.25" className="font-mono" fontWeight="600">{"p1"}</text>
+    <text x="30" y="272.25" className="font-mono" fontWeight="600">{"p2"}</text>
+    <text x="87" y="236" fontWeight="500">{"folder"}</text>
+    <text x="151" y="236" fontSize="0.94em">{"note"}</text>
+    <text x="87" y="273" fontWeight="500">{"photocopy"}</text>
+    <text x="151" y="273" fontSize="0.94em">{"note"}</text>
+    <text x="284.5" y="239" fontWeight="500">{"drawer 3"}</text>
+    <text x="284.5" y="276" fontWeight="500">{"drawer 4 (new)"}</text>
+  </g>
 </svg>
+</div>
+<div className="fig-legend justify-center text-xs leading-5 text-foreground" data-fig-key>
+  <span className="fig-chip">{"folder = packet object · note = hdr handle"}</span>
+  <span className="fig-chip">{"drawer = header object · label = handle variable"}</span>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration of §8.12: the analogy drawn, with the SystemVerilog object count on the right of each panel. Panel 2 is the trap: the photocopied note still points at drawer 3, so a change made through either folder is seen through both. Where the analogy breaks: a folder never changes its kind when you copy it, but a <code>clone()</code> written in the base class builds the wrong kind of object unless it is <code>virtual</code>. The Recap at the end of Build Your Mental Model repeats this picture with the class names.</figcaption>
 </figure>
 
@@ -639,75 +722,154 @@ q  = p.clone();        // virtual clone(): keeps the real class`}
   mistake="Expecting new p1 to build a new header because the class declares header hdr = new. A shallow copy runs no constructor and no declaration initializer (§8.12), so both packets share one header."
   inTestbench="Anything that keeps an item it did not create stores t.clone(), and checks compare by value with compare(), never with ==."
 >
-  <svg viewBox="0 0 360 272" role="img" aria-labelledby="cc-recap-title" aria-describedby="cc-recap-desc" style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 360 272" role="img" aria-labelledby="cc-recap-title" aria-describedby="cc-recap-desc" style={{ display: "block", width: "100%", maxWidth: 360, aspectRatio: "360 / 272", containerType: "inline-size" }}>
     <title id="cc-recap-title">The Quick Take picture with class names: what each copy shares</title>
     <desc id="cc-recap-desc">Three panels. p2 = p1: the handles p1 and p2 both point at packet@1, whose hdr handle points at header@1. p2 = new p1: p1 points at packet@1 and p2 at packet@2, and both hdr handles point at header@1, which is marked shared. p2 = new; p2.copy(p1): packet@1's hdr points at header@1 and packet@2's hdr points at its own header@2. Rounded pills are handles; boxes are objects.</desc>
     <defs>
-      <marker id="cc-recap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(8,145,178)" />
+      <linearGradient id="cc-recap-glass" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="cc-recap-shared" x2="0" y2="1" className="text-tier-current">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="cc-recap-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="cc-recap-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="380" height="292"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="cc-recap-glow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="380" height="292"><feGaussianBlur stdDeviation="4.5" /></filter>
+      <marker id="cc-recap-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M0 0 L8 4 L0 8 Z" className="fig-solid fill-fig-generic" />
       </marker>
     </defs>
-    <text x="4" y="16" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"p2 = p1;"}</text>
-    <text x="356" y="16" fontSize="10" textAnchor="end" fill="currentColor" fillOpacity="0.75">{"1 packet, 1 header"}</text>
-    <rect x="4" y="24" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="22" y="38" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p1"}</text>
-    <rect x="4" y="52" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="22" y="66" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p2"}</text>
-    <path d="M 40 34 L 62 44" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <path d="M 40 62 L 62 52" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <rect x="64" y="38" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="70" y="52" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"packet@1"}</text>
-    <rect x="140" y="41" width="38" height="14" rx="7" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="159" y="51.5" fontSize="9.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"hdr"}</text>
-    <path d="M 178 48 L 254 48" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <rect x="256" y="38" width="96" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="262" y="52" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"header@1"}</text>
-    <line x1="0" y1="86" x2="360" y2="86" stroke="currentColor" strokeOpacity="0.15" />
-    <text x="4" y="104" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"p2 = new p1;"}</text>
-    <text x="356" y="104" fontSize="10" textAnchor="end" fill="currentColor" fillOpacity="0.75">{"2 packets, 1 header"}</text>
-    <rect x="4" y="112" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="22" y="126" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p1"}</text>
-    <rect x="4" y="140" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="22" y="154" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p2"}</text>
-    <path d="M 40 122 L 62 122" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <path d="M 40 150 L 62 150" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <rect x="64" y="112" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="70" y="126" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"packet@1"}</text>
-    <rect x="140" y="115" width="38" height="14" rx="7" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="159" y="125.5" fontSize="9.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"hdr"}</text>
-    <rect x="64" y="140" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="70" y="154" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"packet@2"}</text>
-    <rect x="140" y="143" width="38" height="14" rx="7" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="159" y="153.5" fontSize="9.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"hdr"}</text>
-    <path d="M 178 122 L 254 132" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <path d="M 178 150 L 254 140" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <rect x="256" y="126" width="96" height="20" rx="3" fill="rgba(225,29,72,0.1)" stroke="rgb(225,29,72)" strokeWidth="2" />
-    <text x="262" y="140" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"header@1"}</text>
-    <text x="304" y="160" fontSize="9.5" fontWeight="bold" textAnchor="middle" fill="currentColor">{"shared"}</text>
-    <line x1="0" y1="174" x2="360" y2="174" stroke="currentColor" strokeOpacity="0.15" />
-    <text x="4" y="192" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"p2 = new; p2.copy(p1);"}</text>
-    <text x="356" y="192" fontSize="10" textAnchor="end" fill="currentColor" fillOpacity="0.75">{"2 packets, 2 headers"}</text>
-    <rect x="4" y="200" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="22" y="214" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p1"}</text>
-    <rect x="4" y="228" width="36" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="22" y="242" fontSize="11" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"p2"}</text>
-    <path d="M 40 210 L 62 210" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <path d="M 40 238 L 62 238" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <rect x="64" y="200" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="70" y="214" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"packet@1"}</text>
-    <rect x="140" y="203" width="38" height="14" rx="7" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="159" y="213.5" fontSize="9.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"hdr"}</text>
-    <rect x="64" y="228" width="120" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="70" y="242" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"packet@2"}</text>
-    <rect x="140" y="231" width="38" height="14" rx="7" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="159" y="241.5" fontSize="9.5" fontFamily="monospace" textAnchor="middle" fill="currentColor">{"hdr"}</text>
-    <path d="M 178 210 L 254 210" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <path d="M 178 238 L 254 238" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#cc-recap-arrow)" />
-    <rect x="256" y="200" width="96" height="20" rx="3" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="262" y="214" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"header@1"}</text>
-    <rect x="256" y="228" width="96" height="20" rx="3" fill="rgba(16,185,129,0.1)" stroke="rgb(16,185,129)" />
-    <text x="262" y="242" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"header@2"}</text>
-    <text x="4" y="266" fontSize="10" fill="currentColor" fillOpacity="0.8">{"Rounded pills are handles; boxes are objects."}</text>
+    <path d="M4 75 H356 M4 162 H356" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#cc-recap-shadow)" aria-hidden="true">
+      <rect x="73" y="35" width="137" height="28" rx="4" />
+      <rect x="73" y="102" width="137" height="28" rx="4" />
+      <rect x="73" y="134" width="137" height="28" rx="4" />
+      <rect x="73" y="190" width="137" height="28" rx="4" />
+      <rect x="73" y="222" width="137" height="28" rx="4" />
+      <rect x="256" y="35" width="99" height="28" rx="4" />
+      <rect x="256" y="190" width="99" height="28" rx="4" />
+      <rect x="256" y="222" width="99" height="28" rx="4" />
+      <rect x="5" y="23" width="34" height="22" rx="11" />
+      <rect x="5" y="53" width="34" height="22" rx="11" />
+      <rect x="5" y="105" width="34" height="22" rx="11" />
+      <rect x="5" y="137" width="34" height="22" rx="11" />
+      <rect x="5" y="193" width="34" height="22" rx="11" />
+      <rect x="5" y="225" width="34" height="22" rx="11" />
+      <rect x="256" y="113" width="99" height="46" rx="4" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#cc-recap-glow)" aria-hidden="true">
+      <rect x="255" y="106" width="101" height="46" rx="4" className="fill-tier-current" />
+    </g>
+    <g className="fill-card">
+      <rect x="72" y="32" width="139" height="28" rx="4" />
+      <rect x="72" y="99" width="139" height="28" rx="4" />
+      <rect x="72" y="131" width="139" height="28" rx="4" />
+      <rect x="72" y="187" width="139" height="28" rx="4" />
+      <rect x="72" y="219" width="139" height="28" rx="4" />
+      <rect x="255" y="32" width="101" height="28" rx="4" />
+      <rect x="255" y="187" width="101" height="28" rx="4" />
+      <rect x="255" y="219" width="101" height="28" rx="4" />
+      <rect x="4" y="20" width="36" height="22" rx="11" />
+      <rect x="4" y="50" width="36" height="22" rx="11" />
+      <rect x="4" y="102" width="36" height="22" rx="11" />
+      <rect x="4" y="134" width="36" height="22" rx="11" />
+      <rect x="4" y="190" width="36" height="22" rx="11" />
+      <rect x="4" y="222" width="36" height="22" rx="11" />
+    </g>
+    <g fill="url(#cc-recap-glass)" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="72" y="32" width="139" height="28" rx="4" />
+      <rect x="72" y="99" width="139" height="28" rx="4" />
+      <rect x="72" y="131" width="139" height="28" rx="4" />
+      <rect x="72" y="187" width="139" height="28" rx="4" />
+      <rect x="72" y="219" width="139" height="28" rx="4" />
+      <rect x="255" y="32" width="101" height="28" rx="4" />
+      <rect x="255" y="187" width="101" height="28" rx="4" />
+      <rect x="255" y="219" width="101" height="28" rx="4" />
+      <rect x="4" y="20" width="36" height="22" rx="11" />
+      <rect x="4" y="50" width="36" height="22" rx="11" />
+      <rect x="4" y="102" width="36" height="22" rx="11" />
+      <rect x="4" y="134" width="36" height="22" rx="11" />
+      <rect x="4" y="190" width="36" height="22" rx="11" />
+      <rect x="4" y="222" width="36" height="22" rx="11" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#cc-recap-rim)" aria-hidden="true">
+      <rect x="73.5" y="33.5" width="136" height="25" rx="2.5" />
+      <rect x="73.5" y="100.5" width="136" height="25" rx="2.5" />
+      <rect x="73.5" y="132.5" width="136" height="25" rx="2.5" />
+      <rect x="73.5" y="188.5" width="136" height="25" rx="2.5" />
+      <rect x="73.5" y="220.5" width="136" height="25" rx="2.5" />
+      <rect x="256.5" y="33.5" width="98" height="25" rx="2.5" />
+      <rect x="256.5" y="188.5" width="98" height="25" rx="2.5" />
+      <rect x="256.5" y="220.5" width="98" height="25" rx="2.5" />
+      <rect x="5.5" y="21.5" width="33" height="19" rx="9.5" />
+      <rect x="5.5" y="51.5" width="33" height="19" rx="9.5" />
+      <rect x="5.5" y="103.5" width="33" height="19" rx="9.5" />
+      <rect x="5.5" y="135.5" width="33" height="19" rx="9.5" />
+      <rect x="5.5" y="191.5" width="33" height="19" rx="9.5" />
+      <rect x="5.5" y="223.5" width="33" height="19" rx="9.5" />
+    </g>
+    <g className="fill-card stroke-fig-generic" strokeWidth="1.5">
+      <rect x="162" y="36" width="43" height="20" rx="10" />
+      <rect x="162" y="103" width="43" height="20" rx="10" />
+      <rect x="162" y="135" width="43" height="20" rx="10" />
+      <rect x="162" y="191" width="43" height="20" rx="10" />
+      <rect x="162" y="223" width="43" height="20" rx="10" />
+    </g>
+    <rect x="255" y="106" width="101" height="46" rx="4" className="fill-card" />
+    <rect x="255" y="106" width="101" height="46" rx="4" fill="url(#cc-recap-shared)" className="fig-fx opacity-70 dark:opacity-30" />
+    <rect x="255" y="106" width="101" height="46" rx="4" fill="none" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="shared-header" />
+    <rect x="257" y="108" width="97" height="42" rx="2" fill="none" className="fig-fx" stroke="url(#cc-recap-rim)" />
+    <g className="stroke-fig-generic" strokeWidth="1.8" fill="none" markerEnd="url(#cc-recap-arrow)">
+      <path d="M40 31 C51 31 51 40 61 40 H70" />
+      <path d="M40 61 C51 61 51 52 61 52 H70" />
+      <path d="M205 46 H253" />
+      <path d="M40 113 H70" />
+      <path d="M40 145 H70" />
+      <path d="M205 113 H213 C227 113 228 121 241 121 H252" />
+      <path d="M205 145 H213 C227 145 228 137 241 137 H252" />
+      <path d="M40 201 H70" />
+      <path d="M40 233 H70" />
+      <path d="M205 201 H253" />
+      <path d="M205 233 H253" />
+    </g>
+    <g fill="currentColor" fontSize="13.25" style={{ fontSize: "clamp(11.6px, calc(11.6px * (360px / 100cqw)), 15px)" }} textAnchor="middle">
+      <text x="4" y="15" textAnchor="start" className="font-mono" fontWeight="700">{"p2 = p1;"}</text>
+      <text x="356" y="15" textAnchor="end" className="fill-fig-generic">{"1 packet, 1 header"}</text>
+      <g className="font-mono" fontWeight="600">
+        <text x="22" y="35.5">{"p1"}</text>
+        <text x="22" y="65.5">{"p2"}</text>
+        <text x="115" y="50.5">{"packet@1"}</text>
+        <text x="183.5" y="50.5" fontWeight="500">{"hdr"}</text>
+        <text x="305.5" y="50.5">{"header@1"}</text>
+      </g>
+      <text x="4" y="91" textAnchor="start" className="font-mono" fontWeight="700">{"p2 = new p1;"}</text>
+      <text x="356" y="91" textAnchor="end" className="fill-fig-generic">{"2 packets, 1 header"}</text>
+      <g className="font-mono" fontWeight="600">
+        <text x="22" y="117.5">{"p1"}</text>
+        <text x="22" y="149.5">{"p2"}</text>
+        <text x="115" y="117.5">{"packet@1"}</text>
+        <text x="183.5" y="117.5" fontWeight="500">{"hdr"}</text>
+        <text x="115" y="149.5">{"packet@2"}</text>
+        <text x="183.5" y="149.5" fontWeight="500">{"hdr"}</text>
+        <text x="305.5" y="125.5">{"header@1"}</text>
+      </g>
+      <text x="305.5" y="143" fontWeight="700">{"shared"}</text>
+      <text x="4" y="179" textAnchor="start" className="font-mono" fontWeight="700">{"p2 = new; p2.copy(p1);"}</text>
+      <text x="356" y="179" textAnchor="end" className="fill-fig-generic">{"2 packets, 2 headers"}</text>
+      <g className="font-mono" fontWeight="600">
+        <text x="22" y="205.5">{"p1"}</text>
+        <text x="22" y="237.5">{"p2"}</text>
+        <text x="115" y="205.5">{"packet@1"}</text>
+        <text x="183.5" y="205.5" fontWeight="500">{"hdr"}</text>
+        <text x="115" y="237.5">{"packet@2"}</text>
+        <text x="183.5" y="237.5" fontWeight="500">{"hdr"}</text>
+        <text x="305.5" y="205.5">{"header@1"}</text>
+        <text x="305.5" y="237.5">{"header@2"}</text>
+      </g>
+      <text x="180" y="267" className="fill-fig-generic">{"Rounded pills are handles; boxes are objects."}</text>
+    </g>
   </svg>
 </VisualRecap>
 
