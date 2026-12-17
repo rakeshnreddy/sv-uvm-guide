@@ -9,6 +9,46 @@ import { Button } from '@/components/ui/Button';
 import SimplifiedUvmDiagram from './SimplifiedUvmDiagram';
 import { verificationStackLinks } from './verification-stack-links';
 
+const well =
+  'border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))]';
+
+const layer =
+  'rounded-[14px] border border-fig-amber bg-card bg-[linear-gradient(hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]';
+
+// The overview is an external image. Give its existing alt text a caption
+// band and a containment sketch behind it if the browser cannot decode it.
+function StackOverview() {
+  return (
+    <div className={`relative overflow-hidden rounded-2xl border ${well}`}>
+      <div className="absolute inset-x-[7%] bottom-[8%] top-[38%] sm:top-[23%]">
+        <div className={`${layer} h-full px-[5%] pb-[2%] pt-[4%]`}>
+          <div className={`${layer} grid h-full grid-cols-3 gap-[5%] px-[5%] pb-[2%] pt-[5%]`}>
+            <div className={`${layer} flex items-stretch justify-center gap-[8%] p-[10%]`}>
+              <span className="w-1/5 rounded-sm border-2 border-fig-amber" />
+              <span className="w-1/5 rounded-sm border-2 border-fig-amber" />
+              <span className="w-1/5 rounded-sm border-2 border-fig-amber" />
+            </div>
+            <div className={`${layer} flex flex-col justify-evenly px-[20%]`}>
+              <span className="border-t-2 border-fig-amber" />
+              <span className="border-t-2 border-fig-amber" />
+            </div>
+            <div className={`${layer} grid grid-cols-3 gap-[10%] p-[10%]`}>
+              {Array.from({ length: 6 }, (_, i) => <span className="rounded-sm border border-fig-amber" key={i} />)}
+            </div>
+          </div>
+        </div>
+      </div>
+      <Image
+        src="/visuals/uvm-architecture.svg"
+        alt="Simplified UVM architecture overview: test, environment, agents, scoreboard and coverage"
+        width={960}
+        height={480}
+        className="relative block aspect-[2/1] w-full text-center text-sm text-foreground before:absolute before:inset-x-0 before:top-0 before:bg-card before:px-2 before:py-2 before:content-[attr(alt)]"
+      />
+    </div>
+  );
+}
+
 const InteractiveUvmArchitectureDiagram: React.FC = () => {
   const flow = useMemo(
     () => verificationStackLinks.filter(link => link.componentId),
@@ -50,8 +90,8 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
 
   // my-8 matches the lazy placeholder's margin, so the page does not move when the diagram swaps in (it ends I-SV-9).
   return (
-    <div className="my-8 space-y-8">
-      <section className="rounded-3xl border border-border/60 bg-card/80 p-6 shadow-lg shadow-primary/10">
+    <div className="fig-panel my-8 space-y-8 rounded-3xl">
+      <section className="glass-liquid rounded-3xl border border-border p-6 xl:max-[1340px]:px-5 xl:max-[1340px]:py-4">
         <header className="mb-6">
           <p className="text-label text-foreground">Explore the verification stack</p>
           <h3 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">
@@ -63,7 +103,7 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
         </header>
 
         <div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-          <ol className="flex flex-col gap-4" data-testid="uvm-flow-list">
+          <ol className={`flex flex-col gap-4 rounded-2xl xl:max-[1340px]:gap-2 ${well}`} data-testid="uvm-flow-list">
             {flow.map((node, index) => {
               const isActive = node.id === activeNode.id;
 
@@ -73,24 +113,24 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
                     <span
                       className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-semibold transition-colors motion-reduce:transition-none ${
                         isActive
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-border/60 bg-background/70 text-muted-foreground'
+                          ? 'border-fig-cyan-text bg-fig-cyan-fill font-bold text-fig-cyan-text'
+                          : 'border-border bg-card text-muted-foreground'
                       }`}
                     >
                       {index + 1}
                     </span>
                     {index < flow.length - 1 && (
-                      <span className="mt-2 h-full w-px flex-1 bg-border/60" aria-hidden="true" />
+                      <span className="mt-1 h-full w-0.5 flex-1 bg-muted-foreground" aria-hidden="true" />
                     )}
                   </div>
                   <button
                     type="button"
                     data-node-id={node.id}
                     onClick={() => setActiveId(node.id)}
-                    className={`flex-1 rounded-2xl border px-4 py-3 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                    className={`flex-1 rounded-2xl border px-4 py-3 xl:max-[1340px]:px-2.5 xl:max-[1340px]:py-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                       isActive
-                        ? 'border-primary/70 bg-primary/10 text-foreground shadow-inner'
-                        : 'border-border/60 bg-background/70 text-muted-foreground hover:border-primary/50 hover:text-foreground'
+                        ? 'border-primary bg-primary/[0.06] text-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
                     }`}
                     aria-pressed={isActive}
                     aria-current={isActive ? 'step' : undefined}
@@ -113,17 +153,18 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
           </ol>
 
           <article
-            className="flex flex-col justify-between rounded-2xl border border-border/60 bg-background/80 p-6"
+            data-fig-focus="selected-layer"
+            className="flex flex-col justify-between rounded-2xl border border-fig-cyan-text bg-card bg-[linear-gradient(hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] p-6 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_16px_-7px_hsl(var(--fig-obj-shadow)),0_0_16px_-4px_hsl(var(--fig-cyan)/var(--fig-glow))]"
             data-testid="uvm-node-detail"
           >
             <div>
-              <span className="text-label text-foreground">
+              <span className="text-label font-bold text-fig-cyan-text">
                 {activeNode.stage ?? 'Layer'}
               </span>
               <h3 className="mt-1 text-2xl font-semibold text-foreground">
                 {activeNode.title}
               </h3>
-              <p className="mt-3 text-sm text-muted-foreground">
+              <p className="mt-3 text-sm text-foreground/80">
                 {activeNode.insight ?? activeNode.description}
               </p>
 
@@ -134,7 +175,7 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
                     {activeNode.focusAreas.map(area => (
                       <li
                         key={area}
-                        className="rounded-xl border border-border/60 bg-background/70 px-3 py-2 text-sm text-muted-foreground"
+                        className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground/80"
                       >
                         {area}
                       </li>
@@ -145,14 +186,14 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
 
               {downstreamNodes.length > 0 && (
                 <div className="mt-5">
-                  <p className="text-label text-muted-foreground">
+                  <p className="text-label text-foreground/80">
                     Leads into
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {downstreamNodes.map(node => (
                       <span
                         key={node.id}
-                        className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-foreground"
+                        className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground"
                       >
                         {node.title}
                       </span>
@@ -170,8 +211,8 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
                 </Link>
               </Button>
               {activeNode.tip && (
-                <div className="flex max-w-sm items-start gap-2 rounded-xl border border-border/60 bg-background/70 px-3 py-2 text-sm text-muted-foreground">
-                  <Sparkles className="mt-0.5 h-4 w-4 text-primary" aria-hidden="true" />
+                <div className="flex max-w-sm items-start gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground/80">
+                  <Sparkles className="mt-0.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   <span>{activeNode.tip}</span>
                 </div>
               )}
@@ -180,7 +221,7 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
         </div>
       </section>
 
-      <div className="space-y-3" data-testid="uvm-quick-summary">
+      <div className={`space-y-3 rounded-2xl bg-card ${showFullViewLink ? 'pb-2 sm:pb-3' : ''}`} data-testid="uvm-quick-summary">
         <div>
           <h4 className="text-label text-muted-foreground">
             Need a quick summary?
@@ -189,15 +230,7 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
             The overview picture, plus one card per layer. Selecting a card updates the panel above.
           </p>
         </div>
-        <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/80">
-          <Image
-            src="/visuals/uvm-architecture.svg"
-            alt="Simplified UVM architecture overview: test, environment, agents, scoreboard and coverage"
-            width={960}
-            height={480}
-            className="w-full"
-          />
-        </div>
+        <StackOverview />
         <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]">
           {flow.map(node => {
             const isActive = node.id === activeNode.id;
@@ -208,10 +241,10 @@ const InteractiveUvmArchitectureDiagram: React.FC = () => {
                 data-node-id={node.id}
                 onClick={() => setActiveId(node.id)}
                 aria-pressed={isActive}
-                className={`flex flex-col rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 motion-reduce:transition-none ${
+                className={`flex flex-col rounded-2xl border p-4 xl:max-[1340px]:py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 motion-reduce:transition-none ${
                   isActive
-                    ? 'border-primary/70 bg-primary/10 text-foreground'
-                    : 'border-border/60 bg-background/70 hover:border-primary/40 hover:bg-background/80'
+                    ? 'border-primary bg-primary/[0.06] text-foreground'
+                    : 'border-border bg-card hover:border-primary/50 hover:bg-muted'
                 }`}
               >
                 <span className="flex items-center justify-between text-sm font-semibold text-foreground">
