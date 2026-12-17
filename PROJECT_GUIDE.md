@@ -101,63 +101,140 @@ Around the lessons:
 - **Labs:** 30 labs under `content/curriculum/labs/`, each described by a `lab.json` manifest and opened at `/practice/lab/[labId]`. All 30 are available; three have steps checked in the browser, the rest are self-checked.
 - **Other practice:** interactive models and exercises under `/practice` and `/exercises`, flashcards, the expert index (`/curriculum/expert-index`) and interview prep (`/interview-prep`).
 
-## 4. Learning Blueprint & Recommended Resources
-- **Primary standards & reference library:** The checked reference list lives in [src/lib/resources.ts](src/lib/resources.ts) and renders at `/resources` (`src/app/(learning)/resources/page.tsx`):
-  - **Standards:** IEEE 1800-2023 (SystemVerilog), IEEE 1800.2-2020 (UVM), and Accellera `uvm-core` (`2020.3.1` in CI).
-  - **AMBA specifications:** Arm IHI 0022 (AXI), IHI 0033 (AHB), IHI 0024 (APB), IHI 0051 (AXI-Stream), and IHI 0050 (CHI).
-  - **Free tools:** Verilator, Icarus Verilog, EDA Playground, cocotb, pyuvm, riscv-dv, GTKWave, Surfer, Verible, and sv-tests.
-- **Structured progression:** Three routes (Junior, Practitioner, Expert) in `src/lib/learning-paths.ts` map modules onto the M0–M8 testbench milestone ladder ([tb-mastery-progression.md](docs/audit/2026-10-03-learning-outcomes/tb-mastery-progression.md)) and project briefs on `/projects`.
-- **Deliberate practice:** Pair lessons with the 30 manifest-backed labs under `content/curriculum/labs/`, model-backed interactives on `/practice`, spaced-repetition flashcards on `/dashboard/review`, and interview banks on `/interview-prep`.
+## 4. Choosing a route and finding references
 
-## 5. Authoring Standards
-- **Rubric & depth ladder:** Follow [docs/curriculum-quality/README.md](docs/curriculum-quality/README.md) (rubric R1–R9, severities S1–S4, concept completeness checklist, and Core / Practitioner / Expert layering).
-- **Mandatory H2 order** (starter scaffold in [docs/topic-template.mdx](docs/topic-template.mdx)):
-  1. **Quick Take** – What it is, Why it matters, **The Analogy** (with limits), 3–5 measurable objectives, and **Before you start** prerequisites.
-  2. **Build Your Mental Model** – progressive core-to-practitioner explanation, accurate visuals, and explicit pitfalls.
-  3. **Make It Work** – compilable IEEE 1800-2023 / IEEE 1800.2 worked example with expected output, how-to steps, and a checklist.
-  4. **Push Further** – expert subsections (`### Expert: ...`) covering LRM corner cases, tool caveats, methodology trade-offs, scale, and interview angles.
-  5. **Practice & Reinforce** – retrieval quiz (4+ questions), matching flashcards, and a hands-on element (kata, exercise, lab link, or debug challenge).
-  6. **References & Next Topics** – primary sources with verified clause numbers, prerequisites, related lessons, and the generated Next link.
-- **Frontmatter & MDX rules:** Omit explicit `#` H1 headings (provided by layout); wrap bare `<` and `<=` in prose in backticks. `scripts/validate-content-manifests.mjs` checks frontmatter against a strict schema: `title`, `description`, `flashcards`, `flashcardId`, `order`, `tier`, `components`, `conceptLinking` and `sources` are all optional, and any other key fails.
-- **Code & validation:** Write compilable IEEE 1800-2023 / `uvm-core` units (tagged `// compile` where checked by `scripts/compile-sv.mjs`) or mark partial blocks `// snippet`, using 2-space indentation, `logic`, `always_ff` with `<=`, `always_comb` with `=`, and UVM factory creation (`::type_id::create`). Check edited lessons with `node scripts/check-mdx.mjs` (0 errors), `npm run validate:content`, and `npm run validate:flashcards`.
+A learner can start on [the curriculum page](https://sv-uvm-guide.rakesh-n99.workers.dev/curriculum)
+without an account. The three routes in [learning-paths.ts](src/lib/learning-paths.ts) connect lessons
+to practice. Use the route that matches the learner's starting point.
 
-## 6. Visual & Interaction Guidelines
-- **Design contract:** The UI follows "the verification bench" contract in [DESIGN.md](docs/planning/site-design-refresh-2026-11-10/DESIGN.md), implemented with semantic HSL tokens in `src/app/globals.css` and `tailwind.config.ts`.
-- **Modes, colour & glass:** Two modes (`light` and `dark`, plus `system` via `src/components/providers/ThemeProvider.tsx`, keyed on `data-theme`), one sky accent (`--primary`), four tier colours (`--tier-1` teal, `--tier-2` blue, `--tier-3` violet, `--tier-4` amber), and always-dark code surfaces (`--code-surface`). Floating chrome uses blurred glass (`glass`), secondary panels use quiet glass (`glass-quiet`), and running lesson prose and code stay on solid surfaces. WCAG AA contrast is enforced by `tests/app/theme-contrast.test.ts`.
-- **Typography & signature:** Self-hosted **IBM Plex Sans** (latin + greek, weights 400/500/600; bold mapped to 600) and **JetBrains Mono** (ligatures disabled), loaded by `src/app/fonts.ts` from `public/fonts/`. Module codes and milestone IDs render via `src/components/ui/SignalTag.tsx`.
-- **Motion:** Single easing curve `cubic-bezier(0.22, 1, 0.36, 1)` (150–300 ms); surface/colour hover changes only (no lift or scroll-triggered reveals); full `prefers-reduced-motion` support.
-- **Instructional visuals & diagram kit:** Follow [visual-language.md](docs/visual-learning/visual-language.md) (see also [rebuild-plan.md](docs/visual-learning/rebuild-plan.md) and [FIGURES-PLAN.md](docs/planning/site-design-refresh-2026-11-10/FIGURES-PLAN.md)). Behavioural visuals run on pure tested models in `src/lib/` (such as `src/lib/sv-scheduler-model.ts`), declare fidelity, pair colour encodings in `src/components/visual-system/visual-language.ts` with non-colour cues, and never autoplay. Static MDX figures use `<ArchitectureDiagram>`, `<TimingDiagram>`, and `<SequenceDiagram>` from `src/components/mdx/DiagramKit.tsx`, validated by `tests/lib/diagram-kit-content.test.ts` and `tests/lib/block-diagram-overlap.test.ts`.
+| Route | Where to begin | What to do next |
+|---|---|---|
+| Junior | **Begin the Junior route** opens F1A. | Work through the steps in order. At M0, build a self-checking directed testbench. |
+| Practitioner | **Find your level** opens `/quiz/placement`. | Use the recommended starting lesson and revisit gaps before moving on. |
+| Expert | **Expert layers** opens `/curriculum/expert-index`. | Jump to a specific topic or choose a project at `/projects`. |
 
-## 7. Data & Security Snapshot
-- **No-login deployment & browser storage:** The Cloudflare Workers deployment (`wrangler.jsonc`, `open-next.config.ts`, [docs/deploy/cloudflare.md](docs/deploy/cloudflare.md)) runs with all build-time feature flags off (`src/tools/featureFlags.ts`, `src/lib/site-features.ts`, `src/lib/persistence/accounts.ts`). Lessons, labs, `/dashboard`, `/dashboard/review`, `/dashboard/notebook`, `/assessment`, and `/settings` are prerendered static shells. Learner progress, lab workspaces, flashcard schedules, notes, quiz/placement results, and practised interview items are stored in browser `localStorage` via `src/lib/learner-store/keys.ts` and `src/lib/learner-store/record.ts`, with validated JSON export, import, and reset in `src/lib/learner-store/backup.ts` (exposed on `/settings`).
-- **Dormant server accounts & PostgreSQL schema:** Optional server persistence uses NextAuth (`src/lib/auth.ts`: Google OAuth, or a token-gated `test-credentials` provider outside production when `AUTH_TEST_MODE=true`) and PostgreSQL via Prisma (`prisma/schema.prisma`, lazy client in `src/lib/prisma.ts`, covering `User`, `LessonProgress`, `Flashcard`, `LabAttempt`, `AssessmentAttempt`, `AssessmentResponse`, `Activity`, `Goal`, `Review`, `SimulationJob`, `Certification`, `Lab`, and `Quiz`). `src/app/api/auth/[...nextauth]/route.ts` is guarded by `isServerPersistenceConfigured()` in `src/server/persistence-gate.ts` (requiring `NEXT_PUBLIC_FEATURE_FLAG_ACCOUNT_UI`, `DATABASE_URL`, a sign-in provider, and `NEXTAUTH_SECRET` or `SESSION_SECRET`); while closed, `/api/auth/session` answers `200 {}`, `/api/auth/_log` answers `204`, and other auth paths answer `404`. `SERVER_SYNC_READY` in `src/lib/persistence/accounts.ts` is `false`, and `src/contexts/AuthContext.tsx` returns a signed-out constant when accounts are off so pages make no session requests.
-- **Gated legacy Firebase imports:** `src/lib/firebase.ts` (falling back to `src/lib/firebaseConfig.mock.ts` when Firebase public environment variables are unset) is still imported by `src/app/(learning)/community/CommunityPageClient.tsx` (loaded by `src/app/(learning)/community/page.tsx`) and `src/app/(learning)/community/post/[postId]/page.tsx`. Both routes return `404` unless `SITE_FEATURES.community` (requiring both `community` and `accountUI` flags) is enabled.
-- **Secrets:** Keep local secrets out of git; manage production Worker secrets with `wrangler secret put` as documented in [docs/deploy/cloudflare.md](docs/deploy/cloudflare.md).
+The milestones describe what a learner can build. For example, M3 pairs a reference-model
+scoreboard with the `scoreboard-reference-model` lab. Find labs at `/practice#labs`, review
+flashcards at `/dashboard/review` and practise explaining design decisions at `/interview-prep`.
 
-## 8. Testing & Quality Expectations
-- **Vitest suites:** Configured in `vitest.config.mts` (jsdom, specs under `tests/` excluding `tests/e2e/`). Key commands and checks: `npm test`, `npm run test:labs:strict` (`tests/qa/labsPlatformAudit.spec.ts`), `tests/topicTemplate.spec.ts`, `tests/app/theme-contrast.test.ts`, and `tests/lib/diagram-kit-content.test.ts`.
-- **Content, SystemVerilog & build checks:** `npm run test:ci` executes `npm run type-check`, `npm run lint`, `npm test`, `npm run test:labs:strict`, `npm run test:sv` (Verilator via `scripts/compile-sv.mjs`), `npm run validate:content`, `ANALYZE=true npm run build`, `npm run bundle:check`, and `npm run check:prerender`. Additional scripts include `npm run validate:redirects`, `npm run validate:flashcards`, `npm run audit:uvm-factory`, and `npm run test:migration-rehearsal` (`scripts/rehearse-normalize-user-state-migration.sh` against PostgreSQL 16).
-- **Playwright E2E suites:** Configured in `playwright.config.ts` (local build-and-run wrapper in `scripts/run-e2e-tests.cjs` via `npm run test:e2e`) with two isolated modes (setup details in [CONTRIBUTING.md](CONTRIBUTING.md)):
-  - **Anonymous release suite** (`npm run test:e2e:release`, port 3100, default deployed mode): the 25 spec files listed in that script in `package.json`, among them `tests/e2e/labs.spec.ts`, `tests/e2e/learner-flow.spec.ts` and `tests/e2e/regression-gates.spec.ts`.
-  - **Accounts suite** (`npm run test:e2e:accounts`, port 3101, `E2E_ACCOUNTS=true` with disposable PostgreSQL): `tests/e2e/account-preferences.spec.ts` and `tests/e2e/navigation.spec.ts`.
-- **CI workflow:** [.github/workflows/quality-gates.yml](.github/workflows/quality-gates.yml) runs on pushes to `curriculum-quality-program` (skipping docs-only changes) and PRs to `main`, executing migration rehearsal, `npm run test:ci` (with Verilator and `uvm-core` `2020.3.1`), `npm run test:e2e:release`, and `npm run test:e2e:accounts`.
+Use [the reference library](src/lib/resources.ts) behind `/resources` to check technical claims.
+Start with IEEE 1800-2023 for SystemVerilog and IEEE 1800.2-2020 for UVM. For AMBA, follow the
+Arm document for the protocol in question, including IHI 0033 for AHB, IHI 0022 for AXI and
+IHI 0024 for APB. Separate a standard's requirements from a particular tool's behaviour.
 
-## 9. Contribution Workflow
-- **Guides & checklists:** Follow [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) (strict TypeScript, 2-space indentation, `PascalCase` components, `kebab-case` curriculum MDX), [docs/pr-checklist.md](docs/pr-checklist.md), and [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md).
-- **Pre-commit hooks:** `husky` and `lint-staged` in `package.json` run `next lint --max-warnings=0 --file` and `vitest related --run` on staged JS/TS files, and `next lint --max-warnings=0 --file` on staged Markdown/MDX files.
-- **Task tracking & handoffs:** [TASKS.md](TASKS.md) is the single source of truth for active backlog items; [docs/curriculum-quality/workflows/RESTART.md](docs/curriculum-quality/workflows/RESTART.md) and [RESUME-PROMPT.md](docs/curriculum-quality/workflows/RESUME-PROMPT.md) hold the current resume state, and [SESSION_HANDOFF.txt](SESSION_HANDOFF.txt) the older session handoff.
-- **Derived outputs & trackers:** Run `npm run generate:curriculum` after curriculum or manifest edits (`prebuild` also runs it) and `npm run generate:labs` after lab manifest edits; update [docs/topic-template-migration.md](docs/topic-template-migration.md) when migrating topic pages.
+## 5. Authoring a lesson
 
-## 10. Reference Summary
-- **Curriculum & content:** `content/curriculum/` (`content/curriculum/curriculum.manifest.json`, `content/curriculum/redirects.json`, `content/curriculum/labs/`), `content/flashcards/`, and `src/lib/resources.ts`.
-- **App & components:** `src/app/` (`src/app/globals.css`, `src/app/fonts.ts`), `src/components/` (`src/components/mdx/DiagramKit.tsx`, `src/components/mdx/lazy-mdx-interactives.ts`, `src/components/visual-system/visual-language.ts`, `src/components/ui/SignalTag.tsx`), and `src/middleware.ts`.
-- **State, data & registries:** `src/lib/learner-store/` (`src/lib/learner-store/keys.ts`, `src/lib/learner-store/record.ts`, `src/lib/learner-store/backup.ts`), `src/lib/curriculum-data.tsx`, `src/lib/learning-paths.ts`, `src/lib/flashcard-decks.ts`, `src/generated/search-index.json`, `src/generated/lab-registry.ts`, `prisma/schema.prisma`, `src/lib/auth.ts`, `src/server/persistence-gate.ts`, and `src/tools/featureFlags.ts`.
-- **Config & CI:** `package.json`, `next.config.mjs`, `tailwind.config.ts`, `vitest.config.mts`, `playwright.config.ts`, `open-next.config.ts`, `wrangler.jsonc`, and [.github/workflows/quality-gates.yml](.github/workflows/quality-gates.yml).
-- **Tests, scripts & assets:** `tests/`, `tests/e2e/`, `scripts/` (`scripts/check-mdx.mjs`, `scripts/validate-content-manifests.mjs`, `scripts/compile-sv.mjs`), and `public/fonts/`.
-- **Key docs:** [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [TASKS.md](TASKS.md), [docs/pr-checklist.md](docs/pr-checklist.md), [docs/curriculum-quality/README.md](docs/curriculum-quality/README.md), [DESIGN.md](docs/planning/site-design-refresh-2026-11-10/DESIGN.md), [visual-language.md](docs/visual-learning/visual-language.md), and [docs/deploy/cloudflare.md](docs/deploy/cloudflare.md).
+Start from [the topic template](docs/topic-template.mdx) and follow the
+[curriculum rubric](docs/curriculum-quality/README.md). Provide a title, a description of what
+the learner will be able to do and the matching flashcard deck. The page supplies the H1.
+Use these H2 headings in order, including on sub-lessons.
 
-## 11. Changelog
-- **2026-12-07:** Rewrote sections 4 to 11 to match the current repository: verified reference library and routes, curriculum-quality authoring rubric, verification-bench design system and visual-language rules, no-login browser storage with dormant NextAuth/Prisma and gated legacy Firebase imports, current Vitest/Playwright/CI quality gates, contribution workflow, and reference paths.
-- **2025-10-10:** Consolidated planning, style, blueprint, and visual guides into this handbook; migrated outstanding work to `TASKS.md`.
-- **2025-10-07:** Homepage personalization sourced from `/api/engagement/:userId`; navigation polish added placement quiz, privacy, terms, settings, notifications routes.
-- **2025-09-17:** Adopted Quick Take → References structure; refreshed style and visual guidelines.
+| Heading | What belongs here |
+|---|---|
+| Quick Take | Explain the idea, its value and where the analogy breaks. Set three to five measurable objectives and link prerequisites under **Before you start**. |
+| Build Your Mental Model | Start with a concrete case. Trace what happens, then show a common mistake and how to recognise it. |
+| Make It Work | Give a complete example, expected output, steps to reproduce it and a checklist. |
+| Push Further | Explain a corner case, a tool limitation or a design trade-off in an expert subsection. |
+| Practice & Reinforce | Test the objectives with at least four quiz questions and explanations, matching flashcards and a hands-on task. |
+| References & Next Topics | Cite checked clauses, link related lessons and verify the next destination against the generated navigation. |
+
+Mark compilable SystemVerilog units with `// compile` and fragments with `// snippet`.
+[The compiler driver](scripts/compile-sv.mjs) explains how to group multi-file examples. Check one
+lesson through its MDX render pipeline before reviewing the full course. For example, run
+`node scripts/check-mdx.mjs --render content/curriculum/T1_Foundational/F1A_The_Cost_of_Bugs/index.mdx`.
+
+## 6. Designing a figure or interaction
+
+Start with the question a learner should be able to answer. In a scoreboard diagram, for example,
+the important part may be the unmatched transaction. Give that transaction the strongest visual
+emphasis and keep the other items readable at rest. Pair colour with a label, shape or line style.
+
+- Follow sections 13 and 14 of [DESIGN.md](docs/planning/site-design-refresh-2026-11-10/DESIGN.md).
+  Use figure tokens from [globals.css](src/app/globals.css) for roles and states. Code, logs and
+  traces stay on the dark code surface in both themes.
+- Use [DiagramKit.tsx](src/components/mdx/DiagramKit.tsx) for MDX architecture, timing and
+  sequence diagrams. An `ArchitectureDiagram` uses the grid layout to place its `BlockDiagram`
+  nodes. Give the diagram a title and a caption that explains the point.
+- Keep behavioural models testable in `src/lib/`. Label assumptions and provide keyboard controls.
+  Check the reserved height for lazy content in
+  [lazy-mdx-interactives.ts](src/components/mdx/lazy-mdx-interactives.ts).
+- Inspect the default and operated states in light and dark at 390 and 1440 px. At phone width
+  keep figure text at least 11 px. Aim for at least 4.5:1 contrast for text and 3:1 for marks.
+  A wide kit drawing can scroll inside its frame. The lesson page must still fit the viewport.
+
+## 7. Where learner data lives
+
+The public site runs without sign-in. A learner can open a lesson, work in a lab and see progress
+at `/dashboard` in the same browser. The notebook at `/dashboard/notebook` and the self-assessment
+at `/assessment` also use browser data. Switching devices or browser profiles does not transfer it.
+
+**Before clearing site data or changing browsers**, export a JSON backup at `/settings`. In the
+destination browser, preview the import and choose whether to merge or replace the local records.
+Reset removes learner records and preserves interface preferences such as the theme.
+
+[The learner store](src/lib/learner-store/keys.ts) tracks progress, route choice, lab workspaces,
+notes, reviews and assessments in `localStorage`. [Backup handling](src/lib/learner-store/backup.ts)
+validates incoming records and skips invalid entries. When adding a new record, cover export,
+import and reset in [the store tests](tests/lib/learner-store/backup.test.ts).
+
+Account support is optional. [Site features](src/lib/site-features.ts) gate community, the AI tutor
+and server simulation behind accounts and their respective flags. The
+[server gate](src/server/persistence-gate.ts) also checks the database, sign-in provider and
+session secret before enabling authentication. [SERVER_SYNC_READY](src/lib/persistence/accounts.ts)
+is false, so enabling account UI alone does not move progress to a server. Keep local secrets in
+`.env.local` and use a disposable PostgreSQL database for account tests.
+
+## 8. Choosing checks
+
+The scripts in [package.json](package.json) and [the quality workflow](.github/workflows/quality-gates.yml)
+define the checks. Run the narrow checks while editing, then the checks for the affected feature.
+
+| Change | Checks |
+|---|---|
+| TypeScript or React | `npm run type-check`, `npm run lint` and `npm test`. [Vitest](vitest.config.mts) discovers unit and integration tests under `tests/` and excludes `tests/e2e/`. |
+| Lessons and decks | `npm run validate:content` checks manifests and the generated search index. `npm run validate:flashcards` checks the cards. [The render smoke test](tests/curriculum/mdx-render-smoke.test.tsx) compiles lessons. |
+| Figures | `npx vitest run tests/lib/diagram-kit-content.test.ts tests/lib/block-diagram-overlap.test.ts --maxWorkers 2` checks lesson layouts and container crossings. Review the rendered pages as well. |
+| Labs and verification code | `npm run test:labs:strict` runs [the lab audit](tests/qa/labsPlatformAudit.spec.ts). `npm run test:sv` checks tagged examples and lab units with Verilator. Use `npm run audit:uvm-factory` for UVM changes. |
+| Public learner flow | `npm run test:e2e:release` runs Chromium on port 3100, including phone emulation. See [the Playwright inventory](docs/curriculum-quality/e2e-specs-2026-12-17.md) for the release and manual suites. |
+| Account behaviour | Follow [the local setup](CONTRIBUTING.md#accounts-mode) before `npm run test:e2e:accounts`. This runs `account-preferences.spec.ts` and `navigation.spec.ts` on port 3101. |
+
+[Playwright](playwright.config.ts) normally starts a development server. Run the two modes in
+sequence because they share build output. For a local anonymous check against an existing server,
+set `E2E_EXTERNAL_BASE_URL` and run the selected specs directly with Playwright. The separate
+`npm run test:e2e` wrapper builds first.
+
+CI rehearses the schema migration against PostgreSQL 16. Then `npm run test:ci` runs type, lint,
+unit, lab, SystemVerilog, content, build, bundle and prerender checks. CI uses Verilator v5.052
+and Accellera `uvm-core` 2020.3.1. The two Playwright commands run in later workflow steps.
+
+## 9. Contributing and releasing
+
+1. Check [TASKS.md](TASKS.md), the assigned brief and [AGENTS.md](AGENTS.md). Start a focused
+   branch and keep unrelated edits separate.
+2. Change the source files listed below. After a curriculum change, run `npm run generate:curriculum`
+   and review the generated differences. After a lab manifest change, run `npm run generate:labs`.
+   Record template migrations in [the migration tracker](docs/topic-template-migration.md).
+3. Run the relevant checks from section 8. Follow [the PR checklist](docs/pr-checklist.md) and
+   [the PR template](.github/PULL_REQUEST_TEMPLATE.md). Include the learner impact, evidence for
+   visual changes and the result of each check, including anything blocked.
+4. The quality workflow runs on pushes to `curriculum-quality-program` unless all changed files
+   are under `docs/`. It also runs on pull requests targeting `main` and on manual dispatch.
+   After review and successful checks, the lead releases through `main`. Cloudflare Workers Builds
+   deploys that branch. See [the deployment runbook](docs/deploy/cloudflare.md#continuous-deployment-workers-builds).
+
+## 10. Where to make changes
+
+| Task | Source | Related output or check |
+|---|---|---|
+| Change module order | [Curriculum manifest](content/curriculum/curriculum.manifest.json) and lesson MDX under `content/curriculum/` | `src/lib/curriculum-data.tsx` and `src/generated/search-index.json` |
+| Connect a lab | Lab manifests and assets under `content/curriculum/labs/` | `src/generated/lab-registry.ts` |
+| Revise a deck | Cards under `content/flashcards/` and [deck mapping](src/lib/flashcard-decks.ts) | `npm run validate:flashcards` |
+| Change navigation | [Site links](src/lib/site-links.ts) and [learning routes](src/lib/learning-paths.ts) | [Navigation tests](tests/lib/site-links.test.ts) and [route tests](tests/lib/learning-paths.test.ts) |
+| Change deployment behaviour | [OpenNext configuration](open-next.config.ts) and [Worker configuration](wrangler.jsonc) | [Deployment runbook](docs/deploy/cloudflare.md) |
+
+## 11. Guide history
+
+- **2026-12-17** — Updated sections 4–11 with route examples, browser backup and recovery,
+  desktop and phone coverage, diagram checks and the release path.
+- **2026-12-07** — Documented the no-login site, figure design rules and separate account tests.
+- **2025-09-17** — Adopted the six lesson sections from Quick Take through References & Next Topics.
