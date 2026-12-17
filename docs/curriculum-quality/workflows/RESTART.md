@@ -23,6 +23,12 @@ Claude (`reports/codex-figures-review-2-2026-12-16.md`: 3 faults, 11 minors, all
 `[vitest-worker]: Timeout calling "onTaskUpdate"` with every test passing, on runners about 1.6 times slower than
 checkpoint 50's run; the third run passed and `main` is at `0ff155cb`. If the timeout repeats, cap Vitest
 workers in `test:ci`. Tracker after 51: 319 new look, 193 old look.
+Checkpoint 52 (`7b1c99168`, 2026-12-17): Codex task 5 package A (six UVM components, PR 394 from the Codex app),
+reviewed and fixed by Claude (`cloud/codex-5-a.md`, lead's rulings at its end). Tracker 326 new look, 186 old look.
+Codex task 5 packages B to F (`CODEX-TASK-5-2026-12-17.md`) run in the Codex app; review each PR the same way
+(script `codex-c5-review` in this session's notes: two Opus lenses, art on rendered pages and code, then one Opus
+fixer on a `-fix` branch) and release by component files. Codex round 3 (77 hand-drawn figures in 26 lessons) runs
+on `codex/figures-r3-2026-12-17`, state `tools/codex-figures-r3-2026-12-17`, port 3211.
 
 **Parked, on GitHub or local branches.**
 - `figures/batch-7b` (pushed): released. Deferred to the next run: `TemporalLogicExplorer`, `ConfigDbExplorer`,
