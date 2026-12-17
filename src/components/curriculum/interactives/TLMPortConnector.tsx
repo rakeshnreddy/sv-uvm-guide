@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { BlockDiagram, type DiagramEdge, type DiagramNode, type DiagramPort, type DiagramToken } from "@/components/visual-system/BlockDiagram";
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
@@ -121,18 +121,34 @@ const PREDICTIONS: Record<PullConnectChoice, { question: string; options: Predic
   },
 };
 
+// Put the call at port level, below both component names. The return route
+// has its own lane above the actors, clear of the agent's name band.
 export const NODES: DiagramNode[] = [
-  { id: "agt", label: "agt", kind: "agent", x: 10, y: 10, w: 540, h: 150, container: true },
-  { id: "sqr", label: "sqr", sublabel: "bus_sequencer", kind: "sequencer", x: 40, y: 60, w: 150, h: 60 },
-  { id: "drv", label: "drv", sublabel: "bus_driver", kind: "driver", x: 370, y: 60, w: 150, h: 60 },
-  { id: "seq", label: "seq", sublabel: "bus_seq (an object)", kind: "sequence", x: 40, y: 185, w: 150, h: 46 },
-  { id: "vif", label: "vif", sublabel: "bus_if → DUT pins", kind: "interface", x: 370, y: 185, w: 150, h: 46 },
+  { id: "agt", label: "agt", kind: "agent", x: 5, y: 5, w: 550, h: 130, container: true },
+  { id: "sqr", label: "sqr", sublabel: "bus_sequencer", kind: "sequencer", x: 16, y: 48, w: 116, h: 74 },
+  { id: "drv", label: "drv", sublabel: "bus_driver", kind: "driver", x: 428, y: 48, w: 116, h: 74 },
+  { id: "seq", label: "seq", sublabel: "bus_seq (an object)", kind: "sequence", x: 10, y: 190, w: 128, h: 46 },
+  { id: "vif", label: "vif", sublabel: "bus_if → DUT pins", kind: "interface", x: 422, y: 190, w: 128, h: 46 },
 ];
 
 export const PORTS: DiagramPort[] = [
-  { id: "sqr.seq_item_export", nodeId: "sqr", side: "right", offset: 0.5, kind: "imp", label: "seq_item_export" },
-  { id: "drv.seq_item_port", nodeId: "drv", side: "left", offset: 0.5, kind: "port", label: "seq_item_port" },
+  { id: "sqr.seq_item_export", nodeId: "sqr", side: "right", offset: 0.86, kind: "imp", label: "seq_item_export" },
+  { id: "drv.seq_item_port", nodeId: "drv", side: "left", offset: 0.86, kind: "port", label: "seq_item_port" },
 ];
+
+// On a phone read down from the sequence to the pins. The two ports face
+// each other across the call and the item travels down the right-hand side.
+const stackedBoxes: Record<string, [number, number, number, number]> = {
+  agt: [5, 112, 214, 258],
+  sqr: [26, 139, 140, 72],
+  drv: [26, 283, 140, 72],
+  seq: [26, 4, 140, 48],
+  vif: [26, 425, 140, 48],
+};
+const stackedNodes = NODES.map((node) => {
+  const [x, y, w, h] = stackedBoxes[node.id];
+  return { ...node, x, y, w, h };
+});
 
 const EDGE_IDS: Record<PullEdge, string> = { call: "e-call", item: "e-item", pins: "e-pins", sequence: "e-seq" };
 
@@ -170,12 +186,22 @@ export default function TLMPortConnector() {
   const bound = run.elaboration.connections.length > 0;
   const prediction = PREDICTIONS[choice];
 
+  const [stacked, setStacked] = useState(false);
+  useEffect(() => {
+    const phone = window.matchMedia?.("(max-width: 639px)");
+    if (!phone) return;
+    const update = () => setStacked(phone.matches);
+    update();
+    phone.addEventListener("change", update);
+    return () => phone.removeEventListener("change", update);
+  }, []);
+
   const edges = (): DiagramEdge[] => {
     const list: DiagramEdge[] = [];
     if (bound) list.push({ id: "e-call", from: "drv.seq_item_port", to: "sqr.seq_item_export", style: "causal", label: "calls", state: step?.edge === "call" ? "active" : "normal" });
     if (choice === "port-to-imp") {
       list.push(
-        { id: "e-item", from: "sqr", to: "drv", style: "data", label: "req", points: [[115, 40], [445, 40]], state: step?.edge === "item" ? "active" : "normal" },
+        { id: "e-item", from: "sqr", to: "drv", style: "data", label: "req", points: stacked ? [[194, 175], [194, 319]] : [[74, 32], [486, 32]], state: step?.edge === "item" ? "active" : "normal" },
         { id: "e-seq", from: "seq", to: "sqr", style: "causal", label: "start/finish_item", state: step?.edge === "sequence" ? "active" : "normal" },
         { id: "e-pins", from: "drv", to: "vif", style: "data", label: "pins", state: step?.edge === "pins" ? "active" : "normal" },
       );
@@ -188,11 +214,21 @@ export default function TLMPortConnector() {
 
   const tokens = (): DiagramToken[] => {
     if (!step?.edge || !step.token) return [];
-    return [{ edgeId: EDGE_IDS[step.edge], t: 0.5, label: step.token.label, tone: step.token.tone }];
+    // The kit centres the caption at t = 0.5. Keep each moving token
+    // clear of that caption, the endpoint symbols and the arrowhead.
+    const position: Record<PullEdge, number> = {
+      call: stacked ? 0.21 : 0.23,
+      item: stacked ? 0.35 : 0.36,
+      sequence: 0.19,
+      pins: 0.22,
+    };
+    return [{ edgeId: EDGE_IDS[step.edge], t: position[step.edge], label: step.token.label, tone: step.token.tone }];
   };
 
   const ports: DiagramPort[] = PORTS.map((p) => ({
     ...p,
+    side: stacked ? (p.nodeId === "sqr" ? "bottom" : "top") : p.side,
+    offset: stacked ? 0.5 : p.offset,
     state:
       step?.outcome === "error" || step?.outcome === "fatal"
         ? "error"
@@ -203,6 +239,7 @@ export default function TLMPortConnector() {
 
   return (
     <VisualFrame
+      className="fig-panel flex min-h-[1452px] flex-col justify-between sm:min-h-[999px] sm:max-md:!px-2 sm:max-md:!py-1 md:max-lg:!py-2 lg:min-h-[1019px] xl:max-[1344px]:!p-4"
       label="Pull connection between driver and sequencer"
       eyebrow="Mental picture"
       title="Who calls whom, and which way the item travels"
@@ -214,9 +251,16 @@ export default function TLMPortConnector() {
         "The null-object message is simulator-specific.",
       ]}
     >
-      <SegmentedControl label="connect_phase line" mono value={choice} onChange={setChoice} options={CHOICES} />
+      <SegmentedControl
+        className="!mt-2 sm:max-md:!px-0 rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-[7px] shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))]"
+        label="connect_phase line"
+        mono
+        value={choice}
+        onChange={setChoice}
+        options={CHOICES}
+      />
 
-      <CodeTrace label="Code for this run" lines={codeLines(run)} activeKey={step?.codeKey} />
+      <CodeTrace className="!mt-2" label="Code for this run" lines={codeLines(run)} activeKey={step?.codeKey} />
 
       <PredictionPrompt
         resetKey={choice}
@@ -226,9 +270,9 @@ export default function TLMPortConnector() {
         <div className="space-y-4">
           <BlockDiagram
             title={`Driver and sequencer. ${bound ? "seq_item_port is bound to seq_item_export." : "seq_item_port is not bound."} ${step ? `Step: ${step.what}` : ""}`}
-            width={560}
-            height={240}
-            nodes={NODES}
+            width={stacked ? 260 : 560}
+            height={stacked ? 478 : 240}
+            nodes={stacked ? stackedNodes : NODES}
             ports={ports}
             edges={edges()}
             tokens={tokens()}
@@ -236,8 +280,17 @@ export default function TLMPortConnector() {
           />
           <PlaybackControls playback={playback} stepCount={run.steps.length} stepNoun="Step" describeStep={(i) => run.steps[i]?.what ?? ""} />
           {step ? (
-            <div className="rounded-xl border border-border bg-card p-3 text-[15px]" aria-live="polite">
-              <p className="mb-1 font-mono text-label text-muted-foreground">{step.phase}</p>
+            <div
+              data-fig-focus="handshake-step"
+              className="rounded-xl border border-border bg-card p-3 text-[15px] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_6px_12px_-5px_hsl(var(--fig-obj-shadow))]"
+              aria-live="polite"
+            >
+              <p className={cn(
+                "mb-1 border-l-[3px] pl-2 font-mono text-label",
+                step.outcome === "error" || step.outcome === "fatal"
+                  ? "border-fig-rose text-fig-rose-text"
+                  : "border-fig-cyan text-fig-cyan-text",
+              )}>{step.phase}</p>
               <p className="text-foreground">
                 <strong>What: </strong>
                 {step.what}
@@ -252,7 +305,7 @@ export default function TLMPortConnector() {
             <p
               className={cn(
                 "text-sm font-medium",
-                run.ending === "handshake-completes" ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300",
+                run.ending === "handshake-completes" ? "text-fig-emerald-text" : "text-fig-rose-text",
               )}
             >
               {ENDINGS[run.ending]}
