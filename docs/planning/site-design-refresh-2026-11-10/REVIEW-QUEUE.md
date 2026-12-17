@@ -9,8 +9,8 @@
 
 ## Still waiting (after checkpoint 50, 2026-12-16)
 
-- **Released 2026-12-16.** Checkpoint 49: figures batch 7 in part (`cloud/batch-7.md`, rulings D1 to D7; 13 minor findings of its closing review left for a later pass, listed there) and Codex task 4 (`reports/codex-task-4-2026-12-16.md`). Checkpoint 50: 35 Codex figures in 11 lessons (`reports/codex-figures-review-2026-12-16.md`).
-- **Waiting.** Codex round 2 on `codex/figures-2026-12-16` (not reviewed); F2D index `figure@2749` (stuck on G2: nine aria-hidden SVGs); E-SOC-1 (blocked by a screenshot timeout); batch 7's four deferred components; `figures/interactivecode-2026-12-16` (re-gate locally); kit requests from batch 7 (BlockDiagram phone layout, PredictionPrompt option overflow, CycleWaveform labels under 11 px).
+- **Released 2026-12-16.** Checkpoint 49: figures batch 7 in part (`cloud/batch-7.md`, rulings D1 to D7; 13 minor findings of its closing review left for a later pass, listed there) and Codex task 4 (`reports/codex-task-4-2026-12-16.md`). Checkpoint 50: 35 Codex figures in 11 lessons (`reports/codex-figures-review-2026-12-16.md`). Checkpoint 51: 62 Codex figures in 16 lessons (`reports/codex-figures-review-2-2026-12-16.md`).
+- **Waiting.** F2D index `figure@2749` (stuck on G2: nine aria-hidden SVGs); E-SOC-1 (blocked by a screenshot timeout); batch 7's four deferred components; `figures/interactivecode-2026-12-16` (re-gate locally); kit requests from batch 7 (BlockDiagram phone layout, PredictionPrompt option overflow, CycleWaveform labels under 11 px).
 
 ## Still waiting (after checkpoint 48)
 

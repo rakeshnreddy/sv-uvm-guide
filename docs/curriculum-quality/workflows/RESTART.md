@@ -17,13 +17,19 @@ seven flashcard answers corrected; check-mdx warns on a focal node in a state; t
 from the run's start) and `args.defer`. Checkpoint 50: 35 Codex-drawn figures in 11 lessons, reviewed by Claude
 (`reports/codex-figures-review-2026-12-16.md`: 3 faults, 10 minors, all fixed on `codex/figures-fix-2026-12-16` and
 checked). Tracker after 50: 257 new look, 255 old look of 1796.
+Checkpoint 51 (`0ff155cb`, on `curriculum-quality-program`): Codex round 2, 62 figures in 16 lessons, reviewed by
+Claude (`reports/codex-figures-review-2-2026-12-16.md`: 3 faults, 11 minors, all fixed on
+`codex/figures-fix2-2026-12-16` and checked; one reviewer G2 exception for a wrapped label). Its CI failed twice on
+`[vitest-worker]: Timeout calling "onTaskUpdate"` with every test passing, on runners about 1.6 times slower than
+checkpoint 50's run; the third run passed and `main` is at `0ff155cb`. If the timeout repeats, cap Vitest
+workers in `test:ci`. Tracker after 51: 319 new look, 193 old look.
 
 **Parked, on GitHub or local branches.**
 - `figures/batch-7b` (pushed): released. Deferred to the next run: `TemporalLogicExplorer`, `ConfigDbExplorer`,
   `AxiIdOrderingVisualizer`, `MethodologyPhaseVisualizer` (setup and gate bases done; resume
   `figures-batch.js` from checkpoint 50 on a new branch, the BEFORE captures under `test-results/design-previews/batch-7`
   may be pruned; ConfigDbExplorer's revealed state needs a scratch Playwright script).
-- `codex/figures-2026-12-16` (local): Codex round 2, 16 lessons (I-SV-1 parameterized-classes and constructors,
+- `codex/figures-2026-12-16` (local): Codex round 2 (released in checkpoint 51 through `codex/figures-fix2-2026-12-16`), 16 lessons (I-SV-1 parameterized-classes and constructors,
   I-SV-3B index and closure-workflow, I-SV-4B local-variables and multi-clocking, I-UVM-3B sequencer-driver-handshake,
   I-SV-2A constraint-blocks, I-SV-5 semaphores, E-AI-1, I-SV-2B solver-debug, advanced-constraints and index,
   I-SV-3A coverage-options, I-UVM-2B index, I-UVM-3A index) and E-SOC-1 (blocked by a screenshot timeout under load;
@@ -36,7 +42,7 @@ checked). Tracker after 50: 257 new look, 255 old look of 1796.
 - Codex lane state: `~/.claude/projects/<repo>/tools/codex-figures-2026-12-16` (tasks.json, summary.md, dev.sh on
   3211, watchdog). Worktrees `sv-uvm-guide-cx`, `-cx2`, `-cxfix`, `-b7b`.
 
-**Next, in order.** 1. Review, fix and release Codex round 2 (about 1.5 points for 50 figures). 2. Batch 7's four
+**Next, in order.** 1. Fix 13 minor findings left from batch 7's closing review (`cloud/batch-7.md`), only if cheap. 2. Batch 7's four
 deferred components (about 4 points with closing). 3. `InteractiveCode` re-gate (about 1). 4. Batch 8 (6 to 7).
 5. Codex round 3 from the 23 lessons left in `agy-figures-tasks-2026-12-15.json` that embed no component of a running
 batch (off the Claude meter; review costs about 1 point per 35 figures).
