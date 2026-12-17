@@ -23,6 +23,9 @@ export const ANALOGY_ASSUMPTIONS = [
   "One transaction at a time. Real AXI masters keep many in flight, tagged with IDs.",
 ];
 
+// Keep the step and warning symbols in the text colour on emoji-first systems.
+const SYMBOL_TEXT = "[font-family:var(--font-plex-sans),'DejaVu_Sans','Segoe_UI_Symbol',sans-serif] [font-variant-emoji:text]";
+
 const LANES: Record<TransactionKind, AxiChannel[]> = { write: ["AW", "W", "B"], read: ["AR", "R"] };
 
 const TABS: { kind: TransactionKind; label: string }[] = [
@@ -85,32 +88,54 @@ const READ_PREDICTION: PredictionOption[] = [
   },
 ];
 
+const WELL =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+const QUIET = "bg-[linear-gradient(hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const RIM = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+// The return channel is the question in both directions of the experiment.
+// AW and W can be active together, but neither can stand in for B.
+const RESPONSE =
+  "shadow-[0_0_0_1.5px_hsl(var(--foreground)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-4px_hsl(var(--lane)/var(--fig-glow))]";
+
 function Lane({ channel, state }: { channel: AxiChannel; state: "waiting" | "now" | "done" }) {
   const map = CHANNEL_MAP[channel];
   const toSlave = map.direction === "master → slave";
   return (
     <li
+      data-fig-focus={!toSlave ? "return-channel" : undefined}
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2 text-sm transition-colors duration-200 motion-reduce:transition-none",
-        state === "done" && "border-emerald-500/50 bg-emerald-500/[0.07]",
-        state === "now" && "border-cyan-500/70 bg-cyan-500/10",
-        state === "waiting" && "border-dashed border-border/80",
+        "flex min-w-0 items-center gap-2 rounded-lg border bg-card px-2 py-2 text-sm sm:gap-3 sm:px-3",
+        !toSlave && "flex-row-reverse",
+        state === "waiting" && ["border-dashed border-fig-generic [--lane:var(--muted-foreground)]", QUIET],
+        state === "done" &&
+          "border-fig-emerald [--lane:var(--fig-emerald)] bg-[linear-gradient(hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+        state === "now" &&
+          "border-fig-cyan [--lane:var(--fig-cyan)] bg-[linear-gradient(hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]",
+        toSlave ? RIM : RESPONSE,
       )}
     >
-      <span className="w-12 shrink-0 font-mono font-semibold text-foreground [font-variant-ligatures:none]">{channel}</span>
-      <span className="flex min-w-0 flex-1 flex-col text-foreground">
+      <span className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-card font-mono font-semibold text-foreground [font-variant-ligatures:none]">{channel}</span>
+      <span className={cn("flex min-w-0 flex-col text-foreground", !toSlave && "text-right")}>
         <span className="font-medium">{map.item}</span>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs text-foreground/80">
           <span aria-hidden>{toSlave ? "customer → store" : "store → customer"}</span>
           <span className="sr-only">{map.direction}</span>
         </span>
       </span>
       <span
         className={cn(
-          "shrink-0 text-xs font-semibold",
-          state === "done" && "text-emerald-700 dark:text-emerald-300",
-          state === "now" && "text-cyan-800 dark:text-cyan-200",
-          state === "waiting" && "text-muted-foreground",
+          "relative mx-1 min-w-2 flex-1 border-t-2 border-current text-[hsl(var(--lane))] after:absolute after:-right-0.5 after:-top-[5px] after:size-2 after:rotate-45 after:border-r-2 after:border-t-2 after:border-current",
+          !toSlave && "rotate-180",
+          state === "waiting" && "border-dashed",
+          state === "now" && "shadow-[0_0_0_2px_hsl(var(--fig-cyan)/var(--fig-trace))]",
+        )}
+      />
+      <span
+        className={cn(
+          "max-w-[5.75rem] text-xs font-semibold sm:max-w-none sm:shrink-0",
+          SYMBOL_TEXT,
+          toSlave && "text-right",
+          state === "waiting" ? "text-muted-foreground" : "text-foreground",
         )}
       >
         {state === "done" ? "✓ handshake done" : state === "now" ? "▶ handshake this step" : "○ not yet"}
@@ -146,8 +171,9 @@ export function ProtocolAnalogyExplorer() {
   };
 
   return (
-    <div data-testid="protocol-analogy-explorer">
+    <div data-testid="protocol-analogy-explorer" className="fig-panel !overflow-visible rounded-2xl">
       <VisualFrame
+        className="lg:flex lg:min-h-[1142px] lg:flex-col lg:justify-between lg:max-xl:px-4 xl:min-h-[1122px] xl:max-[1440px]:space-y-2 xl:max-[1440px]:p-2"
         label="AXI mail-order analogy"
         eyebrow="Analogy"
         title="The mail-order analogy, mapped to real AXI handshakes"
@@ -164,7 +190,7 @@ export function ProtocolAnalogyExplorer() {
               onClick={() => chooseKind(tab.kind)}
               className={cn(
                 "min-h-10 flex-1 basis-56 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                kind === tab.kind ? "border-cyan-500 bg-cyan-500/15 text-foreground" : "border-border/70 text-muted-foreground hover:bg-muted",
+                kind === tab.kind ? "border-primary bg-primary/10 text-foreground" : "border-border/70 text-muted-foreground hover:bg-muted",
               )}
             >
               {tab.label}
@@ -191,7 +217,7 @@ export function ProtocolAnalogyExplorer() {
           />
         )}
 
-        <div className="rounded-xl border border-border bg-card p-3">
+        <div className={cn("rounded-xl border p-3 xl:max-[1440px]:py-2", WELL)}>
           <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs font-semibold text-muted-foreground">
             <span>Master (customer)</span>
             <span>Slave (store)</span>
@@ -203,7 +229,7 @@ export function ProtocolAnalogyExplorer() {
           </ol>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-border/70 bg-card/60 p-3 sm:p-4" aria-live="polite">
+        <div className={cn("space-y-3 rounded-xl border border-border bg-card p-3 sm:p-4 xl:max-[1440px]:py-2", QUIET, RIM)} aria-live="polite">
           {current ? (
             <>
               <p className="text-[15px] text-foreground">
@@ -214,9 +240,9 @@ export function ProtocolAnalogyExplorer() {
                 <span className="font-semibold">Real AXI: </span>
                 {current.real}
               </p>
-              <p className="rounded-lg border border-amber-500/50 bg-amber-500/[0.07] p-3 text-sm text-foreground">
+              <p className="rounded-lg border border-border border-l-2 border-l-foreground bg-card p-2 text-sm text-foreground">
                 <span className="font-semibold">
-                  <span aria-hidden>⚠ </span>Where the analogy breaks:{" "}
+                  <span className={SYMBOL_TEXT} aria-hidden>⚠ </span>Where the analogy breaks:{" "}
                 </span>
                 {current.breaksDown}
               </p>
@@ -231,7 +257,7 @@ export function ProtocolAnalogyExplorer() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/20 p-3">
+        <div className={cn("flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 xl:max-[1440px]:py-2", WELL)}>
           <p className="text-sm font-semibold text-foreground" aria-live="polite">
             Step {step} of {total}
           </p>
@@ -255,21 +281,21 @@ export function ProtocolAnalogyExplorer() {
               type="button"
               onClick={() => setStep((s) => Math.min(total, s + 1))}
               disabled={step >= total}
-              className="min-h-10 rounded-lg bg-foreground px-4 text-sm font-semibold text-background hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+              className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next Step
             </button>
           </div>
         </div>
 
-        <aside className="rounded-xl border border-border bg-card p-3 text-sm text-foreground" aria-label="VALID and READY in the analogy">
+        <aside className="rounded-xl border border-border bg-card p-3 text-sm text-foreground xl:max-[1440px]:py-2" aria-label="VALID and READY in the analogy">
           <p>
             <span className="font-semibold">VALID and READY: </span>
             {HANDSHAKE_ANALOGY.analogy}
           </p>
           <p className="mt-2">
             <span className="font-semibold">
-              <span aria-hidden>⚠ </span>Where it breaks:{" "}
+              <span className={SYMBOL_TEXT} aria-hidden>⚠ </span>Where it breaks:{" "}
             </span>
             {HANDSHAKE_ANALOGY.breaksDown}
           </p>
