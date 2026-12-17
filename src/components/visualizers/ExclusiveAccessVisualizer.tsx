@@ -71,6 +71,13 @@ const SVA_LINES = [
   "// exclusive read is legal: it simply fails with OKAY (A7.2.3).",
 ];
 
+const WELL =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+const ACCESS =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const PREDICTED_ACCESS =
+  "border-fig-cyan bg-card bg-[linear-gradient(hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[0_0_0_1.5px_hsl(var(--foreground)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-4px_hsl(var(--fig-cyan)/var(--fig-glow))]";
+
 export default function ExclusiveAccessVisualizer() {
   const [presetId, setPresetId] = useState(EXCLUSIVE_PRESETS[0].id);
   const preset = EXCLUSIVE_PRESETS.find((p) => p.id === presetId) ?? EXCLUSIVE_PRESETS[0];
@@ -100,8 +107,9 @@ export default function ExclusiveAccessVisualizer() {
   };
 
   return (
-    <div data-testid="exclusive-access-visualizer">
+    <div data-testid="exclusive-access-visualizer" className="fig-panel !overflow-visible rounded-2xl">
       <VisualFrame
+        className="xl:max-[1440px]:flex xl:max-[1440px]:min-h-[1103px] xl:max-[1440px]:flex-col xl:max-[1440px]:justify-between xl:max-[1440px]:space-y-1 xl:max-[1440px]:p-2"
         label="AXI exclusive access monitor"
         eyebrow="Predict, then trace the monitor"
         title="Does the exclusive write succeed?"
@@ -126,73 +134,85 @@ export default function ExclusiveAccessVisualizer() {
         </div>
         <p className="text-sm text-foreground">{preset.summary}</p>
 
-        <ol className="space-y-1 text-sm" aria-label="Accesses in order">
+        <ol className="relative space-y-1 text-sm before:absolute before:inset-y-4 before:left-4 before:border-l-2 before:border-fig-generic" aria-label="Accesses in order">
           {preset.ops.map((op, i) => (
-            <li key={i} className={cn("rounded-lg border px-3 py-1.5", i === preset.questionStep ? "border-amber-500/60 bg-amber-500/[0.06]" : "border-border/60")}>
-              <span className="mr-2 font-mono text-xs text-muted-foreground">{i + 1}.</span>
-              <span className={cn("mr-2 rounded px-1.5 py-0.5 text-xs font-bold", op.id === 0 ? "bg-sky-500/15 text-sky-800 dark:text-sky-200" : "bg-violet-500/15 text-violet-800 dark:text-violet-200")}>
+            <li
+              key={i}
+              data-fig-focus={i === preset.questionStep ? "prediction" : undefined}
+              className={cn("relative rounded-lg border py-1.5 pl-1.5 pr-2 xl:max-[1440px]:py-0.5", i === preset.questionStep ? PREDICTED_ACCESS : ACCESS)}
+            >
+              <span className="mr-2 inline-block w-5 text-center font-mono text-xs font-semibold text-foreground">{i + 1}.</span>
+              <span className={cn("mr-2 rounded border border-fig-generic bg-card px-1.5 py-0.5 text-xs font-bold text-foreground", op.id !== 0 && "border-dashed")}>
                 {op.master}
               </span>
               <span className="font-mono text-[13px] [font-variant-ligatures:none]">{describeOp(op)}</span>
-              {i === preset.questionStep ? <span className="ml-2 text-xs font-semibold text-amber-800 dark:text-amber-200">← predict this</span> : null}
+              {i === preset.questionStep ? <span className="ml-2 text-xs font-semibold text-foreground">← predict this</span> : null}
             </li>
           ))}
         </ol>
 
-        <PredictionPrompt question={preset.question} options={options} resetKey={`${preset.id}|${activePolicy}`}>
-          <div className="space-y-3">
-            <div className="overflow-x-auto rounded-xl border border-border/60">
-              <table className="w-full min-w-[300px] text-left text-sm">
-                <caption className="sr-only">Response, memory and monitor state after each access</caption>
-                <thead className="bg-muted/40 text-xs text-muted-foreground">
-                  <tr>
-                    <th scope="col" className="px-2 py-1.5">#</th>
-                    <th scope="col" className="px-2 py-1.5">Response</th>
-                    <th scope="col" className="px-2 py-1.5">Memory 0x1000</th>
-                    <th scope="col" className="px-2 py-1.5">Monitor after</th>
-                    <th scope="col" className="px-2 py-1.5">Why</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {run.steps.map((s, i) => (
-                    <tr key={i} className={cn("border-t border-border/50 align-top", i === preset.questionStep && "bg-amber-500/[0.06]")}>
-                      <td className="px-2 py-1 font-mono">{i + 1}</td>
-                      <td className="px-2 py-1 font-mono font-semibold">
-                        <span className={s.resp === "EXOKAY" ? "text-emerald-700 dark:text-emerald-300" : s.resp === "UNPREDICTABLE" ? "text-rose-700 dark:text-rose-300" : "text-foreground"}>
-                          {s.resp === "EXOKAY" ? "✓ " : s.resp === "UNPREDICTABLE" ? "✕ " : "○ "}
-                          {s.resp}
-                        </span>
-                      </td>
-                      <td className="px-2 py-1 font-mono">
-                        {s.memoryAfter["0x1000"] ?? 0}
-                        {s.memoryUpdated ? <span className="ml-1 text-xs text-muted-foreground">(written)</span> : null}
-                      </td>
-                      <td className="px-2 py-1 font-mono text-xs">
-                        {activePolicy === "unsupported" ? "no monitor" : s.monitorAfter.length ? s.monitorAfter.map((m) => `ID ${m.id}: ${hex(m.addr)}`).join("; ") : "empty"}
-                      </td>
-                      <td className="px-2 py-1 text-xs text-foreground/90">{s.why}</td>
+        {/* When both sidebars narrow the page, pair the prediction with the
+            rules until the response table needs the entire column. */}
+        <div className="space-y-4 xl:max-[1440px]:[&:not(:has(table))]:grid xl:max-[1440px]:[&:not(:has(table))]:grid-cols-[minmax(400px,3fr)_minmax(0,2fr)] xl:max-[1440px]:[&:not(:has(table))]:gap-2 xl:max-[1440px]:[&:not(:has(table))]:space-y-0">
+          <PredictionPrompt question={preset.question} options={options} resetKey={`${preset.id}|${activePolicy}`}>
+            <div className="space-y-3">
+              <div className={cn("overflow-x-auto rounded-xl border", WELL)}>
+                <table className="w-full min-w-[288px] text-left text-sm max-sm:text-xs max-sm:[&_td]:px-1 max-sm:[&_th]:px-1">
+                  <caption className="sr-only">Response, memory and monitor state after each access</caption>
+                  <thead className="bg-muted text-xs text-muted-foreground">
+                    <tr>
+                      <th scope="col" className="px-2 py-1.5">#</th>
+                      <th scope="col" className="px-2 py-1.5">Response</th>
+                      <th scope="col" className="px-2 py-1.5">Memory 0x1000</th>
+                      <th scope="col" className="px-2 py-1.5">Monitor after</th>
+                      <th scope="col" className="px-2 py-1.5">Why</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {run.steps.map((s, i) => (
+                      <tr key={i} className={cn("border-t border-border align-top", i === preset.questionStep && "bg-fig-cyan-fill")}>
+                        <td className={cn("px-2 py-1 font-mono", i === preset.questionStep && "font-bold text-fig-cyan-text shadow-[inset_3px_0_hsl(var(--fig-cyan))]")}>{i + 1}</td>
+                        <td className="px-2 py-1 font-mono font-semibold">
+                          <span className={cn(
+                            "text-foreground",
+                            i !== preset.questionStep && s.resp === "EXOKAY" && "text-fig-emerald-text",
+                            i !== preset.questionStep && s.resp === "UNPREDICTABLE" && "text-fig-rose-text",
+                          )}>
+                            {s.resp === "EXOKAY" ? "✓ " : s.resp === "UNPREDICTABLE" ? "✕ " : "○ "}
+                            {s.resp}
+                          </span>
+                        </td>
+                        <td className={cn("px-2 py-1 font-mono", s.memoryUpdated && "font-semibold text-fig-indigo-text")}>
+                          {s.memoryAfter["0x1000"] ?? 0}
+                          {s.memoryUpdated ? <span className="ml-1 text-xs text-muted-foreground">(written)</span> : null}
+                        </td>
+                        <td className="px-2 py-1 font-mono text-xs">
+                          {activePolicy === "unsupported" ? "no monitor" : s.monitorAfter.length ? s.monitorAfter.map((m) => `ID ${m.id}: ${hex(m.addr)}`).join("; ") : "empty"}
+                        </td>
+                        <td className="px-2 py-1 text-xs text-foreground/90">{s.why}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {activePolicy === "single" ? (
+                <p className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground">
+                  Implementation choice: a single shared monitor can fail an exclusive write that nobody interfered with. That is why A7.2.3 recommends one monitor per
+                  ID, and why lock software usually retries.
+                </p>
+              ) : null}
             </div>
-            {activePolicy === "single" ? (
-              <p className="rounded-lg border border-amber-500/40 bg-amber-500/[0.06] px-3 py-2 text-sm text-foreground">
-                Implementation choice: a single shared monitor can fail an exclusive write that nobody interfered with. That is why A7.2.3 recommends one monitor per
-                ID, and why lock software usually retries.
-              </p>
-            ) : null}
-          </div>
-        </PredictionPrompt>
+          </PredictionPrompt>
 
-        <div className="rounded-xl border border-border/60 p-3 text-sm">
-          <p className="mb-1 font-semibold text-foreground">A7.2.4 restrictions (breaking one is UNPREDICTABLE)</p>
-          <ul className="list-disc space-y-0.5 pl-5 text-foreground/90">
-            <li>Total bytes (size x length) is a power of 2, at most 128; AXI4 allows at most 16 transfers.</li>
-            <li>The address is aligned to the total number of bytes.</li>
-            <li>The exclusive write matches the exclusive read: same address, ID, size, length and control signals.</li>
-            <li>AxCACHE must let the monitoring slave see the access (for example, not Cacheable).</li>
-          </ul>
+          <div className={cn("rounded-xl border p-3 text-sm xl:max-[1440px]:p-2 xl:max-[1440px]:text-xs", WELL)}>
+            <p className="mb-1 font-semibold text-foreground">A7.2.4 restrictions (breaking one is UNPREDICTABLE)</p>
+            <ul className="list-disc space-y-0.5 pl-5 text-foreground/90">
+              <li>Total bytes (size x length) is a power of 2, at most 128; AXI4 allows at most 16 transfers.</li>
+              <li>The address is aligned to the total number of bytes.</li>
+              <li>The exclusive write matches the exclusive read: same address, ID, size, length and control signals.</li>
+              <li>AxCACHE must let the monitoring slave see the access (for example, not Cacheable).</li>
+            </ul>
+          </div>
         </div>
         <CodeTrace label="Checker: protocol rule vs legal-but-failing behaviour" lines={SVA_LINES.map((text) => ({ text, owner: "testbench" as const }))} />
       </VisualFrame>
