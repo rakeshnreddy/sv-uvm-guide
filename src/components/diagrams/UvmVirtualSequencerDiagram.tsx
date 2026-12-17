@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import { BlockDiagram, type DiagramEdge, type DiagramNode, type DiagramPort } from "@/components/visual-system/BlockDiagram";
 import { PredictionPrompt } from "@/components/visual-system/PredictionPrompt";
@@ -16,13 +16,13 @@ interface NodeInfo {
 }
 
 const AGENT_NODES: DiagramNode[] = [
-  { id: "env", label: "env", kind: "env", x: 8, y: 8, w: 624, h: 316, container: true },
-  { id: "cfg_agt", label: "cfg_agt", kind: "agent", x: 250, y: 28, w: 370, h: 132, container: true, badge: "active" },
-  { id: "cfg_sqr", label: "cfg_sqr", sublabel: "runs cfg_seq", kind: "sequencer", x: 270, y: 64, w: 120, h: 50 },
-  { id: "cfg_drv", label: "cfg_drv", kind: "driver", x: 480, y: 64, w: 120, h: 50 },
-  { id: "data_agt", label: "data_agt", kind: "agent", x: 250, y: 180, w: 370, h: 132, container: true, badge: "active" },
-  { id: "data_sqr", label: "data_sqr", sublabel: "runs data_seq", kind: "sequencer", x: 270, y: 220, w: 120, h: 50 },
-  { id: "data_drv", label: "data_drv", kind: "driver", x: 480, y: 220, w: 120, h: 50 },
+  { id: "env", label: "env", kind: "env", x: 8, y: 8, w: 580, h: 316, container: true },
+  { id: "cfg_agt", label: "cfg_agt", kind: "agent", x: 250, y: 28, w: 326, h: 132, container: true, badge: "active" },
+  { id: "cfg_sqr", label: "cfg_sqr", sublabel: "runs cfg_seq", kind: "sequencer", x: 266, y: 64, w: 108, h: 50 },
+  { id: "cfg_drv", label: "cfg_drv", kind: "driver", x: 455, y: 64, w: 108, h: 50 },
+  { id: "data_agt", label: "data_agt", kind: "agent", x: 250, y: 180, w: 326, h: 132, container: true, badge: "active" },
+  { id: "data_sqr", label: "data_sqr", sublabel: "runs data_seq", kind: "sequencer", x: 266, y: 220, w: 108, h: 50 },
+  { id: "data_drv", label: "data_drv", kind: "driver", x: 455, y: 220, w: 108, h: 50 },
 ];
 
 const PORTS: DiagramPort[] = [
@@ -40,14 +40,14 @@ const COMMON_EDGES: DiagramEdge[] = [
 export const VARIANTS: Record<Variant, { nodes: DiagramNode[]; edges: DiagramEdge[]; info: Record<string, NodeInfo> }> = {
   vsqr: {
     nodes: [
-      { id: "vseq", label: "soc_vseq", sublabel: "virtual sequence", kind: "sequence", x: 24, y: 40, w: 168, h: 48 },
-      { id: "vsqr", label: "soc_vsqr", sublabel: "handles only, no driver", kind: "sequencer", x: 24, y: 170, w: 168, h: 52 },
+      { id: "vseq", label: "soc_vseq", sublabel: "virtual sequence", kind: "sequence", x: 24, y: 40, w: 142, h: 48 },
+      { id: "vsqr", label: "soc_vsqr", sublabel: "handles only, no driver", kind: "sequencer", x: 24, y: 170, w: 142, h: 52 },
       ...AGENT_NODES,
     ],
     edges: [
       { id: "vseq-on", from: "vseq", to: "vsqr", style: "causal", label: "runs on" },
-      { id: "h-cfg", from: "vsqr", to: "cfg_sqr", style: "control", label: "handle", points: [[226, 186], [226, 89]] },
-      { id: "h-data", from: "vsqr", to: "data_sqr", style: "control", label: "handle", points: [[226, 206], [226, 245]] },
+      { id: "h-cfg", from: "vsqr", to: "cfg_sqr", style: "control", label: "handle", points: [[214, 186], [214, 89]] },
+      { id: "h-data", from: "vsqr", to: "data_sqr", style: "control", label: "handle", points: [[214, 206], [214, 245]] },
       ...COMMON_EDGES,
     ],
     info: {
@@ -70,12 +70,12 @@ export const VARIANTS: Record<Variant, { nodes: DiagramNode[]; edges: DiagramEdg
   },
   handles: {
     nodes: [
-      { id: "vseq", label: "soc_vseq", sublabel: "start(null): no sequencer", kind: "sequence", x: 24, y: 120, w: 168, h: 52 },
+      { id: "vseq", label: "soc_vseq", sublabel: "start(null): no sequencer", kind: "sequence", x: 24, y: 120, w: 142, h: 52 },
       ...AGENT_NODES,
     ],
     edges: [
-      { id: "h-cfg", from: "vseq", to: "cfg_sqr", style: "control", label: "handle", points: [[226, 136], [226, 89]] },
-      { id: "h-data", from: "vseq", to: "data_sqr", style: "control", label: "handle", points: [[226, 156], [226, 245]] },
+      { id: "h-cfg", from: "vseq", to: "cfg_sqr", style: "control", label: "handle", points: [[214, 136], [214, 89]] },
+      { id: "h-data", from: "vseq", to: "data_sqr", style: "control", label: "handle", points: [[214, 156], [214, 245]] },
       ...COMMON_EDGES,
     ],
     info: {
@@ -113,16 +113,65 @@ export function virtualSequencerDiagram(variant: Variant, selected: string) {
   return { nodes, ports: PORTS, edges: v.edges };
 }
 
+// In the narrow map the reference holder sits over two parallel agents.
+// The downward references and upward item pulls use separate label bands.
+const phoneBoxes: Record<string, [number, number, number, number]> = {
+  env: [3, 3, 260, 258],
+  vseq: [9, 25, 82, 50],
+  vsqr: [156, 25, 101, 50],
+  cfg_agt: [6, 107, 123, 150],
+  data_agt: [137, 107, 123, 150],
+  cfg_sqr: [17, 134, 103, 54],
+  data_sqr: [146, 134, 103, 54],
+  cfg_drv: [17, 216, 103, 37],
+  data_drv: [146, 216, 103, 37],
+};
+
+function phoneMap({ nodes, ports, edges }: ReturnType<typeof virtualSequencerDiagram>, variant: Variant) {
+  const source = variant === "vsqr" ? 206.5 : 133;
+  return {
+    nodes: nodes.map((node) => {
+      const [x, y, w, h] = phoneBoxes[node.id];
+      const alone = node.id === "vseq" && variant === "handles";
+      return { ...node, x: alone ? 58 : x, y, w: alone ? 150 : w, h };
+    }),
+    ports: ports.map((port): DiagramPort => ({ ...port, side: port.kind === "imp" ? "bottom" : "top" })),
+    edges: edges.map((edge): DiagramEdge => {
+      if (edge.id === "h-cfg") return { ...edge, points: [[source, 91], [89, 91], [89, 127], [68.5, 127]] };
+      if (edge.id === "h-data" && variant === "vsqr") {
+        return { ...edge, points: [[261, 50], [261, 91], [224, 91], [224, 127], [197.5, 127]] };
+      }
+      if (edge.id === "h-data") return { ...edge, points: [[source, 91], [224, 91], [224, 127], [197.5, 127]] };
+      return edge;
+    }),
+  };
+}
+
 /** Picture of how a virtual sequence reaches agent sequencers, with and without a virtual sequencer. */
 const UvmVirtualSequencerDiagram: React.FC = () => {
   const [variant, setVariant] = useState<Variant>("vsqr");
   const [selected, setSelected] = useState<string>("vseq");
   const v = VARIANTS[variant];
-  const { nodes, ports, edges } = virtualSequencerDiagram(variant, selected);
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia?.("(max-width: 639px)");
+    if (!query) return;
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const diagram = virtualSequencerDiagram(variant, selected);
+  const { nodes, ports, edges } = phone ? phoneMap(diagram, variant) : diagram;
   const info = v.info[selected] ?? SHARED_INFO[selected] ?? v.info.vseq;
 
   return (
     <VisualFrame
+      className={`fig-panel flex flex-col justify-between space-y-1 !p-1 sm:!p-3 sm:!py-2 ${
+        variant === "vsqr" && selected === "vseq"
+          ? "min-h-[1516px] sm:min-h-[1345px] lg:min-h-[1302px] xl:min-h-[1293px]"
+          : ""
+      }`}
       label="Virtual sequencer map"
       eyebrow="Mental picture"
       title="How a virtual sequence reaches the agents"
@@ -132,6 +181,7 @@ const UvmVirtualSequencerDiagram: React.FC = () => {
     >
       <SegmentedControl
         label="Architecture"
+        className="rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] px-1 py-0.5 shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))]"
         options={[
           { value: "vsqr", label: "With a virtual sequencer" },
           { value: "handles", label: "Handles in the sequence (start(null))" },
@@ -148,8 +198,11 @@ const UvmVirtualSequencerDiagram: React.FC = () => {
             ? "soc_vseq runs on soc_vsqr, which holds handles to cfg_sqr and data_sqr; each child sequence runs on its agent sequencer, whose driver pulls items"
             : "soc_vseq is started with start(null) and holds handles to cfg_sqr and data_sqr itself"
         }
-        width={640}
-        height={332}
+        width={phone ? 266 : 596}
+        height={phone ? 264 : 332}
+        className="mx-auto w-full max-w-[344px] sm:max-w-[750px]"
+        fitText
+        placeLabels
         minWidth={300}
         nodes={nodes}
         ports={ports}
@@ -162,15 +215,19 @@ const UvmVirtualSequencerDiagram: React.FC = () => {
         type="button"
         onClick={() => setSelected("env")}
         aria-pressed={selected === "env"}
-        className="min-h-10 rounded-lg border border-border/70 px-3 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="min-h-10 self-start rounded-lg border border-border bg-card aria-pressed:border-primary aria-pressed:bg-primary/10 px-3 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         Show the env wiring
       </button>
-      <div className="rounded-xl border border-border bg-card p-3" aria-live="polite">
-        <p className="text-sm font-semibold text-foreground">{info.title}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{info.text}</p>
+      <div
+        data-fig-focus="selected-block"
+        className="rounded-xl border border-border bg-card p-2 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_5px_12px_-6px_hsl(var(--fig-obj-shadow))]"
+        aria-live="polite"
+      >
+        <p className="border-l-[3px] border-fig-cyan pl-2 text-sm font-semibold text-fig-cyan-text">{info.title}</p>
+        <p className="text-[13px] leading-4 text-foreground sm:text-sm">{info.text}</p>
         {info.code ? (
-          <pre className="mt-2 overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-[12px] leading-5 text-code-foreground [font-variant-ligatures:none]">
+          <pre className="mt-1 overflow-x-auto rounded-lg bg-code-surface p-2 font-mono text-[12px] leading-4 sm:leading-5 text-code-foreground [font-variant-ligatures:none]">
             <code>{info.code}</code>
           </pre>
         ) : null}
