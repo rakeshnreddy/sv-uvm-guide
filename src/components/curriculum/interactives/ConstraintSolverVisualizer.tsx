@@ -188,6 +188,33 @@ const SCENARIO_LABELS: Record<ScenarioId, string> = {
   contradiction: "Contradiction",
 };
 
+const quiet =
+  "bg-card bg-[linear-gradient(hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const rim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+
+// The marginal in the lesson is the whole A = 0 row. The other examples
+// compare one pair, the two survivors of the hard constraints, or no pairs.
+function FocusWindow({ scenario, step }: { scenario: ScenarioId; step: number }) {
+  return (
+    <div className="pointer-events-none absolute inset-2 grid grid-cols-4 grid-rows-4 gap-2">
+      <span
+        data-fig-focus="solution-space"
+        className={cn(
+          "rounded-xl border-2 border-fig-generic [outline-style:solid] outline-2 outline-foreground shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]",
+          scenario === "base"
+            ? "col-span-4 row-start-1"
+            : scenario === "solve_before"
+              ? "col-start-4 row-start-1"
+              : scenario === "soft_hard" && step >= 2
+                ? "col-start-4 row-span-2 row-start-3"
+                : "col-span-4 row-span-4",
+          scenario === "contradiction" && step > 0 && "border-fig-rose",
+        )}
+      />
+    </div>
+  );
+}
+
 function Cell({ a, b, view }: { a: number; b: number; view: CellView }) {
   const label =
     view.kind === "space"
@@ -201,11 +228,12 @@ function Cell({ a, b, view }: { a: number; b: number; view: CellView }) {
     <li
       aria-label={label}
       className={cn(
-        "flex h-14 min-w-0 flex-col items-center justify-center rounded-lg border-2 font-mono text-xs transition-colors duration-200 motion-reduce:transition-none sm:h-16 sm:text-xs [font-variant-ligatures:none]",
-        view.kind === "space" && "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200",
-        view.kind === "legal" && "border-emerald-500 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200",
-        view.kind === "prob" && "border-cyan-500 bg-cyan-500/10 text-cyan-900 dark:text-cyan-100",
-        view.kind === "removed" && "border-dashed border-slate-300 bg-transparent text-slate-400 dark:border-slate-700 dark:text-slate-500",
+        "relative flex h-14 min-w-0 flex-col items-center justify-center rounded-lg border font-mono text-xs text-foreground sm:h-16 [font-variant-ligatures:none]",
+        view.kind === "removed"
+          ? "border-dashed border-fig-generic text-muted-foreground"
+          : [rim, view.kind === "legal"
+            ? "border-fig-emerald bg-card bg-[linear-gradient(hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] text-fig-emerald-text"
+            : [quiet, "border-border"]],
       )}
     >
       <span aria-hidden>
@@ -214,6 +242,11 @@ function Cell({ a, b, view }: { a: number; b: number; view: CellView }) {
       <span aria-hidden className="font-semibold">
         {view.kind === "legal" ? "✓" : view.kind === "removed" ? "✕" : view.kind === "prob" ? formatPercent(view.p) : "?"}
       </span>
+      {view.kind === "prob" ? (
+        <span className="absolute inset-x-1 bottom-1.5 h-1 rounded-full bg-foreground/10">
+          <span className="block h-full rounded-full bg-fig-generic" style={{ width: `${view.p * 100}%` }} />
+        </span>
+      ) : null}
     </li>
   );
 }
@@ -245,7 +278,7 @@ export default function ConstraintSolverVisualizer() {
   }, []);
 
   return (
-    <div className="my-8 flex flex-col gap-6 font-sans">
+    <div className="my-8 flex min-h-[1710px] flex-col justify-between gap-6 max-[389px]:gap-1 font-sans sm:min-h-[1301px] sm:gap-0 lg:min-h-[1261px]">
       <VisualFrame
         label="Constraint solver stepper"
         eyebrow="Mental model"
@@ -257,17 +290,17 @@ export default function ConstraintSolverVisualizer() {
           "The steps explain the result; a real solver evaluates all constraints together, not one after another.",
           "Soft constraints are discarded only when they conflict with higher-priority constraints (§18.5.13).",
         ]}
-        className="my-0"
+        className="fig-panel my-0 max-[389px]:px-1 max-[389px]:py-2 sm:p-3 md:p-3"
       >
-        <div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-          <div className="flex min-w-0 flex-col gap-4">
+        <div className="grid gap-6 sm:grid-cols-[1.15fr_1fr] sm:gap-3">
+          <div className="flex min-w-0 flex-col gap-4 sm:gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor={selectId} className="text-sm font-semibold text-foreground">
                 Scenario
               </label>
               <select
                 id={selectId}
-                className="min-h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                className="min-h-10 rounded-md border border-border bg-background px-2 text-sm sm:text-xs text-foreground"
                 value={scenario}
                 onChange={(e) => {
                   setScenario(e.target.value as ScenarioId);
@@ -284,7 +317,7 @@ export default function ConstraintSolverVisualizer() {
 
             <CodeTrace label={`${current.title}: generated from the model`} lines={lines} />
 
-            <div className="rounded-lg border border-border/70 bg-muted/20 p-4" aria-live="polite">
+            <div className={cn(quiet, rim, "rounded-lg border border-border p-4 sm:p-3")} aria-live="polite">
               <p className="mb-1 text-label text-muted-foreground">
                 Step {step + 1} of {current.steps.length}
               </p>
@@ -304,19 +337,24 @@ export default function ConstraintSolverVisualizer() {
                 type="button"
                 onClick={() => setStep(Math.min(lastStep, step + 1))}
                 disabled={step === lastStep}
-                className="min-h-10 flex-[2] rounded-md bg-cyan-700 text-sm font-medium text-white hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                className="min-h-10 flex-[2] rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               >
                 {step === lastStep ? "Finished" : "Next step →"}
               </button>
             </div>
           </div>
 
-          <div className="min-w-0">
-            <p className="mb-3 text-center text-label text-muted-foreground">State space (A × B)</p>
-            <ul aria-label={`State space at step ${step + 1}`} className="mx-auto grid max-w-[18rem] grid-cols-4 gap-2">
-              {[0, 1, 2, 3].flatMap((a) => [0, 1, 2, 3].map((b) => <Cell key={cellKey(a, b)} a={a} b={b} view={current.steps[step].cell(a, b)} />))}
-            </ul>
-            <p className="mt-3 text-center text-xs text-muted-foreground">✓ legal · ✕ removed · % exact probability · ? not yet checked</p>
+          <div className="min-w-0 sm:self-center">
+            <p className="mb-1 text-center text-label text-foreground">State space (A × B)</p>
+            <div
+              className="relative mx-auto max-w-sm rounded-xl bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-2 shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]"
+            >
+              <ul aria-label={`State space at step ${step + 1}`} className="grid grid-cols-4 gap-2">
+                {[0, 1, 2, 3].flatMap((a) => [0, 1, 2, 3].map((b) => <Cell key={cellKey(a, b)} a={a} b={b} view={current.steps[step].cell(a, b)} />))}
+              </ul>
+              <FocusWindow scenario={scenario} step={step} />
+            </div>
+            <p className="mt-1 text-center text-xs text-muted-foreground">✓ legal · ✕ removed · % exact probability · ? not yet checked</p>
           </div>
         </div>
       </VisualFrame>
