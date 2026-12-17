@@ -410,23 +410,52 @@ d.start(p_sequencer.data_sqr, this);  // so data starts only then`}
   mistake="Assigning the handles in the env's build_phase, where cfg_agt.sqr does not exist yet, so null is copied; or starting both children inside fork…join and expecting configuration to finish first."
   inTestbench="env.vsqr is built once in the env, and every test starts its top virtual sequence with vseq.start(env.vsqr)."
 >
-  <svg viewBox="0 0 340 196" role="img" aria-label="Three stages. 1, build, top-down: env creates cfg_agt, data_agt and vsqr, but the agents' sqr do not exist yet, so nothing is copied. 2, connect: vsqr.cfg_sqr = cfg_agt.sqr and vsqr.data_sqr = data_agt.sqr copy references. 3, run: vseq.start(env.vsqr) makes p_sequencer env.vsqr; in body(), c.start returns before d.start begins; items go to the agent sequencers and none pass through vsqr." className="text-foreground" style={{ width: "100%", maxWidth: 380 }}>
-    <g fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeOpacity="0.45">
-      <rect x="6" y="6" width="328" height="52" rx="6" />
-      <rect x="6" y="66" width="328" height="52" rx="6" />
-      <rect x="6" y="126" width="328" height="64" rx="6" />
+  <svg viewBox="0 0 340 196" role="img" aria-label="Three stages. 1, build, top-down: env creates cfg_agt, data_agt and vsqr, but the agents' sqr do not exist yet, so nothing is copied. 2, connect: vsqr.cfg_sqr = cfg_agt.sqr and vsqr.data_sqr = data_agt.sqr copy references. 3, run: vseq.start(env.vsqr) makes p_sequencer env.vsqr; in body(), c.start returns before d.start begins; items go to the agent sequencers and none pass through vsqr." className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 380, aspectRatio: "340 / 196", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="vsqr-connect-body" x1="0" y1="0" x2="0" y2="1" className="text-tier-current">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="vsqr-connect-rim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="vsqr-connect-shadow" filterUnits="userSpaceOnUse" x="-10" y="46" width="360" height="94"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="vsqr-connect-glow" filterUnits="userSpaceOnUse" x="-10" y="46" width="360" height="94"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="5" y="1.5" width="330" height="193" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="6" y="2.5" width="30" height="191" rx="8" className="fig-fx fig-rail" />
+    <g aria-hidden="true" className="stroke-fig-generic" fill="none" strokeWidth="1.8" strokeLinejoin="round">
+      <rect x="18" y="17" width="6" height="6" rx="1" />
+      <path d="M21 23V33 M13 33V28H29V33" />
+      <rect x="11" y="33" width="4" height="5" rx="1" />
+      <rect x="19" y="33" width="4" height="5" rx="1" />
+      <rect x="27" y="33" width="4" height="5" rx="1" />
+      <rect x="10" y="149" width="10" height="6" rx="1.5" />
+      <rect x="22" y="161" width="10" height="6" rx="1.5" />
+      <path d="M20 152H22V161" />
     </g>
-    <g fill="currentColor" fontSize="10">
-      <text x="14" y="22" fontSize="11" fontWeight="600">1 · BUILD (top-down)</text>
-      <text x="14" y="37">env creates cfg_agt, data_agt and vsqr</text>
-      <text x="14" y="51">the agents' sqr do not exist yet: copy nothing</text>
-      <text x="14" y="82" fontSize="11" fontWeight="600">2 · CONNECT</text>
-      <text x="14" y="97">vsqr.cfg_sqr = cfg_agt.sqr</text>
-      <text x="14" y="111">vsqr.data_sqr = data_agt.sqr (references)</text>
-      <text x="14" y="142" fontSize="11" fontWeight="600">3 · RUN</text>
-      <text x="14" y="157">vseq.start(env.vsqr): p_sequencer = env.vsqr</text>
-      <text x="14" y="171">body(): c.start(...) returns, then d.start(...)</text>
-      <text x="14" y="185">items go to agent sqrs; none pass through vsqr</text>
+    <g className="fig-fx fig-fx-blur" aria-hidden="true">
+      <rect x="6" y="67" width="328" height="56" rx="8" className="fig-shadow" filter="url(#vsqr-connect-shadow)" />
+      <rect x="3" y="59" width="334" height="58" rx="9" className="fig-glow fill-tier-current" fillOpacity="0.6" filter="url(#vsqr-connect-glow)" />
+    </g>
+    <rect x="3" y="60" width="334" height="56" rx="8" className="fill-card" />
+    <rect x="3" y="60" width="334" height="56" rx="8" fill="url(#vsqr-connect-body)" fillOpacity="0.26" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="connect-handles" />
+    <rect x="5" y="62" width="330" height="52" rx="6" className="fig-fx" fill="none" stroke="url(#vsqr-connect-rim)" />
+    <g aria-hidden="true" className="stroke-tier-current" strokeWidth="2" fill="none">
+      <path d="M15 88H27 M15 104H27" />
+      <circle cx="12" cy="88" r="3" /><circle cx="30" cy="88" r="3" />
+      <circle cx="12" cy="104" r="3" /><circle cx="30" cy="104" r="3" />
+    </g>
+    <g fill="currentColor" fontSize="13.5" style={{ fontSize: "min(13.5px, calc(11.5px * (340px / 100cqw)))" }}>
+      <text x="42" y="17" fontSize="1.09em" fontWeight="700">1 · BUILD (top-down)</text>
+      <text x="42" y="33">env creates cfg_agt, data_agt and vsqr</text>
+      <text x="42" y="49">the agents' sqr do not exist yet: copy nothing</text>
+      <text x="42" y="76" fontSize="1.09em" fontWeight="700">2 · CONNECT</text>
+      <text x="42" y="92" dx="0 0 0 0 0 0 0 0 0 0 0 0 0 0.59em">vsqr.cfg_sqr = cfg_agt.sqr</text>
+      <text x="42" y="108">vsqr.data_sqr = data_agt.sqr (references)</text>
+      <text x="42" y="139" fontSize="1.09em" fontWeight="700">3 · RUN</text>
+      <text x="42" y="155">vseq.start(env.vsqr): p_sequencer = env.vsqr</text>
+      <text x="42" y="171">body(): c.start(...) returns, then d.start(...)</text>
+      <text x="42" y="187">items go to agent sqrs; none pass through vsqr</text>
     </g>
   </svg>
 </VisualRecap>

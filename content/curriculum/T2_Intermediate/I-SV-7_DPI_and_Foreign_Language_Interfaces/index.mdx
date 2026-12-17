@@ -495,20 +495,70 @@ Calls behave as if arguments were copied (§35.6.1). The three directions at a g
 The last chunk usually has unused bits. Their contents are undetermined, and C must mask them, or sign-extend them for signed values, before using the chunk (H.7.7). Ranges are normalized first, so `logic [39:0]`, `logic [0:39]` and `logic [47:8]` all reach C as bits 39 down to 0 (H.7.6).
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 360 152" role="img" aria-label="logic [39:0] in C. Chunk v[0] holds value bits 31 to 0. Chunk v[1] holds value bits 39 to 32 in its low 8 bits; its upper 24 bits are unused and undetermined, so C masks them. aval and bval use the same layout." style={{ width: "100%", maxWidth: 420 }}>
-    <text x="8" y="16" fontSize="11" fill="currentColor">logic [39:0] v: two 32-bit chunks (aval and bval alike)</text>
-    <text x="8" y="50" fontSize="11" fill="currentColor">v[0]</text>
-    <rect x="48" y="32" width="300" height="28" rx="4" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="198" y="50" fontSize="11" textAnchor="middle" fill="currentColor">value bits 31:0</text>
-    <text x="8" y="96" fontSize="11" fill="currentColor">v[1]</text>
-    <rect x="48" y="78" width="225" height="28" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeDasharray="4 3" />
-    <text x="160" y="96" fontSize="10" textAnchor="middle" fill="currentColor">24 unused bits: undetermined</text>
-    <rect x="273" y="78" width="75" height="28" rx="4" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="310" y="96" fontSize="11" textAnchor="middle" fill="currentColor">bits 39:32</text>
-    <text x="48" y="124" fontSize="10" fill="currentColor">chunk bit 31</text>
-    <text x="348" y="124" fontSize="10" textAnchor="end" fill="currentColor">chunk bit 0</text>
-    <text x="8" y="146" fontSize="10" fill="currentColor">Mask before use: SV_GET_UNSIGNED_BITS(v[1].aval, 8)</text>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ padding: 0, containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 152" role="img" aria-label="logic [39:0] in C. Chunk v[0] holds value bits 31 to 0. Chunk v[1] holds value bits 39 to 32 in its low 8 bits; its upper 24 bits are unused and undetermined, so C masks them. aval and bval use the same layout."
+        preserveAspectRatio="none" fill="currentColor" textAnchor="middle" dominantBaseline="central" fontSize="12.5"
+        className="block w-full text-foreground tabular-nums max-[350px]:text-[11.25px] [--chunk-height:150px] sm:[--chunk-height:176px] [&_rect]:[vector-effect:non-scaling-stroke] [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(360/152*var(--chunk-height)/100cqw))]"
+        style={{ height: "var(--chunk-height)" }}>
+        <defs>
+          <linearGradient id="dpi-word-value" x2="0" y2="1" className="fig-grad-rest text-fig-indigo-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="dpi-word-unused" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="dpi-word-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="dpi-word-shadow" filterUnits="userSpaceOnUse" x="25" y="18" width="340" height="100"><feGaussianBlur stdDeviation="2 2.8" /></filter>
+          <filter id="dpi-word-glow" filterUnits="userSpaceOnUse" x="25" y="55" width="264" height="61"><feGaussianBlur stdDeviation="3 4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#dpi-word-shadow)" aria-hidden="true">
+          <rect x="41" y="33" width="310" height="29" rx="5" />
+          <rect x="41" y="78" width="230.5" height="29" rx="5" />
+          <rect x="276.5" y="74" width="74.5" height="29" rx="5" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#dpi-word-glow)" aria-hidden="true">
+          <rect x="39" y="70" width="234.5" height="31" rx="6" className="fill-fig-generic" />
+        </g>
+        <g className="fill-card">
+          <rect x="40" y="30" width="312" height="29" rx="5" />
+          <rect x="40" y="71" width="232.5" height="29" rx="5" />
+          <rect x="275.5" y="71" width="76.5" height="29" rx="5" />
+        </g>
+        <g fill="url(#dpi-word-value)" className="stroke-fig-indigo" strokeWidth="1.5">
+          <rect x="40" y="30" width="312" height="29" rx="5" />
+          <rect x="275.5" y="71" width="76.5" height="29" rx="5" />
+        </g>
+        <rect x="40" y="71" width="232.5" height="29" rx="5" data-fig-focus="unused-bits"
+          fill="url(#dpi-word-unused)" className="stroke-foreground" strokeWidth="2.5" strokeDasharray="7 4" />
+        <g className="fig-fx" fill="none" stroke="url(#dpi-word-rim)" aria-hidden="true">
+          <rect x="41" y="31.5" width="310" height="26" rx="4" />
+          <rect x="41.5" y="73" width="229.5" height="25" rx="4" />
+          <rect x="276.5" y="72.5" width="74.5" height="26" rx="4" />
+        </g>
+        <g className="fig-fx stroke-fig-generic" fill="none" aria-hidden="true">
+          <path d="M40 105v6 M118 105v6 M196 105v6 M274 105v6 M352 105v6" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path d="M49.75 105v3 M59.5 105v3 M69.25 105v3 M79 105v4 M88.75 105v3 M98.5 105v3 M108.25 105v3
+            M127.75 105v3 M137.5 105v3 M147.25 105v3 M157 105v4 M166.75 105v3 M176.5 105v3 M186.25 105v3
+            M205.75 105v3 M215.5 105v3 M225.25 105v3 M235 105v4 M244.75 105v3 M254.5 105v3 M264.25 105v3
+            M283.75 105v3 M293.5 105v3 M303.25 105v3 M313 105v4 M322.75 105v3 M332.5 105v3 M342.25 105v3" vectorEffect="non-scaling-stroke" />
+        </g>
+        <text x="180" y="14.5" fontWeight="600">logic [39:0] v: two 32-bit chunks (aval and bval alike)</text>
+        <text x="20" y="44.5" className="font-mono" fontWeight="600">v[0]</text>
+        <text x="196" y="44.5" className="fill-fig-indigo-text" fontWeight="600">value bits 31:0</text>
+        <text x="20" y="85.5" className="font-mono" fontWeight="600">v[1]</text>
+        <text x="156.25" y="85.5" fontWeight="700">24 unused bits: undetermined</text>
+        <text x="313.75" y="85.5" className="fill-fig-indigo-text" fontWeight="600">bits 39:32</text>
+        <g className="fill-muted-foreground" fontSize="11.6">
+          <text x="40" y="120" textAnchor="start" style={{ transformOrigin: "left center" }}>chunk bit 31</text>
+          <text x="352" y="120" textAnchor="end" style={{ transformOrigin: "right center" }}>chunk bit 0</text>
+        </g>
+        <text x="180" y="140" fontSize="11.5" fontWeight="500" className="tracking-tight min-[380px]:font-mono">Mask before use: SV_GET_UNSIGNED_BITS(v[1].aval, 8)</text>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">{"The canonical form of logic [39:0] (H.7.7). The dashed part of v[1] holds no data: mask it in both aval and bval before you compare or combine values."}</figcaption>
 </figure>
 
@@ -864,20 +914,61 @@ export "DPI-C" task sv_send_word;`}
   mistake="Writing the C prototype from memory (int for a logic vector, long for longint), or calling an export from an import that is not context. Both compile; the symptom is a wrong value or a crash at run time."
   inTestbench="C reference models called from checkers and scoreboards (pure or plain imports), firmware models that drive the bus through exported tasks (context import tasks), and the register backdoor of uvm-core (context imports in uvm_hdl.svh)."
 >
-  <svg viewBox="0 0 320 150" role="img" aria-label="SystemVerilog on the left and C on the right. An import call goes from SystemVerilog to C and the caller waits. An export call goes from C back to SystemVerilog. Time can move only on the SystemVerilog side; inside C it stands still." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="8" y="10" width="120" height="110" rx="8" fill="rgba(245,158,11,0.10)" stroke="rgb(245,158,11)" />
-    <text x="18" y="28" fontSize="11" fill="currentColor">SystemVerilog</text>
-    <rect x="192" y="10" width="120" height="110" rx="8" fill="rgba(139,92,246,0.10)" stroke="rgb(139,92,246)" />
-    <text x="202" y="28" fontSize="11" fill="currentColor">C, via svdpi.h</text>
-    <line x1="128" y1="56" x2="186" y2="56" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M186,51 L192,56 L186,61 Z" fill="currentColor" />
-    <text x="160" y="48" fontSize="9" textAnchor="middle" fill="currentColor">import call</text>
-    <line x1="192" y1="88" x2="134" y2="88" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 3" />
-    <path d="M134,83 L128,88 L134,93 Z" fill="currentColor" />
-    <text x="160" y="80" fontSize="9" textAnchor="middle" fill="currentColor">export call</text>
-    <text x="18" y="110" fontSize="10" fill="currentColor">time can move here</text>
-    <text x="202" y="110" fontSize="10" fill="currentColor">time stands still</text>
-    <text x="8" y="142" fontSize="10" fill="currentColor">The caller always waits until the callee returns.</text>
+  <svg viewBox="0 0 320 150" role="img" aria-label="SystemVerilog on the left and C on the right. An import call goes from SystemVerilog to C and the caller waits. An export call goes from C back to SystemVerilog. Time can move only on the SystemVerilog side; inside C it stands still."
+    className="block h-auto w-full text-foreground" style={{ maxWidth: 360, containerType: "inline-size", aspectRatio: "320 / 150" }}>
+    <defs>
+      <linearGradient id="dpi-recap-body" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="dpi-recap-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="dpi-recap-shadow" filterUnits="userSpaceOnUse" x="-8" y="-8" width="336" height="140"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="dpi-recap-glow" filterUnits="userSpaceOnUse" x="34" y="25" width="62" height="62"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#dpi-recap-shadow)" aria-hidden="true">
+      <rect x="12" y="8" width="106" height="82" rx="10" />
+      <rect x="202" y="8" width="106" height="82" rx="10" />
+    </g>
+    <g className="fill-card">
+      <rect x="11" y="5" width="108" height="82" rx="10" />
+      <rect x="201" y="5" width="108" height="82" rx="10" />
+    </g>
+    <g fill="url(#dpi-recap-body)" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="11" y="5" width="108" height="82" rx="10" />
+      <rect x="201" y="5" width="108" height="82" rx="10" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#dpi-recap-rim)" aria-hidden="true">
+      <rect x="12.3" y="6.3" width="105.4" height="79.4" rx="8.7" />
+      <rect x="202.3" y="6.3" width="105.4" height="79.4" rx="8.7" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#dpi-recap-glow)" aria-hidden="true">
+      <circle cx="65" cy="56" r="19" className="fill-tier-current" fillOpacity="0.6" />
+    </g>
+    <circle cx="65" cy="56" r="16" className="fill-card stroke-tier-current" strokeWidth="2.5" data-fig-focus="systemverilog-time" />
+    <path d="M65 45v2 M76 56h-2 M65 67v-2 M54 56h2" className="stroke-fig-generic" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M65 49v7l6 4" fill="none" className="stroke-foreground" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="255" cy="56" r="16" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <path d="M251.5 49v14 M258.5 49v14" className="stroke-foreground" strokeWidth="3.5" />
+    <path d="M120 38H200 M200 73H120" className="fig-fx fig-trace stroke-fig-generic" strokeWidth="6" />
+    <path d="M119 38H192" className="stroke-foreground" strokeWidth="2" />
+    <path d="M201 73H128" className="stroke-foreground" strokeWidth="2" strokeDasharray="6 4" />
+    <path d="M192 32.5L201 38l-9 5.5Z" className="fig-solid fill-foreground" />
+    <path d="M128 67.5L119 73l9 5.5Z" className="fig-solid fill-foreground" />
+    <path d="M11 120H309" className="fig-fx stroke-fig-generic" strokeOpacity="0.45" />
+    <g fill="currentColor" textAnchor="middle" fontSize="13" style={{ fontSize: "min(13.6px, calc(11.65px * (320px / 100cqw)))" }}>
+      <g fontSize="1.08em" fontWeight="650">
+        <text x="65" y="25">SystemVerilog</text>
+        <text x="255" y="25">C, via svdpi.h</text>
+      </g>
+      <g fontWeight="600">
+        <text x="160" y="28">import call</text>
+        <text x="160" y="63">export call</text>
+      </g>
+      <text x="65" y="107">time can move here</text>
+      <text x="255" y="107">time stands still</text>
+      <text x="160" y="141" fontWeight="500">The caller always waits until the callee returns.</text>
+    </g>
   </svg>
 </VisualRecap>
 

@@ -40,6 +40,17 @@ const outcomeText: Record<CbOutcome, string> = {
   "null-access": "Simulation stops with a null-object error during build",
 };
 
+const well =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+const focal =
+  "border-fig-generic shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+const success =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
+const fault =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+const activeCall =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+
 function outcomeOptions(r: CbResult): PredictionOption[] {
   const o = r.outcome;
   const byName = r.config.target === "by-name";
@@ -75,7 +86,7 @@ function outcomeOptions(r: CbResult): PredictionOption[] {
 export function callbackTopologyDiagram(result: CbResult): { nodes: DiagramNode[]; edges: DiagramEdge[] } {
   const corrupted = (d: string) => result.runs.some((r) => r.driver === d && r.corrupted);
   const q = (d: string) => result.queues.find((x) => x.driver === d)!;
-  const drvNode = (d: string, x: number): DiagramNode => {
+  const drvNode = (d: string, y: number): DiagramNode => {
     const intended = d === DRIVERS[0];
     const c = corrupted(d);
     return {
@@ -83,23 +94,25 @@ export function callbackTopologyDiagram(result: CbResult): { nodes: DiagramNode[
       label: "drv",
       sublabel: q(d).queue.length ? q(d).queue.join(" → ") : "no callbacks",
       kind: "driver",
-      x,
-      y: 104,
+      x: 46,
+      y,
       w: 150,
       h: 56,
       badge: q(d).source === "instance" ? "own queue" : "type-wide",
       state: result.outcome === "null-access" ? "dim" : c ? (intended ? "ok" : "error") : "normal",
     };
   };
+  // Give each agent its own row. The request label needs a clear gap
+  // between the driver and sequencer, including in the narrow build view.
   const nodes: DiagramNode[] = [
-    { id: "test", label: "uvm_test_top (err_test)", kind: "test", x: 6, y: 6, w: 628, h: 208, container: true },
-    { id: "env", label: "env", kind: "env", x: 20, y: 32, w: 600, h: 170, container: true },
-    { id: "agt0", label: "agt0", kind: "agent", x: 34, y: 62, w: 280, h: 126, container: true },
-    { id: "agt1", label: "agt1", kind: "agent", x: 326, y: 62, w: 280, h: 126, container: true },
-    drvNode(DRIVERS[0], 50),
-    drvNode(DRIVERS[1], 342),
-    { id: "sqr0", label: "sqr", kind: "sequencer", x: 214, y: 104, w: 84, h: 56 },
-    { id: "sqr1", label: "sqr", kind: "sequencer", x: 506, y: 104, w: 84, h: 56 },
+    { id: "test", label: "uvm_test_top (err_test)", kind: "test", x: 6, y: 6, w: 372, h: 300, container: true },
+    { id: "env", label: "env", kind: "env", x: 20, y: 34, w: 344, h: 260, container: true },
+    { id: "agt0", label: "agt0", kind: "agent", x: 34, y: 62, w: 316, h: 104, container: true },
+    { id: "agt1", label: "agt1", kind: "agent", x: 34, y: 178, w: 316, h: 104, container: true },
+    drvNode(DRIVERS[0], 94),
+    drvNode(DRIVERS[1], 210),
+    { id: "sqr0", label: "sqr", kind: "sequencer", x: 270, y: 94, w: 68, h: 56 },
+    { id: "sqr1", label: "sqr", kind: "sequencer", x: 270, y: 210, w: 68, h: 56 },
   ];
   const edges: DiagramEdge[] = [
     { id: "e0", from: "sqr0", to: DRIVERS[0], style: "data", label: "req" },
@@ -114,9 +127,9 @@ function CallbackTopology({ result }: { result: CbResult }) {
   return (
     <BlockDiagram
       title={`Component tree after build. agt0.drv queue: ${q(DRIVERS[0]).queue.join(", ") || "empty"} (${q(DRIVERS[0]).source}). agt1.drv queue: ${q(DRIVERS[1]).queue.join(", ") || "empty"} (${q(DRIVERS[1]).source}).`}
-      width={640}
+      width={384}
       minWidth={480}
-      height={220}
+      height={312}
       nodes={nodes}
       edges={edges}
     />
@@ -126,16 +139,16 @@ function CallbackTopology({ result }: { result: CbResult }) {
 function QueuesPanel({ result }: { result: CbResult }) {
   const s = result.finalState;
   return (
-    <div className="rounded-xl border border-border bg-card p-3 text-xs">
+    <div className={cn("rounded-xl border p-2 text-xs", well)}>
       <p className="mb-2 text-label text-muted-foreground">Callback queues for (my_driver, drv_cb)</p>
-      <dl className="space-y-1.5">
+      <dl className="space-y-1.5 [&_dd]:rounded-md [&_dd]:bg-card">
         <div className="flex flex-wrap gap-2">
-          <dt className="min-w-[8rem] font-mono text-foreground">type-wide (*)</dt>
+          <dt className="min-w-[8rem] font-mono font-semibold text-fig-amber-text">type-wide (*)</dt>
           <dd className="font-mono text-foreground">{s.typeWide.length ? s.typeWide.join(" → ") : "empty"}</dd>
         </div>
         {DRIVERS.map((d) => (
           <div key={d} className="flex flex-wrap gap-2">
-            <dt className="min-w-[8rem] font-mono text-foreground">{shortPath(d)}</dt>
+            <dt className="min-w-[8rem] font-mono font-semibold text-fig-amber-text">{shortPath(d)}</dt>
             <dd className="text-foreground">
               {s.instance[d] ? (
                 <span className="font-mono">{s.instance[d].join(" → ") || "empty"}</span>
@@ -152,27 +165,29 @@ function QueuesPanel({ result }: { result: CbResult }) {
 
 function ElaborationTimeline({ result }: { result: CbResult }) {
   return (
-    <ol className="space-y-1.5 text-sm" aria-label="Elaboration order">
+    <ol className={cn("space-y-1.5 rounded-xl p-1 text-sm", well)} aria-label="Elaboration order">
       {result.timeline.map((s, i) => (
         <li
           key={i}
+          data-fig-focus={s.isAdd ? "registration" : undefined}
           className={cn(
-            "rounded-lg border px-3 py-2",
-            s.isAdd ? (s.message?.severity === "fatal" ? "border-rose-500/60 bg-rose-500/10" : s.message?.severity === "warning" ? "border-amber-500/60 bg-amber-500/10" : "border-cyan-500/60 bg-cyan-500/10") : "border-border/60",
+            "relative rounded-lg border px-2 py-1.5 before:absolute before:bottom-full before:left-4 before:h-2 before:border-l-2 before:border-muted-foreground first:before:hidden",
+            s.isAdd ? focal : "border-border bg-card",
+            s.isAdd && (s.message?.severity === "fatal" ? fault : activeCall),
           )}
         >
-          <p className="text-label text-muted-foreground">
+          <p className="text-label font-semibold text-foreground">
             {i + 1}. {s.phase} · {s.scope}
             {s.isAdd ? " · ▶ your add()" : ""}
           </p>
-          <code className="block whitespace-pre-wrap break-words font-mono text-[12px] text-foreground [font-variant-ligatures:none]">{s.text}</code>
+          <code className="block whitespace-pre-wrap break-words rounded bg-code-surface px-1 font-mono text-[12px] text-code-foreground [font-variant-ligatures:none]">{s.text}</code>
           {s.message ? (
-            <p className={cn("mt-1 text-xs", s.message.severity === "fatal" ? "text-rose-700 dark:text-rose-300" : s.message.severity === "warning" ? "text-amber-800 dark:text-amber-200" : "text-foreground/80")}>
+            <p className={cn("mt-1 text-xs text-foreground", s.message.severity === "fatal" && "font-semibold")}>
               {s.message.severity === "warning" ? `UVM_WARNING [${s.message.id}] ` : s.message.severity === "fatal" ? "Fatal: " : ""}
               {s.message.text}
             </p>
           ) : null}
-          <p className="mt-1 text-xs text-muted-foreground">exists now: {s.exists.join(", ") || "only the test"}</p>
+          <p className="mt-1 text-xs text-foreground/90">exists now: {s.exists.join(", ") || "only the test"}</p>
         </li>
       ))}
     </ol>
@@ -180,11 +195,11 @@ function ElaborationTimeline({ result }: { result: CbResult }) {
 }
 
 function RunTable({ result }: { result: CbResult }) {
-  if (result.outcome === "null-access") return <p className="text-sm text-rose-700 dark:text-rose-300">No packets are sent: the simulation stopped during build_phase.</p>;
+  if (result.outcome === "null-access") return <p className="text-sm text-fig-rose-text">No packets are sent: the simulation stopped during build_phase.</p>;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[300px] border-collapse text-xs">
-        <caption className="mb-1 text-left text-xs text-muted-foreground">pre_send hooks per packet, in the order `uvm_do_callbacks runs them</caption>
+    <div className={cn("overflow-x-auto rounded-xl", well)}>
+      <table className="w-full min-w-[300px] border-collapse text-xs [&_tbody_tr:nth-child(odd)]:bg-card">
+        <caption className="mb-1 text-left text-xs text-foreground">pre_send hooks per packet, in the order `uvm_do_callbacks runs them</caption>
         <thead>
           <tr>
             {["Driver", "Packet", "Callbacks run", "CRC sent"].map((h) => (
@@ -204,7 +219,7 @@ function RunTable({ result }: { result: CbResult }) {
                 #{r.packet} at {r.t} ns
               </td>
               <td className="border-b border-border/60 p-1.5 font-mono [font-variant-ligatures:none]">{r.executed.length ? r.executed.map((e) => `${e.cb}: ${e.effect}`).join("; ") : "none"}</td>
-              <td className={cn("border-b border-border/60 p-1.5 font-mono", r.corrupted ? "font-semibold text-rose-700 dark:text-rose-300" : "text-foreground")}>
+              <td className={cn("border-b border-border/60 p-1.5 font-mono", r.corrupted ? "font-semibold text-fig-rose-text" : "text-fig-emerald-text")}>
                 {r.corrupted ? "✕ " : "✓ "}0x{r.crcOut.toString(16).toUpperCase().padStart(2, "0")}
                 {r.corrupted ? " (corrupted)" : ""}
               </td>
@@ -257,6 +272,7 @@ function CallbackExplorer() {
 
   return (
     <VisualFrame
+      className="fig-panel grid min-h-[1705px] grid-cols-1 content-start has-[[aria-live]]:min-h-0 sm:min-h-[1133px] sm:space-y-2 sm:p-2 md:p-2 lg:min-h-[1128px] xl:min-h-[1089px]"
       label="Callback registration timing experiment"
       eyebrow="Experiment"
       title="When does add() see your driver?"
@@ -264,7 +280,7 @@ function CallbackExplorer() {
       fidelity="model"
       assumptions={CALLBACK_MODEL_ASSUMPTIONS}
     >
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
+      <div className={cn("grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-2 rounded-xl border px-1.5 py-1", well)}>
         <div>
           <p className="mb-1 text-xs font-semibold text-foreground">Where the add() runs</p>
           <SegmentedControl<CbLocation>
@@ -294,7 +310,7 @@ function CallbackExplorer() {
           type="button"
           aria-expanded={advanced}
           onClick={() => setAdvanced((a) => !a)}
-          className="text-xs font-medium text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block text-xs font-medium text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {advanced ? "Hide advanced: order and callback_mode" : "Show advanced: order and callback_mode"}
         </button>
@@ -327,7 +343,7 @@ function CallbackExplorer() {
               />
             </div>
             <label className="flex min-h-10 items-center gap-2 text-xs text-foreground">
-              <input type="checkbox" checked={config.disableAt20ns} onChange={(e) => set("disableAt20ns", e.target.checked)} className="size-5 shrink-0 accent-cyan-500" />
+              <input type="checkbox" checked={config.disableAt20ns} onChange={(e) => set("disableAt20ns", e.target.checked)} className="size-5 shrink-0 accent-primary" />
               err_cb.callback_mode(0) at 20 ns
             </label>
           </div>
@@ -340,13 +356,10 @@ function CallbackExplorer() {
         <div className="space-y-4">
           <div
             aria-live="polite"
-            className={cn(
-              "rounded-xl border p-3 text-sm",
-              result.outcome === "only-agt0" ? "border-emerald-500/50 bg-emerald-500/10" : "border-rose-500/50 bg-rose-500/10",
-            )}
+            className="rounded-xl border border-border bg-card p-3 text-sm"
           >
             <p className="font-semibold text-foreground">
-              <span aria-hidden className="mr-1.5">
+              <span aria-hidden className={cn("mr-1.5", result.outcome === "only-agt0" ? "text-fig-emerald-text" : "text-fig-rose-text")}>
                 {result.outcome === "only-agt0" ? "✓" : "✕"}
               </span>
               {result.summary}
@@ -359,7 +372,7 @@ function CallbackExplorer() {
               <ElaborationTimeline result={result} />
             </div>
             <div className="min-w-0 space-y-3">
-              <CallbackTopology result={result} />
+              <div className="rounded-2xl bg-card"><CallbackTopology result={result} /></div>
               <QueuesPanel result={result} />
             </div>
           </div>
@@ -458,6 +471,7 @@ function CallbackDebugChallenge() {
 
   return (
     <VisualFrame
+      className="fig-panel grid min-h-[1489px] grid-cols-1 content-start space-y-3 has-[[aria-live]]:min-h-0 sm:min-h-[977px] sm:space-y-1 sm:p-1 md:p-1"
       label="Callback debugging challenge"
       eyebrow="Debug it"
       title="The error test that breaks the wrong driver"
@@ -476,7 +490,7 @@ function CallbackDebugChallenge() {
           .join("\n")}
       </pre>
       <div>
-        <p className="mb-2 text-sm font-semibold text-foreground">Step 1: select the line that makes agt1 corrupt its packets</p>
+        <p className={cn("mb-1 rounded-t-lg px-2 py-0.5 text-sm font-semibold text-foreground", well)}>Step 1: select the line that makes agt1 corrupt its packets</p>
         <CodeTrace
           label="my_env and my_driver"
           lines={visible}
@@ -489,8 +503,8 @@ function CallbackDebugChallenge() {
                 aria-label={`Suspect line: ${line.text.trim()}`}
                 onClick={() => setSuspect(line.key as string)}
                 className={cn(
-                  "min-h-7 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
-                  suspect === line.key ? "border-amber-400 bg-amber-400/20 text-amber-100" : "border-slate-500 text-slate-300 hover:bg-white/10",
+                  "min-h-7 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground",
+                  suspect === line.key ? "border-primary bg-primary text-primary-foreground" : "border-code-muted text-code-foreground hover:bg-code-foreground/10",
                 )}
               >
                 {suspect === line.key ? "suspected" : "suspect"}
@@ -499,7 +513,15 @@ function CallbackDebugChallenge() {
           }
         />
         {chosen ? (
-          <p aria-live="polite" className={cn("mt-2 text-sm", found ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+          <p
+            aria-live="polite"
+            data-fig-focus={found && fix ? undefined : "suspect-feedback"}
+            className={cn(
+              "mt-2 rounded-lg border px-1 text-sm",
+              found && fix ? "border-border bg-card" : focal,
+              !(found && fix) && (found ? success : fault),
+            )}
+          >
             <strong>{found ? "Found it. " : "Not this one. "}</strong>
             {chosen.feedback}
           </p>
@@ -520,8 +542,8 @@ function CallbackDebugChallenge() {
           <legend className="mb-2 text-sm font-semibold text-foreground">Step 2: choose a fix; the model rebuilds the tree and runs both drivers</legend>
           <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
             {cbFixes.map((f) => (
-              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
-                <input type="radio" name="cb-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+              <label key={f.id} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fixId === f.id ? "border-primary bg-primary/10" : "border-border/70")}>
+                <input type="radio" name="cb-fix" checked={fixId === f.id} onChange={() => setFixId(f.id)} className="size-5 shrink-0 mt-px accent-primary" />
                 <span className="font-mono text-[12.5px] [font-variant-ligatures:none]">{f.label}</span>
               </label>
             ))}
@@ -529,7 +551,8 @@ function CallbackDebugChallenge() {
           {fix && fixResult ? (
             <div
               aria-live="polite"
-              className={cn("mt-3 space-y-1 rounded-xl border p-3 text-sm", fixResult.outcome === "only-agt0" ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10")}
+              data-fig-focus="fix-outcome"
+              className={cn("mt-3 space-y-1 rounded-xl border p-2 text-sm", focal, fixResult.outcome === "only-agt0" ? success : fault)}
             >
               <p className="font-semibold text-foreground">Model: {fixResult.summary}</p>
               <p className="text-foreground/90">

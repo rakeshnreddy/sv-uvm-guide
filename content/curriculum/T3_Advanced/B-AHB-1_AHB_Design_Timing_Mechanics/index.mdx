@@ -391,79 +391,148 @@ A wrapping burst does not have to start at the start of its block; that is what 
 This matches the specification's Figure 3-10: 0x34, 0x38, 0x3C, 0x20, 0x24, 0x28, 0x2C, 0x30. A WRAP4 of words from 0x34 uses a 16-byte block instead and gives 0x34, 0x38, 0x3C, 0x30 (§3.5). An INCR8 of halfwords from 0x34 never wraps: 0x34, 0x36, …, 0x40, 0x42 (Figure 3-11).
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 352 232" role="img" aria-labelledby="ahb1-wrap-title ahb1-wrap-desc" style={{ width: "100%", maxWidth: 560, height: "auto" }}>
-  <title id="ahb1-wrap-title">WRAP8 and WRAP4 of words from 0x34, drawn on an address ruler</title>
-  <desc id="ahb1-wrap-desc">Two rulers of word addresses 0x20 to 0x3C. Top: WRAP8, whose block is all eight words 0x20 to 0x3F; the beats are 0x34, 0x38, 0x3C, then wrap to 0x20, then 0x24, 0x28, 0x2C, 0x30. Bottom: WRAP4, whose block is only 0x30 to 0x3F; the beats are 0x34, 0x38, 0x3C, then wrap to 0x30; 0x20 to 0x2C are outside its block.</desc>
-  <defs>
-    <marker id="ahb1-wrap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
-    </marker>
-  </defs>
-  <g fill="currentColor" fontSize="11" fontWeight="600">
-    <text x="16" y="14">WRAP8 of words from 0x34: block 0x20 to 0x3F</text>
-    <text x="16" y="130">WRAP4 of words from 0x34: block 0x30 to 0x3F</text>
-  </g>
-  <g fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.2">
-    <rect x="18" y="22" width="36" height="30" rx="3" />
-    <rect x="58" y="22" width="36" height="30" rx="3" />
-    <rect x="98" y="22" width="36" height="30" rx="3" />
-    <rect x="138" y="22" width="36" height="30" rx="3" />
-    <rect x="178" y="22" width="36" height="30" rx="3" />
-    <rect x="218" y="22" width="36" height="30" rx="3" />
-    <rect x="258" y="22" width="36" height="30" rx="3" />
-    <rect x="298" y="22" width="36" height="30" rx="3" />
-    <rect x="178" y="138" width="36" height="30" rx="3" />
-    <rect x="218" y="138" width="36" height="30" rx="3" />
-    <rect x="258" y="138" width="36" height="30" rx="3" />
-    <rect x="298" y="138" width="36" height="30" rx="3" />
-  </g>
-  <g fill="none" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1" strokeDasharray="3 3">
-    <rect x="18" y="138" width="36" height="30" rx="3" />
-    <rect x="58" y="138" width="36" height="30" rx="3" />
-    <rect x="98" y="138" width="36" height="30" rx="3" />
-    <rect x="138" y="138" width="36" height="30" rx="3" />
-  </g>
-  <g fill="currentColor" fontSize="12" fontWeight="600" textAnchor="middle">
-    <text x="36" y="42">3</text>
-    <text x="76" y="42">4</text>
-    <text x="116" y="42">5</text>
-    <text x="156" y="42">6</text>
-    <text x="196" y="42">7</text>
-    <text x="236" y="42">0</text>
-    <text x="276" y="42">1</text>
-    <text x="316" y="42">2</text>
-    <text x="196" y="158">3</text>
-    <text x="236" y="158">0</text>
-    <text x="276" y="158">1</text>
-    <text x="316" y="158">2</text>
-  </g>
-  <g fill="currentColor" fontSize="10" textAnchor="middle">
-    <text x="36" y="66">0x20</text>
-    <text x="76" y="66">0x24</text>
-    <text x="116" y="66">0x28</text>
-    <text x="156" y="66">0x2C</text>
-    <text x="196" y="66">0x30</text>
-    <text x="236" y="66">0x34</text>
-    <text x="276" y="66">0x38</text>
-    <text x="316" y="66">0x3C</text>
-    <text x="36" y="182">0x20</text>
-    <text x="76" y="182">0x24</text>
-    <text x="116" y="182">0x28</text>
-    <text x="156" y="182">0x2C</text>
-    <text x="196" y="182">0x30</text>
-    <text x="236" y="182">0x34</text>
-    <text x="276" y="182">0x38</text>
-    <text x="316" y="182">0x3C</text>
-    <text x="176" y="106">after 0x3C, beat 3 wraps to the base 0x20</text>
-    <text x="344" y="222" textAnchor="end">after 0x3C, beat 3 wraps to 0x30</text>
-    <text x="8" y="204" textAnchor="start" fillOpacity="0.7">dashed: outside the block</text>
-  </g>
-  <g fill="none" stroke="currentColor" strokeWidth="1.4" markerEnd="url(#ahb1-wrap-arrow)">
-    <path d="M316,72 Q176,100 40,73" />
-    <path d="M316,188 Q256,210 200,189" />
-  </g>
-</svg>
-<figcaption className="mt-2 text-sm text-muted-foreground">Each box is one word address; the number in a box is its beat order (0 is the first beat). The shaded boxes are the burst's block (dashed boxes are outside it), beats × size bytes, aligned to its own size: 8 × 4 = 32 bytes for WRAP8, 4 × 4 = 16 bytes for WRAP4. Both bursts start at 0x34, but only WRAP4 wraps at 0x30 (IHI0033B.b §3.5, Figure 3-10).</figcaption>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-titlebar" aria-hidden="true" data-fig-title style={{ paddingBlock: "0.25rem", lineHeight: "18px" }}><span>WRAP8 and WRAP4 of words from 0x34, drawn on an address ruler</span></div>
+    <div className="fig-stage" style={{ containerType: "inline-size", paddingBlock: 4 }}>
+      <svg viewBox="0 0 352 232" role="img" aria-labelledby="ahb1-wrap-title ahb1-wrap-desc" preserveAspectRatio="none"
+        className="block w-full [--ruler-height:183px] sm:[--ruler-height:330px] h-[var(--ruler-height)] text-foreground text-[min(19px,5.46cqw)] sm:text-[min(16.5px,3cqw)] [&_text]:[font-size:inherit] [&_text]:[font-weight:inherit] [&_rect]:[vector-effect:non-scaling-stroke] [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(352*var(--ruler-height)/232/100cqw))]"
+        textAnchor="middle" fill="currentColor" fontWeight="500">
+        <title id="ahb1-wrap-title">WRAP8 and WRAP4 of words from 0x34, drawn on an address ruler</title>
+        <desc id="ahb1-wrap-desc">Two rulers of word addresses 0x20 to 0x3C. Top: WRAP8, whose block is all eight words 0x20 to 0x3F; the beats are 0x34, 0x38, 0x3C, then wrap to 0x20, then 0x24, 0x28, 0x2C, 0x30. Bottom: WRAP4, whose block is only 0x30 to 0x3F; the beats are 0x34, 0x38, 0x3C, then wrap to 0x30; 0x20 to 0x2C are outside its block.</desc>
+        <defs>
+          <linearGradient id="ahb1-wrap-word" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="ahb1-wrap-base" x2="0" y2="1" className="text-fig-indigo-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="ahb1-wrap-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="ahb1-wrap-shadow" filterUnits="userSpaceOnUse" x="-8" y="10" width="368" height="174">
+            <feGaussianBlur stdDeviation="2.25" />
+          </filter>
+          <filter id="ahb1-wrap-glow" filterUnits="userSpaceOnUse" x="-10" y="4" width="244" height="184">
+            <feGaussianBlur stdDeviation="4" />
+          </filter>
+        </defs>
+        <g fontWeight="600">
+          <text x="176" y="16">WRAP8 of words from 0x34: block 0x20 to 0x3F</text>
+          <text x="176" y="136">WRAP4 of words from 0x34: block 0x30 to 0x3F</text>
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ahb1-wrap-shadow)" aria-hidden="true">
+          <rect x="50.5" y="26" width="36" height="27" rx="4" />
+          <rect x="93.5" y="26" width="36" height="27" rx="4" />
+          <rect x="136.5" y="26" width="36" height="27" rx="4" />
+          <rect x="179.5" y="26" width="36" height="27" rx="4" />
+          <rect x="222.5" y="26" width="36" height="27" rx="4" />
+          <rect x="265.5" y="26" width="36" height="27" rx="4" />
+          <rect x="308.5" y="26" width="36" height="27" rx="4" />
+          <rect x="222.5" y="146" width="36" height="27" rx="4" />
+          <rect x="265.5" y="146" width="36" height="27" rx="4" />
+          <rect x="308.5" y="146" width="36" height="27" rx="4" />
+          <rect x="7.5" y="28" width="36" height="27" rx="4" />
+          <rect x="179.5" y="148" width="36" height="27" rx="4" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow fill-fig-indigo" filter="url(#ahb1-wrap-glow)" aria-hidden="true">
+          <rect x="6.5" y="21" width="38" height="27" rx="4" />
+          <rect x="178.5" y="141" width="38" height="27" rx="4" />
+        </g>
+        <g className="fill-card">
+          <rect x="6.5" y="21" width="38" height="27" rx="4" />
+          <rect x="49.5" y="23" width="38" height="27" rx="4" />
+          <rect x="92.5" y="23" width="38" height="27" rx="4" />
+          <rect x="135.5" y="23" width="38" height="27" rx="4" />
+          <rect x="178.5" y="23" width="38" height="27" rx="4" />
+          <rect x="221.5" y="23" width="38" height="27" rx="4" />
+          <rect x="264.5" y="23" width="38" height="27" rx="4" />
+          <rect x="307.5" y="23" width="38" height="27" rx="4" />
+          <rect x="178.5" y="141" width="38" height="27" rx="4" />
+          <rect x="221.5" y="143" width="38" height="27" rx="4" />
+          <rect x="264.5" y="143" width="38" height="27" rx="4" />
+          <rect x="307.5" y="143" width="38" height="27" rx="4" />
+        </g>
+        <g fill="url(#ahb1-wrap-word)" className="stroke-fig-indigo" strokeWidth="1.5">
+          <rect x="49.5" y="23" width="38" height="27" rx="4" />
+          <rect x="92.5" y="23" width="38" height="27" rx="4" />
+          <rect x="135.5" y="23" width="38" height="27" rx="4" />
+          <rect x="178.5" y="23" width="38" height="27" rx="4" />
+          <rect x="221.5" y="23" width="38" height="27" rx="4" />
+          <rect x="264.5" y="23" width="38" height="27" rx="4" />
+          <rect x="307.5" y="23" width="38" height="27" rx="4" />
+          <rect x="221.5" y="143" width="38" height="27" rx="4" />
+          <rect x="264.5" y="143" width="38" height="27" rx="4" />
+          <rect x="307.5" y="143" width="38" height="27" rx="4" />
+          <g data-fig-focus="beat-3-wrap-destinations" fill="url(#ahb1-wrap-base)" strokeWidth="3">
+            <rect x="6.5" y="21" width="38" height="27" rx="4" />
+            <rect x="178.5" y="141" width="38" height="27" rx="4" />
+          </g>
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#ahb1-wrap-rim)" aria-hidden="true">
+          <rect x="51" y="24.5" width="35" height="24" rx="3" />
+          <rect x="94" y="24.5" width="35" height="24" rx="3" />
+          <rect x="137" y="24.5" width="35" height="24" rx="3" />
+          <rect x="180" y="24.5" width="35" height="24" rx="3" />
+          <rect x="223" y="24.5" width="35" height="24" rx="3" />
+          <rect x="266" y="24.5" width="35" height="24" rx="3" />
+          <rect x="309" y="24.5" width="35" height="24" rx="3" />
+          <rect x="223" y="144.5" width="35" height="24" rx="3" />
+          <rect x="266" y="144.5" width="35" height="24" rx="3" />
+          <rect x="309" y="144.5" width="35" height="24" rx="3" />
+          <rect x="8.75" y="23.25" width="33.5" height="22.5" rx="2" />
+          <rect x="180.75" y="143.25" width="33.5" height="22.5" rx="2" />
+        </g>
+        <g className="stroke-fig-generic" fill="none" strokeWidth="1.5" strokeDasharray="4 3">
+          <rect x="6.5" y="143" width="38" height="27" rx="4" />
+          <rect x="49.5" y="143" width="38" height="27" rx="4" />
+          <rect x="92.5" y="143" width="38" height="27" rx="4" />
+          <rect x="135.5" y="143" width="38" height="27" rx="4" />
+        </g>
+        <g fontWeight="600" className="tabular-nums">
+          <text x="25.5" y="41" className="fill-fig-indigo-text !font-bold">3</text>
+          <text x="68.5" y="43">4</text>
+          <text x="111.5" y="43">5</text>
+          <text x="154.5" y="43">6</text>
+          <text x="197.5" y="43">7</text>
+          <text x="240.5" y="43">0</text>
+          <text x="283.5" y="43">1</text>
+          <text x="326.5" y="43">2</text>
+          <text x="197.5" y="161" className="fill-fig-indigo-text !font-bold">3</text>
+          <text x="240.5" y="163">0</text>
+          <text x="283.5" y="163">1</text>
+          <text x="326.5" y="163">2</text>
+        </g>
+        <g className="[&_text]:font-mono">
+          <text x="25.5" y="69" className="fill-fig-indigo-text !font-bold">0x20</text>
+          <text x="68.5" y="69">0x24</text>
+          <text x="111.5" y="69">0x28</text>
+          <text x="154.5" y="69">0x2C</text>
+          <text x="197.5" y="69">0x30</text>
+          <text x="240.5" y="69">0x34</text>
+          <text x="283.5" y="69">0x38</text>
+          <text x="326.5" y="69">0x3C</text>
+          <text x="25.5" y="189">0x20</text>
+          <text x="68.5" y="189">0x24</text>
+          <text x="111.5" y="189">0x28</text>
+          <text x="154.5" y="189">0x2C</text>
+          <text x="197.5" y="189" className="fill-fig-indigo-text !font-bold">0x30</text>
+          <text x="240.5" y="189">0x34</text>
+          <text x="283.5" y="189">0x38</text>
+          <text x="326.5" y="189">0x3C</text>
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="2">
+          <path d="M326.5 74 V77 Q326.5 86 317.5 86 H32.5 Q25.5 86 25.5 79" vectorEffect="non-scaling-stroke" />
+          <path d="M326.5 194 V197 Q326.5 206 317.5 206 H204.5 Q197.5 206 197.5 199" vectorEffect="non-scaling-stroke" />
+        </g>
+        <polygon className="fig-solid fill-fig-generic" points="25.5,73 30,80 21,80" />
+        <polygon className="fig-solid fill-fig-generic" points="197.5,193 202,200 193,200" />
+        <text x="176" y="108">after 0x3C, beat 3 wraps to the base 0x20</text>
+        <text x="218" y="228">after 0x3C, beat 3 wraps to 0x30</text>
+        <text x="90" y="209" className="fill-muted-foreground">dashed: outside the block</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 text-sm text-muted-foreground">Each box is one word address; the number in a box is its beat order (0 is the first beat). The shaded boxes are the burst's block (dashed boxes are outside it), beats × size bytes, aligned to its own size: 8 × 4 = 32 bytes for WRAP8, 4 × 4 = 16 bytes for WRAP4. Both bursts start at 0x34, but only WRAP4 wraps at 0x30 (IHI0033B.b §3.5, Figure 3-10).</figcaption>
 </figure>
 
 **Misconception: "WRAP8 of words from 0x34 wraps at 0x30."** That is the WRAP4 block size. The block grows with the beat count: 16 bytes for WRAP4 of words, 32 bytes for WRAP8.
@@ -505,75 +574,144 @@ What the rule covers:
 - **Not wrapping bursts.** A WRAP burst never leaves its own `beats × size` block, so it needs no 1KB rule; it can never wander into the next region. (One exotic exception is in [Push Further](#expert-can-a-legal-burst-span-two-slave-regions).)
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 352 220" role="img" aria-labelledby="ahb1-1kb-title ahb1-1kb-desc" style={{ width: "100%", maxWidth: 560, height: "auto" }}>
-  <title id="ahb1-1kb-title">Three ways to send words from 0x3F8 near the 1KB boundary at 0x400</title>
-  <desc id="ahb1-1kb-desc">Word addresses 0x3F0 to 0x40C, with the 1KB boundary between 0x3FC (Slave 1) and 0x400 (Slave 2). Row 1: INCR4 from 0x3F8 has beats at 0x3F8, 0x3FC, 0x400 and 0x404; beats 2 and 3 cross the boundary, so it is illegal. Row 2: one legal split, burst A at 0x3F8 and 0x3FC, then a new burst B starting with NONSEQ at 0x400 and continuing at 0x404. Row 3: WRAP4 from 0x3F8 has beats 0x3F8, 0x3FC, 0x3F0, 0x3F4, all inside the block 0x3F0 to 0x3FF, so it is legal.</desc>
-  <g fill="currentColor" fontSize="11" fontWeight="600" textAnchor="middle">
-    <text x="96" y="14">Slave 1 region</text>
-    <text x="256" y="14">Slave 2 region</text>
-  </g>
-  <g fill="currentColor" fontSize="10" textAnchor="middle">
-    <text x="36" y="32">0x3F0</text>
-    <text x="76" y="32">0x3F4</text>
-    <text x="116" y="32">0x3F8</text>
-    <text x="156" y="32">0x3FC</text>
-    <text x="196" y="32">0x400</text>
-    <text x="236" y="32">0x404</text>
-    <text x="276" y="32">0x408</text>
-    <text x="316" y="32">0x40C</text>
-    <text x="176" y="214">1KB boundary at 0x400</text>
-  </g>
-  <g fill="currentColor" fontSize="10" fontWeight="600">
-    <text x="16" y="50">INCR4 from 0x3F8: illegal</text>
-    <text x="16" y="104">Legal: split at 0x400</text>
-    <text x="16" y="158">WRAP4 from 0x3F8: legal</text>
-  </g>
-  <g fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.2">
-    <rect x="98" y="56" width="36" height="28" rx="3" />
-    <rect x="138" y="56" width="36" height="28" rx="3" />
-    <rect x="98" y="110" width="36" height="28" rx="3" />
-    <rect x="138" y="110" width="36" height="28" rx="3" />
-    <rect x="178" y="110" width="36" height="28" rx="3" />
-    <rect x="218" y="110" width="36" height="28" rx="3" />
-    <rect x="18" y="164" width="36" height="28" rx="3" />
-    <rect x="58" y="164" width="36" height="28" rx="3" />
-    <rect x="98" y="164" width="36" height="28" rx="3" />
-    <rect x="138" y="164" width="36" height="28" rx="3" />
-  </g>
-  <g fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="2.4">
-    <rect x="178" y="56" width="36" height="28" rx="3" />
-    <rect x="218" y="56" width="36" height="28" rx="3" />
-  </g>
-  <g fill="none" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1" strokeDasharray="3 3">
-    <rect x="18" y="56" width="36" height="28" rx="3" />
-    <rect x="58" y="56" width="36" height="28" rx="3" />
-    <rect x="258" y="56" width="36" height="28" rx="3" />
-    <rect x="298" y="56" width="36" height="28" rx="3" />
-    <rect x="18" y="110" width="36" height="28" rx="3" />
-    <rect x="58" y="110" width="36" height="28" rx="3" />
-    <rect x="258" y="110" width="36" height="28" rx="3" />
-    <rect x="298" y="110" width="36" height="28" rx="3" />
-    <rect x="178" y="164" width="36" height="28" rx="3" />
-    <rect x="218" y="164" width="36" height="28" rx="3" />
-    <rect x="258" y="164" width="36" height="28" rx="3" />
-    <rect x="298" y="164" width="36" height="28" rx="3" />
-  </g>
-  <g fill="currentColor" fontSize="11" fontWeight="600" textAnchor="middle">
-    <text x="116" y="75">0</text>
-    <text x="156" y="75">1</text>
-    <text x="196" y="75">2 ✗</text>
-    <text x="236" y="75">3 ✗</text>
-    <text x="116" y="129">A0</text>
-    <text x="156" y="129">A1</text>
-    <text x="196" y="129">B0</text>
-    <text x="236" y="129">B1</text>
-    <text x="36" y="183">2</text>
-    <text x="76" y="183">3</text>
-    <text x="116" y="183">0</text>
-    <text x="156" y="183">1</text>
-  </g>
-  <line x1="176" y1="20" x2="176" y2="200" stroke="currentColor" strokeWidth="2" strokeDasharray="6 3" />
-</svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-titlebar" aria-hidden="true" data-fig-title style={{ paddingBlock: "0.25rem", lineHeight: "18px" }}><span>Three ways to send words from 0x3F8 near the 1KB boundary at 0x400</span></div>
+    <div className="fig-stage" style={{ containerType: "inline-size", paddingBlock: 4 }}>
+      <svg viewBox="0 0 352 220" role="img" aria-labelledby="ahb1-1kb-title ahb1-1kb-desc" preserveAspectRatio="none"
+        className="block w-full [--map-height:171px] sm:[--map-height:313px] h-[var(--map-height)] text-foreground text-[17px] sm:text-[15px] [&_text]:[font-size:inherit] [&_text]:[font-weight:inherit] [&_rect]:[vector-effect:non-scaling-stroke] [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(352*var(--map-height)/220/100cqw))]"
+        textAnchor="middle" fill="currentColor" fontWeight="600">
+        <title id="ahb1-1kb-title">Three ways to send words from 0x3F8 near the 1KB boundary at 0x400</title>
+        <desc id="ahb1-1kb-desc">Word addresses 0x3F0 to 0x40C, with the 1KB boundary between 0x3FC (Slave 1) and 0x400 (Slave 2). Row 1: INCR4 from 0x3F8 has beats at 0x3F8, 0x3FC, 0x400 and 0x404; beats 2 and 3 cross the boundary, so it is illegal. Row 2: one legal split, burst A at 0x3F8 and 0x3FC, then a new burst B starting with NONSEQ at 0x400 and continuing at 0x404. Row 3: WRAP4 from 0x3F8 has beats 0x3F8, 0x3FC, 0x3F0, 0x3F4, all inside the block 0x3F0 to 0x3FF, so it is legal.</desc>
+        <defs>
+          <linearGradient id="ahb1-1kb-word" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="ahb1-1kb-crossing" x2="0" y2="1" className="text-fig-rose-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="ahb1-1kb-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="ahb1-1kb-shadow" filterUnits="userSpaceOnUse" x="-8" y="45" width="368" height="165">
+            <feGaussianBlur stdDeviation="2.25" />
+          </filter>
+          <filter id="ahb1-1kb-glow" filterUnits="userSpaceOnUse" x="170" y="43" width="112" height="63">
+            <feGaussianBlur stdDeviation="4" />
+          </filter>
+        </defs>
+        <path d="M5 10 H31 M141 10 H167 M185 10 H211 M321 10 H347" className="fig-fx stroke-fig-generic" fill="none" vectorEffect="non-scaling-stroke" aria-hidden="true" />
+        <line x1="176" y1="3" x2="176" y2="199" className="stroke-fig-generic" strokeWidth="2" strokeDasharray="6 3" vectorEffect="non-scaling-stroke" />
+        <text x="86" y="15">Slave 1 region</text>
+        <text x="266" y="15">Slave 2 region</text>
+        <g className="text-[min(15.5px,4.48cqw)] sm:text-[min(14px,2.45cqw)] [&_text]:font-mono" fontWeight="500">
+          <text x="23" y="35">0x3F0</text>
+          <text x="65" y="35">0x3F4</text>
+          <text x="107" y="35">0x3F8</text>
+          <text x="149" y="35">0x3FC</text>
+          <text x="203" y="35">0x400</text>
+          <text x="245" y="35">0x404</text>
+          <text x="287" y="35">0x408</text>
+          <text x="329" y="35">0x40C</text>
+        </g>
+        <text x="176" y="215">1KB boundary at 0x400</text>
+        <g textAnchor="start" className="text-[min(17px,4.9cqw)] sm:text-[min(15px,2.65cqw)] [&_text]:!origin-left">
+          <text x="5" y="55">INCR4 from 0x3F8: illegal</text>
+          <text x="5" y="109">Legal: split at 0x400</text>
+          <text x="5" y="163">WRAP4 from 0x3F8: legal</text>
+        </g>
+        <g className="stroke-fig-generic" fill="none" strokeWidth="1.5" strokeDasharray="4 3">
+          <rect x="5" y="62" width="36" height="25" rx="4" />
+          <rect x="47" y="62" width="36" height="25" rx="4" />
+          <rect x="269" y="62" width="36" height="25" rx="4" />
+          <rect x="311" y="62" width="36" height="25" rx="4" />
+          <rect x="5" y="116" width="36" height="25" rx="4" />
+          <rect x="47" y="116" width="36" height="25" rx="4" />
+          <rect x="269" y="116" width="36" height="25" rx="4" />
+          <rect x="311" y="116" width="36" height="25" rx="4" />
+          <rect x="185" y="170" width="36" height="25" rx="4" />
+          <rect x="227" y="170" width="36" height="25" rx="4" />
+          <rect x="269" y="170" width="36" height="25" rx="4" />
+          <rect x="311" y="170" width="36" height="25" rx="4" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ahb1-1kb-shadow)" aria-hidden="true">
+          <rect x="90" y="65" width="34" height="25" rx="4" />
+          <rect x="132" y="65" width="34" height="25" rx="4" />
+          <rect x="186" y="69" width="34" height="25" rx="4" />
+          <rect x="228" y="69" width="34" height="25" rx="4" />
+          <rect x="90" y="119" width="34" height="25" rx="4" />
+          <rect x="132" y="119" width="34" height="25" rx="4" />
+          <rect x="186" y="119" width="34" height="25" rx="4" />
+          <rect x="228" y="119" width="34" height="25" rx="4" />
+          <rect x="6" y="173" width="34" height="25" rx="4" />
+          <rect x="48" y="173" width="34" height="25" rx="4" />
+          <rect x="90" y="173" width="34" height="25" rx="4" />
+          <rect x="132" y="173" width="34" height="25" rx="4" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow fill-fig-rose" filter="url(#ahb1-1kb-glow)" aria-hidden="true">
+          <rect x="185" y="62" width="36" height="25" rx="4" />
+          <rect x="227" y="62" width="36" height="25" rx="4" />
+        </g>
+        <g className="fill-card">
+          <rect x="89" y="62" width="36" height="25" rx="4" />
+          <rect x="131" y="62" width="36" height="25" rx="4" />
+          <rect x="185" y="62" width="36" height="25" rx="4" />
+          <rect x="227" y="62" width="36" height="25" rx="4" />
+          <rect x="89" y="116" width="36" height="25" rx="4" />
+          <rect x="131" y="116" width="36" height="25" rx="4" />
+          <rect x="185" y="116" width="36" height="25" rx="4" />
+          <rect x="227" y="116" width="36" height="25" rx="4" />
+          <rect x="5" y="170" width="36" height="25" rx="4" />
+          <rect x="47" y="170" width="36" height="25" rx="4" />
+          <rect x="89" y="170" width="36" height="25" rx="4" />
+          <rect x="131" y="170" width="36" height="25" rx="4" />
+        </g>
+        <g fill="url(#ahb1-1kb-word)" className="stroke-fig-indigo" strokeWidth="1.5">
+          <rect x="89" y="62" width="36" height="25" rx="4" />
+          <rect x="131" y="62" width="36" height="25" rx="4" />
+          <rect x="89" y="116" width="36" height="25" rx="4" />
+          <rect x="131" y="116" width="36" height="25" rx="4" />
+          <rect x="185" y="116" width="36" height="25" rx="4" />
+          <rect x="227" y="116" width="36" height="25" rx="4" />
+          <rect x="5" y="170" width="36" height="25" rx="4" />
+          <rect x="47" y="170" width="36" height="25" rx="4" />
+          <rect x="89" y="170" width="36" height="25" rx="4" />
+          <rect x="131" y="170" width="36" height="25" rx="4" />
+        </g>
+        <g data-fig-focus="incr4-crossing-beats" fill="url(#ahb1-1kb-crossing)" className="stroke-fig-rose" strokeWidth="3">
+          <rect x="185" y="62" width="36" height="25" rx="4" />
+          <rect x="227" y="62" width="36" height="25" rx="4" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#ahb1-1kb-rim)" aria-hidden="true">
+          <rect x="90.25" y="63.25" width="33.5" height="22.5" rx="2.75" />
+          <rect x="132.25" y="63.25" width="33.5" height="22.5" rx="2.75" />
+          <rect x="187" y="64" width="32" height="21" rx="2" />
+          <rect x="229" y="64" width="32" height="21" rx="2" />
+          <rect x="90.25" y="117.25" width="33.5" height="22.5" rx="2.75" />
+          <rect x="132.25" y="117.25" width="33.5" height="22.5" rx="2.75" />
+          <rect x="186.25" y="117.25" width="33.5" height="22.5" rx="2.75" />
+          <rect x="228.25" y="117.25" width="33.5" height="22.5" rx="2.75" />
+          <rect x="6.25" y="171.25" width="33.5" height="22.5" rx="2.75" />
+          <rect x="48.25" y="171.25" width="33.5" height="22.5" rx="2.75" />
+          <rect x="90.25" y="171.25" width="33.5" height="22.5" rx="2.75" />
+          <rect x="132.25" y="171.25" width="33.5" height="22.5" rx="2.75" />
+        </g>
+        <g className="tabular-nums text-[18px] sm:text-[16px]">
+          <text x="107" y="80.5">0</text>
+          <text x="149" y="80.5">1</text>
+          <text x="203" y="80.5" className="fill-fig-rose-text !font-bold">2 ✗</text>
+          <text x="245" y="80.5" className="fill-fig-rose-text !font-bold">3 ✗</text>
+          <text x="107" y="134.5">A0</text>
+          <text x="149" y="134.5">A1</text>
+          <text x="203" y="134.5">B0</text>
+          <text x="245" y="134.5">B1</text>
+          <text x="23" y="188.5">2</text>
+          <text x="65" y="188.5">3</text>
+          <text x="107" y="188.5">0</text>
+          <text x="149" y="188.5">1</text>
+        </g>
+      </svg>
+    </div>
+  </div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Each box is one word address, using this page's example map (Slave 1 below 0x400, Slave 2 from 0x400); the number or name in a box is the beat. Dashed boxes are addresses that row's burst does not send; the heavy outline marks the beats that cross the boundary. Row 1: the INCR4's beats 2 and 3 (✗) cross into Slave 2's region, so the master must not start it (§3.5). Row 2: one legal way to send the same four words, an undefined-length INCR (A0, A1) that stops at 0x3FC (two SINGLE transfers for A0 and A1 also work), then a new burst whose first beat B0 is a NONSEQ at 0x400. Row 3: a WRAP4 from 0x3F8 stays inside its 16-byte block 0x3F0 to 0x3FF and never meets the boundary; it sends 0x3F0 and 0x3F4 instead of 0x400 and 0x404, so it moves different words, not the same four.</figcaption>
 </figure>
 
@@ -806,40 +944,84 @@ end`}
   mistake="Pairing an address with the data in the same column, or sampling at an edge where HREADY is 0: the monitor then shifts data by one transfer, or reports a waited transfer twice."
   inTestbench="The monitor closes, then opens, at every HREADY-high edge (the run_phase loop above); the driver holds each NONSEQ or SEQ on the bus until an HREADY-high edge."
 >
-  <svg viewBox="0 0 348 158" role="img" aria-label="Transfer A's address phase ends at edge 1 and its data phase lasts two cycles because HREADY is 0 at edge 2, ending at edge 3. Transfer B's address phase is held over the same two cycles and is accepted at edge 3; B's data phase ends at edge 4. Each address pairs with the data at the next edge where HREADY is 1." style={{ width: "100%", maxWidth: 420, height: "auto" }}>
-    <g fill="currentColor" fontSize="11" textAnchor="middle">
-      <text x="126" y="12">edge 1</text>
-      <text x="192" y="12">edge 2</text>
-      <text x="258" y="12">edge 3</text>
-      <text x="324" y="12">edge 4</text>
-    </g>
-    <g stroke="currentColor" strokeWidth="1.5">
-      <line x1="126" y1="17" x2="126" y2="27" />
-      <line x1="192" y1="17" x2="192" y2="27" />
-      <line x1="258" y1="17" x2="258" y2="27" />
-      <line x1="324" y1="17" x2="324" y2="27" />
-    </g>
-    <g fill="currentColor" fontSize="11" fontWeight="600">
-      <text x="4" y="52">A</text>
-      <text x="4" y="90">B</text>
-      <text x="4" y="126">HREADY</text>
-    </g>
-    <g fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="1.2">
-      <rect x="62" y="34" width="62" height="28" rx="4" />
-      <rect x="128" y="34" width="128" height="28" rx="4" />
-      <rect x="128" y="72" width="128" height="28" rx="4" />
-      <rect x="260" y="72" width="62" height="28" rx="4" />
-    </g>
-    <g fill="currentColor" fontSize="11" textAnchor="middle">
-      <text x="93" y="52">A addr</text>
-      <text x="192" y="52">A data (1 wait)</text>
-      <text x="192" y="90">B addr (held)</text>
-      <text x="291" y="90">B data</text>
-      <text x="93" y="126">1</text>
-      <text x="159" y="126">0</text>
-      <text x="225" y="126">1</text>
-      <text x="291" y="126">1</text>
-      <text x="174" y="150">Pair each address with the next HREADY-high edge</text>
+  <svg viewBox="0 0 348 158" role="img" aria-label="Transfer A's address phase ends at edge 1 and its data phase lasts two cycles because HREADY is 0 at edge 2, ending at edge 3. Transfer B's address phase is held over the same two cycles and is accepted at edge 3; B's data phase ends at edge 4. Each address pairs with the data at the next edge where HREADY is 1." className="block w-full text-foreground [&_text]:[font-size:inherit] [&_text]:[font-weight:inherit]" style={{ containerType: "inline-size", maxWidth: 420, aspectRatio: "348 / 158" }}>
+    <defs>
+      <linearGradient id="ahb1-phase" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="ahb1-phase-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <linearGradient id="ahb1-ready-high" x2="0" y2="1" className="text-fig-cyan">
+        <stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" />
+      </linearGradient>
+      <filter id="ahb1-phase-shadow" x="-10" y="12" width="368" height="104" filterUnits="userSpaceOnUse">
+        <feGaussianBlur stdDeviation="2.2" />
+      </filter>
+      <filter id="ahb1-wait-glow" x="115" y="99" width="110" height="47" filterUnits="userSpaceOnUse">
+        <feGaussianBlur stdDeviation="3.5" />
+      </filter>
+    </defs>
+    <g fill="currentColor" textAnchor="middle" fontSize="15" style={{ fontSize: "min(15.35px, calc(15.6px * (348px / 100cqw)))" }}>
+      <g fontWeight="500">
+        <text x="136" y="14">edge 1</text>
+        <text x="198" y="14" className="!font-bold">edge 2</text>
+        <text x="260" y="14">edge 3</text>
+        <text x="322" y="14">edge 4</text>
+      </g>
+      <path d="M136 19V28 M198 19V28 M260 19V28 M322 19V28" className="stroke-fig-generic" strokeWidth="1.5" />
+      <path d="M136 28V104 M198 28V104 M260 28V104 M322 28V104" className="fig-fx stroke-fig-generic" strokeOpacity="0.45" strokeDasharray="3 3" />
+      <g fontWeight="600">
+        <text x="36" y="51">A</text>
+        <text x="36" y="88">B</text>
+        <text x="36" y="123">HREADY</text>
+      </g>
+      <g className="fig-fx fig-fx-blur" filter="url(#ahb1-phase-shadow)" aria-hidden="true">
+        <rect x="77" y="35" width="56" height="27" rx="5" className="fig-shadow" />
+        <rect x="139" y="35" width="118" height="27" rx="5" className="fig-shadow" />
+        <rect x="139" y="72" width="118" height="27" rx="5" className="fig-shadow" />
+        <rect x="263" y="72" width="56" height="27" rx="5" className="fig-shadow" />
+      </g>
+      <g className="fill-card">
+        <rect x="76" y="32" width="58" height="27" rx="5" />
+        <rect x="138" y="32" width="120" height="27" rx="5" />
+        <rect x="138" y="69" width="120" height="27" rx="5" />
+        <rect x="262" y="69" width="58" height="27" rx="5" />
+      </g>
+      <g fill="url(#ahb1-phase)" className="stroke-fig-generic" strokeWidth="1.5">
+        <rect x="76" y="32" width="58" height="27" rx="5" />
+        <rect x="138" y="32" width="120" height="27" rx="5" />
+        <rect x="138" y="69" width="120" height="27" rx="5" />
+        <rect x="262" y="69" width="58" height="27" rx="5" />
+      </g>
+      <g className="fig-fx" fill="none" stroke="url(#ahb1-phase-rim)" strokeWidth="1">
+        <rect x="77.25" y="33.25" width="55.5" height="24.5" rx="4" />
+        <rect x="139.25" y="33.25" width="117.5" height="24.5" rx="4" />
+        <rect x="139.25" y="70.25" width="117.5" height="24.5" rx="4" />
+        <rect x="263.25" y="70.25" width="55.5" height="24.5" rx="4" />
+      </g>
+      <g fontWeight="500">
+        <text x="105" y="51">A addr</text>
+        <text x="198" y="51">A data (1 wait)</text>
+        <text x="198" y="88">B addr (held)</text>
+        <text x="291" y="88">B data</text>
+      </g>
+      <path d="M74 106H139V130H74Z M201 106H322V130H201Z" fill="url(#ahb1-ready-high)" className="fig-fx" />
+      <path d="M74 106H139 M201 106H322" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="6" />
+      <g data-fig-focus="hready-low-at-edge-2" fill="none" className="stroke-fig-slate">
+        <path d="M139 106V130H201" className="fig-fx fig-fx-blur fig-glow" filter="url(#ahb1-wait-glow)" strokeWidth="6" />
+        <path d="M139 106V130H201" strokeWidth="3" strokeLinejoin="round" />
+      </g>
+      <path d="M74 106H139 M201 130V106H322" fill="none" className="stroke-fig-cyan" strokeWidth="2" strokeLinejoin="round" />
+      <g fontWeight="700" className="tabular-nums">
+        <text x="105" y="123" className="fill-fig-cyan-text">1</text>
+        <text x="167" y="123" className="fill-fig-slate-text">0</text>
+        <text x="229" y="123" className="fill-fig-cyan-text">1</text>
+        <text x="291" y="123" className="fill-fig-cyan-text">1</text>
+      </g>
+      <g style={{ fontSize: "min(15px, calc(15.5px * (348px / 100cqw)))" }}>
+        <text x="174" y="152">Pair each address with the next HREADY-high edge</text>
+      </g>
     </g>
   </svg>
 </VisualRecap>

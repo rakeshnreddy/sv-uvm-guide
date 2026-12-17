@@ -817,21 +817,53 @@ ral.reset();                           // model only: the DUT is untouched`}
   mistake="Expecting the mirror to equal the written value, or to follow the DUT by itself. It is predicted per field (RO keeps, W1C clears, RC clears on read), and only when auto-prediction or a register predictor sees the access."
   inTestbench="The environment builds, locks and resets the block, calls default_map.set_sequencer(agent.sequencer, adapter) in connect_phase and chooses how prediction happens. Sequences use write_reg/read_reg/mirror_reg on model and never hard-code an address."
 >
-  <svg viewBox="0 0 320 160" role="img" aria-label="Three boxes: desired, mirrored and DUT. set() changes desired; a bus write changes the DUT; prediction applies the field policy into the mirror; reset() changes desired and mirrored but not the DUT; mirror(UVM_CHECK) compares mirrored with the DUT." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="8" y="30" width="86" height="60" rx="14" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="51" y="56" fontSize="11" textAnchor="middle" fill="currentColor">desired</text>
-    <text x="51" y="72" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.7">get()</text>
-    <rect x="117" y="30" width="86" height="60" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="160" y="56" fontSize="11" textAnchor="middle" fill="currentColor">mirrored</text>
-    <text x="160" y="72" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.7">model belief</text>
-    <rect x="226" y="30" width="86" height="60" rx="2" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="269" y="56" fontSize="11" textAnchor="middle" fill="currentColor">DUT</text>
-    <text x="269" y="72" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.7">actual</text>
-    <text x="51" y="20" fontSize="10" textAnchor="middle" fill="currentColor">set()</text>
-    <text x="269" y="20" fontSize="10" textAnchor="middle" fill="currentColor">bus write</text>
-    <text x="160" y="108" fontSize="10" textAnchor="middle" fill="currentColor">↑ predict (per field policy)</text>
-    <text x="105" y="128" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.8">reset(): desired and mirrored only</text>
-    <text x="160" y="150" fontSize="10" textAnchor="middle" fill="currentColor" fillOpacity="0.7">mirror(UVM_CHECK) compares mirrored vs DUT</text>
+  <svg viewBox="0 0 320 160" role="img" aria-label="Three boxes: desired, mirrored and DUT. set() changes desired; a bus write changes the DUT; prediction applies the field policy into the mirror; reset() changes desired and mirrored but not the DUT; mirror(UVM_CHECK) compares mirrored with the DUT." className="block h-auto w-full text-foreground" style={{ maxWidth: 360, aspectRatio: "320 / 160", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="ral-desired" x2="0" y2="1" className="fig-grad-rest text-fig-teal-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="ral-mirrored" x2="0" y2="1" className="text-fig-teal-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="ral-hardware" x2="0" y2="1" className="fig-grad-rest text-fig-violet-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="ral-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="ral-shadow" filterUnits="userSpaceOnUse" x="-10" y="18" width="340" height="85"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="ral-glow" filterUnits="userSpaceOnUse" x="90" y="10" width="140" height="90"><feGaussianBlur stdDeviation="4.5" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ral-shadow)" aria-hidden="true">
+      <rect x="6" y="35" width="90" height="48" rx="8" />
+      <rect x="110" y="39" width="100" height="48" rx="8" />
+      <rect x="224" y="35" width="90" height="48" rx="3" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ral-glow)" aria-hidden="true">
+      <rect x="109" y="32" width="102" height="48" rx="8" className="fill-fig-teal" fillOpacity="0.6" />
+    </g>
+    <path d="M51 18 V29 M47 25 L51 29 L55 25" fill="none" className="stroke-fig-generic" strokeWidth="1.8" strokeLinejoin="round" />
+    <path d="M269 18 V31" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="7" />
+    <path d="M269 18 V26" className="stroke-fig-indigo" strokeWidth="1.8" />
+    <path d="M264.5 24 L269 31 L273.5 24 Z" className="fig-solid fill-fig-indigo" />
+    <rect x="5" y="32" width="92" height="48" rx="8" className="fill-card" />
+    <rect x="5" y="32" width="92" height="48" rx="8" fill="url(#ral-desired)" className="stroke-fig-teal" strokeWidth="1.75" />
+    <rect x="109" y="32" width="102" height="48" rx="8" className="fill-card" />
+    <rect x="109" y="32" width="102" height="48" rx="8" fill="url(#ral-mirrored)" className="stroke-fig-teal" strokeWidth="2.5" data-fig-focus="mirrored" />
+    <rect x="223" y="32" width="92" height="48" rx="3" className="fill-card" />
+    <rect x="223" y="32" width="92" height="48" rx="3" fill="url(#ral-hardware)" className="stroke-fig-violet" strokeWidth="1.75" />
+    <g className="fig-fx" fill="none" stroke="url(#ral-rim)" aria-hidden="true">
+      <rect x="6.5" y="33.5" width="89" height="45" rx="6.5" />
+      <rect x="111" y="34" width="98" height="44" rx="6" />
+      <rect x="224.5" y="33.5" width="89" height="45" rx="1.5" />
+    </g>
+    <path d="M51 83 V94 Q51 99 56 99 H123 Q128 99 128 94 V83 M96 99 V104" fill="none" className="stroke-fig-generic" strokeWidth="1.75" />
+    <rect x="3" y="130" width="314" height="27" rx="6" className="fig-well" />
+    <g textAnchor="middle" fill="currentColor" fontSize="12" style={{ fontSize: "min(13.25px, calc(11.5px * (320px / 100cqw)))" }}>
+      <text x="51" y="53" fontSize="1.16em" fontWeight="650" className="fill-fig-teal-text">desired</text>
+      <text x="51" y="70">get()</text>
+      <text x="160" y="53" fontSize="1.16em" fontWeight="700" className="fill-fig-teal-text">mirrored</text>
+      <text x="160" y="70">model belief</text>
+      <text x="269" y="53" fontSize="1.16em" fontWeight="650" className="fill-fig-violet-text">DUT</text>
+      <text x="269" y="70">actual</text>
+      <text x="51" y="14" fontWeight="600">set()</text>
+      <text x="269" y="14" fontWeight="600" className="fill-fig-indigo-text">bus write</text>
+      <text x="143" y="98" textAnchor="start" fontWeight="550" className="fill-fig-teal-text">↑ predict (per field policy)</text>
+      <text x="106" y="119" fontWeight="500">reset(): desired and mirrored only</text>
+      <text x="160" y="148" fontWeight="500">mirror(UVM_CHECK) compares mirrored vs DUT</text>
+    </g>
   </svg>
 </VisualRecap>
 

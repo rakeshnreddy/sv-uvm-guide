@@ -11,10 +11,10 @@
 
 | Kind | Done | Kit-drawn | New look | Old look | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| hand-drawn | 52 | 0 | 139 | 117 | 308 |
+| hand-drawn | 52 | 0 | 179 | 77 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
-| interactive | 109 | 0 | 187 | 69 | 365 |
-| All | 200 | 1084 | 326 | 186 | 1796 |
+| interactive | 109 | 0 | 223 | 33 | 365 |
+| All | 200 | 1084 | 402 | 110 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -48,18 +48,18 @@
 | --- | ---: | ---: | ---: | ---: | --- |
 | I-SV-1_OOP/constructors | 4 | 5 | 0 | 0 | finished |
 | I-SV-1_OOP/copying-and-cloning | 2 | 9 | 1 | 0 | finished |
-| I-SV-1_OOP/index | 2 | 8 | 5 | 3 | open |
+| I-SV-1_OOP/index | 2 | 8 | 5 | 0 | finished |
 | I-SV-1_OOP/parameterized-classes | 3 | 10 | 0 | 0 | finished |
-| I-SV-1_OOP/polymorphism-pitfalls | 5 | 5 | 2 | 7 | open |
+| I-SV-1_OOP/polymorphism-pitfalls | 5 | 5 | 2 | 5 | open |
 | I-SV-2A_Constrained_Randomization_Fundamentals/constraint-blocks | 4 | 4 | 3 | 0 | finished |
-| I-SV-2A_Constrained_Randomization_Fundamentals/index | 13 | 2 | 6 | 14 | open |
+| I-SV-2A_Constrained_Randomization_Fundamentals/index | 13 | 2 | 6 | 13 | open |
 | I-SV-2B_Advanced_Constrained_Randomization/advanced-constraints | 6 | 6 | 3 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/controlling-randomization | 0 | 10 | 1 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/index | 6 | 6 | 0 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/randomization-methods | 9 | 7 | 1 | 10 | open |
 | I-SV-2B_Advanced_Constrained_Randomization/solver-debug | 5 | 6 | 3 | 0 | finished |
-| I-SV-3A_Functional_Coverage_Fundamentals/coverage-options | 1 | 5 | 2 | 1 | open |
-| I-SV-3A_Functional_Coverage_Fundamentals/index | 12 | 4 | 2 | 13 | open |
+| I-SV-3A_Functional_Coverage_Fundamentals/coverage-options | 1 | 5 | 2 | 0 | finished |
+| I-SV-3A_Functional_Coverage_Fundamentals/index | 12 | 4 | 2 | 12 | open |
 | I-SV-3B_Advanced_Functional_Coverage/closure-workflow | 4 | 4 | 1 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/coverage-apis | 0 | 5 | 0 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/index | 3 | 6 | 1 | 0 | finished |
@@ -75,58 +75,58 @@
 | I-SV-5_Synchronization_and_IPC/mailboxes | 2 | 5 | 1 | 0 | finished |
 | I-SV-5_Synchronization_and_IPC/semaphores | 4 | 7 | 2 | 0 | finished |
 | I-SV-6_Compiler_Directives_and_Generates/index | 0 | 12 | 1 | 0 | finished |
-| I-SV-7_DPI_and_Foreign_Language_Interfaces/index | 2 | 14 | 1 | 3 | open |
+| I-SV-7_DPI_and_Foreign_Language_Interfaces/index | 2 | 14 | 1 | 0 | finished |
 | I-SV-8_Power_Intent_and_UPF/index | 0 | 15 | 1 | 0 | finished |
 | I-SV-9_Why_UVM/index | 4 | 12 | 3 | 4 | open |
-| I-UVM-1A_Components/index | 3 | 5 | 1 | 3 | open |
-| I-UVM-1B_The_UVM_Factory/index | 2 | 7 | 2 | 2 | open |
+| I-UVM-1A_Components/index | 3 | 5 | 1 | 0 | finished |
+| I-UVM-1B_The_UVM_Factory/index | 2 | 7 | 2 | 0 | finished |
 | I-UVM-1C_UVM_Phasing/index | 2 | 11 | 4 | 3 | open |
 | I-UVM-1D_Reporting_and_Run_Control/index | 2 | 9 | 1 | 3 | open |
-| I-UVM-2A_Component_Roles/index | 3 | 10 | 2 | 3 | open |
-| I-UVM-2B_TLM_Connections/index | 1 | 13 | 6 | 2 | open |
+| I-UVM-2A_Component_Roles/index | 3 | 10 | 2 | 0 | finished |
+| I-UVM-2B_TLM_Connections/index | 1 | 13 | 6 | 0 | finished |
 | I-UVM-2C_Configuration_and_Resources/index | 1 | 8 | 1 | 2 | open |
-| I-UVM-3A_Fundamentals/index | 1 | 8 | 4 | 1 | open |
-| I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab | 1 | 5 | 2 | 2 | open |
+| I-UVM-3A_Fundamentals/index | 1 | 8 | 4 | 0 | finished |
+| I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab | 1 | 5 | 2 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/index | 1 | 12 | 1 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling | 0 | 13 | 3 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences | 1 | 12 | 2 | 0 | finished |
-| I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration | 2 | 9 | 3 | 3 | open |
+| I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration | 2 | 9 | 3 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-libraries | 0 | 9 | 0 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequencer-driver-handshake | 3 | 8 | 1 | 0 | finished |
-| I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer | 1 | 6 | 1 | 2 | open |
-| I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences | 1 | 14 | 2 | 3 | open |
-| I-UVM-3C_First_Complete_Testbench/index | 1 | 11 | 5 | 1 | open |
-| I-UVM-4_UVM_Policy_Classes/index | 2 | 4 | 1 | 3 | open |
-| I-UVM-5_UVM_Container_Classes/index | 1 | 9 | 2 | 2 | open |
-| I-UVM-6_UVM_Recording_Classes/index | 1 | 7 | 1 | 2 | open |
+| I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer | 1 | 6 | 1 | 0 | finished |
+| I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences | 1 | 14 | 2 | 2 | open |
+| I-UVM-3C_First_Complete_Testbench/index | 1 | 11 | 5 | 0 | finished |
+| I-UVM-4_UVM_Policy_Classes/index | 2 | 4 | 1 | 0 | finished |
+| I-UVM-5_UVM_Container_Classes/index | 1 | 9 | 2 | 0 | finished |
+| I-UVM-6_UVM_Recording_Classes/index | 1 | 7 | 1 | 0 | finished |
 
 ## T3_Advanced
 
 | Lesson | Hand-drawn | Kit | Interactive | Left | Status |
 | --- | ---: | ---: | ---: | ---: | --- |
-| A-UVM-4A_RAL_Fundamentals/index | 1 | 14 | 1 | 1 | open |
+| A-UVM-4A_RAL_Fundamentals/index | 1 | 14 | 1 | 0 | finished |
 | A-UVM-4B_Advanced_RAL_Techniques/built-in-ral-sequences | 0 | 9 | 0 | 0 | finished |
 | A-UVM-4B_Advanced_RAL_Techniques/explicit-vs-implicit | 0 | 11 | 1 | 0 | finished |
-| A-UVM-4B_Advanced_RAL_Techniques/frontdoor-vs-backdoor | 2 | 8 | 1 | 2 | open |
-| A-UVM-4B_Advanced_RAL_Techniques/index | 2 | 12 | 1 | 2 | open |
-| A-UVM-5_UVM_Callbacks/index | 3 | 8 | 2 | 5 | open |
+| A-UVM-4B_Advanced_RAL_Techniques/frontdoor-vs-backdoor | 2 | 8 | 1 | 0 | finished |
+| A-UVM-4B_Advanced_RAL_Techniques/index | 2 | 12 | 1 | 0 | finished |
+| A-UVM-5_UVM_Callbacks/index | 3 | 8 | 2 | 0 | finished |
 | A-UVM-6_Scoreboards_and_Reference_Models/index | 0 | 7 | 4 | 1 | open |
 | A-UVM-7_VIP_Construction/index | 0 | 16 | 4 | 1 | open |
 | A-UVM-8_Multi_Agent_Topologies/index | 0 | 15 | 2 | 2 | open |
 | A-UVM-9_Reset_and_Error_Injection/index | 0 | 8 | 2 | 2 | open |
-| B-AHB-1_AHB_Design_Timing_Mechanics/index | 3 | 11 | 3 | 6 | open |
-| B-AHB-2_AHB_Pitfalls_and_Deadlocks/index | 0 | 26 | 3 | 3 | open |
-| B-AHB-3_AHB_Verification/index | 2 | 12 | 1 | 3 | open |
+| B-AHB-1_AHB_Design_Timing_Mechanics/index | 3 | 11 | 3 | 0 | finished |
+| B-AHB-2_AHB_Pitfalls_and_Deadlocks/index | 0 | 26 | 3 | 1 | open |
+| B-AHB-3_AHB_Verification/index | 2 | 12 | 1 | 0 | finished |
 | B-AMBA-1_Protocol_Families_and_Tradeoffs/index | 0 | 21 | 1 | 0 | finished |
-| B-AMBA-2_Protocol_Intuition_and_Memory_Hooks/index | 3 | 18 | 3 | 6 | open |
-| B-AMBA-F1_Bridges_and_System_Integration/index | 1 | 20 | 1 | 2 | open |
+| B-AMBA-2_Protocol_Intuition_and_Memory_Hooks/index | 3 | 18 | 3 | 5 | open |
+| B-AMBA-F1_Bridges_and_System_Integration/index | 1 | 20 | 1 | 0 | finished |
 | B-AMBA-F2_Future_Protocols_ACE_CHI/index | 0 | 16 | 0 | 0 | finished |
-| B-AMBA-F3_Interview_Debug_Clinic/index | 0 | 26 | 5 | 4 | open |
+| B-AMBA-F3_Interview_Debug_Clinic/index | 0 | 26 | 5 | 3 | open |
 | B-APB-1_APB_Protocol_and_Verification/index | 0 | 17 | 0 | 0 | finished |
-| B-AXI-1_AXI_Channel_Architecture/index | 2 | 20 | 5 | 7 | open |
+| B-AXI-1_AXI_Channel_Architecture/index | 2 | 20 | 5 | 4 | open |
 | B-AXI-2_AXI_Burst_Math/index | 5 | 7 | 1 | 6 | open |
 | B-AXI-3_AXI_Ordering_and_IDs/index | 0 | 16 | 1 | 1 | open |
-| B-AXI-4_AXI_Expert_Features_Cache_Atomics/index | 3 | 16 | 1 | 4 | open |
+| B-AXI-4_AXI_Expert_Features_Cache_Atomics/index | 3 | 16 | 1 | 0 | finished |
 | B-AXI-5_AXI_Pitfalls_Interconnect_Deadlocks/index | 0 | 13 | 2 | 2 | open |
 | B-AXI-6_AXI_Verification_Performance/index | 0 | 15 | 2 | 0 | finished |
 
@@ -139,49 +139,29 @@
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug | 0 | 10 | 1 | 0 | finished |
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab | 0 | 13 | 2 | 0 | finished |
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/index | 0 | 8 | 2 | 1 | open |
-| E-EMU-1_Emulation_Aware_Verification/index | 2 | 12 | 1 | 3 | open |
-| E-INT-1_Integrating_UVM_with_Formal_Verification/index | 1 | 16 | 2 | 3 | open |
+| E-EMU-1_Emulation_Aware_Verification/index | 2 | 12 | 1 | 0 | finished |
+| E-INT-1_Integrating_UVM_with_Formal_Verification/index | 1 | 16 | 2 | 2 | open |
 | E-PERF-1_UVM_Performance/index | 3 | 12 | 2 | 4 | open |
-| E-PSS-1_Portable_Stimulus_Standard/index | 3 | 11 | 1 | 4 | open |
+| E-PSS-1_Portable_Stimulus_Standard/index | 3 | 11 | 1 | 3 | open |
 | E-PWR-1_Power_Aware_Verification/index | 0 | 12 | 2 | 0 | finished |
 | E-PYUVM-1_Python_Based_Verification/index | 0 | 15 | 2 | 1 | open |
 | E-RISCV-1_RISC_V_Verification_Methodology/index | 1 | 14 | 1 | 0 | finished |
 | E-SOC-1_SoC-Level_Verification_Strategies/index | 1 | 15 | 1 | 1 | open |
 | E-SOC-1_SoC-Level_Verification_Strategies/pss | 0 | 12 | 0 | 0 | finished |
-| E-UVM-ML-1_Multi_Language_Verification/index | 2 | 13 | 2 | 4 | open |
+| E-UVM-ML-1_Multi_Language_Verification/index | 2 | 13 | 2 | 3 | open |
 
 ## Old-look components
 
 | Component | Old-look embeds | Lessons |
 | --- | ---: | ---: |
 | InteractiveCode | 7 | 7 |
-| ProtocolWaveform | 6 | 3 |
 | AxiChannelHandshakeVisualizer | 4 | 3 |
-| AhbPipelineBurstVisualizer | 3 | 3 |
 | AxiDeadlockSimulator | 3 | 3 |
 | AxiMemoryMathVisualizer | 3 | 3 |
-| DPIBoundaryInspector | 3 | 3 |
 | MultiAgentCoordinationVisualizer | 3 | 2 |
-| PolymorphismDispatchVisualizer | 3 | 2 |
 | TelemetryEventBusVisualizer | 3 | 3 |
 | UvmPhasingDiagram | 3 | 3 |
 | AxiIdOrderingVisualizer | 2 | 2 |
-| BridgeTranslationExplorer | 2 | 2 |
-| CallbackTimingVisualizer | 2 | 1 |
 | ConfigDbExplorer | 2 | 2 |
-| CovergroupBuilder | 2 | 2 |
 | TemporalLogicExplorer | 2 | 2 |
-| UvmSequenceHierarchyVisualizer | 2 | 2 |
-| VirtualSequencerExplorer | 2 | 2 |
-| ConstraintSolverVisualizer | 1 | 1 |
-| ExclusiveAccessVisualizer | 1 | 1 |
-| FormalVsSimulationVisualizer | 1 | 1 |
 | MethodologyPhaseVisualizer | 1 | 1 |
-| ProtocolAnalogyExplorer | 1 | 1 |
-| PssIntentMapVisualizer | 1 | 1 |
-| TLMPortConnector | 1 | 1 |
-| TlmConnectionBuilderVisualizer | 1 | 1 |
-| TransactionRecordingVisualizer | 1 | 1 |
-| UvmContainerVisualizer | 1 | 1 |
-| UvmPolicyVisualizer | 1 | 1 |
-| UvmVirtualSequencerDiagram | 1 | 1 |

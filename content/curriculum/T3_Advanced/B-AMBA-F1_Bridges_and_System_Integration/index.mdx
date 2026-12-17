@@ -102,37 +102,63 @@ sources:
 - **Boundary rules.** An AHB master must not start an incrementing burst that crosses a **1KB** address boundary (IHI0033B.b §3.5). An AXI burst must not cross a **4KB** boundary (IHI0022E A3.4.1).
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 340 126" role="img" aria-label="An address line from 0x0000 to 0x2000 with a dashed fence every 1KB and solid fences at 0x0000, 0x1000 and 0x2000; the first dashed fence is labelled 0x0400. Top track: a legal AHB incrementing burst from 0x0880 to 0x0BFF stays between two 1KB fences. Bottom track: a legal AXI INCR of 256 words from 0x0200 to 0x05FF crosses the 1KB fence at 0x0400 but stays inside the 4KB page." style={{ width: "100%", maxWidth: 400 }}>
-    <text x="4" y="14" fontSize="10" fill="currentColor">Dashed: 1KB boundary. Solid: 4KB, also a 1KB boundary.</text>
-    <text x="4" y="34" fontSize="10" fill="currentColor">AHB incrementing burst: must stay inside one 1KB block</text>
-    <line x1="20" y1="60" x2="320" y2="60" stroke="currentColor" strokeOpacity="0.5" fill="none" />
-    <line x1="20" y1="40" x2="20" y2="60" stroke="currentColor" strokeWidth="1.6" fill="none" />
-    <line x1="57.5" y1="40" x2="57.5" y2="60" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="95" y1="40" x2="95" y2="60" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="132.5" y1="40" x2="132.5" y2="60" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="170" y1="40" x2="170" y2="60" stroke="currentColor" strokeWidth="1.6" fill="none" />
-    <line x1="207.5" y1="40" x2="207.5" y2="60" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="245" y1="40" x2="245" y2="60" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="282.5" y1="40" x2="282.5" y2="60" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="320" y1="40" x2="320" y2="60" stroke="currentColor" strokeWidth="1.6" fill="none" />
-    <rect x="99.7" y="44" width="32.8" height="12" rx="2" fill="currentColor" fillOpacity="0.35" stroke="currentColor" />
-    <text x="4" y="80" fontSize="10" fill="currentColor">AXI burst: may cross 1KB, must stay inside one 4KB page</text>
-    <line x1="20" y1="106" x2="320" y2="106" stroke="currentColor" strokeOpacity="0.5" fill="none" />
-    <line x1="20" y1="86" x2="20" y2="106" stroke="currentColor" strokeWidth="1.6" fill="none" />
-    <line x1="57.5" y1="86" x2="57.5" y2="106" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="95" y1="86" x2="95" y2="106" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="132.5" y1="86" x2="132.5" y2="106" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="170" y1="86" x2="170" y2="106" stroke="currentColor" strokeWidth="1.6" fill="none" />
-    <line x1="207.5" y1="86" x2="207.5" y2="106" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="245" y1="86" x2="245" y2="106" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="282.5" y1="86" x2="282.5" y2="106" stroke="currentColor" strokeDasharray="3 3" fill="none" />
-    <line x1="320" y1="86" x2="320" y2="106" stroke="currentColor" strokeWidth="1.6" fill="none" />
-    <rect x="38.75" y="90" width="37.5" height="12" rx="2" fill="currentColor" fillOpacity="0.35" stroke="currentColor" />
-    <text x="4" y="120" fontSize="10" fill="currentColor" textAnchor="start">0x0000</text>
-    <text x="50" y="120" fontSize="10" fill="currentColor" textAnchor="start">0x0400</text>
-    <text x="170" y="120" fontSize="10" fill="currentColor" textAnchor="middle">0x1000</text>
-    <text x="320" y="120" fontSize="10" fill="currentColor" textAnchor="middle">0x2000</text>
-  </svg>
+  <div className="glass-liquid fig-panel flex flex-col text-xs text-foreground">
+    <div className="fig-legend order-last justify-center" style={{ padding: "4px 6px" }}>
+      <span className="fig-chip text-[11.5px] sm:text-xs" style={{ padding: "2px 5px", lineHeight: "15px" }}>
+        <svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12" className="shrink-0 stroke-fig-generic">
+          <path d="M3 0 V12" strokeWidth="1.5" strokeDasharray="4 3" />
+          <path d="M13 0 V12" strokeWidth="2.5" />
+        </svg>
+        <span>Dashed: 1KB boundary. Solid: 4KB, also a 1KB boundary.</span>
+      </span>
+    </div>
+    <div className="fig-stage font-medium" style={{ padding: "4px 8px 2px" }}>
+      <div className="text-fig-indigo-text sm:text-[13px] leading-[18px] sm:leading-5">AHB incrementing burst: must stay inside one 1KB block</div>
+      <div className="relative">
+        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-fig-indigo-text sm:text-[13px]">AXI burst: may cross 1KB, must stay inside one 4KB page</div>
+        <div className="mx-6">
+          <svg viewBox="0 0 340 126" preserveAspectRatio="none" role="img" aria-label="An address line from 0x0000 to 0x2000 with a dashed fence every 1KB and solid fences at 0x0000, 0x1000 and 0x2000; the first dashed fence is labelled 0x0400. Top track: a legal AHB incrementing burst from 0x0880 to 0x0BFF stays between two 1KB fences. Bottom track: a legal AXI INCR of 256 words from 0x0200 to 0x05FF crosses the 1KB fence at 0x0400 but stays inside the 4KB page." className="block w-full overflow-visible h-[63px] sm:h-[72px] max-[375px]:h-[108px]">
+            <defs>
+              <linearGradient id="amba-f1-ahb" x2="0" y2="1" className="fig-grad-rest text-fig-indigo-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+              <linearGradient id="amba-f1-axi" x2="0" y2="1" className="text-fig-indigo-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+              <linearGradient id="amba-f1-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" /></linearGradient>
+              <filter id="amba-f1-shadow" filterUnits="userSpaceOnUse" x="8" y="-10" width="134" height="150"><feGaussianBlur stdDeviation="1.8 3" /></filter>
+              <filter id="amba-f1-glow" filterUnits="userSpaceOnUse" x="6" y="76" width="74" height="60"><feGaussianBlur stdDeviation="3 6" /></filter>
+            </defs>
+            <g className="fig-well stroke-fig-generic" strokeWidth="1.5">
+              <path d="M0 0 V40 H340 V0 M0 86 V126 H340 V86" vectorEffect="non-scaling-stroke" />
+              <path d="M0 0 V40 M170 0 V40 M340 0 V40 M0 86 V126 M170 86 V126 M340 86 V126" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+              <path d="M42.5 0 V40 M85 0 V40 M212.5 0 V40 M255 0 V40 M297.5 0 V40 M85 86 V126 M127.5 86 V126 M212.5 86 V126 M255 86 V126 M297.5 86 V126" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+            </g>
+            <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#amba-f1-shadow)" aria-hidden="true">
+              <rect x="91" y="11" width="36" height="24" rx="3" />
+              <rect x="22" y="101" width="41" height="24" rx="3" />
+            </g>
+            <g className="fig-fx fig-fx-blur fig-glow" filter="url(#amba-f1-glow)" aria-hidden="true">
+              <rect x="21.25" y="94" width="42.5" height="24" rx="3" className="fill-fig-indigo" fillOpacity="0.55" />
+            </g>
+            <rect x="90.3125" y="8" width="37.1875" height="24" rx="3" className="fill-card" />
+            <rect x="90.3125" y="8" width="37.1875" height="24" rx="3" className="fig-fx fill-fig-indigo-fill" />
+            <path d="M127.5 8 H93.3125 Q90.3125 8 90.3125 11 V29 Q90.3125 32 93.3125 32 H127.5" fill="url(#amba-f1-ahb)" className="stroke-fig-indigo" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <rect x="21.25" y="94" width="42.5" height="24" rx="3" className="fill-card" />
+            <rect x="21.25" y="94" width="42.5" height="24" rx="3" className="fig-fx fill-fig-indigo-fill" />
+            <rect x="21.25" y="94" width="42.5" height="24" rx="3" fill="url(#amba-f1-axi)" className="stroke-fig-indigo" strokeWidth="2.5" vectorEffect="non-scaling-stroke" data-fig-focus="AXI burst crossing 0x0400" />
+            <g className="fig-fx" fill="none" stroke="url(#amba-f1-rim)" aria-hidden="true">
+              <rect x="91.8" y="10.5" width="34.2" height="19" rx="2" vectorEffect="non-scaling-stroke" />
+              <rect x="23" y="97.5" width="39" height="17" rx="2" vectorEffect="non-scaling-stroke" />
+            </g>
+            <path d="M127.5 0 V40 M42.5 86 V126" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </div>
+      </div>
+      <div className="relative mx-6 h-[17px] sm:h-5 font-mono text-[11.5px] sm:text-xs leading-[18px] sm:leading-5">
+        <span className="absolute -left-[27px] sm:left-0 sm:-translate-x-1/2">0x0000</span>
+        <span className="absolute -translate-x-1/2 font-bold" style={{ left: "max(12.5%, 40px)" }}>0x0400</span>
+        <span className="absolute left-1/2 -translate-x-1/2">0x1000</span>
+        <span className="absolute right-0 translate-x-1/2">0x2000</span>
+      </div>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">**The two boundary rules on one address line** (8KB, one fence per KB). Top: a legal AHB INCR from 0x0880 to 0x0BFF stays between two 1KB fences. Bottom: a legal AXI INCR of 256 words from 0x0200 to 0x05FF crosses the 1KB fence at 0x0400 but stays inside its 4KB page. Every 4KB boundary is also a 1KB boundary, so a burst that obeys the AHB rule also obeys the AXI rule, but not the other way round: the bottom burst would need a split at 0x0400 on AHB.</figcaption>
 </figure>
 

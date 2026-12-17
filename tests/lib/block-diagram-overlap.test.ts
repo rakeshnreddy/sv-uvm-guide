@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * CI gate (KIT-OVERLAP-CI): runs containerOverlapWarnings over every MDX
- * <ArchitectureDiagram> in content/curriculum with NO known-issues exemption,
+ * <ArchitectureDiagram> and raw <BlockDiagram> in content/curriculum,
  * and over every React <BlockDiagram> component whose node specs are reachable
  * without editing src/.
  *
@@ -55,13 +55,38 @@ import { TLM_BUILDER_SCENARIOS, elaborate } from '@/lib/uvm-tlm-model';
 import { buildAgent, DEFAULT_AGENT_CONFIG, type Level } from '@/lib/vip-agent-model';
 import { variantLabels, type VseqVariant } from '@/lib/vseq-coordination-model';
 
-import { CURRICULUM, extractKitDiagrams, mdxFiles } from './diagram-kit-mdx';
+import { CURRICULUM, extractBlockDiagrams, mdxFiles, type KitDiagram } from './diagram-kit-mdx';
+
+interface KnownOverlap {
+  lesson: string;
+  title: string;
+  subject: string;
+  reason: string;
+}
+
+// No open container-overlap kit requests at the last sweep. Keep this list
+// independent of the general diagram warnings. Each exception must identify
+// one diagram and one crossing, with the kit request and reason for deferral.
+const knownOverlaps: readonly KnownOverlap[] = [];
+
+function blockNodes(diagram: KitDiagram): DiagramNode[] {
+  const location = `${diagram.file}:${diagram.line}`;
+  if (diagram.error) throw new Error(`${location}: ${diagram.error}`);
+  const { nodes } = diagram.props;
+  if (!Array.isArray(nodes) || !nodes.length) throw new Error(`${location}: expected a nonempty nodes array`);
+  const drawn = diagram.component === 'BlockDiagram'
+    ? nodes as DiagramNode[]
+    : layoutGridDiagram(diagram.props as unknown as GridDiagramSpec).nodes;
+  for (const node of drawn) {
+    // A missing coordinate produces NaN, which never triggers an overlap.
+    if (![node.x, node.y, node.w, node.h].every(Number.isFinite) || node.w <= 0 || node.h <= 0) {
+      throw new Error(`${location}: invalid bounds for node "${node.id}"`);
+    }
+  }
+  return drawn;
+}
 
 describe('BlockDiagram container-overlap CI gate', () => {
-  const architectureDiagrams = mdxFiles(CURRICULUM)
-    .flatMap(extractKitDiagrams)
-    .filter((d) => d.component === 'ArchitectureDiagram');
-
   it('flags container-overlap warnings on raw DiagramNode specs', () => {
     const overlapping: DiagramNode[] = [
       { id: 'c1', label: 'c1', kind: 'env', x: 0, y: 0, w: 120, h: 100, container: true },
@@ -74,31 +99,60 @@ describe('BlockDiagram container-overlap CI gate', () => {
     ]);
   });
 
-  it(
-    'has no container-overlap warnings in lesson MDX ArchitectureDiagrams (no known-issues exemptions)',
-    () => {
-      expect(architectureDiagrams.length).toBeGreaterThan(0);
+  it('checks both MDX forms and ignores code examples', () => {
+    const diagrams = extractBlockDiagrams('example.mdx', [
+      '`<BlockDiagram />`',
+      '',
+      '<ArchitectureDiagram title="Grid" nodes={[',
+      '  { id: "a", label: "A", kind: "env", col: 0, row: 0, colSpan: 2, container: true },',
+      '  { id: "b", label: "B", kind: "env", col: 1, row: 0, colSpan: 2, container: true },',
+      ']} />',
+      '',
+      '<BlockDiagram title="Pixels" nodes={[',
+      '  { id: "env", label: "Env", kind: "env", x: 0, y: 0, w: 80, h: 80, container: true },',
+      '  { id: "dut", label: "DUT", kind: "generic", x: 60, y: 20, w: 40, h: 40 },',
+      ']} />',
+    ].join('\n'));
+    expect(diagrams.flatMap((d) => containerOverlapWarnings(blockNodes(d)).map((w) => w.subject))).toEqual([
+      'containers "a" / "b"',
+      'container "env" / node "dut"',
+    ]);
+  });
 
-      const failures: string[] = [];
-      for (const d of architectureDiagrams) {
-        const title = typeof d.props.title === 'string' ? d.props.title : '(untitled)';
-        if (d.error) {
-          failures.push(`${d.file}:${d.line} "${title}" [unreadable] ${d.error}`);
-          continue;
-        }
-        const layout = layoutGridDiagram(d.props as unknown as GridDiagramSpec);
-        for (const w of containerOverlapWarnings(layout.nodes)) {
-          failures.push(`${d.file}:${d.line} "${title}" [${w.code}] ${w.subject}: ${w.message}`);
-        }
-      }
+  it('fails when the parser cannot check a lesson or its node data', () => {
+    expect(() => extractBlockDiagrams('example.mdx', '<ArchitectureDiagram nodes={')).toThrow(/example.mdx/);
+    const [diagram] = extractBlockDiagrams('example.mdx', '<BlockDiagram nodes={missing} />');
+    expect(() => blockNodes(diagram)).toThrow(/example.mdx:1: prop nodes/);
+    const [incomplete] = extractBlockDiagrams('example.mdx', '<BlockDiagram nodes={[{id: "env"}]} />');
+    expect(() => blockNodes(incomplete)).toThrow(/invalid bounds for node "env"/);
+  });
 
-      expect(
-        failures,
-        `${failures.length} MDX ArchitectureDiagram container-overlap finding(s) (exemptions are not allowed):\n${failures.join('\n')}`,
-      ).toEqual([]);
-    },
-    30000,
-  );
+  // Collect the corpus once, as in diagram-kit-content.test.ts. The per-test
+  // timeout applies to checking the layouts, independent of MDX parsing time.
+  const diagrams = mdxFiles(CURRICULUM).flatMap((file) => extractBlockDiagrams(file));
+
+  it('matches lesson container crossings exactly to documented kit requests', () => {
+    expect(diagrams.some((d) => d.component === 'ArchitectureDiagram')).toBe(true);
+
+    const key = (lesson: string, title: string, subject: string) => JSON.stringify([lesson, title, subject]);
+    const expected = knownOverlaps.map(({ lesson, title, subject, reason }) => {
+      expect(reason.trim(), lesson).not.toBe('');
+      return key(lesson, title, subject);
+    });
+    const details: string[] = [];
+    const found = diagrams.flatMap((d) => {
+      if (typeof d.props.title !== 'string') throw new Error(`${d.file}:${d.line}: expected a diagram title`);
+      const title = d.props.title;
+      return containerOverlapWarnings(blockNodes(d)).map((w) => {
+        details.push(`${d.file}:${d.line} "${title}" ${w.message}`);
+        return key(d.file, title, w.subject);
+      });
+    });
+
+    // Compare occurrences, not sets. A second identical crossing must fail,
+    // and a resolved exception must be removed before it can mask a regression.
+    expect(found.sort(), details.join('\n')).toEqual(expected.sort());
+  }, 30_000);
 
   it('has no container-overlap warnings in FileReadCursorVisualizer BENCH_LAYOUT and benchDiagram', () => {
     expect(BENCH_LAYOUT.problems).toEqual([]);

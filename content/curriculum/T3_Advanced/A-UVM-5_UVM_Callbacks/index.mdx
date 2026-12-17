@@ -364,34 +364,103 @@ There are two ways to stop a callback:
 **Switch between items, never inside a hook.** The iterator walks the live queue by position. If a hook deletes a callback, the entries behind it move up one place and the next `next()` can skip one; if a hook prepends, the current callback can run again (uvm-core 2020.3.1 by source inspection). Changing `callback_mode` inside a hook is safe for the queue, but it only affects later lookups.
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 360 250" role="img" aria-label="agt0.drv's queue while log_cb's hook runs at index 1. Before any change: dly_cb at 0, log_cb at 1, err_cb at 2, and next() reads index 2, err_cb. If log_cb deletes itself: dly_cb at 0, err_cb moves up to 1, index 2 is empty, so next() returns nothing and err_cb is skipped. If log_cb prepends new_cb: new_cb at 0, dly_cb at 1, log_cb at 2, err_cb at 3, so next() reads index 2 and log_cb runs again." style={{ width: "100%", maxWidth: 440 }}>
-    <text x="8" y="16" fontSize="12" fontWeight="600" fill="currentColor">No change: log_cb's hook runs at index 1</text>
-    <rect x="8" y="24" width="104" height="28" rx="4" fill="none" stroke="currentColor" />
-    <text x="16" y="42" fontSize="11" fill="currentColor">0: dly_cb</text>
-    <rect x="124" y="24" width="104" height="28" rx="4" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" strokeWidth="2" />
-    <text x="132" y="42" fontSize="11" fill="currentColor">1: log_cb</text>
-    <rect x="240" y="24" width="104" height="28" rx="4" fill="none" stroke="currentColor" />
-    <text x="248" y="42" fontSize="11" fill="currentColor">2: err_cb</text>
-    <text x="8" y="70" fontSize="10.5" fill="currentColor">✓ next() reads index 2: err_cb runs</text>
-    <text x="8" y="98" fontSize="12" fontWeight="600" fill="currentColor">log_cb deletes itself inside its hook</text>
-    <rect x="8" y="106" width="104" height="28" rx="4" fill="none" stroke="currentColor" />
-    <text x="16" y="124" fontSize="11" fill="currentColor">0: dly_cb</text>
-    <rect x="124" y="106" width="104" height="28" rx="4" fill="none" className="stroke-cyan-600 dark:stroke-cyan-400" strokeWidth="2" strokeDasharray="4 3" />
-    <text x="132" y="124" fontSize="11" fill="currentColor">1: err_cb</text>
-    <rect x="240" y="106" width="104" height="28" rx="4" fill="none" stroke="currentColor" strokeDasharray="4 3" />
-    <text x="248" y="124" fontSize="11" fill="currentColor">2: (empty)</text>
-    <text x="8" y="152" fontSize="10.5" fill="currentColor">✗ next() reads index 2: nothing, so err_cb is skipped</text>
-    <text x="8" y="180" fontSize="12" fontWeight="600" fill="currentColor">log_cb prepends new_cb inside its hook</text>
-    <rect x="8" y="188" width="80" height="28" rx="4" fill="none" stroke="currentColor" />
-    <text x="14" y="206" fontSize="11" fill="currentColor">0: new_cb</text>
-    <rect x="96" y="188" width="80" height="28" rx="4" fill="none" className="stroke-cyan-600 dark:stroke-cyan-400" strokeWidth="2" strokeDasharray="4 3" />
-    <text x="102" y="206" fontSize="11" fill="currentColor">1: dly_cb</text>
-    <rect x="184" y="188" width="80" height="28" rx="4" fill="none" stroke="currentColor" />
-    <text x="190" y="206" fontSize="11" fill="currentColor">2: log_cb</text>
-    <rect x="272" y="188" width="80" height="28" rx="4" fill="none" stroke="currentColor" />
-    <text x="278" y="206" fontSize="11" fill="currentColor">3: err_cb</text>
-    <text x="8" y="234" fontSize="10.5" fill="currentColor">✗ next() reads index 2: log_cb runs a second time</text>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ padding: "0 4px", containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 250" role="img" aria-label="agt0.drv's queue while log_cb's hook runs at index 1. Before any change: dly_cb at 0, log_cb at 1, err_cb at 2, and next() reads index 2, err_cb. If log_cb deletes itself: dly_cb at 0, err_cb moves up to 1, index 2 is empty, so next() returns nothing and err_cb is skipped. If log_cb prepends new_cb: new_cb at 0, dly_cb at 1, log_cb at 2, err_cb at 3, so next() reads index 2 and log_cb runs again."
+        preserveAspectRatio="none" dominantBaseline="central" fill="currentColor"
+        className="block w-full text-[12px] text-foreground max-[379px]:text-[11.25px] sm:text-[14px] [&_rect]:[vector-effect:non-scaling-stroke] [&_text]:[transform-box:fill-box] [&_text]:[transform:scale(calc(360px/100cqw),calc(250px/var(--queue-height)))]"
+        style={{ "--queue-height": "clamp(238px, 69.444cqw + 5px, 303.5px)", height: "var(--queue-height)" }}>
+        <defs>
+          <linearGradient id="auv5-slot" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="auv5-position" x2="0" y2="1" className="text-fig-cyan-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="auv5-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="auv5-shadow" filterUnits="userSpaceOnUse" x="-12" y="10" width="384" height="228"><feGaussianBlur stdDeviation="1.6 2.4" /></filter>
+          <filter id="auv5-glow" filterUnits="userSpaceOnUse" x="72" y="4" width="124" height="238"><feGaussianBlur stdDeviation="4.5" /></filter>
+        </defs>
+        <path d="M6 84H354 M6 166H354" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" />
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#auv5-shadow)" aria-hidden="true">
+          <rect x="7" y="32" width="78" height="26" rx="5" />
+          <rect x="95" y="36" width="78" height="26" rx="5" />
+          <rect x="183" y="32" width="82" height="26" rx="5" />
+          <rect x="7" y="114" width="78" height="26" rx="5" />
+          <rect x="95" y="118" width="78" height="26" rx="5" />
+          <rect x="7" y="196" width="78" height="26" rx="5" />
+          <rect x="95" y="200" width="78" height="26" rx="5" />
+          <rect x="183" y="196" width="82" height="26" rx="5" />
+          <rect x="275" y="196" width="78" height="26" rx="5" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow fill-fig-cyan" fillOpacity="0.65" filter="url(#auv5-glow)" aria-hidden="true">
+          <rect x="94" y="29" width="80" height="26" rx="5" />
+          <rect x="94" y="111" width="80" height="26" rx="5" />
+          <rect x="94" y="193" width="80" height="26" rx="5" />
+        </g>
+        <g className="fill-card">
+          <rect x="6" y="29" width="80" height="26" rx="5" />
+          <rect x="94" y="29" width="80" height="26" rx="5" />
+          <rect x="182" y="29" width="84" height="26" rx="5" />
+          <rect x="6" y="111" width="80" height="26" rx="5" />
+          <rect x="94" y="111" width="80" height="26" rx="5" />
+          <rect x="6" y="193" width="80" height="26" rx="5" />
+          <rect x="94" y="193" width="80" height="26" rx="5" />
+          <rect x="182" y="193" width="84" height="26" rx="5" />
+          <rect x="274" y="193" width="80" height="26" rx="5" />
+        </g>
+        <g fill="url(#auv5-slot)" className="stroke-fig-generic" strokeWidth="1.5">
+          <rect x="6" y="29" width="80" height="26" rx="5" />
+          <rect x="182" y="29" width="84" height="26" rx="5" />
+          <rect x="6" y="111" width="80" height="26" rx="5" />
+          <rect x="6" y="193" width="80" height="26" rx="5" />
+          <rect x="182" y="193" width="84" height="26" rx="5" />
+          <rect x="274" y="193" width="80" height="26" rx="5" />
+        </g>
+        <rect x="182" y="111" width="84" height="26" rx="5" className="fig-well stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+        <g data-fig-focus="stored-index-1" fill="url(#auv5-position)" className="stroke-fig-cyan-text" strokeWidth="2.5">
+          <rect x="94" y="29" width="80" height="26" rx="5" />
+          <rect x="94" y="111" width="80" height="26" rx="5" strokeDasharray="6 4" />
+          <rect x="94" y="193" width="80" height="26" rx="5" strokeDasharray="6 4" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#auv5-rim)" aria-hidden="true">
+          <rect x="7.25" y="30.25" width="77.5" height="23.5" rx="3.75" />
+          <rect x="95.75" y="30.75" width="76.5" height="22.5" rx="3.25" />
+          <rect x="183.25" y="30.25" width="81.5" height="23.5" rx="3.75" />
+          <rect x="7.25" y="112.25" width="77.5" height="23.5" rx="3.75" />
+          <rect x="95.75" y="112.75" width="76.5" height="22.5" rx="3.25" />
+          <rect x="7.25" y="194.25" width="77.5" height="23.5" rx="3.75" />
+          <rect x="95.75" y="194.75" width="76.5" height="22.5" rx="3.25" />
+          <rect x="183.25" y="194.25" width="81.5" height="23.5" rx="3.75" />
+          <rect x="275.25" y="194.25" width="77.5" height="23.5" rx="3.75" />
+        </g>
+        <text x="6" y="15" className="origin-left" fontSize="1.12em" fontWeight="650">No change: log_cb's hook runs at index 1</text>
+        <g textAnchor="middle" fontWeight="500" className="min-[380px]:font-mono">
+          <text x="46" y="42" className="origin-center">0: dly_cb</text>
+          <text x="134" y="42" className="origin-center" data-fig="active" fontWeight="700">1: log_cb</text>
+          <text x="224" y="42" className="origin-center">2: err_cb</text>
+        </g>
+        <text x="6" y="69" className="origin-left" fontWeight="500">✓ next() reads index 2: err_cb runs</text>
+        <text x="6" y="97" className="origin-left" fontSize="1.12em" fontWeight="650">log_cb deletes itself inside its hook</text>
+        <g textAnchor="middle" fontWeight="500" className="min-[380px]:font-mono">
+          <text x="46" y="124" className="origin-center">0: dly_cb</text>
+          <text x="134" y="124" className="origin-center" data-fig="active" fontWeight="700">1: err_cb</text>
+          <text x="224" y="124" className="origin-center">2: (empty)</text>
+        </g>
+        <text x="6" y="151" className="origin-left" fontWeight="500">✗ next() reads index 2: nothing, so err_cb is skipped</text>
+        <text x="6" y="179" className="origin-left" fontSize="1.12em" fontWeight="650">log_cb prepends new_cb inside its hook</text>
+        <g textAnchor="middle" fontWeight="500" className="min-[380px]:font-mono">
+          <text x="46" y="206" className="origin-center">0: new_cb</text>
+          <text x="134" y="206" className="origin-center" data-fig="active" fontWeight="700">1: dly_cb</text>
+          <text x="224" y="206" className="origin-center">2: log_cb</text>
+          <text x="314" y="206" className="origin-center">3: err_cb</text>
+        </g>
+        <text x="6" y="233" className="origin-left" fontWeight="500">✗ next() reads index 2: log_cb runs a second time</text>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">agt0.drv's queue while log_cb's pre_send runs; the highlighted box is the iterator's stored position (index 1) in each row, solid where log_cb still sits there and dashed after the change. next() goes to the stored index plus one in the queue as it is now, so a change made inside a hook moves entries under the iterator. This is uvm-core 2020.3.1 behaviour (get_next in uvm_callback.svh), not a rule of IEEE 1800.2.</figcaption>
 </figure>
 
@@ -420,41 +489,118 @@ One more trap: **a callback object is shared state.** If one `err_cb` sits in tw
 A transaction is a class object, so a hook always receives a **handle**, a reference to the object. The argument's direction decides only what the hook can do to the **handle**, not to the object:
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 360 360" role="img" aria-label="Three ways to pass the driver's req to a hook. By value: req and pkt are two variables pointing at one packet; field writes reach it, and pkt = new() re-points only pkt. By ref: req and pkt are one variable; pkt = new() re-points the driver's req. By const ref: one variable that cannot be assigned; field writes still reach the packet, and pkt = new() is a compile error." style={{ width: "100%", maxWidth: 440 }}>
-    <defs>
-      <marker id="cbArgArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
-      </marker>
-    </defs>
-    <text x="8" y="16" fontSize="12" fontWeight="600" fill="currentColor">By value: packet pkt</text>
-    <rect x="8" y="24" width="96" height="24" rx="4" fill="none" stroke="currentColor" />
-    <text x="16" y="40" fontSize="11" fill="currentColor">driver: req</text>
-    <rect x="8" y="56" width="96" height="24" rx="4" fill="none" stroke="currentColor" />
-    <text x="16" y="72" fontSize="11" fill="currentColor">hook: pkt</text>
-    <rect x="200" y="36" width="150" height="32" rx="6" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="210" y="56" fontSize="11" fill="currentColor">packet object (crc)</text>
-    <line x1="104" y1="36" x2="198" y2="48" stroke="currentColor" markerEnd="url(#cbArgArrow)" />
-    <line x1="104" y1="68" x2="198" y2="58" stroke="currentColor" markerEnd="url(#cbArgArrow)" />
-    <text x="8" y="98" fontSize="10.5" fill="currentColor">✓ pkt.crc = ... changes the driver's packet</text>
-    <text x="8" y="112" fontSize="10.5" fill="currentColor">• pkt = new() re-points only pkt; req is unchanged</text>
-    <text x="8" y="142" fontSize="12" fontWeight="600" fill="currentColor">By ref: ref packet pkt</text>
-    <rect x="8" y="150" width="170" height="28" rx="4" fill="none" stroke="currentColor" />
-    <text x="16" y="168" fontSize="11" fill="currentColor">req, pkt: one variable</text>
-    <rect x="200" y="148" width="150" height="32" rx="6" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="210" y="168" fontSize="11" fill="currentColor">packet object (crc)</text>
-    <line x1="178" y1="164" x2="198" y2="164" stroke="currentColor" markerEnd="url(#cbArgArrow)" />
-    <text x="8" y="198" fontSize="10.5" fill="currentColor">✓ pkt.crc = ... changes the driver's packet</text>
-    <text x="8" y="212" fontSize="10.5" fill="currentColor">! pkt = new() makes the driver's req a new object</text>
-    <text x="8" y="242" fontSize="12" fontWeight="600" fill="currentColor">By const ref: const ref packet pkt</text>
-    <rect x="8" y="250" width="170" height="28" rx="4" fill="none" stroke="currentColor" strokeDasharray="4 3" />
-    <text x="16" y="268" fontSize="11" fill="currentColor">req, pkt: locked variable</text>
-    <rect x="200" y="248" width="150" height="32" rx="6" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="210" y="268" fontSize="11" fill="currentColor">packet object (crc)</text>
-    <line x1="178" y1="264" x2="198" y2="264" stroke="currentColor" markerEnd="url(#cbArgArrow)" />
-    <text x="8" y="298" fontSize="10.5" fill="currentColor">✓ pkt.crc = ... still changes the driver's packet</text>
-    <text x="8" y="312" fontSize="10.5" fill="currentColor">✗ pkt = new() is a compile error</text>
-    <text x="8" y="340" fontSize="10" fill="currentColor" opacity="0.8">The lock (dashed) protects the variable, not the object.</text>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ padding: "0 4px", containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 360" role="img" aria-label="Three ways to pass the driver's req to a hook. By value: req and pkt are two variables pointing at one packet; field writes reach it, and pkt = new() re-points only pkt. By ref: req and pkt are one variable; pkt = new() re-points the driver's req. By const ref: one variable that cannot be assigned; field writes still reach the packet, and pkt = new() is a compile error."
+        preserveAspectRatio="none" dominantBaseline="central" fill="currentColor"
+        className="block w-full text-foreground text-[12px] [@container(max-width:329px)]:text-[11px] [@container(min-width:390px)]:text-[13.5px] [@container(min-width:730px)]:text-[14.5px] [--wide:0] [@container(min-width:620px)]:[--wide:1] [&_rect]:[vector-effect:non-scaling-stroke] [&_text]:[transform-box:fill-box] [&_text]:[transform:scale(calc(360px/100cqw/var(--span,1)),calc(360px/var(--arg-height)))]"
+        style={{ "--arg-height": "clamp(338px, 100cqw + 8px, 438px)", "--map-width": "calc(1 - 0.5 * var(--wide))", height: "var(--arg-height)" }}>
+        <defs>
+          <linearGradient id="cbArgGlass" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="cbArgRim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="cbArgShadow" filterUnits="userSpaceOnUse" x="-4" y="10" width="368" height="288"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="cbArgGlow" filterUnits="userSpaceOnUse" x="111" y="20" width="115" height="263"><feGaussianBlur stdDeviation="3.5" /></filter>
+          <marker id="cbArgArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M0 0L10 5L0 10Z" className="fig-solid fill-tier-current" />
+          </marker>
+        </defs>
+        <path d="M8 122H352 M8 222H352 M8 323H352" fill="none" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" style={{ transform: "translateY(calc(-8px * var(--wide)))" }} vectorEffect="non-scaling-stroke" />
+        <g style={{ transform: "translateX(calc(180px * var(--wide))) scaleX(var(--map-width))" }}>
+          <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#cbArgShadow)" aria-hidden="true">
+            <rect x="9" y="29" width="116" height="24" rx="11" />
+            <rect x="9" y="59" width="116" height="24" rx="11" />
+            <rect x="215" y="37" width="138" height="38" rx="6" />
+            <rect x="6" y="151" width="176" height="32" rx="15" />
+            <rect x="215" y="148" width="138" height="38" rx="6" />
+            <rect x="6" y="251" width="176" height="32" rx="15" />
+            <rect x="215" y="248" width="138" height="38" rx="6" />
+          </g>
+          <g className="fill-card">
+            <rect x="8" y="26" width="118" height="24" rx="12" />
+            <rect x="8" y="56" width="118" height="24" rx="12" />
+            <rect x="214" y="34" width="140" height="38" rx="7" />
+            <rect x="5" y="148" width="178" height="32" rx="16" />
+            <rect x="214" y="145" width="140" height="38" rx="7" />
+            <rect x="5" y="248" width="178" height="32" rx="16" />
+            <rect x="214" y="245" width="140" height="38" rx="7" />
+          </g>
+          <g fill="url(#cbArgGlass)" className="stroke-fig-generic" strokeWidth="1.5">
+            <rect x="8" y="26" width="118" height="24" rx="12" />
+            <rect x="8" y="56" width="118" height="24" rx="12" />
+            <rect x="214" y="34" width="140" height="38" rx="7" />
+            <rect x="5" y="148" width="178" height="32" rx="16" />
+            <rect x="214" y="145" width="140" height="38" rx="7" />
+            <rect x="5" y="248" width="178" height="32" rx="16" strokeDasharray="5 3" />
+            <rect x="214" y="245" width="140" height="38" rx="7" />
+          </g>
+          <g className="fig-fx" fill="none" stroke="url(#cbArgRim)" aria-hidden="true">
+            <rect x="9.25" y="27.25" width="115.5" height="21.5" rx="10.75" />
+            <rect x="9.25" y="57.25" width="115.5" height="21.5" rx="10.75" />
+            <rect x="215.25" y="35.25" width="137.5" height="35.5" rx="5.75" />
+            <rect x="6.25" y="149.25" width="175.5" height="29.5" rx="14.75" />
+            <rect x="215.25" y="146.25" width="137.5" height="35.5" rx="5.75" />
+            <rect x="6.25" y="249.25" width="175.5" height="29.5" rx="14.75" />
+            <rect x="215.25" y="246.25" width="137.5" height="35.5" rx="5.75" />
+          </g>
+          <g data-fig-focus="handle-arrows" className="stroke-tier-current" fill="none">
+            <path d="M126 38C155 38 165 46 204 46 M126 68C155 68 165 60 204 60 M183 164H204 M183 264H204"
+              className="fig-fx fig-fx-blur fig-glow" filter="url(#cbArgGlow)" strokeWidth="6" aria-hidden="true" />
+            <g strokeWidth="2.5" markerEnd="url(#cbArgArrow)">
+              <path d="M126 38C155 38 165 46 201 46H210" vectorEffect="non-scaling-stroke" />
+              <path d="M126 68C155 68 165 60 201 60H210" vectorEffect="non-scaling-stroke" />
+              <path d="M183 164H210" vectorEffect="non-scaling-stroke" />
+              <path d="M183 264H210" vectorEffect="non-scaling-stroke" />
+            </g>
+          </g>
+        </g>
+        <g style={{ transform: "translateY(calc(22px * var(--wide)))" }}>
+          <text x="8" y="14" className="origin-left" fontSize="1.12em" fontWeight="700">By value: packet pkt</text>
+        </g>
+        <g textAnchor="middle" fontWeight="500" className="[@container(min-width:620px)_and_(max-width:679px)]:tracking-[-0.025em] [@container(max-width:305px)]:tracking-[-0.025em]" style={{ "--span": "var(--map-width)", transform: "translateX(calc(180px * var(--wide))) scaleX(var(--map-width))" }}>
+          <text x="67" y="38" className="origin-center">driver: req</text>
+          <text x="67" y="68" className="origin-center">hook: pkt</text>
+          <text x="284" y="53" className="origin-center">packet object (crc)</text>
+        </g>
+        <g style={{ transform: "translateY(calc(-33px * var(--wide)))" }}>
+          <text x="8" y="93" className="origin-left">✓ pkt.crc = ... changes the driver's packet</text>
+          <text x="8" y="109" className="origin-left">• pkt = new() re-points only pkt; req is unchanged</text>
+        </g>
+        <g style={{ transform: "translateY(calc(9px * var(--wide)))" }}>
+          <text x="8" y="135" className="origin-left" fontSize="1.12em" fontWeight="700">By ref: ref packet pkt</text>
+        </g>
+        <g textAnchor="middle" fontWeight="500" className="[@container(min-width:620px)_and_(max-width:679px)]:tracking-[-0.025em] [@container(max-width:305px)]:tracking-[-0.025em]" style={{ "--span": "var(--map-width)", transform: "translateX(calc(180px * var(--wide))) scaleX(var(--map-width))" }}>
+          <text x="94" y="164" className="origin-center">req, pkt: one variable</text>
+          <text x="284" y="164" className="origin-center">packet object (crc)</text>
+        </g>
+        <g style={{ transform: "translateY(calc(-26px * var(--wide)))" }}>
+          <text x="8" y="194" className="origin-left">✓ pkt.crc = ... changes the driver's packet</text>
+          <text x="8" y="210" className="origin-left">! pkt = new() makes the driver's req a new object</text>
+        </g>
+        <g style={{ transform: "translateY(calc(9px * var(--wide)))" }}>
+          <text x="8" y="235" className="origin-left" fontSize="1.12em" fontWeight="700">By const ref: const ref packet pkt</text>
+        </g>
+        <g textAnchor="middle" fontWeight="500" className="[@container(min-width:620px)_and_(max-width:679px)]:tracking-[-0.025em] [@container(max-width:305px)]:tracking-[-0.025em]" style={{ "--span": "var(--map-width)", transform: "translateX(calc(180px * var(--wide))) scaleX(var(--map-width))" }}>
+          <text x="94" y="264" className="origin-center">req, pkt: locked variable</text>
+          <text x="284" y="264" className="origin-center">packet object (crc)</text>
+        </g>
+        <g style={{ transform: "translateY(calc(-26px * var(--wide)))" }}>
+          <text x="8" y="294" className="origin-left">✓ pkt.crc = ... still changes the driver's packet</text>
+          <text x="8" y="310" className="origin-left" data-fig="mismatch">✗ pkt = new() is a compile error</text>
+        </g>
+        <g fill="none" className="stroke-fig-generic [@container(max-width:315px)]:hidden" strokeWidth="1.5" strokeLinecap="round" style={{ transform: "translateX(9px) scaleX(calc(1 - 0.45 * var(--wide))) translateX(-9px)" }}>
+          <rect x="9" y="339" width="12" height="9" rx="2" />
+          <path d="M11.5 339V336a3.5 3.5 0 0 1 7 0v3 M15 342.5V344.5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="[@container(max-width:315px)]:-translate-x-[20px] [@container(max-width:315px)]:tracking-[-0.025em] [@container(min-width:620px)]:-translate-x-[7px]">
+          <text x="28" y="341" className="origin-left" fontWeight="500">The lock (dashed) protects the variable, not the object.</text>
+        </g>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Arrows are handles. Field writes always reach the shared packet; the direction only decides whether the hook can make the driver's req point at a different packet.</figcaption>
 </figure>
 
@@ -591,22 +737,77 @@ void'(err_cb.callback_mode(0));`}
   mistake="Calling add(env.agt0.drv, err_cb) in a build_phase. If the driver is not built yet the handle is null and every my_driver gets the callback; if env.agt0 is null too, reading the path stops the run."
   inTestbench="A base test registers testbench-wide callbacks type-wide on purpose; an error test attaches its callback to one driver in connect_phase, prints the queues with display() in end_of_elaboration_phase, and switches the callback with callback_mode between items."
 >
-  <svg viewBox="0 0 340 282" role="img" aria-label="Five stages with one trap each. 1, write the three parts; trap: no base-class constructor, or pure hooks. 2, attach after build with add(handle, cb); trap: a null handle means type-wide. 3, order is queue order; trap: UVM_PREPEND puts a callback ahead of earlier adds. 4, switch with callback_mode between items; trap: the mode belongs to the object, so it applies in every queue. 5, verify with display() and get_all(); trap: get_all() also returns callbacks that are off." style={{ width: "100%", maxWidth: 380 }}>
-    <rect x="8" y="8" width="324" height="46" rx="6" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="18" y="26" fontSize="11" fontWeight="600" fill="currentColor">1. Three parts: base class, hook, callback</text>
-    <text x="18" y="44" fontSize="10" fill="currentColor" opacity="0.85">trap: no base-class constructor, or pure hooks</text>
-    <rect x="8" y="62" width="324" height="46" rx="6" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="18" y="80" fontSize="11" fontWeight="600" fill="currentColor">2. Attach after build: add(handle, cb)</text>
-    <text x="18" y="98" fontSize="10" fill="currentColor" opacity="0.85">trap: a null handle means type-wide</text>
-    <rect x="8" y="116" width="324" height="46" rx="6" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="18" y="134" fontSize="11" fontWeight="600" fill="currentColor">3. Order is queue order</text>
-    <text x="18" y="152" fontSize="10" fill="currentColor" opacity="0.85">trap: UVM_PREPEND goes ahead of earlier adds</text>
-    <rect x="8" y="170" width="324" height="46" rx="6" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="18" y="188" fontSize="11" fontWeight="600" fill="currentColor">4. Switch with callback_mode, between items</text>
-    <text x="18" y="206" fontSize="10" fill="currentColor" opacity="0.85">trap: the mode is per object, in every queue</text>
-    <rect x="8" y="224" width="324" height="46" rx="6" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="18" y="242" fontSize="11" fontWeight="600" fill="currentColor">5. Verify with display() and get_all()</text>
-    <text x="18" y="260" fontSize="10" fill="currentColor" opacity="0.85">trap: get_all() also returns callbacks that are off</text>
+  <svg viewBox="0 0 340 282" role="img" aria-label="Five stages with one trap each. 1, write the three parts; trap: no base-class constructor, or pure hooks. 2, attach after build with add(handle, cb); trap: a null handle means type-wide. 3, order is queue order; trap: UVM_PREPEND puts a callback ahead of earlier adds. 4, switch with callback_mode between items; trap: the mode belongs to the object, so it applies in every queue. 5, verify with display() and get_all(); trap: get_all() also returns callbacks that are off."
+    className="block h-auto w-full text-foreground" style={{ maxWidth: 380, aspectRatio: "340 / 282", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="cbStepsBody" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="cbStepsRim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="cbStepsShadow" filterUnits="userSpaceOnUse" x="-5" y="-5" width="350" height="292">
+        <feGaussianBlur stdDeviation="2.4" />
+      </filter>
+      <filter id="cbNullGlow" filterUnits="userSpaceOnUse" x="8" y="75" width="300" height="46">
+        <feGaussianBlur stdDeviation="3.5" />
+      </filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#cbStepsShadow)" aria-hidden="true">
+      <rect x="5" y="6" width="330" height="25" rx="7" />
+      <rect x="5" y="62" width="330" height="25" rx="7" />
+      <rect x="5" y="118" width="330" height="25" rx="7" />
+      <rect x="5" y="174" width="330" height="25" rx="7" />
+      <rect x="5" y="230" width="330" height="25" rx="7" />
+    </g>
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M17 28v8q0 6 6 6h5 M17 140v8q0 6 6 6h5 M17 196v8q0 6 6 6h5 M17 252v8q0 6 6 6h5" />
+      <path d="M17 84v8q0 6 6 6h3" />
+    </g>
+    <rect x="26" y="88" width="264" height="20" rx="6" className="fig-fx fig-fx-blur fig-glow stroke-tier-current" strokeWidth="4" fill="none" filter="url(#cbNullGlow)" />
+    <rect x="26" y="88" width="264" height="20" rx="6" className="fill-tier-current stroke-tier-current" fillOpacity="0.08" strokeWidth="2.5" data-fig-focus="null-handle-trap" />
+    <g fill="currentColor" dominantBaseline="central" fontSize="13" style={{ fontSize: "min(15px, calc(12.5px * (340px / 100cqw)))", letterSpacing: "clamp(-0.35px, (100cqw - 297px) / 54, 0px)" }}>
+      <g transform="translate(0 3)">
+        <rect x="4" width="332" height="25" rx="7" className="fill-card" />
+        <rect x="4" width="332" height="25" rx="7" fill="url(#cbStepsBody)" className="fig-fx" />
+        <rect x="4" width="332" height="25" rx="7" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="5.3" y="1.3" width="329.4" height="22.4" rx="5.7" fill="none" stroke="url(#cbStepsRim)" className="fig-fx" />
+        <text x="12" y="12.5" fontWeight="650">1. Three parts: base class, hook, callback</text>
+        <text x="34" y="39" fontSize="0.93em" fontWeight="450">trap: no base-class constructor, or pure hooks</text>
+      </g>
+      <g transform="translate(0 59)">
+        <rect x="4" width="332" height="25" rx="7" className="fill-card" />
+        <rect x="4" width="332" height="25" rx="7" fill="url(#cbStepsBody)" className="fig-fx" />
+        <rect x="4" width="332" height="25" rx="7" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="5.3" y="1.3" width="329.4" height="22.4" rx="5.7" fill="none" stroke="url(#cbStepsRim)" className="fig-fx" />
+        <text x="12" y="12.5" fontWeight="650">2. Attach after build: add(handle, cb)</text>
+        <text x="34" y="39" fontSize="0.93em" fontWeight="600">trap: a null handle means type-wide</text>
+      </g>
+      <g transform="translate(0 115)">
+        <rect x="4" width="332" height="25" rx="7" className="fill-card" />
+        <rect x="4" width="332" height="25" rx="7" fill="url(#cbStepsBody)" className="fig-fx" />
+        <rect x="4" width="332" height="25" rx="7" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="5.3" y="1.3" width="329.4" height="22.4" rx="5.7" fill="none" stroke="url(#cbStepsRim)" className="fig-fx" />
+        <text x="12" y="12.5" fontWeight="650">3. Order is queue order</text>
+        <text x="34" y="39" fontSize="0.93em" fontWeight="450">trap: UVM_PREPEND goes ahead of earlier adds</text>
+      </g>
+      <g transform="translate(0 171)">
+        <rect x="4" width="332" height="25" rx="7" className="fill-card" />
+        <rect x="4" width="332" height="25" rx="7" fill="url(#cbStepsBody)" className="fig-fx" />
+        <rect x="4" width="332" height="25" rx="7" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="5.3" y="1.3" width="329.4" height="22.4" rx="5.7" fill="none" stroke="url(#cbStepsRim)" className="fig-fx" />
+        <text x="12" y="12.5" fontWeight="650">4. Switch with callback_mode, between items</text>
+        <text x="34" y="39" fontSize="0.93em" fontWeight="450">trap: the mode is per object, in every queue</text>
+      </g>
+      <g transform="translate(0 227)">
+        <rect x="4" width="332" height="25" rx="7" className="fill-card" />
+        <rect x="4" width="332" height="25" rx="7" fill="url(#cbStepsBody)" className="fig-fx" />
+        <rect x="4" width="332" height="25" rx="7" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="5.3" y="1.3" width="329.4" height="22.4" rx="5.7" fill="none" stroke="url(#cbStepsRim)" className="fig-fx" />
+        <text x="12" y="12.5" fontWeight="650">5. Verify with display() and get_all()</text>
+        <text x="34" y="39" fontSize="0.93em" fontWeight="450">trap: get_all() also returns callbacks that are off</text>
+      </g>
+    </g>
   </svg>
 </VisualRecap>
 

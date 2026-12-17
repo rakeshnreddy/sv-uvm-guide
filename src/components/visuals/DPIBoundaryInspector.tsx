@@ -26,13 +26,20 @@ const ASSUMPTIONS = [
   "Deterministic: no random hazards. Timing claims describe a single-threaded simulator.",
 ];
 
+const quiet =
+  "bg-card bg-[linear-gradient(hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const well =
+  "rounded-xl bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+const focus = "[outline-style:solid] outline-2 outline-offset-1 outline-foreground shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]";
+const error = "border-fig-rose bg-card bg-[linear-gradient(hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+
 const VERDICT_TEXT: Record<DpiVerdict, { label: string; glyph: string; className: string }> = {
-  legal: { label: "Legal", glyph: "✓", className: "border-emerald-500/50 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100" },
-  "compile-error": { label: "Compile error", glyph: "✕", className: "border-rose-500/50 bg-rose-500/10 text-rose-900 dark:text-rose-100" },
+  legal: { label: "Legal", glyph: "✓", className: "border-fig-emerald bg-card bg-[linear-gradient(hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]" },
+  "compile-error": { label: "Compile error", glyph: "✕", className: error },
   "runtime-undefined": {
     label: "Compiles, but illegal or undefined at run time",
     glyph: "⚠",
-    className: "border-amber-500/60 bg-amber-500/10 text-amber-900 dark:text-amber-100",
+    className: cn(error, "border-dashed"),
   },
 };
 
@@ -57,10 +64,10 @@ function TypeCrossing() {
   }, [answer, type]);
 
   return (
-    <div className="space-y-3">
-      <p className="text-sm font-semibold text-foreground">1. Crossing the border: which C type arrives?</p>
-      <div className="space-y-2">
-        <SegmentedControl label="SystemVerilog formal type" mono options={DPI_TYPES.map((t) => ({ value: t.id, label: t.sv.replace(/ x$/, "") }))} value={typeId} onChange={setTypeId} />
+    <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 sm:gap-1.5">
+      <p className={cn(quiet, "rounded-lg border-l-4 border-fig-generic px-2 text-sm font-semibold text-foreground")}>1. Crossing the border: which C type arrives?</p>
+      <div className={cn(well, "grid gap-2 p-2 sm:grid-cols-[minmax(0,1fr)_6.5rem] sm:items-center")}>
+        <SegmentedControl label="SystemVerilog formal type" className="sm:gap-1" mono options={DPI_TYPES.map((t) => ({ value: t.id, label: t.sv.replace(/ x$/, "") }))} value={typeId} onChange={setTypeId} />
         <SegmentedControl
           label="Argument direction"
           options={[
@@ -71,7 +78,14 @@ function TypeCrossing() {
           onChange={setDir}
         />
       </div>
-      <CodeTrace label="SystemVerilog import" lines={[{ text: svImport(type, dir), owner: "testbench" }]} />
+      {/* Move the same emphasis across the boundary as the two independent answers open. */}
+      <div className="relative">
+        <CodeTrace label="SystemVerilog import" lines={[{ text: svImport(type, dir), owner: "testbench" }]} />
+        <div
+          data-fig-focus="import"
+          className={cn(focus, "pointer-events-none absolute -inset-px rounded-xl border border-fig-generic group-has-[[data-dpi-result]]/dpi:hidden")}
+        />
+      </div>
       <PredictionPrompt
         resetKey={`${typeId}:${dir}`}
         question={
@@ -82,10 +96,16 @@ function TypeCrossing() {
         options={options}
       >
         <div className="space-y-2" aria-live="polite">
-          <CodeTrace label="Matching C prototype" lines={[{ text: '#include "svdpi.h"' }, { text: cPrototype(type, dir) }]} />
-          <p className="text-sm text-muted-foreground">
-            <strong className="text-foreground">Reading it in C: </strong>
-            <code className={cn(mono, "break-words text-xs text-foreground")}>{type.access}</code>
+          <div data-dpi-result="prototype" className="relative">
+            <CodeTrace label="Matching C prototype" lines={[{ text: '#include "svdpi.h"' }, { text: cPrototype(type, dir) }]} />
+            <div
+              data-fig-focus="prototype"
+              className={cn(focus, "pointer-events-none absolute -inset-px rounded-xl border border-fig-generic group-has-[[data-dpi-result=verdict]]/dpi:hidden")}
+            />
+          </div>
+          <p className="rounded-lg bg-code-surface px-2 text-sm text-code-foreground">
+            <strong>Reading it in C: </strong>
+            <code className={cn(mono, "break-words text-xs")}>{type.access}</code>
           </p>
           <p className="text-sm text-muted-foreground">
             {type.small ? "Small type: passed by value as an input, and allowed as a function result." : "Not a small type: passed by reference (or handle), and not allowed as a function result."}{" "}
@@ -93,13 +113,13 @@ function TypeCrossing() {
           </p>
         </div>
       </PredictionPrompt>
-      <details className="rounded-lg border border-border/70 bg-background/40 px-3 py-2 text-sm">
+      <details className="rounded-lg border border-border bg-card px-2 py-2 text-sm">
         <summary className="cursor-pointer font-medium text-foreground">Full mapping table (reference)</summary>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[300px] text-left text-xs">
             <caption className="sr-only">SystemVerilog type to C type for DPI arguments</caption>
             <thead>
-              <tr className="border-b border-border/70 text-muted-foreground">
+              <tr className="border-b border-border text-muted-foreground">
                 <th scope="col" className="py-1 pr-2">SystemVerilog</th>
                 <th scope="col" className="py-1 pr-2">C input</th>
                 <th scope="col" className="py-1 pr-2">C output / inout</th>
@@ -108,10 +128,10 @@ function TypeCrossing() {
             </thead>
             <tbody>
               {DPI_TYPES.map((t) => (
-                <tr key={t.id} className="border-b border-border/40">
-                  <th scope="row" className={cn(mono, "py-1 pr-2 font-normal")}>{t.sv}</th>
-                  <td className={cn(mono, "py-1 pr-2")}>{t.cInput}</td>
-                  <td className={cn(mono, "py-1 pr-2")}>{t.cOutput}</td>
+                <tr key={t.id} className={cn("border-b border-border", typeId === t.id && "bg-fig-cyan-fill")}>
+                  <th scope="row" className={cn(mono, "py-1 pr-2", typeId === t.id ? "font-bold" : "font-normal")}>{t.sv}</th>
+                  <td className={cn(mono, "py-1 pr-2", typeId === t.id && dir === "input" && "bg-card font-bold text-fig-cyan-text ring-1 ring-inset ring-fig-cyan")}>{t.cInput}</td>
+                  <td className={cn(mono, "py-1 pr-2", typeId === t.id && dir !== "input" && "bg-card font-bold text-fig-cyan-text ring-1 ring-inset ring-fig-cyan")}>{t.cOutput}</td>
                   <td className="py-1 pr-2">{t.small ? "✓ yes" : "✕ no"}</td>
                 </tr>
               ))}
@@ -156,23 +176,28 @@ function Legality() {
   }));
 
   return (
-    <div className="space-y-3">
-      <p className="text-sm font-semibold text-foreground">2. pure, context, tasks and time: legal or not?</p>
-      <SegmentedControl label="DPI scenario" options={DPI_SCENARIOS.map((s) => ({ value: s.id, label: s.title }))} value={scenarioId} onChange={setScenarioId} />
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+    <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 sm:gap-1.5">
+      <p className={cn(quiet, "rounded-lg border-l-4 border-fig-generic px-2 text-sm font-semibold text-foreground")}>2. pure, context, tasks and time: legal or not?</p>
+      <SegmentedControl label="DPI scenario" className="sm:gap-1" options={DPI_SCENARIOS.map((s) => ({ value: s.id, label: s.title }))} value={scenarioId} onChange={setScenarioId} />
+      <div className="grid gap-2 sm:grid-cols-2">
         <CodeTrace label="SystemVerilog side" lines={scenario.sv.map((text) => ({ text, owner: "testbench" as const }))} />
         <CodeTrace label="C side" lines={scenario.c.map((text) => ({ text }))} />
       </div>
       <PredictionPrompt resetKey={scenarioId} question="What happens with this pair?" options={options}>
-        <div className={cn("space-y-1 rounded-lg border px-3 py-2 text-sm", v.className)} aria-live="polite">
-          <p className="font-semibold">
+        <div
+          data-dpi-result="verdict"
+          data-fig-focus="verdict"
+          className={cn(focus, "space-y-1 rounded-lg border px-3 py-2 text-sm text-foreground", v.className)}
+          aria-live="polite"
+        >
+          <p className="font-semibold [font-family:var(--font-plex-sans),'DejaVu_Sans','Segoe_UI_Symbol',sans-serif] [font-variant-emoji:text]">
             {v.glyph} {v.label}
           </p>
           {result.reasons.length > 0 ? (
             <ul className="list-disc space-y-1 pl-5">
               {result.reasons.map((r) => (
                 <li key={r.text}>
-                  {r.text} <span className="text-xs opacity-80">({r.clause})</span>
+                  {r.text} <span className="text-xs">({r.clause})</span>
                 </li>
               ))}
             </ul>
@@ -201,9 +226,10 @@ export default function DPIBoundaryInspector() {
       }
       fidelity="model"
       assumptions={ASSUMPTIONS}
+      className="fig-panel group/dpi flex min-h-[2156px] flex-col space-y-2 sm:min-h-[1385px] sm:p-2 md:p-2 lg:min-h-[1326px]"
     >
       <TypeCrossing />
-      <hr className="border-border/60" />
+      <hr className="border-border" />
       <Legality />
     </VisualFrame>
   );

@@ -96,7 +96,9 @@ jobs:
       # Anonymous mode, like the deployed site: playwright.config.ts overrides the
       # job's AUTH_TEST_MODE, AUTH_TEST_TOKEN and DATABASE_URL and turns every
       # NEXT_PUBLIC_FEATURE_FLAG_* off.
-      - name: Run Playwright learner flows
+      # Use the same dev server for desktop and phone flows. The release
+      # script selects Chromium explicitly for Playwright's iPhone profile.
+      - name: Run Playwright learner flows on desktop and mobile
         run: npm run test:e2e:release
 
       # Accounts mode on port 3101: test sign-in against the job's migrated

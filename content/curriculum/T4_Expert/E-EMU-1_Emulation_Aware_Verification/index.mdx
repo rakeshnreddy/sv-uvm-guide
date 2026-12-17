@@ -53,27 +53,69 @@ sources:
 - **The Analogy:** A factory floor (the emulator) and its head office (the host). If the office phones the floor before every hand movement, the machines spend most of the day waiting for the phone. If the office sends whole work orders, the floor runs flat out between orders, and the office only hears back when an order is done. *Where it breaks:* while the office is still writing the next order, the floor stands still. In the standard co-emulation models, hardware time is frozen while host code runs (SCE-MI 2.4 §4.4.4), so a slow office slows the floor even when it never phones. And the office cannot watch every machine all the time: seeing inside the emulator costs capacity, speed or storage.
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 360 156" role="img" aria-label="Reported speed-ups over simulation on a log scale from 1x to 10,000x. Synopsys 2019, benches that talk signal by signal: 1.5x to 80x. Synopsys 2019, benches that talk in transactions: 25x to 2091x. Mentor 2011, co-emulation on six designs: 60x to 491x. Vendor-authored figures on different designs, not a benchmark." style={{ width: "100%", maxWidth: 480 }}>
-    <text x="8" y="14" fontSize="11" fontWeight="600" fill="currentColor">Reported speed-up over simulation (log scale)</text>
-    <text x="8" y="32" fontSize="10" fill="currentColor">Synopsys 2019, signal by signal: 1.5× to 80×</text>
-    <rect x="33" y="37" width="130" height="12" rx="3" className="fill-amber-500/30 stroke-amber-600 dark:stroke-amber-400" />
-    <text x="8" y="64" fontSize="10" fill="currentColor">Synopsys 2019, in transactions: 25× to 2091×</text>
-    <rect x="125" y="69" width="144" height="12" rx="3" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="8" y="96" fontSize="10" fill="currentColor">Mentor 2011, co-emulation, 6 designs: 60× to 491×</text>
-    <rect x="153" y="101" width="69" height="12" rx="3" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <line x1="20" y1="122" x2="320" y2="122" stroke="currentColor" />
-    <line x1="20" y1="118" x2="20" y2="126" stroke="currentColor" />
-    <line x1="95" y1="118" x2="95" y2="126" stroke="currentColor" />
-    <line x1="170" y1="118" x2="170" y2="126" stroke="currentColor" />
-    <line x1="245" y1="118" x2="245" y2="126" stroke="currentColor" />
-    <line x1="320" y1="118" x2="320" y2="126" stroke="currentColor" />
-    <text x="20" y="137" fontSize="10" textAnchor="middle" fill="currentColor">1×</text>
-    <text x="95" y="137" fontSize="10" textAnchor="middle" fill="currentColor">10×</text>
-    <text x="170" y="137" fontSize="10" textAnchor="middle" fill="currentColor">100×</text>
-    <text x="245" y="137" fontSize="10" textAnchor="middle" fill="currentColor">1,000×</text>
-    <text x="320" y="137" fontSize="10" textAnchor="middle" fill="currentColor">10,000×</text>
-    <text x="8" y="152" fontSize="10" fill="currentColor">Vendor-authored, different designs: not a benchmark.</text>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage !py-0 min-[480px]:!py-3" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 156" role="img" aria-label="Reported speed-ups over simulation on a log scale from 1x to 10,000x. Synopsys 2019, benches that talk signal by signal: 1.5x to 80x. Synopsys 2019, benches that talk in transactions: 25x to 2091x. Mentor 2011, co-emulation on six designs: 60x to 491x. Vendor-authored figures on different designs, not a benchmark."
+        preserveAspectRatio="none" fill="currentColor" dominantBaseline="central" fontSize="12.25"
+        className="block w-full tabular-nums [--plot-height:156px] min-[480px]:[--plot-height:182px] max-[369px]:text-[11px] min-[440px]:text-[14px] [&_text]:[transform-box:fill-box] [&_text]:[transform:scale(calc(360px/100cqw),calc(156px/var(--plot-height)))] [&_path]:[vector-effect:non-scaling-stroke] [&_rect]:[vector-effect:non-scaling-stroke]"
+        style={{ height: "var(--plot-height)" }}>
+        <defs>
+          <linearGradient id="emu-speed-body" x2="0" y2="1" className="text-tier-current">
+            <stop offset="0" stopColor="currentColor" stopOpacity="0.14" /><stop offset="1" stopColor="currentColor" stopOpacity="0.32" />
+          </linearGradient>
+          <linearGradient id="emu-speed-quiet" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="emu-speed-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="emu-speed-shadow" filterUnits="userSpaceOnUse" x="0" y="28" width="360" height="94"><feGaussianBlur stdDeviation="2" /></filter>
+          <filter id="emu-speed-glow" filterUnits="userSpaceOnUse" x="0" y="28" width="360" height="66"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <g className="fig-fx stroke-fig-generic" strokeOpacity="0.35" fill="none">
+          <path d="M8 20H352" />
+          <path d="M22 38v14 M99 38v14 M176 38v14 M253 38v14 M330 38v14 M22 70v14 M99 70v14 M176 70v14 M253 70v14 M330 70v14 M22 102v17 M99 102v17 M176 102v17 M253 102v17 M330 102v17" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#emu-speed-shadow)" aria-hidden="true">
+          <rect x="36.56" y="43" width="130.98" height="10" rx="2" />
+          <rect x="130.64" y="75" width="146.03" height="10" rx="2" />
+          <rect x="159.92" y="106" width="68.29" height="8" rx="2" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow-soft fill-tier-current" filter="url(#emu-speed-glow)" aria-hidden="true">
+          <rect x="35.56" y="39" width="132.98" height="12" rx="2" />
+          <rect x="129.64" y="71" width="148.03" height="12" rx="2" />
+        </g>
+        <g className="fill-card">
+          <rect x="35.56" y="39" width="132.98" height="12" rx="2" />
+          <rect x="129.64" y="71" width="148.03" height="12" rx="2" />
+          <rect x="158.92" y="103" width="70.29" height="9" rx="2" />
+        </g>
+        <g data-fig-focus="synopsys-ranges" className="stroke-tier-current" strokeWidth="2.5">
+          <rect x="35.56" y="39" width="132.98" height="12" rx="2" fill="url(#emu-speed-body)" />
+          <rect x="129.64" y="71" width="148.03" height="12" rx="2" fill="url(#emu-speed-body)" />
+        </g>
+        <rect x="158.92" y="103" width="70.29" height="9" rx="2" fill="url(#emu-speed-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <g className="fig-fx" fill="none" stroke="url(#emu-speed-rim)" aria-hidden="true">
+          <rect x="37.56" y="41" width="128.98" height="8" rx="1" />
+          <rect x="131.64" y="73" width="144.03" height="8" rx="1" />
+          <rect x="160.42" y="104.5" width="67.29" height="6" rx="1" />
+        </g>
+        <path d="M22 119H330 M22 116v6 M99 116v6 M176 116v6 M253 116v6 M330 116v6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+        <text x="8" y="10" className="origin-left" fontWeight="700" fontSize="1.1em">Reported speed-up over simulation (log scale)</text>
+        <text x="8" y="29.5" className="origin-left" fontWeight="600">Synopsys 2019, signal by signal: 1.5× to 80×</text>
+        <text x="8" y="61.5" className="origin-left" fontWeight="600">Synopsys 2019, in transactions: 25× to 2091×</text>
+        <text x="8" y="93.5" className="origin-left">Mentor 2011, co-emulation, 6 designs: 60× to 491×</text>
+        <g textAnchor="middle" fontWeight="500">
+          <text x="22" y="130" className="origin-center">1×</text>
+          <text x="99" y="130" className="origin-center">10×</text>
+          <text x="176" y="130" className="origin-center">100×</text>
+          <text x="253" y="130" className="origin-center">1,000×</text>
+          <text x="330" y="130" className="origin-center">10,000×</text>
+        </g>
+        <text x="8" y="147" className="origin-left">Vendor-authored, different designs: not a benchmark.</text>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The figures from the bullet above, on one log-scale axis. Each bar spans the range a vendor paper reported. Compare the top two bars: the same vendor's customer table, with benches that talk to the emulator signal by signal against benches that talk in transactions. The bars do not compare vendors.</figcaption>
 </figure>
 
@@ -1246,25 +1288,74 @@ A useful mental model, illustrative rather than any vendor's formula: run time �
 <summary className="cursor-pointer font-semibold">Show the answer</summary>
 
 <figure className="not-prose my-4">
-  <svg viewBox="0 0 360 158" role="img" aria-label="Three stacked bars of illustrative run time. As measured: emulation term 10 plus synchronization term 90, total 100. Emulator clock doubled: 5 plus 90, total 95. Synchronizations cut by ten: 10 plus 9, total 19." style={{ width: "100%", maxWidth: 480 }}>
-    <text x="8" y="14" fontSize="10" fill="currentColor">E: emulated cycles ÷ emulator clock rate</text>
-    <text x="8" y="28" fontSize="10" fill="currentColor">S: synchronizations × (link latency + host work)</text>
-    <text x="8" y="48" fontSize="10" fontWeight="600" fill="currentColor">As measured: E 10 + S 90 = 100</text>
-    <rect x="8" y="53" width="32" height="18" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="40" y="53" width="288" height="18" className="fill-amber-500/30 stroke-amber-600 dark:stroke-amber-400" />
-    <text x="24" y="66" fontSize="10" textAnchor="middle" fill="currentColor">E</text>
-    <text x="184" y="66" fontSize="10" textAnchor="middle" fill="currentColor">S</text>
-    <text x="8" y="88" fontSize="10" fontWeight="600" fill="currentColor">Emulator clock ×2: E 5 + S 90 = 95</text>
-    <rect x="8" y="93" width="16" height="18" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="24" y="93" width="288" height="18" className="fill-amber-500/30 stroke-amber-600 dark:stroke-amber-400" />
-    <text x="16" y="106" fontSize="10" textAnchor="middle" fill="currentColor">E</text>
-    <text x="168" y="106" fontSize="10" textAnchor="middle" fill="currentColor">S</text>
-    <text x="8" y="128" fontSize="10" fontWeight="600" fill="currentColor">Synchronizations ÷10: E 10 + S 9 = 19</text>
-    <rect x="8" y="133" width="32" height="18" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="40" y="133" width="29" height="18" className="fill-amber-500/30 stroke-amber-600 dark:stroke-amber-400" />
-    <text x="24" y="146" fontSize="10" textAnchor="middle" fill="currentColor">E</text>
-    <text x="54" y="146" fontSize="10" textAnchor="middle" fill="currentColor">S</text>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage !py-0" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 158" role="img" aria-label="Three stacked bars of illustrative run time. As measured: emulation term 10 plus synchronization term 90, total 100. Emulator clock doubled: 5 plus 90, total 95. Synchronizations cut by ten: 10 plus 9, total 19."
+        preserveAspectRatio="none" fill="currentColor" dominantBaseline="central" fontSize="12"
+        className="block w-full tabular-nums [--plot-height:146px] min-[480px]:[--plot-height:208px] max-[369px]:text-[11px] min-[440px]:text-[14px] [&_text]:[transform-box:fill-box] [&_text]:[transform:scale(calc(360px/100cqw),calc(158px/var(--plot-height)))] [&_path]:[vector-effect:non-scaling-stroke] [&_rect]:[vector-effect:non-scaling-stroke]"
+        style={{ height: "var(--plot-height)" }}>
+        <defs>
+          <linearGradient id="emu-time-e" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="emu-time-s" x2="0" y2="1" className="text-tier-current">
+            <stop offset="0" stopColor="currentColor" stopOpacity="0.14" /><stop offset="1" stopColor="currentColor" stopOpacity="0.32" />
+          </linearGradient>
+          <linearGradient id="emu-time-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="emu-time-shadow" filterUnits="userSpaceOnUse" x="0" y="49" width="360" height="109"><feGaussianBlur stdDeviation="2" /></filter>
+          <filter id="emu-time-glow" filterUnits="userSpaceOnUse" x="0" y="45" width="360" height="113"><feGaussianBlur stdDeviation="3" /></filter>
+        </defs>
+        <rect x="5" y="5" width="12" height="9" rx="2" fill="url(#emu-time-e)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="5" y="21" width="12" height="9" rx="2" fill="url(#emu-time-s)" className="stroke-tier-current" strokeWidth="2" />
+        <text x="23" y="9.5" className="origin-left">E: emulated cycles ÷ emulator clock rate</text>
+        <text x="23" y="25.5" className="origin-left">S: synchronizations × (link latency + host work)</text>
+        <path d="M5 36H355 M337.5 103.5H355 M355 99v9 M71.5 143.5H355 M355 139v9" fill="none" className="fig-fx stroke-fig-generic" strokeOpacity="0.45" />
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#emu-time-shadow)" aria-hidden="true">
+          <rect x="6" y="57" width="348" height="19" rx="3" />
+          <rect x="6" y="97" width="330.5" height="19" rx="3" />
+          <rect x="6" y="137" width="64.5" height="19" rx="3" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow-soft fill-tier-current" filter="url(#emu-time-glow)" aria-hidden="true">
+          <rect x="40" y="54" width="315" height="19" rx="3" />
+          <rect x="22.5" y="94" width="315" height="19" rx="3" />
+          <rect x="40" y="134" width="31.5" height="19" rx="3" />
+        </g>
+        <g className="fill-card">
+          <rect x="5" y="54" width="350" height="19" rx="3" />
+          <rect x="5" y="94" width="332.5" height="19" rx="3" />
+          <rect x="5" y="134" width="66.5" height="19" rx="3" />
+        </g>
+        <g fill="url(#emu-time-e)" className="stroke-fig-generic" strokeWidth="1.5">
+          <path d="M40 54H8Q5 54 5 57V70Q5 73 8 73H40" />
+          <path d="M22.5 94H8Q5 94 5 97V110Q5 113 8 113H22.5" />
+          <path d="M40 134H8Q5 134 5 137V150Q5 153 8 153H40" />
+        </g>
+        <g data-fig-focus="synchronization-time" fill="url(#emu-time-s)" className="stroke-tier-current" strokeWidth="2">
+          <path d="M40 54H352Q355 54 355 57V70Q355 73 352 73H40Z" />
+          <path d="M22.5 94H334.5Q337.5 94 337.5 97V110Q337.5 113 334.5 113H22.5Z" />
+          <path d="M40 134H68.5Q71.5 134 71.5 137V150Q71.5 153 68.5 153H40Z" strokeWidth="2.5" />
+        </g>
+        <g className="fig-fx" stroke="url(#emu-time-rim)" fill="none" aria-hidden="true">
+          <rect x="6.5" y="55.5" width="347" height="16" rx="1.5" />
+          <rect x="6.5" y="95.5" width="329.5" height="16" rx="1.5" />
+          <rect x="6.5" y="135.5" width="63.5" height="16" rx="1.5" />
+        </g>
+        <g fontWeight="600">
+          <text x="5" y="45" className="origin-left">As measured: E 10 + S 90 = 100</text>
+          <text x="22.5" y="63.5" textAnchor="middle" className="origin-center">E</text>
+          <text x="197.5" y="63.5" textAnchor="middle" className="origin-center">S</text>
+          <text x="5" y="84" className="origin-left">Emulator clock ×2: E 5 + S 90 = 95</text>
+          <text x="13.75" y="103.5" textAnchor="middle" className="origin-center">E</text>
+          <text x="180" y="103.5" textAnchor="middle" className="origin-center">S</text>
+          <text x="5" y="124" className="origin-left" fontWeight="700">Synchronizations ÷10: E 10 + S 9 = 19</text>
+          <text x="22.5" y="143.5" textAnchor="middle" className="origin-center">E</text>
+          <text x="55.75" y="143.5" textAnchor="middle" className="origin-center">S</text>
+        </g>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Illustrative numbers, not a measurement. Bar length is wall time; E is the first term of the model, S the second.</figcaption>
 </figure>
 

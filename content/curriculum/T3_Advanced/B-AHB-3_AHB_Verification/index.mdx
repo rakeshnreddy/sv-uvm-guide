@@ -1700,28 +1700,74 @@ The checker above checks each beat against the previous one. Rules about the *wh
 - **WRAP addresses:** the next SEQ address wraps inside the block of `beats × size` bytes (§3.5). With `blk` = beats × 2^HSIZE, next = `(prev & ~(blk - 1)) | ((prev + 2^HSIZE) & (blk - 1))`. Check: a WRAP4 of words from 0x34 gives 0x38, 0x3C, then 0x30, exactly the example in §3.5.
 
 <figure>
-  <svg viewBox="0 0 340 124" role="img" aria-label="A WRAP4 of words starting at 0x34 inside the 16-byte wrap block 0x30 to 0x3F: beat 0 at 0x34, beat 1 at 0x38, beat 2 at 0x3C, then the address wraps back to the block start and beat 3 is at 0x30." style={{ width: "100%", maxWidth: 360 }}>
-    <defs>
-      <marker id="bahb3-wrap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
-      </marker>
-    </defs>
-    <text x="170" y="15" fontSize="11" textAnchor="middle" fill="currentColor">wrap block 0x30 to 0x3F (4 beats × 4 bytes)</text>
-    <rect x="20" y="24" width="70" height="40" rx="4" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="55" y="40" fontSize="11" textAnchor="middle" fill="currentColor">0x30</text>
-    <text x="55" y="56" fontSize="10" textAnchor="middle" fill="currentColor">beat 3</text>
-    <rect x="100" y="24" width="70" height="40" rx="4" fill="rgba(6,182,212,0.18)" stroke="rgb(6,182,212)" strokeWidth="2" />
-    <text x="135" y="40" fontSize="11" textAnchor="middle" fill="currentColor">0x34</text>
-    <text x="135" y="56" fontSize="10" textAnchor="middle" fill="currentColor">beat 0</text>
-    <rect x="180" y="24" width="70" height="40" rx="4" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="215" y="40" fontSize="11" textAnchor="middle" fill="currentColor">0x38</text>
-    <text x="215" y="56" fontSize="10" textAnchor="middle" fill="currentColor">beat 1</text>
-    <rect x="260" y="24" width="70" height="40" rx="4" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="295" y="40" fontSize="11" textAnchor="middle" fill="currentColor">0x3C</text>
-    <text x="295" y="56" fontSize="10" textAnchor="middle" fill="currentColor">beat 2</text>
-    <path d="M295 66 C 295 102, 55 102, 55 70" fill="none" stroke="currentColor" strokeDasharray="5 3" markerEnd="url(#bahb3-wrap-arrow)" />
-    <text x="175" y="118" fontSize="10" textAnchor="middle" fill="currentColor">after beat 2, the address wraps to the block start</text>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ containerType: "inline-size", paddingBlock: 3 }}>
+      <svg viewBox="0 0 340 124" role="img" aria-label="A WRAP4 of words starting at 0x34 inside the 16-byte wrap block 0x30 to 0x3F: beat 0 at 0x34, beat 1 at 0x38, beat 2 at 0x3C, then the address wraps back to the block start and beat 3 is at 0x30."
+        preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="12.5"
+        className="block h-[124px] w-full text-foreground max-[359px]:text-[11.25px] [&_rect]:[vector-effect:non-scaling-stroke] [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(340px/100cqw))]">
+        <defs>
+          <linearGradient id="bahb3-wrap-word" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="bahb3-wrap-start" x2="0" y2="1" className="text-fig-indigo-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="bahb3-wrap-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="bahb3-wrap-shadow" filterUnits="userSpaceOnUse" x="-8" y="15" width="356" height="80">
+            <feGaussianBlur stdDeviation="2.4" />
+          </filter>
+          <filter id="bahb3-wrap-glow" filterUnits="userSpaceOnUse" x="72" y="8" width="112" height="84">
+            <feGaussianBlur stdDeviation="4.5" />
+          </filter>
+        </defs>
+        <text x="170" y="15.5" fontWeight="600">wrap block 0x30 to 0x3F (4 beats × 4 bytes)</text>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#bahb3-wrap-shadow)" aria-hidden="true">
+          <rect x="6" y="31" width="76" height="46" rx="6" />
+          <rect x="90" y="32" width="76" height="46" rx="6" />
+          <rect x="174" y="31" width="76" height="46" rx="6" />
+          <rect x="258" y="31" width="76" height="46" rx="6" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#bahb3-wrap-glow)" aria-hidden="true">
+          <rect x="89" y="25" width="78" height="46" rx="6" className="fill-fig-indigo" />
+        </g>
+        <g className="fill-card">
+          <rect x="5" y="28" width="78" height="46" rx="6" />
+          <rect x="89" y="25" width="78" height="46" rx="6" />
+          <rect x="173" y="28" width="78" height="46" rx="6" />
+          <rect x="257" y="28" width="78" height="46" rx="6" />
+        </g>
+        <g fill="url(#bahb3-wrap-word)" className="stroke-fig-indigo" strokeWidth="1.5">
+          <rect x="5" y="28" width="78" height="46" rx="6" />
+          <rect x="89" y="25" width="78" height="46" rx="6" data-fig-focus="start-address" fill="url(#bahb3-wrap-start)" strokeWidth="3" />
+          <rect x="173" y="28" width="78" height="46" rx="6" />
+          <rect x="257" y="28" width="78" height="46" rx="6" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#bahb3-wrap-rim)" aria-hidden="true">
+          <rect x="6.25" y="29.25" width="75.5" height="43.5" rx="4.75" />
+          <rect x="91" y="27" width="74" height="42" rx="4" />
+          <rect x="174.25" y="29.25" width="75.5" height="43.5" rx="4.75" />
+          <rect x="258.25" y="29.25" width="75.5" height="43.5" rx="4.75" />
+        </g>
+        <g className="tabular-nums">
+          <text x="44" y="47" className="font-mono fill-fig-indigo-text" fontSize="15" fontWeight="600">0x30</text>
+          <text x="44" y="65">beat 3</text>
+          <text x="128" y="44" className="font-mono fill-fig-indigo-text" fontSize="15" fontWeight="700">0x34</text>
+          <text x="128" y="62" fontWeight="700">beat 0</text>
+          <text x="212" y="47" className="font-mono fill-fig-indigo-text" fontSize="15" fontWeight="600">0x38</text>
+          <text x="212" y="65">beat 1</text>
+          <text x="296" y="47" className="font-mono fill-fig-indigo-text" fontSize="15" fontWeight="600">0x3C</text>
+          <text x="296" y="65">beat 2</text>
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M296 76 V82 Q296 94 284 94 H56 Q44 94 44 82 V78" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+          <path d="M39 84 L44 77 L49 84" vectorEffect="non-scaling-stroke" style={{ transformBox: "fill-box", transformOrigin: "center", transform: "scaleX(calc(340px / 100cqw))" }} />
+        </g>
+        <text x="170" y="115" fontWeight="500">after beat 2, the address wraps to the block start</text>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-1 text-[11px] text-muted-foreground">WRAP4 of words from 0x34 (IHI0033B.b §3.5); the box with the thick border is the start address. The block is beats × size = 16 bytes, so it starts at a multiple of 16; the burst starts mid-block, climbs to the top, and the fourth beat wraps to 0x30.</figcaption>
 </figure>
 
@@ -1854,26 +1900,82 @@ end`}
   mistake="Pairing a transfer's address and data at the same edge: the data there belongs to the previous transfer. And the naive hold check, $stable(HTRANS) in every wait state, which fails on a waited BUSY that legally becomes SEQ and on a master that cancels after the first ERROR cycle."
   inTestbench="ahb_mon in the passive agent publishes each ahb_item on ap to ahb_sb (byte-lane data, error and reset policy, SCB_EMPTY) and ahb_cov (vplan coverage). ahb_protocol_checker is bound into ahb_sram_slave as u_chk, reads the same pins, covers its antecedents and reports through the UVM report server. Make It Work has every file."
 >
-  <svg viewBox="0 0 340 150" role="img" aria-label="The pins of bus ahb_if go to two places: u_chk judges whether they are legal, and ahb_mon turns them into items. ahb_mon feeds ahb_sb, which judges the data, and ahb_cov, which records what ran." style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 340 150" role="img" aria-label="The pins of bus ahb_if go to two places: u_chk judges whether they are legal, and ahb_mon turns them into items. ahb_mon feeds ahb_sb, which judges the data, and ahb_cov, which records what ran."
+    className="block h-auto text-foreground" style={{ width: "clamp(100%, 270px, 100% + 30px)", maxWidth: 360, marginLeft: "clamp(-15px, (100% - 270px) / 2, 0px)", aspectRatio: "340 / 150", containerType: "inline-size" }}>
     <defs>
-      <marker id="bahb3-recap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+      <linearGradient id="bahb3-recap-bus" x2="0" y2="1" className="fig-grad-rest text-fig-indigo-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="bahb3-recap-bench" x2="0" y2="1" className="fig-grad-rest text-fig-amber-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="bahb3-recap-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="bahb3-recap-shadow" filterUnits="userSpaceOnUse" x="-8" y="-8" width="356" height="166">
+        <feGaussianBlur stdDeviation="2.4" />
+      </filter>
+      <marker id="bahb3-recap-arrow" viewBox="0 0 10 10" refX="1" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+        <path d="M0 0 10 5 0 10Z" className="fig-solid fill-fig-indigo-text" />
       </marker>
     </defs>
-    <rect x="8" y="10" width="150" height="28" rx="4" fill="rgba(100,116,139,0.14)" stroke="rgb(100,116,139)" />
-    <text x="83" y="28" fontSize="11" textAnchor="middle" fill="currentColor">pins: bus : ahb_if</text>
-    <rect x="182" y="10" width="150" height="28" rx="4" fill="rgba(244,63,94,0.10)" stroke="rgb(244,63,94)" />
-    <text x="257" y="28" fontSize="11" textAnchor="middle" fill="currentColor">u_chk: legal?</text>
-    <path d="M158 24 L180 24" fill="none" stroke="currentColor" markerEnd="url(#bahb3-recap-arrow)" />
-    <rect x="8" y="64" width="150" height="28" rx="4" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="83" y="82" fontSize="11" textAnchor="middle" fill="currentColor">ahb_mon: pins to items</text>
-    <path d="M83 38 L83 62" fill="none" stroke="currentColor" markerEnd="url(#bahb3-recap-arrow)" />
-    <rect x="182" y="64" width="150" height="28" rx="4" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="257" y="82" fontSize="11" textAnchor="middle" fill="currentColor">ahb_sb: right data?</text>
-    <path d="M158 78 L180 78" fill="none" stroke="currentColor" markerEnd="url(#bahb3-recap-arrow)" />
-    <rect x="182" y="112" width="150" height="28" rx="4" fill="rgba(16,185,129,0.12)" stroke="rgb(16,185,129)" />
-    <text x="257" y="130" fontSize="11" textAnchor="middle" fill="currentColor">ahb_cov: what ran?</text>
-    <path d="M120 92 L120 126 L180 126" fill="none" stroke="currentColor" markerEnd="url(#bahb3-recap-arrow)" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#bahb3-recap-shadow)" aria-hidden="true">
+      <rect x="87" y="7" width="166" height="28" rx="8" />
+      <rect x="6" y="63" width="130" height="28" rx="14" />
+      <rect x="152" y="63" width="182" height="28" rx="14" />
+      <rect x="13" y="119" width="152" height="28" rx="14" />
+      <rect x="182" y="119" width="152" height="28" rx="14" />
+    </g>
+    <path d="M170 32V43 M71 50V49Q71 43 77 43H237Q243 43 243 49V50 M219 88V99 M89 106V105Q89 99 95 99H252Q258 99 258 105V106"
+      className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="7" aria-hidden="true" />
+    <g data-fig-focus="pin and item fan-out" fill="none" className="stroke-fig-indigo-text" strokeWidth="2.5">
+      <path d="M170 32V43 M219 88V99" />
+      <g markerStart="url(#bahb3-recap-arrow)" markerEnd="url(#bahb3-recap-arrow)">
+        <path d="M71 50V49Q71 43 77 43H237Q243 43 243 49V50" />
+        <path d="M89 106V105Q89 99 95 99H252Q258 99 258 105V106" />
+      </g>
+    </g>
+    <g className="fill-fig-indigo-text">
+      <circle cx="170" cy="43" r="3.4" className="fig-solid" />
+      <circle cx="219" cy="99" r="3.4" className="fig-solid" />
+    </g>
+    <g transform="translate(86 4)">
+      <rect width="168" height="28" rx="8" className="fill-card" />
+      <rect width="168" height="28" rx="8" fill="url(#bahb3-recap-bus)" className="fig-fx" />
+      <rect width="168" height="28" rx="8" data-fig="interface tint" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="1.3" y="1.3" width="165.4" height="25.4" rx="6.7" fill="none" stroke="url(#bahb3-recap-rim)" className="fig-fx" />
+    </g>
+    <g transform="translate(5 60)">
+      <rect width="132" height="28" rx="14" className="fill-card" />
+      <rect width="132" height="28" rx="14" fill="url(#bahb3-recap-bench)" className="fig-fx" />
+      <rect width="132" height="28" rx="14" data-fig="testbench tint" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="1.3" y="1.3" width="129.4" height="25.4" rx="12.7" fill="none" stroke="url(#bahb3-recap-rim)" className="fig-fx" />
+    </g>
+    <g transform="translate(151 60)">
+      <rect width="184" height="28" rx="14" className="fill-card" />
+      <rect width="184" height="28" rx="14" fill="url(#bahb3-recap-bench)" className="fig-fx" />
+      <rect width="184" height="28" rx="14" data-fig="testbench tint" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="1.3" y="1.3" width="181.4" height="25.4" rx="12.7" fill="none" stroke="url(#bahb3-recap-rim)" className="fig-fx" />
+    </g>
+    <g transform="translate(12 116)">
+      <rect width="154" height="28" rx="14" className="fill-card" />
+      <rect width="154" height="28" rx="14" fill="url(#bahb3-recap-bench)" className="fig-fx" />
+      <rect width="154" height="28" rx="14" data-fig="testbench tint" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="1.3" y="1.3" width="151.4" height="25.4" rx="12.7" fill="none" stroke="url(#bahb3-recap-rim)" className="fig-fx" />
+    </g>
+    <g transform="translate(181 116)">
+      <rect width="154" height="28" rx="14" className="fill-card" />
+      <rect width="154" height="28" rx="14" fill="url(#bahb3-recap-bench)" className="fig-fx" />
+      <rect width="154" height="28" rx="14" data-fig="testbench tint" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="1.3" y="1.3" width="151.4" height="25.4" rx="12.7" fill="none" stroke="url(#bahb3-recap-rim)" className="fig-fx" />
+    </g>
+    <g textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="550" style={{ fontSize: "calc(12px * (340px / 100cqw))" }}>
+      <text x="170" y="18" data-fig="interface">pins: bus : ahb_if</text>
+      <text x="71" y="74" data-fig="testbench">u_chk: legal?</text>
+      <text x="243" y="74" data-fig="testbench">ahb_mon: pins to items</text>
+      <text x="89" y="130" data-fig="testbench">ahb_sb: right data?</text>
+      <text x="258" y="130" data-fig="testbench">ahb_cov: what ran?</text>
+    </g>
   </svg>
 </VisualRecap>
 

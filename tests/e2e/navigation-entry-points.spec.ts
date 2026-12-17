@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { followLink } from './utils/navigation';
+import { followExpertLink, waitForShell } from './utils/navigation';
 
-import { EXPERT_INDEX_HREF, PLACEMENT_QUIZ_HREF } from '@/lib/learning-paths';
+import { PLACEMENT_QUIZ_HREF } from '@/lib/learning-paths';
 import {
   CURRICULUM_HREF,
   DASHBOARD_HREF,
@@ -26,11 +26,6 @@ import {
 const F1A = '/curriculum/T1_Foundational/F1A_The_Cost_of_Bugs/index';
 const MAILBOXES = '/curriculum/T2_Intermediate/I-SV-5_Synchronization_and_IPC/mailboxes';
 const PSS = '/curriculum/T4_Expert/E-PSS-1_Portable_Stimulus_Standard/index';
-
-/** The layout marks <html data-shortcuts-ready> once its keyboard shortcuts are live (after hydration). */
-async function waitForShell(page: Page) {
-  await page.locator('html[data-shortcuts-ready]').waitFor({ state: 'attached' });
-}
 
 const mainNav = (page: Page) => page.getByRole('banner').getByRole('navigation', { name: 'Main' });
 
@@ -68,7 +63,7 @@ test.describe('navbar entry points at 1280 px', () => {
     await page.goto('/curriculum');
     await waitForShell(page);
     await mainNav(page).getByRole('link', { name: 'Interview prep', exact: true }).click();
-    await expect(page).toHaveURL(INTERVIEW_PREP_HREF);
+    await expect(page).toHaveURL(INTERVIEW_PREP_HREF, { timeout: 60_000 });
     await expect(page.getByRole('heading', { level: 1, name: 'Interview prep' })).toBeVisible();
     await expect(mainNav(page).getByRole('link', { name: 'Interview prep', exact: true })).toHaveAttribute('aria-current', 'page');
   });
@@ -84,7 +79,7 @@ test.describe('navbar entry points at 1280 px', () => {
     }
 
     await outline.getByRole('link', { name: /^Tier 3: Advanced\W/ }).click();
-    await expect(page).toHaveURL(new RegExp(`${tierSectionHref('T3_Advanced')}$`));
+    await expect(page).toHaveURL(tierSectionHref('T3_Advanced'), { timeout: 60_000 });
     const heading = page.locator(`#${tierSectionId('T3_Advanced')}`).getByRole('heading', { level: 3 });
     await expect(heading).toBeInViewport();
     // The sticky 64 px header does not cover the heading.
@@ -143,6 +138,7 @@ test.describe('navbar entry points on a phone', () => {
 
 test.describe('home route cards (NB2 request 3)', () => {
   test('send Junior to F1A, Practitioner to the placement quiz and Expert to the expert index', async ({ page }) => {
+    test.slow(true, 'The dev server parses every lesson to build the index.');
     await page.goto('/');
     const card = (name: string) => page.getByRole('article', { name, exact: true });
     await expect(card('Start here').getByRole('link', { name: 'Begin the Junior route', exact: true })).toHaveAttribute('href', F1A);
@@ -150,10 +146,7 @@ test.describe('home route cards (NB2 request 3)', () => {
       'href',
       PLACEMENT_QUIZ_HREF,
     );
-    await expect(card('Jump in').getByRole('link', { name: 'Expert layers', exact: true })).toHaveAttribute('href', EXPERT_INDEX_HREF);
-
-    await followLink(page, card('Jump in').getByRole('link', { name: 'Expert layers', exact: true }), new RegExp(`${EXPERT_INDEX_HREF}$`));
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await followExpertLink(page, card('Jump in').getByRole('link', { name: 'Expert layers', exact: true }));
   });
 
   test('fit a 390 px phone without sideways scrolling', async ({ page }) => {

@@ -89,28 +89,65 @@ ral.default_map.set_auto_predict(1);`}
   mistake="Calling a hand-written predict() 'explicit prediction', or turning on auto-predict next to a connected predictor: every model-started access is then predicted twice, which breaks W1T fields."
   inTestbench="connect_phase of the env that owns the register model. Expose the predictor handle so tests never reach through component internals, and in a reusable env connect the agent's promoted ap rather than agent.mon.ap."
 >
-  <svg viewBox="0 0 320 168" role="img" aria-label="Two paths into the mirror. Left: a register-model read() or write() goes to the map, which auto-predicts into the mirror (dashed arrow). Right: the bus monitor, which sees model, firmware and DMA traffic, feeds the uvm_reg_predictor, which predicts into the mirror (solid arrow)." style={{ width: "100%", maxWidth: 380 }}>
+  <svg viewBox="0 0 320 168" role="img" aria-label="Two paths into the mirror. Left: a register-model read() or write() goes to the map, which auto-predicts into the mirror (dashed arrow). Right: the bus monitor, which sees model, firmware and DMA traffic, feeds the uvm_reg_predictor, which predicts into the mirror (solid arrow)." className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 380, aspectRatio: "320 / 168", containerType: "inline-size" }}>
     <defs>
-      <marker id="a4b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
-      </marker>
+      <linearGradient id="a4b-mirror" x2="0" y2="1" className="text-fig-teal-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="a4b-map" x2="0" y2="1" className="fig-grad-rest text-fig-teal-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="a4b-bench" x2="0" y2="1" className="fig-grad-rest text-fig-amber-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="a4b-access" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="a4b-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="a4b-shadow" filterUnits="userSpaceOnUse" x="-8" y="-4" width="336" height="158"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="a4b-glow" filterUnits="userSpaceOnUse" x="90" y="-8" width="140" height="64"><feGaussianBlur stdDeviation="4.5" /></filter>
     </defs>
-    <rect x="110" y="8" width="100" height="34" rx="6" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="160" y="29" fontSize="11" textAnchor="middle" fill="currentColor">mirror</text>
-    <rect x="8" y="66" width="100" height="30" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.5" />
-    <text x="58" y="85" fontSize="10" textAnchor="middle" fill="currentColor">map (auto-predict)</text>
-    <rect x="212" y="66" width="100" height="30" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.5" />
-    <text x="262" y="85" fontSize="10" textAnchor="middle" fill="currentColor">uvm_reg_predictor</text>
-    <rect x="8" y="122" width="100" height="30" rx="2" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="58" y="141" fontSize="10" textAnchor="middle" fill="currentColor">RAL read()/write()</text>
-    <rect x="212" y="122" width="100" height="30" rx="2" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="262" y="141" fontSize="10" textAnchor="middle" fill="currentColor">bus monitor</text>
-    <text x="262" y="164" fontSize="9" textAnchor="middle" fill="currentColor" fillOpacity="0.75">sees RAL, firmware, DMA</text>
-    <line x1="58" y1="122" x2="58" y2="98" stroke="currentColor" markerEnd="url(#a4b-arrow)" />
-    <line x1="58" y1="66" x2="122" y2="44" stroke="currentColor" strokeDasharray="5 3" markerEnd="url(#a4b-arrow)" />
-    <line x1="262" y1="122" x2="262" y2="98" stroke="currentColor" markerEnd="url(#a4b-arrow)" />
-    <line x1="262" y1="66" x2="198" y2="44" stroke="currentColor" markerEnd="url(#a4b-arrow)" />
-    <text x="160" y="110" fontSize="9" textAnchor="middle" fill="currentColor" fillOpacity="0.75">dashed: implicit · solid: explicit</text>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#a4b-shadow)" aria-hidden="true">
+      <rect x="109" y="14" width="102" height="32" rx="8" />
+      <rect x="6" y="56" width="142" height="28" rx="8" />
+      <rect x="162" y="56" width="152" height="28" rx="14" />
+      <rect x="6" y="105" width="142" height="38" rx="8" />
+      <rect x="162" y="105" width="152" height="38" rx="14" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#a4b-glow)" aria-hidden="true">
+      <rect x="108" y="7" width="104" height="32" rx="8" className="fill-fig-teal" fillOpacity="0.6" />
+    </g>
+    <path d="M54 53 V33 Q54 23 64 23 H103" fill="none" className="stroke-fig-generic" strokeWidth="2" strokeDasharray="6 4" strokeLinejoin="round" />
+    <path d="M96 18 L103 23 L96 28" fill="none" className="stroke-fig-generic" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M266 53 V33 Q266 23 256 23 H217 M77 102 V84 M238 102 V84" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="7" />
+    <path d="M266 53 V33 Q266 23 256 23 H224 M77 102 V90 M238 102 V90" fill="none" className="stroke-fig-indigo" strokeWidth="1.9" />
+    <path d="M216 23 L225 18 V28 Z" className="fig-solid fill-fig-indigo" />
+    <path d="M77 84 L81.5 92 H72.5 Z" className="fig-solid fill-fig-indigo" />
+    <path d="M238 84 L242.5 92 H233.5 Z" className="fig-solid fill-fig-indigo" />
+    <g className="fill-card">
+      <rect x="108" y="7" width="104" height="32" rx="8" />
+      <rect x="5" y="53" width="144" height="28" rx="8" />
+      <rect x="161" y="53" width="154" height="28" rx="14" />
+      <rect x="5" y="102" width="144" height="38" rx="8" />
+      <rect x="161" y="102" width="154" height="38" rx="14" />
+    </g>
+    <rect x="108" y="7" width="104" height="32" rx="8" fill="url(#a4b-mirror)" className="stroke-fig-teal" strokeWidth="2.5" data-fig-focus="mirror" />
+    <g strokeWidth="1.75">
+      <rect x="5" y="53" width="144" height="28" rx="8" fill="url(#a4b-map)" className="stroke-fig-teal" />
+      <rect x="161" y="53" width="154" height="28" rx="14" fill="url(#a4b-bench)" className="stroke-fig-amber" />
+      <rect x="5" y="102" width="144" height="38" rx="8" fill="url(#a4b-access)" className="stroke-fig-generic" />
+      <rect x="161" y="102" width="154" height="38" rx="14" fill="url(#a4b-bench)" className="stroke-fig-amber" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#a4b-rim)" aria-hidden="true">
+      <rect x="110" y="9" width="100" height="28" rx="6" />
+      <rect x="6.5" y="54.5" width="141" height="25" rx="6.5" />
+      <rect x="162.5" y="54.5" width="151" height="25" rx="12.5" />
+      <rect x="6.5" y="103.5" width="141" height="35" rx="6.5" />
+      <rect x="162.5" y="103.5" width="151" height="35" rx="12.5" />
+    </g>
+    <path d="M19 156 H51" className="stroke-fig-generic" strokeDasharray="6 4" strokeWidth="2" />
+    <path d="M269 156 H301" className="stroke-fig-indigo" strokeWidth="1.9" />
+    <g textAnchor="middle" fill="currentColor" fontWeight="550" fontSize="12" style={{ fontSize: "min(13.8px, calc(12px * (320px / 100cqw)))" }}>
+      <text x="160" y="23" dy="0.35em" fontSize="1.2em" fontWeight="700" className="fill-fig-teal-text">mirror</text>
+      <text x="77" y="67" dy="0.35em" className="fill-fig-teal-text">map (auto-predict)</text>
+      <text x="238" y="67" dy="0.35em" className="fill-fig-amber-text">uvm_reg_predictor</text>
+      <text x="77" y="121" dy="0.35em">RAL read()/write()</text>
+      <text x="238" y="113" dy="0.35em" className="fill-fig-amber-text">bus monitor</text>
+      <text x="238" y="129" dy="0.35em" fontSize="0.94em" fontWeight="400" className="fill-foreground/80" style={{ letterSpacing: "clamp(-0.25px, (100cqw - 310px) / 100, 0px)" }}>sees RAL, firmware, DMA</text>
+      <text x="160" y="156" dy="0.35em" fontSize="0.96em" fontWeight="500">dashed: implicit · solid: explicit</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -302,20 +339,63 @@ r.release_region();
 ```
 
 <figure>
-  <svg viewBox="0 0 320 120" role="img" aria-label="A bar of 1024 memory locations. Locations 0 to 127 and 512 to 767 are already reserved. request_region(256) asks for 256 bytes, which is 64 words of 32 bits, and the manager places the new region at a random free offset, here 192 to 255." style={{ width: "100%", maxWidth: 420 }}>
-    <text x="10" y="18" fontSize="10" fill="currentColor">ral.sram: 1024 locations x 32 bits (no mirror)</text>
-    <rect x="10" y="30" width="300" height="28" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="10" y="30" width="37.5" height="28" fill="rgba(139,92,246,0.25)" stroke="rgb(139,92,246)" />
-    <rect x="160" y="30" width="75" height="28" fill="rgba(139,92,246,0.25)" stroke="rgb(139,92,246)" />
-    <rect x="66.25" y="30" width="18.75" height="28" fill="rgba(6,182,212,0.3)" stroke="rgb(6,182,212)" strokeDasharray="4 2" />
-    <text x="28.75" y="48" fontSize="9" textAnchor="middle" fill="currentColor">in use</text>
-    <text x="197.5" y="48" fontSize="9" textAnchor="middle" fill="currentColor">in use</text>
-    <text x="10" y="72" fontSize="9" fill="currentColor">0</text>
-    <text x="310" y="72" fontSize="9" textAnchor="end" fill="currentColor">1023</text>
-    <line x1="75.6" y1="60" x2="75.6" y2="84" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="10" y="96" fontSize="9" textAnchor="start" fill="currentColor">new region: 64 words at 192 to 255</text>
-    <text x="160" y="112" fontSize="9" textAnchor="middle" fill="currentColor" fillOpacity="0.75">offset chosen at random among the free places</text>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ padding: "0 4px", containerType: "inline-size" }}>
+      <svg viewBox="0 0 320 120" role="img" aria-label="A bar of 1024 memory locations. Locations 0 to 127 and 512 to 767 are already reserved. request_region(256) asks for 256 bytes, which is 64 words of 32 bits, and the manager places the new region at a random free offset, here 192 to 255."
+        preserveAspectRatio="none" fill="currentColor" dominantBaseline="central" fontSize="12"
+        className="block w-full text-foreground tabular-nums max-[379px]:text-[11px] sm:text-[14px] [&_text]:[transform-box:fill-box] [&_text]:[transform:scale(calc(320px/100cqw),calc(120px/var(--sram-height)))] [&_rect]:[vector-effect:non-scaling-stroke] [&_path]:[vector-effect:non-scaling-stroke]"
+        style={{ "--sram-height": "clamp(132px, 37.5cqw + 2px, 156px)", height: "var(--sram-height)" }}>
+        <defs>
+          <linearGradient id="a4b-reserved" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="a4b-claimed" x2="0" y2="1" className="text-fig-cyan-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="a4b-sram-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="a4b-sram-shadow" filterUnits="userSpaceOnUse" x="0" y="16" width="250" height="68"><feGaussianBlur stdDeviation="1.6 2.4" /></filter>
+          <filter id="a4b-sram-glow" filterUnits="userSpaceOnUse" x="48" y="10" width="53" height="72"><feGaussianBlur stdDeviation="4.5" /></filter>
+        </defs>
+        <text x="8" y="13" className="origin-left" fontSize="1.1em" fontWeight="600">ral.sram: 1024 locations x 32 bits (no mirror)</text>
+        <rect x="8" y="31" width="304" height="28" rx="4" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+        <path d="M103 59v-5 M122 59v-5 M141 59v-5 M255 59v-5 M274 59v-5 M293 59v-5" className="fig-fx stroke-fig-generic" strokeOpacity="0.55" strokeWidth="1.5" />
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#a4b-sram-shadow)" aria-hidden="true">
+          <rect x="9" y="32" width="36" height="32" rx="4" />
+          <rect x="161" y="32" width="74" height="32" rx="4" />
+          <rect x="66" y="32" width="17" height="40" rx="3" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#a4b-sram-glow)" aria-hidden="true">
+          <rect x="65" y="25" width="19" height="40" rx="3" className="fill-fig-cyan" fillOpacity="0.65" />
+        </g>
+        <g className="fill-card">
+          <rect x="8" y="29" width="38" height="32" rx="4" />
+          <rect x="160" y="29" width="76" height="32" rx="4" />
+          <rect x="65" y="25" width="19" height="40" rx="3" />
+        </g>
+        <g fill="url(#a4b-reserved)" className="stroke-fig-generic" strokeWidth="1.5">
+          <rect x="8" y="29" width="38" height="32" rx="4" />
+          <rect x="160" y="29" width="76" height="32" rx="4" />
+        </g>
+        <rect x="65" y="25" width="19" height="40" rx="3" fill="url(#a4b-claimed)" className="stroke-fig-cyan-text" strokeWidth="2.5" strokeDasharray="5 3" data-fig-focus="new region: 64 words at 192 to 255" />
+        <g className="fig-fx" fill="none" stroke="url(#a4b-sram-rim)" aria-hidden="true">
+          <rect x="9.25" y="30.25" width="35.5" height="29.5" rx="3" />
+          <rect x="161.25" y="30.25" width="73.5" height="29.5" rx="3" />
+          <rect x="66.75" y="26.75" width="15.5" height="36.5" rx="2" />
+        </g>
+        <g textAnchor="middle" fontWeight="550">
+          <text x="27" y="45" className="origin-center">in use</text>
+          <text x="198" y="45" className="origin-center">in use</text>
+        </g>
+        <text x="8" y="73" className="origin-left">0</text>
+        <text x="312" y="73" textAnchor="end" className="origin-right">1023</text>
+        <path d="M74.5 65V78" className="stroke-fig-cyan-text" strokeWidth="2" />
+        <text x="44" y="87" className="origin-left fill-fig-cyan-text" fontWeight="700" fontSize="1.07em">new region: 64 words at 192 to 255</text>
+        <text x="44" y="105" className="origin-left fill-foreground/80">offset chosen at random among the free places</text>
+      </svg>
+    </div>
+  </div>
   <figcaption>**Claiming a DMA buffer with the allocation manager.** `request_region(n_bytes)` rounds up to whole locations: (256 − 1) / 4 + 1 = 64 (uvm-core 2020.3.1 `uvm_mem_mam.svh`). The default policy picks a random start offset that does not overlap a reserved region. When no free space is left, it reports `uvm_error("RegModel", "Unable to randomize policy")` and returns `null`.</figcaption>
 </figure>
 

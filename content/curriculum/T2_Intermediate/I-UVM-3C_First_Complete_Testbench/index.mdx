@@ -1705,17 +1705,63 @@ seq_item_port.item_done();
   mistake="Calling a run with 0 mismatches a pass. A scoreboard that checked nothing, because no objection was raised or agt.ap was never connected, also reports 0 mismatches."
   inTestbench="The regression script greps three things per log: the UVM_ERROR count, the UVM_FATAL count, and the SCB_SUMMARY line with matches above 0. A log with no SCB_SUMMARY line is a fail."
 >
-  <svg viewBox="0 0 340 168" role="img" aria-label="The pass contract as three checks that must all hold: the UVM_ERROR count is 0, the UVM_FATAL count is 0, and an SCB_SUMMARY line is present with a match count above 0. If any one fails, the run fails." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="6" y="6" width="328" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <text x="18" y="30" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">UVM_ERROR count</text>
-    <text x="322" y="30" fontSize="12" textAnchor="end" fill="currentColor">must be 0</text>
-    <rect x="6" y="52" width="328" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <text x="18" y="76" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">UVM_FATAL count</text>
-    <text x="322" y="76" fontSize="12" textAnchor="end" fill="currentColor">must be 0</text>
-    <rect x="6" y="98" width="328" height="38" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <text x="18" y="122" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">SCB_SUMMARY line</text>
-    <text x="322" y="122" fontSize="12" textAnchor="end" fill="currentColor">present, matches &gt; 0</text>
-    <text x="170" y="158" fontSize="12" textAnchor="middle" fill="currentColor">All three hold, or the run fails.</text>
+  <svg viewBox="0 0 340 168" role="img" aria-label="The pass contract as three checks that must all hold: the UVM_ERROR count is 0, the UVM_FATAL count is 0, and an SCB_SUMMARY line is present with a match count above 0. If any one fails, the run fails." className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 360, aspectRatio: "340 / 168", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="iuvm3c-check" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="iuvm3c-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="iuvm3c-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="190"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="iuvm3c-glow" filterUnits="userSpaceOnUse" x="12" y="114" width="316" height="66"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#iuvm3c-shadow)" aria-hidden="true">
+      <rect x="24" y="7" width="311" height="32" rx="7" />
+      <rect x="24" y="48" width="311" height="32" rx="7" />
+      <rect x="24" y="89" width="311" height="32" rx="7" />
+      <rect x="31" y="136" width="278" height="30" rx="15" />
+    </g>
+    <rect x="28" y="128" width="284" height="34" rx="17" className="fig-fx fig-fx-blur fig-glow fill-tier-current" fillOpacity="0.48" filter="url(#iuvm3c-glow)" aria-hidden="true" />
+    <g className="stroke-fig-generic" strokeWidth="2">
+      <path d="M23 20 H9 V135 Q9 145 19 145 H30 M9 61 H23 M9 102 H23" fill="none" />
+      <circle cx="9" cy="20" r="4" className="fill-card" />
+      <circle cx="9" cy="61" r="4" className="fill-card" />
+      <circle cx="9" cy="102" r="4" className="fill-card" />
+    </g>
+    <g className="fill-card">
+      <rect x="23" y="4" width="313" height="32" rx="7" />
+      <rect x="23" y="45" width="313" height="32" rx="7" />
+      <rect x="23" y="86" width="313" height="32" rx="7" />
+      <rect x="30" y="129" width="280" height="32" rx="16" />
+    </g>
+    <g fill="url(#iuvm3c-check)" className="stroke-fig-generic" strokeWidth="1.8">
+      <rect x="23" y="4" width="313" height="32" rx="7" />
+      <rect x="23" y="45" width="313" height="32" rx="7" />
+      <rect x="23" y="86" width="313" height="32" rx="7" />
+    </g>
+    <rect x="30" y="129" width="280" height="32" rx="16" fill="url(#iuvm3c-check)" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="all-three-hold" />
+    <g className="fig-fx" fill="none" stroke="url(#iuvm3c-rim)" aria-hidden="true">
+      <rect x="24.5" y="5.5" width="310" height="29" rx="5.5" />
+      <rect x="24.5" y="46.5" width="310" height="29" rx="5.5" />
+      <rect x="24.5" y="87.5" width="310" height="29" rx="5.5" />
+      <rect x="32" y="131" width="276" height="28" rx="14" />
+    </g>
+    <g fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M40 145 L45 150 L53 140" className="stroke-fig-emerald" />
+      <path d="M289 140 L299 150 M299 140 L289 150" className="stroke-fig-rose" />
+    </g>
+    <g fill="currentColor" fontSize="14" style={{ fontSize: "min(15.7px, calc(12.8px * (340px / 100cqw)))" }}>
+      <g fontWeight="500" style={{ letterSpacing: "clamp(-0.65px, (100cqw - 307px) / 42, 0px)" }}>
+        <text x="33" y="25" className="font-mono" fontWeight="600">UVM_ERROR count</text>
+        <text x="326" y="25" textAnchor="end">must be 0</text>
+        <text x="33" y="66" className="font-mono" fontWeight="600">UVM_FATAL count</text>
+        <text x="326" y="66" textAnchor="end">must be 0</text>
+        <text x="33" y="107" className="font-mono" fontWeight="600">SCB_SUMMARY line</text>
+        <text x="326" y="107" textAnchor="end">present, matches &gt; 0</text>
+      </g>
+      <text x="170" y="150" textAnchor="middle" fontWeight="700">All three hold, or the run fails.</text>
+    </g>
   </svg>
 </VisualRecap>
 

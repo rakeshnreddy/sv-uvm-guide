@@ -1,50 +1,49 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { followLink } from './utils/navigation';
 
-test.describe('Foundational Lessons F2-F3', () => {
+// The closing call to action repeats this label. Test the hero link a new learner sees first.
+const browse = (page: Page) => page.getByTestId('home-hero').getByRole('link', { name: 'Browse the curriculum', exact: true });
 
+test.describe('Foundational Lessons F2', () => {
+  test('F2: Data Types loads correctly', async ({ page }) => {
+    await page.goto('/curriculum/T1_Foundational/F2A_Core_Data_Types/index');
+    await expect(page.getByRole('heading', { name: /Core Data Types/i })).toBeVisible();
+  });
 
-    test('F2: Data Types loads correctly', async ({ page }) => {
-        await page.goto('/curriculum/T1_Foundational/F2A_Core_Data_Types/index');
-        await expect(page.getByRole('heading', { name: /Core Data Types/i })).toBeVisible();
-        // Check for interactive component if known, otherwise just heading
-    });
+  test('F2C content route loads correctly', async ({ page }) => {
+    await page.goto('/curriculum/T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index');
+    await expect(page.getByRole('heading', { name: /Procedural Code and Flow Control/i })).toBeVisible();
+    // Check for Event Region Game
+    await expect(page.getByText('Event Region Scheduler')).toBeVisible();
+  });
 
-    test('F3A content route loads correctly', async ({ page }) => {
-        await page.goto('/curriculum/T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index');
-        await expect(page.getByRole('heading', { name: /Procedural Code and Flow Control/i })).toBeVisible();
-        // Check for Event Region Game
-        await expect(page.getByText('Event Region Scheduler')).toBeVisible();
-    });
+  test('F2C flow-control chapter loads correctly', async ({ page }) => {
+    await page.goto('/curriculum/T1_Foundational/F2C_Procedural_Code_and_Flow_Control/flow-control');
+    await expect(page.getByRole('heading', { name: /Procedural Flow Control/i })).toBeVisible();
+  });
 
-    test('F3A flow-control chapter loads correctly', async ({ page }) => {
-        await page.goto('/curriculum/T1_Foundational/F2C_Procedural_Code_and_Flow_Control/flow-control');
-        await expect(page.getByRole('heading', { name: /Procedural Flow Control/i })).toBeVisible();
-    });
+  test('F2D system-task route loads correctly', async ({ page }) => {
+    await page.goto('/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/index');
+    await expect(page.getByRole('heading', { name: /System Tasks and File I\/O/i })).toBeVisible();
+  });
 
-    test('F3D system-task route loads correctly', async ({ page }) => {
-        await page.goto('/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/index');
-        await expect(page.getByRole('heading', { name: /System Tasks and File I\/O/i })).toBeVisible();
-    });
-
-    test('F3D IPC chapter loads correctly', async ({ page }) => {
-        page.on('console', msg => console.log('BROWSER CONSOLE:', msg.type(), msg.text()));
-        page.on('pageerror', error => console.log('BROWSER ERROR:', error.message));
-        await page.goto('/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc');
-        await expect(page.getByRole('heading', { name: /Interprocess Communication/i })).toBeVisible();
-    });
+  test('F2D IPC chapter loads correctly', async ({ page }) => {
+    await page.goto('/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc');
+    await expect(page.getByRole('heading', { name: /Interprocess Communication/i })).toBeVisible();
+  });
 });
 
 test.describe('General Site Health', () => {
-    test('Home page loads', async ({ page }) => {
-        await page.goto('/');
-        await expect(page).toHaveTitle(/SystemVerilog/i);
-        // The hero and the closing section both link to the curriculum; check the hero's.
-        await expect(page.getByTestId('hero-browse-curriculum')).toBeVisible();
-    });
+  test('Home page loads', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle(/SystemVerilog/i);
+    await expect(browse(page)).toBeVisible();
+    await expect(browse(page)).toHaveAttribute('href', '/curriculum');
+  });
 
-    test('Navigation works', async ({ page }) => {
-        await page.goto('/');
-        await page.getByTestId('hero-browse-curriculum').click();
-        await expect(page).toHaveURL(/curriculum/);
-    });
+  test('Navigation works', async ({ page }) => {
+    await page.goto('/');
+    await followLink(page, browse(page), /\/curriculum$/);
+    await expect(page.getByRole('region', { name: 'Modules by tier' })).toBeVisible();
+  });
 });

@@ -367,27 +367,64 @@ endfunction
 **What the stream contains is not yours to rely on.** §16.5.3.2 says the stream has "unspecified length and format" and its length and contents "are implementation dependent". uvm-core keeps two counters in the packer: the **pack iterator** is its write position (the next bit it will write) and the **unpack iterator** is its read position (the next bit it will read). In uvm-core 2020.3.1, `pack_bytes()` on the Make It Work `exp` (64 bits of fields) produces this:
 
 <figure style={{ margin: "1rem 0" }}>
-  <svg viewBox="0 0 340 176" role="img" aria-label="uvm-core packed stream for exp. Row 1, bits 0 to 63: packer state, the pack iterator 132 in bits 0 to 31 and the unpack iterator 64 in bits 32 to 63. Row 2, bits 64 to 135: the object marker F in bits 64 to 67, then addr in bits 68 to 83, data in bits 84 to 115, id in bits 116 to 131, and padding in bits 132 to 135, the high half of the 17th byte." style={{ width: "100%", maxWidth: 560 }}>
-    <title>uvm-core packed stream for exp</title>
-    <text x="10" y="18" fontSize="11" fill="currentColor">bits 0–63: packer state (uvm-core only)</text>
-    <rect x="10" y="26" width="160" height="32" fill="rgba(139,92,246,0.14)" stroke="currentColor" />
-    <text x="20" y="47" fontSize="11" fill="currentColor">pack iter = 132</text>
-    <rect x="170" y="26" width="160" height="32" fill="rgba(139,92,246,0.14)" stroke="currentColor" />
-    <text x="180" y="47" fontSize="11" fill="currentColor">unpack iter = 64</text>
-    <text x="10" y="86" fontSize="11" fill="currentColor">bits 64–135: marker, fields (LSB first), pad</text>
-    <rect x="10" y="94" width="18" height="32" fill="rgba(234,179,8,0.25)" stroke="currentColor" />
-    <text x="15" y="115" fontSize="11" fill="currentColor">F</text>
-    <rect x="28" y="94" width="71" height="32" fill="rgba(6,182,212,0.14)" stroke="currentColor" />
-    <text x="50" y="115" fontSize="11" fill="currentColor">addr</text>
-    <rect x="99" y="94" width="142" height="32" fill="rgba(6,182,212,0.22)" stroke="currentColor" />
-    <text x="157" y="115" fontSize="11" fill="currentColor">data</text>
-    <rect x="241" y="94" width="71" height="32" fill="rgba(6,182,212,0.14)" stroke="currentColor" />
-    <text x="270" y="115" fontSize="11" fill="currentColor">id</text>
-    <rect x="312" y="94" width="18" height="32" fill="none" stroke="currentColor" strokeDasharray="3 3" />
-    <text x="10" y="146" fontSize="11" fill="currentColor">↑ object marker 4'hF</text>
-    <text x="330" y="146" fontSize="11" fill="currentColor" textAnchor="end">pad ↑</text>
-    <text x="10" y="168" fontSize="11" fill="currentColor">68 bits to unpack, 17 bytes in the array</text>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-titlebar" data-fig-title aria-hidden="true" style={{ paddingBlock: 7, lineHeight: "16px" }}><span>uvm-core packed stream for exp</span></div>
+    <div className="fig-stage !py-0 sm:!py-[8px]" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 176" role="img" aria-label="uvm-core packed stream for exp. Row 1, bits 0 to 63: packer state, the pack iterator 132 in bits 0 to 31 and the unpack iterator 64 in bits 32 to 63. Row 2, bits 64 to 135: the object marker F in bits 64 to 67, then addr in bits 68 to 83, data in bits 84 to 115, id in bits 116 to 131, and padding in bits 132 to 135, the high half of the 17th byte."
+        preserveAspectRatio="none" fill="currentColor" dominantBaseline="central" fontSize="12.5"
+        className="block w-full text-foreground tabular-nums min-[460px]:text-[15.5px] sm:text-[18.25px] [&_text]:[transform-box:fill-box] [&_text]:[transform:scale(calc(340px/100cqw),calc(176px/var(--stream-height)))] [&_rect]:[vector-effect:non-scaling-stroke] [&_path]:[vector-effect:non-scaling-stroke]"
+        style={{ "--stream-height": "clamp(153px, 51.765cqw - 27px, 241px)", height: "var(--stream-height)" }}>
+        <title>uvm-core packed stream for exp</title>
+        <defs>
+          <linearGradient id="exp-stream-glass" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="exp-stream-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="exp-stream-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="196"><feGaussianBlur stdDeviation="2.5" /></filter>
+          <filter id="exp-stream-glow" filterUnits="userSpaceOnUse" x="-10" y="0" width="330" height="84"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#exp-stream-shadow)" aria-hidden="true">
+          <rect x="9" y="33" width="286" height="32" rx="5" />
+          <rect x="9" y="94" width="304" height="32" rx="4" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#exp-stream-glow)" aria-hidden="true">
+          <rect x="8" y="26" width="288" height="32" rx="5" className="fill-tier-current" fillOpacity="0.55" />
+        </g>
+        <g className="fill-card">
+          <rect x="8" y="26" width="288" height="32" rx="5" />
+          <rect x="8" y="91" width="306" height="32" rx="4" />
+        </g>
+        <rect x="8" y="26" width="288" height="32" rx="5" fill="url(#exp-stream-glass)" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="packer-state" />
+        <rect x="8" y="91" width="306" height="32" rx="4" fill="url(#exp-stream-glass)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <g className="fig-fx" fill="none" stroke="url(#exp-stream-rim)" aria-hidden="true">
+          <rect x="9.5" y="28" width="285" height="28" rx="4" />
+          <rect x="9" y="92.5" width="304" height="29" rx="3" />
+        </g>
+        <g className="stroke-fig-generic" fill="none" strokeWidth="1.5">
+          <path d="M152 27V57 M26 91V123 M98 91V123 M242 91V123" />
+          <path d="M314 91H328Q332 91 332 95V119Q332 123 328 123H314" strokeDasharray="3 3" />
+        </g>
+        <path className="fig-fx stroke-fig-generic" strokeWidth="1.5" fill="none" aria-hidden="true"
+          d="M44 58v-5 M80 58v-5 M116 58v-5 M188 58v-5 M224 58v-5 M260 58v-5 M44 123v-5 M80 123v-5 M116 123v-5 M152 123v-5 M188 123v-5 M224 123v-5 M260 123v-5 M296 123v-5" />
+        <text x="8" y="12" className="origin-left" fontWeight="600">bits 0–63: packer state (uvm-core only)</text>
+        <text x="80" y="41" className="origin-center" textAnchor="middle" fontWeight="500">pack iter = 132</text>
+        <text x="224" y="41" className="origin-center" textAnchor="middle" fontWeight="500">unpack iter = 64</text>
+        <text x="8" y="77" className="origin-left" fontWeight="600">bits 64–135: marker, fields (LSB first), pad</text>
+        <g textAnchor="middle" fontWeight="600" className="font-mono [&_text]:origin-center">
+          <text x="17" y="106">F</text>
+          <text x="62" y="106">addr</text>
+          <text x="170" y="106">data</text>
+          <text x="278" y="106">id</text>
+        </g>
+        <text x="12" y="137" className="origin-left">↑ object marker 4'hF</text>
+        <text x="328" y="137" className="origin-right" textAnchor="end">pad ↑</text>
+        <path d="M8 149H332" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" aria-hidden="true" />
+        <text x="170" y="162" className="origin-center" fontWeight="600" textAnchor="middle">68 bits to unpack, 17 bytes in the array</text>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">uvm-core 2020.3.1 stream for <code>exp</code>. The layout is implementation-defined (§16.5.3.2); the table below lists every bit range.</figcaption>
 </figure>
 
@@ -438,39 +475,94 @@ So use pack and unpack for **SystemVerilog-to-SystemVerilog round trips** throug
 <summary>Check your prediction</summary>
 
 <figure style={{ margin: "1rem 0" }}>
-  <p className="mb-1 text-sm font-semibold">What the swapped do_unpack reads</p>
-  <svg viewBox="0 0 340 158" role="img" aria-label="Two aligned strips for stream bits 68 to 131. Written by do_pack: addr 'h0010 in bits 68 to 83, data bits 15 to 0, 'h0001, in bits 84 to 99, data bits 31 to 16, 'hcafe, in bits 100 to 115, and id 'd1 in bits 116 to 131. Read by the swapped do_unpack: first rx.data takes bits 68 to 99 and gets 'h00010010, wrong; then rx.addr takes bits 100 to 115 and gets 'hcafe, wrong; then rx.id takes bits 116 to 131 and gets 'd1, correct. No error is reported." style={{ width: "100%", maxWidth: 560 }}>
-    <title>What the swapped do_unpack reads</title>
-    <text x="10" y="14" fontSize="10" fill="currentColor">do_pack wrote (each field bit 0 first)</text>
-    <rect x="10" y="22" width="80" height="36" fill="rgba(6,182,212,0.14)" stroke="currentColor" />
-    <text x="50" y="37" fontSize="10" fill="currentColor" textAnchor="middle">addr</text>
-    <text x="50" y="51" fontSize="10" fill="currentColor" textAnchor="middle">'h0010</text>
-    <rect x="90" y="22" width="80" height="36" fill="rgba(6,182,212,0.22)" stroke="currentColor" />
-    <text x="130" y="37" fontSize="10" fill="currentColor" textAnchor="middle">data[15:0]</text>
-    <text x="130" y="51" fontSize="10" fill="currentColor" textAnchor="middle">'h0001</text>
-    <rect x="170" y="22" width="80" height="36" fill="rgba(6,182,212,0.22)" stroke="currentColor" />
-    <text x="210" y="37" fontSize="10" fill="currentColor" textAnchor="middle">data[31:16]</text>
-    <text x="210" y="51" fontSize="10" fill="currentColor" textAnchor="middle">'hcafe</text>
-    <rect x="250" y="22" width="80" height="36" fill="rgba(6,182,212,0.14)" stroke="currentColor" />
-    <text x="290" y="37" fontSize="10" fill="currentColor" textAnchor="middle">id</text>
-    <text x="290" y="51" fontSize="10" fill="currentColor" textAnchor="middle">'d1</text>
-    <text x="10" y="72" fontSize="10" fill="currentColor">68</text>
-    <text x="90" y="72" fontSize="10" fill="currentColor" textAnchor="middle">84</text>
-    <text x="170" y="72" fontSize="10" fill="currentColor" textAnchor="middle">100</text>
-    <text x="250" y="72" fontSize="10" fill="currentColor" textAnchor="middle">116</text>
-    <text x="330" y="72" fontSize="10" fill="currentColor" textAnchor="end">132</text>
-    <text x="10" y="92" fontSize="10" fill="currentColor">the swapped do_unpack reads, in this order</text>
-    <rect x="10" y="100" width="160" height="36" fill="rgba(245,158,11,0.18)" stroke="currentColor" strokeDasharray="4 3" />
-    <text x="90" y="115" fontSize="10" fill="currentColor" textAnchor="middle">1. rx.data, 32 bits</text>
-    <text x="90" y="129" fontSize="10" fill="currentColor" textAnchor="middle">'h00010010 ✗</text>
-    <rect x="170" y="100" width="80" height="36" fill="rgba(245,158,11,0.18)" stroke="currentColor" strokeDasharray="4 3" />
-    <text x="210" y="115" fontSize="10" fill="currentColor" textAnchor="middle">2. rx.addr</text>
-    <text x="210" y="129" fontSize="10" fill="currentColor" textAnchor="middle">'hcafe ✗</text>
-    <rect x="250" y="100" width="80" height="36" fill="rgba(34,197,94,0.16)" stroke="currentColor" />
-    <text x="290" y="115" fontSize="10" fill="currentColor" textAnchor="middle">3. rx.id</text>
-    <text x="290" y="129" fontSize="10" fill="currentColor" textAnchor="middle">'d1 ✓</text>
-    <text x="10" y="152" fontSize="10" fill="currentColor">✗ wrong value · ✓ correct · no error is reported</text>
-  </svg>
+  <p className="sr-only">What the swapped do_unpack reads</p>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-titlebar" data-fig-title aria-hidden="true" style={{ paddingBlock: 7, lineHeight: "16px" }}><span>What the swapped do_unpack reads</span></div>
+    <div className="fig-stage !py-0" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 158" role="img" aria-label="Two aligned strips for stream bits 68 to 131. Written by do_pack: addr 'h0010 in bits 68 to 83, data bits 15 to 0, 'h0001, in bits 84 to 99, data bits 31 to 16, 'hcafe, in bits 100 to 115, and id 'd1 in bits 116 to 131. Read by the swapped do_unpack: first rx.data takes bits 68 to 99 and gets 'h00010010, wrong; then rx.addr takes bits 100 to 115 and gets 'hcafe, wrong; then rx.id takes bits 116 to 131 and gets 'd1, correct. No error is reported."
+        preserveAspectRatio="none" fill="currentColor" dominantBaseline="central" fontSize="11.75"
+        className="block w-full text-foreground tabular-nums max-[359px]:text-[11px] min-[430px]:text-[13.5px] min-[490px]:text-[15.5px] min-[555px]:text-[17px] [&_text]:[transform-box:fill-box] [&_text]:[transform:scale(calc(340px/100cqw),calc(158px/var(--unpack-height)))] [&_rect]:[vector-effect:non-scaling-stroke] [&_path]:[vector-effect:non-scaling-stroke]"
+        style={{ "--unpack-height": "clamp(157px, 46.47cqw - 5px, 251px)", height: "var(--unpack-height)" }}>
+        <title>What the swapped do_unpack reads</title>
+        <defs>
+          <linearGradient id="unpack-written" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="unpack-wrong" x2="0" y2="1" className="text-fig-rose-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="unpack-right" x2="0" y2="1" className="text-fig-emerald-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="unpack-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="unpack-shadow" filterUnits="userSpaceOnUse" x="0" y="10" width="340" height="134"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="unpack-glow" filterUnits="userSpaceOnUse" x="0" y="80" width="188" height="66"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#unpack-shadow)" aria-hidden="true">
+          <rect x="11" y="23" width="318" height="35" rx="5" />
+          <rect x="11" y="101" width="156" height="36" rx="5" />
+          <rect x="173" y="97" width="74" height="36" rx="5" />
+          <rect x="253" y="97" width="76" height="36" rx="5" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#unpack-glow)" aria-hidden="true">
+          <rect x="10" y="94" width="158" height="36" rx="5" className="fill-fig-rose" fillOpacity="0.55" />
+        </g>
+        <g className="fill-card">
+          <rect x="10" y="20" width="320" height="35" rx="5" />
+          <rect x="10" y="94" width="158" height="36" rx="5" />
+          <rect x="172" y="94" width="76" height="36" rx="5" />
+          <rect x="252" y="94" width="78" height="36" rx="5" />
+        </g>
+        <rect x="10" y="20" width="320" height="35" rx="5" fill="url(#unpack-written)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <path d="M90 20V55 M170 20V55 M250 20V55" className="stroke-fig-generic" strokeWidth="1.5" />
+        <path d="M10 55v5 M90 55v5 M170 55v5 M250 55v5 M330 55v5 M50 55v2.5 M130 55v2.5 M210 55v2.5 M290 55v2.5" className="fig-fx stroke-fig-generic" strokeWidth="1.5" aria-hidden="true" />
+        <rect x="10" y="94" width="158" height="36" rx="5" fill="url(#unpack-wrong)" className="stroke-fig-rose" strokeWidth="2.5" strokeDasharray="6 3" data-fig-focus="rx.data" />
+        <rect x="172" y="94" width="76" height="36" rx="5" fill="url(#unpack-wrong)" className="stroke-fig-rose" strokeWidth="1.75" strokeDasharray="6 3" />
+        <rect x="252" y="94" width="78" height="36" rx="5" fill="url(#unpack-right)" className="stroke-fig-emerald" strokeWidth="1.75" />
+        <g className="fig-fx" fill="none" stroke="url(#unpack-rim)" aria-hidden="true">
+          <rect x="11" y="21.5" width="318" height="32" rx="4" />
+          <rect x="12" y="96" width="154" height="32" rx="3" />
+          <rect x="173.5" y="95.5" width="73" height="33" rx="4" />
+          <rect x="253.5" y="95.5" width="75" height="33" rx="4" />
+        </g>
+        <text x="10" y="10" className="origin-left" fontWeight="600">do_pack wrote (each field bit 0 first)</text>
+        <g textAnchor="middle" className="[&_text]:origin-center">
+          <text x="50" y="30">addr</text>
+          <text x="50" y="45" className="font-mono" fontWeight="600">'h0010</text>
+          <text x="130" y="30">data[15:0]</text>
+          <text x="130" y="45" className="font-mono" fontWeight="600">'h0001</text>
+          <text x="210" y="30">data[31:16]</text>
+          <text x="210" y="45" className="font-mono" fontWeight="600">'hcafe</text>
+          <text x="290" y="30">id</text>
+          <text x="290" y="45" className="font-mono" fontWeight="600">'d1</text>
+        </g>
+        <g textAnchor="middle" className="fill-muted-foreground [&_text]:origin-center" fontWeight="500">
+          <text x="10" y="67">68</text>
+          <text x="90" y="67">84</text>
+          <text x="170" y="67">100</text>
+          <text x="250" y="67">116</text>
+          <text x="327.5" y="67">132</text>
+        </g>
+        <text x="10" y="83" className="origin-left" fontWeight="600">the swapped do_unpack reads, in this order</text>
+        <g textAnchor="middle" className="[&_text]:origin-center" fontWeight="500">
+          <text x="89" y="104">1. rx.data, 32 bits</text>
+          <text x="89" y="119.5" className="font-mono fill-fig-rose-text" fontWeight="700">'h00010010 ✗</text>
+          <text x="210" y="104">2. rx.addr</text>
+          <text x="210" y="119.5" className="font-mono fill-fig-rose-text" fontWeight="600">'hcafe ✗</text>
+          <text x="291" y="104">3. rx.id</text>
+          <text x="291" y="119.5" className="font-mono fill-fig-emerald-text" fontWeight="600">'d1 ✓</text>
+        </g>
+        <g className="fig-legend" data-fig-key>
+          <path d="M10 137H330" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" aria-hidden="true" />
+          <rect x="10" y="143" width="14" height="10" rx="2" className="stroke-fig-rose fill-fig-rose-fill" strokeWidth="1.5" strokeDasharray="6 3" />
+          <rect x="28" y="143" width="14" height="10" rx="2" className="stroke-fig-emerald fill-fig-emerald-fill" strokeWidth="1.5" />
+          <text x="48" y="148" className="origin-left">✗ wrong value · ✓ correct · no error is reported</text>
+        </g>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The numbers between the strips are stream bit positions. Each read window takes the next bits in order, whatever was written there; the table lists the same three reads.</figcaption>
 </figure>
 

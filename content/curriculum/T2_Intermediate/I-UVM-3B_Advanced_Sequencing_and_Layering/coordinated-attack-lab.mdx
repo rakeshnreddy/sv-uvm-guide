@@ -1029,63 +1029,113 @@ xlate.kill();`}
   mistake="Ending the three-job fork with join_none: body() returns at 10 ns, the test drops its objection and the run phase kills every branch. No ORDER or ATOMIC rule is broken, so only the COUNT check fails the run."
   inTestbench="Any multi-agent test: a virtual sequence on a virtual sequencer that only holds the agents' sequencer handles, with a checker that watches completed transfers on every port and counts them at the end."
 >
-  <figure className="not-prose my-2">
-    <svg viewBox="0 0 350 152" role="img" aria-label="Timeline of the working run, 0 to 80 ns. Configuration port: CTRL write 0 to 10 ns, poll reads 10 to 30 ns, the STATUS read 30 to 40 ns and its clear 40 to 50 ns back to back, then poll reads 50 to 80 ns. Data port: beats from 10 ns; the header to destination F ends at 26 ns; the port is stalled until 50 ns; the last beat ends at 66 ns. irq is on from 26 to 50 ns, and isr holds the grab from 26 to 50 ns." style={{ width: "100%", maxWidth: 460 }}>
-      <text x="4" y="22" fontSize="10" fill="currentColor">cfg port</text>
-      <text x="4" y="56" fontSize="10" fill="currentColor">data port</text>
-      <text x="4" y="88" fontSize="10" fill="currentColor">irq</text>
-      <text x="4" y="115" fontSize="10" fill="currentColor">grab</text>
-      <rect x="63" y="6" width="33" height="24" rx="3" fill="rgba(6,182,212,0.15)" stroke="rgb(6,182,212)" />
-      <text x="79.5" y="22" fontSize="10" textAnchor="middle" fill="currentColor">CTRL</text>
-      <rect x="98" y="6" width="33" height="24" rx="3" fill="rgba(100,116,139,0.12)" stroke="rgb(100,116,139)" />
-      <text x="114.5" y="22" fontSize="10" textAnchor="middle" fill="currentColor">poll</text>
-      <rect x="133" y="6" width="33" height="24" rx="3" fill="rgba(100,116,139,0.12)" stroke="rgb(100,116,139)" />
-      <text x="149.5" y="22" fontSize="10" textAnchor="middle" fill="currentColor">poll</text>
-      <rect x="168" y="6" width="33" height="24" rx="3" fill="rgba(245,158,11,0.2)" stroke="rgb(245,158,11)" />
-      <text x="184.5" y="22" fontSize="10" textAnchor="middle" fill="currentColor">read</text>
-      <rect x="203" y="6" width="33" height="24" rx="3" fill="rgba(245,158,11,0.2)" stroke="rgb(245,158,11)" />
-      <text x="219.5" y="22" fontSize="10" textAnchor="middle" fill="currentColor">clear</text>
-      <rect x="238" y="6" width="33" height="24" rx="3" fill="rgba(100,116,139,0.12)" stroke="rgb(100,116,139)" />
-      <text x="254.5" y="22" fontSize="10" textAnchor="middle" fill="currentColor">poll</text>
-      <rect x="273" y="6" width="33" height="24" rx="3" fill="rgba(100,116,139,0.12)" stroke="rgb(100,116,139)" />
-      <text x="289.5" y="22" fontSize="10" textAnchor="middle" fill="currentColor">poll</text>
-      <rect x="308" y="6" width="33" height="24" rx="3" fill="rgba(100,116,139,0.12)" stroke="rgb(100,116,139)" />
-      <text x="324.5" y="22" fontSize="10" textAnchor="middle" fill="currentColor">poll</text>
-      <rect x="97.5" y="40" width="13" height="24" rx="2" fill="rgba(99,102,241,0.15)" stroke="rgb(99,102,241)" />
-      <text x="104" y="56" fontSize="10" textAnchor="middle" fill="currentColor">H</text>
-      <rect x="111.5" y="40" width="13" height="24" rx="2" fill="rgba(99,102,241,0.15)" stroke="rgb(99,102,241)" />
-      <text x="118" y="56" fontSize="10" textAnchor="middle" fill="currentColor">P</text>
-      <rect x="125.5" y="40" width="13" height="24" rx="2" fill="rgba(99,102,241,0.15)" stroke="rgb(99,102,241)" />
-      <text x="132" y="56" fontSize="10" textAnchor="middle" fill="currentColor">P</text>
-      <rect x="139.5" y="40" width="13" height="24" rx="2" fill="rgba(244,63,94,0.15)" stroke="rgb(244,63,94)" />
-      <text x="146" y="56" fontSize="10" textAnchor="middle" fill="currentColor">H</text>
-      <rect x="153.5" y="40" width="83" height="24" rx="2" fill="none" stroke="rgb(244,63,94)" strokeDasharray="4 3" />
-      <text x="195" y="56" fontSize="10" textAnchor="middle" fill="currentColor">stalled</text>
-      <rect x="237.5" y="40" width="13" height="24" rx="2" fill="rgba(99,102,241,0.15)" stroke="rgb(99,102,241)" />
-      <text x="244" y="56" fontSize="10" textAnchor="middle" fill="currentColor">P</text>
-      <rect x="251.5" y="40" width="13" height="24" rx="2" fill="rgba(99,102,241,0.15)" stroke="rgb(99,102,241)" />
-      <text x="258" y="56" fontSize="10" textAnchor="middle" fill="currentColor">H</text>
-      <rect x="265.5" y="40" width="13" height="24" rx="2" fill="rgba(99,102,241,0.15)" stroke="rgb(99,102,241)" />
-      <text x="272" y="56" fontSize="10" textAnchor="middle" fill="currentColor">P</text>
-      <rect x="279.5" y="40" width="13" height="24" rx="2" fill="rgba(99,102,241,0.15)" stroke="rgb(99,102,241)" />
-      <text x="286" y="56" fontSize="10" textAnchor="middle" fill="currentColor">P</text>
-      <path d="M62 92 H153 V76 H237 V92 H342" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <text x="195" y="88" fontSize="10" textAnchor="middle" fill="currentColor">on</text>
-      <rect x="153" y="102" width="84" height="18" rx="3" fill="rgba(245,158,11,0.2)" stroke="rgb(245,158,11)" />
-      <text x="195" y="115" fontSize="10" textAnchor="middle" fill="currentColor">isr's grab</text>
-      <path d="M62 132 H342 M62 132 V136 M97 132 V136 M132 132 V136 M167 132 V136 M202 132 V136 M237 132 V136 M272 132 V136 M307 132 V136 M342 132 V136" fill="none" stroke="currentColor" />
-      <text x="4" y="147" fontSize="10" fill="currentColor">t (ns)</text>
-      <text x="62" y="147" fontSize="10" textAnchor="middle" fill="currentColor">0</text>
-      <text x="97" y="147" fontSize="10" textAnchor="middle" fill="currentColor">10</text>
-      <text x="132" y="147" fontSize="10" textAnchor="middle" fill="currentColor">20</text>
-      <text x="167" y="147" fontSize="10" textAnchor="middle" fill="currentColor">30</text>
-      <text x="202" y="147" fontSize="10" textAnchor="middle" fill="currentColor">40</text>
-      <text x="237" y="147" fontSize="10" textAnchor="middle" fill="currentColor">50</text>
-      <text x="272" y="147" fontSize="10" textAnchor="middle" fill="currentColor">60</text>
-      <text x="307" y="147" fontSize="10" textAnchor="middle" fill="currentColor">70</text>
-      <text x="342" y="147" fontSize="10" textAnchor="middle" fill="currentColor">80</text>
+  <figure className="not-prose my-2 -mx-3">
+    <svg viewBox="0 0 350 152" role="img" aria-label="Timeline of the working run, 0 to 80 ns. Configuration port: CTRL write 0 to 10 ns, poll reads 10 to 30 ns, the STATUS read 30 to 40 ns and its clear 40 to 50 ns back to back, then poll reads 50 to 80 ns. Data port: beats from 10 ns; the header to destination F ends at 26 ns; the port is stalled until 50 ns; the last beat ends at 66 ns. irq is on from 26 to 50 ns, and isr holds the grab from 26 to 50 ns." className="mx-auto block h-auto w-full text-foreground tabular-nums" style={{ maxWidth: 460, aspectRatio: "350 / 152", containerType: "inline-size" }}>
+      <defs>
+        <linearGradient id="coord-access" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="coord-service" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="coord-beat" x1="0" y1="0" x2="0" y2="1" className="text-fig-indigo-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="coord-bad" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="coord-grab" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="coord-irq" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+        <linearGradient id="coord-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="1" className="fig-rim-end" /></linearGradient>
+        <filter id="coord-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="370" height="172"><feGaussianBlur stdDeviation="2.1" /></filter>
+        <filter id="coord-glow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="370" height="172"><feGaussianBlur stdDeviation="3.5" /></filter>
+      </defs>
+      <rect x="0" y="0" width="350" height="128" rx="8" className="fig-well" />
+      <g className="fig-fx" aria-hidden="true">
+        <rect x="0" y="0" width="57" height="128" rx="6" className="fill-foreground" fillOpacity="0.045" />
+        <path d="M3 34H53 M3 67H53 M3 98H53" className="stroke-fig-generic" strokeOpacity="0.35" />
+        <path d="M60 30V131 M95 30V131 M130 30V131 M165 30V38 M200 30V38 M235 30V131 M270 30V131 M305 30V131 M340 30V131" className="stroke-fig-generic" strokeOpacity="0.22" strokeDasharray="2 3" />
+        <path d="M151 30V39 M151 63V103 M235 63V103 M291 63V131" className="stroke-fig-generic" strokeOpacity="0.55" />
+      </g>
+      <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#coord-shadow)" aria-hidden="true">
+        <rect x="61" y="8" width="278" height="24" rx="4" />
+        <rect x="96" y="42" width="54" height="24" rx="3" />
+        <rect x="236" y="42" width="54" height="24" rx="3" />
+        <rect x="153" y="109" width="80" height="17" rx="6" />
+      </g>
+      <g fontSize="12.5" fontWeight="500" fill="currentColor" style={{ fontSize: "min(13.25px, calc(11.4px * 350px / 100cqw))" }}>
+        <g fontWeight="500" letterSpacing="-0.03em" textAnchor="middle">
+          <text x="28.5" y="17" dy="0.34em">cfg port</text>
+          <text x="28.5" y="51" dy="0.34em">data port</text>
+          <text x="28.5" y="83" dy="0.34em">irq</text>
+          <text x="28.5" y="113" dy="0.34em">grab</text>
+        </g>
+        <g textAnchor="middle">
+          <rect x="60" y="5" width="105" height="24" rx="4" className="fill-card" />
+          <rect x="60" y="5" width="105" height="24" rx="4" fill="url(#coord-access)" className="fig-fx" />
+          <rect x="60" y="5" width="105" height="24" rx="4" fill="none" className="stroke-fig-generic" strokeWidth="1.6" />
+          <rect x="61.3" y="6.3" width="102.4" height="21.4" rx="2.7" className="fig-fx" fill="none" stroke="url(#coord-rim)" />
+          <path d="M95 5V29 M130 5V29" className="stroke-fig-generic" strokeWidth="1.6" />
+          <rect x="165" y="5" width="70" height="24" rx="4" className="fill-card" />
+          <rect x="165" y="5" width="70" height="24" rx="4" fill="url(#coord-service)" className="fig-fx" />
+          <rect x="165" y="5" width="70" height="24" rx="4" fill="none" className="stroke-fig-amber" strokeWidth="1.6" />
+          <rect x="166.3" y="6.3" width="67.4" height="21.4" rx="2.7" className="fig-fx" fill="none" stroke="url(#coord-rim)" />
+          <path d="M200 5V29" className="stroke-fig-amber" strokeWidth="1.6" />
+          <rect x="235" y="5" width="105" height="24" rx="4" className="fill-card" />
+          <rect x="235" y="5" width="105" height="24" rx="4" fill="url(#coord-access)" className="fig-fx" />
+          <rect x="235" y="5" width="105" height="24" rx="4" fill="none" className="stroke-fig-generic" strokeWidth="1.6" />
+          <rect x="236.3" y="6.3" width="102.4" height="21.4" rx="2.7" className="fig-fx" fill="none" stroke="url(#coord-rim)" />
+          <path d="M270 5V29 M305 5V29" className="stroke-fig-generic" strokeWidth="1.6" />
+          <text x="77.5" y="17" dy="0.34em" letterSpacing="-0.025em">CTRL</text>
+          <text x="112.5" y="17" dy="0.34em" letterSpacing="-0.025em">poll</text>
+          <text x="147.5" y="17" dy="0.34em" letterSpacing="-0.025em">poll</text>
+          <text x="182.5" y="17" dy="0.34em" letterSpacing="-0.025em" className="fill-fig-amber-text" fontWeight="600">read</text>
+          <text x="217.5" y="17" dy="0.34em" letterSpacing="-0.025em" className="fill-fig-amber-text" fontWeight="600">clear</text>
+          <text x="252.5" y="17" dy="0.34em" letterSpacing="-0.025em">poll</text>
+          <text x="287.5" y="17" dy="0.34em" letterSpacing="-0.025em">poll</text>
+          <text x="322.5" y="17" dy="0.34em" letterSpacing="-0.025em">poll</text>
+          <rect x="95" y="39" width="42" height="24" rx="3" className="fill-card" />
+          <rect x="95" y="39" width="42" height="24" rx="3" fill="url(#coord-beat)" className="fig-fx" />
+          <rect x="95" y="39" width="42" height="24" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.6" />
+          <rect x="96.3" y="40.3" width="39.4" height="21.4" rx="1.7" className="fig-fx" fill="none" stroke="url(#coord-rim)" />
+          <path d="M109 39V63 M123 39V63" className="stroke-fig-indigo" strokeWidth="1.6" />
+          <rect x="137" y="39" width="14" height="24" rx="3" className="fill-card" />
+          <rect x="137" y="39" width="14" height="24" rx="3" fill="url(#coord-bad)" className="fig-fx" />
+          <rect x="137" y="39" width="14" height="24" rx="3" fill="none" className="stroke-fig-rose" strokeWidth="1.6" />
+          <rect x="138.3" y="40.3" width="11.4" height="21.4" rx="1.7" className="fig-fx" fill="none" stroke="url(#coord-rim)" />
+          <rect x="151" y="39" width="84" height="24" rx="3" className="stroke-fig-generic" fill="none" strokeDasharray="4 3" strokeWidth="1.6" />
+          <rect x="235" y="39" width="56" height="24" rx="3" className="fill-card" />
+          <rect x="235" y="39" width="56" height="24" rx="3" fill="url(#coord-beat)" className="fig-fx" />
+          <rect x="235" y="39" width="56" height="24" rx="3" fill="none" className="stroke-fig-indigo" strokeWidth="1.6" />
+          <rect x="236.3" y="40.3" width="53.4" height="21.4" rx="1.7" className="fig-fx" fill="none" stroke="url(#coord-rim)" />
+          <path d="M249 39V63 M263 39V63 M277 39V63" className="stroke-fig-indigo" strokeWidth="1.6" />
+          <text x="102" y="51" dy="0.34em" fontWeight="600" className="fill-fig-indigo-text">H</text>
+          <text x="116" y="51" dy="0.34em" fontWeight="500" className="fill-fig-indigo-text">P</text>
+          <text x="130" y="51" dy="0.34em" fontWeight="500" className="fill-fig-indigo-text">P</text>
+          <text x="144" y="51" dy="0.34em" fontWeight="600" className="fill-fig-rose-text">H</text>
+          <text x="193" y="51" dy="0.34em" fontWeight="500">stalled</text>
+          <text x="242" y="51" dy="0.34em" fontWeight="500" className="fill-fig-indigo-text">P</text>
+          <text x="256" y="51" dy="0.34em" fontWeight="600" className="fill-fig-indigo-text">H</text>
+          <text x="270" y="51" dy="0.34em" fontWeight="500" className="fill-fig-indigo-text">P</text>
+          <text x="284" y="51" dy="0.34em" fontWeight="500" className="fill-fig-indigo-text">P</text>
+          <rect x="151" y="73" width="84" height="21" className="fig-fx" fill="url(#coord-irq)" />
+          <path d="M151 94V73H235" className="fig-fx fig-trace-flat stroke-fig-cyan" fill="none" strokeWidth="6" />
+          <path d="M60 94H151 M235 73V94H340" fill="none" className="stroke-fig-slate" strokeWidth="2" />
+          <path d="M151 94V73H235" fill="none" className="stroke-fig-cyan" strokeWidth="2" />
+          <text x="193" y="84" dy="0.34em" className="fill-fig-cyan-text" fontWeight="600">on</text>
+          <g className="fig-fx fig-fx-blur fig-glow" filter="url(#coord-glow)" aria-hidden="true"><rect x="152" y="103" width="82" height="20" rx="6" className="fill-fig-amber" /></g>
+          <rect x="151" y="102" width="84" height="22" rx="6" className="fill-card" />
+          <rect x="151" y="102" width="84" height="22" rx="6" fill="url(#coord-grab)" className="fig-fx" />
+          <rect x="151" y="102" width="84" height="22" rx="6" fill="none" className="stroke-fig-amber" strokeWidth="2.5" data-fig-focus="isr-grab" />
+          <rect x="152.75" y="103.75" width="80.5" height="18.5" rx="4.25" className="fig-fx" fill="none" stroke="url(#coord-rim)" />
+          <text x="193" y="113" dy="0.34em" className="fill-fig-amber-text" fontWeight="600">isr's grab</text>
+          <path d="M60 131H340 M60 131V135 M95 131V135 M130 131V135 M165 131V135 M200 131V135 M235 131V135 M270 131V135 M305 131V135 M340 131V135" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+          <text x="28.5" y="147" fontWeight="600">t (ns)</text>
+          <text x="60" y="147">0</text>
+          <text x="95" y="147">10</text>
+          <text x="130" y="147">20</text>
+          <text x="165" y="147">30</text>
+          <text x="200" y="147">40</text>
+          <text x="235" y="147">50</text>
+          <text x="270" y="147">60</text>
+          <text x="305" y="147">70</text>
+          <text x="340" y="147">80</text>
+        </g>
+      </g>
     </svg>
-    <figcaption className="mt-2 text-sm text-muted-foreground">The working run, to scale. The x-axis is simulation time in ns. Each configuration box is one 10 ns access, and each data box is one 4 ns beat (H for a header, P for a payload word; the H just before the dashed stall box is the header to destination F). Three places to look: the data port starts only after CTRL (R1); the STATUS read and its clear touch, with the grab held across them (R4); and the run ends with the last poll read at 80 ns, after the data port has gone idle (R5).</figcaption>
+    <figcaption className="mx-3 mt-px text-sm text-muted-foreground">The working run, to scale. The x-axis is simulation time in ns. Each configuration box is one 10 ns access, and each data box is one 4 ns beat (H for a header, P for a payload word; the H just before the dashed stall box is the header to destination F). Three places to look: the data port starts only after CTRL (R1); the STATUS read and its clear touch, with the grab held across them (R4); and the run ends with the last poll read at 80 ns, after the data port has gone idle (R5).</figcaption>
   </figure>
 </VisualRecap>
 

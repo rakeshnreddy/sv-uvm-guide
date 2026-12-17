@@ -722,30 +722,69 @@ p1 = null;             // drop an arrow; no delete exists`}
   mistake="Storing a handle (in a queue, a mailbox, or any list another component reads later) and then reusing the same object: every stored entry changes with it."
   inTestbench="A monitor constructs a new item for every transaction it publishes. Anything that keeps an item it did not create stores a copy (clone in UVM), unless every producer is known to construct a new object per transaction: copy at one end, not both."
 >
-  <svg viewBox="0 0 320 150" role="img" aria-label="Two handles p1 and p2 point to one packet object, whose hdr handle points to a header object. A third object with no arrow is dashed and marked eligible for garbage collection." style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 320 150" role="img" aria-label="Two handles p1 and p2 point to one packet object, whose hdr handle points to a header object. A third object with no arrow is dashed and marked eligible for garbage collection." className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 360, aspectRatio: "320 / 150", containerType: "inline-size" }}>
     <defs>
-      <marker id="recap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(8,145,178)" />
+      <linearGradient id="oop-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="oop-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="oop-shadow" filterUnits="userSpaceOnUse" x="-8" y="-4" width="336" height="90"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="oop-glow" filterUnits="userSpaceOnUse" x="30" y="4" width="222" height="72"><feGaussianBlur stdDeviation="3" /></filter>
+      <marker id="recap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M0 0 L10 5 L0 10 Z" className="fig-solid fill-tier-current" />
       </marker>
     </defs>
-    <rect x="6" y="14" width="56" height="22" rx="11" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="16" y="29" fontSize="11" fontFamily="monospace" fill="currentColor">p1</text>
-    <rect x="6" y="50" width="56" height="22" rx="11" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="16" y="65" fontSize="11" fontFamily="monospace" fill="currentColor">p2</text>
-    <path d="M 56 25 C 80 25, 84 34, 104 34" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#recap-arrow)" />
-    <path d="M 56 61 C 80 61, 84 40, 104 40" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#recap-arrow)" />
-    <rect x="104" y="18" width="104" height="58" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="110" y="33" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">packet@1</text>
-    <text x="110" y="50" fontSize="10.5" fontFamily="monospace" fill="currentColor">id = 7</text>
-    <text x="110" y="66" fontSize="10.5" fontFamily="monospace" fill="currentColor">hdr</text>
-    <path d="M 200 62 C 222 62, 220 34, 236 34" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#recap-arrow)" />
-    <rect x="236" y="22" width="78" height="38" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="242" y="37" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">header@1</text>
-    <text x="242" y="52" fontSize="10.5" fontFamily="monospace" fill="currentColor">len = 4</text>
-    <rect x="104" y="96" width="104" height="38" rx="4" fill="none" stroke="rgb(148,163,184)" strokeDasharray="5 3" />
-    <text x="110" y="111" fontSize="11" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">packet@2 ⊘ GC</text>
-    <text x="110" y="126" fontSize="10" fill="currentColor" fillOpacity="0.8">no handle left</text>
-    <text x="6" y="146" fontSize="10" fill="currentColor" fillOpacity="0.7">Arrows are handles; boxes are objects.</text>
+    <g className="fig-fx fig-fx-blur" filter="url(#oop-shadow)" aria-hidden="true">
+      <rect x="5" y="11" width="42" height="26" rx="13" className="fig-shadow" />
+      <rect x="5" y="49" width="42" height="26" rx="13" className="fig-shadow" />
+      <rect x="92" y="8" width="118" height="68" rx="8" className="fig-shadow" />
+      <rect x="236" y="16" width="80" height="48" rx="8" className="fig-shadow" />
+    </g>
+    <rect x="4" y="8" width="44" height="26" rx="13" className="fill-card" />
+    <rect x="4" y="46" width="44" height="26" rx="13" className="fill-card" />
+    <rect x="91" y="5" width="120" height="68" rx="8" className="fill-card" />
+    <rect x="235" y="13" width="82" height="48" rx="8" className="fill-card" />
+    <g className="fig-fx" fill="url(#oop-glass)" aria-hidden="true">
+      <rect x="4" y="8" width="44" height="26" rx="13" />
+      <rect x="4" y="46" width="44" height="26" rx="13" />
+      <rect x="91" y="5" width="120" height="68" rx="8" />
+      <rect x="235" y="13" width="82" height="48" rx="8" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#oop-rim)" aria-hidden="true">
+      <rect x="5.25" y="9.25" width="41.5" height="23.5" rx="11.75" />
+      <rect x="5.25" y="47.25" width="41.5" height="23.5" rx="11.75" />
+      <rect x="92.25" y="6.25" width="117.5" height="65.5" rx="6.75" />
+      <rect x="236.25" y="14.25" width="79.5" height="45.5" rx="6.75" />
+    </g>
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="4" y="8" width="44" height="26" rx="13" />
+      <rect x="4" y="46" width="44" height="26" rx="13" />
+      <path d="M211 52 V13 Q211 5 203 5 H99 Q91 5 91 13 V65 Q91 73 99 73 H203 Q211 73 211 65 V62" />
+      <rect x="235" y="13" width="82" height="48" rx="8" />
+      <rect x="91" y="85" width="120" height="40" rx="8" strokeDasharray="5 3" />
+    </g>
+    <path d="M92 29 H210 M236 37 H316" className="fig-fx stroke-fig-generic" strokeOpacity="0.45" />
+    <g data-fig-focus="handle-arrows" fill="none" className="stroke-tier-current">
+      <path d="M48 21 C63 21 65 30 79 30 M48 59 C63 59 65 48 79 48 M146 57 H210 C220 57 214 37 223 37" className="fig-fx fig-fx-blur fig-glow" strokeWidth="6" filter="url(#oop-glow)" aria-hidden="true" />
+      <g strokeWidth="2.5" markerEnd="url(#recap-arrow)">
+        <path d="M48 21 C63 21 65 30 81 30 H87" />
+        <path d="M48 59 C63 59 65 48 81 48 H87" />
+        <path d="M146 57 H210 C220 57 214 37 223 37 H231" />
+      </g>
+      <circle cx="146" cy="57" r="3.5" className="fig-solid fill-tier-current" stroke="none" />
+    </g>
+    <g fill="currentColor" fontSize="13" style={{ fontSize: "min(14.4px, calc(12.5px * (320px / 100cqw)))" }}>
+      <g className="font-mono">
+        <text x="26" y="25" textAnchor="middle" fontWeight="600">p1</text>
+        <text x="26" y="63" textAnchor="middle" fontWeight="600">p2</text>
+        <text x="103" y="22" fontWeight="bold">packet@1</text>
+        <text x="103" y="44">id = 7</text>
+        <text x="103" y="62">hdr</text>
+        <text x="276" y="30" textAnchor="middle" fontWeight="bold">header@1</text>
+        <text x="276" y="53" textAnchor="middle">len = 4</text>
+        <text x="151" y="101" textAnchor="middle" fontWeight="600">packet@2 ⊘ GC</text>
+      </g>
+      <text x="151" y="118" textAnchor="middle" fillOpacity="0.85">no handle left</text>
+      <text x="160" y="144" textAnchor="middle" fontWeight="500">Arrows are handles; boxes are objects.</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -758,39 +797,76 @@ h.describe();   // virtual: bad_crc_txn's body runs
   mistake="Leaving out virtual in the base class. The subclass body is silently ignored through a base-class handle: no error, no warning, the wrong stimulus."
   inTestbench="A driver written against base_txn drives every subclass, and the UVM factory substitutes a subclass without editing the driver."
 >
-  <svg viewBox="0 0 320 232" role="img" aria-label="Decision flow for a call h.m() through a base_txn handle h. Question 1: is m declared in the handle's class or above it? No: compile error, for example h.crc. Yes: question 2: is m virtual as seen from the handle's class? No: the handle's class body runs. Yes: the object's class decides, and its latest override runs. Properties never dispatch." style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 320 232" role="img" aria-label="Decision flow for a call h.m() through a base_txn handle h. Question 1: is m declared in the handle's class or above it? No: compile error, for example h.crc. Yes: question 2: is m virtual as seen from the handle's class? No: the handle's class body runs. Yes: the object's class decides, and its latest override runs. Properties never dispatch." className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 360, aspectRatio: "320 / 232", containerType: "inline-size" }}>
     <defs>
-      <marker id="recap2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(100,116,139)" />
+      <linearGradient id="dispatch-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="dispatch-error" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="dispatch-override" x2="0" y2="1" className="text-fig-emerald-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="dispatch-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="dispatch-shadow" filterUnits="userSpaceOnUse" x="-8" y="-6" width="336" height="224"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="dispatch-glow" filterUnits="userSpaceOnUse" x="-8" y="88" width="190" height="72"><feGaussianBlur stdDeviation="4" /></filter>
+      <marker id="recap2-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M0 0 L10 5 L0 10 Z" className="fig-solid fill-fig-generic" />
       </marker>
     </defs>
-    <rect x="6" y="6" width="170" height="26" rx="13" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="16" y="23" fontSize="10.5" fontFamily="monospace" fill="currentColor">h.m(), h is base_txn</text>
-    <path d="M 91 32 L 91 49" stroke="rgb(100,116,139)" strokeWidth="1.4" markerEnd="url(#recap2-arrow)" />
-    <rect x="6" y="50" width="170" height="36" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="14" y="65" fontSize="11" fontWeight="bold" fill="currentColor">1. Compiles?</text>
-    <text x="14" y="79" fontSize="9.5" fill="currentColor" fillOpacity="0.8">m in h's class or above it</text>
-    <path d="M 176 68 L 209 68" stroke="rgb(100,116,139)" strokeWidth="1.4" markerEnd="url(#recap2-arrow)" />
-    <text x="185" y="63" fontSize="9.5" fill="currentColor">no</text>
-    <rect x="210" y="50" width="104" height="36" rx="4" fill="rgba(225,29,72,0.1)" stroke="rgb(225,29,72)" />
-    <text x="217" y="65" fontSize="10.5" fontWeight="bold" fill="currentColor">✕ compile error</text>
-    <text x="217" y="79" fontSize="9.5" fill="currentColor" fillOpacity="0.8">h.crc (§8.14)</text>
-    <path d="M 91 86 L 91 105" stroke="rgb(100,116,139)" strokeWidth="1.4" markerEnd="url(#recap2-arrow)" />
-    <text x="97" y="100" fontSize="9.5" fill="currentColor">yes</text>
-    <rect x="6" y="106" width="170" height="36" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <text x="14" y="121" fontSize="11" fontWeight="bold" fill="currentColor">2. Virtual?</text>
-    <text x="14" y="135" fontSize="9.5" fill="currentColor" fillOpacity="0.8">as seen from h's class</text>
-    <path d="M 176 124 L 209 124" stroke="rgb(100,116,139)" strokeWidth="1.4" markerEnd="url(#recap2-arrow)" />
-    <text x="185" y="119" fontSize="9.5" fill="currentColor">no</text>
-    <rect x="210" y="106" width="104" height="36" rx="4" fill="rgba(148,163,184,0.12)" stroke="rgb(148,163,184)" />
-    <text x="217" y="121" fontSize="10.5" fontWeight="bold" fill="currentColor">handle's class</text>
-    <text x="217" y="135" fontSize="9.5" fill="currentColor" fillOpacity="0.8">body runs (§8.14)</text>
-    <path d="M 91 142 L 91 161" stroke="rgb(100,116,139)" strokeWidth="1.4" markerEnd="url(#recap2-arrow)" />
-    <text x="97" y="156" fontSize="9.5" fill="currentColor">yes</text>
-    <rect x="6" y="162" width="170" height="36" rx="4" fill="rgba(16,185,129,0.1)" stroke="rgb(16,185,129)" />
-    <text x="14" y="177" fontSize="11" fontWeight="bold" fill="currentColor">✓ 3. Object's class</text>
-    <text x="14" y="191" fontSize="9.5" fill="currentColor" fillOpacity="0.8">latest override runs (§8.20)</text>
-    <text x="6" y="222" fontSize="10" fill="currentColor" fillOpacity="0.7">Properties never dispatch (§8.14).</text>
+    <g className="fig-fx fig-fx-blur" filter="url(#dispatch-shadow)" aria-hidden="true">
+      <rect x="5" y="6" width="168" height="25" rx="12.5" className="fig-shadow" />
+      <rect x="5" y="46" width="160" height="39" rx="8" className="fig-shadow" />
+      <rect x="201" y="46" width="114" height="39" rx="6" className="fig-shadow" />
+      <rect x="5" y="111" width="160" height="39" rx="8" className="fig-shadow" />
+      <rect x="201" y="107" width="114" height="39" rx="6" className="fig-shadow" />
+      <rect x="5" y="168" width="180" height="39" rx="8" className="fig-shadow" />
+    </g>
+    <rect x="4" y="104" width="162" height="39" rx="8" className="fig-fx fig-fx-blur fig-glow fill-tier-current" filter="url(#dispatch-glow)" aria-hidden="true" />
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.8" markerEnd="url(#recap2-arrow)">
+      <path d="M85 28 V42" />
+      <path d="M166 66 H199" />
+      <path d="M85 82 V102.5" />
+      <path d="M166 127 H199" />
+      <path d="M85 143 V164" />
+    </g>
+    <g className="fill-card">
+      <rect x="4" y="3" width="170" height="25" rx="12.5" />
+      <rect x="4" y="43" width="162" height="39" rx="8" />
+      <rect x="200" y="43" width="116" height="39" rx="6" />
+      <rect x="4" y="104" width="162" height="39" rx="8" />
+      <rect x="200" y="104" width="116" height="39" rx="6" />
+      <rect x="4" y="165" width="182" height="39" rx="8" />
+    </g>
+    <g fill="url(#dispatch-glass)" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="4" y="3" width="170" height="25" rx="12.5" />
+      <rect x="4" y="43" width="162" height="39" rx="8" />
+      <rect x="200" y="43" width="116" height="39" rx="6" fill="url(#dispatch-error)" className="stroke-fig-rose" />
+      <rect x="4" y="104" width="162" height="39" rx="8" data-fig-focus="virtual-dispatch" className="stroke-tier-current" strokeWidth="2.5" />
+      <rect x="200" y="104" width="116" height="39" rx="6" />
+      <rect x="4" y="165" width="182" height="39" rx="8" fill="url(#dispatch-override)" className="stroke-fig-emerald" />
+    </g>
+    <g className="fig-fx" stroke="url(#dispatch-rim)" fill="none" aria-hidden="true">
+      <rect x="5.25" y="4.25" width="167.5" height="22.5" rx="11.25" />
+      <rect x="5.25" y="44.25" width="159.5" height="36.5" rx="6.75" />
+      <rect x="201.25" y="44.25" width="113.5" height="36.5" rx="4.75" />
+      <rect x="5.75" y="105.75" width="158.5" height="35.5" rx="6.25" />
+      <rect x="201.25" y="105.25" width="113.5" height="36.5" rx="4.75" />
+      <rect x="5.25" y="166.25" width="179.5" height="36.5" rx="6.75" />
+    </g>
+    <g fill="currentColor" fontSize="12" style={{ fontSize: "min(13.4px, calc(11.65px * (320px / 100cqw)))" }}>
+      <text x="89" y="20" textAnchor="middle" className="font-mono" fontWeight="600">h.m(), h is base_txn</text>
+      <text x="13" y="59" fontSize="1.1em" fontWeight="bold">1. Compiles?</text>
+      <text x="13" y="75" fillOpacity="0.85">m in h's class or above it</text>
+      <text x="183" y="60" textAnchor="middle" fontWeight="600">no</text>
+      <text x="258" y="59" textAnchor="middle" fontWeight="bold" className="fill-fig-rose-text">✕ compile error</text>
+      <text x="258" y="75" textAnchor="middle">h.crc (§8.14)</text>
+      <text x="93" y="97" fontWeight="600">yes</text>
+      <text x="13" y="120" fontSize="1.1em" fontWeight="bold">2. Virtual?</text>
+      <text x="13" y="136" fillOpacity="0.85">as seen from h's class</text>
+      <text x="183" y="121" textAnchor="middle" fontWeight="600">no</text>
+      <text x="258" y="120" textAnchor="middle" fontWeight="bold">handle's class</text>
+      <text x="258" y="136" textAnchor="middle" fillOpacity="0.85">body runs (§8.14)</text>
+      <text x="93" y="158" fontWeight="600">yes</text>
+      <text x="13" y="181" fontSize="1.1em" fontWeight="bold" className="fill-fig-emerald-text">✓ 3. Object's class</text>
+      <text x="13" y="197">latest override runs (§8.20)</text>
+      <text x="4" y="226" fillOpacity="0.85">Properties never dispatch (§8.14).</text>
+    </g>
   </svg>
 </VisualRecap>
 

@@ -152,22 +152,54 @@ The rules above are how uvm-core 2020.3.1 implements them (`m_choose_next_reques
 **Worked example: WEIGHTED is odds, not order.** Under `UVM_SEQ_ARB_WEIGHTED`, A (priority 100) and B (priority 300) are waiting. The sum is 400, so B wins this grant with probability 300 ÷ 400 = 75 % and A with 25 %. Over many grants B gets about three of every four, but A is never locked out. That is the main difference from `STRICT_FIFO`, where B wins every time both are waiting and A can starve.
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 340 132" role="img" aria-label="One weighted draw: A at priority 100 queued ahead of B at priority 300. The sum is 400, so temp is drawn from 0 to 399. A owns temp 0 to 99, a quarter of the line; B owns temp 100 to 399, three quarters. The first range in queue order that contains temp wins." style={{ width: "100%", maxWidth: 420 }}>
-    <text x="8" y="13" fontSize="11" fontWeight="bold" fill="currentColor">One weighted draw: A at 100, B at 300</text>
-    <g transform="translate(0,20)">
-    <text x="8" y="16" fontSize="10" fill="currentColor">temp = $urandom_range(399, 0), as 399 = sum - 1</text>
-    <rect x="20" y="28" width="75" height="30" rx="4" fill="rgba(6,182,212,0.15)" stroke="rgb(6,182,212)" />
-    <text x="28" y="47" fontSize="10" fill="currentColor">A: 25 %</text>
-    <rect x="95" y="28" width="225" height="30" rx="4" fill="rgba(245,158,11,0.15)" stroke="rgb(245,158,11)" />
-    <text x="160" y="47" fontSize="10" fill="currentColor">B: 75 %</text>
-    <path d="M20 58 V64 M95 58 V64 M320 58 V64" fill="none" stroke="currentColor" />
-    <text x="14" y="76" fontSize="10" fill="currentColor">0</text>
-    <text x="84" y="76" fontSize="10" fill="currentColor">100</text>
-    <text x="308" y="76" fontSize="10" fill="currentColor">400</text>
-    <text x="8" y="94" fontSize="10" fill="currentColor">A wins for temp 0 to 99, B for 100 to 399:</text>
-    <text x="8" y="107" fontSize="10" fill="currentColor">the first range, in queue order, that holds temp</text>
-    </g>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage !p-0" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 132" role="img" aria-label="One weighted draw: A at priority 100 queued ahead of B at priority 300. The sum is 400, so temp is drawn from 0 to 399. A owns temp 0 to 99, a quarter of the line; B owns temp 100 to 399, three quarters. The first range in queue order that contains temp wins."
+        preserveAspectRatio="none" className="block h-[139px] w-full text-[12px] tabular-nums sm:h-[161px] sm:text-[13.5px] [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scale(calc(340px/100cqw),calc(132/139))] sm:[&_text]:[transform:scale(calc(340px/100cqw),calc(132/161))]"
+        fill="currentColor" textAnchor="middle" dominantBaseline="central">
+        <defs>
+          <linearGradient id="arb-draw-strip" x2="1" y2="0" className="text-tier-current">
+            <stop offset="0" stopColor="currentColor" stopOpacity="0.15" /><stop offset="0.82" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="arb-draw-body" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="arb-draw-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="arb-draw-shadow" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="arb-draw-glow" filterUnits="userSpaceOnUse" x="76" y="32" width="36" height="66"><feGaussianBlur stdDeviation="3" /></filter>
+        </defs>
+        <g className="fig-fx" aria-hidden="true">
+          <rect width="340" height="25" fill="url(#arb-draw-strip)" />
+          <path d="M0 25H340" className="stroke-fig-generic" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />
+          <rect x="10" y="9" width="7" height="7" rx="2" className="fill-tier-current" style={{ transformBox: "fill-box", transformOrigin: "center", transform: "scaleX(calc(340px / 100cqw))" }} />
+        </g>
+        <text x="23" y="12.5" textAnchor="start" style={{ transformOrigin: "left center" }} fontSize="14" fontWeight="600">One weighted draw: A at 100, B at 300</text>
+        <text x="170" y="37">temp = $urandom_range(399, 0), as 399 = sum - 1</text>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#arb-draw-shadow)" aria-hidden="true">
+          <rect x="19" y="51.5" width="302" height="26" rx="5" />
+        </g>
+        <rect x="18" y="49" width="304" height="26" rx="5" className="fill-card" />
+        <rect x="18" y="49" width="304" height="26" rx="5" fill="url(#arb-draw-body)" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <rect x="19" y="50.25" width="302" height="23.5" rx="4" className="fig-fx" fill="none" stroke="url(#arb-draw-rim)" vectorEffect="non-scaling-stroke" />
+        <path d="M18 75v6 M170 75v3 M246 75v3 M322 75v6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#arb-draw-glow)" aria-hidden="true">
+          <rect x="91" y="48" width="6" height="32" rx="3" className="fill-tier-current" fillOpacity="0.55" />
+        </g>
+        <path d="M94 47.5V81" data-fig-focus="weighted-range-split" className="stroke-tier-current" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <g fontSize="1.15em" fontWeight="700">
+          <text x="56" y="62">A: 25 %</text>
+          <text x="208" y="62">B: 75 %</text>
+        </g>
+        <text x="18" y="90">0</text>
+        <text x="94" y="90" fontWeight="700">100</text>
+        <text x="322" y="90">400</text>
+        <text x="170" y="107">A wins for temp 0 to 99, B for 100 to 399:</text>
+        <text x="170" y="121">the first range, in queue order, that holds temp</text>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The weighted draw in uvm-core 2020.3.1 (m_choose_next_request()), with A queued ahead of B: one random number over the sum of the waiting priorities, then a walk through the candidates in queue order. Each grant is a fresh draw, so this shows odds, not order.</figcaption>
 </figure>
 
@@ -326,24 +358,73 @@ join
   mistake="Forgetting unlock(). The lock does not expire when the owner stops sending: everyone else starves until the owner's start() finishes (UVM_ERROR SEQFINERR), or forever if it never does."
   inTestbench="Any agent shared by several sequences: background traffic plus register programming, or an interrupt routine that must grab() the bus."
 >
-  <svg viewBox="0 0 340 176" role="img" aria-label="Snapshot while sequence A holds a lock: the arbitration queue holds GRAB C at the front, then item requests D and E, then LOCK B. Step 1 drops requests blocked by the lock list, step 2 applies the mode's rule, step 3 grants one. When A unlocks, waiting lock and grab requests are granted front first, so C goes before B." style={{ width: "100%", maxWidth: 380 }}>
-    <text x="8" y="14" fontSize="10" fill="currentColor">lock_list (holder):</text>
-    <rect x="104" y="3" width="44" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <text x="112" y="15" fontSize="10" fill="currentColor">A</text>
-    <text x="8" y="36" fontSize="10" fill="currentColor">arbitration queue (front to back)</text>
-    <rect x="8" y="42" width="70" height="22" rx="5" fill="rgba(245,158,11,0.15)" stroke="rgb(245,158,11)" strokeDasharray="4 2" />
-    <text x="14" y="57" fontSize="10" fill="currentColor">GRAB C</text>
-    <rect x="84" y="42" width="66" height="22" rx="5" fill="rgba(6,182,212,0.15)" stroke="rgb(6,182,212)" />
-    <text x="90" y="57" fontSize="10" fill="currentColor">REQ D</text>
-    <rect x="156" y="42" width="66" height="22" rx="5" fill="rgba(6,182,212,0.15)" stroke="rgb(6,182,212)" />
-    <text x="162" y="57" fontSize="10" fill="currentColor">REQ E</text>
-    <rect x="228" y="42" width="70" height="22" rx="5" fill="rgba(245,158,11,0.15)" stroke="rgb(245,158,11)" strokeDasharray="4 2" />
-    <text x="234" y="57" fontSize="10" fill="currentColor">LOCK B</text>
-    <text x="8" y="84" fontSize="9" fill="currentColor" fillOpacity="0.8">dashed = lock request, solid = item request</text>
-    <text x="8" y="104" fontSize="10" fill="currentColor">1. drop requests blocked by lock_list</text>
-    <text x="8" y="122" fontSize="10" fill="currentColor">2. rule: FIFO, WEIGHTED, RANDOM, STRICT_*, USER</text>
-    <text x="8" y="140" fontSize="10" fill="currentColor">3. grant one: its start_item() returns</text>
-    <text x="8" y="164" fontSize="9" fill="currentColor" fillOpacity="0.8">When A unlocks: C's grab first, then B's lock</text>
+  <svg viewBox="0 0 340 176" role="img" aria-label="Snapshot while sequence A holds a lock: the arbitration queue holds GRAB C at the front, then item requests D and E, then LOCK B. Step 1 drops requests blocked by the lock list, step 2 applies the mode's rule, step 3 grants one. When A unlocks, waiting lock and grab requests are granted front first, so C goes before B."
+    className="mx-auto block h-auto text-foreground" style={{ width: "100%", maxWidth: 380, aspectRatio: "340 / 176", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="arb-queue-body" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="arb-queue-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="arb-queue-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="340" height="80"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="arb-queue-glow" filterUnits="userSpaceOnUse" x="0" y="28" width="100" height="52"><feGaussianBlur stdDeviation="3.5" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#arb-queue-shadow)" aria-hidden="true">
+      <rect x="134" y="4" width="43" height="19" rx="9.5" />
+      <rect x="8" y="51" width="77" height="25" rx="6" />
+      <rect x="95" y="48" width="70" height="24" rx="6" />
+      <rect x="175" y="48" width="70" height="24" rx="6" />
+      <rect x="255" y="48" width="77" height="24" rx="6" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#arb-queue-glow)" aria-hidden="true">
+      <rect x="7" y="44" width="79" height="25" rx="6" className="fill-tier-current" fillOpacity="0.6" />
+    </g>
+    <g className="fill-card">
+      <rect x="133" y="1" width="45" height="19" rx="9.5" />
+      <rect x="7" y="44" width="79" height="25" rx="6" />
+      <rect x="94" y="45" width="72" height="24" rx="6" />
+      <rect x="174" y="45" width="72" height="24" rx="6" />
+      <rect x="254" y="45" width="79" height="24" rx="6" />
+    </g>
+    <rect x="7" y="44" width="79" height="25" rx="6" className="fig-fx fill-tier-current" fillOpacity="0.14" />
+    <g fill="url(#arb-queue-body)" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="133" y="1" width="45" height="19" rx="9.5" />
+      <rect x="7" y="44" width="79" height="25" rx="6" data-fig-focus="front-grab-c" className="stroke-tier-current" strokeWidth="2.5" strokeDasharray="5 3" vectorEffect="non-scaling-stroke" />
+      <rect x="94" y="45" width="72" height="24" rx="6" />
+      <rect x="174" y="45" width="72" height="24" rx="6" />
+      <rect x="254" y="45" width="79" height="24" rx="6" strokeDasharray="5 3" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#arb-queue-rim)" aria-hidden="true">
+      <rect x="134.3" y="2.3" width="42.4" height="16.4" rx="8.2" />
+      <rect x="9" y="46" width="75" height="21" rx="4" />
+      <rect x="95.3" y="46.3" width="69.4" height="21.4" rx="4.7" />
+      <rect x="175.3" y="46.3" width="69.4" height="21.4" rx="4.7" />
+      <rect x="255.3" y="46.3" width="76.4" height="21.4" rx="4.7" />
+    </g>
+    <g className="fig-fx stroke-fig-generic" fill="none" aria-hidden="true">
+      <path d="M145 9V7.5a3 3 0 0 1 6 0V9" strokeWidth="1.6" />
+      <rect x="143.5" y="9" width="9" height="7" rx="1.5" strokeWidth="1.6" />
+      <path d="M187 10.5H333 M7 91H333 M7 150H333" strokeOpacity="0.4" />
+    </g>
+    <g fill="currentColor" fontSize="12.5" style={{ fontSize: "min(14px, calc(11.5px * (340px / 100cqw)))" }} dominantBaseline="central">
+      <text x="7" y="10.5" fontWeight="600">lock_list (holder):</text>
+      <text x="164" y="10.5" textAnchor="middle" fontWeight="700">A</text>
+      <text x="7" y="31.5" fontWeight="600">arbitration queue (front to back)</text>
+      <g textAnchor="middle" fontWeight="600" fontSize="1.06em">
+        <text x="46.5" y="56.5" fontWeight="700">GRAB C</text>
+        <text x="130" y="57">REQ D</text>
+        <text x="210" y="57">REQ E</text>
+        <text x="293.5" y="57">LOCK B</text>
+      </g>
+      <text x="170" y="81" textAnchor="middle" className="fill-muted-foreground">dashed = lock request, solid = item request</text>
+      <g letterSpacing="-0.015em" className="tabular-nums">
+        <text x="7" y="103">1. drop requests blocked by lock_list</text>
+        <text x="7" y="121">2. rule: FIFO, WEIGHTED, RANDOM, STRICT_*, USER</text>
+        <text x="7" y="139">3. grant one: its start_item() returns</text>
+      </g>
+      <text x="7" y="163" fontWeight="600">When A unlocks: C's grab first, then B's lock</text>
+    </g>
   </svg>
 </VisualRecap>
 

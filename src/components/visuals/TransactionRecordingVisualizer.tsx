@@ -39,13 +39,20 @@ const implChoices: { value: RecordImpl; label: string }[] = [
   { value: "do_record", label: "do_record()" },
 ];
 
+const well =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+const transaction =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const openTransaction =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+
 function CodePanel({ label, lines, highlight }: { label: string; lines: string[]; highlight?: (line: string) => boolean }) {
   return (
-    <figure aria-label={label} className="min-w-0 overflow-hidden rounded-xl border border-border/70 bg-code-surface text-code-foreground">
+    <figure aria-label={label} className="min-w-0 overflow-hidden rounded-xl border border-code-border bg-code-surface sm:last:col-span-full text-code-foreground">
       <figcaption className="border-b border-code-border px-3 py-2 text-label text-code-muted">{label}</figcaption>
       <pre className="overflow-x-auto p-3 font-mono text-[12px] leading-5 [font-variant-ligatures:none]">
         {lines.map((l, i) => (
-          <span key={i} className={cn("block", highlight?.(l) && "bg-amber-400/15 text-amber-100")}>
+          <span key={i} className={cn("block", highlight?.(l) && "bg-code-foreground/10 font-semibold")}>
             {l || " "}
           </span>
         ))}
@@ -63,33 +70,43 @@ function StreamView({ setup }: { setup: RecordingSetup }) {
         begin_tr() returned: {run.beginTrHandles.join(", ")}
         {run.enabled ? "" : "  (0 = nothing opened)"}
       </p>
-      <figure aria-label="Transaction stream" className="overflow-x-auto rounded-xl border border-border bg-card p-3">
-        <figcaption className="mb-2 text-label text-muted-foreground">
+      <figure aria-label="Transaction stream" className={cn("overflow-x-auto rounded-xl border px-1 py-3 sm:px-3", well)}>
+        <figcaption className="mb-2 px-1 text-label text-foreground">
           Transaction stream {run.streamName ? <span className="normal-case tracking-normal">“{run.streamName}”</span> : null} · x-axis: simulation time, t = 0 … {span} ns
         </figcaption>
-        <div className="relative min-w-[300px]">
+        <div
+          data-fig-focus="transaction-stream"
+          className="relative min-w-[282px] rounded-lg border border-fig-generic bg-card shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]"
+        >
+          {/* Register the three lanes and the tick labels against the same time divisions. */}
+          <div className="fig-fx pointer-events-none absolute inset-x-1 top-1 bottom-5 grid grid-cols-3 divide-x divide-dashed divide-muted-foreground">
+            {recordingItems.map((_, i) => <span key={i} />)}
+          </div>
           {run.transactions.length === 0 ? (
-            <p className="flex h-16 items-center justify-center rounded-md border border-dashed border-border/70 text-sm text-muted-foreground">⊘ empty stream — nothing was recorded</p>
+            <p className="relative flex h-14 items-center justify-center rounded-md bg-card text-sm text-muted-foreground">⊘ empty stream — nothing was recorded</p>
           ) : (
-            <div className="space-y-1">
+            <div className="space-y-1 px-1">
               {run.transactions.map((t) => {
                 const left = (t.begin / span) * 100;
                 const width = (((t.end ?? span) - t.begin) / span) * 100;
                 return (
-                  <div key={t.handle} className="relative h-[5.5rem] rounded-md border border-dashed border-border/50">
+                  <div key={t.handle} className="relative h-[5.375rem] rounded-md odd:bg-muted/40">
                     <div
                       className={cn(
-                        "absolute top-1 bottom-1 overflow-hidden rounded-md border px-1.5 py-1 font-mono text-xs leading-4 [font-variant-ligatures:none]",
-                        t.end === null ? "border-dashed border-rose-500/70 bg-rose-500/10" : "border-cyan-500/70 bg-cyan-500/10",
+                        "absolute inset-y-1 flex flex-col justify-center rounded-md border px-0.5 font-mono text-[11px] leading-[12px] tabular-nums [font-variant-ligatures:none] sm:px-1.5 sm:text-xs sm:leading-[14px]",
+                        t.end === null ? openTransaction : transaction,
+                        t.end === null
+                          ? "rounded-r-none border-dashed border-fig-rose"
+                          : t.attributes.length ? "border-fig-indigo" : "border-fig-generic",
                       )}
                       style={{ left: `${left}%`, width: `${width}%` }}
                     >
-                      <span className="block font-semibold">
+                      <span className="font-bold text-foreground">
                         #{t.handle} {t.end === null ? "▶ never closed" : `${t.begin}–${t.end} ns`}
                       </span>
                       {t.attributes.length ? (
                         t.attributes.map(([k, v]) => (
-                          <span key={k} className="block truncate">
+                          <span key={k} className="block text-fig-indigo-text">
                             {k}={v}
                           </span>
                         ))
@@ -102,7 +119,7 @@ function StreamView({ setup }: { setup: RecordingSetup }) {
               })}
             </div>
           )}
-          <div className="mt-1 flex justify-between font-mono text-xs text-muted-foreground" aria-hidden>
+          <div className="mt-1 flex justify-between px-1 font-mono text-xs text-muted-foreground" aria-hidden>
             {Array.from({ length: recordingItems.length + 1 }, (_, i) => (
               <span key={i}>{i * DRIVE_NS}</span>
             ))}
@@ -116,8 +133,8 @@ function StreamView({ setup }: { setup: RecordingSetup }) {
           ))}
         </ul>
       </figure>
-      <p aria-live="polite" className={cn("rounded-xl border p-3 text-sm", run.transactions.length && run.transactions[0].attributes.length ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10")}>
-        <strong>{run.enabled ? "Recording on. " : "Recording off. "}</strong>
+      <p aria-live="polite" className="rounded-xl border border-border bg-card p-3 text-sm">
+        <strong className={cn(run.transactions[0]?.attributes.length && "text-fig-emerald-text")}>{run.enabled ? "Recording on. " : "Recording off. "}</strong>
         {run.enableWhy} {run.verdict}
       </p>
     </div>
@@ -132,6 +149,11 @@ export default function TransactionRecordingVisualizer() {
 
   return (
     <VisualFrame
+      className={cn(
+        "fig-panel grid grid-cols-1 content-start sm:p-3 sm:space-y-2 md:p-3",
+        setup.enable === "default" && setup.impl === "do_record" && setup.callEndTr &&
+          "min-h-[1647px] sm:min-h-[1163px] lg:min-h-[1183px] xl:min-h-[1139px] has-[[aria-live]]:min-h-0",
+      )}
       label="UVM transaction recording explorer"
       eyebrow="Experiment"
       title="Why is my transaction stream empty?"
@@ -139,7 +161,7 @@ export default function TransactionRecordingVisualizer() {
       fidelity="model"
       assumptions={RECORDING_MODEL_ASSUMPTIONS}
     >
-      <div className="space-y-3">
+      <div className={cn("space-y-2 rounded-xl border px-1.5 py-[3px]", well)}>
         <div>
           <p className="mb-1 text-xs text-muted-foreground">1. Enable recording on the driver</p>
           <SegmentedControl label="How recording is enabled" mono options={enableChoices} value={setup.enable} onChange={(enable) => update({ enable })} />
@@ -149,12 +171,12 @@ export default function TransactionRecordingVisualizer() {
           <SegmentedControl label="Recording implementation" mono options={implChoices} value={setup.impl} onChange={(impl) => update({ impl })} />
         </div>
         <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
-          <input type="checkbox" checked={setup.callEndTr} onChange={(e) => update({ callEndTr: e.target.checked })} className="size-5 shrink-0 accent-cyan-500" />
+          <input type="checkbox" checked={setup.callEndTr} onChange={(e) => update({ callEndTr: e.target.checked })} className="size-5 shrink-0 accent-primary" />
           3. The driver calls <span className="font-mono [font-variant-ligatures:none]">end_tr(req)</span>
         </label>
       </div>
 
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <CodePanel label="Enable" lines={enableSource[setup.enable]} />
         <CodePanel label="bus_item" lines={implSource[setup.impl]} />
         <CodePanel label="pkt_driver" lines={driverSource(setup.callEndTr)} highlight={(l) => l.includes("begin_tr") || l.includes("end_tr")} />

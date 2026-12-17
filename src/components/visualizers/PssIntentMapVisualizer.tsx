@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   BlockDiagram,
@@ -23,6 +23,8 @@ import {
   type PssScenarioId,
   type TargetLang,
 } from "@/lib/pss-scenario-model";
+import { phoneMinWidth, smallestBlockText } from "@/components/visual-system/diagram-layout";
+import { cn } from "@/lib/utils";
 
 const ASSUMPTIONS = [
   "Language: the Accellera Portable Test and Stimulus Standard (PSS 3.0, the version the lesson cites). PSS is an Accellera standard, not an IEEE one.",
@@ -92,9 +94,9 @@ export function scheduleDiagram(res: PssResolution) {
     sublabel: inst.chan !== undefined ? `locks chan ${inst.chan}` : inst.action === "read_check_a" ? "reads back" : "produces buffer",
     kind: "generic" as const,
     x: 12 + inst.slot * COL_W,
-    y: 14 + (laneOf.get(inst.id) ?? 0) * ROW_H,
+    y: (inst.inferred ? 8 : 14) + (laneOf.get(inst.id) ?? 0) * ROW_H,
     w: NODE_W,
-    h: 52,
+    h: inst.inferred ? 64 : 52,
     badge: inst.inferred ? "Inferred" : undefined,
     state: inst.inferred ? ("active" as const) : ("normal" as const),
   }));
@@ -110,6 +112,31 @@ export function scheduleDiagram(res: PssResolution) {
   return { nodes, edges, width: Math.max(320, 24 + (res.slots.length - 1) * COL_W + NODE_W), height: laneCount * ROW_H + 10 };
 }
 
+const well =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+const focal =
+  "border-fig-generic shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+
+// At phone width the prediction card already scrolls the schedule. Enlarge the
+// drawing inside that scroller without creating a new focus stop on wider pages.
+function ResolvedSchedule({ title, diagram }: { title: string; diagram: ReturnType<typeof scheduleDiagram> }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  const baseWidth = 300;
+  useEffect(() => {
+    if (!stage.current || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < baseWidth));
+    observer.observe(stage.current);
+    return () => observer.disconnect();
+  }, []);
+  const minWidth = narrow ? phoneMinWidth(diagram.width, smallestBlockText(diagram.nodes, [], diagram.edges), baseWidth) : baseWidth;
+  return (
+    <div ref={stage} className="rounded-2xl bg-card">
+      <BlockDiagram title={title} {...diagram} minWidth={minWidth} />
+    </div>
+  );
+}
+
 export function PssIntentMapVisualizer() {
   const [scenarioId, setScenarioId] = useState<PssScenarioId>("raw");
   const [target, setTarget] = useState<TargetLang>("C");
@@ -122,6 +149,10 @@ export function PssIntentMapVisualizer() {
 
   return (
     <VisualFrame
+      className={cn(
+        "fig-panel grid grid-cols-1 content-start space-y-3 sm:space-y-1 sm:p-1.5 md:p-1.5",
+        scenarioId === "raw" && "min-h-[3231px] sm:min-h-[2291px] lg:min-h-[2303px] xl:min-h-[2263px] has-[[aria-live]]:min-h-0",
+      )}
       label="PSS intent map"
       eyebrow="Model"
       title="One PSS model, two targets: what the tool adds, and what it emits"
@@ -131,6 +162,7 @@ export function PssIntentMapVisualizer() {
     >
       <SegmentedControl
         label="Scenario"
+        className={cn("gap-x-1 rounded-xl border px-1 py-0.5", well)}
         value={scenarioId}
         onChange={setScenarioId}
         options={(Object.keys(PSS_SCENARIOS) as PssScenarioId[]).map((id) => ({ value: id, label: PSS_SCENARIOS[id].title }))}
@@ -143,23 +175,34 @@ export function PssIntentMapVisualizer() {
             <h4 className="text-sm font-semibold text-foreground">Resolved scenario</h4>
             {res.feasible && diagram ? (
               <>
-                <BlockDiagram title={`Resolved schedule for ${scenario.topAction}: ${res.instances.map((i) => `${i.id}${i.inferred ? " inferred" : ""}`).join(", ")}`} {...diagram} minWidth={300} />
+                <ResolvedSchedule title={`Resolved schedule for ${scenario.topAction}: ${res.instances.map((i) => `${i.id}${i.inferred ? " inferred" : ""}`).join(", ")}`} diagram={diagram} />
                 <p className="text-xs text-muted-foreground">
                   Columns run left to right in time; boxes in the same column run in parallel. Solid arrows carry a mem_buf_s from producer to consumer. Highlighted boxes tagged INFERRED were added by the tool.
                 </p>
               </>
             ) : (
-              <p role="alert" className="rounded-lg border border-rose-500/50 bg-rose-500/5 p-3 text-sm text-rose-800 dark:text-rose-200">
+              <p role="alert" data-fig-focus="resource-conflict" className={cn("rounded-lg border p-3 text-sm text-foreground", focal, "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]")}>
                 <span aria-hidden className="mr-1 font-bold">✕</span>
                 {res.error}
               </p>
             )}
-            <ol aria-label="Why each action is in the schedule" className="space-y-1 text-sm" aria-live="polite">
+            <ol
+              aria-label="Why each action is in the schedule"
+              data-fig-focus={res.feasible ? "resolved-actions" : undefined}
+              className={cn("divide-y divide-border rounded-lg text-sm", res.feasible && "border bg-card", res.feasible && focal)}
+              aria-live="polite"
+            >
               {res.instances.map((inst) => (
-                <li key={inst.id} className="rounded-md border border-border/60 bg-background/50 px-3 py-2">
-                  <code className="font-mono [font-variant-ligatures:none]">{inst.id}</code>
-                  {inst.inferred ? <span className="ml-2 rounded border border-dashed border-cyan-500 px-1 text-label">Inferred</span> : null}
-                  <span className="text-muted-foreground"> — {inst.why}</span>
+                <li
+                  key={inst.id}
+                  className={cn(
+                    "px-2 py-1.5 first:rounded-t-lg last:rounded-b-lg",
+                    inst.inferred && "bg-fig-cyan-fill",
+                  )}
+                >
+                  <code className="font-mono font-semibold [font-variant-ligatures:none]">{inst.id}</code>
+                  {inst.inferred ? <span className="ml-2 rounded border border-dashed border-fig-cyan bg-card px-1 text-label text-fig-cyan-text">Inferred</span> : null}
+                  <span className="text-foreground/90"> — {inst.why}</span>
                 </li>
               ))}
             </ol>
@@ -168,6 +211,7 @@ export function PssIntentMapVisualizer() {
           <section aria-label="Generated target code" className="space-y-2">
             <SegmentedControl
               label="Target"
+              className={cn("rounded-lg px-1", well)}
               value={target}
               onChange={setTarget}
               options={[

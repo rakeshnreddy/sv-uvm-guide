@@ -314,17 +314,57 @@ drv = base_driver::type_id::create("drv", this);
   mistake="Registering a broad instance override such as uvm_test_top.env.* before a specific one and expecting the specific one to win. The factory takes the first registered match, so register specific overrides first."
   inTestbench="A base test's build_phase sets the factory policy before creating the env; uvm_factory::get().print() in end_of_elaboration_phase confirms it."
 >
-  <svg viewBox="0 0 320 168" role="img" aria-label="create() asks: first matching instance override in registration order; otherwise the type override; repeat for a new class; then $cast or FCTTYP." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="8" y="8" width="304" height="26" rx="13" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="18" y="25" fontSize="11" fill="currentColor">create() at path uvm_test_top.env.agt0.drv</text>
-    <rect x="8" y="44" width="304" height="40" rx="6" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" />
-    <text x="18" y="60" fontSize="11" fill="currentColor">1. Instance overrides, in registration order</text>
-    <text x="18" y="76" fontSize="10" fill="currentColor" opacity="0.8">first match wins; later matches are never reached</text>
-    <rect x="8" y="92" width="304" height="26" rx="6" fill="rgba(99,102,241,0.10)" stroke="rgb(99,102,241)" />
-    <text x="18" y="109" fontSize="11" fill="currentColor">2. None matched? The type override for this class</text>
-    <rect x="8" y="126" width="304" height="34" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-    <text x="18" y="141" fontSize="11" fill="currentColor">3. A new class? Repeat 1 and 2 for it.</text>
-    <text x="18" y="155" fontSize="10" fill="currentColor" opacity="0.8">Then $cast to the requested class, or FCTTYP fatal</text>
+  <svg viewBox="0 0 320 168" role="img" aria-label="create() asks: first matching instance override in registration order; otherwise the type override; repeat for a new class; then $cast or FCTTYP." style={{ width: "100%", maxWidth: 360, aspectRatio: "320 / 168", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="iuvm1b-call" x2="0" y2="1" className="fig-grad-rest text-fig-amber-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="iuvm1b-match" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="iuvm1b-fallback" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="iuvm1b-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="iuvm1b-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="340" height="188"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="iuvm1b-glow" filterUnits="userSpaceOnUse" x="-10" y="24" width="320" height="70"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#iuvm1b-shadow)" aria-hidden="true">
+      <rect x="6" y="6" width="288" height="25" rx="12.5" className="fig-shadow" />
+      <rect x="6" y="44" width="288" height="42" rx="8" className="fig-shadow" />
+      <rect x="6" y="92" width="288" height="26" rx="6" className="fig-shadow" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#iuvm1b-glow)" aria-hidden="true">
+      <rect x="4" y="37" width="292" height="42" rx="8" fill="none" strokeWidth="4" className="stroke-tier-current" />
+    </g>
+    <g className="fill-card">
+      <rect x="4" y="3" width="292" height="25" rx="12.5" />
+      <rect x="4" y="37" width="292" height="42" rx="8" />
+      <rect x="4" y="89" width="292" height="26" rx="6" />
+    </g>
+    <rect x="4" y="3" width="292" height="25" rx="12.5" fill="url(#iuvm1b-call)" className="stroke-fig-amber" strokeWidth="1.5" />
+    <rect data-fig-focus="first-instance-match" x="4" y="37" width="292" height="42" rx="8" fill="url(#iuvm1b-match)" className="stroke-tier-current" strokeWidth="2.5" />
+    <rect x="4" y="89" width="292" height="26" rx="6" fill="url(#iuvm1b-fallback)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <g className="fig-fx" fill="none" stroke="url(#iuvm1b-rim)" strokeWidth="1">
+      <rect x="5.5" y="4.5" width="289" height="22" rx="11" />
+      <rect x="6" y="39" width="288" height="38" rx="6" />
+      <rect x="5.5" y="90.5" width="289" height="23" rx="4.5" />
+    </g>
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M274 131 H303 Q313 131 313 121 V68 Q313 58 303 58 H300" strokeDasharray="4 3" />
+      <path d="M305 53 L300 58 L305 63" />
+    </g>
+    <path d="M5 144 H315" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" />
+    <g fill="currentColor" textAnchor="middle" fontSize="12" style={{ fontSize: "min(13.8px, calc(12.5px * (320px / 100cqw)))", fontVariantLigatures: "none" }}>
+      <text x="150" y="20" className="fill-fig-amber-text" fontWeight="500">create() at path uvm_test_top.env.agt0.drv</text>
+      <text x="150" y="54" fontWeight="650">1. Instance overrides, in registration order</text>
+      <text x="150" y="70" fontWeight="500" style={{ fontSize: "min(13.2px, calc(11.5px * (320px / 100cqw)))", letterSpacing: "clamp(-0.035em, (100cqw - 309px) / 64, 0px)" }}>first match wins; later matches are never reached</text>
+      <text x="150" y="106" fontWeight="500" style={{ fontSize: "min(13.2px, calc(12.4px * (320px / 100cqw)))", letterSpacing: "clamp(-0.035em, (100cqw - 330px) / 80, 0px)" }}>2. None matched? The type override for this class</text>
+      <text x="150" y="135" fontWeight="500">3. A new class? Repeat 1 and 2 for it.</text>
+      <text x="160" y="161" style={{ fontSize: "min(13.2px, calc(11.6px * (320px / 100cqw)))" }}>Then $cast to the requested class, or FCTTYP fatal</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -1106,28 +1146,115 @@ Answer each one yourself before you open the options' feedback.
 **The whole lesson on one card.** Each step, when it happens, the line that does it, and the mistakes that break it, then the two prints that tell you which step failed:
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 340 336" role="img" aria-label="Summary card. 1, register, when UVM starts, before any phase, with uvm_component_utils or uvm_object_utils; broken by a missing macro (TYPDUP) or no registered ancestor (NOTYPID, then NULLWR). 2, override, in the test's build_phase, with type_id set_type_override or set_inst_override; broken silently by a wrong path, a misspelled original name, a late registration or a broad pattern registered first, and by a misspelled override name (TYPNTF). 3, create, in each parent's build_phase, with type_id create; broken silently by new() or an object with no context, and by a class that does not extend the original (FCTTYP). Debug in end_of_elaboration_phase: factory.print shows what you asked for, print_topology shows what you got." style={{ width: "100%", maxWidth: 420 }}>
-    <rect x="6" y="8" width="328" height="74" rx="6" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" />
-    <text x="14" y="24" fontSize="11" fontWeight="600" fill="currentColor">1 · REGISTER · when UVM starts, before any phase</text>
-    <text x="14" y="40" fontSize="10" fill="currentColor">{"`uvm_component_utils(T) or `uvm_object_utils(T)"}</text>
-    <text x="14" y="56" fontSize="10" fill="currentColor" opacity="0.85">breaks: no macro on the override class: TYPDUP;</text>
-    <text x="14" y="72" fontSize="10" fill="currentColor" opacity="0.85">no registered ancestor: NOTYPID, then NULLWR</text>
-    <rect x="6" y="90" width="328" height="90" rx="6" fill="rgba(99,102,241,0.10)" stroke="rgb(99,102,241)" />
-    <text x="14" y="106" fontSize="11" fontWeight="600" fill="currentColor">2 · OVERRIDE · in the test's build_phase</text>
-    <text x="14" y="122" fontSize="10" fill="currentColor">T::type_id::set_type_override / set_inst_override</text>
-    <text x="14" y="138" fontSize="10" fill="currentColor" opacity="0.85">breaks silently: wrong path, misspelled original</text>
-    <text x="14" y="154" fontSize="10" fill="currentColor" opacity="0.85">name, registered too late, broad pattern first;</text>
-    <text x="14" y="170" fontSize="10" fill="currentColor" opacity="0.85">misspelled override name: TYPNTF</text>
-    <rect x="6" y="188" width="328" height="74" rx="6" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="14" y="204" fontSize="11" fontWeight="600" fill="currentColor">3 · CREATE · in each parent's build_phase</text>
-    <text x="14" y="220" fontSize="10" fill="currentColor">T::type_id::create("drv", this)</text>
-    <text x="14" y="236" fontSize="10" fill="currentColor" opacity="0.85">breaks silently: new(), object with no context;</text>
-    <text x="14" y="252" fontSize="10" fill="currentColor" opacity="0.85">class that does not extend the original: FCTTYP</text>
-    <rect x="6" y="270" width="328" height="58" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 3" />
-    <text x="14" y="286" fontSize="11" fontWeight="600" fill="currentColor">DEBUG · in end_of_elaboration_phase</text>
-    <text x="14" y="302" fontSize="10" fill="currentColor">factory.print(): what you asked for</text>
-    <text x="14" y="318" fontSize="10" fill="currentColor">print_topology(): what you got</text>
-  </svg>
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 336" role="img" aria-label="Summary card. 1, register, when UVM starts, before any phase, with uvm_component_utils or uvm_object_utils; broken by a missing macro (TYPDUP) or no registered ancestor (NOTYPID, then NULLWR). 2, override, in the test's build_phase, with type_id set_type_override or set_inst_override; broken silently by a wrong path, a misspelled original name, a late registration or a broad pattern registered first, and by a misspelled override name (TYPNTF). 3, create, in each parent's build_phase, with type_id create; broken silently by new() or an object with no context, and by a class that does not extend the original (FCTTYP). Debug in end_of_elaboration_phase: factory.print shows what you asked for, print_topology shows what you got."
+        preserveAspectRatio="none" className="hidden [@container(min-width:618px)]:block h-[397px] w-full text-foreground [&_rect]:[vector-effect:non-scaling-stroke] [&_text]:origin-left [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(401.726px/100cqw))]"
+        fill="currentColor" fontSize="10.9" style={{ letterSpacing: "clamp(-0.023em, (100cqw - 660px) / 110, 0px)" }}>
+        <defs>
+          <linearGradient id="factory-summary-glass" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="factory-summary-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="factory-summary-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="356"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="factory-summary-glow" filterUnits="userSpaceOnUse" x="-10" y="170" width="360" height="112"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#factory-summary-shadow)" aria-hidden="true">
+          <rect x="6" y="8" width="328" height="77" rx="7" />
+          <rect x="6" y="95" width="328" height="85" rx="7" />
+          <rect x="6" y="194" width="328" height="77" rx="7" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#factory-summary-glow)" aria-hidden="true">
+          <rect x="4" y="187" width="332" height="77" rx="8" fill="none" className="stroke-tier-current" strokeWidth="4" />
+        </g>
+        <g className="fill-card">
+          <rect x="4" y="5" width="332" height="77" rx="8" />
+          <rect x="4" y="92" width="332" height="85" rx="8" />
+          <rect x="4" y="187" width="332" height="77" rx="8" />
+        </g>
+        <rect x="4" y="5" width="332" height="77" rx="8" fill="url(#factory-summary-glass)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="4" y="92" width="332" height="85" rx="8" fill="url(#factory-summary-glass)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="4" y="187" width="332" height="77" rx="8" fill="url(#factory-summary-glass)" data-fig-focus="create" className="stroke-tier-current" strokeWidth="2.5" />
+        <rect x="4" y="278" width="332" height="53" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+        <g className="fig-fx" fill="none" stroke="url(#factory-summary-rim)" aria-hidden="true">
+          <rect x="5.5" y="6.5" width="329" height="74" rx="6" />
+          <rect x="5.5" y="93.5" width="329" height="82" rx="6" />
+          <rect x="6" y="189" width="328" height="73" rx="6" />
+        </g>
+        <path d="M175 17V70 M175 104V165 M175 199V252 M175 288V321" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" vectorEffect="non-scaling-stroke" />
+        <text x="9.5" y="36" fontWeight="600" fontSize="11.3" style={{ letterSpacing: "clamp(-0.037em, (100cqw - 695px) / 130, -0.01em)" }}>1 · REGISTER · when UVM starts, before any phase</text>
+        <text x="9.5" y="56" fontWeight="500">{"`uvm_component_utils(T) or `uvm_object_utils(T)"}</text>
+        <text x="180.5" y="36" className="fill-fig-rose-text" fontWeight="500">breaks: no macro on the override class: TYPDUP;</text>
+        <text x="180.5" y="56" className="fill-fig-rose-text" fontWeight="500">no registered ancestor: NOTYPID, then NULLWR</text>
+        <text x="9.5" y="127" fontWeight="650" fontSize="11.6">2 · OVERRIDE · in the test's build_phase</text>
+        <text x="9.5" y="147" fontWeight="500">T::type_id::set_type_override / set_inst_override</text>
+        <text x="180.5" y="117" className="fill-fig-rose-text" fontWeight="500">breaks silently: wrong path, misspelled original</text>
+        <text x="180.5" y="137" className="fill-fig-rose-text" fontWeight="500">name, registered too late, broad pattern first;</text>
+        <text x="180.5" y="157" className="fill-fig-rose-text" fontWeight="500">misspelled override name: TYPNTF</text>
+        <text x="9.5" y="218" fontWeight="650" fontSize="11.6" className="fill-tier-current">3 · CREATE · in each parent's build_phase</text>
+        <text x="9.5" y="238" fontWeight="500">T::type_id::create("drv", this)</text>
+        <text x="180.5" y="218" className="fill-fig-rose-text" fontWeight="500">breaks silently: new(), object with no context;</text>
+        <text x="180.5" y="238" className="fill-fig-rose-text" fontWeight="500">class that does not extend the original: FCTTYP</text>
+        <text x="9.5" y="309" fontWeight="650" fontSize="11.6">DEBUG · in end_of_elaboration_phase</text>
+        <text x="180.5" y="299">factory.print(): what you asked for</text>
+        <text x="180.5" y="319">print_topology(): what you got</text>
+      </svg>
+      <svg viewBox="0 0 340 336" role="img" aria-label="Summary card. 1, register, when UVM starts, before any phase, with uvm_component_utils or uvm_object_utils; broken by a missing macro (TYPDUP) or no registered ancestor (NOTYPID, then NULLWR). 2, override, in the test's build_phase, with type_id set_type_override or set_inst_override; broken silently by a wrong path, a misspelled original name, a late registration or a broad pattern registered first, and by a misspelled override name (TYPNTF). 3, create, in each parent's build_phase, with type_id create; broken silently by new() or an object with no context, and by a class that does not extend the original (FCTTYP). Debug in end_of_elaboration_phase: factory.print shows what you asked for, print_topology shows what you got."
+        preserveAspectRatio="none" className="block [@container(min-width:618px)]:hidden h-[336px] w-full text-foreground [@container(max-width:302px)]:text-[11px] [@container(min-width:354px)]:text-[12.5px] [&_rect]:[vector-effect:non-scaling-stroke] [&_text]:origin-left [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(calc(340px/100cqw))]"
+        fill="currentColor" fontSize="11.8" style={{ letterSpacing: "clamp(-0.023em, (100cqw - 309px) / 72, 0px)" }}>
+        <defs>
+          <linearGradient id="factory-summary-s-glass" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="factory-summary-s-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="factory-summary-s-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="356"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="factory-summary-s-glow" filterUnits="userSpaceOnUse" x="-10" y="170" width="360" height="112"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#factory-summary-s-shadow)" aria-hidden="true">
+          <rect x="6" y="7" width="328" height="75" rx="7" />
+          <rect x="6" y="89" width="328" height="92" rx="7" />
+          <rect x="6" y="192" width="328" height="75" rx="7" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#factory-summary-s-glow)" aria-hidden="true">
+          <rect x="4" y="185" width="332" height="75" rx="8" fill="none" className="stroke-tier-current" strokeWidth="4" />
+        </g>
+        <g className="fill-card">
+          <rect x="4" y="4" width="332" height="75" rx="8" />
+          <rect x="4" y="86" width="332" height="92" rx="8" />
+          <rect x="4" y="185" width="332" height="75" rx="8" />
+        </g>
+        <rect x="4" y="4" width="332" height="75" rx="8" fill="url(#factory-summary-s-glass)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="4" y="86" width="332" height="92" rx="8" fill="url(#factory-summary-s-glass)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <rect x="4" y="185" width="332" height="75" rx="8" fill="url(#factory-summary-s-glass)" data-fig-focus="create" className="stroke-tier-current" strokeWidth="2.5" />
+        <rect x="4" y="271" width="332" height="61" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+        <g className="fig-fx" fill="none" stroke="url(#factory-summary-s-rim)" aria-hidden="true">
+          <rect x="5.5" y="5.5" width="329" height="72" rx="6" />
+          <rect x="5.5" y="87.5" width="329" height="89" rx="6" />
+          <rect x="6" y="187" width="328" height="71" rx="6" />
+        </g>
+        <text x="15" y="22" fontWeight="650" fontSize="12.6" className="[@container(max-width:302px)]:text-[11.3px] [@container(min-width:354px)]:text-[13.6px]" style={{ letterSpacing: "clamp(-0.04em, (100cqw - 337px) / 85, -0.018em)" }}>1 · REGISTER · when UVM starts, before any phase</text>
+        <text x="15" y="39" fontWeight="500">{"`uvm_component_utils(T) or `uvm_object_utils(T)"}</text>
+        <text x="15" y="56" className="fill-fig-rose-text" fontWeight="500">breaks: no macro on the override class: TYPDUP;</text>
+        <text x="15" y="72" className="fill-fig-rose-text" fontWeight="500">no registered ancestor: NOTYPID, then NULLWR</text>
+        <text x="15" y="104" fontWeight="650" fontSize="12.6" className="[@container(max-width:302px)]:text-[11.3px] [@container(min-width:354px)]:text-[13.6px]">2 · OVERRIDE · in the test's build_phase</text>
+        <text x="15" y="121" fontWeight="500">T::type_id::set_type_override / set_inst_override</text>
+        <text x="15" y="138" className="fill-fig-rose-text" fontWeight="500">breaks silently: wrong path, misspelled original</text>
+        <text x="15" y="154" className="fill-fig-rose-text" fontWeight="500">name, registered too late, broad pattern first;</text>
+        <text x="15" y="170" className="fill-fig-rose-text" fontWeight="500">misspelled override name: TYPNTF</text>
+        <text x="15" y="203" fontWeight="650" fontSize="12.6" className="[@container(max-width:302px)]:text-[11.3px] [@container(min-width:354px)]:text-[13.6px] fill-tier-current">3 · CREATE · in each parent's build_phase</text>
+        <text x="15" y="220" fontWeight="500">T::type_id::create("drv", this)</text>
+        <text x="15" y="237" className="fill-fig-rose-text" fontWeight="500">breaks silently: new(), object with no context;</text>
+        <text x="15" y="253" className="fill-fig-rose-text" fontWeight="500">class that does not extend the original: FCTTYP</text>
+        <text x="15" y="289" fontWeight="650" fontSize="12.6" className="[@container(max-width:302px)]:text-[11.3px] [@container(min-width:354px)]:text-[13.6px]">DEBUG · in end_of_elaboration_phase</text>
+        <text x="15" y="306">factory.print(): what you asked for</text>
+        <text x="15" y="322">print_topology(): what you got</text>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Register, override, then create: at create time the factory takes the first matching instance override in registration order, otherwise the type override, repeats for a new class, then $casts the result.</figcaption>
 </figure>
 

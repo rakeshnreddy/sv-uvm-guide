@@ -63,6 +63,12 @@ function feedbackFor(choice: BurstCountAnswer, result: BridgeResult): string {
   return `Count again: the bridge issues ${result.outputs.length} bursts. ${split.join(" ")}`;
 }
 
+const WELL =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+const RIM = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const FOCUS =
+  "shadow-[0_0_0_1.5px_hsl(var(--foreground)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-4px_hsl(var(--glow)/var(--fig-glow))]";
+
 function OutputCard({ out, index }: { out: BridgeResult["outputs"][number]; index: number }) {
   const rows: [string, string][] =
     out.kind === "axi"
@@ -82,19 +88,22 @@ function OutputCard({ out, index }: { out: BridgeResult["outputs"][number]; inde
         ];
   const legal = out.kind === "axi" ? out.result.legal : true;
   return (
-    <div className={cn("min-w-0 rounded-xl border p-3", index % 2 === 0 ? "border-sky-500/40 bg-sky-500/[0.05]" : "border-violet-500/40 bg-violet-500/[0.05]")}>
+    <div className={cn(
+      "min-w-0 rounded-xl border border-border bg-card p-3 bg-[linear-gradient(hsl(var(--fig-indigo-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-indigo-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+      RIM,
+    )}>
       <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
-        <span aria-hidden className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-current text-xs">
+        <span aria-hidden className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-fig-indigo bg-card font-mono text-xs text-fig-indigo-text">
           {index + 1}
         </span>
         {out.label}
-        <span className={cn("ml-auto text-xs", legal ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>{legal ? "✓ legal" : "✕ illegal"}</span>
+        <span className="ml-auto text-xs text-foreground">{legal ? "✓ legal" : "✕ illegal"}</span>
       </p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
         {rows.map(([k, v]) => (
           <React.Fragment key={k}>
             <dt className="font-mono text-muted-foreground">{k}</dt>
-            <dd className="font-mono text-foreground">{v}</dd>
+            <dd className={cn("font-mono", k === "Bytes" ? "font-semibold text-fig-indigo-text" : "text-foreground")}>{v}</dd>
           </React.Fragment>
         ))}
       </dl>
@@ -112,20 +121,42 @@ function ByteMap({ result, inputLo, inputHi }: { result: BridgeResult; inputLo: 
     const hi = o.kind === "axi" ? (o.result.highestByte ?? inputLo) : Math.max(...o.addresses) + 2 ** o.burst.hsize - 1;
     return { i, lo, hi };
   });
+  // A FIXED request can produce several SINGLEs at the same address.
+  // Keep their numbers together on one span. Else labels sit over their
+  // byte ranges, inset at the ends even for a one-transfer tail.
+  const starts = segs.map((s) => s.lo).sort((a, b) => a - b);
+  const repeated = new Set(starts).size < starts.length;
+  const labelPosition = (lo: number, hi: number) => {
+    const k = starts.indexOf(lo);
+    const centre = pct((lo + hi + 1) / 2);
+    return `clamp(${10 + k * 18}px, ${centre}%, 100% - ${10 + (starts.length - k - 1) * 18}px)`;
+  };
   return (
     <figure className="min-w-0">
-      <div className="relative h-10 overflow-hidden rounded-lg border border-border/70 bg-muted/30" aria-hidden>
-        {segs.map((s) => (
-          <div
-            key={s.i}
-            className={cn("absolute top-1 bottom-1 flex items-center justify-center rounded border text-xs font-semibold", s.i % 2 === 0 ? "border-sky-500/60 bg-sky-500/20" : "border-violet-500/60 bg-violet-500/20")}
-            style={{ left: `${pct(s.lo)}%`, width: `${Math.max(2, ((s.hi - s.lo + 1) / span) * 100)}%` }}
-          >
-            {s.i + 1}
-          </div>
+      <div
+        data-fig-focus="outputs"
+        className={cn(
+          "relative flex h-10 flex-wrap items-center justify-evenly rounded-lg border border-fig-indigo bg-card [--glow:var(--fig-indigo)]",
+          "bg-[linear-gradient(hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
+          FOCUS,
+        )}
+        aria-hidden
+      >
+        {segs.map(({ i, lo, hi }) => (
+          <React.Fragment key={i}>
+            {!repeated && lo > inputLo && !boundaries.some((b) => b.at === lo) && (
+              <span className="absolute inset-y-1 border-l-2 border-fig-indigo" style={{ left: `${pct(lo)}%` }} />
+            )}
+            <div
+              className={cn("z-10 w-[18px] rounded bg-card text-center font-mono text-xs font-semibold text-fig-indigo-text", !repeated && "absolute -translate-x-1/2")}
+              style={repeated ? undefined : { left: labelPosition(lo, hi) }}
+            >
+              {i + 1}
+            </div>
+          </React.Fragment>
         ))}
         {boundaries.map((b) => (
-          <div key={b.at} className="absolute top-0 bottom-0 border-l-2 border-dashed border-rose-500" style={{ left: `${pct(b.at)}%` }} />
+          <div key={b.at} className="absolute inset-y-0 border-l-2 border-dashed border-foreground" style={{ left: `${pct(b.at)}%` }} />
         ))}
       </div>
       <figcaption className="mt-1 text-xs text-muted-foreground">
@@ -191,7 +222,7 @@ export function BridgeTranslationExplorer() {
   const axi = preset.axi;
 
   return (
-    <div data-testid="bridge-translation-explorer">
+    <div data-testid="bridge-translation-explorer" className="fig-panel !overflow-visible rounded-2xl">
       <VisualFrame
         label="AHB and AXI bridge burst translator"
         eyebrow="Predict, then translate"
@@ -209,8 +240,8 @@ export function BridgeTranslationExplorer() {
               aria-pressed={!custom && i === presetIndex}
               onClick={() => choose(i)}
               className={cn(
-                "min-h-9 rounded-full border px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                !custom && i === presetIndex ? "border-cyan-500 bg-cyan-500/15 font-semibold text-foreground" : "border-border/70 text-muted-foreground hover:bg-muted",
+                "min-h-9 rounded-lg border px-3 max-sm:w-full max-sm:text-left py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                !custom && i === presetIndex ? "border-primary bg-primary/10 font-semibold text-foreground" : "border-border bg-card text-muted-foreground hover:bg-muted",
               )}
             >
               <span aria-hidden>{p.direction === "ahb-to-axi" ? "AHB→AXI · " : "AXI→AHB · "}</span>
@@ -219,11 +250,11 @@ export function BridgeTranslationExplorer() {
           ))}
         </div>
         <p className="text-sm text-foreground">
-          <strong>{preset.direction === "ahb-to-axi" ? "AHB → AXI" : "AXI → AHB"}.</strong> {custom ? "Custom input." : preset.desc}
+          <strong className="text-fig-indigo-text">{preset.direction === "ahb-to-axi" ? "AHB → AXI" : "AXI → AHB"}.</strong> {custom ? "Custom input." : preset.desc}
         </p>
 
-        <fieldset className="grid gap-3 rounded-xl border border-border/60 p-3 grid-cols-[repeat(auto-fit,minmax(min(100%,140px),1fr))]">
-          <legend className="px-1 text-xs font-semibold text-foreground">Input burst ({preset.direction === "ahb-to-axi" ? "AHB master" : "AXI master"}), editable</legend>
+        <fieldset className={cn("grid gap-3 rounded-xl border p-3 grid-cols-[repeat(auto-fit,minmax(min(100%,140px),1fr))]", WELL)}>
+          <legend className="rounded bg-card px-1 text-xs font-semibold text-foreground">Input burst ({preset.direction === "ahb-to-axi" ? "AHB master" : "AXI master"}), editable</legend>
           <label className="space-y-1 text-xs text-muted-foreground" htmlFor={`${fid}-addr`}>
             {ahb ? "HADDR" : "AxADDR"} (hex)
             <input
@@ -321,8 +352,17 @@ export function BridgeTranslationExplorer() {
           <div className="space-y-3">
             <ul className="space-y-1 text-sm" aria-label="Why the bridge does this">
               {result.reasons.map((r, i) => (
-                <li key={i} className={cn("rounded-lg border px-3 py-2", r.kind === "illegal-input" ? "border-rose-500/50 bg-rose-500/10" : "border-border/60")}>
-                  <span className={cn("mr-2 rounded px-1.5 py-0.5 text-label", r.basis === "protocol" ? "bg-cyan-500/15 text-cyan-900 dark:text-cyan-100" : "bg-amber-500/15 text-amber-900 dark:text-amber-100")}>
+                <li
+                  key={i}
+                  data-fig-focus={result.outputs.length === 0 && i === 0 ? "limit" : undefined}
+                  className={cn(
+                    "rounded-lg border bg-card px-3 py-2",
+                    r.kind === "illegal-input"
+                      ? ["border-fig-rose text-foreground [--glow:var(--fig-rose)] bg-[linear-gradient(hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]", FOCUS]
+                      : ["border-border", result.outputs.length === 0 && i === 0 && "shadow-[0_0_0_1.5px_hsl(var(--foreground))]"],
+                  )}
+                >
+                  <span className={cn("mr-2 rounded px-1.5 py-0.5 text-label", r.basis === "protocol" ? "bg-muted text-foreground" : "underline decoration-dotted underline-offset-2")}>
                     {r.basis === "protocol" ? `Protocol ${r.clause}` : "Bridge policy"}
                   </span>
                   {r.kind === "illegal-input" ? "✕ " : ""}
@@ -330,7 +370,10 @@ export function BridgeTranslationExplorer() {
                 </li>
               ))}
             </ul>
-            <div data-testid="axi-bursts-container" className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]">
+            <div data-testid="axi-bursts-container" className={cn(
+              "grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]",
+              result.outputs.length === 4 && "md:grid-cols-2",
+            )}>
               {result.outputs.map((o, i) => (
                 <OutputCard key={i} out={o} index={i} />
               ))}

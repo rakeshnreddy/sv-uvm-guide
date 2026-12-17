@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { test, expect, devices, webkit } from '@playwright/test';
 
+import { waitForShell } from './utils/navigation';
 import { SITE_NAME } from '@/lib/site-links';
 
 // Use iPhone 13 device for all tests in this file
@@ -20,7 +21,7 @@ test.describe('Mobile Navigation', () => {
   test.beforeEach(async ({ page }) => {
     // The mobile navbar belongs to the (learning) layout; the public landing page at / does not render it.
     await page.goto('/curriculum');
-    await page.locator('html[data-shortcuts-ready]').waitFor({ state: 'attached' });
+    await waitForShell(page);
   });
 
   test('should open slide-out menu and the course outline drawer', async ({ page }) => {
@@ -39,7 +40,7 @@ test.describe('Mobile Navigation', () => {
     // The navbar's course outline button is on lesson pages, where the outline exists.
     await expect(page.getByRole('banner').getByRole('button', { name: 'Course outline', exact: true })).toHaveCount(0);
     await page.goto(MAILBOXES);
-    await page.locator('html[data-shortcuts-ready]').waitFor({ state: 'attached' });
+    await waitForShell(page);
     const outlineButton = page.getByRole('button', { name: 'Course outline', exact: true });
     await outlineButton.click();
     const outlineHeading = page.getByRole('heading', { name: 'Course outline' });
@@ -50,7 +51,7 @@ test.describe('Mobile Navigation', () => {
 
   test('should list the current module\'s lessons in the outline drawer on a lesson', async ({ page }) => {
     await page.goto(MAILBOXES);
-    await page.locator('html[data-shortcuts-ready]').waitFor({ state: 'attached' });
+    await waitForShell(page);
     // Below lg the docked column is hidden; the drawer takes over.
     await expect(page.getByRole('navigation', { name: 'Course outline' })).toHaveCount(0);
 
@@ -74,9 +75,10 @@ test.describe('Mobile Navigation', () => {
     const field = dialog.getByRole('combobox', { name: 'Search lessons, labs and practice' });
     await expect(field).toBeFocused();
     await field.fill('mailbox');
-    await expect(dialog.getByRole('option').first()).toBeVisible();
+    // The search index loads on demand. Press Enter only once the result is available.
+    await expect(dialog.getByRole('option').first()).toBeVisible({ timeout: 60_000 });
     await field.press('Enter');
-    await expect(page).toHaveURL(MAILBOXES);
+    await expect(page).toHaveURL(MAILBOXES, { timeout: 60_000 });
     await expect(dialog).toHaveCount(0);
   });
 
@@ -88,7 +90,7 @@ test.describe('Mobile Navigation', () => {
       });
 
     await page.goto(MAILBOXES);
-    await page.locator('html[data-shortcuts-ready]').waitFor({ state: 'attached' });
+    await waitForShell(page);
     expect(await fits('header')).toBe(true);
     expect(await fits('footer')).toBe(true);
 
@@ -159,7 +161,7 @@ test.describe('Mobile Navigation', () => {
     const theme = await page.evaluate(() => localStorage.getItem('theme'));
     expect(theme).toBe(flipped);
     await page.reload();
-    await page.locator('html[data-shortcuts-ready]').waitFor({ state: 'attached' });
+    await waitForShell(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme!);
   });
 });

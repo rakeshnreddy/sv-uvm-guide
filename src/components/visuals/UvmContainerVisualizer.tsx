@@ -28,9 +28,14 @@ export const CONTAINER_MODEL_ASSUMPTIONS = [
   "Object ids (@1, @2…) are invented. A null-handle access is shown as the run-stopping error simulators report.",
 ];
 
+const well =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+const focal =
+  "border-fig-generic shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+
 function WorldView({ world }: { world: World }) {
   const objects = Object.values(world.objects);
-  if (objects.length === 0) return <p className="text-sm text-muted-foreground">No container objects yet.</p>;
+  if (objects.length === 0) return <p className="border-l-2 border-dashed border-fig-generic pl-2 text-sm text-muted-foreground">No container objects yet.</p>;
   const handlesTo = (id: number) =>
     Object.entries(world.vars)
       .filter(([, v]) => v === id)
@@ -42,20 +47,20 @@ function WorldView({ world }: { world: World }) {
         const names = handlesTo(o.objId);
         const global = globalOf(o.objId);
         return (
-          <li key={o.objId} className="rounded-xl border border-border bg-card p-3">
+          <li key={o.objId} className="rounded-xl border border-border px-2 py-2 bg-card bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]">
             <p className="font-mono text-xs [font-variant-ligatures:none]">
               <span className="font-semibold">{o.type}@{o.objId}</span>
               {names.length ? <span className="text-muted-foreground"> ◀ {names.join(", ")}</span> : null}
-              {global ? <span className="ml-2 rounded border border-cyan-500/60 px-1 text-xs text-cyan-800 dark:text-cyan-200">global singleton</span> : null}
+              {global ? <span className="ml-1 inline-block rounded bg-card px-1 text-xs text-foreground">global singleton</span> : null}
             </p>
             {o.type === "uvm_queue#(int)" ? (
-              <p className="mt-1 font-mono text-xs [font-variant-ligatures:none]">
+              <p className="mt-1 rounded bg-card font-mono text-xs font-semibold text-fig-indigo-text [font-variant-ligatures:none]">
                 queue = {"'{"}
                 {o.items.join(", ")}
                 {"}"} <span className="text-muted-foreground">size() = {o.items.length}</span>
               </p>
             ) : (
-              <table className="mt-1 w-full min-w-[220px] text-left font-mono text-xs [font-variant-ligatures:none]">
+              <table className="mt-1 w-full overflow-hidden rounded-md bg-card text-left [overflow-wrap:anywhere] font-mono text-xs [font-variant-ligatures:none]">
                 <caption className="sr-only">Entries of {o.type}@{o.objId}</caption>
                 <thead className="text-label text-muted-foreground">
                   <tr>
@@ -74,7 +79,7 @@ function WorldView({ world }: { world: World }) {
                     o.entries.map(([k, v]) => (
                       <tr key={k} className="border-t border-border/40">
                         <td className="pr-3">&quot;{k}&quot;</td>
-                        <td className={cn(v.kind === "null" && "text-rose-700 dark:text-rose-300")}>{formatPoolValue(v)}</td>
+                        <td className={cn("font-semibold", v.kind === "null" ? "text-fig-rose-text" : "text-fig-indigo-text")}>{formatPoolValue(v)}</td>
                       </tr>
                     ))
                   )}
@@ -91,12 +96,17 @@ function WorldView({ world }: { world: World }) {
 function StepResult({ step, highlight = false }: { step: ProgramStep; highlight?: boolean }) {
   const r = step.result;
   return (
-    <li className={cn("rounded-lg border p-2 text-sm", highlight ? "border-amber-500/60 bg-amber-500/[0.06]" : "border-border/60")}>
-      <code className="font-mono text-xs [font-variant-ligatures:none]">{step.source}</code>
-      {r.output ? <pre className="mt-1 whitespace-pre-wrap font-mono text-xs text-foreground [font-variant-ligatures:none]">→ {r.output}</pre> : null}
-      {r.warning ? <p className="mt-1 font-mono text-xs text-amber-700 dark:text-amber-300 [font-variant-ligatures:none]">⚠ {r.warning}</p> : null}
-      {r.fatal ? <p className="mt-1 font-mono text-xs font-semibold text-rose-700 dark:text-rose-300 [font-variant-ligatures:none]">✕ {r.fatal}</p> : null}
-      <p className="mt-1 text-xs text-muted-foreground">{r.why}</p>
+    <li
+      data-fig-focus={highlight ? "predicted-call" : undefined}
+      className={cn("rounded-lg border bg-card p-1 text-sm", highlight ? focal : "border-border")}
+    >
+      <div className="rounded-md bg-code-surface px-1 py-0.5 text-code-foreground [overflow-wrap:anywhere]">
+        <code className="font-mono text-xs [font-variant-ligatures:none]">{step.source}</code>
+        {r.output ? <pre className="mt-1 whitespace-pre-wrap font-mono text-xs [font-variant-ligatures:none]">→ {r.output}</pre> : null}
+      </div>
+      {r.warning ? <p className="mt-1 font-mono text-xs text-foreground [font-variant-ligatures:none]">⚠ {r.warning}</p> : null}
+      {r.fatal ? <p className="mt-1 font-mono text-xs font-semibold text-fig-rose-text [font-variant-ligatures:none]">✕ {r.fatal}</p> : null}
+      <p className={cn("mt-1 px-1 text-xs", highlight ? "font-medium text-foreground" : "text-muted-foreground")}>{r.why}</p>
     </li>
   );
 }
@@ -148,7 +158,7 @@ function TryItConsole({ mode, world, onRun }: { mode: ContainerMode; world: Worl
   const needsIndex = ["insert", "qget", "qdelete"].includes(op);
   const needsValue = ["add", "push_back", "insert"].includes(op);
   return (
-    <fieldset className="rounded-xl border border-border/70 p-3">
+    <fieldset className="rounded-xl border border-border bg-card p-3">
       <legend className="px-1 text-sm font-semibold text-foreground">Try your own call on {target}</legend>
       <div className="flex flex-wrap items-end gap-2 text-sm">
         <label className="flex flex-col text-xs text-muted-foreground">
@@ -182,7 +192,7 @@ function TryItConsole({ mode, world, onRun }: { mode: ContainerMode; world: Worl
         <button
           type="button"
           onClick={() => onRun(build())}
-          className="h-10 rounded-lg border border-cyan-500/60 bg-cyan-500/10 px-3 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-10 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 px-3 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Run <span className="font-mono [font-variant-ligatures:none]">{stmtSource(build())}</span>
         </button>
@@ -192,7 +202,7 @@ function TryItConsole({ mode, world, onRun }: { mode: ContainerMode; world: Worl
 }
 
 const buttonClass =
-  "inline-flex h-10 items-center rounded-lg border border-border/70 bg-background/60 px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+  "inline-flex min-h-10 items-center rounded-lg border border-border/70 bg-background/60 px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 
 function ProgramRunner({ mode }: { mode: ContainerMode }) {
   const program = containerPrograms[mode];
@@ -216,16 +226,16 @@ function ProgramRunner({ mode }: { mode: ContainerMode }) {
   return (
     <div className="space-y-3">
       <p className="text-sm font-medium text-foreground">{program.title}</p>
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_36%] lg:grid-cols-[minmax(0,1fr)_39%] xl:grid-cols-[minmax(0,1fr)_37%]">
         <CodeTrace label="Program" lines={lines} activeKey={finished ? undefined : `s${count}`} contextKeys={program.stmts.slice(0, count).map((_, i) => `s${i}`)} />
-        <div className="min-w-0 space-y-2">
-          <p className="text-label text-muted-foreground">State after {count} statement{count === 1 ? "" : "s"}</p>
+        <div className={cn("min-w-0 space-y-2 rounded-xl px-1.5 sm:p-2", well)}>
+          <p className="text-label text-foreground">State after {count} statement{count === 1 ? "" : "s"}</p>
           <WorldView world={world} />
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={cn(buttonClass, "border-cyan-500/50 bg-cyan-500/10")} disabled={finished || gated} onClick={() => setCount((c) => c + 1)}>
+        <button type="button" className={cn(buttonClass, "border-primary bg-primary text-primary-foreground hover:bg-primary/90")} disabled={finished || gated} onClick={() => setCount((c) => c + 1)}>
           {gated ? "Predict first ↓" : finished ? "Program finished" : "Run next statement"}
         </button>
         <button type="button" className={buttonClass} onClick={reset} disabled={count === 0 && extra.length === 0}>
@@ -236,7 +246,7 @@ function ProgramRunner({ mode }: { mode: ContainerMode }) {
       {count >= program.predictAt ? (
         <PredictionPrompt question={program.question} options={program.options} resetKey={`${mode}`}>
           {count === program.predictAt ? (
-            <button type="button" className={cn(buttonClass, "border-amber-500/60 bg-amber-500/10")} onClick={() => setCount((c) => c + 1)}>
+            <button type="button" className={cn(buttonClass, "border-primary bg-primary text-primary-foreground hover:bg-primary/90")} onClick={() => setCount((c) => c + 1)}>
               Run <span className="ml-1 font-mono [font-variant-ligatures:none]">{steps[program.predictAt].source}</span>
             </button>
           ) : (
@@ -275,6 +285,10 @@ export default function UvmContainerVisualizer() {
   const [mode, setMode] = useState<ContainerMode>("pool");
   return (
     <VisualFrame
+      className={cn(
+        "fig-panel grid grid-cols-1 content-start sm:p-3 md:px-3",
+        mode === "pool" && "min-h-[1061px] sm:min-h-[921px] lg:min-h-[873px] has-[[aria-live]]:min-h-0",
+      )}
       label="UVM container explorer"
       eyebrow="Experiment"
       title="uvm_pool and uvm_queue: what the calls really do"
@@ -294,7 +308,7 @@ export default function UvmContainerVisualizer() {
         ]}
       />
       <ProgramRunner key={mode} mode={mode} />
-      <div className="overflow-x-auto rounded-xl border border-border/70">
+      <div className={cn("overflow-x-auto rounded-xl border sm:[&_td]:px-1 sm:[&_th]:px-1", well)}>
         <table className="w-full min-w-[300px] text-left text-xs">
           <caption className="px-3 pt-2 text-left text-label text-muted-foreground">Policy support in uvm-core 2020.3.1</caption>
           <thead className="text-label text-muted-foreground">
@@ -308,11 +322,11 @@ export default function UvmContainerVisualizer() {
           </thead>
           <tbody>
             {containerPolicySupport.map((row) => (
-              <tr key={row.container} className="border-t border-border/50">
+              <tr key={row.container} className="border-t border-border bg-card">
                 <td className="px-3 py-1.5 font-mono [font-variant-ligatures:none]">{row.container}</td>
                 <td className="px-3 py-1.5">{row.copy}</td>
                 <td className="px-3 py-1.5">{row.print}</td>
-                <td className="px-3 py-1.5">✕ {row.compare}</td>
+                <td className="bg-muted px-3 py-1.5 font-medium">✕ {row.compare}</td>
                 <td className="px-3 py-1.5">{row.convert2string}</td>
               </tr>
             ))}

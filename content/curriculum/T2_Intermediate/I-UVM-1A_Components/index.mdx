@@ -75,59 +75,120 @@ Two consequences follow. First, a sequence item has no component parent and runs
 All UVM classes descend from one root, and the two kinds of class are two branches of the same tree. Read the picture top-down: each class extends the one above it.
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 360 504" role="img" aria-labelledby="iuvm1a-tree-title" style={{ width: "100%", maxWidth: 480, height: "auto" }}>
-  <title id="iuvm1a-tree-title">The UVM class inheritance tree. uvm_void is the root. uvm_object extends uvm_void. Three branches extend uvm_object: uvm_report_object, which uvm_component extends, with the component base classes uvm_test, uvm_env, uvm_agent, uvm_monitor, uvm_scoreboard, uvm_driver, uvm_subscriber and uvm_sequencer_base below it, and uvm_sequencer below uvm_sequencer_base; configuration objects; and uvm_transaction, which uvm_sequence_item extends, with bus_item and uvm_sequence_base below it, and uvm_sequence below uvm_sequence_base. Shaded boxes are components; outlined boxes are data objects and the shared base classes uvm_void, uvm_object and uvm_report_object; dashed boxes are your own classes.</title>
-  <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeOpacity="0.7">
-    <line x1="180" y1="38" x2="180" y2="56" />
-    <line x1="180" y1="86" x2="64" y2="104" />
-    <line x1="180" y1="86" x2="180" y2="104" />
-    <line x1="180" y1="86" x2="296" y2="104" />
-    <line x1="64" y1="134" x2="64" y2="152" />
-    <line x1="296" y1="134" x2="296" y2="152" />
-    <line x1="296" y1="182" x2="172" y2="200" />
-    <line x1="296" y1="182" x2="285" y2="200" />
-    <line x1="285" y1="230" x2="281" y2="248" />
-    <line x1="64" y1="182" x2="64" y2="292" />
-  </g>
-  <g fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace" fontSize="10.5" fill="currentColor" textAnchor="middle">
-    <rect x="115" y="8" width="130" height="30" rx="6" fill="none" stroke="currentColor" />
-    <text x="180" y="27">uvm_void</text>
-    <rect x="115" y="56" width="130" height="30" rx="6" fill="none" stroke="currentColor" />
-    <text x="180" y="75">uvm_object</text>
-    <rect x="4" y="104" width="120" height="30" rx="6" fill="none" stroke="currentColor" />
-    <text x="64" y="123">uvm_report_object</text>
-    <rect x="132" y="104" width="96" height="30" rx="6" fill="none" stroke="currentColor" strokeDasharray="4 3" />
-    <text x="180" y="123">config objects</text>
-    <rect x="236" y="104" width="120" height="30" rx="6" fill="none" stroke="currentColor" />
-    <text x="296" y="123">uvm_transaction</text>
-    <rect x="4" y="152" width="120" height="30" rx="6" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.6" />
-    <text x="64" y="171" fontWeight="600">uvm_component</text>
-    <rect x="236" y="152" width="120" height="30" rx="6" fill="none" stroke="currentColor" />
-    <text x="296" y="171">uvm_sequence_item</text>
-    <rect x="132" y="200" width="80" height="30" rx="6" fill="none" stroke="currentColor" strokeDasharray="4 3" />
-    <text x="172" y="219">bus_item</text>
-    <rect x="220" y="200" width="136" height="30" rx="6" fill="none" stroke="currentColor" />
-    <text x="288" y="219">uvm_sequence_base</text>
-    <rect x="206" y="248" width="150" height="30" rx="6" fill="none" stroke="currentColor" />
-    <text x="281" y="267">uvm_sequence #(REQ,RSP)</text>
-  </g>
-  <rect x="4" y="292" width="352" height="148" rx="8" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.6" />
-  <g fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace" fontSize="10.5" fill="currentColor">
-    <text x="16" y="312" fontFamily="ui-sans-serif, system-ui, sans-serif" fontWeight="600">Component base classes</text>
-    <text x="16" y="330">uvm_test · uvm_env · uvm_agent</text>
-    <text x="16" y="346">uvm_monitor · uvm_scoreboard</text>
-    <text x="16" y="362">uvm_driver #(REQ,RSP)</text>
-    <text x="16" y="378">uvm_subscriber #(T)</text>
-    <text x="16" y="394">uvm_sequencer_base</text>
-    <text x="32" y="410">└ uvm_sequencer #(REQ,RSP)</text>
-    <text x="16" y="430" fontFamily="ui-sans-serif, system-ui, sans-serif">one tree, phased, quasi-static (§5.1)</text>
-  </g>
-  <g fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize="10.5" fill="currentColor">
-    <text x="4" y="462">Shaded, thick border: component</text>
-    <text x="4" y="478">Outlined: data objects and shared base classes</text>
-    <text x="4" y="494">Dashed: your own classes</text>
-  </g>
-</svg>
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 482 }}>
+    <div className="fig-stage" style={{ padding: 0, containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 504" role="img" aria-labelledby="iuvm1a-tree-title" preserveAspectRatio="xMidYMin slice"
+        className="block w-full text-foreground [--tree-label:12px] min-[420px]:[--tree-label:13px] min-[454px]:[--tree-label:14px] min-[490px]:[--tree-label:15px]"
+        fontSize="12" style={{ aspectRatio: "360 / 434", fontSize: "min(12.25px, calc(var(--tree-label) * (360px / 100cqw)))" }}>
+        <title id="iuvm1a-tree-title">The UVM class inheritance tree. uvm_void is the root. uvm_object extends uvm_void. Three branches extend uvm_object: uvm_report_object, which uvm_component extends, with the component base classes uvm_test, uvm_env, uvm_agent, uvm_monitor, uvm_scoreboard, uvm_driver, uvm_subscriber and uvm_sequencer_base below it, and uvm_sequencer below uvm_sequencer_base; configuration objects; and uvm_transaction, which uvm_sequence_item extends, with bus_item and uvm_sequence_base below it, and uvm_sequence below uvm_sequence_base. Shaded boxes are components; outlined boxes are data objects and the shared base classes uvm_void, uvm_object and uvm_report_object; dashed boxes are your own classes.</title>
+        <defs>
+          <linearGradient id="iuvm1a-tree-glass" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="iuvm1a-tree-bench" x2="0" y2="1" className="fig-grad-rest text-fig-amber-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="iuvm1a-tree-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="iuvm1a-tree-shadow" filterUnits="userSpaceOnUse" x="-8" y="-8" width="376" height="450"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="iuvm1a-tree-glow" filterUnits="userSpaceOnUse" x="92" y="27" width="176" height="68"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#iuvm1a-tree-shadow)" aria-hidden="true">
+          <rect x="126" y="12" width="108" height="24" rx="7" />
+          <rect x="115" y="54" width="130" height="28" rx="8" />
+          <rect x="8" y="130" width="146" height="26" rx="7" />
+          <rect x="206" y="130" width="146" height="26" rx="7" />
+          <rect x="8" y="169" width="146" height="26" rx="11" />
+          <rect x="206" y="169" width="146" height="26" rx="7" />
+          <rect x="206" y="219" width="146" height="26" rx="7" />
+          <rect x="166" y="257" width="186" height="26" rx="7" />
+          <rect x="8" y="295" width="344" height="134" rx="11" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#iuvm1a-tree-glow)" aria-hidden="true">
+          <rect x="114" y="46" width="132" height="30" rx="9" className="fill-tier-current" />
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.5">
+          <path d="M180 33V47 M180 75V85.5 M180 90.5V98 M81 127V95Q81 88 88 88H177.5 M182.5 88H272Q279 88 279 95V127" />
+          <path d="M81 153V166 M81 192V292 M279 153V166 M279 192V201.5 M279 206.5V216 M142 216V211Q142 204 149 204H276.5 M279 242V254" />
+        </g>
+        <circle cx="180" cy="88" r="2.75" className="fig-solid fill-fig-generic" />
+        <circle cx="279" cy="204" r="2.75" className="fig-solid fill-fig-generic" />
+        <g className="fill-card">
+          <rect x="126" y="9" width="108" height="24" rx="7" />
+          <rect x="115" y="47" width="130" height="28" rx="8" />
+          <rect x="8" y="127" width="146" height="26" rx="7" />
+          <rect x="206" y="127" width="146" height="26" rx="7" />
+          <rect x="8" y="166" width="146" height="26" rx="11" />
+          <rect x="206" y="166" width="146" height="26" rx="7" />
+          <rect x="206" y="216" width="146" height="26" rx="7" />
+          <rect x="166" y="254" width="186" height="26" rx="7" />
+          <rect x="8" y="292" width="344" height="134" rx="11" />
+        </g>
+        <g fill="url(#iuvm1a-tree-glass)" className="stroke-fig-generic" strokeWidth="1.5">
+          <rect x="126" y="9" width="108" height="24" rx="7" />
+          <rect x="8" y="127" width="146" height="26" rx="7" />
+          <rect x="206" y="127" width="146" height="26" rx="7" />
+          <rect x="206" y="166" width="146" height="26" rx="7" />
+          <rect x="206" y="216" width="146" height="26" rx="7" />
+          <rect x="166" y="254" width="186" height="26" rx="7" />
+          <rect x="115" y="47" width="130" height="28" rx="8" />
+        </g>
+        <rect x="111" y="43" width="138" height="36" rx="11" fill="none" className="stroke-foreground" strokeWidth="2" data-fig-focus="uvm_object" />
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3">
+          <rect x="119" y="98" width="122" height="24" rx="6" />
+          <rect x="98" y="216" width="88" height="26" rx="6" />
+        </g>
+        <g className="fig-fx" fill="url(#iuvm1a-tree-bench)" aria-hidden="true">
+          <rect x="8" y="166" width="146" height="26" rx="11" />
+          <rect x="8" y="292" width="344" height="134" rx="11" />
+        </g>
+        <g strokeWidth="2.25">
+          <rect x="8" y="166" width="146" height="26" rx="11" data-fig="testbench tint" stroke="currentColor" />
+          <rect x="8" y="292" width="344" height="134" rx="11" data-fig="testbench tint" stroke="currentColor" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#iuvm1a-tree-rim)" aria-hidden="true">
+          <rect x="127.25" y="10.25" width="105.5" height="21.5" rx="5.75" />
+          <rect x="9.25" y="128.25" width="143.5" height="23.5" rx="5.75" />
+          <rect x="207.25" y="128.25" width="143.5" height="23.5" rx="5.75" />
+          <rect x="207.25" y="167.25" width="143.5" height="23.5" rx="5.75" />
+          <rect x="207.25" y="217.25" width="143.5" height="23.5" rx="5.75" />
+          <rect x="167.25" y="255.25" width="183.5" height="23.5" rx="5.75" />
+          <rect x="116.75" y="48.75" width="126.5" height="24.5" rx="6.25" />
+          <rect x="9.75" y="167.75" width="142.5" height="22.5" rx="9.25" />
+          <rect x="9.75" y="293.75" width="340.5" height="130.5" rx="9.25" />
+          <path d="M9 312H351 M9 405H351" className="stroke-fig-amber" strokeOpacity="0.45" />
+        </g>
+        <g className="font-mono" fill="currentColor" textAnchor="middle">
+          <text x="180" y="25">uvm_void</text>
+          <text x="180" y="65" fontWeight="700">uvm_object</text>
+          <text x="81" y="144">uvm_report_object</text>
+          <text x="180" y="114">config objects</text>
+          <text x="279" y="144">uvm_transaction</text>
+          <text x="81" y="183" data-fig="testbench" fontWeight="700">uvm_component</text>
+          <text x="279" y="183">uvm_sequence_item</text>
+          <text x="142" y="233">bus_item</text>
+          <text x="279" y="233">uvm_sequence_base</text>
+          <text x="259" y="271">uvm_sequence #(REQ,RSP)</text>
+        </g>
+        <g className="font-mono" fill="currentColor" data-fig="testbench">
+          <text x="22" y="306" className="font-sans" fontWeight="700">Component base classes</text>
+          <text x="22" y="325">uvm_test · uvm_env · uvm_agent</text>
+          <text x="22" y="339">uvm_monitor · uvm_scoreboard</text>
+          <text x="22" y="353">uvm_driver #(REQ,RSP)</text>
+          <text x="22" y="367">uvm_subscriber #(T)</text>
+          <text x="22" y="381">uvm_sequencer_base</text>
+          <text x="36" y="399">└ uvm_sequencer #(REQ,RSP)</text>
+          <text x="22" y="419" className="font-sans" fontWeight="500">one tree, phased, quasi-static (§5.1)</text>
+        </g>
+      </svg>
+    </div>
+    <div className="fig-legend text-foreground text-xs leading-4 min-[420px]:text-[13px] min-[454px]:text-sm min-[490px]:text-[15px] min-[490px]:leading-5" data-fig-key style={{ display: "grid", justifyItems: "start", gap: 3, padding: "5px 2%" }}>
+      <span className="fig-chip !py-0 min-[490px]:!py-px"><svg aria-hidden="true" width="20" height="14" viewBox="0 0 20 14" className="flex-none"><rect x="1.5" y="1.5" width="17" height="11" rx="4" data-fig="testbench tint" stroke="currentColor" strokeWidth="2.25" /></svg><span>Shaded, thick border: component</span></span>
+      <span className="fig-chip !py-0 min-[490px]:!py-px"><svg aria-hidden="true" width="20" height="14" viewBox="0 0 20 14" className="flex-none"><rect x="1.5" y="1.5" width="17" height="11" rx="3" className="stroke-fig-generic fill-card" strokeWidth="1.5" /></svg><span>Outlined: data objects and shared base classes</span></span>
+      <span className="fig-chip !py-0 min-[490px]:!py-px"><svg aria-hidden="true" width="20" height="14" viewBox="0 0 20 14" className="flex-none"><rect x="1.5" y="1.5" width="17" height="11" rx="3" className="stroke-fig-generic" fill="none" strokeWidth="1.5" strokeDasharray="4 3" /></svg><span>Dashed: your own classes</span></span>
+    </div>
+  </div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Left branch: structure. Right branch: data. Both start at uvm_object, so a component also has a name, a type name and print(). Your configuration objects extend uvm_object directly; bus_item, the item on this page, extends uvm_sequence_item.</figcaption>
 </figure>
 
@@ -281,31 +342,52 @@ The orphan `scb` sits next to `uvm_test_top` in `print_topology`, and a setting 
 **When can a component be created?** No later than the build phase. All phases before `run_phase` execute at simulation time 0 (§9.8.1), and the standard calls components quasi-static (§5.1); top-level components may even exist before `run_test` (F.7.3.1 f). uvm-core 2020.3.1 enforces the window in `uvm_component::new`: once the build phase has finished, constructing any component is `UVM_FATAL … [ILLCRT] It is illegal to create a component ('scb' under 'uvm_test_top.env') after the build phase has ended.`
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 340 214" role="img" aria-labelledby="iuvm1a-window-title" style={{ width: "100%", maxWidth: 420, height: "auto" }}>
-  <title id="iuvm1a-window-title">The component creation window across the common phases. Five phases run in order: build, connect, end_of_elaboration, start_of_simulation and run. The first four all execute at simulation time 0. Creating a component is allowed in build; in connect and every later phase uvm-core 2020.3.1 stops with the fatal ILLCRT.</title>
-  <path d="M40 8 H34 V144 H40" fill="none" stroke="currentColor" strokeWidth="1.3" strokeOpacity="0.7" />
-  <text x="22" y="76" transform="rotate(-90 22 76)" textAnchor="middle" fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize="10.5" fill="currentColor">time 0 (§9.8.1)</text>
-  <g fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace" fontSize="11" fill="currentColor" textAnchor="middle">
-    <rect x="46" y="8" width="150" height="28" rx="6" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.6" />
-    <text x="121" y="26" fontWeight="600">build</text>
-    <rect x="46" y="44" width="150" height="28" rx="6" fill="none" stroke="currentColor" />
-    <text x="121" y="62">connect</text>
-    <rect x="46" y="80" width="150" height="28" rx="6" fill="none" stroke="currentColor" />
-    <text x="121" y="98">end_of_elaboration</text>
-    <rect x="46" y="116" width="150" height="28" rx="6" fill="none" stroke="currentColor" />
-    <text x="121" y="134">start_of_simulation</text>
-    <rect x="46" y="152" width="150" height="28" rx="6" fill="none" stroke="currentColor" />
-    <text x="121" y="170">run</text>
-  </g>
-  <g fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize="10.5" fill="currentColor">
-    <text x="206" y="26" fontWeight="600">✓ create here</text>
-    <text x="206" y="62">✗ ILLCRT fatal</text>
-    <text x="206" y="98">✗ ILLCRT fatal</text>
-    <text x="206" y="134">✗ ILLCRT fatal</text>
-    <text x="206" y="170">✗ ILLCRT fatal</text>
-    <text x="8" y="202">Every later phase, through final: also ILLCRT.</text>
-  </g>
-</svg>
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 422 }}>
+    <div className="fig-stage" style={{ padding: 0, containerType: "inline-size" }}>
+      <svg viewBox="0 0 340 214" role="img" aria-labelledby="iuvm1a-window-title" className="block h-auto w-full text-foreground"
+        fontSize="13" style={{ fontSize: "min(13.75px, calc(14px * (340px / 100cqw)))" }}>
+        <title id="iuvm1a-window-title">The component creation window across the common phases. Five phases run in order: build, connect, end_of_elaboration, start_of_simulation and run. The first four all execute at simulation time 0. Creating a component is allowed in build; in connect and every later phase uvm-core 2020.3.1 stops with the fatal ILLCRT.</title>
+        <defs>
+          <linearGradient id="iuvm1a-window-allowed" x2="0" y2="1" className="text-fig-emerald-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="iuvm1a-window-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="iuvm1a-window-shadow" filterUnits="userSpaceOnUse" x="30" y="0" width="310" height="60"><feGaussianBlur stdDeviation="3" /></filter>
+          <filter id="iuvm1a-window-glow" filterUnits="userSpaceOnUse" x="30" y="0" width="310" height="56"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur" aria-hidden="true">
+          <rect x="43" y="17" width="286" height="30" rx="8" className="fig-shadow" filter="url(#iuvm1a-window-shadow)" />
+          <rect x="44" y="11" width="284" height="28" rx="7" className="fig-glow fill-fig-emerald" filter="url(#iuvm1a-window-glow)" />
+        </g>
+        <rect x="43" y="10" width="286" height="30" rx="8" className="fill-card" />
+        <rect x="43" y="10" width="286" height="30" rx="8" fill="url(#iuvm1a-window-allowed)" className="stroke-fig-emerald" strokeWidth="2.5" data-fig-focus="build" />
+        <rect x="45" y="12" width="282" height="26" rx="6" fill="none" stroke="url(#iuvm1a-window-rim)" className="fig-fx" />
+        <path d="M35 10H29V143H35" className="stroke-fig-generic" fill="none" strokeWidth="1.6" strokeLinecap="round" />
+        <text transform="translate(19 76.5) rotate(-90)" textAnchor="middle" className="fill-foreground" fontWeight="500">time 0 (§9.8.1)</text>
+        <g className="fig-fx stroke-fig-generic" fill="none" aria-hidden="true">
+          <path d="M216 16V34 M216 52V70 M216 85V103 M216 118V136 M216 151V169" strokeOpacity="0.55" />
+          <path d="M44 77.5H328 M44 110.5H328 M44 143.5H328 M12 180H328" strokeOpacity="0.32" />
+        </g>
+        <g className="font-mono fill-foreground" textAnchor="middle" fontWeight="500">
+          <text x="129.5" y="30" fontWeight="700">build</text>
+          <text x="129.5" y="66">connect</text>
+          <text x="129.5" y="99">end_of_elaboration</text>
+          <text x="129.5" y="132">start_of_simulation</text>
+          <text x="129.5" y="165">run</text>
+        </g>
+        <g className="fill-fig-rose-text" fontWeight="500">
+          <text x="227" y="30" className="fill-fig-emerald-text" fontWeight="700">✓ create here</text>
+          <text x="227" y="66">✗ ILLCRT fatal</text>
+          <text x="227" y="99">✗ ILLCRT fatal</text>
+          <text x="227" y="132">✗ ILLCRT fatal</text>
+          <text x="227" y="165">✗ ILLCRT fatal</text>
+        </g>
+        <text x="170" y="202" textAnchor="middle" className="fill-foreground">Every later phase, through final: also ILLCRT.</text>
+      </svg>
+    </div>
+  </div>
 <figcaption className="mt-2 text-sm text-muted-foreground">The common phases top to bottom, in execution order. Shaded: the only phase in which a component may be created. All phases before run execute at simulation time 0 (§9.8.1). The ILLCRT fatal is uvm-core 2020.3.1's check in uvm_component::new; the standard itself only calls components quasi-static (§5.1).</figcaption>
 </figure>
 
@@ -489,20 +571,62 @@ Step 6 holds the most important practitioner fact on this page. In uvm-core 2020
   mistake="Passing null instead of this as the parent (the component lands next to uvm_test_top and misses every setting scoped to its intended path), skipping super.build_phase (automatic configuration never runs), or trusting compare() to fail the test (in uvm-core a miscompare is only UVM_INFO MISCMP)."
   inTestbench="my_test calls uvm_root::get().print_topology() in end_of_elaboration_phase to show every full name it built; a scoreboard checks the value compare() returns and raises its own uvm_error."
 >
-  <svg viewBox="0 0 340 128" role="img" aria-label="Two panels. Data object: created at any time, no parent and no phases, passed by handle, has copy, clone and compare. Component: built in build_phase, one parent and a full name, runs phases, never cloned." style={{ width: "100%", maxWidth: 360, height: "auto" }}>
-    <rect x="4" y="4" width="160" height="120" rx="8" fill="none" stroke="currentColor" />
-    <rect x="176" y="4" width="160" height="120" rx="8" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.6" />
-    <g fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize="11" fill="currentColor">
-      <text x="16" y="26" fontWeight="600">Data object</text>
-      <text x="16" y="50">created at any time</text>
-      <text x="16" y="70">no parent, no phases</text>
-      <text x="16" y="90">passed by handle</text>
-      <text x="16" y="110">copy · clone · compare</text>
-      <text x="188" y="26" fontWeight="600">Component</text>
-      <text x="188" y="50">built in build_phase</text>
-      <text x="188" y="70">one parent, full name</text>
-      <text x="188" y="90">runs the phases</text>
-      <text x="188" y="110">never cloned</text>
+  <svg viewBox="0 0 340 128" role="img" aria-label="Two panels. Data object: created at any time, no parent and no phases, passed by handle, has copy, clone and compare. Component: built in build_phase, one parent and a full name, runs phases, never cloned." className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 360, aspectRatio: "340 / 128", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="iuvm1a-recap-body" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="iuvm1a-recap-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="iuvm1a-recap-shadow" filterUnits="userSpaceOnUse" x="-8" y="-8" width="356" height="144">
+        <feGaussianBlur stdDeviation="2.4" />
+      </filter>
+      <filter id="iuvm1a-recap-glow" filterUnits="userSpaceOnUse" x="0" y="33" width="340" height="22">
+        <feGaussianBlur stdDeviation="2" />
+      </filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#iuvm1a-recap-shadow)" aria-hidden="true">
+      <rect x="4" y="6" width="160" height="119" rx="9" />
+      <rect x="176" y="6" width="160" height="119" rx="9" />
+    </g>
+    <g className="fill-card">
+      <rect x="3" y="3" width="162" height="119" rx="9" />
+      <rect x="175" y="3" width="162" height="119" rx="9" />
+    </g>
+    <g fill="url(#iuvm1a-recap-body)" className="stroke-fig-generic" strokeWidth="1.6">
+      <rect x="3" y="3" width="162" height="119" rx="9" />
+      <rect x="175" y="3" width="162" height="119" rx="9" />
+    </g>
+    <g className="fig-fx" aria-hidden="true">
+      <path d="M4 33V12Q4 4 12 4H156Q164 4 164 12V33Z M176 33V12Q176 4 184 4H328Q336 4 336 12V33Z" className="fill-foreground" fillOpacity="0.065" />
+      <rect x="4.5" y="4.5" width="159" height="116" rx="7.5" fill="none" stroke="url(#iuvm1a-recap-rim)" />
+      <rect x="176.5" y="4.5" width="159" height="116" rx="7.5" fill="none" stroke="url(#iuvm1a-recap-rim)" />
+      <path d="M4 33H164 M176 33H336" className="stroke-fig-generic" strokeOpacity="0.65" />
+      <path d="M4 55H164 M13 76H155 M13 97H155 M176 55H336 M185 76H327 M185 97H327" className="stroke-fig-generic" strokeOpacity="0.24" />
+      <path d="M4 34H164V55H4Z M176 34H336V55H176Z" className="fill-tier-current" fillOpacity="0.09" />
+      <path d="M9 37V52 M181 37V52" className="fig-fx-blur fig-glow stroke-tier-current" strokeWidth="3" filter="url(#iuvm1a-recap-glow)" />
+    </g>
+    <path d="M9 37V52 M181 37V52" className="stroke-tier-current" strokeWidth="2.5" strokeLinecap="round" data-fig-focus="creation-time" />
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+      <rect x="18" y="14" width="11" height="12" rx="2" />
+      <path d="M14 21V12Q14 10 16 10H25" />
+      <rect x="191" y="10" width="6" height="5" rx="1" />
+      <path d="M194 15V18H188V21 M194 18H200V21" />
+      <rect x="185" y="21" width="6" height="5" rx="1" />
+      <rect x="197" y="21" width="6" height="5" rx="1" />
+    </g>
+    <g fontFamily="ui-sans-serif, system-ui, sans-serif" fill="currentColor" fontSize="13" style={{ fontSize: "min(14.5px, calc(12px * (340px / 100cqw)))", letterSpacing: "clamp(-0.45px, (100cqw - 302px) / 52, 0px)" }}>
+      <text x="38" y="23" fontSize="1.12em" fontWeight="700">Data object</text>
+      <text x="15" y="49" fontWeight="600">created at any time</text>
+      <text x="13" y="70">no parent, no phases</text>
+      <text x="13" y="91">passed by handle</text>
+      <text x="13" y="112">copy · clone · compare</text>
+      <text x="211" y="23" fontSize="1.12em" fontWeight="700">Component</text>
+      <text x="187" y="49" fontWeight="600">built in build_phase</text>
+      <text x="185" y="70">one parent, full name</text>
+      <text x="185" y="91">runs the phases</text>
+      <text x="185" y="112">never cloned</text>
     </g>
   </svg>
 </VisualRecap>

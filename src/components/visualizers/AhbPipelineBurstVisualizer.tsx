@@ -98,6 +98,14 @@ const CONTROLS: Record<AhbControlId, ControlSpec> = {
   },
 };
 
+// The controls and ledger sit in opaque wells, including inside PredictionPrompt.
+const WELL =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+const PLATE =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const CURSOR =
+  "border-fig-cyan bg-card bg-[linear-gradient(hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[0_0_0_1.5px_hsl(var(--foreground)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-4px_hsl(var(--fig-cyan)/var(--fig-glow))]";
+
 const BUS_LABEL_GUARD = "​";
 
 /** Model rows → CycleWaveform signals. A repeated text with a new identity (NONSEQ A, then NONSEQ B) still draws a new segment. */
@@ -152,10 +160,10 @@ function describeScenario(s: AhbScenario): { master: string[]; slave: string[] }
 
 function resultSummary(r: PropertyResult): { glyph: string; text: string; tone: string } {
   if (r.failures.length > 0) {
-    return { glyph: "✕", text: `fails at edge ${r.failures.map((f) => f.decidedAt).join(", ")}`, tone: "text-rose-700 dark:text-rose-300" };
+    return { glyph: "✕", text: `fails at edge ${r.failures.map((f) => f.decidedAt).join(", ")}`, tone: "text-fig-rose-text" };
   }
-  if (r.vacuous) return { glyph: "○", text: "never triggered (vacuous)", tone: "text-slate-600 dark:text-slate-300" };
-  return { glyph: "✓", text: `holds (${r.attempts.length} attempt${r.attempts.length === 1 ? "" : "s"})`, tone: "text-emerald-700 dark:text-emerald-300" };
+  if (r.vacuous) return { glyph: "○", text: "never triggered (vacuous)", tone: "text-muted-foreground" };
+  return { glyph: "✓", text: `holds (${r.attempts.length} attempt${r.attempts.length === 1 ? "" : "s"})`, tone: "text-fig-emerald-text" };
 }
 
 const BUG_HINTS = [
@@ -228,8 +236,9 @@ export default function AhbPipelineBurstVisualizer() {
   );
 
   return (
-    <div data-testid="ahb-pipeline-burst-visualizer">
+    <div data-testid="ahb-pipeline-burst-visualizer" className="fig-panel !overflow-visible rounded-2xl">
       <VisualFrame
+        className="xl:max-[1440px]:flex xl:max-[1440px]:min-h-[731px] xl:max-[1440px]:flex-col xl:max-[1440px]:justify-between xl:max-[1440px]:space-y-2 xl:max-[1440px]:p-2 xl:max-[1440px]:[.my-6_&]:min-h-[786px]"
         label="AHB pipeline lab"
         eyebrow="Experiment · AHB transfers"
         title="AHB pipeline lab: predict the cycle, then check it"
@@ -244,24 +253,24 @@ export default function AhbPipelineBurstVisualizer() {
           onChange={(v) => choosePreset(v as AhbPresetId)}
         />
 
-        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
-          <div className="min-w-0 rounded-xl border border-border bg-card p-3 text-sm">
+        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] xl:max-[1440px]:grid-cols-[minmax(0,1fr)_36%]">
+          <div className={cn("min-w-0 rounded-xl border p-3 text-sm xl:max-[1440px]:py-2", PLATE)}>
             <p className="font-semibold text-foreground">{preset.title}</p>
             <p className="mt-1 text-muted-foreground">{preset.summary}</p>
-            <p className="mt-3 text-label text-muted-foreground">Master</p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-5 font-mono text-[12px] [font-variant-ligatures:none]">
+            <p className="mt-3 flex items-center gap-2 text-label font-semibold text-foreground xl:max-[1440px]:mt-1 after:h-px after:grow after:bg-border">Master</p>
+            <ul className="mt-1 list-disc space-y-0.5 border-l-2 border-border pl-[18px] font-mono text-[12px] [font-variant-ligatures:none]">
               {setup.master.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>
-            <p className="mt-2 text-label text-muted-foreground">Slave</p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-5 font-mono text-[12px] [font-variant-ligatures:none]">
+            <p className="mt-2 flex items-center gap-2 text-label font-semibold text-foreground xl:max-[1440px]:mt-1 before:h-px before:grow before:bg-border">Slave</p>
+            <ul className="mt-1 list-disc space-y-0.5 border-l-2 border-border pl-[18px] font-mono text-[12px] [font-variant-ligatures:none]">
               {setup.slave.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>
           </div>
-          <div className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-3">
+          <div className={cn("min-w-0 space-y-3 rounded-xl border p-3", WELL)}>
             <p className="text-label text-muted-foreground">Change the run</p>
             {preset.controls.map((id) => {
               const spec = CONTROLS[id];
@@ -285,33 +294,35 @@ export default function AhbPipelineBurstVisualizer() {
           <div className="space-y-4">
             <PlaybackControls playback={playback} stepCount={trace.cycles.length} stepNoun="Cycle" describeStep={(i) => trace.cycles[i]?.what ?? ""} />
 
-            <CycleWaveform
-              title={`${preset.title}: AHB signals per cycle`}
-              signals={signals}
-              edges={trace.cycles.length}
-              markers={markers}
-              highlights={highlights}
-              cursor={cursor}
-              onSelectEdge={(k) => playback.seek(k)}
-              cycleWidth={58}
-              caption="Column k is cycle k; its dashed line is edge k, where every value in the column is sampled. Hatched = not driven or don't care (X). Shaded columns are wait states (blue) or ERROR cycles (red). Markers above an edge: ✓/✕ data completes OKAY/ERROR, or the selected assertion's result."
-            />
+            <div className="rounded-2xl bg-card">
+              <CycleWaveform
+                title={`${preset.title}: AHB signals per cycle`}
+                signals={signals}
+                edges={trace.cycles.length}
+                markers={markers}
+                highlights={highlights}
+                cursor={cursor}
+                onSelectEdge={(k) => playback.seek(k)}
+                cycleWidth={58}
+                caption="Column k is cycle k; its dashed line is edge k, where every value in the column is sampled. Hatched = not driven or don't care (X). Shaded columns are wait states (blue) or ERROR cycles (red). Markers above an edge: ✓/✕ data completes OKAY/ERROR, or the selected assertion's result."
+              />
+            </div>
 
-            <div aria-live="polite" className="rounded-xl border border-cyan-500/40 bg-cyan-500/[0.06] p-3 text-sm">
-              <p className="font-mono text-xs font-semibold text-cyan-800 dark:text-cyan-200">
+            <div aria-live="polite" data-fig-focus="cycle" className={cn("rounded-xl border p-3 text-sm", CURSOR)}>
+              <p className="flex items-center gap-2 font-mono text-xs font-semibold text-fig-cyan-text after:h-0.5 after:grow after:bg-fig-cyan">
                 Cycle {cursor} → edge {cursor}
               </p>
               <p className="mt-1 text-foreground">{current?.what}</p>
-              <p className="mt-1 text-muted-foreground">
+              <p className="mt-1 text-foreground/85">
                 <strong className="text-foreground">Why: </strong>
                 {current?.why}
               </p>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-border/70">
+            <div className={cn("overflow-x-auto rounded-xl border", WELL)}>
               <table className="w-full min-w-[300px] text-left text-xs">
                 <caption className="sr-only">Transfer ledger: when each beat is on the address bus, accepted, and completed</caption>
-                <thead className="bg-muted/40 text-muted-foreground">
+                <thead className="bg-muted text-muted-foreground">
                   <tr>
                     <th scope="col" className="px-2 py-1.5">Beat</th>
                     <th scope="col" className="px-2 py-1.5">HADDR</th>
@@ -322,17 +333,22 @@ export default function AhbPipelineBurstVisualizer() {
                 </thead>
                 <tbody className="font-mono [font-variant-ligatures:none]">
                   {trace.beats.map((b) => {
+                    // The same edge can complete one beat and accept the next.
+                    const addressing = current?.addrBeat === b.label;
+                    const data = current?.dataBeat === b.label;
                     return (
                       <tr key={b.label} className="border-t border-border/60">
                         <th scope="row" className="px-2 py-1.5 font-semibold">
                           {b.label} <span className="font-normal text-muted-foreground">{b.trans}</span>
                         </th>
-                        <td className="px-2 py-1.5">{hex(b.addr)}</td>
-                        <td className="px-2 py-1.5">
+                        <td className="px-2 py-1.5 text-fig-indigo-text">{hex(b.addr)}</td>
+                        <td className={cn("px-2 py-1.5", addressing && "bg-fig-cyan-fill font-semibold text-fig-cyan-text shadow-[inset_0_-2px_hsl(var(--fig-cyan))]")}>
                           {b.firstAddrCycle === null ? "never issued" : `from cycle ${b.firstAddrCycle}${b.acceptEdge !== null ? `, accepted at edge ${b.acceptEdge}` : ", never accepted"}`}
                         </td>
-                        <td className="px-2 py-1.5">{b.dataCycles.length ? `cycles ${b.dataCycles[0]}–${b.dataCycles[b.dataCycles.length - 1]}` : "—"}</td>
-                        <td className={cn("px-2 py-1.5", b.status === "cancelled" ? "text-amber-700 dark:text-amber-300" : b.resp === "ERROR" ? "text-rose-700 dark:text-rose-300" : "text-emerald-700 dark:text-emerald-300")}>
+                        <td className={cn("px-2 py-1.5", data && "bg-fig-cyan-fill font-semibold text-fig-cyan-text shadow-[inset_0_-2px_hsl(var(--fig-cyan))]")}>
+                          {b.dataCycles.length ? `cycles ${b.dataCycles[0]}–${b.dataCycles[b.dataCycles.length - 1]}` : "—"}
+                        </td>
+                        <td className={cn("px-2 py-1.5", b.status === "cancelled" ? "text-muted-foreground" : b.resp === "ERROR" ? "text-fig-rose-text" : "text-fig-emerald-text")}>
                           {b.status === "cancelled" ? "◇ cancelled" : b.resp === "ERROR" ? `✕ ERROR at edge ${b.completeEdge}` : `✓ OKAY at edge ${b.completeEdge}`}
                         </td>
                       </tr>
@@ -343,7 +359,7 @@ export default function AhbPipelineBurstVisualizer() {
             </div>
 
             {wrapCheck ? (
-              <div className={cn("rounded-xl border p-3 text-sm", wrapCheck.legal ? "border-emerald-500/50 bg-emerald-500/[0.06]" : "border-rose-500/50 bg-rose-500/[0.06]")}>
+              <div className={cn("rounded-xl border bg-card p-3 text-sm", wrapCheck.legal ? "border-fig-emerald text-fig-emerald-text" : "border-fig-rose text-fig-rose-text")}>
                 <p className="font-mono [font-variant-ligatures:none]">
                   {wrapCheck.addresses.map(hex).join(" → ")}
                   {wrapCheck.wrapBoundary ? ` (wraps at ${wrapCheck.wrapBoundary} bytes)` : ""}
@@ -370,14 +386,14 @@ export default function AhbPipelineBurstVisualizer() {
                       onClick={() => setSelectedProp(pressed ? null : r.id)}
                       className={cn(
                         "min-h-10 rounded-lg border p-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                        pressed ? "border-cyan-500 bg-cyan-500/10" : "border-border/70 bg-background/50 hover:bg-muted",
+                        pressed ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted",
                       )}
                     >
                       <span className="block font-mono font-semibold [font-variant-ligatures:none]">{prop.name}</span>
-                      <span className={cn("mt-0.5 inline-block rounded px-1 text-label", prop.kind === "protocol" ? "bg-violet-500/15 text-violet-800 dark:text-violet-200" : "bg-amber-500/20 text-amber-900 dark:text-amber-200")}>
+                      <span className={cn("mt-0.5 inline-block rounded px-1 text-label", prop.kind === "protocol" ? "bg-muted text-foreground" : "bg-fig-rose-fill text-fig-rose-text")}>
                         {prop.kind === "protocol" ? `Protocol ${prop.cite}` : `Flawed: ${prop.cite}`}
                       </span>
-                      <span className={cn("mt-1 block font-semibold", s.tone)}>
+                      <span className={cn("mt-1 block font-semibold", pressed ? "text-foreground" : s.tone)}>
                         {s.glyph} {s.text}
                       </span>
                     </button>
@@ -388,7 +404,7 @@ export default function AhbPipelineBurstVisualizer() {
                 <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">{AHB_PROPERTIES[activeResult.id].summary}</p>
                   {activeResult.failures.length > 0 ? (
-                    <ul className="list-disc space-y-0.5 pl-5 text-sm text-rose-700 dark:text-rose-300">
+                    <ul className="list-disc space-y-0.5 pl-5 text-sm text-fig-rose-text">
                       {activeResult.failures.map((f) => (
                         <li key={`${f.edge}-${f.decidedAt}`}>
                           Edge {f.decidedAt}: {f.why}
