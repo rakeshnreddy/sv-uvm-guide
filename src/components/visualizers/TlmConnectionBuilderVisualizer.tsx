@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import {
   BlockDiagram,
@@ -58,68 +58,68 @@ interface Layout {
 
 const LAYOUTS: Record<BuilderScenarioId, Layout> = {
   agent: {
-    width: 640,
+    width: 596,
     height: 300,
     boxes: {
-      env: { x: 10, y: 10, w: 620, h: 280, container: true },
-      agt: { x: 24, y: 34, w: 410, h: 236, container: true },
-      sqr: { x: 44, y: 70, w: 130, h: 56 },
-      drv: { x: 290, y: 70, w: 130, h: 56 },
-      mon: { x: 44, y: 190, w: 130, h: 56 },
-      scb: { x: 474, y: 190, w: 140, h: 56 },
+      env: { x: 10, y: 10, w: 576, h: 280, container: true },
+      agt: { x: 24, y: 34, w: 350, h: 242, container: true },
+      sqr: { x: 34, y: 60, w: 108, h: 80 },
+      drv: { x: 258, y: 60, w: 108, h: 80 },
+      mon: { x: 34, y: 180, w: 108, h: 80 },
+      scb: { x: 446, y: 180, w: 124, h: 80 },
     },
     ports: {
-      "sqr.seq_item_export": { side: "right", offset: 0.5 },
-      "drv.seq_item_port": { side: "left", offset: 0.5 },
-      "mon.ap": { side: "right", offset: 0.5 },
-      "agt.ap": { side: "right", offset: (218 - 34) / 236 },
-      "scb.item_imp": { side: "left", offset: 0.5 },
+      "sqr.seq_item_export": { side: "right", offset: 0.85 },
+      "drv.seq_item_port": { side: "left", offset: 0.85 },
+      "mon.ap": { side: "right", offset: 0.85 },
+      "agt.ap": { side: "right", offset: (248 - 34) / 242 },
+      "scb.item_imp": { side: "left", offset: 0.85 },
     },
   },
   fifo: {
-    width: 640,
+    width: 596,
     height: 290,
     boxes: {
-      env: { x: 10, y: 10, w: 620, h: 270, container: true },
-      agt: { x: 30, y: 120, w: 130, h: 60 },
-      fifo: { x: 250, y: 40, w: 170, h: 110, sublabel: "uvm_tlm_analysis_fifo" },
-      scb: { x: 480, y: 65, w: 130, h: 60 },
-      cov: { x: 250, y: 200, w: 170, h: 60 },
+      env: { x: 10, y: 10, w: 576, h: 270, container: true },
+      agt: { x: 24, y: 120, w: 120, h: 60 },
+      fifo: { x: 226, y: 40, w: 145, h: 120, sublabel: "uvm_tlm_analysis_fifo" },
+      scb: { x: 441, y: 75, w: 130, h: 70 },
+      cov: { x: 226, y: 190, w: 145, h: 74 },
     },
     ports: {
       "agt.ap": { side: "right", offset: 0.5 },
-      "fifo.analysis_export": { side: "left", offset: 0.3 },
-      "fifo.put_export": { side: "left", offset: 0.75 },
-      "fifo.get_export": { side: "right", offset: 0.5 },
-      "scb.get_port": { side: "left", offset: 0.5 },
-      "cov.analysis_export": { side: "left", offset: 0.5 },
+      "fifo.analysis_export": { side: "left", offset: 0.25 },
+      "fifo.put_export": { side: "left", offset: 0.8 },
+      "fifo.get_export": { side: "right", offset: 0.8 },
+      "scb.get_port": { side: "left", offset: 0.86 },
+      "cov.analysis_export": { side: "left", offset: 0.85 },
     },
   },
   promotion: {
-    width: 640,
+    width: 596,
     height: 220,
     boxes: {
-      env: { x: 10, y: 10, w: 620, h: 200, container: true },
-      agt: { x: 24, y: 40, w: 260, h: 150, container: true },
-      mon: { x: 44, y: 80, w: 130, h: 60 },
-      chk_env: { x: 340, y: 40, w: 276, h: 150, container: true },
-      scb: { x: 460, y: 80, w: 140, h: 60 },
+      env: { x: 10, y: 10, w: 576, h: 200, container: true },
+      agt: { x: 20, y: 40, w: 215, h: 150, container: true },
+      mon: { x: 32, y: 70, w: 102, h: 80 },
+      chk_env: { x: 311, y: 40, w: 262, h: 150, container: true },
+      scb: { x: 451, y: 65, w: 112, h: 80 },
     },
     ports: {
-      "mon.ap": { side: "right", offset: 0.5 },
-      "agt.ap": { side: "right", offset: 70 / 150 },
-      "chk_env.analysis_export": { side: "left", offset: 70 / 150 },
-      "scb.item_imp": { side: "left", offset: 0.5 },
+      "mon.ap": { side: "right", offset: 0.85 },
+      "agt.ap": { side: "right", offset: 98 / 150 },
+      "chk_env.analysis_export": { side: "left", offset: 98 / 150 },
+      "scb.item_imp": { side: "left", offset: 0.85 },
     },
   },
   imp_decl: {
-    width: 640,
+    width: 596,
     height: 280,
     boxes: {
-      env: { x: 10, y: 10, w: 620, h: 260, container: true },
-      in_agt: { x: 30, y: 50, w: 140, h: 60 },
-      out_agt: { x: 30, y: 170, w: 140, h: 60 },
-      scb: { x: 420, y: 60, w: 190, h: 160 },
+      env: { x: 10, y: 10, w: 576, h: 260, container: true },
+      in_agt: { x: 30, y: 42, w: 140, h: 74 },
+      out_agt: { x: 30, y: 162, w: 140, h: 74 },
+      scb: { x: 376, y: 70, w: 190, h: 160 },
     },
     ports: {
       "in_agt.ap": { side: "right", offset: 0.5 },
@@ -128,6 +128,96 @@ const LAYOUTS: Record<BuilderScenarioId, Layout> = {
       "scb.act_imp": { side: "left", offset: 0.8 },
     },
   },
+};
+
+// A phone shows the two ends of each link on the same screen. Keep the
+// endpoint names in their own band, away from the kit's class labels.
+const PHONE_LAYOUTS: Record<BuilderScenarioId, Layout> = {
+  agent: {
+    width: 260,
+    height: 310,
+    boxes: {
+      env: { x: 3, y: 3, w: 254, h: 304, container: true },
+      agt: { x: 10, y: 26, w: 233, h: 196, container: true },
+      sqr: { x: 17, y: 48, w: 104, h: 70 },
+      drv: { x: 131, y: 48, w: 104, h: 70 },
+      mon: { x: 17, y: 151, w: 104, h: 62 },
+      scb: { x: 18, y: 232, w: 124, h: 68 },
+    },
+    ports: {
+      "sqr.seq_item_export": { side: "bottom", offset: 0.5 },
+      "drv.seq_item_port": { side: "bottom", offset: 0.5 },
+      "mon.ap": { side: "right", offset: 0.5 },
+      "agt.ap": { side: "right", offset: 156 / 196 },
+      "scb.item_imp": { side: "right", offset: 0.85 },
+    },
+  },
+  fifo: {
+    width: 260,
+    height: 375,
+    boxes: {
+      env: { x: 4, y: 4, w: 252, h: 367, container: true },
+      agt: { x: 12, y: 30, w: 100, h: 70 },
+      fifo: { x: 12, y: 161, w: 140, h: 106, sublabel: "uvm_tlm_analysis_fifo" },
+      scb: { x: 138, y: 296, w: 110, h: 66 },
+      cov: { x: 118, y: 30, w: 130, h: 70 },
+    },
+    ports: {
+      "agt.ap": { side: "bottom", offset: 0.5 },
+      "fifo.analysis_export": { side: "top", offset: 0.6 },
+      "fifo.put_export": { side: "left", offset: 0.76 },
+      "fifo.get_export": { side: "right", offset: 0.9 },
+      "scb.get_port": { side: "top", offset: 0.62 },
+      "cov.analysis_export": { side: "bottom", offset: 0.5 },
+    },
+  },
+  promotion: {
+    width: 260,
+    height: 350,
+    boxes: {
+      env: { x: 4, y: 4, w: 252, h: 342, container: true },
+      agt: { x: 15, y: 28, w: 217, h: 120, container: true },
+      mon: { x: 26, y: 57, w: 98, h: 76 },
+      chk_env: { x: 24, y: 207, w: 220, h: 130, container: true },
+      scb: { x: 116, y: 256, w: 115, h: 74 },
+    },
+    ports: {
+      "mon.ap": { side: "right", offset: 0.5 },
+      "agt.ap": { side: "right", offset: 67 / 120 },
+      "chk_env.analysis_export": { side: "left", offset: 43 / 130 },
+      "scb.item_imp": { side: "left", offset: 0.85 },
+    },
+  },
+  imp_decl: {
+    width: 260,
+    height: 234,
+    boxes: {
+      env: { x: 4, y: 4, w: 252, h: 226, container: true },
+      in_agt: { x: 12, y: 29, w: 109, h: 72 },
+      out_agt: { x: 139, y: 29, w: 109, h: 72 },
+      scb: { x: 12, y: 155, w: 236, h: 66 },
+    },
+    ports: {
+      "in_agt.ap": { side: "bottom", offset: 0.5 },
+      "out_agt.ap": { side: "bottom", offset: 0.5 },
+      "scb.exp_imp": { side: "top", offset: 0.31 },
+      "scb.act_imp": { side: "top", offset: 0.77 },
+    },
+  },
+};
+
+const PHONE_BENDS: Record<string, [number, number][]> = {
+  "drv.seq_item_port->sqr.seq_item_export": [[183, 135], [69, 135]],
+  "agt.ap->scb.item_imp": [[250, 182], [250, 290]],
+  "agt.ap->cov.analysis_export": [[62, 119], [183, 119]],
+  "agt.ap->fifo.analysis_export": [[62, 143], [96, 143]],
+  "scb.get_port->fifo.get_export": [[206, 256]],
+  "agt.ap->chk_env.analysis_export": [[248, 95], [248, 177], [11, 177], [11, 250]],
+  "chk_env.analysis_export->scb.item_imp": [[68, 250], [68, 319]],
+};
+
+const WIDE_BENDS: Record<string, [number, number][]> = {
+  "chk_env.analysis_export->scb.item_imp": [[343, 138], [343, 170], [426, 170], [426, 133]],
 };
 
 const NODE_KIND: Record<string, DiagramNodeKind> = {
@@ -326,9 +416,10 @@ export function tlmBuilderDiagram(
   connections: TlmConnection[],
   selected: string | null,
   errorEnds: string[],
+  phone = false,
 ): { nodes: DiagramNode[]; ports: DiagramPort[]; edges: DiagramEdge[] } {
   const { topo } = scenario;
-  const layout = LAYOUTS[scenario.id];
+  const layout = (phone ? PHONE_LAYOUTS : LAYOUTS)[scenario.id];
   const nodes: DiagramNode[] = topo.components
     .filter((c) => layout.boxes[c.id])
     .map((c) => {
@@ -359,10 +450,13 @@ export function tlmBuilderDiagram(
     from: c.from,
     to: c.to,
     style: "causal",
+    points: (phone ? PHONE_BENDS : WIDE_BENDS)[`${c.from}->${c.to}`],
     label: methodLabel(topo.endpoints.find((e) => e.id === c.from) as TlmEndpoint),
   }));
   return { nodes, ports, edges };
 }
+
+const FOCAL = "rounded-lg bg-card shadow-[0_0_0_1.5px_hsl(var(--foreground)),inset_0_1px_hsl(var(--fig-obj-highlight)),0_5px_12px_-6px_hsl(var(--fig-obj-shadow))]";
 
 export function TlmConnectionBuilderVisualizer() {
   const [scenarioId, setScenarioId] = useState<BuilderScenarioId>("agent");
@@ -371,11 +465,20 @@ export function TlmConnectionBuilderVisualizer() {
   const [selected, setSelected] = useState<string | null>(null);
   const [last, setLast] = useState<ConnectResult | null>(null);
   const [ran, setRan] = useState(false);
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia?.("(max-width: 639px)");
+    if (!query) return;
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [checkRelationships, setCheckRelationships] = useState(false);
 
   const scenario = TLM_BUILDER_SCENARIOS.find((s) => s.id === scenarioId) ?? TLM_BUILDER_SCENARIOS[0];
   const { topo } = scenario;
-  const layout = LAYOUTS[scenario.id];
+  const layout = (phone ? PHONE_LAYOUTS : LAYOUTS)[scenario.id];
 
   const resetBoard = (next: TlmConnection[] = []) => {
     setConnections(next);
@@ -417,7 +520,7 @@ export function TlmConnectionBuilderVisualizer() {
 
   // Diagram
   const errorEnds = last && !last.accepted ? [last.from, last.to] : [];
-  const { nodes, ports, edges } = tlmBuilderDiagram(scenario, elaboration.connections, selected, errorEnds);
+  const { nodes, ports, edges } = tlmBuilderDiagram(scenario, elaboration.connections, selected, errorEnds, phone);
   const diagramTitle = `${scenario.title}: ${elaboration.connections.length} connection${elaboration.connections.length === 1 ? "" : "s"}. ${
     elaboration.connections.map((c) => connectStatement(topo, c.from, c.to).code).join(" ") || "No connections yet."
   }`;
@@ -429,7 +532,7 @@ export function TlmConnectionBuilderVisualizer() {
   const resolutionRows = topo.endpoints.map((ep) => ({ ep, res: elaboration.resolutions.get(ep.id) }));
 
   const elaborationPanel = (
-    <div className="space-y-3" aria-live="polite">
+    <div className={cn("space-y-3 p-2", FOCAL)} data-fig-focus="elaboration" aria-live="polite">
       <div>
         <p className="mb-1 text-label text-muted-foreground">
           {elaboration.compiles ? "Log up to start of run_phase" : "Compiler output"}
@@ -443,7 +546,7 @@ export function TlmConnectionBuilderVisualizer() {
             : "UVM_INFO @ 0: reporter [RNTST] Running test bus_test...\n(no connection errors: end_of_elaboration passes and run_phase starts)"}
         </pre>
       </div>
-      <p className={cn("text-sm font-medium", elaboration.runStarts ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+      <p className={cn("text-sm font-medium", elaboration.runStarts ? "text-fig-emerald-text" : "text-fig-rose-text")}>
         {elaboration.runStarts
           ? "✓ end_of_elaboration passes: every port and export reaches an allowed number of imps."
           : elaboration.compiles
@@ -452,11 +555,11 @@ export function TlmConnectionBuilderVisualizer() {
       </p>
       {elaboration.compiles ? (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[300px] text-left text-xs">
+          <table className="w-full table-fixed text-left text-xs [overflow-wrap:anywhere] sm:table-auto">
             <caption className="sr-only">Connection counts after resolve_bindings()</caption>
             <thead className="text-muted-foreground">
               <tr>
-                <th className="py-1 pr-2 font-semibold">Endpoint</th>
+                <th className="py-1 pr-2 font-semibold max-sm:w-[44%]">Endpoint</th>
                 <th className="py-1 pr-2 font-semibold">Imps reached</th>
                 <th className="py-1 pr-2 font-semibold">Allowed</th>
                 <th className="py-1 font-semibold">Check</th>
@@ -470,7 +573,7 @@ export function TlmConnectionBuilderVisualizer() {
                   </td>
                   <td className="py-1 pr-2">{res?.size ?? 0}</td>
                   <td className="py-1 pr-2">{range(ep.minSize, ep.maxSize)}</td>
-                  <td className={cn("py-1", res?.status === "ok" ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+                  <td className={cn("py-1", res?.status === "ok" ? "text-fig-emerald-text" : "text-fig-rose-text")}>
                     {res?.status === "ok" ? "✓ ok" : res?.status === "below-min" ? "✕ below min" : "✕ above max"}
                   </td>
                 </tr>
@@ -484,6 +587,7 @@ export function TlmConnectionBuilderVisualizer() {
 
   return (
     <VisualFrame
+      className="fig-panel flex min-h-[1657px] flex-col justify-between space-y-1.5 sm:min-h-[1270px] sm:!p-2 lg:min-h-[1282px] xl:min-h-[1291px]"
       label="TLM connection builder"
       eyebrow="Build it"
       title="TLM connection builder"
@@ -528,6 +632,8 @@ export function TlmConnectionBuilderVisualizer() {
         ports={ports}
         edges={edges}
         minWidth={320}
+        placeLabels
+        className="w-full max-sm:mx-auto max-sm:max-w-[330px] sm:mx-auto sm:max-w-[750px]"
         showLegend
       />
       <p className="text-xs text-muted-foreground">
@@ -536,12 +642,16 @@ export function TlmConnectionBuilderVisualizer() {
 
       {mode === "build" ? (
         <>
-          <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]" role="group" aria-label="Ports, exports and imps">
+          <div
+            className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,174px),1fr))] gap-1 rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-1 shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))] sm:gap-2 sm:p-2"
+            role="group"
+            aria-label="Ports, exports and imps"
+          >
             {topo.components
               .filter((c) => topo.endpoints.some((e) => e.owner === c.id))
               .map((c) => (
-                <fieldset key={c.id} className="min-w-0 rounded-lg border border-border/60 p-2">
-                  <legend className="px-1 font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">
+                <fieldset key={c.id} className="min-w-0 rounded-md bg-card sm:bg-transparent">
+                  <legend className="px-1 font-mono text-[11px] font-medium leading-4 text-foreground [font-variant-ligatures:none] max-sm:float-left max-sm:w-[36%] max-sm:py-1">
                     {c.name} · {c.cls}
                   </legend>
                   <div className="flex flex-col gap-1">
@@ -558,16 +668,17 @@ export function TlmConnectionBuilderVisualizer() {
                             aria-label={`${ep.id} (${ep.role}, ${ep.typeName})`}
                             onClick={() => pick(ep.id)}
                             className={cn(
-                              "flex min-h-10 items-center gap-2 rounded-md border px-2 py-1 text-left font-mono text-xs [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                              isSel ? "border-cyan-500 bg-cyan-500/15" : "border-border/70 hover:bg-muted",
+                              "flex min-h-10 items-center gap-1 rounded-md border px-1 py-1 text-left font-mono text-xs [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              isSel ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted",
+                              errorEnds.includes(ep.id) && "border-fig-rose text-fig-rose-text",
                             )}
                           >
-                            <span aria-hidden className="w-3 text-center">
+                            <span aria-hidden className="w-4 text-center">
                               {GLYPH[kind]}
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block [overflow-wrap:anywhere]">{ep.handle}</span>
-                              <span className="block text-label font-normal text-muted-foreground [overflow-wrap:anywhere]">
+                              <span className="block font-semibold [overflow-wrap:anywhere]">{ep.handle}</span>
+                              <span className="block text-[11px] font-normal leading-4 text-muted-foreground [overflow-wrap:anywhere]">
                                 {ep.role} · {ep.typeName}
                               </span>
                             </span>
@@ -579,7 +690,11 @@ export function TlmConnectionBuilderVisualizer() {
               ))}
           </div>
 
-          <div aria-live="polite" className="min-h-6 text-sm">
+          <div
+            aria-live="polite"
+            data-fig-focus={ran ? undefined : "connection"}
+            className={cn("min-h-6 px-2 py-1 text-sm", !ran && FOCAL)}
+          >
             {selected ? (
               <p>
                 Caller: <code className="font-mono [font-variant-ligatures:none]">{selected}</code>. Now pick the provider, the argument of{" "}
@@ -610,7 +725,7 @@ export function TlmConnectionBuilderVisualizer() {
                   setCheckRelationships(e.target.checked);
                   setRan(false);
                 }}
-                className="size-5 shrink-0 accent-cyan-500"
+                className="size-5 shrink-0 accent-primary"
               />
               check_connection_relationships = 1
             </label>
@@ -618,11 +733,11 @@ export function TlmConnectionBuilderVisualizer() {
           <HintLadder hints={HINTS} resetKey={scenario.id} />
 
           {ran ? (
-            <div className="space-y-3 rounded-xl border border-border bg-card p-3">
+            <div className="space-y-3">
               {elaborationPanel}
               <ul className="space-y-1 text-sm" aria-label="Goals">
                 {goals.map((g) => (
-                  <li key={`${g.from}-${g.reaches}`} className={g.met ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}>
+                  <li key={`${g.from}-${g.reaches}`} className={g.met ? "text-fig-emerald-text" : "text-fig-rose-text"}>
                     {g.met ? "✓" : "✕"} <code className="font-mono [font-variant-ligatures:none]">{g.from}</code> reaches{" "}
                     <code className="font-mono [font-variant-ligatures:none]">{g.reaches}</code>
                   </li>
@@ -662,7 +777,7 @@ export function TlmConnectionBuilderVisualizer() {
                       type="button"
                       onClick={() => removeConnection(line.key as string)}
                       aria-label={`Remove ${line.text}`}
-                      className="rounded-md border border-slate-500 px-2 py-0.5 text-xs text-slate-300 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                      className="rounded-md border border-code-muted px-2 py-0.5 text-xs text-code-foreground hover:bg-code-muted/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground"
                     >
                       remove
                     </button>
@@ -698,10 +813,10 @@ function ConnectVerdict({ result, topo }: { result: ConnectResult; topo: TlmTopo
   const from = topo.endpoints.find((e) => e.id === result.from);
   const tone =
     result.kind === "ok" || result.kind === "duplicate"
-      ? "text-emerald-700 dark:text-emerald-300"
+      ? "text-fig-emerald-text"
       : result.kind === "uvm_warning"
-        ? "text-amber-700 dark:text-amber-300"
-        : "text-rose-700 dark:text-rose-300";
+        ? "text-foreground"
+        : "text-fig-rose-text";
   const heading =
     result.kind === "ok"
       ? "✓ Connected."
@@ -720,20 +835,20 @@ function ConnectVerdict({ result, topo }: { result: ConnectResult; topo: TlmTopo
       {result.log ? (
         <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-code-surface p-2 font-mono text-[12px] text-code-foreground [font-variant-ligatures:none]">{result.log}</pre>
       ) : result.kind === "compile_error" ? (
-        <p className="font-mono text-xs [font-variant-ligatures:none]">{result.message}</p>
+        <p className="rounded-md bg-code-surface p-2 font-mono text-xs text-code-foreground [font-variant-ligatures:none]">{result.message}</p>
       ) : null}
       <p className="text-muted-foreground">
         <strong className="text-foreground">Why: </strong>
         {result.why}
       </p>
       {result.accepted && !result.relationship.checked && result.statement.reachesInside.length > 0 ? (
-        <p className="text-amber-700 dark:text-amber-300">
+        <p className="text-foreground">
           ! UVM accepts this silently (analysis ports skip the hierarchy check), but the call reaches inside {result.statement.reachesInside.join(" and ")}. Promote
           through that component&apos;s own port or export so it stays reusable.
         </p>
       ) : null}
       {result.accepted && result.relationship.checked && !result.relationship.ok && result.kind === "ok" ? (
-        <p className="text-amber-700 dark:text-amber-300">
+        <p className="text-foreground">
           ! This skips a hierarchy level. UVM stays silent by default; with check_connection_relationships set it would warn: {result.relationship.message}
         </p>
       ) : null}
@@ -749,7 +864,7 @@ function ConnectVerdict({ result, topo }: { result: ConnectResult; topo: TlmTopo
 function buttonClass(variant: "primary" | "plain" = "plain") {
   return cn(
     "inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-    variant === "primary" ? "bg-cyan-700 text-white hover:bg-cyan-800" : "border border-border/70 bg-background/60 text-foreground hover:bg-muted",
+    variant === "primary" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border border-border/70 bg-background/60 text-foreground hover:bg-muted",
   );
 }
 
