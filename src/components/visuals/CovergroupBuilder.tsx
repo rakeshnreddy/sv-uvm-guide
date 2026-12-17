@@ -276,12 +276,18 @@ function probeOptions(spec: CovergroupSpec, probe: Probe): PredictionOption[] {
 // Bins tab
 // ---------------------------------------------------------------------------
 
+const well =
+  "rounded-xl bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+const quiet =
+  "bg-card bg-[linear-gradient(hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const focus = "[outline-style:solid] outline-2 outline-offset-1 outline-foreground shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow))]";
+
 const kindBadge: Record<string, { glyph: string; className: string; label: string }> = {
-  bins: { glyph: "●", className: "border-cyan-500/50 bg-cyan-500/10 text-cyan-800 dark:text-cyan-200", label: "bins" },
-  auto: { glyph: "●", className: "border-cyan-500/50 bg-cyan-500/10 text-cyan-800 dark:text-cyan-200", label: "auto" },
-  default: { glyph: "◌", className: "border-dashed border-slate-400/70 text-slate-700 dark:text-slate-300", label: "default" },
-  ignore: { glyph: "⊘", className: "border-slate-400/60 bg-slate-500/10 text-slate-700 dark:text-slate-300", label: "ignore_bins" },
-  illegal: { glyph: "✕", className: "border-rose-500/60 bg-rose-500/10 text-rose-700 dark:text-rose-300", label: "illegal_bins" },
+  bins: { glyph: "●", className: "border-border bg-card text-foreground", label: "bins" },
+  auto: { glyph: "●", className: "border-border bg-card text-foreground", label: "auto" },
+  default: { glyph: "◌", className: "border-dashed border-fig-generic text-muted-foreground", label: "default" },
+  ignore: { glyph: "⊘", className: "border-border bg-muted text-muted-foreground", label: "ignore_bins" },
+  illegal: { glyph: "✕", className: "border-fig-rose bg-fig-rose-fill text-fig-rose-text", label: "illegal_bins" },
 };
 
 function valueCell(cp: ElaboratedCoverpoint, v: number) {
@@ -290,13 +296,13 @@ function valueCell(cp: ElaboratedCoverpoint, v: number) {
   if (c.outcome === "ignored") return { glyph: "⊘", text: c.ignored[0].name, className: kindBadge.ignore.className, state: `ignore_bins ${c.ignored[0].name}: not counted` };
   if (c.outcome === "hit") return { glyph: "●", text: c.hits.map((b) => b.name).join(" + "), className: kindBadge.bins.className, state: `counted in ${c.hits.map((b) => b.name).join(" and ")}` };
   if (c.outcome === "default") return { glyph: "◌", text: c.defaultBin?.name ?? "default", className: kindBadge.default.className, state: `default bin ${c.defaultBin?.name}: not counted toward coverage` };
-  return { glyph: "—", text: "no bin", className: "border-border/60 text-muted-foreground", state: "in no bin: not counted" };
+  return { glyph: "—", text: "no bin", className: "border-transparent text-muted-foreground", state: "in no bin: not counted" };
 }
 
-const selectClass = "h-9 rounded-md border border-border/70 bg-background/60 px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const inputClass = "h-9 rounded-md border border-border/70 bg-background/60 px-2 font-mono text-xs text-foreground [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const selectClass = "h-9 rounded-md border border-border bg-background px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const inputClass = "h-9 rounded-md border border-border bg-background px-2 font-mono text-xs text-foreground [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const smallButton =
-  "inline-flex h-9 items-center rounded-lg border border-border/70 px-3 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
+  "inline-flex h-9 items-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
 
 function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
   const [presetId, setPresetId] = useState<BuilderPresetId>(initialPreset);
@@ -345,14 +351,17 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
   const sample = (values: number[]) => setHistory((h) => [...h, ...values].slice(-200));
 
   return (
-    <div className="space-y-4">
+    <div
+      data-default-bins={presetId === "exclusions" && rows.length === 5 ? "" : undefined}
+      className="flex flex-1 flex-col justify-between gap-3 sm:gap-2"
+    >
       <div className="space-y-1">
         <SegmentedControl label="Bins preset" value={presetId} onChange={loadPreset} options={(Object.keys(builderPresets) as BuilderPresetId[]).map((id) => ({ value: id, label: builderPresets[id].label }))} />
         <p className="text-xs text-muted-foreground">{preset.summary}</p>
       </div>
 
-      <fieldset className="min-w-0 space-y-2 rounded-xl border border-border/70 p-3">
-        <legend className="px-1 text-xs font-semibold text-foreground">
+      <fieldset className={cn(well, "min-w-0 space-y-2 border-0 p-3 sm:px-2")}>
+        <legend className="rounded bg-card px-1 text-xs font-semibold text-foreground">
           Bins of <code className="font-mono [font-variant-ligatures:none]">cp_data: coverpoint data</code> (bit [3:0])
         </legend>
         {rows.length === 0 ? <p className="text-xs text-muted-foreground">No bins declared, so SystemVerilog creates automatic bins (§19.5.3).</p> : null}
@@ -363,8 +372,8 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
             const errId = `${r.id}-err`;
             return (
               <li key={r.id} className="space-y-1">
-                <div className="space-y-1.5 rounded-lg border border-border/60 p-2">
-                  <div className="flex items-center gap-1.5">
+                <div className={cn(quiet, "grid gap-1.5 rounded-lg border border-border p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:py-1.5 sm:items-center sm:px-1.5")}>
+                  <div className="flex min-w-0 items-center gap-1.5">
                     <select aria-label={`Bin ${i + 1} keyword`} value={r.kind} onChange={(e) => updateRow(r.id, { kind: e.target.value as RowKind })} className={cn(selectClass, "font-mono [font-variant-ligatures:none]")}>
                       <option value="bins">bins</option>
                       <option value="ignore_bins">ignore_bins</option>
@@ -377,7 +386,7 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
                     </button>
                   </div>
                   {r.kind !== "default" ? (
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                       <select aria-label={`Bin ${i + 1} form`} value={r.form} onChange={(e) => updateRow(r.id, { form: e.target.value as RowForm })} className={cn(selectClass, "max-w-full font-mono [font-variant-ligatures:none]")}>
                         {(Object.keys(formLabels) as RowForm[]).map((f) => (
                           <option key={f} value={f}>
@@ -392,7 +401,7 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
                         aria-label={`Bin ${i + 1} values`}
                         value={r.text}
                         onChange={(e) => updateRow(r.id, { text: e.target.value })}
-                        className={cn(inputClass, "min-w-[7rem] flex-1")}
+                        className={cn(inputClass, "min-w-[7rem] flex-1 sm:min-w-[3rem]")}
                         aria-invalid={Boolean(message)}
                         aria-describedby={message ? errId : undefined}
                       />
@@ -402,7 +411,7 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
                   )}
                 </div>
                 {message ? (
-                  <p id={errId} className="text-xs text-rose-700 dark:text-rose-300">
+                  <p id={errId} className="text-xs text-fig-rose-text">
                     {message} This row is left out of the covergroup.
                   </p>
                 ) : null}
@@ -447,7 +456,7 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
           </label>
         </div>
         {model.diagnostics.length > 0 ? (
-          <ul className="space-y-1 text-xs text-amber-800 dark:text-amber-200">
+          <ul className="space-y-1 text-xs text-foreground">
             {model.diagnostics.map((d) => (
               <li key={d}>⚠ {d}</li>
             ))}
@@ -479,26 +488,29 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
 
       <div className="space-y-2">
         <p className="text-sm font-semibold text-foreground">Value map: press a value to call cg.sample(value)</p>
-        <div className="grid gap-1.5 grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))]">
+        <div className={cn(well, "grid grid-cols-4 gap-1.5 p-2 sm:grid-cols-8 sm:py-3")}>
           {VALUES.map((v) => {
             const cell = valueCell(cp, v);
             return (
-              <button
-                key={v}
-                type="button"
-                onClick={() => sample([v])}
-                aria-label={`Sample ${v}: ${cell.state}`}
-                className={cn(
-                  "flex min-h-12 min-w-0 flex-col items-center justify-center rounded-lg border px-1 py-1 text-xs transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                  cell.className,
-                  v === probe.value && "ring-2 ring-amber-400",
-                )}
-              >
-                <span className="font-mono text-sm font-semibold">{v}</span>
-                <span aria-hidden className="max-w-full truncate font-mono text-xs [font-variant-ligatures:none]">
-                  {cell.glyph} {cell.text}
-                </span>
-              </button>
+              <div key={v} className="relative grid min-w-0">
+                <button
+                  type="button"
+                  onClick={() => sample([v])}
+                  aria-label={`Sample ${v}: ${cell.state}`}
+                  className={cn(
+                    "flex min-h-12 min-w-0 flex-col items-center justify-center rounded-lg border p-0.5 text-xs transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none sm:min-h-12 lg:min-h-14",
+                    cell.className,
+                  )}
+                >
+                  <span className="font-mono text-sm font-semibold">{v}</span>
+                  <span aria-hidden className="max-w-full font-mono text-[11px] leading-3 [font-variant-ligatures:none] [overflow-wrap:anywhere]">
+                    {cell.glyph} {cell.text}
+                  </span>
+                </button>
+                {v === probe.value ? (
+                  <div data-fig-focus="probe" className={cn(focus, "pointer-events-none absolute -inset-px rounded-lg border border-fig-generic outline-offset-0")} />
+                ) : null}
+              </div>
             );
           })}
         </div>
@@ -506,7 +518,7 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className={smallButton}
+            className={cn(smallButton, "border-primary bg-primary text-primary-foreground hover:bg-primary/90")}
             onClick={() => {
               const next = randomRuns + 1;
               setRandomRuns(next);
@@ -521,17 +533,17 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
         </div>
       </div>
 
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+      <div className="grid gap-3 sm:grid-cols-2 xl:col-span-2">
         <div className="min-w-0">
           <CodeTrace label="Generated covergroup" lines={lines} activeKey={lastHit ? `bin:${lastHit.declName}` : undefined} />
         </div>
-        <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm">
+        <div className={cn(quiet, "min-w-0 space-y-2 rounded-xl border border-border p-3 text-sm [overflow-wrap:anywhere]")}>
           <div aria-live="polite">
             <p className="font-mono text-[12px] font-semibold text-foreground [font-variant-ligatures:none]">
               cp_data: {item.covered} / {item.total} counted bins = {item.excluded ? "excluded (no countable bins)" : `${Math.round(item.percent * 10) / 10}%`}
             </p>
             {lastRecord ? (
-              <p className={cn("mt-1 text-xs", lastRecord.errors.length > 0 ? "text-rose-700 dark:text-rose-300" : "text-muted-foreground")}>
+              <p className={cn("mt-1 text-xs", lastRecord.errors.length > 0 ? "text-fig-rose-text" : "text-muted-foreground")}>
                 {lastRecord.errors.length > 0 ? `✕ Error: ${lastRecord.errors[0].message}. ` : ""}
                 Last sample {lastRecord.values.data}: {evaluateProbe(spec, { history: history.slice(0, -1), value: lastRecord.values.data }).why}
               </p>
@@ -555,7 +567,7 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
                   ? `✓ covered (${b.hits})`
                   : `○ hole (${b.hits}/${item.atLeast})`;
               return (
-                <li key={b.key} className="flex flex-wrap items-baseline gap-x-2 text-xs">
+                <li key={b.key} className="flex flex-wrap items-baseline gap-x-1.5 text-xs">
                   <span className={cn("rounded border px-1 font-mono text-xs [font-variant-ligatures:none]", badge.className)}>
                     {badge.glyph} {badge.label}
                   </span>
@@ -563,13 +575,13 @@ function BinsTab({ initialPreset }: { initialPreset: BuilderPresetId }) {
                   <span className="font-mono text-muted-foreground [font-variant-ligatures:none]">
                     {bin.transition ? bin.sequences.map((s) => `(${formatTransition(s)})`).join(", ") : bin.kind === "default" ? "everything else" : `{${describeValues(bin.values.length > 0 ? bin.values : bin.declaredValues)}}`}
                   </span>
-                  <span className={cn("ml-auto", b.covered ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground")}>{status}</span>
+                  <span className={cn("ml-auto", b.covered ? "font-semibold text-fig-emerald-text" : "text-muted-foreground")}>{status}</span>
                 </li>
               );
             })}
           </ul>
           {history.length > 0 ? (
-            <p className="font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">
+            <p className="rounded-md bg-code-surface px-2 font-mono text-xs text-code-foreground [font-variant-ligatures:none]">
               samples: {history.slice(-24).join(", ")}
               {history.length > 24 ? " …" : ""}
             </p>
@@ -694,36 +706,45 @@ function SamplingTab() {
   const lines: CodeTraceLine[] = [...covergroupToSource(current.spec), ...samplingModes[id].extra].map((text) => ({ text }));
 
   return (
-    <div className="space-y-4">
-      <SegmentedControl label="Sampling style" mono value={id} onChange={setId} options={(Object.keys(samplingModes) as SamplingId[]).map((k) => ({ value: k, label: samplingModes[k].label }))} />
+    <div className="flex flex-1 flex-col justify-between gap-3 sm:gap-2 xl:contents group/sampling">
+      <SegmentedControl className="xl:col-start-2 xl:row-start-1 xl:self-end xl:pt-11" label="Sampling style" mono value={id} onChange={setId} options={(Object.keys(samplingModes) as SamplingId[]).map((k) => ({ value: k, label: samplingModes[k].label }))} />
       {/* relative + overflow-hidden contains CycleWaveform's screen-reader table, which is wider than 1px at phone widths. */}
-      <div className="relative overflow-hidden rounded-xl">
-      <CycleWaveform
-        title="Bus trace with covergroup samples"
-        edges={EDGES}
-        cycleWidth={38}
-        signals={[
-          { name: "clk", kind: "clock" },
-          { name: "valid", kind: "bit", values: TRACE.valid },
-          { name: "addr", kind: "bus", values: TRACE.addr },
-        ]}
-        markers={markers}
-        caption="x-axis: clock edges 0–7. Each value is the one held just before its edge (driven with <= or a clocking block), which is what the covergroup reads. ▼ = one sample (▼▼ = two on the same edge), ○ = sampled but the iff guard is false."
-      />
+      <div className="relative xl:col-span-2">
+        <div className="relative overflow-hidden rounded-xl">
+          <CycleWaveform
+            title="Bus trace with covergroup samples"
+            edges={EDGES}
+            cycleWidth={38}
+            signals={[
+              { name: "clk", kind: "clock" },
+              { name: "valid", kind: "bit", values: TRACE.valid },
+              { name: "addr", kind: "bus", values: TRACE.addr },
+            ]}
+            markers={markers}
+            caption="x-axis: clock edges 0–7. Each value is the one held just before its edge (driven with <= or a clocking block), which is what the covergroup reads. ▼ = one sample (▼▼ = two on the same edge), ○ = sampled but the iff guard is false."
+          />
+        </div>
+        <div
+          data-fig-focus="sample-edges"
+          className={cn(focus, "pointer-events-none absolute inset-0 rounded-xl border border-fig-generic group-has-[[data-fig-focus=hit-totals]]/sampling:hidden")}
+        />
       </div>
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+      <div className="grid gap-3 sm:grid-cols-2 xl:col-span-2">
         <div className="min-w-0">
           <CodeTrace label="Covergroup and sampling code" lines={lines} />
         </div>
         <PredictionPrompt resetKey={id} question="Over these 8 edges, how many times does bin high increment?" options={options}>
           <div className="space-y-1 text-sm" aria-live="polite">
-            <p className="font-mono text-[12px] [font-variant-ligatures:none]">
+            <p
+              data-fig-focus="hit-totals"
+              className={cn(quiet, focus, "rounded-md border border-fig-generic px-1 font-mono text-xs font-semibold text-foreground [font-variant-ligatures:none]")}
+            >
               {item.bins.map((b) => `${b.name}: ${b.hits} hit${b.hits === 1 ? "" : "s"}${b.covered ? " ✓" : " ○"}`).join(" · ")}
             </p>
             <p className="font-mono text-[12px] [font-variant-ligatures:none]">
               cp_addr: {item.covered} / {item.total} (option.at_least = 2) = {Math.round(item.percent)}%
             </p>
-            <p className="text-muted-foreground">
+            <p className={cn("rounded-md bg-card px-1", id === "no-iff" || id === "double" ? "text-fig-rose-text" : "text-fig-emerald-text")}>
               {id === "no-iff" || id === "double"
                 ? "✕ False closure: 100% here does not mean two real transfers reached the high range."
                 : "✓ Honest number: only real transfers count, so high still needs a second transfer."}
@@ -759,9 +780,15 @@ export const CovergroupBuilder = ({ initialTab = "bins", preset = "exclusions" }
       }
       fidelity="model"
       assumptions={BUILDER_ASSUMPTIONS}
+      className={cn(
+        "fig-panel flex flex-col max-[389px]:px-1 sm:p-2 md:p-3 sm:space-y-2",
+        tab === "sampling" && "min-h-[1435px] sm:min-h-[1004px] xl:min-h-[872px] xl:grid xl:grid-cols-2 xl:gap-1.5 xl:space-y-0 xl:px-2 xl:py-1.5",
+        tab === "bins" && "has-[[data-default-bins]]:min-h-[2807px] sm:has-[[data-default-bins]]:min-h-[1906px] lg:has-[[data-default-bins]]:min-h-[1842px]",
+      )}
     >
       <SegmentedControl
         label="View"
+        className={tab === "sampling" ? "xl:col-start-2 xl:row-start-1 xl:self-start" : undefined}
         value={tab}
         onChange={setTab}
         options={[
