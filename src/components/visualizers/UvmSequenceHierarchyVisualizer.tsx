@@ -44,10 +44,10 @@ const kindGlyph: Record<HookKind, string> = {
 };
 
 const statusStyle: Record<string, { glyph: string; className: string }> = {
-  idle: { glyph: "○", className: "border-border/70 text-muted-foreground" },
-  running: { glyph: "▶", className: "border-cyan-500 bg-cyan-500/10 text-foreground" },
-  done: { glyph: "✓", className: "border-emerald-500/60 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200" },
-  blocked: { glyph: "⊘", className: "border-rose-500 bg-rose-500/10 text-rose-800 dark:text-rose-200" },
+  idle: { glyph: "○", className: "border-border bg-card text-muted-foreground" },
+  running: { glyph: "▶", className: "border-fig-cyan bg-fig-cyan-fill text-fig-cyan-text" },
+  done: { glyph: "✓", className: "border-fig-emerald bg-fig-emerald-fill text-fig-emerald-text" },
+  blocked: { glyph: "⊘", className: "border-fig-rose bg-fig-rose-fill text-fig-rose-text" },
 };
 
 function hookOptions(child: string, parent: string): { id: string; label: string; style?: ChildStartStyle }[] {
@@ -123,50 +123,69 @@ function rootSource(cfg: HookTraceConfig): CodeTraceLine[] {
   return lines;
 }
 
+const WELL = "rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))]";
+
 function TraceView({ events, deadlock, resetKey }: { events: HookEvent[]; deadlock: boolean; resetKey: string }) {
   const playback = usePlayback(events.length, resetKey);
   const index = Math.min(playback.index, events.length - 1);
   const ev = events[index];
   const names = Object.keys(ev.status);
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <PlaybackControls playback={playback} stepCount={events.length} stepNoun="Call" describeStep={(i) => events[i]?.call ?? ""} />
-      <div className="rounded-xl border border-border bg-card p-3" aria-live="polite">
-        <p className="text-label text-muted-foreground">
-          Call {index + 1} of {events.length}
-        </p>
-        <p className="mt-1 font-mono text-[15px] font-medium text-foreground [font-variant-ligatures:none]">{ev.call}</p>
-        <p className="mt-1 text-sm text-muted-foreground">
+      <div
+        className="rounded-xl bg-card shadow-[0_0_0_1.5px_hsl(var(--foreground)),0_6px_12px_-5px_hsl(var(--fig-obj-shadow))]"
+        data-fig-focus="current-call"
+        aria-live="polite"
+      >
+        <div className={cn(
+          "rounded-t-xl border-l-4 bg-code-surface px-2 py-1.5",
+          ev.kind === "error" ? "border-fig-rose" : "border-fig-cyan",
+        )}>
+          <p className="text-label text-code-muted">
+            Call {index + 1} of {events.length}
+          </p>
+          <p className="font-mono text-sm font-semibold text-code-foreground [font-variant-ligatures:none] [overflow-wrap:anywhere]">{ev.call}</p>
+        </div>
+        <p className="px-3 py-1.5 text-sm text-muted-foreground">
           <strong className="text-foreground">Why: </strong>
           {ev.why}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2" aria-label="Sequence status">
+      <div className={cn(WELL, "flex flex-wrap gap-1 p-1 max-sm:flex-col max-sm:items-start")} aria-label="Sequence status">
         {names.map((n) => {
           const st = statusStyle[ev.status[n]];
           return (
-            <span key={n} className={cn("rounded-full border px-2.5 py-1 font-mono text-xs [font-variant-ligatures:none]", st.className)}>
+            <span
+              key={n}
+              className={cn(
+                "rounded-md border px-2 py-0.5 font-mono text-xs [font-variant-ligatures:none]",
+                st.className,
+                n === ev.owner && "font-bold",
+              )}
+            >
               <span aria-hidden>{st.glyph} </span>
               {n}: {ev.status[n]}
             </span>
           );
         })}
       </div>
-      <ol className="max-h-80 overflow-auto rounded-xl border border-border/70 bg-code-surface py-2 font-mono text-[12px] leading-6 text-code-foreground [font-variant-ligatures:none]" aria-label="Call log so far">
+      <ol className="max-h-80 overflow-auto rounded-xl border border-border bg-code-surface py-2 font-mono text-[12px] leading-6 text-code-foreground [font-variant-ligatures:none]" aria-label="Call log so far">
         {events.slice(0, index + 1).map((e) => (
           <li
             key={e.index}
             aria-current={e.index === index ? "step" : undefined}
             style={{ paddingLeft: `${0.75 + e.depth * 0.9}rem` }}
             className={cn(
-              "border-l-2 pr-2",
-              e.index === index ? "border-cyan-400 bg-cyan-400/15" : "border-transparent",
-              e.kind === "error" && "text-rose-300",
-              e.kind === "parent-hook" && "text-amber-200",
+              "border-l-2 pr-2 [overflow-wrap:anywhere]",
+              e.index === index ? "border-code-foreground font-bold" : "border-transparent",
               (e.kind === "sequencer" || e.kind === "driver") && "text-code-muted",
             )}
           >
-            <span aria-hidden className="mr-1.5 inline-block min-w-[1.5rem] text-xs text-slate-400">
+            <span aria-hidden className={cn(
+              "mr-1.5 inline-block min-w-[1.5rem] text-center text-xs text-code-muted",
+              e.kind === "parent-hook" && "text-code-foreground",
+            )}>
               {kindGlyph[e.kind]}
             </span>
             {e.call}
@@ -175,7 +194,7 @@ function TraceView({ events, deadlock, resetKey }: { events: HookEvent[]; deadlo
       </ol>
       <p className="text-xs text-muted-foreground">◇ own hook · ◆ parent hook · ▶ body · ■ item · SQR/DRV sequencer and driver work · ✕ never returns</p>
       {deadlock && index === events.length - 1 ? (
-        <p className="rounded-lg border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-800 dark:text-rose-200">
+        <p className="rounded-lg border border-fig-rose bg-card px-3 py-2 text-sm font-medium text-fig-rose-text">
           ✕ Deadlock: nothing reports an error. The test hangs until the phase timeout.
         </p>
       ) : null}
@@ -211,6 +230,7 @@ export function UvmSequenceHierarchyVisualizer() {
 
   return (
     <VisualFrame
+      className="fig-panel flex min-h-[1719px] flex-col justify-between space-y-2 sm:min-h-[1137px] md:!p-3 sm:max-md:!p-1 lg:min-h-[1117px]"
       label="Sequence start hooks explorer"
       eyebrow="Call trace"
       title="What start() calls, and in which order"
@@ -218,23 +238,23 @@ export function UvmSequenceHierarchyVisualizer() {
       fidelity="model"
       assumptions={ASSUMPTIONS}
     >
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
+      <div className={cn(WELL, "grid gap-3 p-[7px] sm:grid-cols-2 sm:max-md:!gap-1 sm:max-md:!p-0.5")}>
         <div className="min-w-0 space-y-1.5">
-          <p className="text-label text-muted-foreground">Start write_seq with</p>
-          <SegmentedControl label="How top_seq starts write_seq" mono options={STYLES.map((s) => ({ value: s, label: STYLE_LABEL[s] }))} value={writeStyle} onChange={setWriteStyle} />
+          <p className="border-l-2 border-fig-amber pl-2 text-label font-semibold text-foreground">Start write_seq with</p>
+          <SegmentedControl className="sm:gap-x-0.5" label="How top_seq starts write_seq" mono options={STYLES.map((s) => ({ value: s, label: STYLE_LABEL[s] }))} value={writeStyle} onChange={setWriteStyle} />
         </div>
         <div className="min-w-0 space-y-1.5">
-          <p className="text-label text-muted-foreground">Start read_seq with</p>
-          <SegmentedControl label="How top_seq starts read_seq" mono options={STYLES.map((s) => ({ value: s, label: STYLE_LABEL[s] }))} value={readStyle} onChange={setReadStyle} />
+          <p className="border-l-2 border-fig-amber pl-2 text-label font-semibold text-foreground">Start read_seq with</p>
+          <SegmentedControl className="sm:gap-x-0.5" label="How top_seq starts read_seq" mono options={STYLES.map((s) => ({ value: s, label: STYLE_LABEL[s] }))} value={readStyle} onChange={setReadStyle} />
         </div>
       </div>
-      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <div className="flex flex-wrap gap-x-2 gap-y-2 text-sm">
         <label className="flex min-h-10 items-center gap-2">
-          <input type="checkbox" className="size-5 shrink-0 accent-cyan-500" checked={itemDetail} onChange={(e) => setItemDetail(e.target.checked)} />
+          <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={itemDetail} onChange={(e) => setItemDetail(e.target.checked)} />
           Show the calls inside start_item() / finish_item()
         </label>
         <label className="flex min-h-10 items-center gap-2">
-          <input type="checkbox" className="size-5 shrink-0 accent-amber-500" checked={rootLocks} onChange={(e) => setRootLocks(e.target.checked)} />
+          <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={rootLocks} onChange={(e) => setRootLocks(e.target.checked)} />
           Debug: top_seq calls lock() first
         </label>
       </div>
