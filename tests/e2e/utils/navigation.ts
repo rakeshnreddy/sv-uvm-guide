@@ -1,4 +1,23 @@
 import { Locator, Page, expect } from '@playwright/test';
+import { EXPERT_INDEX_HREF } from '@/lib/site-links';
+
+/** The learning layout registers its shortcuts after hydration. */
+export async function waitForShell(page: Page) {
+  await page.locator('html[data-shortcuts-ready]').waitFor({ state: 'attached' });
+}
+
+/**
+ * In dev, loadExpertIndex scans every lesson on each request. A preflight
+ * doubles that work, and following the link every five seconds restarts it.
+ * Click once, then wait for the actual destination and its heading.
+ */
+export async function followExpertLink(page: Page, link: Locator) {
+  await expect(link).toHaveAttribute('href', EXPERT_INDEX_HREF);
+  await link.click();
+  // Share the test's slow-route budget with the link click and heading check.
+  await page.waitForURL(EXPERT_INDEX_HREF);
+  await expect(page.getByRole('heading', { level: 1, name: 'Expert index' })).toBeVisible();
+}
 
 /**
  * Clicks a link until the page reaches `url`. On a long lesson page, a click that lands while the

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { followLink } from './utils/navigation';
+import { followExpertLink, waitForShell } from './utils/navigation';
+import { curriculumData } from '@/lib/curriculum-data';
 import { placementQuestions } from '@/components/assessment/placementQuizData';
 import { EXPERT_INDEX_HREF, PLACEMENT_QUIZ_HREF } from '@/lib/learning-paths';
 
@@ -12,6 +13,11 @@ import { EXPERT_INDEX_HREF, PLACEMENT_QUIZ_HREF } from '@/lib/learning-paths';
 const F1A = '/curriculum/T1_Foundational/F1A_The_Cost_of_Bugs/index';
 const F2D_IPC = '/curriculum/T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc';
 const F2E = '/curriculum/T1_Foundational/F2E_First_Self_Checking_Testbench/index';
+
+async function openOverview(page: Page) {
+  await page.goto('/curriculum');
+  await waitForShell(page);
+}
 
 async function seedVisit(page: Page, moduleId: string, lessonSlug: string, done = false) {
   await page.addInitScript(
@@ -27,25 +33,30 @@ async function seedVisit(page: Page, moduleId: string, lessonSlug: string, done 
 
 test.describe('curriculum overview routes', () => {
   test('"Begin the Junior route" opens F1A', async ({ page }) => {
-    await page.goto('/curriculum');
-    await followLink(page, page.getByRole('region', { name: 'Choose your route' }).getByRole('link', { name: 'Begin the Junior route', exact: true }), new RegExp(`${F1A}$`));
+    await openOverview(page);
+    const routes = page.getByRole('region', { name: 'Choose your route' });
+    await routes.getByRole('link', { name: 'Begin the Junior route', exact: true }).click();
+    await expect(page).toHaveURL(F1A, { timeout: 60_000 });
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   });
 
   test('"Find your level" opens the placement quiz', async ({ page }) => {
-    await page.goto('/curriculum');
-    await followLink(page, page.getByRole('region', { name: 'Choose your route' }).getByRole('link', { name: 'Find your level', exact: true }), new RegExp(`${PLACEMENT_QUIZ_HREF}$`));
+    await openOverview(page);
+    const routes = page.getByRole('region', { name: 'Choose your route' });
+    await routes.getByRole('link', { name: 'Find your level', exact: true }).click();
+    await expect(page).toHaveURL(PLACEMENT_QUIZ_HREF, { timeout: 60_000 });
     await expect(page.getByRole('heading', { level: 1, name: 'Find your level' })).toBeVisible();
   });
 
   test('"Expert layers" opens the expert index', async ({ page }) => {
-    await page.goto('/curriculum');
-    await followLink(page, page.getByRole('region', { name: 'Choose your route' }).getByRole('link', { name: 'Expert layers', exact: true }), new RegExp(`${EXPERT_INDEX_HREF}$`));
-    await expect(page.getByRole('heading', { level: 1, name: 'Expert index' })).toBeVisible();
+    test.slow(true, 'The dev server parses every lesson to build the index.');
+    await openOverview(page);
+    const routes = page.getByRole('region', { name: 'Choose your route' });
+    await followExpertLink(page, routes.getByRole('link', { name: 'Expert layers', exact: true }));
   });
 
   test('following a route shows its steps and survives a reload', async ({ page }) => {
-    await page.goto('/curriculum');
+    await openOverview(page);
     const follow = page.getByRole('button', { name: 'Follow the Junior route' });
     await follow.click();
     await expect(follow).toHaveAttribute('aria-pressed', 'true');
@@ -57,6 +68,7 @@ test.describe('curriculum overview routes', () => {
     await expect(page.getByRole('region', { name: 'The Junior route: 6 steps' })).toBeVisible();
     // The followed route survives a reload, with its steps closed again.
     await page.reload();
+    await waitForShell(page);
     await expect(page.getByRole('button', { name: 'Follow the Junior route' })).toHaveAttribute('aria-pressed', 'true');
     const reloaded = page.getByRole('button', { name: 'Steps on this route (6)' });
     await expect(reloaded).toHaveAttribute('aria-expanded', 'false');
@@ -65,7 +77,7 @@ test.describe('curriculum overview routes', () => {
   });
 
   test('the milestone ladder is one line of tags; a tag opens the full ladder at its row', async ({ page }) => {
-    await page.goto('/curriculum');
+    await openOverview(page);
     const ladder = page.getByRole('region', { name: 'The milestone ladder' });
     const tags = ladder.getByRole('list', { name: 'Milestones' }).getByRole('link');
     await expect(tags).toHaveCount(9);
@@ -92,30 +104,38 @@ test.describe('curriculum overview modules', () => {
   });
 
   test('has no dead filters and no placeholder diagram', async ({ page }) => {
-    await page.goto('/curriculum');
+    await openOverview(page);
     const modules = page.getByRole('region', { name: 'Modules by tier' });
     await expect(modules.getByRole('combobox')).toHaveCount(0);
     await expect(page.getByRole('option', { name: /All Difficulties|All Statuses/ })).toHaveCount(0);
     await expect(modules.getByText(/Placeholder/)).toHaveCount(0);
     await modules.getByRole('button', { name: 'Map' }).click();
     const map = page.getByRole('group', { name: 'Curriculum map' });
-    await expect(map.getByRole('link')).toHaveCount(74);
-    for (const href of (await map.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).slice(0, 3)) {
-      const response = await page.request.get(href!);
-      expect(response.status(), href!).toBeLessThan(400);
+    // Every published module should link to its own first lesson, even as the course grows.
+    const expected = curriculumData.flatMap((tier) => tier.sections.map((section) => {
+      const first = section.topics.find((topic) => topic.slug === 'index') ?? section.topics[0];
+      return `/curriculum/${tier.slug}/${section.slug}/${first.slug}`;
+    }));
+    const links = map.getByRole('link');
+    await expect(links).toHaveCount(expected.length);
+    const hrefs = await links.evaluateAll((items) => items.map((a) => a.getAttribute('href') ?? ''));
+    expect([...hrefs].sort()).toEqual([...expected].sort());
+    for (const href of hrefs.slice(0, 3)) {
+      const response = await page.request.get(href);
+      expect(response.status(), href).toBeLessThan(400);
     }
   });
 
   test('each tier heading carries its miniature progress trace, named with the tier totals', async ({ page }) => {
     await seedVisit(page, 'F1A_The_Cost_of_Bugs', 'index', true);
-    await page.goto('/curriculum');
+    await openOverview(page);
     const tier1 = page.locator('#t1');
     await expect(tier1.getByTestId('tier-meta').getByRole('img')).toHaveAccessibleName(/^Tier 1: Foundations: 1 of \d+ modules done$/);
     await expect(page.locator('#t2').getByTestId('tier-meta').getByRole('img')).toHaveAccessibleName(/^Tier 2: Intermediate: 0 of \d+ modules done$/);
   });
 
   test('search opens every tier with a match', async ({ page }) => {
-    await page.goto('/curriculum');
+    await openOverview(page);
     await page.getByRole('searchbox', { name: 'Search modules and lessons' }).fill('mailbox');
     await expect(page.getByRole('heading', { level: 3, name: 'Tier 2: Intermediate' }).getByRole('button')).toHaveAttribute(
       'aria-expanded',
@@ -126,7 +146,7 @@ test.describe('curriculum overview modules', () => {
 
   test('"Continue" names the lesson opened last while it is not done (F2D/ipc)', async ({ page }) => {
     await seedVisit(page, 'F2D_Reusable_Code_and_Parallelism', 'ipc');
-    await page.goto('/curriculum');
+    await openOverview(page);
     const resume = page.getByRole('region', { name: 'Pick up where you left off' });
     const action = resume.getByTestId('curriculum-continue');
     await expect(action).toHaveAccessibleName('Continue F2D: Interprocess Communication');
@@ -135,7 +155,7 @@ test.describe('curriculum overview modules', () => {
 
   test('"Continue" moves to the next lesson once the one opened last is marked done (F2D/ipc -> F2E)', async ({ page }) => {
     await seedVisit(page, 'F2D_Reusable_Code_and_Parallelism', 'ipc', true);
-    await page.goto('/curriculum');
+    await openOverview(page);
     const resume = page.getByRole('region', { name: 'Pick up where you left off' });
     const action = resume.getByTestId('curriculum-continue');
     await expect(action).toHaveAccessibleName('Continue F2E: Your First Self-Checking Testbench');
@@ -144,7 +164,7 @@ test.describe('curriculum overview modules', () => {
 
   test('fits a 390 px screen without horizontal scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/curriculum');
+    await openOverview(page);
     await page.getByRole('button', { name: 'Follow the Expert route' }).click();
     const steps = page.getByRole('button', { name: /^Steps on this route \(\d+\)$/ });
     await expect(steps).toHaveAttribute('aria-expanded', 'false');
@@ -158,6 +178,7 @@ test.describe('curriculum overview modules', () => {
 test.describe('placement quiz', () => {
   test('ends with a starting lesson that loads', async ({ page }) => {
     await page.goto(PLACEMENT_QUIZ_HREF);
+    await waitForShell(page);
     await page.getByRole('button', { name: 'Start the quiz' }).click();
     const count = placementQuestions.length;
     for (let i = 0; i < count; i += 1) {
@@ -169,13 +190,14 @@ test.describe('placement quiz', () => {
     const href = await start.getAttribute('href');
     expect(href).toMatch(/^\/curriculum\/T\d_[^/]+\/[^/]+\/[a-z0-9-]+$/);
     await start.click();
-    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 60_000 });
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   });
 });
 
 test.describe('expert index', () => {
-  test('lists every tier and links each expert topic to a heading that exists', async ({ page }) => {
+  test('lists every tier and resolves a sample of ten expert headings', async ({ page }) => {
+    test.slow(true, 'Build the expert index and load its sampled lessons.');
     await page.goto(EXPERT_INDEX_HREF);
     for (const tier of ['Tier 1: Foundations', 'Tier 2: Intermediate', 'Tier 3: Advanced', 'Tier 4: Expert']) {
       await expect(page.getByRole('heading', { level: 2, name: tier })).toBeVisible();
@@ -183,6 +205,7 @@ test.describe('expert index', () => {
     const anchored = await page
       .locator('a[href*="#expert-"], a[href*="#push-further"]')
       .evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute('href')!))]);
+    expect(anchored.length).toBeGreaterThanOrEqual(10);
     for (const href of anchored.slice(0, 10)) {
       await page.goto(href);
       const id = decodeURIComponent(href.split('#')[1]);
