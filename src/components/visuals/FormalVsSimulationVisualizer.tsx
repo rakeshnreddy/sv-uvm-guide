@@ -112,6 +112,17 @@ function simMarkers(run: SimRun): CycleMarker[] {
 const SEEDS = ["1", "2", "3", "4", "5"] as const;
 type Seed = (typeof SEEDS)[number];
 
+const well =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+const focal =
+  "border-fig-generic shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]";
+const covered =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
+const counterexample =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
+const unreachable =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+
 export default function FormalVsSimulationVisualizer() {
   const [dut, setDut] = useState<DutVariant>("correct");
   const [enabled, setEnabled] = useState<AssumptionId[]>([...CONTRACT_ASSUMPTIONS]);
@@ -137,6 +148,11 @@ export default function FormalVsSimulationVisualizer() {
 
   return (
     <VisualFrame
+      className={cn(
+        "fig-panel grid grid-cols-1 content-between sm:p-3 md:p-3",
+        dut === "correct" && enabled.join() === CONTRACT_ASSUMPTIONS.join() &&
+          "min-h-[1968px] sm:min-h-[1515px] lg:min-h-[1391px] xl:min-h-[1371px] has-[[aria-live]]:min-h-0",
+      )}
       label="Formal vs simulation explorer"
       eyebrow="Experiment"
       title="One property library, two engines"
@@ -148,11 +164,12 @@ export default function FormalVsSimulationVisualizer() {
       fidelity="model"
       assumptions={ASSUMPTIONS_TEXT}
     >
-      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
+      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] sm:grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(23rem,1fr)]">
         <div className="min-w-0 space-y-2">
-          <p className="text-label text-muted-foreground">RTL under test</p>
+          <p className="text-label text-fig-violet-text">RTL under test</p>
           <SegmentedControl
             label="RTL under test"
+            className={cn("rounded-lg px-1", well)}
             value={dut}
             onChange={(v) => {
               setDut(v);
@@ -163,7 +180,7 @@ export default function FormalVsSimulationVisualizer() {
           <CodeTrace label="fifo.sv (occupancy logic)" lines={rtlLines} activeKey={dut === "late_full" ? "full" : undefined} />
         </div>
         <div className="min-w-0 space-y-2">
-          <p className="text-label text-muted-foreground">Shared property library: toggle assumptions</p>
+          <p className="text-label text-fig-amber-text">Shared property library: toggle assumptions</p>
           <CodeTrace
             label="fifo_props.sv"
             lines={propertyLines}
@@ -175,8 +192,8 @@ export default function FormalVsSimulationVisualizer() {
                   aria-label={`${line.key}: ${enabled.includes(line.key as AssumptionId) ? "enabled" : "disabled"}. Toggle assumption`}
                   onClick={() => toggle(line.key as AssumptionId)}
                   className={cn(
-                    "min-h-7 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
-                    enabled.includes(line.key as AssumptionId) ? "border-sky-400 bg-sky-400/20 text-sky-100" : "border-slate-500 text-slate-400 hover:bg-white/10",
+                    "min-h-7 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground",
+                    enabled.includes(line.key as AssumptionId) ? "border-primary bg-primary text-primary-foreground" : "border-code-muted text-code-muted hover:bg-code-foreground/10",
                   )}
                 >
                   {enabled.includes(line.key as AssumptionId) ? "on" : "off"}
@@ -200,9 +217,18 @@ export default function FormalVsSimulationVisualizer() {
               {ASSERTION_IDS.map((id) => {
                 const v = report.assertions[id];
                 return (
-                  <li key={id} className={cn("rounded-lg border p-3 text-sm", v.status === "cex" ? "border-rose-500/50 bg-rose-500/5" : v.vacuous ? "border-amber-500/50 bg-amber-500/5" : "border-emerald-500/40 bg-emerald-500/5")}>
+                  <li
+                    key={id}
+                    data-fig-focus={shownCex === id ? "selected-counterexample" : undefined}
+                    className={cn(
+                      "rounded-lg border px-3 py-2 text-sm",
+                      shownCex === id ? focal : "border-border bg-card",
+                      shownCex === id && counterexample,
+                      v.vacuous && "border-dashed",
+                    )}
+                  >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span aria-hidden className="font-bold">{statusGlyph(v.status, v.vacuous)}</span>
+                      <span aria-hidden className={cn("font-bold", v.status === "cex" ? "text-fig-rose-text" : !v.vacuous && "text-fig-emerald-text")}>{statusGlyph(v.status, v.vacuous)}</span>
                       <code className="font-mono [font-variant-ligatures:none]">{id}</code>
                       <span className="font-semibold">{v.status === "cex" ? `counterexample at edge ${v.failCycle}` : v.vacuous ? "proven (vacuous)" : "proven"}</span>
                       {v.status === "cex" ? (
@@ -210,23 +236,30 @@ export default function FormalVsSimulationVisualizer() {
                           type="button"
                           aria-pressed={shownCex === id}
                           onClick={() => setSelectedCex(id)}
-                          className="ml-auto min-h-8 rounded-md border border-border/70 px-2 text-xs font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="ml-auto min-h-8 rounded-md border border-primary bg-primary px-2 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           Show CEX trace for {id}
                         </button>
                       ) : null}
                     </div>
-                    <p className="mt-1 text-muted-foreground">{v.why}</p>
+                    <p className="mt-1 text-foreground/90">{v.why}</p>
                   </li>
                 );
               })}
-              <li className={cn("rounded-lg border p-3 text-sm", report.covers.c_reach_depth.status === "covered" ? "border-emerald-500/40" : "border-amber-500/50 bg-amber-500/5")}>
+              <li
+                data-fig-focus={shownCex ? undefined : "antecedent-cover"}
+                className={cn(
+                  "rounded-lg border px-3 py-2 text-sm",
+                  shownCex ? "border-border bg-card" : focal,
+                  !shownCex && (report.covers.c_reach_depth.status === "covered" ? covered : unreachable),
+                )}
+              >
                 <span aria-hidden className="mr-2 font-bold">{statusGlyph(report.covers.c_reach_depth.status)}</span>
                 <code className="font-mono [font-variant-ligatures:none]">c_reach_depth</code>{" "}
                 <span className="font-semibold">{report.covers.c_reach_depth.status}</span>
-                <p className="mt-1 text-muted-foreground">{report.covers.c_reach_depth.why}</p>
+                <p className="mt-1 text-foreground/90">{report.covers.c_reach_depth.why}</p>
               </li>
-              <li className="rounded-lg border border-sky-500/40 p-3 text-sm text-muted-foreground">
+              <li className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground">
                 Assumptions ({enabled.length ? enabled.join(", ") : "none"}) only restrict the inputs formal explores. Formal never checks them (IEEE 1800-2023 §16.14.2), so a missing or wrong assumption changes what &quot;proven&quot; means.
               </li>
             </ul>
@@ -269,7 +302,7 @@ export default function FormalVsSimulationVisualizer() {
               >
                 {replay ? (
                   <div className="space-y-2">
-                    <p className={cn("text-sm font-medium", replay.kind === "dut_bug" ? "text-rose-700 dark:text-rose-300" : "text-amber-700 dark:text-amber-300")}>
+                    <p className={cn("text-sm font-medium", replay.kind === "dut_bug" ? "text-fig-rose-text" : "text-muted-foreground")}>
                       Replay verdict: {replay.kind === "dut_bug" ? "✕ real DUT bug" : replay.kind === "spurious" ? "! spurious counterexample" : "no failure"}. {replay.why}
                     </p>
                     <pre className="overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-[12px] leading-5 text-code-foreground [font-variant-ligatures:none]" aria-label="Generated replay sequence">
@@ -284,13 +317,13 @@ export default function FormalVsSimulationVisualizer() {
           <section aria-label="Constrained-random simulation" className="space-y-2">
             <h4 className="text-sm font-semibold text-foreground">Simulation: one constrained-random UVM run ({SIM_CYCLES} edges)</h4>
             <SegmentedControl label="Random seed" value={seed} onChange={setSeed} options={SEEDS.map((s) => ({ value: s, label: `seed ${s}` }))} />
-            <ul className="space-y-1 text-sm" aria-live="polite">
+            <ul className={cn("space-y-1 rounded-lg text-sm", well)} aria-live="polite">
               {ASSERTION_IDS.map((id) => {
                 const fail = sim.firstAssertionFail[id];
                 const matched = sim.cycles.filter((c) => c.assertions[id] !== "vacuous").length;
                 return (
                   <li key={id}>
-                    <span aria-hidden className="mr-1 font-bold">{fail === undefined ? "✓" : "✕"}</span>
+                    <span aria-hidden className={cn("mr-1 font-bold", fail === undefined ? "text-fig-emerald-text" : "text-fig-rose-text")}>{fail === undefined ? "✓" : "✕"}</span>
                     <code className="font-mono [font-variant-ligatures:none]">{id}</code>:{" "}
                     {fail === undefined ? `no failure in ${SIM_CYCLES} edges` : `fails at edge ${fail}`}
                     {id === "p_full_is_correct" ? ` (antecedent matched at ${matched} edge${matched === 1 ? "" : "s"})` : ""}
@@ -303,7 +336,7 @@ export default function FormalVsSimulationVisualizer() {
                 <code className="font-mono">c_reach_depth</code>: {sim.coverHit.c_reach_depth === undefined ? "never hit by this seed" : `hit at edge ${sim.coverHit.c_reach_depth}`}
               </li>
               {Object.entries(sim.firstAssumptionFail).map(([id, edge]) => (
-                <li key={id} className="text-amber-700 dark:text-amber-300">
+                <li key={id} className="text-fig-rose-text">
                   <span aria-hidden className="mr-1 font-bold">!</span>
                   Simulation checks assumptions too: <code className="font-mono">{id}</code> fails at edge {edge}. The legal environment does what this assumption forbids, so formal is over-constrained.
                 </li>
