@@ -13,8 +13,8 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | hand-drawn | 52 | 0 | 139 | 117 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
-| interactive | 109 | 0 | 180 | 76 | 365 |
-| All | 200 | 1084 | 319 | 193 | 1796 |
+| interactive | 109 | 0 | 187 | 69 | 365 |
+| All | 200 | 1084 | 326 | 186 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -77,12 +77,12 @@
 | I-SV-6_Compiler_Directives_and_Generates/index | 0 | 12 | 1 | 0 | finished |
 | I-SV-7_DPI_and_Foreign_Language_Interfaces/index | 2 | 14 | 1 | 3 | open |
 | I-SV-8_Power_Intent_and_UPF/index | 0 | 15 | 1 | 0 | finished |
-| I-SV-9_Why_UVM/index | 4 | 12 | 3 | 5 | open |
-| I-UVM-1A_Components/index | 3 | 5 | 1 | 4 | open |
-| I-UVM-1B_The_UVM_Factory/index | 2 | 7 | 2 | 4 | open |
-| I-UVM-1C_UVM_Phasing/index | 2 | 11 | 4 | 4 | open |
+| I-SV-9_Why_UVM/index | 4 | 12 | 3 | 4 | open |
+| I-UVM-1A_Components/index | 3 | 5 | 1 | 3 | open |
+| I-UVM-1B_The_UVM_Factory/index | 2 | 7 | 2 | 2 | open |
+| I-UVM-1C_UVM_Phasing/index | 2 | 11 | 4 | 3 | open |
 | I-UVM-1D_Reporting_and_Run_Control/index | 2 | 9 | 1 | 3 | open |
-| I-UVM-2A_Component_Roles/index | 3 | 10 | 2 | 4 | open |
+| I-UVM-2A_Component_Roles/index | 3 | 10 | 2 | 3 | open |
 | I-UVM-2B_TLM_Connections/index | 1 | 13 | 6 | 2 | open |
 | I-UVM-2C_Configuration_and_Resources/index | 1 | 8 | 1 | 2 | open |
 | I-UVM-3A_Fundamentals/index | 1 | 8 | 4 | 1 | open |
@@ -95,7 +95,7 @@
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequencer-driver-handshake | 3 | 8 | 1 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer | 1 | 6 | 1 | 2 | open |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences | 1 | 14 | 2 | 3 | open |
-| I-UVM-3C_First_Complete_Testbench/index | 1 | 11 | 5 | 2 | open |
+| I-UVM-3C_First_Complete_Testbench/index | 1 | 11 | 5 | 1 | open |
 | I-UVM-4_UVM_Policy_Classes/index | 2 | 4 | 1 | 3 | open |
 | I-UVM-5_UVM_Container_Classes/index | 1 | 9 | 2 | 2 | open |
 | I-UVM-6_UVM_Recording_Classes/index | 1 | 7 | 1 | 2 | open |
@@ -165,7 +165,6 @@
 | PolymorphismDispatchVisualizer | 3 | 2 |
 | TelemetryEventBusVisualizer | 3 | 3 |
 | UvmPhasingDiagram | 3 | 3 |
-| AnimatedUvmTestbenchDiagram | 2 | 2 |
 | AxiIdOrderingVisualizer | 2 | 2 |
 | BridgeTranslationExplorer | 2 | 2 |
 | CallbackTimingVisualizer | 2 | 1 |
@@ -176,18 +175,13 @@
 | VirtualSequencerExplorer | 2 | 2 |
 | ConstraintSolverVisualizer | 1 | 1 |
 | ExclusiveAccessVisualizer | 1 | 1 |
-| FactoryOverrideExplorerVisualizer | 1 | 1 |
-| FactoryOverrideVisualizer | 1 | 1 |
 | FormalVsSimulationVisualizer | 1 | 1 |
-| InteractiveUvmArchitectureDiagram | 1 | 1 |
 | MethodologyPhaseVisualizer | 1 | 1 |
 | ProtocolAnalogyExplorer | 1 | 1 |
 | PssIntentMapVisualizer | 1 | 1 |
 | TLMPortConnector | 1 | 1 |
 | TlmConnectionBuilderVisualizer | 1 | 1 |
 | TransactionRecordingVisualizer | 1 | 1 |
-| UVMTreeExplorer | 1 | 1 |
 | UvmContainerVisualizer | 1 | 1 |
-| UvmPhaseTimelineVisualizer | 1 | 1 |
 | UvmPolicyVisualizer | 1 | 1 |
 | UvmVirtualSequencerDiagram | 1 | 1 |

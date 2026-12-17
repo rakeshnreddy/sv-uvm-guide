@@ -89,6 +89,13 @@ endtask`;
 // Phase map
 // ---------------------------------------------------------------------------
 
+const well =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))]";
+const lane =
+  "rounded-[14px] border border-border bg-card p-2 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const executing =
+  "border-fig-cyan-text bg-card bg-[linear-gradient(hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_12px_hsl(var(--fig-cyan)/var(--fig-glow))]";
+
 function PhaseChip({ phase, selected, onSelect }: { phase: PhaseDef; selected: boolean; onSelect: (name: string) => void }) {
   const order = phaseOrder(phase);
   return (
@@ -98,9 +105,9 @@ function PhaseChip({ phase, selected, onSelect }: { phase: PhaseDef; selected: b
       aria-label={`${phase.method}: ${isTaskPhase(phase) ? "task" : "function"}, ${ORDER_TEXT[order]}`}
       onClick={() => onSelect(phase.name)}
       className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 border px-2.5 py-1 font-mono text-[12px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [font-variant-ligatures:none]",
-        isTaskPhase(phase) ? "rounded-full border-amber-500/60 bg-amber-500/10" : "rounded-md border-sky-500/50 bg-sky-500/10",
-        selected && "ring-2 ring-cyan-500",
+        "inline-flex min-h-9 items-center gap-1.5 border px-2.5 py-1 xl:max-[1340px]:px-1.5 font-mono text-[12px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [font-variant-ligatures:none]",
+        isTaskPhase(phase) ? "rounded-full" : "rounded-md",
+        selected ? "border-primary bg-primary/[0.06] font-semibold" : "border-border bg-card hover:border-primary hover:bg-muted",
       )}
     >
       <span aria-hidden className="font-sans text-[13px] font-bold">
@@ -116,9 +123,9 @@ function PhaseMap({ selected, onSelect }: { selected: string; onSelect: (name: s
   const run = COMMON_PHASES[4];
   const after = COMMON_PHASES.slice(5);
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-3" role="group" aria-label="UVM phase map">
+    <div className={cn("space-y-3 rounded-2xl border p-3 xl:max-[1340px]:space-y-2", well)} role="group" aria-label="UVM phase map">
       <p className="text-label text-muted-foreground">Common domain · zero-time functions</p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 xl:max-[1340px]:gap-1">
         {before.map((p, i) => (
           <React.Fragment key={p.name}>
             <PhaseChip phase={p} selected={selected === p.name} onSelect={onSelect} />
@@ -126,14 +133,15 @@ function PhaseMap({ selected, onSelect }: { selected: string; onSelect: (name: s
           </React.Fragment>
         ))}
       </div>
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
-        <div className="rounded-lg border border-dashed border-amber-500/60 p-2">
-          <p className="mb-2 text-label text-warning">Lane 1 · common domain</p>
+      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] xl:max-[1340px]:grid-cols-[1fr_360px]">
+        <div className={cn(lane, "flex flex-col items-start")}>
+          <p className="mb-2 text-label text-foreground">Lane 1 · common domain</p>
           <PhaseChip phase={run} selected={selected === run.name} onSelect={onSelect} />
+          <span className="ml-4 mt-2 hidden w-3 flex-1 sm:block rounded-bl-md border-b-2 border-l-2 border-muted-foreground" />
           <p className="mt-2 text-xs text-muted-foreground">One task phase. Ends only after its objections drop and the uvm schedule beside it has ended.</p>
         </div>
-        <div className="rounded-lg border border-dashed border-amber-500/60 p-2">
-          <p className="mb-2 text-label text-warning">
+        <div className={lane}>
+          <p className="mb-2 text-label text-foreground">
             Lane 2 · uvm domain, schedule &quot;uvm_sched&quot; ∥ run_phase
           </p>
           <ol className="flex flex-wrap items-center gap-1.5">
@@ -147,7 +155,7 @@ function PhaseMap({ selected, onSelect }: { selected: string; onSelect: (name: s
         </div>
       </div>
       <p className="text-label text-muted-foreground">Both lanes done → zero-time functions</p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 xl:max-[1340px]:gap-1">
         {after.map((p, i) => (
           <React.Fragment key={p.name}>
             <PhaseChip phase={p} selected={selected === p.name} onSelect={onSelect} />
@@ -168,7 +176,7 @@ function PhaseDetail({ name }: { name: string }) {
   const order = phaseOrder(phase);
   return (
     <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]" aria-live="polite">
-      <dl className="space-y-2 text-sm">
+      <dl className="space-y-2 text-sm xl:max-[1340px]:space-y-1">
         <div>
           <dt className="text-label text-muted-foreground">Phase</dt>
           <dd className="font-mono [font-variant-ligatures:none]">
@@ -241,21 +249,26 @@ function TreeList({ node, prefix, current, done }: { node: ComponentNode; prefix
   return (
     <li>
       <span
+        data-fig-focus={isCurrent ? "executing-call" : undefined}
         aria-current={isCurrent ? "step" : undefined}
         className={cn(
           "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[12px] transition-colors duration-200 motion-reduce:transition-none [font-variant-ligatures:none]",
-          isCurrent ? "border-cyan-500 bg-cyan-500/15 font-semibold" : isDone ? "border-emerald-500/50 bg-emerald-500/10" : "border-border/70",
+          isCurrent
+            ? executing
+            : isDone
+              ? "border-fig-emerald bg-fig-emerald-fill"
+              : "border-border bg-card bg-[linear-gradient(hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_6px_-4px_hsl(var(--fig-obj-shadow))]",
         )}
       >
         <span aria-hidden className="w-3 text-center">
           {isCurrent ? "▶" : isDone ? "✓" : "·"}
         </span>
         {node.name}
-        <span className="text-xs text-muted-foreground">{node.type}</span>
+        <span className="text-xs text-foreground/80">{node.type}</span>
         {isCurrent ? <span className="sr-only"> (executing now)</span> : isDone ? <span className="sr-only"> (done)</span> : null}
       </span>
       {node.children?.length ? (
-        <ul className="ml-4 mt-1 space-y-1 border-l border-border/70 pl-3">
+        <ul className="ml-4 mt-1 space-y-1 border-l border-muted-foreground pl-3 [&>li]:relative [&>li]:before:absolute [&>li]:before:top-3 [&>li]:before:-left-3 [&>li]:before:w-3 [&>li]:before:border-t [&>li]:before:border-muted-foreground">
           {childrenInVisitOrder(node).map((c) => (
             <TreeList key={c.name} node={c} prefix={path} current={current} done={done} />
           ))}
@@ -284,18 +297,18 @@ function CallOrderPlayer({ phaseName }: { phaseName: string }) {
   return (
     <div className="space-y-3">
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
-        <ul className="space-y-1 rounded-xl border border-border bg-card p-3" aria-label={`Component tree during ${order.phase.method}`}>
+        <ul className={cn("space-y-1 rounded-2xl border p-3", well)} aria-label={`Component tree during ${order.phase.method}`}>
           <TreeList node={EXAMPLE_TREE} prefix="" current={call.path} done={done} />
         </ul>
         <ol className="min-w-0 overflow-x-auto rounded-xl bg-code-surface p-3 font-mono text-[12px] leading-6 text-code-foreground [font-variant-ligatures:none]" aria-label="Call log">
           {order.calls.slice(0, index + 1).map((c, i) => (
-            <li key={c.path} className={i === index ? "text-cyan-300" : undefined}>
+            <li key={c.path} className={i === index ? "font-bold text-code-foreground" : "text-code-muted"}>
               {i + 1}. {c.path}.{order.phase.method}()
             </li>
           ))}
         </ol>
       </div>
-      <div aria-live="polite" className="rounded-lg border border-border/60 bg-muted/20 p-3 text-sm">
+      <div aria-live="polite" className="rounded-lg border border-border bg-card p-3 text-sm">
         <p>
           <strong>What: </strong>
           <span className="font-mono [font-variant-ligatures:none]">
@@ -454,45 +467,60 @@ function LaneChart({ result }: { result: RunResult }) {
   const zeroAt = new Map<number, string[]>();
   for (const l of sched) if (l.end === l.start) zeroAt.set(l.start as number, [...(zeroAt.get(l.start as number) ?? []), l.phase]);
   const run = result.lanes.run;
+  const ticks = [...zeroAt.entries()];
+  // Short tasks get a separate label band. Keep nearby zero-time groups
+  // on opposite sides of their ticks, including the pair at 450 and 470 ns.
+  const short = (start: number, end: number) => x(end) - x(start) < 60;
   const label = `run_phase from 0 to ${formatTime(run.end)}. uvm schedule: ${longPhases.map((l) => `${l.phase} ${formatTime(l.start)}–${formatTime(l.end)}`).join(", ") || "every phase ends at once"}. Cleanup at ${formatTime(result.cleanupAt)}.`;
   return (
-    <figure className="rounded-xl border border-border bg-card p-2">
-      <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${LANE_W} 132`} role="img" aria-label={label} className="block h-auto w-full min-w-[300px]">
+    <figure className={cn("rounded-2xl border p-2", well)}>
+      <div data-fig-focus="parallel-lanes" className="overflow-x-auto rounded-lg bg-card shadow-[0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]">
+        <svg viewBox={`0 0 ${LANE_W} 132`} role="img" aria-label={label} className="block h-auto w-full min-w-[560px] tabular-nums">
           <text x={4} y={30} fontSize="11" className="fill-foreground">
             run_phase
           </text>
           <text x={4} y={72} fontSize="11" className="fill-foreground">
             uvm schedule
           </text>
-          <rect x={x(0)} y={18} width={Math.max(3, x(run.end ?? 0) - x(0))} height={18} rx={9} className="fill-amber-500/20 stroke-amber-500" />
-          {longPhases.map((l) => (
-            <g key={l.phase}>
-              <rect x={x(l.start as number)} y={60} width={x(l.end as number) - x(l.start as number)} height={18} rx={9} className="fill-cyan-500/15 stroke-cyan-600" />
-              <text x={(x(l.start as number) + x(l.end as number)) / 2} y={73} fontSize="10" textAnchor="middle" className="fill-foreground">
-                {l.phase}
-              </text>
-            </g>
-          ))}
-          {[...zeroAt.entries()].map(([t, names]) => (
-            <g key={t}>
-              <line x1={x(t)} x2={x(t)} y1={56} y2={82} strokeDasharray="2 2" className="stroke-muted-foreground" />
-              <text x={x(t) + 2} y={92} fontSize="8" className="fill-muted-foreground">
-                {names.length} at once
-              </text>
-            </g>
-          ))}
+          <rect x={x(0)} y={18} width={Math.max(3, x(run.end ?? 0) - x(0))} height={18} rx={9} className="fill-fig-cyan-fill stroke-fig-cyan" strokeWidth={1.5} />
+          {longPhases.map((l) => {
+            const start = x(l.start as number);
+            const end = x(l.end as number);
+            const mid = (start + end) / 2;
+            const above = short(l.start as number, l.end as number);
+            return (
+              <g key={l.phase}>
+                <rect x={start} y={60} width={end - start} height={18} rx={4} className="fill-card stroke-muted-foreground" />
+                {above ? <line x1={mid} x2={mid} y1={54} y2={60} className="stroke-muted-foreground" /> : null}
+                <text x={above ? Math.min(mid, x(run.end ?? 0) - 34) : mid} y={above ? 51 : 73} fontSize="11" textAnchor="middle" className="fill-foreground">
+                  {l.phase}
+                </text>
+              </g>
+            );
+          })}
+          {ticks.map(([t, names], i) => {
+            const next = ticks[i + 1];
+            const left = t === 0 || (next && short(t, next[0]));
+            return (
+              <g key={t}>
+                <line x1={x(t)} x2={x(t)} y1={56} y2={82} strokeDasharray="2 2" className="stroke-muted-foreground" />
+                <text x={x(t) + (left ? -3 : 3)} y={95} fontSize="11" textAnchor={left ? "end" : "start"} className="fill-foreground">
+                  {names.length} at once
+                </text>
+              </g>
+            );
+          })}
           {result.cleanupAt !== null ? (
             <g>
-              <line x1={x(result.cleanupAt)} x2={x(result.cleanupAt)} y1={10} y2={100} strokeDasharray="4 3" className="stroke-foreground" />
-              <text x={Math.min(x(result.cleanupAt) + 3, LANE_W - 90)} y={12} fontSize="9" className="fill-foreground">
+              <line x1={x(result.cleanupAt)} x2={x(result.cleanupAt)} y1={16} y2={100} strokeDasharray="4 3" className="stroke-foreground" />
+              <text x={Math.min(x(result.cleanupAt) + 3, LANE_W - 90)} y={12} fontSize="11" className="fill-foreground">
                 ■ extract…final
               </text>
             </g>
           ) : null}
-          <line x1={LANE_L} x2={LANE_W - LANE_R} y1={104} y2={104} className="stroke-border" />
+          <line x1={LANE_L} x2={LANE_W - LANE_R} y1={104} y2={104} className="stroke-muted-foreground" />
           {timeTicks(max, 4).map((t) => (
-            <text key={t} x={x(t)} y={118} fontSize="9" textAnchor="middle" className="fill-muted-foreground">
+            <text key={t} x={x(t)} y={121} fontSize="11" textAnchor="middle" className="fill-muted-foreground">
               {formatTime(t)}
             </text>
           ))}
@@ -525,7 +553,7 @@ function RuntimeMode() {
         <div className="space-y-3">
           <LaneChart result={result} />
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[300px] text-left text-xs">
+            <table className="w-full min-w-[300px] bg-card text-left text-xs tabular-nums">
               <caption className="sr-only">Start and end of each run-time phase</caption>
               <thead>
                 <tr className="text-muted-foreground">
@@ -537,7 +565,7 @@ function RuntimeMode() {
               </thead>
               <tbody className="font-mono [font-variant-ligatures:none]">
                 {rows.map((l) => (
-                  <tr key={l.phase} className={cn("border-t border-border/50", l.end !== null && l.start !== null && l.end > l.start && "bg-cyan-500/5")}>
+                  <tr key={l.phase} className={cn("border-t border-border", l.end !== null && l.start !== null && l.end > l.start && "bg-muted")}>
                     <td className="py-1 pr-2">{l.phase}_phase</td>
                     <td className="py-1 pr-2">{formatTime(l.start)}</td>
                     <td className="py-1 pr-2">{formatTime(l.end)}</td>
@@ -547,7 +575,7 @@ function RuntimeMode() {
                     </td>
                   </tr>
                 ))}
-                <tr className="border-t border-border/50">
+                <tr className="border-t border-border">
                   <td className="py-1 pr-2">extract … final</td>
                   <td className="py-1 pr-2">{formatTime(result.cleanupAt)}</td>
                   <td className="py-1 pr-2">{formatTime(result.cleanupAt)}</td>
@@ -571,6 +599,7 @@ export function UvmPhaseTimelineVisualizer() {
   const [mode, setMode] = useState<Mode>("order");
   return (
     <VisualFrame
+      className="fig-panel md:max-[780px]:px-[22px] xl:max-[1340px]:space-y-2 xl:max-[1340px]:py-4"
       label="UVM phase map and timeline"
       eyebrow="Mental picture · experiment"
       title="One map of UVM phasing"

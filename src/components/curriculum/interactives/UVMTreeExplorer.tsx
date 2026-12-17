@@ -44,28 +44,42 @@ const PHASE_INFO: Record<TreePhase, { method: string; order: PhaseOrder; rule: s
   },
 };
 
-function NumberedTree({ node, prefix, numbers, parallel }: { node: ComponentNode; prefix: string; numbers: Map<string, number>; parallel: boolean }) {
+const treeWell =
+  "rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-3 shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+const raisedAgent =
+  "border-fig-amber-text bg-card bg-[linear-gradient(hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow)),0_0_14px_-3px_hsl(var(--fig-amber)/var(--fig-glow))]";
+
+function NumberedTree({ node, prefix, numbers, phase }: { node: ComponentNode; prefix: string; numbers: Map<string, number>; phase: TreePhase }) {
   const path = prefix ? `${prefix}.${node.name}` : node.name;
   const n = numbers.get(path);
+  const parallel = phase === "run";
+  // Build asks which sibling is visited first. Connect asks when their parent runs.
+  const focal = phase === "build" ? node.name === "agt" : phase === "connect" && node.name === "env";
   return (
-    <li>
-      <span className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-card px-2 py-0.5 font-mono text-[12px] text-foreground [font-variant-ligatures:none]">
+    <li className="relative">
+      <span
+        data-fig-focus={focal ? node.name : undefined}
+        className={cn(
+          "inline-flex w-full items-center gap-1.5 rounded-[14px] border px-2 py-0.5 font-mono text-[12px] font-semibold text-fig-amber-text [font-variant-ligatures:none]",
+          focal ? raisedAgent : "border-border bg-card bg-[linear-gradient(hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_6px_-4px_hsl(var(--fig-obj-shadow))]",
+        )}
+      >
         <span
           className={cn(
             "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-sans text-xs font-bold",
-            parallel ? "bg-amber-500/20 text-amber-900 dark:text-amber-100" : "bg-cyan-500/20 text-cyan-900 dark:text-cyan-100",
+            focal ? "bg-foreground text-card" : "bg-fig-amber-fill text-foreground",
           )}
           aria-label={parallel ? "runs in parallel" : `call ${n}`}
         >
           {parallel ? "∥" : n}
         </span>
         {node.name}
-        <span className="text-xs text-muted-foreground">{node.type}</span>
+        <span className="ml-auto text-xs font-normal text-foreground/80">{node.type}</span>
       </span>
       {node.children?.length ? (
-        <ul className="ml-4 mt-1 space-y-1 border-l border-border/70 pl-3">
+        <ul className="ml-3 mt-1 space-y-1 pl-2.5 [&>li]:before:absolute [&>li]:before:-left-2.5 [&>li]:before:-top-1 [&>li]:before:bottom-0 [&>li]:before:border-l-2 [&>li]:before:border-muted-foreground [&>li:last-child]:before:bottom-auto [&>li:last-child]:before:h-[18px] [&>li]:after:absolute [&>li]:after:-left-2.5 [&>li]:after:top-3 [&>li]:after:w-2 [&>li]:after:border-t-2 [&>li]:after:border-muted-foreground">
           {childrenInVisitOrder(node).map((c) => (
-            <NumberedTree key={c.name} node={c} prefix={path} numbers={numbers} parallel={parallel} />
+            <NumberedTree key={c.name} node={c} prefix={path} numbers={numbers} phase={phase} />
           ))}
         </ul>
       ) : null}
@@ -93,19 +107,19 @@ function PhaseOrderPicture() {
         ]}
       />
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
-        <div className="rounded-xl border border-border bg-card p-3">
+        <div className={treeWell}>
           <p className="mb-2 font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">uvm_root (traversal root)</p>
           <ul className="space-y-1" aria-label={`Component tree numbered in ${info.method} call order`}>
-            <NumberedTree node={EXAMPLE_TREE} prefix="" numbers={numbers} parallel={parallel} />
+            <NumberedTree node={EXAMPLE_TREE} prefix="" numbers={numbers} phase={phase} />
           </ul>
         </div>
-        <div className="space-y-2 text-sm" aria-live="polite">
+        <div className="space-y-2 text-sm sm:text-[13px] sm:leading-5" aria-live="polite">
           <p>
             <strong>Rule: </strong>
             {info.rule}
           </p>
           {parallel ? null : (
-            <ol className="list-decimal space-y-0.5 pl-5 font-mono text-[12px] [font-variant-ligatures:none]">
+            <ol className="list-decimal space-y-0.5 rounded-lg bg-code-surface py-[7px] pl-7 font-mono text-[12px] leading-[18px] text-code-foreground marker:text-code-muted [font-variant-ligatures:none]">
               {order.calls.map((c) => (
                 <li key={c.path}>{c.path.replace(/^uvm_test_top\.?/, "") || "uvm_test_top"}</li>
               ))}
@@ -199,7 +213,7 @@ function SuperBuildExperiment() {
               type="button"
               onClick={() => setCallsSuper((v) => !v)}
               aria-label={callsSuper ? "Remove the super.build_phase call" : "Restore the super.build_phase call"}
-              className="min-h-7 rounded-md border border-cyan-400/50 bg-cyan-400/10 px-2 py-0.5 font-mono text-xs text-cyan-100 hover:bg-cyan-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 [font-variant-ligatures:none]"
+              className="min-h-7 rounded-md border border-primary bg-primary px-2 py-0.5 font-mono text-xs text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground [font-variant-ligatures:none]"
             >
               {callsSuper ? "remove super" : "restore super"}
             </button>
@@ -212,13 +226,13 @@ function SuperBuildExperiment() {
         resetKey={String(callsSuper)}
       >
         <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]" aria-live="polite">
-          <div className="rounded-xl border border-border bg-card p-3 text-sm">
-            <p className="mb-2 font-mono text-[12px] [font-variant-ligatures:none]">uvm_test_top.env.agt</p>
+          <div data-fig-focus="agent-children" className={cn("self-start rounded-xl border p-3 text-sm", raisedAgent)}>
+            <p className="mb-2 font-mono text-[12px] font-bold text-fig-amber-text [font-variant-ligatures:none]">uvm_test_top.env.agt</p>
             <ul className="space-y-1 font-mono text-[12px] [font-variant-ligatures:none]">
               {["mon", "drv", "sqr"].map((c) => {
                 const built = outcome.children.includes(c);
                 return (
-                  <li key={c} className={built ? "text-foreground" : "text-muted-foreground line-through"}>
+                  <li key={c} className={built ? "text-foreground" : "text-foreground/80 line-through"}>
                     {built ? "✓" : "✕"} {c} {built ? "(built; its own build_phase still runs)" : "(not built)"}
                   </li>
                 );
@@ -259,6 +273,7 @@ export default function UVMTreeExplorer() {
   const [section, setSection] = useState<Section>("order");
   return (
     <VisualFrame
+      className="fig-panel xl:max-[1320px]:px-2"
       label="UVM component tree explorer"
       eyebrow="Mental picture · experiment"
       title="The component tree, phase order, and what super.build_phase really does"

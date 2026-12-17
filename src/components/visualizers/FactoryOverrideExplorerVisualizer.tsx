@@ -178,10 +178,10 @@ export function toCodeLines(lines: SourceLine[]): CodeTraceLine[] {
 }
 
 const severityStyle: Record<FactoryMessage["severity"], string> = {
-  INFO: "border-slate-400/60 text-slate-700 dark:text-slate-200",
-  WARNING: "border-amber-500/70 text-amber-800 dark:text-amber-200",
-  ERROR: "border-rose-500/70 text-rose-700 dark:text-rose-200",
-  FATAL: "border-rose-600 bg-rose-500/15 text-rose-800 dark:text-rose-100",
+  INFO: "border-code-border text-code-muted",
+  WARNING: "border-code-muted text-code-foreground",
+  ERROR: "border-fig-rose text-code-foreground",
+  FATAL: "border-fig-rose text-code-foreground font-semibold",
 };
 
 export function FactoryMessages({ messages }: { messages: FactoryMessage[] }) {
@@ -189,7 +189,7 @@ export function FactoryMessages({ messages }: { messages: FactoryMessage[] }) {
   return (
     <ul className="space-y-1" aria-label="UVM messages">
       {messages.map((m, i) => (
-        <li key={`${m.id}-${i}`} className={cn("rounded-md border px-2 py-1 font-mono text-xs [font-variant-ligatures:none]", severityStyle[m.severity])}>
+        <li key={`${m.id}-${i}`} className={cn("rounded-md border bg-code-surface px-2 py-1 font-mono text-xs [font-variant-ligatures:none]", severityStyle[m.severity])}>
           <span className="font-bold">
             {m.severity === "FATAL" || m.severity === "ERROR" ? "✕ " : m.severity === "WARNING" ? "⚠ " : "ℹ "}UVM_{m.severity} [{m.id}]
           </span>{" "}
@@ -211,18 +211,40 @@ export function LookupLog({ program, node }: { program: FactoryProgram; node: No
   );
 }
 
+const matchBadge = "border-fig-amber bg-card text-fig-amber-text";
+/** A match badge on a row other than the prediction target rests at 40% (S3). */
+const restingBadge = "border-border bg-card text-muted-foreground";
+
+/** Line-break chances after "::" and after an opening "(" (<wbr> adds no text), so a call never splits mid-identifier. */
+function breakAtPunctuation(source: string): React.ReactNode[] {
+  return source.split(/(?<=::|\((?!\)))/).map((part, i) => (
+    <React.Fragment key={i}>
+      {i > 0 ? <wbr /> : null}
+      {part}
+    </React.Fragment>
+  ));
+}
+const well =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))]";
+const targetRow =
+  "bg-[linear-gradient(hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+const targetRim =
+  "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_0_0_1.5px_hsl(var(--foreground)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow)),0_0_12px_hsl(var(--fig-cyan)/var(--fig-glow))]";
+const restingRow =
+  "bg-[linear-gradient(hsl(var(--fig-amber-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-amber-body)/calc(var(--fig-obj-bottom)*0.4)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-5px_hsl(var(--fig-obj-shadow))]";
+
 function badgeFor(program: FactoryProgram, node: NodeResult): { text: string; className: string } {
-  if (node.status === "not-built") return { text: "— not built", className: "border-dashed border-slate-400/70 text-muted-foreground" };
-  if (node.status === "fatal") return { text: "✕ FCTTYP", className: "border-rose-500 bg-rose-500/15 text-rose-800 dark:text-rose-100" };
-  if (node.construct === "new") return { text: "new() · factory bypassed", className: "border-amber-500/70 bg-amber-500/10 text-amber-900 dark:text-amber-100" };
+  if (node.status === "not-built") return { text: "— not built", className: "border-dashed border-muted-foreground bg-card text-muted-foreground" };
+  if (node.status === "fatal") return { text: "✕ FCTTYP", className: "border-fig-rose bg-fig-rose-fill text-fig-rose-text" };
+  if (node.construct === "new") return { text: "new() · factory bypassed", className: "border-dashed border-muted-foreground bg-card text-foreground" };
   const hops = node.lookup?.hops.filter((h) => h.chosen && h.chosen.override !== h.requested) ?? [];
-  if (hops.length === 0) return { text: "= no override", className: "border-slate-400/60 text-muted-foreground" };
+  if (hops.length === 0) return { text: "= no override", className: "border-border bg-card text-muted-foreground" };
   const label = (callId?: string) => `#${program.overrides.findIndex((o) => o.id === callId) + 1}`;
-  if (hops.length > 1) return { text: `⛓ chain ${hops.map((h) => label(h.chosen?.callId)).join("→")}`, className: "border-violet-500/70 bg-violet-500/10 text-violet-900 dark:text-violet-100" };
+  if (hops.length > 1) return { text: `⛓ chain ${hops.map((h) => label(h.chosen?.callId)).join("→")}`, className: matchBadge };
   const h = hops[0];
   return h.via === "inst"
-    ? { text: `◎ INST ${label(h.chosen?.callId)}`, className: "border-cyan-500/70 bg-cyan-500/10 text-cyan-900 dark:text-cyan-100" }
-    : { text: `▣ TYPE ${label(h.chosen?.callId)}`, className: "border-indigo-500/70 bg-indigo-500/10 text-indigo-900 dark:text-indigo-100" };
+    ? { text: `◎ INST ${label(h.chosen?.callId)}`, className: matchBadge }
+    : { text: `▣ TYPE ${label(h.chosen?.callId)}`, className: matchBadge };
 }
 
 /** Component hierarchy with requested types; resolved types and badges appear once revealed. */
@@ -240,28 +262,32 @@ export function FactoryTree({
   onSelect?: (path: string) => void;
 }) {
   const rows = run.nodes;
+  // Continue each ancestor's rail only as far as its final direct child.
+  const lastChild = new Map(rows.map((node, index) => [node.path.slice(0, node.path.lastIndexOf(".")), index]));
   return (
-    <div className="rounded-xl border border-border bg-card p-3">
+    <div className={cn("rounded-2xl border p-3", well)}>
       <p className="mb-2 text-label text-muted-foreground">
         Component hierarchy {revealed ? "· built types" : "· requested types (predict first)"}
       </p>
       <ul className="space-y-1 font-mono text-[12px] [font-variant-ligatures:none]" aria-label="Component hierarchy">
         <li className="flex flex-wrap items-center gap-2 text-muted-foreground">
-          <span className="text-foreground">{ROOT}</span> : {program.root.requested} <span className="text-xs">(run_test)</span>
+          <span className="font-bold text-fig-amber-text">{ROOT}</span> : {program.root.requested} <span className="text-xs">(run_test)</span>
         </li>
-        {rows.map((node) => {
-          const depth = node.path.split(".").length - 1;
+        {rows.map((node, index) => {
+          const branch = node.path.split(".").slice(0, -1);
+          const depth = branch.length;
           const selected = node.path === target;
-          const badge = badgeFor(program, node);
+          const matched = badgeFor(program, node);
+          const badge = !selected && matched.className === matchBadge ? { ...matched, className: restingBadge } : matched;
           const outcome = outcomeOf(node);
           const body = (
             <>
-              <span className="text-foreground">{node.name}</span>
-              <span className="text-muted-foreground">: {node.requested}</span>
+              <span className="font-bold text-foreground">{node.name}</span>
+              <span className="text-foreground/80">: {node.requested}</span>
               {revealed ? (
                 <>
                   {outcome !== OUTCOME_NOT_BUILT && outcome !== node.requested ? (
-                    <span className="font-semibold text-foreground">→ {outcome === OUTCOME_FATAL ? node.built : outcome}</span>
+                    <span className={cn("font-bold", outcome === OUTCOME_FATAL ? "text-fig-rose-text" : "text-foreground")}>→ {outcome === OUTCOME_FATAL ? node.built : outcome}</span>
                   ) : null}
                   <span className={cn("rounded border px-1.5 text-xs font-semibold", badge.className)}>{badge.text}</span>
                 </>
@@ -274,27 +300,46 @@ export function FactoryTree({
             </>
           );
           return (
-            <li key={node.path} style={{ paddingLeft: `${depth * 14}px` }} className="border-l border-border/60">
-              {onSelect ? (
-                <button
-                  type="button"
-                  aria-pressed={selected}
-                  aria-label={`${node.path}, requested ${node.requested}${revealed ? `, built ${outcomeLabel(outcome)}` : ""}${selected ? ", prediction target" : ""}`}
-                  onClick={() => onSelect(node.path)}
-                  className={cn(
-                    "ml-1 flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-2 py-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                    selected ? "border-amber-500 bg-amber-500/10" : "border-transparent hover:bg-muted",
-                  )}
-                >
-                  {selected ? <span aria-hidden>▶</span> : null}
-                  {body}
-                </button>
-              ) : (
-                <div className={cn("ml-1 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-2 py-1", selected ? "border-amber-500 bg-amber-500/10" : "border-transparent")}>
-                  {selected ? <span aria-hidden>▶</span> : null}
-                  {body}
-                </div>
-              )}
+            <li key={node.path} style={{ paddingLeft: `${depth * 14}px` }} className="relative border-l border-transparent">
+              {branch.map((_, level) => {
+                const parent = branch.slice(0, level + 1).join(".");
+                return index < (lastChild.get(parent) ?? index) ? (
+                  <span key={parent} className="absolute -top-1 bottom-0 border-l border-muted-foreground" style={{ left: level * 14 + 6 }} />
+                ) : null;
+              })}
+              <span className="absolute -top-1 bottom-1/2 w-3 rounded-bl-md border-b border-l border-muted-foreground" style={{ left: depth * 14 - 8 }} />
+              <div
+                data-fig-focus={selected ? "prediction-target" : undefined}
+                className={cn(
+                  "relative ml-1 grid rounded-md bg-card",
+                  selected && targetRow,
+                  !onSelect && (selected ? targetRim : restingRow),
+                )}
+              >
+                {onSelect && selected ? (
+                  <span className={cn("pointer-events-none absolute -inset-px rounded-[7px] border border-fig-cyan-text", targetRim)} />
+                ) : null}
+                {onSelect ? (
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={`${node.path}, requested ${node.requested}${revealed ? `, built ${outcomeLabel(outcome)}` : ""}${selected ? ", prediction target" : ""}`}
+                    onClick={() => onSelect(node.path)}
+                    className={cn(
+                      "flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-2 py-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                      selected ? "border-primary bg-primary/[0.06]" : "border-border bg-card hover:border-primary hover:bg-muted",
+                    )}
+                  >
+                    {selected ? <span aria-hidden>▶</span> : null}
+                    {body}
+                  </button>
+                ) : (
+                  <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-2 py-1", selected ? "border-fig-cyan-text" : "border-border")}>
+                    {selected ? <span aria-hidden>▶</span> : null}
+                    {body}
+                  </div>
+                )}
+              </div>
             </li>
           );
         })}
@@ -322,7 +367,7 @@ export function factoryOptions(program: FactoryProgram, run: FactoryRun, target:
 const selectClass =
   "h-9 min-w-0 rounded-md border border-border bg-background px-2 font-mono text-xs text-foreground [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const smallButton =
-  "inline-flex h-10 min-w-10 items-center justify-center rounded-md border border-border/70 px-2 text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-10 min-w-10 items-center justify-center rounded-md border border-border bg-card px-2 text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
 
 function AddOverrideForm({ onAdd, disabled }: { onAdd: (o: OvInput) => void; disabled: boolean }) {
   const id = useId();
@@ -334,7 +379,7 @@ function AddOverrideForm({ onAdd, disabled }: { onAdd: (o: OvInput) => void; dis
   const [replace, setReplace] = useState(true);
   const [placement, setPlacement] = useState<Placement>("test-build-before");
   return (
-    <details className="rounded-lg border border-border/70 bg-background/40 p-3">
+    <details className="rounded-lg border border-border bg-card p-3">
       <summary className="cursor-pointer text-sm font-medium text-foreground">Add an override</summary>
       <div className="mt-3 space-y-3 text-xs">
         <SegmentedControl
@@ -381,13 +426,13 @@ function AddOverrideForm({ onAdd, disabled }: { onAdd: (o: OvInput) => void; dis
               <input id={`${id}-path`} className={cn(selectClass, "w-full")} value={pathArg} onChange={(e) => setPathArg(e.target.value)} spellCheck={false} />
             </label>
             <label className="flex min-h-10 items-center gap-2 text-foreground">
-              <input type="checkbox" checked={withThis} onChange={(e) => setWithThis(e.target.checked)} />
+              <input type="checkbox" className="accent-primary" checked={withThis} onChange={(e) => setWithThis(e.target.checked)} />
               pass <code className="font-mono">this</code> as parent
             </label>
           </div>
         ) : (
           <label className="flex min-h-10 items-center gap-2 text-foreground">
-            <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
+            <input type="checkbox" className="accent-primary" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
             replace = {replace ? "1 (default)" : "0"}
           </label>
         )}
@@ -395,7 +440,7 @@ function AddOverrideForm({ onAdd, disabled }: { onAdd: (o: OvInput) => void; dis
           type="button"
           disabled={disabled}
           onClick={() => onAdd(kind === "type" ? typeOv(original, override, placement, replace) : instOv(original, override, pathArg, withThis, placement))}
-          className="inline-flex h-9 items-center rounded-lg bg-cyan-700 px-3 text-xs font-semibold text-white hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+          className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
         >
           Add override{disabled ? " (limit 6)" : ""}
         </button>
@@ -426,10 +471,10 @@ function OverrideList({
       {overrides.map((o, i) => {
         const effect = effects[o.id];
         return (
-          <li key={o.id} className="rounded-lg border border-border/70 bg-background/60 p-2">
-            <div className="flex flex-wrap items-start gap-2">
-              <span className="rounded bg-muted px-1.5 font-mono text-xs font-bold">#{i + 1}</span>
-              <code className="min-w-0 flex-1 break-all font-mono text-xs text-foreground [font-variant-ligatures:none]">{overrideToSource(o)}</code>
+          <li key={o.id} className={cn("rounded-xl border px-2 pb-2 pt-1", well)}>
+            <div className="flex flex-wrap items-start gap-2 rounded-md bg-code-surface py-0.5 text-code-foreground shadow-[0_0_0_2px_hsl(var(--code-surface))]">
+              <span className="rounded bg-code-surface px-1.5 font-mono text-xs font-bold text-code-foreground ring-1 ring-inset ring-code-muted">#{i + 1}</span>
+              <code className="min-w-0 flex-1 font-mono text-xs text-code-foreground [font-variant-ligatures:none] [overflow-wrap:anywhere]">{breakAtPunctuation(overrideToSource(o))}</code>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {o.kind === "inst" ? (
@@ -441,7 +486,7 @@ function OverrideList({
                   replace={o.replace ? "1" : "0"}
                 </button>
               )}
-              {effect && effect !== "added" ? <span className="font-semibold text-amber-700 dark:text-amber-300">⚠ {effect.replace("-", " ")}</span> : null}
+              {effect && effect !== "added" ? <span className="font-semibold text-foreground">⚠ {effect.replace("-", " ")}</span> : null}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <label htmlFor={`${id}-p${i}`} className="sr-only">
@@ -504,6 +549,7 @@ export function FactoryOverrideExplorerVisualizer() {
 
   return (
     <VisualFrame
+      className="fig-panel xl:max-[1310px]:py-8"
       label="UVM factory override explorer"
       eyebrow="Experiment · factory"
       title="Factory Override Explorer"
@@ -520,7 +566,7 @@ export function FactoryOverrideExplorerVisualizer() {
       <div className="space-y-2 text-sm">
         <p className="text-foreground">{preset.summary}</p>
         {preset.debug ? (
-          <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-rose-500/40 bg-rose-500/[0.05] p-3">
+          <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border bg-card p-3">
             <HintLadder hints={preset.debug.hints} resetKey={preset.id} className="min-w-0 flex-1" />
             {revealed ? (
               <button
@@ -529,7 +575,7 @@ export function FactoryOverrideExplorerVisualizer() {
                   setOverrides(withIds(preset.debug?.fix ?? []));
                   if (preset.debug?.fixConstruct) setConstruct(preset.debug.fixConstruct);
                 }}
-                className="inline-flex min-h-10 items-center rounded-lg border border-emerald-600/60 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-emerald-200"
+                className="inline-flex min-h-10 items-center rounded-lg border border-primary bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Apply the fix: {preset.debug.fixLabel}
               </button>
@@ -540,7 +586,7 @@ export function FactoryOverrideExplorerVisualizer() {
         ) : null}
       </div>
 
-      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
+      <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
         <div className="min-w-0 space-y-3">
           <p className="text-label text-muted-foreground">Override calls, in code order</p>
           <OverrideList
@@ -559,7 +605,7 @@ export function FactoryOverrideExplorerVisualizer() {
           />
           <AddOverrideForm disabled={overrides.length >= 6} onAdd={(o) => update((list) => [...list, ...withIds([o])])} />
           <label className="flex min-h-10 items-center gap-2 text-sm text-foreground">
-            <input type="checkbox" checked={construct === "new"} onChange={(e) => setConstruct(e.target.checked ? "new" : "create")} />
+            <input type="checkbox" className="accent-primary" checked={construct === "new"} onChange={(e) => setConstruct(e.target.checked ? "new" : "create")} />
             my_agent builds <code className="font-mono">drv</code> with <code className="font-mono">new()</code>
           </label>
         </div>
@@ -593,7 +639,7 @@ export function FactoryOverrideExplorerVisualizer() {
               <LookupLog program={program} node={node} />
             </div>
             <FactoryMessages messages={run.messages} />
-            <details className="rounded-lg border border-border/70 p-2 text-sm">
+            <details className="rounded-lg border border-border bg-card p-2 text-sm">
               <summary className="cursor-pointer font-medium text-foreground">uvm_factory::get().print() after the build</summary>
               <pre className="mt-2 overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-xs leading-5 text-code-foreground [font-variant-ligatures:none]">
                 {factoryPrintout(run.state).join("\n")}

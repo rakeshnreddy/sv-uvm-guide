@@ -156,6 +156,7 @@ export default function FactoryOverrideVisualizer() {
 
   return (
     <VisualFrame
+      className="fig-panel xl:max-[1360px]:px-4 xl:max-[1360px]:py-7"
       label="Predict the UVM factory"
       eyebrow="Predict, then check"
       title="Which class does create() build?"
@@ -172,13 +173,13 @@ export default function FactoryOverrideVisualizer() {
           setFlipped(false);
         }}
       />
-      <p className="text-sm text-foreground">
+      <p className="rounded-md bg-card px-2 py-0.5 text-sm text-foreground shadow-[inset_0_2px_4px_-3px_hsl(var(--fig-obj-shadow))]">
         {scenario.story}
-        {flipped ? <strong className="ml-1 text-amber-800 dark:text-amber-200">Changed: {scenario.flip.label}.</strong> : null}
+        {flipped ? <strong className="ml-1 text-fig-cyan-text">Changed: {scenario.flip.label}.</strong> : null}
       </p>
 
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
-        <CodeTrace label="my_test" lines={toCodeLines(testSource(program))} activeKey={decidingCall} className="min-w-0" />
+      <div className="grid items-start gap-3 xl:max-[1360px]:grid-cols-[minmax(0,1fr)_320px] grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
+        <CodeTrace label="my_test" lines={toCodeLines(testSource(program))} activeKey={decidingCall} className="min-w-0 shadow-[0_4px_8px_-4px_hsl(var(--fig-obj-shadow))]" />
         <div className="min-w-0 space-y-3">
           {scenario.show === "agent" ? (
             <CodeTrace label="my_agent (agt0 and agt1)" lines={toCodeLines(builderSource("my_agent", agentChildren))} activeKey={revealed ? "create-drv" : undefined} />
@@ -189,38 +190,40 @@ export default function FactoryOverrideVisualizer() {
         </div>
       </div>
 
-      <PredictionPrompt
-        question={
-          <>
-            What does create() build for <code className="font-mono text-[13px] [font-variant-ligatures:none]">{variant.target}</code>?
-          </>
-        }
-        options={options}
-        resetKey={key}
-      >
-        {node ? (
-          <div className="space-y-3">
-            <RevealSignal id={key} onReveal={onReveal} />
-            <p aria-live="polite" className="text-sm text-foreground">
-              <strong>
-                Builds {outcomeOf(node) === OUTCOME_FATAL ? "nothing: UVM_FATAL [FCTTYP]" : outcomeOf(node)}.
-              </strong>{" "}
-              {explainNode(program, run, variant.target)}
-            </p>
-            <LookupLog program={program} node={node} />
-            <FactoryMessages messages={run.messages.filter((m) => m.severity !== "INFO" || m.id === "TPREGD" || m.id === "TPREGR")} />
-            <button
-              type="button"
-              onClick={() => setFlipped((f) => !f)}
-              className="inline-flex min-h-10 items-center rounded-lg border border-amber-500/70 bg-amber-500/10 px-3 text-sm font-semibold text-foreground hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {flipped ? "Undo the change" : `Change one thing: ${scenario.flip.label}`} → predict again
-            </button>
-          </div>
-        ) : null}
-      </PredictionPrompt>
+      <div className="grid min-w-0 grid-cols-1 items-start gap-3 xl:max-[1360px]:grid-cols-2 xl:max-[1360px]:gap-3">
+        <PredictionPrompt
+          question={
+            <>
+              What does create() build for <code className="font-mono text-[13px] [font-variant-ligatures:none]">{variant.target}</code>?
+            </>
+          }
+          options={options}
+          resetKey={key}
+        >
+          {node ? (
+            <div className="space-y-3">
+              <RevealSignal id={key} onReveal={onReveal} />
+              <p aria-live="polite" className="text-sm text-foreground">
+                <strong className={outcomeOf(node) === OUTCOME_FATAL ? "text-fig-rose-text" : "text-foreground"}>
+                  Builds {outcomeOf(node) === OUTCOME_FATAL ? "nothing: UVM_FATAL [FCTTYP]" : outcomeOf(node)}.
+                </strong>{" "}
+                {explainNode(program, run, variant.target)}
+              </p>
+              <LookupLog program={program} node={node} />
+              <FactoryMessages messages={run.messages.filter((m) => m.severity !== "INFO" || m.id === "TPREGD" || m.id === "TPREGR")} />
+              <button
+                type="button"
+                onClick={() => setFlipped((f) => !f)}
+                className="inline-flex min-h-10 items-center rounded-lg border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {flipped ? "Undo the change" : `Change one thing: ${scenario.flip.label}`} → predict again
+              </button>
+            </div>
+          ) : null}
+        </PredictionPrompt>
 
-      <FactoryTree program={program} run={run} revealed={revealed} target={variant.target} />
+        <FactoryTree program={program} run={run} revealed={revealed} target={variant.target} />
+      </div>
     </VisualFrame>
   );
 }
