@@ -3,7 +3,52 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: handoff after checkpoint 48 (2026-12-15, current)
+## Start here: after checkpoints 49 and 50 (2026-12-16, current)
+
+The owner set the line to 90% of the all-models meter for the week ending at the 2026-12-20 05:00 UTC reset, and
+asked for Codex on GPT-6.3-astra beside Opus workers ("maximum progress"). Memory note `codex-astra-lane`.
+
+**Live.** Checkpoint 49 (`1e0ca233`): figures batch 7 in part (`PowerDomainVisualizer`, `BindDirectiveVisualizer`,
+`GenerateElaborationVisualizer`, `RALPredictorVisualizer`, `AmbaFamilyExplorer`, shared `RalRegisterMapVisualizer`;
+9 embeds; I-SV-8, E-PWR-1, I-SV-4C, I-SV-6, B-AMBA-1, A-UVM-4B explicit-vs-implicit finished) with its closing stage
+on the lead's rulings D1 to D7 (`cloud/batch-7.md`); Codex task 4 (`CODEX-TASK-4-2026-12-16.md`) reviewed and
+corrected: G14 judges own, then shared, then all drawings; `TASKS.md` row 12 done in the repo (the owner marks it),
+seven flashcard answers corrected; check-mdx warns on a focal node in a state; the workflows' token ceiling (counted
+from the run's start) and `args.defer`. Checkpoint 50: 35 Codex-drawn figures in 11 lessons, reviewed by Claude
+(`reports/codex-figures-review-2026-12-16.md`: 3 faults, 10 minors, all fixed on `codex/figures-fix-2026-12-16` and
+checked). Tracker after 50: 257 new look, 255 old look of 1796.
+
+**Parked, on GitHub or local branches.**
+- `figures/batch-7b` (pushed): released. Deferred to the next run: `TemporalLogicExplorer`, `ConfigDbExplorer`,
+  `AxiIdOrderingVisualizer`, `MethodologyPhaseVisualizer` (setup and gate bases done; resume
+  `figures-batch.js` from checkpoint 50 on a new branch, the BEFORE captures under `test-results/design-previews/batch-7`
+  may be pruned; ConfigDbExplorer's revealed state needs a scratch Playwright script).
+- `codex/figures-2026-12-16` (local): Codex round 2, 16 lessons (I-SV-1 parameterized-classes and constructors,
+  I-SV-3B index and closure-workflow, I-SV-4B local-variables and multi-clocking, I-UVM-3B sequencer-driver-handshake,
+  I-SV-2A constraint-blocks, I-SV-5 semaphores, E-AI-1, I-SV-2B solver-debug, advanced-constraints and index,
+  I-SV-3A coverage-options, I-UVM-2B index, I-UVM-3A index) and E-SOC-1 (blocked by a screenshot timeout under load;
+  rerun). Not reviewed: run the same review and fix workflows (scripts in this session's notes are copied into
+  `figure-workflows/` as `codex-review.js` and `codex-fix.js`) and release by lesson file. Stuck: F2D index
+  `figure@2749` (G2 on nine aria-hidden SVGs; a gate question).
+- `figures/interactivecode-2026-12-16` (pushed, cloud session): `InteractiveCode` with sticky scroll off and the
+  Next button filled; 7 embeds in 7 lessons (not all in F4B); G2/G5 flipped between runs in the cloud sandbox (Monaco
+  CDN blocked there). Re-gate locally at normal load before any release.
+- Codex lane state: `~/.claude/projects/<repo>/tools/codex-figures-2026-12-16` (tasks.json, summary.md, dev.sh on
+  3211, watchdog). Worktrees `sv-uvm-guide-cx`, `-cx2`, `-cxfix`, `-b7b`.
+
+**Next, in order.** 1. Review, fix and release Codex round 2 (about 1.5 points for 50 figures). 2. Batch 7's four
+deferred components (about 4 points with closing). 3. `InteractiveCode` re-gate (about 1). 4. Batch 8 (6 to 7).
+5. Codex round 3 from the 23 lessons left in `agy-figures-tasks-2026-12-15.json` that embed no component of a running
+batch (off the Claude meter; review costs about 1 point per 35 figures).
+
+**Measured.** Batch 7 setup stage far over plan (BEFORE captures at max-states 40, about 6 minutes an embed, and a
+setup agent that slept in 10-minute waits: 12.5M tokens); the parts agent 15M cache reads; the draw-to-wrap run 2.0M
+tokens and about 4 points against 6; its closing stage 0.7M and about 1 point against 2; the Codex review 0.57M and
+the fix stage 0.75M, together under 1 point. The InteractiveCode cloud session reported 3.5 to 4.5M tokens. The
+all-models meter went from 65% to 84% over the day; my own main loop (one long session, context near 350k) was the
+largest single cost: keep the lead's turns few and start a fresh session per day.
+
+## Start here (older): handoff after checkpoint 48 (2026-12-15)
 
 The owner asked for a clean stop on 2026-12-15 ("wrap up ... clean handoff so that a new session or a new agent can
 pick up and close the tasks"). Start a new session with `RESUME-PROMPT.md`.

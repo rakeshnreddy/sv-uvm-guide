@@ -8,6 +8,14 @@ itself; the structure stays.
 Current for the week that starts at the reset on 2026-12-20 05:00 UTC (2026-12-19 21:00 Pacific). Written at the
 handoff of 2026-12-15, when the owner asked for a clean stop.
 
+Update of 2026-12-16 (read this first; it overrides the facts below where they differ): checkpoints 49 (`1e0ca233`)
+and 50 (`c554d58d`) are live. Batch 7 is released in part (five components and a shared part; four deferred), Codex
+task 4 is released (G14 own > shared > all, `TASKS.md` row 12 done in the repo, check-mdx warning), and 35 Codex-drawn
+figures in 11 lessons are released after Claude's review. The Codex lane on GPT-6.3-astra is back with the owner's
+word (memory note `codex-astra-lane`); its round 2 (16 lessons) waits on `codex/figures-2026-12-16` for review.
+Tracker: 257 new look, 255 old look of 1796. The order of work is the "Next, in order" list of the first Start here
+block of RESTART.md (it replaces steps a to c below). At the handoff the all-models meter was 84% and Fable 54%.
+
 Facts after checkpoint 48 (2026-12-15):
 - Live: checkpoint 48 (the commit titled 'Checkpoint 48'). It carries six Antigravity backlog fixes (kit transport
   focus, `MailboxSemaphoreGame`, `SubroutineLab`, `RunEndingExplorer` and `SchedulerLoopView`, `TimescaleLab` U1),

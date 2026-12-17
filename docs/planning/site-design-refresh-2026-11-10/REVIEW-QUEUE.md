@@ -7,6 +7,11 @@
 - Working tree · Counts per lesson and per kind: `figure-tracker.md` (200 of 1796 visuals done, 1084 kit-drawn, 210 new look, 302 old look, after checkpoint 46)
 - Lessons finished in this window · 2 (F2B Dynamic Structures, the F2C index)
 
+## Still waiting (after checkpoint 50, 2026-12-16)
+
+- **Released 2026-12-16.** Checkpoint 49: figures batch 7 in part (`cloud/batch-7.md`, rulings D1 to D7; 13 minor findings of its closing review left for a later pass, listed there) and Codex task 4 (`reports/codex-task-4-2026-12-16.md`). Checkpoint 50: 35 Codex figures in 11 lessons (`reports/codex-figures-review-2026-12-16.md`).
+- **Waiting.** Codex round 2 on `codex/figures-2026-12-16` (not reviewed); F2D index `figure@2749` (stuck on G2: nine aria-hidden SVGs); E-SOC-1 (blocked by a screenshot timeout); batch 7's four deferred components; `figures/interactivecode-2026-12-16` (re-gate locally); kit requests from batch 7 (BlockDiagram phone layout, PredictionPrompt option overflow, CycleWaveform labels under 11 px).
+
 ## Still waiting (after checkpoint 48)
 
 - **Figures batch 6 (checkpoints 44 to 46, closed).** Every component is live: `LoopTracer`, `DeferredReportVisualizer`, `SelfCheckBenchLab`, `RunEndingExplorer` with the shared `SchedulerLoopView`, and `TimescaleLab` (20 embeds), with the follow-up rulings U2, U3, U4, U7, U8 and U9 (checkpoint 46; `cloud/batch-6.md`, "The follow-up, carried out"). U1 (scroll `TimescaleLab`'s focal lane into view at phone width, inside its own scroller, never the page), W21 (checkpoint 47 for the prediction step; checkpoint 48 for the kit transport, whose disabled button now hands focus to its scrubber, or to Next after Reset), W22 and W23 are fixed in checkpoint 48 (Antigravity backlog lane, reviewed in Chromium). Also fixed there: the scheduler loop's "Jump to the next time slot" button now hands focus to the loop scrubber. Kit requests from batch 6: `MutationMatrix` (literal colours, no prop to mark a column, faint dashed cells on a plate, W13), the `SegmentedControl` gap, a rose line and a selected-suspect tone in the code-screen token set (W16, C8), and for `ForkJoinVisualizer.tsx` an opaque base for `ProcessLanes` and `ThreadTable` and a lane focal hook.
