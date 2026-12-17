@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { UvmLog } from "@/components/diagrams/AnimatedUvmSequenceDriverHandshakeDiagram";
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
@@ -79,8 +79,18 @@ function envSource(assigned: boolean): CodeTraceLine[] {
 }
 
 function Timeline({ run }: { run: VseqRun }) {
-  const W = 640;
-  const left = 92;
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const phone = window.matchMedia?.("(max-width: 639px)");
+    if (!phone) return;
+    const update = () => setCompact(phone.matches);
+    update();
+    phone.addEventListener("change", update);
+    return () => phone.removeEventListener("change", update);
+  }, []);
+  // Reserve a lane for the two event names, even when both occur at 40 ns.
+  const W = compact ? 300 : 560;
+  const left = compact ? 96 : 112;
   const maxT = Math.max(70, run.endOfTest, run.cfgDoneAt ?? 0);
   const x = (t: number) => left + ((W - left - 14) * t) / maxT;
   const rows: { id: "vseq" | "cfg" | "data"; label: string }[] = [
@@ -88,67 +98,95 @@ function Timeline({ run }: { run: VseqRun }) {
     { id: "cfg", label: "cfg_sqr/drv" },
     { id: "data", label: "data_sqr/drv" },
   ];
-  const rowH = 34;
-  const H = rows.length * rowH + 44;
+  const rowH = 32;
+  const H = 183;
+  const marker = x(run.endOfTest);
+  const firstItem = run.bars.find((bar) => bar.lane === "data");
+  const fault = run.outcome.kind !== "ok";
+  const font = compact ? "text-[11px]" : "text-xs";
   const ticks = Array.from({ length: Math.floor(maxT / 10) + 1 }, (_, i) => i * 10);
   const endLabel = run.outcome.kind === "fatal" ? "UVM_FATAL" : "test ends";
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card p-2">
+    <div className="overflow-x-auto rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))]">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="block h-auto w-full min-w-[300px]"
+        className={cn("mx-auto block h-auto w-full min-w-[300px] max-sm:max-w-[360px]", font)}
         role="img"
         aria-label={`Timeline: ${run.bars.map((b) => `${b.label} from ${b.start} to ${b.end} ns`).join("; ") || "no items driven"}. ${run.outcome.summary}`}
       >
         {rows.map((r, i) => {
-          const y = 8 + i * rowH;
+          const y = 24 + i * rowH;
           return (
             <g key={r.id}>
-              <text x={6} y={y + 20} className="fill-foreground font-mono text-[10.5px] font-semibold">
-                {r.label}
-              </text>
-              <line x1={left} x2={W - 14} y1={y + rowH - 4} y2={y + rowH - 4} className="stroke-border" strokeWidth={0.6} />
+              <rect x={3} y={y} width={W - 6} height={rowH - 2} rx={4} className="fig-well" />
+              <text x={5} y={y + 19} className="fill-foreground font-mono font-semibold">{r.label}</text>
               {r.id === "vseq" ? (
                 run.vseqReturnsAt > 0 ? (
-                  <rect x={x(0)} y={y + 9} width={x(run.vseqReturnsAt) - x(0)} height={14} rx={4} className="fill-amber-500/20 stroke-amber-500" />
+                  <rect x={x(0)} y={y + 10} width={x(run.vseqReturnsAt) - x(0)} height={10} rx={5} className="fill-fig-amber-fill stroke-fig-amber" strokeWidth={1.5} />
                 ) : (
-                  <text x={x(0) + 4} y={y + 20} className="fill-amber-700 text-[10px] dark:fill-amber-300">
+                  <text x={x(0) + 5} y={y + 19} className="fill-foreground">
                     body() returned at 0 ns
                   </text>
                 )
               ) : (
-                run.bars
-                  .filter((b) => b.lane === r.id)
-                  .map((b) => (
-                    <g key={b.label}>
-                      <rect x={x(b.start) + 0.5} y={y + 9} width={Math.max(2, x(b.end) - x(b.start) - 1)} height={14} rx={3} className={r.id === "cfg" ? "fill-violet-500/70" : "fill-cyan-500/70"} />
-                      <text x={(x(b.start) + x(b.end)) / 2} y={y + 19.5} textAnchor="middle" className="fill-slate-950 font-mono text-[9.5px] font-bold">
-                        {b.label}
+                run.bars.filter((bar) => bar.lane === r.id).map((bar) => {
+                  const first = bar === firstItem;
+                  const start = x(bar.start);
+                  const end = x(bar.end);
+                  return (
+                    <g key={bar.label}>
+                      <rect
+                        data-fig-focus={first ? "first-data-item" : undefined}
+                        x={start + 2}
+                        y={y + (first ? 3 : 5)}
+                        width={end - start - 4}
+                        height={first ? 24 : 20}
+                        rx={4}
+                        className={cn(
+                          first
+                            ? "stroke-foreground [filter:drop-shadow(0_2px_2px_hsl(var(--fig-obj-shadow)))]"
+                            : "fill-fig-indigo-fill stroke-fig-indigo",
+                          first && (fault ? "fill-fig-rose-fill" : "fill-fig-emerald-fill"),
+                        )}
+                        strokeWidth={first ? 2.5 : 1.5}
+                      />
+                      <text x={(start + end) / 2} y={y + 19} textAnchor="middle" className="fill-foreground font-mono font-bold">
+                        {bar.label}
                       </text>
                     </g>
-                  ))
+                  );
+                })
               )}
             </g>
           );
         })}
         {run.cfgDoneAt !== undefined ? (
           <g>
-            <line x1={x(run.cfgDoneAt)} x2={x(run.cfgDoneAt)} y1={4} y2={rows.length * rowH + 8} className="stroke-violet-500" strokeDasharray="4 3" />
-            <text x={x(run.cfgDoneAt) + 3} y={rows.length * rowH + 4} className="fill-violet-700 text-[9px] dark:fill-violet-300">
+            <line x1={x(run.cfgDoneAt)} x2={x(run.cfgDoneAt)} y1={86} y2={136} className="stroke-foreground" strokeDasharray="4 3" strokeWidth={1.5} />
+            <text x={x(run.cfgDoneAt) + 4} y={133} className="fill-foreground">
               config done
             </text>
           </g>
         ) : null}
-        <line x1={x(run.endOfTest)} x2={x(run.endOfTest)} y1={4} y2={rows.length * rowH + 8} className="stroke-rose-500" strokeWidth={1.5} />
-        <text x={x(run.endOfTest) + 3} y={14} className="fill-rose-700 text-[9px] font-bold dark:fill-rose-300">
+        <line x1={marker} x2={marker} y1={6} y2={118} className={fault ? "stroke-fig-rose" : "stroke-fig-emerald"} strokeWidth={2} />
+        {!firstItem && (
+          <rect data-fig-focus="stop" x={marker - 4} y={92} width={8} height={22} rx={3} strokeWidth={2} className="fill-fig-rose stroke-foreground" />
+        )}
+        <text
+          x={marker + (marker > W - 84 ? -5 : 5)}
+          textAnchor={marker > W - 84 ? "end" : "start"}
+          y={16}
+          className={cn("font-bold", fault ? "fill-fig-rose-text" : "fill-fig-emerald-text")}
+        >
           {endLabel}
         </text>
         {ticks.map((t) => (
-          <text key={t} x={x(t)} y={rows.length * rowH + 22} textAnchor="middle" className="fill-muted-foreground text-[9px]">
-            {t}
-          </text>
+          <g key={t}>
+            <line x1={x(t)} x2={x(t)} y1={140} y2={145} strokeWidth={1.5} className="stroke-muted-foreground" />
+            <text x={x(t)} y={157} textAnchor="middle" className="fill-muted-foreground font-mono">{t}</text>
+          </g>
         ))}
-        <text x={W - 14} y={H - 4} textAnchor="end" className="fill-muted-foreground text-[9px]">
+        <text x={W - 14} y={H - 6} textAnchor="end" className="fill-muted-foreground">
           t (ns) · C = config item · D = data item
         </text>
       </svg>
@@ -170,6 +208,7 @@ export default function VirtualSequencerExplorer() {
 
   return (
     <VisualFrame
+      className="fig-panel flex min-h-[1780px] flex-col justify-between space-y-2 sm:min-h-[1299px] sm:max-xl:!p-3 lg:min-h-[1251px] xl:!px-2 xl:!py-1 xl:space-y-1.5 xl:min-h-[1227px]"
       label="Virtual sequence dispatch explorer"
       eyebrow="Experiment"
       title="Ordered, fork…join, or join_none?"
@@ -177,19 +216,22 @@ export default function VirtualSequencerExplorer() {
       fidelity="model"
       assumptions={ASSUMPTIONS}
     >
-      <SegmentedControl
-        label="How soc_vseq.body() starts the two sequences"
-        mono
-        options={(Object.keys(DISPATCH_LABEL) as VseqDispatch[]).map((d) => ({ value: d, label: DISPATCH_LABEL[d] }))}
-        value={dispatch}
-        onChange={setDispatch}
-      />
-      <label className="flex min-h-10 items-center gap-2 text-sm">
-        <input type="checkbox" className="size-5 shrink-0 accent-cyan-500" checked={assigned} onChange={(e) => setAssigned(e.target.checked)} />
-        env.connect_phase assigns <code className="font-mono [font-variant-ligatures:none]">vsqr.data_sqr</code>
-      </label>
+      <div className="grid items-center gap-2 rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-1.5 shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))] sm:grid-cols-[auto_minmax(0,1fr)]">
+        <SegmentedControl
+          className="sm:gap-1"
+          label="How soc_vseq.body() starts the two sequences"
+          mono
+          options={(Object.keys(DISPATCH_LABEL) as VseqDispatch[]).map((d) => ({ value: d, label: DISPATCH_LABEL[d] }))}
+          value={dispatch}
+          onChange={setDispatch}
+        />
+        <label className="flex min-h-10 items-center gap-1 text-sm">
+          <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={assigned} onChange={(e) => setAssigned(e.target.checked)} />
+          <span>env.connect_phase assigns <code className="font-mono [font-variant-ligatures:none]">vsqr.data_sqr</code></span>
+        </label>
+      </div>
 
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
+      <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))]">
         <CodeTrace label="soc_vseq" lines={body} className="min-w-0" />
         <CodeTrace label="Wiring and test" lines={envSource(assigned)} activeKey={assigned ? undefined : "assign"} className="min-w-0" />
       </div>
@@ -201,20 +243,20 @@ export default function VirtualSequencerExplorer() {
             className={cn(
               "rounded-lg border px-3 py-2 text-sm font-medium",
               run.outcome.kind === "ok"
-                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-                : "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200",
+                ? "border-fig-emerald bg-card text-fig-emerald-text"
+                : "border-fig-rose bg-card text-fig-rose-text",
             )}
           >
             {run.outcome.kind === "ok" ? "✓ " : "✕ "}
             {run.outcome.summary}
           </p>
           <Timeline run={run} />
-          <ol className="space-y-1 text-sm" aria-label="What happens, in time order">
+          <ol className="space-y-1 rounded-lg bg-code-surface px-1.5 py-2 font-mono text-xs leading-5 text-code-foreground [font-variant-ligatures:none]" aria-label="What happens, in time order">
             {run.events.map((e, i) => (
-              <li key={i} className="flex gap-2">
-                <span className="w-16 shrink-0 font-mono text-xs text-muted-foreground">t = {e.time}</span>
-                <span className="w-12 shrink-0 text-label text-muted-foreground">{e.lane}</span>
-                <span className="min-w-0 text-foreground">{e.what}</span>
+              <li key={i} className="flex gap-1 sm:gap-2">
+                <span className="w-11 shrink-0 text-code-muted">t = {e.time}</span>
+                <span className="w-8 shrink-0 font-semibold text-code-muted">{e.lane}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{e.what}</span>
               </li>
             ))}
           </ol>
