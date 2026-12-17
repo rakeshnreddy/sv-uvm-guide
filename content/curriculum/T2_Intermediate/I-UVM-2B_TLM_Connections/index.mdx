@@ -1046,26 +1046,62 @@ analysis_export.connect(scb.item_imp);`}
   mistake="Writing a promotion backwards, ap.connect(mon.ap), which is legal and silent; and reusing or editing the one object that write() hands to every subscriber."
   inTestbench="Monitors publish through analysis ports. Scoreboards count what they checked, fail when they checked nothing, and report each FIFO's used() in check_phase."
 >
-  <svg viewBox="0 0 340 120" role="img" aria-label="Three boxes in a row joined by two arrows: a port, which calls; an export, which forwards; and an imp, which implements. Each arrow is one connect() call, from the caller toward the implementer, one level at a time." style={{ width: "100%", maxWidth: 360 }} className="text-foreground">
+  <svg viewBox="0 0 340 120" role="img" aria-label="Three boxes in a row joined by two arrows: a port, which calls; an export, which forwards; and an imp, which implements. Each arrow is one connect() call, from the caller toward the implementer, one level at a time." style={{ width: "100%", maxWidth: 360, aspectRatio: "340 / 120", containerType: "inline-size" }} className="mx-auto block h-auto text-foreground">
     <defs>
-      <marker id="iuvm2b-recap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
-      </marker>
+      <linearGradient id="iuvm2b-recap-body" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" />
+        <stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="iuvm2b-recap-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" />
+        <stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="iuvm2b-recap-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="340" height="66">
+        <feGaussianBlur stdDeviation="2.4" />
+      </filter>
+      <filter id="iuvm2b-recap-glow" filterUnits="userSpaceOnUse" x="80" y="8" width="180" height="42">
+        <feGaussianBlur stdDeviation="3.5" />
+      </filter>
     </defs>
-    <rect x="4" y="12" width="96" height="48" rx="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <rect x="122" y="12" width="96" height="48" rx="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <rect x="240" y="12" width="96" height="48" rx="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M100 36 H120" fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#iuvm2b-recap-arrow)" />
-    <path d="M218 36 H238" fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#iuvm2b-recap-arrow)" />
-    <text x="52" y="32" textAnchor="middle" fontSize="12" fontWeight="600" fill="currentColor">■ port</text>
-    <text x="52" y="50" textAnchor="middle" fontSize="10" fill="currentColor">calls</text>
-    <text x="170" y="32" textAnchor="middle" fontSize="12" fontWeight="600" fill="currentColor">○ export</text>
-    <text x="170" y="50" textAnchor="middle" fontSize="10" fill="currentColor">forwards</text>
-    <text x="288" y="32" textAnchor="middle" fontSize="12" fontWeight="600" fill="currentColor">● imp</text>
-    <text x="288" y="50" textAnchor="middle" fontSize="10" fill="currentColor">implements</text>
-    <text x="170" y="84" textAnchor="middle" fontSize="10" fill="currentColor">Each arrow is one connect() call,</text>
-    <text x="170" y="98" textAnchor="middle" fontSize="10" fill="currentColor">caller toward implementer, one level each.</text>
-    <text x="170" y="112" textAnchor="middle" fontSize="10" fill="currentColor">The item itself may travel either way.</text>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#iuvm2b-recap-shadow)" aria-hidden="true">
+      <rect x="5" y="8" width="86" height="49" rx="8" />
+      <rect x="127" y="8" width="86" height="49" rx="8" />
+      <rect x="249" y="8" width="86" height="49" rx="8" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#iuvm2b-recap-glow)" aria-hidden="true">
+      <path d="M92 29.5 H124 M214 29.5 H246" className="stroke-tier-current" strokeWidth="9" fill="none" />
+    </g>
+    <g className="fill-card">
+      <rect x="4" y="5" width="88" height="49" rx="8" />
+      <rect x="126" y="5" width="88" height="49" rx="8" />
+      <rect x="248" y="5" width="88" height="49" rx="8" />
+    </g>
+    <g fill="url(#iuvm2b-recap-body)" className="stroke-fig-generic" strokeWidth="1.5">
+      <rect x="4" y="5" width="88" height="49" rx="8" />
+      <rect x="126" y="5" width="88" height="49" rx="8" />
+      <rect x="248" y="5" width="88" height="49" rx="8" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#iuvm2b-recap-rim)" aria-hidden="true">
+      <rect x="5.3" y="6.3" width="85.4" height="46.4" rx="6.7" />
+      <rect x="127.3" y="6.3" width="85.4" height="46.4" rx="6.7" />
+      <rect x="249.3" y="6.3" width="85.4" height="46.4" rx="6.7" />
+    </g>
+    <g data-fig-focus="connect-direction">
+      <path d="M93 29.5 H114 M215 29.5 H236" className="stroke-tier-current" strokeWidth="2.5" fill="none" />
+      <polygon points="114,23.5 125,29.5 114,35.5" className="fig-solid fill-tier-current" />
+      <polygon points="236,23.5 247,29.5 236,35.5" className="fig-solid fill-tier-current" />
+    </g>
+    <g textAnchor="middle" fill="currentColor" fontSize="13" style={{ fontSize: "min(14.5px, calc(11.75px * (340px / 100cqw)))" }}>
+      <text x="48" y="25" fontSize="1.17em" fontWeight="600">■ port</text>
+      <text x="48" y="44">calls</text>
+      <text x="170" y="25" fontSize="1.17em" fontWeight="600">○ export</text>
+      <text x="170" y="44">forwards</text>
+      <text x="292" y="25" fontSize="1.17em" fontWeight="600">● imp</text>
+      <text x="292" y="44">implements</text>
+      <text x="170" y="75" className="fill-tier-current" fontWeight="600">Each arrow is one connect() call,</text>
+      <text x="170" y="93">caller toward implementer, one level each.</text>
+      <text x="170" y="112">The item itself may travel either way.</text>
+    </g>
   </svg>
 </VisualRecap>
 

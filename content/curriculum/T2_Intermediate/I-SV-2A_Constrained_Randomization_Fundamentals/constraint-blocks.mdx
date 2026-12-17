@@ -14,54 +14,104 @@ sources:
 - **Why it matters:** A reusable item class carries the protocol's hard rules plus `soft` defaults, and every test layers its own wishes on top. If you cannot predict which default wins, tests silently produce the wrong traffic. An unbounded array size can stall a regression, and a misplaced `solve…before` hides a distribution problem instead of fixing it.
 - **The Analogy:** A constraint block is a set of road signs. Hard constraints close roads. A `soft` sign is a default route, followed unless a stronger sign makes it impossible. `solve…before` never opens or closes a road; it only changes which open roads traffic tends to take. *Where it breaks:* the solver sees the whole map at once instead of driving road by road, and a soft sign is never "mostly" followed: on each call it is either obeyed completely or ignored completely.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 206" role="img" aria-labelledby="cb-roads-title cb-roads-desc" style={{ width: "100%", maxWidth: 520 }}>
-    <title id="cb-roads-title">{"The road-sign analogy: hard closes a road, soft sets a default route, solve…before changes traffic"}</title>
-    <desc id="cb-roads-desc">{"Three panels, each with one start point and two roads. Panel 1, hard constraint: the lower road has a barrier marked with a cross, so a value it excludes is never taken; the upper road is open, marked with a tick. Panel 2, soft constraint: both roads are open and a dashed arrow marks the upper road as the default route, which is kept whole or dropped whole on each call. Panel 3, solve…before: both roads are open and stay open; a thick arrow on one road and a thin arrow on the other show that only the share of traffic changes. A note at the bottom says where the analogy breaks: the solver sees the whole map at once, and a soft sign is never mostly obeyed."}</desc>
-    <defs>
-      <marker id="cb-roads-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
-      </marker>
-    </defs>
-    <rect x="4" y="4" width="112" height="158" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.3" />
-    <text x="12" y="20" fontSize="10.5" fontWeight="600" fill="currentColor">{"hard constraint"}</text>
-    <line x1="18" y1="70" x2="92" y2="46" strokeWidth="8" strokeLinecap="round" className="stroke-foreground/15" />
-    <line x1="18" y1="70" x2="92" y2="94" strokeWidth="8" strokeLinecap="round" className="stroke-foreground/15" />
-    <circle cx="18" cy="70" r="4" fill="currentColor" />
-    <rect x="60" y="74" width="12" height="18" rx="2" transform="rotate(-18 66 83)" className="fill-rose-500/25 stroke-rose-600 dark:stroke-rose-400" strokeWidth="1.5" />
-    <text x="66" y="87" fontSize="11" fontWeight="700" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">{"✕"}</text>
-    <text x="104" y="50" fontSize="12" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">{"✓"}</text>
-    <text x="104" y="98" fontSize="12" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">{"✕"}</text>
-    <text x="12" y="124" fontSize="10.5" fill="currentColor">{"closes a road:"}</text>
-    <text x="12" y="138" fontSize="10.5" fill="currentColor">{"that value is"}</text>
-    <text x="12" y="152" fontSize="10.5" fill="currentColor">{"never produced"}</text>
-    <rect x="124" y="4" width="112" height="158" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.3" />
-    <text x="132" y="20" fontSize="10.5" fontWeight="600" fill="currentColor">{"soft constraint"}</text>
-    <line x1="138" y1="70" x2="212" y2="46" strokeWidth="8" strokeLinecap="round" className="stroke-foreground/15" />
-    <line x1="138" y1="70" x2="212" y2="94" strokeWidth="8" strokeLinecap="round" className="stroke-foreground/15" />
-    <circle cx="138" cy="70" r="4" fill="currentColor" />
-    <line x1="146" y1="67" x2="206" y2="48" strokeWidth="1.8" strokeDasharray="4 3" className="stroke-amber-600 dark:stroke-amber-400" markerEnd="url(#cb-roads-head)" />
-    <text x="160" y="42" fontSize="10.5" fill="currentColor">{"default"}</text>
-    <text x="224" y="50" fontSize="12" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">{"✓"}</text>
-    <text x="224" y="98" fontSize="12" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">{"✓"}</text>
-    <text x="132" y="124" fontSize="10.5" fill="currentColor">{"a default route,"}</text>
-    <text x="132" y="138" fontSize="10.5" fill="currentColor">{"kept whole or"}</text>
-    <text x="132" y="152" fontSize="10.5" fill="currentColor">{"dropped whole"}</text>
-    <rect x="244" y="4" width="112" height="158" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.3" />
-    <text x="252" y="20" fontSize="10.5" fontWeight="600" fill="currentColor">{"solve…before"}</text>
-    <line x1="258" y1="70" x2="332" y2="46" strokeWidth="8" strokeLinecap="round" className="stroke-foreground/15" />
-    <line x1="258" y1="70" x2="332" y2="94" strokeWidth="8" strokeLinecap="round" className="stroke-foreground/15" />
-    <circle cx="258" cy="70" r="4" fill="currentColor" />
-    <line x1="266" y1="67" x2="324" y2="49" strokeWidth="3.5" stroke="currentColor" markerEnd="url(#cb-roads-head)" />
-    <line x1="266" y1="73" x2="324" y2="91" strokeWidth="1" stroke="currentColor" markerEnd="url(#cb-roads-head)" />
-    <text x="344" y="50" fontSize="12" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">{"✓"}</text>
-    <text x="344" y="98" fontSize="12" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">{"✓"}</text>
-    <text x="252" y="124" fontSize="10.5" fill="currentColor">{"same open roads,"}</text>
-    <text x="252" y="138" fontSize="10.5" fill="currentColor">{"different share"}</text>
-    <text x="252" y="152" fontSize="10.5" fill="currentColor">{"of the traffic"}</text>
-    <text x="8" y="182" fontSize="10" fill="currentColor">{"Where it breaks: the solver sees the whole map at once,"}</text>
-    <text x="8" y="196" fontSize="10" fill="currentColor">{"not road by road, and a soft sign is never \"mostly\" obeyed."}</text>
-  </svg>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 456 }}>
+    <div className="fig-titlebar max-sm:!py-1 max-sm:!leading-[18px]" aria-hidden="true" data-fig-title style={{ padding: "8px 10px", textWrap: "balance" }}><span>{"The road-sign analogy: hard closes a road, soft sets a default route, solve…before changes traffic"}</span></div>
+    <div className="fig-stage max-sm:!py-px max-sm:!px-[14px]" style={{ containerType: "inline-size", padding: "4px" }}>
+      <svg viewBox="0 0 360 206" role="img" aria-labelledby="cb-roads-title cb-roads-desc" className="block h-auto w-full text-foreground [--road-type:11.4px] min-[420px]:[--road-type:12.5px] min-[480px]:[--road-type:15.4px]" textAnchor="middle" fill="currentColor" fontSize="12.5" style={{ fontSize: "min(12.5px, calc(var(--road-type) * (360px / 100cqw)))" }}>
+        <title id="cb-roads-title">{"The road-sign analogy: hard closes a road, soft sets a default route, solve…before changes traffic"}</title>
+        <desc id="cb-roads-desc">{"Three panels, each with one start point and two roads. Panel 1, hard constraint: the lower road has a barrier marked with a cross, so a value it excludes is never taken; the upper road is open, marked with a tick. Panel 2, soft constraint: both roads are open and a dashed arrow marks the upper road as the default route, which is kept whole or dropped whole on each call. Panel 3, solve…before: both roads are open and stay open; a thick arrow on one road and a thin arrow on the other show that only the share of traffic changes. A note at the bottom says where the analogy breaks: the solver sees the whole map at once, and a soft sign is never mostly obeyed."}</desc>
+        <defs>
+          <linearGradient id="cb-roads-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-roads-stop" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-roads-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+          <filter id="cb-roads-shadow" filterUnits="userSpaceOnUse" x="-10" y="-8" width="380" height="186"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="cb-roads-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#cb-roads-shadow)" aria-hidden="true">
+          <rect x="5" y="7" width="110" height="156" rx="9" />
+          <rect x="125" y="7" width="110" height="156" rx="9" />
+          <rect x="245" y="7" width="110" height="156" rx="9" />
+        </g>
+        <g>
+          <rect x="3" y="3" width="114" height="156" rx="9" className="fill-card" />
+          <rect x="3" y="3" width="114" height="156" rx="9" fill="url(#cb-roads-glass)" className="stroke-fig-generic" strokeWidth="1.2" />
+          <rect x="4.3" y="4.3" width="111.4" height="153.4" rx="7.7" fill="none" stroke="url(#cb-roads-rim)" className="fig-fx" />
+          <path d="M4 29 H116 V104 H4 Z" className="fig-fx fig-well" />
+          <path d="M4 29 H116 M4 104 H116" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" />
+          <path d="M16 64 C40 64 43 44 66 44 H89 V54 H66 C48 54 46 65 34 69 C44 73 47 80 57 83 V93 C40 89 36 74 16 74 Z M75 84 H89 V94 H75 Z" className="fill-card stroke-fig-generic" strokeWidth="1.2" strokeLinejoin="round" />
+          <circle cx="17" cy="69" r="6.4" className="fill-card stroke-fig-generic" strokeWidth="1.2" />
+          <circle cx="17" cy="69" r="3.6" className="fig-solid fill-foreground" />
+        </g>
+        <g transform="translate(120 0)">
+          <rect x="3" y="3" width="114" height="156" rx="9" className="fill-card" />
+          <rect x="3" y="3" width="114" height="156" rx="9" fill="url(#cb-roads-glass)" className="stroke-fig-generic" strokeWidth="1.2" />
+          <rect x="4.3" y="4.3" width="111.4" height="153.4" rx="7.7" fill="none" stroke="url(#cb-roads-rim)" className="fig-fx" />
+          <path d="M4 29 H116 V104 H4 Z" className="fig-fx fig-well" />
+          <path d="M4 29 H116 M4 104 H116" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" />
+          <path d="M16 64 C40 64 43 44 66 44 H89 V54 H66 C48 54 46 65 34 69 C46 73 48 84 66 84 H89 V94 H66 C43 94 40 74 16 74 Z" className="fill-card stroke-fig-generic" strokeWidth="1.2" strokeLinejoin="round" />
+          <circle cx="17" cy="69" r="6.4" className="fill-card stroke-fig-generic" strokeWidth="1.2" />
+          <circle cx="17" cy="69" r="3.6" className="fig-solid fill-foreground" />
+        </g>
+        <g transform="translate(240 0)">
+          <rect x="3" y="3" width="114" height="156" rx="9" className="fill-card" />
+          <rect x="3" y="3" width="114" height="156" rx="9" fill="url(#cb-roads-glass)" className="stroke-fig-generic" strokeWidth="1.2" />
+          <rect x="4.3" y="4.3" width="111.4" height="153.4" rx="7.7" fill="none" stroke="url(#cb-roads-rim)" className="fig-fx" />
+          <path d="M4 29 H116 V104 H4 Z" className="fig-fx fig-well" />
+          <path d="M4 29 H116 M4 104 H116" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" />
+          <path d="M16 64 C40 64 43 44 66 44 H89 V54 H66 C48 54 46 65 34 69 C46 73 48 84 66 84 H89 V94 H66 C43 94 40 74 16 74 Z" className="fill-card stroke-fig-generic" strokeWidth="1.2" strokeLinejoin="round" />
+          <circle cx="17" cy="69" r="6.4" className="fill-card stroke-fig-generic" strokeWidth="1.2" />
+          <circle cx="17" cy="69" r="3.6" className="fig-solid fill-foreground" />
+        </g>
+        <g data-fig-focus="route-markings">
+          <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#cb-roads-glow)" aria-hidden="true">
+            <rect x="54" y="72" width="24" height="28" rx="5" className="fill-fig-rose" />
+          </g>
+          <rect x="56" y="77" width="20" height="24" rx="4" className="fig-fx fig-shadow" />
+          <rect x="56" y="74" width="20" height="24" rx="4" className="fill-card" />
+          <rect x="56" y="74" width="20" height="24" rx="4" fill="url(#cb-roads-stop)" className="stroke-fig-rose" strokeWidth="2.2" />
+          <rect x="57.6" y="75.6" width="16.8" height="20.8" rx="2.5" fill="none" stroke="url(#cb-roads-rim)" className="fig-fx" />
+          <g fill="none" stroke="currentColor">
+            <path d="M148 66.8 C163 63 168 49 186 49 H197 M268 66.8 C283 63 288 49 306 49 H317 M268 71.2 C283 75 288 89 306 89 H317" className="fig-fx fig-trace" strokeWidth="7" />
+            <path d="M148 66.8 C163 63 168 49 186 49 H197" strokeDasharray="5 3" strokeWidth="2.5" />
+            <path d="M268 66.8 C283 63 288 49 306 49 H317" strokeWidth="4.3" />
+            <path d="M268 71.2 C283 75 288 89 306 89 H317" strokeWidth="1.4" />
+          </g>
+          <path d="M197 45 L206 49 L197 53 Z" className="fig-solid fill-foreground" />
+          <path d="M317 45 L326 49 L317 53 Z" className="fig-solid fill-foreground" />
+          <path d="M317 85.5 L326 89 L317 92.5 Z" className="fig-solid fill-foreground" />
+        </g>
+        <g>
+          <text x="60" y="21" fontWeight="700">{"hard constraint"}</text>
+          <text x="66" y="91" fontSize="1.16em" fontWeight="700" className="fill-fig-rose-text">{"✕"}</text>
+          <text x="103" y="54" fontSize="1.2em" fontWeight="700" className="fill-fig-emerald-text">{"✓"}</text>
+          <text x="103" y="94" fontSize="1.2em" fontWeight="700" className="fill-fig-rose-text">{"✕"}</text>
+          <text x="60" y="119">{"closes a road:"}</text>
+          <text x="60" y="135">{"that value is"}</text>
+          <text x="60" y="151">{"never produced"}</text>
+        </g>
+        <g transform="translate(120 0)">
+          <text x="60" y="21" fontWeight="700">{"soft constraint"}</text>
+          <text x="30" y="43" fontWeight="500">{"default"}</text>
+          <text x="103" y="54" fontSize="1.2em" fontWeight="700" className="fill-fig-emerald-text">{"✓"}</text>
+          <text x="103" y="94" fontSize="1.2em" fontWeight="700" className="fill-fig-emerald-text">{"✓"}</text>
+          <text x="60" y="119">{"a default route,"}</text>
+          <text x="60" y="135">{"kept whole or"}</text>
+          <text x="60" y="151">{"dropped whole"}</text>
+        </g>
+        <g transform="translate(240 0)">
+          <text x="60" y="21" fontWeight="700">{"solve…before"}</text>
+          <text x="103" y="54" fontSize="1.2em" fontWeight="700" className="fill-fig-emerald-text">{"✓"}</text>
+          <text x="103" y="94" fontSize="1.2em" fontWeight="700" className="fill-fig-emerald-text">{"✓"}</text>
+          <text x="60" y="119">{"same open roads,"}</text>
+          <text x="60" y="135">{"different share"}</text>
+          <text x="60" y="151">{"of the traffic"}</text>
+        </g>
+        <text x="180" y="179">{"Where it breaks: the solver sees the whole map at once,"}</text>
+        <text x="180" y="196">{"not road by road, and a soft sign is never \"mostly\" obeyed."}</text>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration (◇) of the analogy above. ✕ marks a closed road: a value a hard constraint excludes is never produced. The dashed arrow is a <code>soft</code> default: on each call it is followed completely or ignored completely. The thick and thin arrows show <code>solve…before</code>: the same roads stay open and only the share of traffic on each changes (§18.5.9).</figcaption>
 </figure>
 
@@ -141,45 +191,92 @@ endclass
 
 The same counts as a picture. Each legal pair is one point above the diagonal, and every point is equally likely:
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 236" role="img" aria-labelledby="cb-lowhigh-title cb-lowhigh-desc" style={{ width: "100%", maxWidth: 520 }}>
-    <title id="cb-lowhigh-title">{"The legal (low, high) pairs of c_lt form a triangle"}</title>
-    <desc id="cb-lowhigh-desc">{"A square plots low from 0 to 255 across and high from 0 to 255 upwards, drawn to scale. The legal region, high greater than low, is the shaded triangle above the diagonal; the region on and below the diagonal is illegal. Three outlined columns show the legal partners of low = 0 (255 values of high), low = 100 (155) and low = 200 (55); the columns shrink in a straight line. At low = 255 there is no partner. Text beside the square: 32,640 legal points, and randomize() picks one point, not a column. P(low = 0) = 255/32,640, about 0.78 percent. P(low = 200) = 55/32,640, about 0.17 percent. With solve low before high, each low from 0 to 254 has probability 1/255."}</desc>
-    <text x="40" y="18" fontSize="10" fill="currentColor">{"legal high values for each low:"}</text>
-    <text x="43" y="34" fontSize="10" fontWeight="600" textAnchor="middle" fill="currentColor">{"255"}</text>
-    <text x="99" y="34" fontSize="10" fontWeight="600" textAnchor="middle" fill="currentColor">{"155"}</text>
-    <text x="157" y="34" fontSize="10" fontWeight="600" textAnchor="middle" fill="currentColor">{"55"}</text>
-    <text x="189" y="34" fontSize="10" fontWeight="600" textAnchor="middle" fill="currentColor">{"0"}</text>
-    <rect x="40" y="40" width="150" height="150" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-    <polygon points="40,190 40,40 190,40" strokeWidth="1" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="40" y="40" width="6" height="149" strokeWidth="1.2" className="fill-amber-500/30 stroke-amber-600 dark:stroke-amber-400" />
-    <rect x="96" y="40" width="6" height="91" strokeWidth="1.2" className="fill-amber-500/30 stroke-amber-600 dark:stroke-amber-400" />
-    <rect x="154" y="40" width="6" height="32" strokeWidth="1.2" className="fill-amber-500/30 stroke-amber-600 dark:stroke-amber-400" />
-    <circle cx="189" cy="40" r="3" fill="none" strokeWidth="1.2" className="stroke-amber-600 dark:stroke-amber-400" />
-    <text x="130" y="117" fontSize="10" textAnchor="middle" transform="rotate(-45 130 117)" fill="currentColor" fillOpacity="0.8">{"diagonal: high = low"}</text>
-    <text x="186" y="182" fontSize="10" textAnchor="end" fill="currentColor">{"✕ illegal: high ≤ low"}</text>
-    <text x="34" y="44" fontSize="10" textAnchor="end" fill="currentColor">{"255"}</text>
-    <text x="34" y="118" fontSize="10" textAnchor="end" fill="currentColor">{"high"}</text>
-    <text x="34" y="190" fontSize="10" textAnchor="end" fill="currentColor">{"0"}</text>
-    <text x="40" y="203" fontSize="10" textAnchor="middle" fill="currentColor">{"0"}</text>
-    <text x="99" y="203" fontSize="10" textAnchor="middle" fill="currentColor">{"100"}</text>
-    <text x="157" y="203" fontSize="10" textAnchor="middle" fill="currentColor">{"200"}</text>
-    <text x="190" y="203" fontSize="10" textAnchor="middle" fill="currentColor">{"255"}</text>
-    <text x="115" y="218" fontSize="10" textAnchor="middle" fill="currentColor">{"low →"}</text>
-    <text x="204" y="52" fontSize="10.5" fill="currentColor">{"Shaded: high > low,"}</text>
-    <text x="204" y="66" fontSize="10.5" fill="currentColor">{"32,640 legal points."}</text>
-    <text x="204" y="80" fontSize="10.5" fill="currentColor">{"randomize() picks one"}</text>
-    <text x="204" y="94" fontSize="10.5" fill="currentColor">{"point, not a column."}</text>
-    <text x="204" y="116" fontSize="10.5" fill="currentColor">{"low = 0: 255 partners,"}</text>
-    <text x="204" y="130" fontSize="10.5" fill="currentColor">{"P = 255/32,640 ≈ 0.78%"}</text>
-    <text x="204" y="144" fontSize="10.5" fill="currentColor">{"low = 200: 55 partners,"}</text>
-    <text x="204" y="158" fontSize="10.5" fill="currentColor">{"P = 55/32,640 ≈ 0.17%"}</text>
-    <text x="204" y="172" fontSize="10.5" fill="currentColor">{"low = 255: no partner"}</text>
-    <text x="204" y="194" fontSize="10.5" fontWeight="600" fill="currentColor">{"solve low before high:"}</text>
-    <text x="204" y="208" fontSize="10.5" fill="currentColor">{"each low in 0..254"}</text>
-    <text x="204" y="222" fontSize="10.5" fill="currentColor">{"has P = 1/255"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Drawn to scale. The shaded triangle is the legal region of <code>c_lt</code>; the outlined columns are the partners of <code>low</code> = 0, 100 and 200, drawn wider than one value so you can see them. Their heights fall in a straight line, which is why small values of <code>low</code> win: with no ordering, every legal point is equally likely (§18.5.9).</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 506 }}>
+    <div className="fig-titlebar max-sm:!py-1" aria-hidden="true" data-fig-title style={{ padding: "6px 10px" }}><span>{"The legal (low, high) pairs of c_lt form a triangle"}</span></div>
+    <div className="fig-stage max-sm:!py-px max-sm:!px-[17px]" style={{ containerType: "inline-size", padding: 4 }}>
+      <svg viewBox="0 0 360 236" role="img" aria-labelledby="cb-lowhigh-title cb-lowhigh-desc" className="block h-auto w-full text-foreground [--pair-type:11.5px] min-[420px]:[--pair-type:12.5px] min-[480px]:[--pair-type:15.5px]" fill="currentColor" fontSize="12.9" style={{ fontSize: "min(12.9px, calc(var(--pair-type) * (360px / 100cqw)))" }}>
+        <title id="cb-lowhigh-title">{"The legal (low, high) pairs of c_lt form a triangle"}</title>
+        <desc id="cb-lowhigh-desc">{"A square plots low from 0 to 255 across and high from 0 to 255 upwards, drawn to scale. The legal region, high greater than low, is the shaded triangle above the diagonal; the region on and below the diagonal is illegal. Three outlined columns show the legal partners of low = 0 (255 values of high), low = 100 (155) and low = 200 (55); the columns shrink in a straight line. At low = 255 there is no partner. Text beside the square: 32,640 legal points, and randomize() picks one point, not a column. P(low = 0) = 255/32,640, about 0.78 percent. P(low = 200) = 55/32,640, about 0.17 percent. With solve low before high, each low from 0 to 254 has probability 1/255."}</desc>
+        <defs>
+          <linearGradient id="cb-lowhigh-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-lowhigh-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.7" className="fig-rim-end" /></linearGradient>
+          <linearGradient id="cb-lowhigh-255" x2="0" y2="1" className="text-fig-ramp-5-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-lowhigh-155" x2="0" y2="1" className="text-fig-ramp-4-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-lowhigh-55" x2="0" y2="1" className="text-fig-ramp-3-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <filter id="cb-lowhigh-shadow" filterUnits="userSpaceOnUse" x="15" y="26" width="165" height="192"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="cb-lowhigh-glow" filterUnits="userSpaceOnUse" x="15" y="26" width="165" height="192"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <g textAnchor="middle">
+          <text x="117" y="13" fontWeight="600">{"legal high values for each low:"}</text>
+          <g className="fill-fig-ramp-text" fontWeight="700">
+            <text x="36.5" y="31">{"255"}</text>
+            <text x="99.83" y="31">{"155"}</text>
+            <text x="163.17" y="31">{"55"}</text>
+          </g>
+          <text x="198" y="31" fontWeight="600">{"0"}</text>
+        </g>
+        <rect x="36.5" y="39" width="161.5" height="161.5" className="fig-well stroke-fig-generic" strokeWidth="1.7" />
+        <path d="M36.5 200.5 V39 H198 Z" className="fill-foreground" fillOpacity="0.14" />
+        <path d="M36.5 200.5 L198 39" className="fig-fx fig-trace stroke-fig-generic" strokeWidth="6" />
+        <path d="M36.5 200.5 L198 39" className="stroke-fig-generic" strokeWidth="1.8" />
+        <path d="M99.83 200.5 v4 M163.17 200.5 v4" className="stroke-fig-generic" strokeWidth="1.7" />
+        <g data-fig-focus="partner-columns">
+          <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#cb-lowhigh-shadow)" aria-hidden="true">
+            <rect x="32.5" y="44" width="8" height="161.5" />
+            <rect x="95.83" y="44" width="8" height="98.17" />
+            <rect x="159.17" y="44" width="8" height="34.83" />
+          </g>
+          <g className="fig-fx fig-fx-blur fig-glow-soft fill-fig-ramp-text" filter="url(#cb-lowhigh-glow)" aria-hidden="true">
+            <rect x="30.5" y="39" width="12" height="161.5" />
+            <rect x="93.83" y="39" width="12" height="98.17" />
+            <rect x="157.17" y="39" width="12" height="34.83" />
+          </g>
+          <rect x="31.5" y="39" width="10" height="161.5" className="fill-card" />
+          <rect x="31.5" y="39" width="10" height="161.5" fill="url(#cb-lowhigh-255)" className="stroke-fig-ramp-5" strokeWidth="2.2" />
+          <rect x="33.1" y="40.6" width="6.8" height="158.3" className="fig-fx" fill="none" stroke="url(#cb-lowhigh-rim)" />
+          <rect x="94.83" y="39" width="10" height="98.17" className="fill-card" />
+          <rect x="94.83" y="39" width="10" height="98.17" fill="url(#cb-lowhigh-155)" className="stroke-fig-ramp-4" strokeWidth="2.2" />
+          <rect x="96.43" y="40.6" width="6.8" height="94.97" className="fig-fx" fill="none" stroke="url(#cb-lowhigh-rim)" />
+          <rect x="158.17" y="39" width="10" height="34.83" className="fill-card" />
+          <rect x="158.17" y="39" width="10" height="34.83" fill="url(#cb-lowhigh-55)" className="stroke-fig-ramp-3" strokeWidth="2.2" />
+          <rect x="159.77" y="40.6" width="6.8" height="31.63" className="fig-fx" fill="none" stroke="url(#cb-lowhigh-rim)" />
+        </g>
+        <circle cx="198" cy="39" r="4" className="fill-card stroke-fig-generic" strokeWidth="1.8" />
+        <path d="M110 127 L135 152 V158" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="1.3" />
+        <text x="191" y="173" textAnchor="end" fontSize="0.98em">{"diagonal: high = low"}</text>
+        <text x="191" y="192" textAnchor="end">{"✕ illegal: high ≤ low"}</text>
+        <g textAnchor="end">
+          <text x="25" y="43">{"255"}</text>
+          <text x="26" y="124" fontWeight="600">{"high"}</text>
+          <text x="25" y="201">{"0"}</text>
+        </g>
+        <g textAnchor="middle">
+          <text x="36.5" y="217">{"0"}</text>
+          <text x="99.83" y="217">{"100"}</text>
+          <text x="163.17" y="217">{"200"}</text>
+          <text x="198" y="217">{"255"}</text>
+          <text x="117" y="232" fontWeight="600">{"low →"}</text>
+        </g>
+        <path d="M216 73 H353 M216 115 H353" className="fig-fx stroke-fig-generic" strokeOpacity="0.36" />
+        <rect x="215" y="176" width="144" height="57" rx="7" className="fill-card" />
+        <rect x="215" y="176" width="144" height="57" rx="7" fill="url(#cb-lowhigh-glass)" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" />
+        <text x="216" y="15" fontWeight="600">{"Shaded: high > low,"}</text>
+        <text x="216" y="31">{"32,640 legal points."}</text>
+        <text x="216" y="49">{"randomize() picks one"}</text>
+        <text x="216" y="64">{"point, not a column."}</text>
+        <text x="216" y="90" fontWeight="600">{"low = 0: 255 partners,"}</text>
+        <text x="216" y="106">{"P = 255/32,640 ≈ 0.78%"}</text>
+        <text x="216" y="132" fontWeight="600">{"low = 200: 55 partners,"}</text>
+        <text x="216" y="148">{"P = 55/32,640 ≈ 0.17%"}</text>
+        <text x="216" y="166">{"low = 255: no partner"}</text>
+        <text x="222" y="192" fontWeight="600">{"solve low before high:"}</text>
+        <text x="222" y="208">{"each low in 0..254"}</text>
+        <text x="222" y="224">{"has P = 1/255"}</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-3 text-sm text-muted-foreground">Drawn to scale. The shaded triangle is the legal region of <code>c_lt</code>; the outlined columns are the partners of <code>low</code> = 0, 100 and 200, drawn wider than one value so you can see them. Their heights fall in a straight line, which is why small values of <code>low</code> win: with no ordering, every legal point is equally likely (§18.5.9).</figcaption>
 </figure>
 
 There are 255 + 254 + … + 1 = 32,640 legal pairs in total. So P(`low == 0`) = 255/32,640, about 0.78%, and P(`low == 200`) = 55/32,640, about 0.17%. `low` is skewed downwards and `high` upwards. If the specification wants `low` uniform, add `solve low before high;` (see the last section): `low` is then uniform over 0 to 254, the values that have a legal partner.
@@ -357,50 +454,97 @@ The full priority list, from §18.5.13.1. Hard constraints sit above all of it.
 
 **The priority ladder.** The same list as one picture, with this page's `long_item` constraints placed on their rungs. It extends the module page's priority ladder with the remaining rungs, and Make It Work below refers back to it by this name.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 336" role="img" aria-labelledby="cb-ladder-title cb-ladder-desc" style={{ width: "100%", maxWidth: 520 }}>
-    <title id="cb-ladder-title">{"The priority ladder of soft constraints"}</title>
-    <desc id="cb-ladder-desc">{"At the top, above the ladder, a bar for hard constraints, in the class or inline: they always hold and are never ranked or dropped. Below it a ladder of four soft rungs, highest first. Rung 1: inline soft constraints, for example l.randomize() with { soft len == 3; }. Rung 2: the derived class, for example long_item's soft len inside {[8:16]}. Rung 3: the base class, for example base_item's soft len == 4. Rung 4, lowest: contained objects reached through rand class handles, where a later-declared handle ranks higher. An arrow beside the ladder points up to higher priority. A note below says that inside one rung a later declaration beats an earlier one, an external block ranks at its prototype, and a later foreach iteration beats an earlier one, and that a soft constraint is dropped only on a conflict, and then completely."}</desc>
-    <defs>
-      <marker id="cb-ladder-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
-      </marker>
-    </defs>
-    <rect x="8" y="4" width="344" height="36" rx="6" strokeWidth="1.5" stroke="currentColor" className="fill-foreground/10" />
-    <text x="180" y="19" fontSize="10.5" fontWeight="700" textAnchor="middle" fill="currentColor">{"HARD constraints, in the class or inline"}</text>
-    <text x="180" y="33" fontSize="10" textAnchor="middle" fill="currentColor">{"always hold: never ranked, never dropped"}</text>
-    <line x1="14" y1="40" x2="14" y2="236" strokeWidth="2" stroke="currentColor" strokeOpacity="0.5" />
-    <line x1="338" y1="40" x2="338" y2="236" strokeWidth="2" stroke="currentColor" strokeOpacity="0.5" />
-    <rect x="14" y="50" width="324" height="40" rx="5" strokeWidth="1.2" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <circle cx="32" cy="70" r="9" strokeWidth="1.2" className="fill-background stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="32" y="74" fontSize="10.5" fontWeight="700" textAnchor="middle" fill="currentColor">{"1"}</text>
-    <text x="48" y="66" fontSize="10.5" fontWeight="600" fill="currentColor">{"Inline soft constraints (highest)"}</text>
-    <text x="48" y="81" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"l.randomize() with { soft len == 3; }"}</text>
-    <rect x="14" y="96" width="324" height="40" rx="5" strokeWidth="1.2" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <circle cx="32" cy="116" r="9" strokeWidth="1.2" className="fill-background stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="32" y="120" fontSize="10.5" fontWeight="700" textAnchor="middle" fill="currentColor">{"2"}</text>
-    <text x="48" y="112" fontSize="10.5" fontWeight="600" fill="currentColor">{"Derived class"}</text>
-    <text x="48" y="127" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"long_item: soft len inside {[8:16]}"}</text>
-    <rect x="14" y="142" width="324" height="40" rx="5" strokeWidth="1.2" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <circle cx="32" cy="162" r="9" strokeWidth="1.2" className="fill-background stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="32" y="166" fontSize="10.5" fontWeight="700" textAnchor="middle" fill="currentColor">{"3"}</text>
-    <text x="48" y="158" fontSize="10.5" fontWeight="600" fill="currentColor">{"Base class"}</text>
-    <text x="48" y="173" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"base_item: soft len == 4"}</text>
-    <rect x="14" y="188" width="324" height="40" rx="5" strokeWidth="1.2" strokeDasharray="4 2" className="fill-cyan-500/5 stroke-cyan-600 dark:stroke-cyan-400" />
-    <circle cx="32" cy="208" r="9" strokeWidth="1.2" className="fill-background stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="32" y="212" fontSize="10.5" fontWeight="700" textAnchor="middle" fill="currentColor">{"4"}</text>
-    <text x="48" y="204" fontSize="10.5" fontWeight="600" fill="currentColor">{"Contained objects (rand class handles)"}</text>
-    <text x="48" y="219" fontSize="10" fill="currentColor">{"lowest; a later-declared handle ranks higher"}</text>
-    <line x1="346" y1="226" x2="346" y2="54" strokeWidth="1.5" stroke="currentColor" markerEnd="url(#cb-ladder-head)" />
-    <text x="356" y="140" fontSize="10" textAnchor="middle" transform="rotate(-90 356 140)" fill="currentColor">{"higher priority"}</text>
-    <rect x="8" y="242" width="344" height="88" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <text x="16" y="258" fontSize="10.5" fontWeight="600" fill="currentColor">{"Inside one rung, later outranks earlier:"}</text>
-    <text x="16" y="272" fontSize="10.5" fill="currentColor">{"• a later declaration beats an earlier one"}</text>
-    <text x="16" y="286" fontSize="10.5" fill="currentColor">{"• an external block ranks at its prototype"}</text>
-    <text x="16" y="300" fontSize="10.5" fill="currentColor">{"• a later foreach iteration beats an earlier one"}</text>
-    <text x="16" y="320" fontSize="10.5" fontWeight="600" fill="currentColor">{"A soft rule is dropped only on a conflict, then whole."}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration (◇) of §18.5.13.1. Read it top down: a soft constraint loses only to hard constraints and to the soft constraints above it. A contained object ranks below every constraint of its container, base classes included; inside each contained object, rungs 2 and 3 repeat (its derived-class constraints outrank its base-class ones). The table above lists the same rules in words.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 512 }}>
+    <div className="fig-titlebar max-sm:!py-1" aria-hidden="true" data-fig-title style={{ padding: "6px 10px" }}><span>{"The priority ladder of soft constraints"}</span></div>
+    <div className="fig-stage max-sm:!py-px max-sm:!px-[15px]" style={{ containerType: "inline-size", padding: 4 }}>
+      <svg viewBox="0 0 360 336" role="img" aria-labelledby="cb-ladder-title cb-ladder-desc" className="block h-auto w-full text-foreground [--ladder-type:11.3px] min-[420px]:[--ladder-type:12.5px] min-[480px]:[--ladder-type:15.5px]" fill="currentColor" fontSize="12.5" style={{ fontSize: "min(12.5px, calc(var(--ladder-type) * (360px / 100cqw)))" }}>
+        <title id="cb-ladder-title">{"The priority ladder of soft constraints"}</title>
+        <desc id="cb-ladder-desc">{"At the top, above the ladder, a bar for hard constraints, in the class or inline: they always hold and are never ranked or dropped. Below it a ladder of four soft rungs, highest first. Rung 1: inline soft constraints, for example l.randomize() with { soft len == 3; }. Rung 2: the derived class, for example long_item's soft len inside {[8:16]}. Rung 3: the base class, for example base_item's soft len == 4. Rung 4, lowest: contained objects reached through rand class handles, where a later-declared handle ranks higher. An arrow beside the ladder points up to higher priority. A note below says that inside one rung a later declaration beats an earlier one, an external block ranks at its prototype, and a later foreach iteration beats an earlier one, and that a soft constraint is dropped only on a conflict, and then completely."}</desc>
+        <defs>
+          <linearGradient id="cb-ladder-hard" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-ladder-5" x2="0" y2="1" className="text-fig-ramp-5-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-ladder-4" x2="0" y2="1" className="text-fig-ramp-4-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-ladder-3" x2="0" y2="1" className="text-fig-ramp-3-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-ladder-2" x2="0" y2="1" className="text-fig-ramp-2-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="cb-ladder-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.7" className="fig-rim-end" /></linearGradient>
+          <filter id="cb-ladder-shadow" filterUnits="userSpaceOnUse" x="-8" y="-4" width="376" height="246"><feGaussianBlur stdDeviation="2.3" /></filter>
+          <filter id="cb-ladder-glow" filterUnits="userSpaceOnUse" x="323" y="40" width="34" height="200"><feGaussianBlur stdDeviation="3" /></filter>
+        </defs>
+        <path d="M20 41 V49 M20 87 V95 M20 133 V141 M20 179 V187 M20 225 V231 M312 41 V49 M312 87 V95 M312 133 V141 M312 179 V187 M312 225 V231" fill="none" className="stroke-fig-generic" strokeWidth="2.5" />
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#cb-ladder-shadow)" aria-hidden="true">
+          <rect x="5" y="6" width="350" height="38" rx="6" />
+          <rect x="7" y="52" width="318" height="38" rx="6" />
+          <rect x="7" y="98" width="318" height="38" rx="6" />
+          <rect x="7" y="144" width="318" height="38" rx="6" />
+          <rect x="7" y="190" width="318" height="38" rx="6" />
+        </g>
+        <rect x="3" y="3" width="354" height="38" rx="6" className="fill-card" />
+        <rect x="3" y="3" width="354" height="38" rx="6" fill="url(#cb-ladder-hard)" className="stroke-fig-generic" strokeWidth="1.8" />
+        <rect x="4.5" y="4.5" width="351" height="35" rx="4.5" fill="none" stroke="url(#cb-ladder-rim)" className="fig-fx" />
+        <g textAnchor="middle">
+          <text x="180" y="18.5" fontWeight="700">{"HARD constraints, in the class or inline"}</text>
+          <text x="180" y="33">{"always hold: never ranked, never dropped"}</text>
+        </g>
+        <g transform="translate(0 49)">
+          <rect x="5" width="322" height="38" rx="6" className="fill-card" />
+          <rect x="5" width="322" height="38" rx="6" fill="url(#cb-ladder-5)" className="stroke-fig-ramp-5" strokeWidth="1.6" />
+          <path d="M11 0 V38 A6 6 0 0 1 5 32 V6 A6 6 0 0 1 11 0 Z" className="fig-solid fig-ramp-mark fill-fig-ramp-5" />
+          <rect x="6.4" y="1.4" width="319.2" height="35.2" rx="4.6" fill="none" stroke="url(#cb-ladder-rim)" className="fig-fx" />
+          <path d="M34 6 V32" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+          <text x="22.5" y="24" textAnchor="middle" fontSize="1.26em" fontWeight="700" className="fill-fig-ramp-text">{"1"}</text>
+          <text x="41" y="15" fontWeight="700">{"Inline soft constraints (highest)"}</text>
+          <text x="41" y="30" fontFamily="ui-monospace, monospace" style={{ fontVariantLigatures: "none" }}>{"l.randomize() with { soft len == 3; }"}</text>
+        </g>
+        <g transform="translate(0 95)">
+          <rect x="5" width="322" height="38" rx="6" className="fill-card" />
+          <rect x="5" width="322" height="38" rx="6" fill="url(#cb-ladder-4)" className="stroke-fig-ramp-4" strokeWidth="1.6" />
+          <path d="M11 0 V38 A6 6 0 0 1 5 32 V6 A6 6 0 0 1 11 0 Z" className="fig-solid fig-ramp-mark fill-fig-ramp-4" />
+          <rect x="6.4" y="1.4" width="319.2" height="35.2" rx="4.6" fill="none" stroke="url(#cb-ladder-rim)" className="fig-fx" />
+          <path d="M34 6 V32" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+          <text x="22.5" y="24" textAnchor="middle" fontSize="1.26em" fontWeight="700" className="fill-fig-ramp-text">{"2"}</text>
+          <text x="41" y="15" fontWeight="700">{"Derived class"}</text>
+          <text x="41" y="30" fontFamily="ui-monospace, monospace" style={{ fontVariantLigatures: "none" }}>{"long_item: soft len inside {[8:16]}"}</text>
+        </g>
+        <g transform="translate(0 141)">
+          <rect x="5" width="322" height="38" rx="6" className="fill-card" />
+          <rect x="5" width="322" height="38" rx="6" fill="url(#cb-ladder-3)" className="stroke-fig-ramp-3" strokeWidth="1.6" />
+          <path d="M11 0 V38 A6 6 0 0 1 5 32 V6 A6 6 0 0 1 11 0 Z" className="fig-solid fig-ramp-mark fill-fig-ramp-3" />
+          <rect x="6.4" y="1.4" width="319.2" height="35.2" rx="4.6" fill="none" stroke="url(#cb-ladder-rim)" className="fig-fx" />
+          <path d="M34 6 V32" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+          <text x="22.5" y="24" textAnchor="middle" fontSize="1.26em" fontWeight="700" className="fill-fig-ramp-text">{"3"}</text>
+          <text x="41" y="15" fontWeight="700">{"Base class"}</text>
+          <text x="41" y="30" fontFamily="ui-monospace, monospace" style={{ fontVariantLigatures: "none" }}>{"base_item: soft len == 4"}</text>
+        </g>
+        <g transform="translate(0 187)">
+          <rect x="5" width="322" height="38" rx="6" className="fill-card" />
+          <rect x="5" width="322" height="38" rx="6" fill="url(#cb-ladder-2)" className="stroke-fig-ramp-2" strokeWidth="1.6" strokeDasharray="4 2" />
+          <path d="M11 0 V38 A6 6 0 0 1 5 32 V6 A6 6 0 0 1 11 0 Z" className="fig-solid fig-ramp-mark fill-fig-ramp-2" />
+          <rect x="6.4" y="1.4" width="319.2" height="35.2" rx="4.6" fill="none" stroke="url(#cb-ladder-rim)" className="fig-fx" />
+          <path d="M34 6 V32" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+          <text x="22.5" y="24" textAnchor="middle" fontSize="1.26em" fontWeight="700" className="fill-fig-ramp-text">{"4"}</text>
+          <text x="41" y="15" fontWeight="700">{"Contained objects (rand class handles)"}</text>
+          <text x="41" y="30">{"lowest; a later-declared handle ranks higher"}</text>
+        </g>
+        <g data-fig-focus="higher-priority">
+          <g className="fig-fx fig-fx-blur fig-glow" filter="url(#cb-ladder-glow)" aria-hidden="true">
+            <path d="M338 224 V58" className="stroke-fig-ramp-5" strokeWidth="5" />
+          </g>
+          <path d="M338 225 V58" className="stroke-fig-ramp-5" strokeWidth="2.8" />
+          <path d="M338 49 L344 61 H332 Z" className="fig-solid fill-fig-ramp-5" />
+          <text x="354" y="137" textAnchor="middle" transform="rotate(-90 354 137)" className="fill-fig-ramp-text" fontWeight="700">{"higher priority"}</text>
+        </g>
+        <rect x="3" y="236" width="354" height="97" rx="7" className="fig-fx fig-well stroke-fig-generic" strokeOpacity="0.45" />
+        <path d="M13 307 H347" className="fig-fx stroke-fig-generic" strokeOpacity="0.45" />
+        <text x="13" y="251" fontWeight="700">{"Inside one rung, later outranks earlier:"}</text>
+        <text x="13" y="268">{"• a later declaration beats an earlier one"}</text>
+        <text x="13" y="284">{"• an external block ranks at its prototype"}</text>
+        <text x="13" y="300">{"• a later foreach iteration beats an earlier one"}</text>
+        <text x="13" y="324" fontWeight="600">{"A soft rule is dropped only on a conflict, then whole."}</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-3 text-sm text-muted-foreground">Conceptual illustration (◇) of §18.5.13.1. Read it top down: a soft constraint loses only to hard constraints and to the soft constraints above it. A contained object ranks below every constraint of its container, base classes included; inside each contained object, rungs 2 and 3 repeat (its derived-class constraints outrank its base-class ones). The table above lists the same rules in words.</figcaption>
 </figure>
 
 The design rule behind the list: the last constraint the user specifies prevails, so later layers of the environment outrank earlier ones. For two conflicting soft constraints c1 (higher) and c2 (lower), the solver tries both, then c1 alone, then c2 alone, then neither:
@@ -532,62 +676,114 @@ endclass`}
   mistake="Reading soft as 'usually' and solve…before as a way to make a rule work. A soft constraint holds on every call or on none, and solve…before can neither make an illegal value legal nor a legal value illegal."
   inTestbench="A sequence item's base class carries the protocol's hard blocks and soft defaults. A test-layer derived item and randomize() with { … } in a sequence override those defaults without editing the item."
 >
-  <svg viewBox="0 0 300 294" role="img" aria-labelledby="cb-recap-title cb-recap-desc" style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 300 294" role="img" aria-labelledby="cb-recap-title cb-recap-desc" className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 360, aspectRatio: "300 / 294", containerType: "inline-size" }}>
     <title id="cb-recap-title">{"Hard rules draw the legal set; soft rules and ordering act on top of it"}</title>
     <desc id="cb-recap-desc">{"Panel 1: a grid of value combinations; filled cells are legal because every enabled hard block holds, dashed empty cells are illegal. Panel 2: a ladder of three soft rungs, inline above derived class above base class; the higher rung wins; a kept soft rule narrows the legal set for that call, and a conflicting one is dropped whole. Panel 3: the same four legal cells drawn twice. In the joint row every cell has the same bar; in the ordered row one cell has a bar three times as tall as each of the other three. Same legal cells, different odds. Bar heights are schematic. A note below: sizes first is a different rule, because with foreach rules that order can make randomize() fail."}</desc>
-    <text x="8" y="12" fontSize="10.5" fontWeight="600" fill="currentColor">{"① Hard rules draw the legal set"}</text>
-    <rect x="8" y="20" width="16" height="14" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <rect x="26" y="20" width="16" height="14" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="44" y="20" width="16" height="14" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="62" y="20" width="16" height="14" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="80" y="20" width="16" height="14" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="98" y="20" width="16" height="14" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="8" y="36" width="16" height="14" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <rect x="26" y="36" width="16" height="14" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <rect x="44" y="36" width="16" height="14" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <rect x="62" y="36" width="16" height="14" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="80" y="36" width="16" height="14" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="98" y="36" width="16" height="14" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="8" y="52" width="16" height="14" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <rect x="26" y="52" width="16" height="14" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <rect x="44" y="52" width="16" height="14" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <rect x="62" y="52" width="16" height="14" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <rect x="80" y="52" width="16" height="14" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <rect x="98" y="52" width="16" height="14" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="128" y="22" width="10" height="10" strokeWidth="1" className="fill-cyan-500/30 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="144" y="31" fontSize="10" fill="currentColor">{"legal: every enabled"}</text>
-    <text x="144" y="43" fontSize="10" fill="currentColor">{"hard block holds"}</text>
-    <rect x="128" y="52" width="10" height="10" strokeWidth="1" strokeDasharray="2 2" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <text x="144" y="61" fontSize="10" fill="currentColor">{"illegal: never produced"}</text>
-    <text x="8" y="92" fontSize="10.5" fontWeight="600" fill="currentColor">{"② soft: a ladder, kept or dropped whole"}</text>
-    <rect x="8" y="100" width="142" height="18" rx="3" strokeWidth="1" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="16" y="113" fontSize="10" fill="currentColor">{"1 inline with { soft … }"}</text>
-    <rect x="8" y="122" width="142" height="18" rx="3" strokeWidth="1" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="16" y="135" fontSize="10" fill="currentColor">{"2 derived class"}</text>
-    <rect x="8" y="144" width="142" height="18" rx="3" strokeWidth="1" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="16" y="157" fontSize="10" fill="currentColor">{"3 base class"}</text>
-    <text x="160" y="113" fontSize="10" fill="currentColor">{"↑ the higher rung wins"}</text>
-    <text x="160" y="131" fontSize="10" fill="currentColor">{"kept: narrows the legal"}</text>
-    <text x="160" y="143" fontSize="10" fill="currentColor">{"set for that call"}</text>
-    <text x="160" y="159" fontSize="10" fill="currentColor">{"✕ conflict: dropped whole"}</text>
-    <text x="8" y="186" fontSize="10.5" fontWeight="600" fill="currentColor">{"③ solve…before: odds only (schematic)"}</text>
-    <text x="8" y="215" fontSize="10" fill="currentColor">{"joint"}</text>
-    <rect x="64" y="203" width="30" height="12" className="fill-amber-500/40" />
-    <rect x="104" y="203" width="30" height="12" className="fill-amber-500/40" />
-    <rect x="144" y="203" width="30" height="12" className="fill-amber-500/40" />
-    <rect x="184" y="203" width="30" height="12" className="fill-amber-500/40" />
-    <line x1="60" y1="215" x2="218" y2="215" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="8" y="253" fontSize="10" fill="currentColor">{"ordered"}</text>
-    <rect x="64" y="229" width="30" height="24" className="fill-amber-500/40" />
-    <rect x="104" y="245" width="30" height="8" className="fill-amber-500/40" />
-    <rect x="144" y="245" width="30" height="8" className="fill-amber-500/40" />
-    <rect x="184" y="245" width="30" height="8" className="fill-amber-500/40" />
-    <line x1="60" y1="253" x2="218" y2="253" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="224" y="214" fontSize="10" fill="currentColor">{"✓ same 4"}</text>
-    <text x="224" y="228" fontSize="10" fill="currentColor">{"legal cells,"}</text>
-    <text x="224" y="242" fontSize="10" fill="currentColor">{"new odds"}</text>
-    <text x="8" y="273" fontSize="10" fill="currentColor">{"Sizes first (§18.4) is not odds-only: with"}</text>
-    <text x="8" y="287" fontSize="10" fill="currentColor">{"foreach it can make randomize() fail (§18.5.7.1)"}</text>
+    <defs>
+      <linearGradient id="cb-recap-shade" x2="0" y2="1"><stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-shade" /></linearGradient>
+      <linearGradient id="cb-recap-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <linearGradient id="cb-recap-5" x2="0" y2="1" className="text-fig-ramp-5-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="cb-recap-4" x2="0" y2="1" className="text-fig-ramp-4-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="cb-recap-3" x2="0" y2="1" className="text-fig-ramp-3-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <filter id="cb-recap-shadow" filterUnits="userSpaceOnUse" x="-8" y="12" width="240" height="252"><feGaussianBlur stdDeviation="2" /></filter>
+      <filter id="cb-recap-glow" filterUnits="userSpaceOnUse" x="44" y="214" width="60" height="48"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <path d="M4 76 H296 M4 171 H296 M4 258 H296" className="fig-fx stroke-fig-generic" strokeOpacity="0.38" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#cb-recap-shadow)" aria-hidden="true">
+      <path d="M28 25 h111 v13 H28 Z M74 42 h65 v13 H74 Z M120 59 h19 v13 H120 Z" />
+      <rect x="5" y="101" width="134" height="19" rx="4" />
+      <rect x="5" y="124" width="134" height="19" rx="4" />
+      <rect x="5" y="147" width="134" height="19" rx="4" />
+      <path d="M61 204 h26 v12 H61 Z M101 204 h26 v12 H101 Z M141 204 h26 v12 H141 Z M181 204 h26 v12 H181 Z M61 231 h26 v24 H61 Z M101 244 h26 v8 H101 Z M141 244 h26 v8 H141 Z M181 244 h26 v8 H181 Z" />
+    </g>
+    <g fill="currentColor" fontSize="12" style={{ fontSize: "min(12.6px, calc(12px * (300px / 100cqw)))" }}>
+      <text x="4" y="14" fontSize="1.1em" fontWeight="700">{"① Hard rules draw the legal set"}</text>
+      <g fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2">
+        <rect x="5" y="22" width="19" height="13" rx="2" />
+        <rect x="5" y="39" width="19" height="13" rx="2" />
+        <rect x="28" y="39" width="19" height="13" rx="2" />
+        <rect x="51" y="39" width="19" height="13" rx="2" />
+        <rect x="5" y="56" width="19" height="13" rx="2" />
+        <rect x="28" y="56" width="19" height="13" rx="2" />
+        <rect x="51" y="56" width="19" height="13" rx="2" />
+        <rect x="74" y="56" width="19" height="13" rx="2" />
+        <rect x="97" y="56" width="19" height="13" rx="2" />
+        <rect x="148" y="56" width="13" height="13" rx="2" />
+      </g>
+      <g className="fill-fig-generic">
+        <rect x="28" y="22" width="19" height="13" rx="2" className="fig-solid" />
+        <rect x="51" y="22" width="19" height="13" rx="2" className="fig-solid" />
+        <rect x="74" y="22" width="19" height="13" rx="2" className="fig-solid" />
+        <rect x="97" y="22" width="19" height="13" rx="2" className="fig-solid" />
+        <rect x="120" y="22" width="19" height="13" rx="2" className="fig-solid" />
+        <rect x="74" y="39" width="19" height="13" rx="2" className="fig-solid" />
+        <rect x="97" y="39" width="19" height="13" rx="2" className="fig-solid" />
+        <rect x="120" y="39" width="19" height="13" rx="2" className="fig-solid" />
+        <rect x="120" y="56" width="19" height="13" rx="2" className="fig-solid" />
+        <rect x="148" y="22" width="13" height="13" rx="2" className="fig-solid" />
+      </g>
+      <g className="fig-fx" fill="url(#cb-recap-shade)">
+        <path d="M28 22 h19 v13 H28 Z M51 22 h19 v13 H51 Z M74 22 h19 v13 H74 Z M97 22 h19 v13 H97 Z M120 22 h19 v13 H120 Z M148 22 h13 v13 H148 Z" />
+        <path d="M74 39 h19 v13 H74 Z M97 39 h19 v13 H97 Z M120 39 h19 v13 H120 Z" />
+        <rect x="120" y="56" width="19" height="13" rx="2" />
+        <path d="M30 23.5 h15 M53 23.5 h15 M76 23.5 h15 M99 23.5 h15 M122 23.5 h15 M150 23.5 h9 M76 40.5 h15 M99 40.5 h15 M122 40.5 h15 M122 57.5 h15" stroke="hsl(var(--fig-obj-highlight))" />
+      </g>
+      <text x="167" y="33">{"legal: every enabled"}</text>
+      <text x="167" y="47">{"hard block holds"}</text>
+      <text x="167" y="67">{"illegal: never produced"}</text>
+      <text x="4" y="91" fontSize="1.1em" fontWeight="700">{"② soft: a ladder, kept or dropped whole"}</text>
+      <path d="M11 118 V120 M133 118 V120 M11 141 V143 M133 141 V143" className="stroke-fig-generic" strokeWidth="2" />
+      <g transform="translate(4 98)">
+        <rect width="136" height="19" rx="4" className="fill-card" />
+        <rect width="136" height="19" rx="4" fill="url(#cb-recap-5)" className="stroke-fig-ramp-5" strokeWidth="1.5" />
+        <path d="M5 0 V19 H4 Q0 19 0 15 V4 Q0 0 4 0 Z" className="fig-solid fig-ramp-mark fill-fig-ramp-5" />
+        <rect x="1.4" y="1.4" width="133.2" height="16.2" rx="2.6" fill="none" stroke="url(#cb-recap-rim)" className="fig-fx" />
+        <text x="10" y="13.5">{"1 inline with { soft … }"}</text>
+      </g>
+      <g transform="translate(4 121)">
+        <rect width="136" height="19" rx="4" className="fill-card" />
+        <rect width="136" height="19" rx="4" fill="url(#cb-recap-4)" className="stroke-fig-ramp-4" strokeWidth="1.5" />
+        <path d="M5 0 V19 H4 Q0 19 0 15 V4 Q0 0 4 0 Z" className="fig-solid fig-ramp-mark fill-fig-ramp-4" />
+        <rect x="1.4" y="1.4" width="133.2" height="16.2" rx="2.6" fill="none" stroke="url(#cb-recap-rim)" className="fig-fx" />
+        <text x="10" y="13.5">{"2 derived class"}</text>
+      </g>
+      <g transform="translate(4 144)">
+        <rect width="136" height="19" rx="4" className="fill-card" />
+        <rect width="136" height="19" rx="4" fill="url(#cb-recap-3)" className="stroke-fig-ramp-3" strokeWidth="1.5" />
+        <path d="M5 0 V19 H4 Q0 19 0 15 V4 Q0 0 4 0 Z" className="fig-solid fig-ramp-mark fill-fig-ramp-3" />
+        <rect x="1.4" y="1.4" width="133.2" height="16.2" rx="2.6" fill="none" stroke="url(#cb-recap-rim)" className="fig-fx" />
+        <text x="10" y="13.5">{"3 base class"}</text>
+      </g>
+      <text x="149" y="111" className="fill-fig-ramp-text" fontWeight="600">{"↑ the higher rung wins"}</text>
+      <text x="149" y="129">{"kept: narrows the legal"}</text>
+      <text x="149" y="143">{"set for that call"}</text>
+      <text x="149" y="161" className="fill-fig-rose-text">{"✕ conflict: dropped whole"}</text>
+      <text x="4" y="186" fontSize="1.1em" fontWeight="700">{"③ solve…before: odds only (schematic)"}</text>
+      <g className="fig-fx fig-rail text-fig-generic">
+        <rect x="56" y="193" width="36" height="60" rx="4" />
+        <rect x="96" y="193" width="36" height="60" rx="4" />
+        <rect x="136" y="193" width="36" height="60" rx="4" />
+        <rect x="176" y="193" width="36" height="60" rx="4" />
+      </g>
+      <text x="4" y="211" fontWeight="600">{"joint"}</text>
+      <path d="M60 201 h28 v12 H60 Z M100 201 h28 v12 H100 Z M140 201 h28 v12 H140 Z M180 201 h28 v12 H180 Z" className="fig-solid fill-fig-generic" />
+      <path d="M60 201 h28 v12 H60 Z M100 201 h28 v12 H100 Z M140 201 h28 v12 H140 Z M180 201 h28 v12 H180 Z" className="fig-fx" fill="url(#cb-recap-shade)" />
+      <text x="4" y="247" fontWeight="600">{"ordered"}</text>
+      <g data-fig-focus="ordered-triple-bar">
+        <rect x="60" y="225" width="28" height="24" rx="3" className="fig-fx fig-fx-blur fig-glow-soft fill-tier-current" filter="url(#cb-recap-glow)" aria-hidden="true" />
+        <rect x="61.25" y="226.25" width="25.5" height="21.5" className="fig-solid fill-tier-current stroke-tier-current" strokeWidth="2.5" />
+        <rect x="62.5" y="227.5" width="23" height="19" fill="url(#cb-recap-shade)" className="fig-fx" />
+      </g>
+      <path d="M100 241 h28 v8 H100 Z M140 241 h28 v8 H140 Z M180 241 h28 v8 H180 Z" className="fig-solid fill-fig-generic" />
+      <path d="M100 241 h28 v8 H100 Z M140 241 h28 v8 H140 Z M180 241 h28 v8 H180 Z" className="fig-fx" fill="url(#cb-recap-shade)" />
+      <path d="M61.5 202.5 h25 M101.5 202.5 h25 M141.5 202.5 h25 M181.5 202.5 h25 M61.5 226.5 h25 M101.5 242.5 h25 M141.5 242.5 h25 M181.5 242.5 h25" className="fig-fx" stroke="hsl(var(--fig-obj-highlight))" />
+      <path d="M55 213.75 H213 M55 249.75 H213" className="stroke-fig-generic" strokeWidth="1.5" />
+      <text x="222" y="211" fontWeight="600" className="fill-fig-emerald-text">{"✓ same 4"}</text>
+      <text x="222" y="226" fontWeight="600">{"legal cells,"}</text>
+      <text x="222" y="241">{"new odds"}</text>
+      <text x="4" y="273">{"Sizes first (§18.4) is not odds-only: with"}</text>
+      <text x="4" y="288">{"foreach it can make randomize() fail (§18.5.7.1)"}</text>
+    </g>
   </svg>
 </VisualRecap>
 

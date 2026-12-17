@@ -38,40 +38,82 @@ The code between a process's `get()` and its `put()` is its **critical section**
 
 `semaphore` is a class (§15.2), so a `semaphore` variable holds a **handle** to the object, as in [I-SV-1](/curriculum/T2_Intermediate/I-SV-1_OOP/index). Every process that uses the same handle shares the same bucket. Declare it with its initializer at module scope, `semaphore bus_lock = new(1);`, and the object exists before any `initial` procedure starts (§6.8).
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 212" role="img" aria-label="The semaphore bus_lock, created with new(1), at t = 5 ns. Process A holds the only key and is running its critical section. The bucket holds 0 free keys. B and C are blocked in get(1) and wait in arrival order: B first, waiting since 2 ns, then C, waiting since 4 ns. When A calls put(1), the key goes to B, the oldest waiter." style={{ width: "100%", maxWidth: 520 }}>
-    <text x="70" y="14" textAnchor="middle" fontSize="11" fill="currentColor" fillOpacity="0.75">holds the key</text>
-    <rect x="10" y="22" width="120" height="70" rx="10" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="70" y="45" textAnchor="middle" fontSize="16" fontWeight="600" fill="currentColor">A</text>
-    <circle cx="58" cy="61" r="5" fill="none" className="stroke-amber-500" strokeWidth="2" />
-    <line x1="63" y1="61" x2="84" y2="61" className="stroke-amber-500" strokeWidth="2" />
-    <line x1="78" y1="61" x2="78" y2="66" className="stroke-amber-500" strokeWidth="2" />
-    <line x1="83" y1="61" x2="83" y2="66" className="stroke-amber-500" strokeWidth="2" />
-    <text x="70" y="84" textAnchor="middle" fontSize="11" fill="currentColor">running</text>
-    <line x1="132" y1="57" x2="190" y2="57" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" />
-    <path d="M190,53 L197,57 L190,61 Z" fill="currentColor" fillOpacity="0.8" />
-    <text x="162" y="49" textAnchor="middle" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">put(1)</text>
-    <text x="271" y="14" textAnchor="middle" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">bus_lock = new(1)</text>
-    <path d="M200,22 L208,92 L334,92 L342,22" className="fill-amber-500/5" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.5" />
-    <text x="271" y="50" textAnchor="middle" fontSize="13" fontWeight="600" fill="currentColor">0 free keys</text>
-    <rect x="246" y="60" width="50" height="20" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="3 3" />
-    <text x="271" y="74" textAnchor="middle" fontSize="11" fill="currentColor" fillOpacity="0.75">empty</text>
-    <line x1="271" y1="94" x2="271" y2="120" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeDasharray="4 3" />
-    <path d="M267,120 L271,127 L275,120 Z" fill="currentColor" fillOpacity="0.8" />
-    <text x="279" y="114" fontSize="11" fill="currentColor">next key</text>
-    <text x="182" y="146" textAnchor="end" fontSize="11" fill="currentColor" fillOpacity="0.75">wait queue (FIFO):</text>
-    <text x="182" y="160" textAnchor="end" fontSize="11" fill="currentColor" fillOpacity="0.75">oldest first</text>
-    <rect x="192" y="128" width="158" height="36" rx="8" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="5 3" />
-    <text x="271" y="143" textAnchor="middle" fontSize="12" fontWeight="600" fill="currentColor">1. B</text>
-    <text x="271" y="158" textAnchor="middle" fontSize="10.5" fill="currentColor">in get(1) since 2 ns</text>
-    <rect x="192" y="172" width="158" height="36" rx="8" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="5 3" />
-    <text x="271" y="187" textAnchor="middle" fontSize="12" fontWeight="600" fill="currentColor">2. C</text>
-    <text x="271" y="202" textAnchor="middle" fontSize="10.5" fill="currentColor">in get(1) since 4 ns</text>
-    <rect x="10" y="180" width="14" height="10" rx="2" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="30" y="189" fontSize="10.5" fill="currentColor">running</text>
-    <rect x="10" y="196" width="14" height="10" rx="2" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="3 2" />
-    <text x="30" y="205" fontSize="10.5" fill="currentColor">blocked in get()</text>
-  </svg>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto max-w-[506px]">
+    <div className="fig-stage" style={{ containerType: "inline-size", padding: "2px 4px" }}>
+      <svg viewBox="0 0 360 212" role="img" aria-label="The semaphore bus_lock, created with new(1), at t = 5 ns. Process A holds the only key and is running its critical section. The bucket holds 0 free keys. B and C are blocked in get(1) and wait in arrival order: B first, waiting since 2 ns, then C, waiting since 4 ns. When A calls put(1), the key goes to B, the oldest waiter." className="block h-auto w-full text-foreground [--sem-type:13px] min-[470px]:[--sem-type:16px]" textAnchor="middle" fill="currentColor" fontSize="13" style={{ fontSize: "min(13.5px, calc(var(--sem-type) * (360px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="isv5-sem-active" x2="0" y2="1" className="text-fig-cyan-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="isv5-sem-wait" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="isv5-sem-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="isv5-sem-shadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="384" height="236"><feGaussianBlur stdDeviation="2.3" /></filter>
+          <filter id="isv5-sem-glow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="384" height="236"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#isv5-sem-shadow)" aria-hidden="true">
+          <rect x="12" y="34" width="106" height="64" rx="10" />
+          <rect x="141" y="129" width="208" height="33" rx="7" />
+          <rect x="141" y="173" width="208" height="33" rx="7" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#isv5-sem-glow)" aria-hidden="true">
+          <rect x="10" y="27" width="110" height="64" rx="10" className="fill-fig-cyan" fillOpacity="0.55" />
+        </g>
+        <g data-fig-focus="a-holds-the-only-key">
+          <rect x="10" y="27" width="110" height="64" rx="10" className="fill-card" />
+          <rect x="10" y="27" width="110" height="64" rx="10" fill="url(#isv5-sem-active)" className="stroke-fig-cyan" strokeWidth="2.5" />
+          <rect x="12" y="29" width="106" height="60" rx="8" fill="none" stroke="url(#isv5-sem-rim)" className="fig-fx" />
+          <text x="65" y="17" fontWeight="600">holds the key</text>
+          <text x="41" y="57" fontSize="1.55em" fontWeight="700" className="fill-fig-cyan-text">A</text>
+          <g fill="none" className="stroke-fig-cyan-text" strokeWidth="3.5" strokeLinecap="round">
+            <circle cx="67" cy="49" r="8" />
+            <path d="M75 49 H97 V56 M89 49 V54" />
+          </g>
+          <text x="65" y="79" fontWeight="600" className="fill-fig-cyan-text">running</text>
+        </g>
+        <path d="M124 59 H189" className="fig-fx fig-trace stroke-fig-generic" strokeWidth="6" />
+        <path d="M124 59 H189" className="stroke-fig-generic" strokeWidth="1.8" />
+        <path d="M187 54 L196 59 L187 64 Z" className="fig-solid fill-fig-generic" />
+        <text x="159" y="49" className="font-mono" fontWeight="600">put(1)</text>
+        <text x="274" y="17" className="font-mono" fontWeight="600">bus_lock = new(1)</text>
+        <path d="M201 28 L210 85 Q211 91 217 91 H331 Q337 91 338 85 L347 28" className="fig-well stroke-fig-generic" strokeWidth="1.8" />
+        <path d="M197 28 H206 M342 28 H351" className="stroke-fig-generic" strokeWidth="3" strokeLinecap="round" />
+        <text x="274" y="54" fontSize="1.22em" fontWeight="700">0 free keys</text>
+        <text x="274" y="77" className="fill-muted-foreground">empty</text>
+        <path d="M274 94 V121" className="stroke-fig-generic" strokeWidth="1.8" strokeDasharray="4 3" />
+        <path d="M269 115 L274 122 L279 115" fill="none" className="stroke-fig-generic" strokeWidth="2" strokeLinejoin="round" />
+        <text x="285" y="112" textAnchor="start">next key</text>
+        <text x="64" y="159" fontWeight="600">wait queue (FIFO):</text>
+        <text x="64" y="179" className="fill-muted-foreground">oldest first</text>
+        <path d="M134 142 H128 V186 H134" fill="none" className="stroke-fig-generic" strokeWidth="1.6" />
+        <g className="fill-card">
+          <rect x="139" y="126" width="212" height="33" rx="7" />
+          <rect x="139" y="170" width="212" height="33" rx="7" />
+        </g>
+        <g fill="url(#isv5-sem-wait)" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="5 3">
+          <rect x="139" y="126" width="212" height="33" rx="7" />
+          <rect x="139" y="170" width="212" height="33" rx="7" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#isv5-sem-rim)" aria-hidden="true">
+          <rect x="140.5" y="127.5" width="209" height="30" rx="5.5" />
+          <rect x="140.5" y="171.5" width="209" height="30" rx="5.5" />
+        </g>
+        <path d="M188 133 V152 M188 177 V196" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" />
+        <text x="164" y="148" fontSize="1.15em" fontWeight="700">1. B</text>
+        <text x="269" y="147">in get(1) since 2 ns</text>
+        <text x="164" y="192" fontSize="1.15em" fontWeight="700">2. C</text>
+        <text x="269" y="191">in get(1) since 4 ns</text>
+      </svg>
+    </div>
+    <div className="fig-legend justify-center text-sm leading-5 sm:text-base sm:leading-5" style={{ padding: "3px 6px" }} data-fig-key>
+      <span className="fig-chip"><svg aria-hidden="true" width="22" height="16" viewBox="0 0 22 16"><rect x="1.5" y="1.5" width="19" height="13" rx="3" className="fill-fig-cyan-fill stroke-fig-cyan" strokeWidth="2" /></svg><span>running</span></span>
+      <span className="fig-chip"><svg aria-hidden="true" width="22" height="16" viewBox="0 0 22 16"><rect x="1.5" y="1.5" width="19" height="13" rx="3" fill="url(#isv5-sem-wait)" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="5 3" /></svg><span>blocked in get()</span></span>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The key bucket at 5 ns in the example below. A (solid box, running) holds the only key, so the bucket is empty. B and C (dashed boxes, blocked) wait in <code>get(1)</code> in the order they arrived. When A calls <code>put(1)</code> at 10 ns, the key goes to B, the oldest waiter, and B resumes by itself; C waits for the next <code>put(1)</code>.</figcaption>
 </figure>
 
@@ -455,41 +497,92 @@ Two rules keep credits honest. Return a credit on every path, including a reques
 - **Small requests overtaking a large one.** The text of `get()` says it takes the keys whenever enough are free. Whether a later `get(1)` may do that while an older `get(2)` is still waiting is not spelled out. The course model allows it; a simulator may instead queue the `get(1)` behind the `get(2)`. This is tool-dependent.
 - **Hand-off.** Whether the keys that `put()` returns are reserved for the woken waiter before it runs is not spelled out either (Push Further).
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 258" role="img" aria-label="At 5 ns: W0 holds one key of chans, which was created with new(2), so one key is free. flush is first in the wait queue and needs 2 keys. W1 now calls get(1). On the course model, W1 takes the free key at once and flush keeps waiting. On a simulator that queues new callers behind earlier waiters, W1 waits behind flush, which gets both keys at 10 ns. The standard does not say which one is right." style={{ width: "100%", maxWidth: 480 }}>
-    <text x="62" y="14" textAnchor="middle" fontSize="11" fill="currentColor" fillOpacity="0.75">holds keys</text>
-    <rect x="10" y="22" width="104" height="62" rx="10" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="62" y="44" textAnchor="middle" fontSize="13" fontWeight="600" fill="currentColor">W0</text>
-    <text x="62" y="61" textAnchor="middle" fontSize="10.5" fill="currentColor">holds 1 key</text>
-    <text x="62" y="76" textAnchor="middle" fontSize="10.5" fill="currentColor">since 0 ns</text>
-    <text x="180" y="14" textAnchor="middle" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">chans = new(2)</text>
-    <path d="M128,22 L134,84 L226,84 L232,22" className="fill-amber-500/5" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.5" />
-    <text x="180" y="46" textAnchor="middle" fontSize="12" fontWeight="600" fill="currentColor">1 free key</text>
-    <circle cx="170" cy="64" r="4.5" fill="none" className="stroke-amber-500" strokeWidth="2" />
-    <line x1="174.5" y1="64" x2="193" y2="64" className="stroke-amber-500" strokeWidth="2" />
-    <line x1="188" y1="64" x2="188" y2="69" className="stroke-amber-500" strokeWidth="2" />
-    <text x="298" y="14" textAnchor="middle" fontSize="11" fill="currentColor" fillOpacity="0.75">wait queue (FIFO)</text>
-    <rect x="246" y="22" width="104" height="62" rx="8" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="5 3" />
-    <text x="298" y="43" textAnchor="middle" fontSize="12" fontWeight="600" fill="currentColor">1. flush</text>
-    <text x="298" y="60" textAnchor="middle" fontSize="10.5" fill="currentColor">needs 2 keys</text>
-    <text x="298" y="75" textAnchor="middle" fontSize="10.5" fill="currentColor">since 2 ns</text>
-    <rect x="100" y="104" width="160" height="28" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="180" y="122" textAnchor="middle" fontSize="11" fill="currentColor">W1 calls get(1) at 5 ns</text>
-    <line x1="130" y1="133" x2="130" y2="153" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeDasharray="4 3" />
-    <path d="M126,153 L130,160 L134,153 Z" fill="currentColor" fillOpacity="0.8" />
-    <line x1="230" y1="133" x2="230" y2="153" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeDasharray="4 3" />
-    <path d="M226,153 L230,160 L234,153 Z" fill="currentColor" fillOpacity="0.8" />
-    <rect x="10" y="162" width="164" height="70" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="92" y="181" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor">Course model:</text>
-    <text x="92" y="198" textAnchor="middle" fontSize="10.5" fill="currentColor">W1 takes the free key</text>
-    <text x="92" y="213" textAnchor="middle" fontSize="10.5" fill="currentColor">now; flush keeps waiting</text>
-    <rect x="186" y="162" width="164" height="70" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="268" y="181" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor">Strict FIFO policy:</text>
-    <text x="268" y="198" textAnchor="middle" fontSize="10.5" fill="currentColor">W1 waits behind flush;</text>
-    <text x="268" y="213" textAnchor="middle" fontSize="10.5" fill="currentColor">flush gets both at 10 ns</text>
-    <text x="180" y="252" textAnchor="middle" fontSize="10.5" fill="currentColor" fillOpacity="0.8">The standard does not say which one is right.</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">The question FIFO does not answer. The standard keeps waiters in arrival order (§15.3.3), but it does not say whether W1's <code>get(1)</code> may take the free key past the older <code>get(2)</code>, so correct code must work with either outcome. The starvation example below runs this exact situation.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto max-w-[506px]">
+    <div className="fig-stage" style={{ containerType: "inline-size", padding: "12px" }}>
+      <svg viewBox="0 0 360 258" role="img" aria-label="At 5 ns: W0 holds one key of chans, which was created with new(2), so one key is free. flush is first in the wait queue and needs 2 keys. W1 now calls get(1). On the course model, W1 takes the free key at once and flush keeps waiting. On a simulator that queues new callers behind earlier waiters, W1 waits behind flush, which gets both keys at 10 ns. The standard does not say which one is right." className="block h-auto w-full text-foreground [--fifo-type:12px] min-[470px]:[--fifo-type:16px]" textAnchor="middle" fill="currentColor" fontSize="12" style={{ fontSize: "min(13px, calc(var(--fifo-type) * (360px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="isv5-fifo-quiet" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="isv5-fifo-call" x2="0" y2="1" className="text-fig-cyan-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="isv5-fifo-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="isv5-fifo-shadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="384" height="282"><feGaussianBlur stdDeviation="2.3" /></filter>
+          <filter id="isv5-fifo-glow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="384" height="282"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#isv5-fifo-shadow)" aria-hidden="true">
+          <rect x="7" y="27" width="100" height="63" rx="10" />
+          <rect x="253" y="27" width="100" height="63" rx="8" />
+          <rect x="76" y="108" width="208" height="32" rx="16" />
+          <rect x="7" y="165" width="165" height="68" rx="8" />
+          <rect x="188" y="165" width="165" height="68" rx="8" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#isv5-fifo-glow)" aria-hidden="true">
+          <rect x="74" y="101" width="212" height="32" rx="16" className="fill-fig-cyan" fillOpacity="0.55" />
+        </g>
+        <text x="57" y="15" fontWeight="600">holds keys</text>
+        <rect x="5" y="24" width="104" height="63" rx="10" className="fill-card" />
+        <rect x="5" y="24" width="104" height="63" rx="10" fill="url(#isv5-fifo-quiet)" className="stroke-fig-generic" strokeWidth="1.7" />
+        <rect x="6.5" y="25.5" width="101" height="60" rx="8.5" stroke="url(#isv5-fifo-rim)" fill="none" className="fig-fx" />
+        <text x="39" y="45" fontSize="1.24em" fontWeight="700">W0</text>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="2.6" strokeLinecap="round">
+          <circle cx="65" cy="40" r="5.5" />
+          <path d="M70.5 40 H88 V45 M81 40 V44" />
+        </g>
+        <text x="57" y="62">holds 1 key</text>
+        <text x="57" y="78">since 0 ns</text>
+        <text x="180" y="15" className="font-mono" fontWeight="600">chans = new(2)</text>
+        <path d="M123 25 L130 81 Q131 87 137 87 H223 Q229 87 230 81 L237 25" className="fig-well stroke-fig-generic" strokeWidth="1.8" />
+        <path d="M119 25 H128 M232 25 H241" className="stroke-fig-generic" strokeWidth="3" strokeLinecap="round" />
+        <text x="180" y="48" fontSize="1.15em" fontWeight="700">1 free key</text>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="2.6" strokeLinecap="round">
+          <circle cx="171" cy="67" r="5.5" />
+          <path d="M176.5 67 H194 V72 M187 67 V71" />
+        </g>
+        <text x="303" y="15" fontWeight="600">wait queue (FIFO)</text>
+        <rect x="251" y="24" width="104" height="63" rx="8" className="fill-card" />
+        <rect x="251" y="24" width="104" height="63" rx="8" fill="url(#isv5-fifo-quiet)" className="stroke-fig-generic" strokeWidth="1.7" strokeDasharray="5 3" />
+        <rect x="252.5" y="25.5" width="101" height="60" rx="6.5" stroke="url(#isv5-fifo-rim)" fill="none" className="fig-fx" />
+        <text x="303" y="45" fontSize="1.2em" fontWeight="700">1. flush</text>
+        <text x="303" y="62">needs 2 keys</text>
+        <text x="303" y="78">since 2 ns</text>
+        <g data-fig-focus="w1-get-at-5ns">
+          <rect x="74" y="101" width="212" height="32" rx="16" className="fill-card" />
+          <rect x="74" y="101" width="212" height="32" rx="16" fill="url(#isv5-fifo-call)" className="stroke-fig-cyan" strokeWidth="2.5" />
+          <rect x="76" y="103" width="208" height="28" rx="14" fill="none" stroke="url(#isv5-fifo-rim)" className="fig-fx" />
+          <text x="180" y="122" fontSize="1.18em" fontWeight="700" className="fill-fig-cyan-text">W1 calls get(1) at 5 ns</text>
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M180 135 V145 M180 145 H97 Q89.5 145 89.5 152.5 V158 M180 145 H263 Q270.5 145 270.5 152.5 V158" strokeDasharray="5 3" />
+          <path d="M84.5 152 L89.5 158 L94.5 152 M265.5 152 L270.5 158 L275.5 152" />
+        </g>
+        <g className="fill-card">
+          <rect x="5" y="162" width="169" height="68" rx="8" />
+          <rect x="186" y="162" width="169" height="68" rx="8" />
+        </g>
+        <g fill="url(#isv5-fifo-quiet)" className="stroke-fig-generic" strokeWidth="1.7">
+          <rect x="5" y="162" width="169" height="68" rx="8" />
+          <rect x="186" y="162" width="169" height="68" rx="8" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#isv5-fifo-rim)" aria-hidden="true">
+          <rect x="6.5" y="163.5" width="166" height="65" rx="6.5" />
+          <rect x="187.5" y="163.5" width="166" height="65" rx="6.5" />
+        </g>
+        <text x="89.5" y="182" fontSize="1.12em" fontWeight="700">Course model:</text>
+        <text x="89.5" y="201">W1 takes the free key</text>
+        <text x="89.5" y="218">now; flush keeps waiting</text>
+        <text x="270.5" y="182" fontSize="1.12em" fontWeight="700">Strict FIFO policy:</text>
+        <text x="270.5" y="201">W1 waits behind flush;</text>
+        <text x="270.5" y="218">flush gets both at 10 ns</text>
+        <text x="180" y="251" fontWeight="600">The standard does not say which one is right.</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mx-[13px] mt-2 text-sm text-muted-foreground">The question FIFO does not answer. The standard keeps waiters in arrival order (§15.3.3), but it does not say whether W1's <code>get(1)</code> may take the free key past the older <code>get(2)</code>, so correct code must work with either outcome. The starvation example below runs this exact situation.</figcaption>
 </figure>
 
 **Starvation** is what an unfair order can cause: one process waits indefinitely while the others keep running. (In a deadlock, by contrast, nobody in the cycle runs.) Here a flush that needs both channels competes with two workers that each use one channel at a time.
@@ -623,22 +716,57 @@ bus_lock.put(1);              // every path ends here`}
   mistake="Leaving the critical section by return, disable or kill() without put(): the key is gone and every later get() waits forever. The mirror image, a second put(), silently lets two processes in."
   inTestbench="A shared bus or memory model driven by several threads; a credit limit on outstanding requests; a pool of identical channels. In UVM, share one driver through sequencer lock() and grab(); uvm_reg serializes accesses to each register with a one-key semaphore."
 >
-  <svg viewBox="0 0 320 128" role="img" aria-label="get(1) leads into the critical section, which leads to put(1). An error or refusal path leaves the critical section early but is routed into the same put(1), so every path returns the key." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="6" y="14" width="66" height="30" rx="8" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="39" y="34" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">get(1)</text>
-    <line x1="72" y1="29" x2="92" y2="29" stroke="currentColor" strokeOpacity="0.7" />
-    <path d="M92,25 L99,29 L92,33 Z" fill="currentColor" fillOpacity="0.7" />
-    <rect x="100" y="14" width="118" height="30" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="159" y="34" textAnchor="middle" fontSize="12" fill="currentColor">critical section</text>
-    <line x1="218" y1="29" x2="242" y2="29" stroke="currentColor" strokeOpacity="0.7" />
-    <path d="M242,25 L249,29 L242,33 Z" fill="currentColor" fillOpacity="0.7" />
-    <rect x="250" y="14" width="64" height="30" rx="8" className="fill-amber-500/10 stroke-amber-500" />
-    <text x="282" y="34" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">put(1)</text>
-    <path d="M159,44 L159,66 L282,66 L282,52" fill="none" stroke="currentColor" strokeOpacity="0.7" strokeDasharray="5 3" />
-    <path d="M278,52 L282,45 L286,52 Z" fill="currentColor" fillOpacity="0.7" />
-    <text x="220" y="82" textAnchor="middle" fontSize="11" fill="currentColor">error or refusal path</text>
-    <text x="6" y="106" fontSize="11" fill="currentColor">Every path out of the critical section</text>
-    <text x="6" y="122" fontSize="11" fill="currentColor">passes through the same put(1).</text>
+  <svg viewBox="0 0 320 128" role="img" aria-label="get(1) leads into the critical section, which leads to put(1). An error or refusal path leaves the critical section early but is routed into the same put(1), so every path returns the key." className="block h-auto w-full text-foreground" style={{ maxWidth: 360, containerType: "inline-size", aspectRatio: "320 / 128" }}>
+    <defs>
+      <linearGradient id="sem-exit-quiet" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="sem-exit-return" x2="0" y2="1" className="text-tier-current">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="sem-exit-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="sem-exit-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="340" height="90"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="sem-exit-glow" filterUnits="userSpaceOnUse" x="220" y="-10" width="110" height="90"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#sem-exit-shadow)" aria-hidden="true">
+      <rect x="5" y="16" width="67" height="34" rx="8" />
+      <rect x="96" y="16" width="117" height="34" rx="8" />
+      <rect x="240" y="13" width="72" height="48" rx="10" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#sem-exit-glow)" aria-hidden="true">
+      <rect x="238" y="6" width="76" height="48" rx="10" className="fill-tier-current" fillOpacity="0.6" />
+    </g>
+    <path d="M73 30H84" className="stroke-fig-generic" strokeWidth="2" />
+    <path d="M84 25L93 30L84 35Z" className="fig-solid fill-fig-generic" />
+    <path d="M214 30H226" className="stroke-fig-generic" strokeWidth="2" />
+    <path d="M226 25L235 30L226 35Z" className="fig-solid fill-fig-generic" />
+    <g textAnchor="middle" fill="currentColor" fontSize="13.5" style={{ fontSize: "min(15.5px, calc(13.5px * (320px / 100cqw)))" }}>
+      <rect x="4" y="13" width="69" height="34" rx="8" className="fill-card" />
+      <rect x="4" y="13" width="69" height="34" rx="8" fill="url(#sem-exit-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="5.5" y="14.5" width="66" height="31" rx="6.5" fill="none" stroke="url(#sem-exit-rim)" className="fig-fx" />
+      <text x="38.5" y="35" className="font-mono" fontWeight="600">get(1)</text>
+      <rect x="95" y="13" width="119" height="34" rx="8" className="fill-card" />
+      <rect x="95" y="13" width="119" height="34" rx="8" fill="url(#sem-exit-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="96.5" y="14.5" width="116" height="31" rx="6.5" fill="none" stroke="url(#sem-exit-rim)" className="fig-fx" />
+      <text x="154.5" y="35" fontWeight="500">critical section</text>
+      <g data-fig-focus="shared-put">
+        <rect x="238" y="6" width="76" height="48" rx="10" className="fill-card" />
+        <rect x="238" y="6" width="76" height="48" rx="10" fill="url(#sem-exit-return)" fillOpacity="0.32" className="stroke-tier-current" strokeWidth="2.5" />
+        <rect x="240" y="8" width="72" height="44" rx="8" fill="none" stroke="url(#sem-exit-rim)" className="fig-fx" />
+        <g fill="none" className="stroke-tier-current" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+          <circle cx="268" cy="20" r="5" />
+          <path d="M273 20H289V25 M283 20V23.5" />
+        </g>
+        <text x="276" y="44" className="font-mono" fontWeight="700">put(1)</text>
+      </g>
+      <path d="M124 48V61Q124 70 133 70H268Q276 70 276 62" fill="none" className="stroke-fig-rose" strokeWidth="2" strokeDasharray="5 3" />
+      <path d="M271 64L276 56L281 64Z" className="fig-solid fill-fig-rose" />
+      <text x="200" y="85" fontSize="0.95em" fontWeight="600" className="fill-fig-rose-text">error or refusal path</text>
+      <text x="160" y="105" fontSize="0.95em">Every path out of the critical section</text>
+      <text x="160" y="122" fontSize="0.95em">passes through the same put(1).</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -1021,76 +1149,166 @@ Attempt each question before you open the feedback.
 
 **One-glance recall: four bug shapes.** Each semaphore bug on this page has a shape you can draw from the log, a symptom and a fix.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 436" role="img" aria-label="Four semaphore bug shapes. Leaked key: the next caller waits for the semaphore, whose key is held by a holder that will never run put(1); the log shows a grant with no release and later requesters stop in get(); fix with one exit after get() and restore keys where processes are killed. Lock-order deadlock: P waits for s2, held by Q, which waits for s1, held by P, a closed loop; the log shows two holds X, wants Y lines, then nothing; fix with one global order, or all or nothing. Starvation: workers W0 and W1 keep taking turns while F waits the whole time; one process never gets the resource while the others keep running; fix by waiting in get(), gating new requests, and using an arbiter when order matters. Surplus key: two holders, A and B, inside a one-key section; two holders at once and no hang, and try_get(N + 1) succeeds at the end; fix with one put() per get()." style={{ width: "100%", maxWidth: 520 }}>
-    <rect x="4" y="4" width="352" height="102" rx="10" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <rect x="14" y="18" width="44" height="24" rx="5" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="4 3" />
-    <text x="36" y="34" textAnchor="middle" fontSize="10.5" fill="currentColor">next</text>
-    <line x1="58" y1="30" x2="70" y2="30" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeDasharray="3 2" />
-    <path d="M70,26 L76,30 L70,34 Z" fill="currentColor" fillOpacity="0.8" />
-    <rect x="76" y="18" width="44" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="98" y="34" textAnchor="middle" fontSize="10.5" fill="currentColor">sem</text>
-    <line x1="98" y1="42" x2="98" y2="62" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" />
-    <path d="M94,62 L98,68 L102,62 Z" fill="currentColor" fillOpacity="0.8" />
-    <rect x="72" y="68" width="52" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <text x="98" y="84" textAnchor="middle" fontSize="10.5" fill="currentColor" fillOpacity="0.7">no put</text>
-    <text x="136" y="24" fontSize="12" fontWeight="600" fill="currentColor">Leaked key</text>
-    <text x="136" y="42" fontSize="10.5" fill="currentColor">Shows: a grant with no release;</text>
-    <text x="136" y="56" fontSize="10.5" fill="currentColor">later requesters stop in get().</text>
-    <text x="136" y="74" fontSize="10.5" fill="currentColor">Fix: one exit after get(); restore</text>
-    <text x="136" y="88" fontSize="10.5" fill="currentColor">keys where processes are killed.</text>
-    <rect x="4" y="112" width="352" height="102" rx="10" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <rect x="14" y="124" width="40" height="24" rx="5" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="4 3" />
-    <text x="34" y="140" textAnchor="middle" fontSize="10.5" fill="currentColor">P</text>
-    <rect x="84" y="124" width="40" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="104" y="140" textAnchor="middle" fontSize="10.5" fill="currentColor">s2</text>
-    <rect x="84" y="176" width="40" height="24" rx="5" className="fill-amber-500/10 stroke-amber-500" strokeDasharray="4 3" />
-    <text x="104" y="192" textAnchor="middle" fontSize="10.5" fill="currentColor">Q</text>
-    <rect x="14" y="176" width="40" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="34" y="192" textAnchor="middle" fontSize="10.5" fill="currentColor">s1</text>
-    <line x1="54" y1="136" x2="78" y2="136" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeDasharray="3 2" />
-    <path d="M78,132 L84,136 L78,140 Z" fill="currentColor" fillOpacity="0.8" />
-    <line x1="104" y1="148" x2="104" y2="170" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" />
-    <path d="M100,170 L104,176 L108,170 Z" fill="currentColor" fillOpacity="0.8" />
-    <line x1="84" y1="188" x2="60" y2="188" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeDasharray="3 2" />
-    <path d="M60,184 L54,188 L60,192 Z" fill="currentColor" fillOpacity="0.8" />
-    <line x1="34" y1="176" x2="34" y2="154" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" />
-    <path d="M30,154 L34,148 L38,154 Z" fill="currentColor" fillOpacity="0.8" />
-    <text x="136" y="132" fontSize="12" fontWeight="600" fill="currentColor">Lock-order deadlock</text>
-    <text x="136" y="150" fontSize="10.5" fill="currentColor">Shows: two "holds X, wants Y"</text>
-    <text x="136" y="164" fontSize="10.5" fill="currentColor">lines, then nothing.</text>
-    <text x="136" y="182" fontSize="10.5" fill="currentColor">Fix: one global order, or all</text>
-    <text x="136" y="196" fontSize="10.5" fill="currentColor">or nothing.</text>
-    <rect x="4" y="220" width="352" height="102" rx="10" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <text x="14" y="241" fontSize="10" fill="currentColor">W0</text>
-    <rect x="34" y="233" width="28" height="9" rx="2" className="fill-cyan-500/30 stroke-cyan-500" />
-    <rect x="72" y="233" width="28" height="9" rx="2" className="fill-cyan-500/30 stroke-cyan-500" />
-    <rect x="110" y="233" width="14" height="9" rx="2" className="fill-cyan-500/30 stroke-cyan-500" />
-    <text x="14" y="263" fontSize="10" fill="currentColor">W1</text>
-    <rect x="50" y="255" width="28" height="9" rx="2" className="fill-cyan-500/30 stroke-cyan-500" />
-    <rect x="88" y="255" width="28" height="9" rx="2" className="fill-cyan-500/30 stroke-cyan-500" />
-    <text x="14" y="285" fontSize="10" fill="currentColor">F</text>
-    <line x1="34" y1="281" x2="124" y2="281" className="stroke-amber-500" strokeWidth="2" strokeDasharray="4 3" />
-    <text x="79" y="302" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.75">F: waiting</text>
-    <text x="136" y="240" fontSize="12" fontWeight="600" fill="currentColor">Starvation</text>
-    <text x="136" y="258" fontSize="10.5" fill="currentColor">Shows: one process never gets</text>
-    <text x="136" y="271" fontSize="10.5" fill="currentColor">the resource; the others run.</text>
-    <text x="136" y="289" fontSize="10.5" fill="currentColor">Fix: wait in get(); gate new</text>
-    <text x="136" y="302" fontSize="10.5" fill="currentColor">requests; use an arbiter when</text>
-    <text x="136" y="315" fontSize="10.5" fill="currentColor">order matters.</text>
-    <rect x="4" y="328" width="352" height="102" rx="10" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <rect x="14" y="342" width="110" height="62" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="69" y="357" textAnchor="middle" fontSize="10" fill="currentColor">one-key section</text>
-    <rect x="28" y="368" width="32" height="24" rx="5" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="44" y="384" textAnchor="middle" fontSize="10.5" fill="currentColor">A</text>
-    <rect x="78" y="368" width="32" height="24" rx="5" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="94" y="384" textAnchor="middle" fontSize="10.5" fill="currentColor">B</text>
-    <text x="136" y="348" fontSize="12" fontWeight="600" fill="currentColor">Surplus key</text>
-    <text x="136" y="366" fontSize="10.5" fill="currentColor">Shows: two holders at once, and</text>
-    <text x="136" y="380" fontSize="10.5" fill="currentColor">no hang; try_get(N + 1) succeeds.</text>
-    <text x="136" y="398" fontSize="10.5" fill="currentColor">Fix: one put() per get().</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">The four shapes, with the symptoms and fixes from "Diagnosing a hang from its symptoms". Dashed arrow: waits for; solid arrow: held by; dashed box: blocked in <code>get()</code>. A leaked key is an arrow to a holder that will never run <code>put()</code> (faint solid box: no put); a lock-order deadlock is a closed loop; starvation is one lane that waits while the others take turns (W0 and W1 share a <code>new(2)</code> semaphore, F needs both keys); a surplus key puts two holders inside a one-key section.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto max-w-[546px]">
+    <div className="fig-stage" style={{ containerType: "inline-size", padding: "12px" }}>
+      <svg viewBox="0 0 360 436" role="img" aria-label="Four semaphore bug shapes. Leaked key: the next caller waits for the semaphore, whose key is held by a holder that will never run put(1); the log shows a grant with no release and later requesters stop in get(); fix with one exit after get() and restore keys where processes are killed. Lock-order deadlock: P waits for s2, held by Q, which waits for s1, held by P, a closed loop; the log shows two holds X, wants Y lines, then nothing; fix with one global order, or all or nothing. Starvation: workers W0 and W1 keep taking turns while F waits the whole time; one process never gets the resource while the others keep running; fix by waiting in get(), gating new requests, and using an arbiter when order matters. Surplus key: two holders, A and B, inside a one-key section; two holders at once and no hang, and try_get(N + 1) succeeds at the end; fix with one put() per get()." className="block h-auto w-full text-foreground [--bug-type:12px] min-[470px]:[--bug-type:16px]" fill="currentColor" fontSize="12" style={{ fontSize: "min(12.6px, calc(var(--bug-type) * (360px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="sem-bugs-quiet" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="sem-bugs-held" x2="0" y2="1" className="text-fig-cyan-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="sem-bugs-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" />
+          </linearGradient>
+          <linearGradient id="sem-bugs-shade" x2="0" y2="1">
+            <stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-shade" />
+          </linearGradient>
+          <filter id="sem-bugs-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="152" height="456"><feGaussianBlur stdDeviation="2.5" /></filter>
+        </defs>
+        <path d="M141 107 H357 M141 214 H357 M141 334 H357" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" />
+        <g data-fig-focus="four-bug-shapes">
+          <g className="fig-well stroke-fig-generic" strokeWidth="1.5">
+            <rect x="2" y="3" width="126" height="99" rx="10" />
+            <rect x="2" y="112" width="126" height="97" rx="10" />
+            <rect x="2" y="219" width="126" height="110" rx="10" />
+            <rect x="2" y="339" width="126" height="94" rx="10" />
+          </g>
+          <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#sem-bugs-shadow)" aria-hidden="true">
+            <rect x="10" y="18" width="43" height="26" rx="6" />
+            <rect x="10" y="125" width="43" height="26" rx="6" />
+            <rect x="77" y="176" width="43" height="26" rx="6" />
+            <rect x="77" y="18" width="43" height="26" rx="6" />
+            <rect x="77" y="125" width="43" height="26" rx="6" />
+            <rect x="10" y="176" width="43" height="26" rx="6" />
+            <g opacity="0.4">
+              <rect x="35" y="238" width="30" height="11" rx="3" />
+              <rect x="71" y="238" width="30" height="11" rx="3" />
+              <rect x="107" y="238" width="13" height="11" rx="3" />
+              <rect x="53" y="262" width="30" height="11" rx="3" />
+              <rect x="89" y="262" width="30" height="11" rx="3" />
+            </g>
+            <rect x="15" y="386" width="43" height="32" rx="7" />
+            <rect x="72" y="386" width="43" height="32" rx="7" />
+          </g>
+          <g className="fill-card">
+            <rect x="10" y="15" width="43" height="26" rx="6" />
+            <rect x="10" y="122" width="43" height="26" rx="6" />
+            <rect x="77" y="173" width="43" height="26" rx="6" />
+            <rect x="77" y="15" width="43" height="26" rx="6" />
+            <rect x="77" y="122" width="43" height="26" rx="6" />
+            <rect x="10" y="173" width="43" height="26" rx="6" />
+            <rect x="15" y="380" width="43" height="32" rx="7" />
+            <rect x="72" y="380" width="43" height="32" rx="7" />
+          </g>
+          <g fill="url(#sem-bugs-quiet)" className="stroke-fig-generic" strokeWidth="1.8">
+            <g strokeDasharray="5 3">
+              <rect x="10" y="15" width="43" height="26" rx="6" />
+              <rect x="10" y="122" width="43" height="26" rx="6" />
+              <rect x="77" y="173" width="43" height="26" rx="6" />
+            </g>
+            <rect x="77" y="15" width="43" height="26" rx="6" />
+            <rect x="77" y="122" width="43" height="26" rx="6" />
+            <rect x="10" y="173" width="43" height="26" rx="6" />
+          </g>
+          <rect x="73" y="66" width="51" height="25" rx="6" fill="none" className="stroke-fig-generic" strokeOpacity="0.8" strokeWidth="1.5" />
+          <g fill="none" className="stroke-fig-generic" strokeWidth="2">
+            <path d="M55 28 H70" strokeDasharray="4 2.5" />
+            <path d="M98.5 43 V59" />
+            <path d="M55 135 H70" strokeDasharray="4 2.5" />
+            <path d="M98.5 150 V166" />
+            <path d="M75 186 H60" strokeDasharray="4 2.5" />
+            <path d="M31.5 171 V155" />
+            <path d="M35 288 H120" strokeDasharray="5 3" />
+          </g>
+          <path d="M69 24 L76 28 L69 32 Z" className="fig-solid fill-fig-generic" />
+          <path d="M94.5 58 L98.5 65 L102.5 58 Z" className="fig-solid fill-fig-generic" />
+          <path d="M69 131 L76 135 L69 139 Z" className="fig-solid fill-fig-generic" />
+          <path d="M94.5 165 L98.5 172 L102.5 165 Z" className="fig-solid fill-fig-generic" />
+          <path d="M61 182 L54 186 L61 190 Z" className="fig-solid fill-fig-generic" />
+          <path d="M27.5 156 L31.5 149 L35.5 156 Z" className="fig-solid fill-fig-generic" />
+          <rect x="35" y="235" width="30" height="11" rx="3" className="fig-solid fill-fig-cyan-text" />
+          <rect x="71" y="235" width="30" height="11" rx="3" className="fig-solid fill-fig-cyan-text" />
+          <rect x="107" y="235" width="13" height="11" rx="3" className="fig-solid fill-fig-cyan-text" />
+          <rect x="53" y="259" width="30" height="11" rx="3" className="fig-solid fill-fig-cyan-text" />
+          <rect x="89" y="259" width="30" height="11" rx="3" className="fig-solid fill-fig-cyan-text" />
+          <g className="fig-fx" fill="url(#sem-bugs-shade)" aria-hidden="true">
+            <rect x="35" y="235" width="30" height="11" rx="3" />
+            <rect x="71" y="235" width="30" height="11" rx="3" />
+            <rect x="107" y="235" width="13" height="11" rx="3" />
+            <rect x="53" y="259" width="30" height="11" rx="3" />
+            <rect x="89" y="259" width="30" height="11" rx="3" />
+          </g>
+          <g fill="url(#sem-bugs-held)" className="stroke-fig-cyan" strokeWidth="2">
+            <rect x="15" y="380" width="43" height="32" rx="7" />
+            <rect x="72" y="380" width="43" height="32" rx="7" />
+          </g>
+          <g className="fig-fx" fill="none" stroke="url(#sem-bugs-rim)" aria-hidden="true">
+            <rect x="11.5" y="16.5" width="40" height="23" rx="4.5" />
+            <rect x="11.5" y="123.5" width="40" height="23" rx="4.5" />
+            <rect x="78.5" y="174.5" width="40" height="23" rx="4.5" />
+            <rect x="78.5" y="16.5" width="40" height="23" rx="4.5" />
+            <rect x="78.5" y="123.5" width="40" height="23" rx="4.5" />
+            <rect x="11.5" y="174.5" width="40" height="23" rx="4.5" />
+            <rect x="36.5" y="236.5" width="27" height="8" rx="1.5" />
+            <rect x="72.5" y="236.5" width="27" height="8" rx="1.5" />
+            <rect x="108.5" y="236.5" width="10" height="8" rx="1.5" />
+            <rect x="54.5" y="260.5" width="27" height="8" rx="1.5" />
+            <rect x="90.5" y="260.5" width="27" height="8" rx="1.5" />
+            <rect x="16.5" y="381.5" width="40" height="29" rx="5.5" />
+            <rect x="73.5" y="381.5" width="40" height="29" rx="5.5" />
+          </g>
+        </g>
+        <g textAnchor="middle" fontWeight="600">
+          <text x="31.5" y="32.5">next</text>
+          <text x="98.5" y="32.5">sem</text>
+          <text x="98.5" y="83" className="fill-muted-foreground" fontWeight="400">no put</text>
+        </g>
+        <text x="141" y="19" fontSize="1.18em" fontWeight="700">Leaked key</text>
+        <text x="141" y="40">Shows: a grant with no release;</text>
+        <text x="141" y="56">later requesters stop in get().</text>
+        <text x="141" y="77">Fix: one exit after get(); restore</text>
+        <text x="141" y="93">keys where processes are killed.</text>
+        <g textAnchor="middle" fontWeight="600">
+          <text x="31.5" y="139.5">P</text>
+          <text x="98.5" y="139.5">s2</text>
+          <text x="98.5" y="190.5">Q</text>
+          <text x="31.5" y="190.5">s1</text>
+        </g>
+        <text x="141" y="126" fontSize="1.18em" fontWeight="700">Lock-order deadlock</text>
+        <text x="141" y="147">Shows: two "holds X, wants Y"</text>
+        <text x="141" y="163">lines, then nothing.</text>
+        <text x="141" y="184">Fix: one global order, or all</text>
+        <text x="141" y="200">or nothing.</text>
+        <g textAnchor="middle" fontWeight="600">
+          <text x="18" y="245">W0</text>
+          <text x="18" y="269">W1</text>
+          <text x="18" y="292">F</text>
+          <text x="77.5" y="313" fontWeight="400">F: waiting</text>
+        </g>
+        <text x="141" y="232" fontSize="1.18em" fontWeight="700">Starvation</text>
+        <text x="141" y="252">Shows: one process never gets</text>
+        <text x="141" y="268">the resource; the others run.</text>
+        <text x="141" y="288">Fix: wait in get(); gate new</text>
+        <text x="141" y="304">requests; use an arbiter when</text>
+        <text x="141" y="320">order matters.</text>
+        <g textAnchor="middle" fontWeight="600">
+          <text x="65" y="363">one-key section</text>
+          <g className="fill-fig-cyan-text" fontSize="1.18em" fontWeight="700">
+            <text x="36.5" y="401">A</text>
+            <text x="93.5" y="401">B</text>
+          </g>
+        </g>
+        <text x="141" y="355" fontSize="1.18em" fontWeight="700">Surplus key</text>
+        <text x="141" y="377">Shows: two holders at once, and</text>
+        <text x="141" y="393">no hang; try_get(N + 1) succeeds.</text>
+        <text x="141" y="416">Fix: one put() per get().</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mx-[13px] mt-2 text-sm text-muted-foreground">The four shapes, with the symptoms and fixes from "Diagnosing a hang from its symptoms". Dashed arrow: waits for; solid arrow: held by; dashed box: blocked in <code>get()</code>. A leaked key is an arrow to a holder that will never run <code>put()</code> (faint solid box: no put); a lock-order deadlock is a closed loop; starvation is one lane that waits while the others take turns (W0 and W1 share a <code>new(2)</code> semaphore, F needs both keys); a surplus key puts two holders inside a one-key section.</figcaption>
 </figure>
 
 ### Retrieval quiz

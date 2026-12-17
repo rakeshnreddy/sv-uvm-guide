@@ -89,31 +89,78 @@ A covergroup counts sampled values into bins (§19.5) and computes its percentag
 Read the picture as a 2×2: is the scenario covered, and does its row have a check?
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 360 250" role="img" aria-label="A two by two grid. Columns: the row has a check, the row has no check. Rows: scenario covered, scenario not covered. Covered and checked is evidence. Covered but not checked is false confidence. A check exists but the scenario was not covered, so the check never saw it. Neither is a blind spot. Only the top-left quadrant closes a plan row." style={{ width: "100%", maxWidth: 440 }}>
-    <text x="110" y="16" fontSize="11" fill="currentColor" textAnchor="middle">has a check</text>
-    <text x="277" y="16" fontSize="11" fill="currentColor" textAnchor="middle">no check</text>
-    <text x="14" y="85" fontSize="11" fill="currentColor" transform="rotate(-90 14 85)" textAnchor="middle">covered</text>
-    <text x="14" y="190" fontSize="11" fill="currentColor" transform="rotate(-90 14 190)" textAnchor="middle">not covered</text>
-    <rect x="30" y="26" width="160" height="108" rx="6" fill="rgba(16,185,129,0.14)" stroke="rgb(16,185,129)" strokeWidth="2.5" />
-    <rect x="200" y="26" width="155" height="108" rx="6" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" strokeDasharray="6 3" />
-    <rect x="30" y="140" width="160" height="104" rx="6" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" strokeDasharray="2 3" />
-    <rect x="200" y="140" width="155" height="104" rx="6" fill="rgba(244,63,94,0.10)" stroke="rgb(244,63,94)" strokeDasharray="1 4" />
-    <text x="42" y="50" fontSize="13" fontWeight="700" fill="currentColor">✓ Evidence</text>
-    <text x="42" y="70" fontSize="10.5" fill="currentColor">ran, and was judged</text>
-    <text x="42" y="85" fontSize="10.5" fill="currentColor">right or wrong</text>
-    <text x="42" y="118" fontSize="10.5" fontWeight="700" fill="currentColor">closes the row</text>
-    <text x="212" y="50" fontSize="13" fontWeight="700" fill="currentColor">! False confidence</text>
-    <text x="212" y="70" fontSize="10.5" fill="currentColor">ran, but nobody</text>
-    <text x="212" y="85" fontSize="10.5" fill="currentColor">judged the result</text>
-    <text x="212" y="118" fontSize="10.5" fill="currentColor">bugs escape here</text>
-    <text x="42" y="164" fontSize="13" fontWeight="700" fill="currentColor">○ Check unexercised</text>
-    <text x="42" y="184" fontSize="10.5" fill="currentColor">the check exists, but</text>
-    <text x="42" y="199" fontSize="10.5" fill="currentColor">never saw this scenario</text>
-    <text x="42" y="228" fontSize="10.5" fill="currentColor">zero failures, zero proof</text>
-    <text x="212" y="164" fontSize="13" fontWeight="700" fill="currentColor">✕ Blind spot</text>
-    <text x="212" y="184" fontSize="10.5" fill="currentColor">not run, not judged</text>
-    <text x="212" y="228" fontSize="10.5" fill="currentColor">nobody knows</text>
-  </svg>
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 440 }}>
+    <div className="fig-stage" style={{ containerType: "inline-size", padding: 3 }}>
+      <svg viewBox="0 0 360 250" role="img" aria-label="A two by two grid. Columns: the row has a check, the row has no check. Rows: scenario covered, scenario not covered. Covered and checked is evidence. Covered but not checked is false confidence. A check exists but the scenario was not covered, so the check never saw it. Neither is a blind spot. Only the top-left quadrant closes a plan row." className="block h-auto w-full text-foreground [--grid-type:12px] min-[400px]:[--grid-type:13.25px] min-[440px]:[--grid-type:14.5px]" fontSize="12.25" style={{ fontSize: "min(12.4px, calc(var(--grid-type) * (360px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="vplan-evidence" x2="0" y2="1" className="text-fig-emerald-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="vplan-quiet" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="vplan-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="vplan-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="250"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="vplan-glow" filterUnits="userSpaceOnUse" x="10" y="10" width="193" height="136"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g fill="currentColor" textAnchor="middle" fontWeight="600">
+          <text x="106.5" y="16">has a check</text>
+          <text x="275.5" y="16">no check</text>
+          <text transform="translate(16 78) rotate(-90)">covered</text>
+          <text transform="translate(16 190) rotate(-90)">not covered</text>
+        </g>
+        <path d="M30 12 H64 M149 12 H183 M199 12 H241 M310 12 H352 M12 30 V47 M12 109 V126 M12 142 V148 M12 232 V238" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" />
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#vplan-shadow)" aria-hidden="true">
+          <rect x="28" y="33" width="157" height="102" rx="8" />
+          <rect x="197" y="29" width="157" height="103" rx="8" />
+          <rect x="28" y="141" width="157" height="103" rx="8" />
+          <rect x="197" y="141" width="157" height="103" rx="8" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#vplan-glow)" aria-hidden="true">
+          <rect x="26" y="26" width="161" height="104" rx="8" className="fill-fig-emerald" fillOpacity="0.4" />
+        </g>
+        <g className="fill-card">
+          <rect x="26" y="26" width="161" height="104" rx="8" />
+          <rect x="195" y="26" width="161" height="104" rx="8" />
+          <rect x="26" y="138" width="161" height="104" rx="8" />
+          <rect x="195" y="138" width="161" height="104" rx="8" />
+        </g>
+        <rect x="26" y="26" width="161" height="104" rx="8" fill="url(#vplan-evidence)" className="stroke-fig-emerald" strokeWidth="2.5" data-fig-focus="evidence" />
+        <g fill="url(#vplan-quiet)" className="stroke-fig-generic" strokeWidth="1.6">
+          <rect x="195" y="26" width="161" height="104" rx="8" strokeDasharray="6 3" />
+          <rect x="26" y="138" width="161" height="104" rx="8" strokeDasharray="2 3" />
+          <rect x="195" y="138" width="161" height="104" rx="8" strokeDasharray="1 4" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#vplan-rim)">
+          <rect x="28" y="28" width="157" height="100" rx="6" />
+          <rect x="196.5" y="27.5" width="158" height="101" rx="6.5" />
+          <rect x="27.5" y="139.5" width="158" height="101" rx="6.5" />
+          <rect x="196.5" y="139.5" width="158" height="101" rx="6.5" />
+        </g>
+        <path d="M36 97 H177" className="fig-fx stroke-fig-emerald" strokeOpacity="0.55" />
+        <path d="M205 97 H346 M36 209 H177 M205 209 H346" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+        <g fill="currentColor">
+          <text x="36" y="49" fontSize="1.12em" fontWeight="700" className="fill-fig-emerald-text">✓ Evidence</text>
+          <text x="36" y="69">ran, and was judged</text>
+          <text x="36" y="85">right or wrong</text>
+          <text x="36" y="118" fontWeight="700" className="fill-fig-emerald-text">closes the row</text>
+          <text x="205" y="49" fontSize="1.12em" fontWeight="700">! False confidence</text>
+          <text x="205" y="69">ran, but nobody</text>
+          <text x="205" y="85">judged the result</text>
+          <text x="205" y="118" fontWeight="500">bugs escape here</text>
+          <text x="36" y="161" fontSize="1.12em" fontWeight="700">○ Check unexercised</text>
+          <text x="36" y="181">the check exists, but</text>
+          <text x="36" y="197">never saw this scenario</text>
+          <text x="36" y="230" fontWeight="500">zero failures, zero proof</text>
+          <text x="205" y="161" fontSize="1.12em" fontWeight="700">✕ Blind spot</text>
+          <text x="205" y="181">not run, not judged</text>
+          <text x="205" y="230" fontWeight="500">nobody knows</text>
+        </g>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Only the top-left quadrant is evidence. In words: covered and checked closes a row; covered but unchecked is false confidence; a check whose scenario was never covered has proved nothing; neither is a blind spot.</figcaption>
 </figure>
 
@@ -220,35 +267,77 @@ Each step has a page:
 | ≈ 1/28 (steered `a`) | ≈ 100% | ≈ 100% | ≈ 83 |
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 360 222" role="img" aria-label="Chart of the chance that N samples hit one x_op_a cell at least once. With uniform a, p about 1/1792, the curve reaches 24% at 500 samples, 57% at 1,500 and 95% only at about 5,370. With steered a, p about 1/28, the curve passes 95% after about 83 samples. Thin grey dashed lines mark budgets of 500 and 1,500 samples, and a dotted line the 95% level." style={{ width: "100%", maxWidth: 440 }}>
-    <line x1="44" y1="30" x2="44" y2="180" stroke="currentColor" strokeWidth="1" />
-    <line x1="44" y1="180" x2="344" y2="180" stroke="currentColor" strokeWidth="1" />
-    <line x1="44" y1="37.5" x2="344" y2="37.5" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="2 3" />
-    <line x1="69" y1="30" x2="69" y2="180" stroke="currentColor" strokeOpacity="0.4" strokeWidth="0.75" strokeDasharray="4 3" />
-    <line x1="119" y1="30" x2="119" y2="180" stroke="currentColor" strokeOpacity="0.4" strokeWidth="0.75" strokeDasharray="4 3" />
-    <path d="M 44.0 180.0 L 56.5 160.5 L 69.0 143.5 L 81.5 128.7 L 94.0 115.8 L 106.5 104.7 L 119.0 94.9 L 131.5 86.5 L 144.0 79.1 L 156.5 72.7 L 169.0 67.2 L 181.5 62.3 L 194.0 58.1 L 206.5 54.4 L 219.0 51.3 L 231.5 48.5 L 244.0 46.1 L 256.5 44.0 L 269.0 42.2 L 281.5 40.6 L 294.0 39.2 L 306.5 38.0 L 319.0 37.0 L 331.5 36.1 L 344.0 35.3" fill="none" className="stroke-amber-600 dark:stroke-amber-400" strokeWidth="2.5" />
-    <path d="M 44.0 180.0 L 44.2 155.1 L 44.5 134.3 L 44.8 116.9 L 45.0 102.5 L 45.5 80.4 L 46.0 65.0 L 46.8 50.3 L 47.5 41.8 L 48.2 36.8 L 49.0 34.0 L 50.5 31.3 L 52.5 30.3 L 56.5 30.0 L 64.0 30.0 L 344.0 30.0" fill="none" className="stroke-emerald-600 dark:stroke-emerald-400" strokeWidth="2.5" strokeDasharray="7 2.5 1.5 2.5" />
-    <line x1="62" y1="28" x2="50.5" y2="35" stroke="currentColor" strokeWidth="1" />
-    <circle cx="48.2" cy="37.5" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-    <circle cx="69" cy="143.5" r="3" fill="currentColor" />
-    <circle cx="119" cy="94.9" r="3" fill="currentColor" />
-    <circle cx="312.5" cy="37.5" r="3" fill="currentColor" />
-    <text x="73" y="160" fontSize="11" fill="currentColor">24%</text>
-    <text x="123" y="108" fontSize="11" fill="currentColor">57%</text>
-    <text x="312" y="56" fontSize="11" fill="currentColor" textAnchor="middle">95% at ≈ 5,370</text>
-    <text x="60" y="22" fontSize="11" fill="currentColor">steered a, p ≈ 1/28: 95% after ≈ 83</text>
-    <text x="160" y="125" fontSize="11" fill="currentColor">uniform a, p ≈ 1/1792</text>
-    <text x="40" y="41" fontSize="11" fill="currentColor" textAnchor="end">95%</text>
-    <text x="40" y="109" fontSize="11" fill="currentColor" textAnchor="end">50%</text>
-    <text x="40" y="184" fontSize="11" fill="currentColor" textAnchor="end">0%</text>
-    <text x="44" y="194" fontSize="11" fill="currentColor" textAnchor="middle">0</text>
-    <text x="69" y="194" fontSize="11" fill="currentColor" textAnchor="middle">500</text>
-    <text x="119" y="194" fontSize="11" fill="currentColor" textAnchor="middle">1,500</text>
-    <text x="194" y="194" fontSize="11" fill="currentColor" textAnchor="middle">3,000</text>
-    <text x="340" y="194" fontSize="11" fill="currentColor" textAnchor="end">6,000</text>
-    <text x="194" y="214" fontSize="11" fill="currentColor" textAnchor="middle">samples N</text>
-    <text x="12" y="105" fontSize="11" fill="currentColor" textAnchor="middle" transform="rotate(-90 12 105)">P(hit at least once)</text>
-  </svg>
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 440 }}>
+    <div className="fig-stage" style={{ containerType: "inline-size", padding: 3 }}>
+      <svg viewBox="0 0 360 222" role="img" aria-label="Chart of the chance that N samples hit one x_op_a cell at least once. With uniform a, p about 1/1792, the curve reaches 24% at 500 samples, 57% at 1,500 and 95% only at about 5,370. With steered a, p about 1/28, the curve passes 95% after about 83 samples. Thin grey dashed lines mark budgets of 500 and 1,500 samples, and a dotted line the 95% level." className="block h-auto w-full text-foreground" fontSize="12" style={{ fontSize: "min(12.5px, calc(14px * (360px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="hit-budget-body" x2="0" y2="1" className="text-fig-emerald-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="hit-budget-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="hit-budget-shadow" filterUnits="userSpaceOnUse" x="60" y="0" width="260" height="36"><feGaussianBlur stdDeviation="2" /></filter>
+          <filter id="hit-budget-glow" filterUnits="userSpaceOnUse" x="36" y="0" width="280" height="58"><feGaussianBlur stdDeviation="3" /></filter>
+        </defs>
+        <g transform="translate(6 2)">
+          <rect x="44" y="30" width="300" height="150" className="fig-well" />
+          <g fill="none" className="stroke-fig-generic" strokeWidth="1.5">
+            <path d="M44 30 V180 H344 M44 180 v4 M69 180 v4 M119 180 v4 M194 180 v4 M344 180 v4" />
+            <path d="M69 30 V180 M119 30 V180" strokeDasharray="4 4" />
+            <path d="M44 37.5 H344" strokeDasharray="0.5 4" strokeLinecap="round" />
+          </g>
+          <g fill="none" strokeLinejoin="round">
+            <path d="M 44.0 180.0 L 56.5 160.5 L 69.0 143.5 L 81.5 128.7 L 94.0 115.8 L 106.5 104.7 L 119.0 94.9 L 131.5 86.5 L 144.0 79.1 L 156.5 72.7 L 169.0 67.2 L 181.5 62.3 L 194.0 58.1 L 206.5 54.4 L 219.0 51.3 L 231.5 48.5 L 244.0 46.1 L 256.5 44.0 L 269.0 42.2 L 281.5 40.6 L 294.0 39.2 L 306.5 38.0 L 319.0 37.0 L 331.5 36.1 L 344.0 35.3" className="fig-fx fig-trace stroke-fig-amber" strokeWidth="6" />
+            <path d="M 44.0 180.0 L 56.5 160.5 L 69.0 143.5 L 81.5 128.7 L 94.0 115.8 L 106.5 104.7 L 119.0 94.9 L 131.5 86.5 L 144.0 79.1 L 156.5 72.7 L 169.0 67.2 L 181.5 62.3 L 194.0 58.1 L 206.5 54.4 L 219.0 51.3 L 231.5 48.5 L 244.0 46.1 L 256.5 44.0 L 269.0 42.2 L 281.5 40.6 L 294.0 39.2 L 306.5 38.0 L 319.0 37.0 L 331.5 36.1 L 344.0 35.3" className="stroke-fig-amber" strokeWidth="2.5" />
+            <g strokeDasharray="8 3 1.8 3" className="stroke-fig-emerald">
+              <path d="M 44.0 180.0 L 44.2 155.1 L 44.5 134.3 L 44.8 116.9 L 45.0 102.5 L 45.5 80.4 L 46.0 65.0 L 46.8 50.3 L 47.5 41.8 L 48.2 36.8 L 49.0 34.0 L 50.5 31.3 L 52.5 30.3 L 56.5 30.0 L 64.0 30.0 L 344.0 30.0" className="fig-fx fig-trace" strokeWidth="6" />
+              <path d="M 44.0 180.0 L 44.2 155.1 L 44.5 134.3 L 44.8 116.9 L 45.0 102.5 L 45.5 80.4 L 46.0 65.0 L 46.8 50.3 L 47.5 41.8 L 48.2 36.8 L 49.0 34.0 L 50.5 31.3 L 52.5 30.3 L 56.5 30.0 L 64.0 30.0 L 344.0 30.0" strokeWidth="2.5" />
+            </g>
+          </g>
+          <path d="M312.5 41 V48 L306 54 M185 64 L199 87 H211" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+          <g className="fill-card stroke-fig-amber" strokeWidth="2.2">
+            <circle cx="69" cy="143.5" r="3.3" />
+            <circle cx="119" cy="94.9" r="3.3" />
+            <circle cx="312.5" cy="37.5" r="3.3" />
+          </g>
+          <g className="fill-fig-amber-text" fontWeight="600">
+            <text x="76" y="159">24%</text>
+            <text x="126" y="111">57%</text>
+            <text x="340" y="67" textAnchor="end">95% at ≈ 5,370</text>
+          </g>
+        </g>
+        <g className="fig-fx fig-fx-blur" filter="url(#hit-budget-shadow)" aria-hidden="true">
+          <rect x="76" y="8" width="222" height="20" rx="7" className="fig-shadow" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#hit-budget-glow)" aria-hidden="true">
+          <circle cx="54.15" cy="39.5" r="7" className="fill-fig-emerald" fillOpacity="0.5" />
+          <rect x="74" y="3" width="226" height="22" rx="7" className="fill-fig-emerald" fillOpacity="0.35" />
+        </g>
+        <path d="M74 14 H66 L55.8 35.8" fill="none" className="stroke-fig-emerald-text" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="54.15" cy="39.5" r="3.8" className="fill-card stroke-fig-emerald-text" strokeWidth="2.5" data-fig-focus="steered-95" />
+        <rect x="74" y="3" width="226" height="22" rx="7" className="fill-card" />
+        <rect x="74" y="3" width="226" height="22" rx="7" fill="url(#hit-budget-body)" className="stroke-fig-emerald" strokeWidth="1.5" />
+        <rect x="75.25" y="4.25" width="223.5" height="19.5" rx="5.75" fill="none" stroke="url(#hit-budget-rim)" className="fig-fx" />
+        <text x="187" y="18.5" textAnchor="middle" className="fill-fig-emerald-text" fontWeight="700">steered a, p ≈ 1/28: 95% after ≈ 83</text>
+        <text x="205" y="105" className="fill-fig-amber-text" fontWeight="600">uniform a, p ≈ 1/1792</text>
+        <g fill="currentColor" textAnchor="end">
+          <text x="45.5" y="43.5" fontWeight="600">95%</text>
+          <text x="45.5" y="111">50%</text>
+          <text x="45.5" y="186">0%</text>
+        </g>
+        <g fill="currentColor" textAnchor="middle">
+          <text x="50" y="199">0</text>
+          <text x="75" y="199">500</text>
+          <text x="125" y="199">1,500</text>
+          <text x="200" y="199">3,000</text>
+          <text x="354" y="199" textAnchor="end">6,000</text>
+          <text x="200" y="217" fontWeight="600">samples N</text>
+          <text transform="translate(14 107) rotate(-90)" fontWeight="600">P(hit at least once)</text>
+        </g>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">One cell of <code>x_op_a</code>, the same numbers as the table. The x-axis is samples N from 0 to 6,000; the y-axis is P = 1 − (1 − p)^N. The thin grey dashed verticals are budgets of 500 and 1,500; the dotted line is 95%. Uniform <code>a</code> (amber, solid) needs about 5,370 samples for 95%; steered <code>a</code> (green, dash-dot) rises almost straight up at the far left, and the leader line points to where it passes 95%, after about 83 samples.</figcaption>
 </figure>
 
@@ -314,15 +403,51 @@ if (cov.cg.get_inst_coverage() >= cov.cg.option.goal)
   mistake="Treating 100% coverage as proof of correctness, ending the test from the collector with $finish, and closing holes by excluding them or by adding seeds without knowing the hit probability."
   inTestbench="tb_top drives, checks and then samples each transaction, reads coverage per plan row, steers or stops the stimulus, and reports only after every check has run. In UVM (later), a monitor feeds a coverage subscriber and a scoreboard, and a drain time, or a scoreboard objection raised in phase_ready_to_end, keeps the run phase open until the scoreboard has compared every item still in flight; only then does the report print."
 >
-  <svg viewBox="0 0 300 150" role="img" aria-label="Two overlapping circles. The left circle is covered, the right circle is checked. Only the overlap, covered and checked, closes a plan row." style={{ width: "100%", maxWidth: 320 }}>
-    <circle cx="110" cy="75" r="62" fill="rgba(6,182,212,0.14)" stroke="rgb(6,182,212)" strokeWidth="2" />
-    <circle cx="190" cy="75" r="62" fill="rgba(139,92,246,0.14)" stroke="rgb(139,92,246)" strokeWidth="2" strokeDasharray="5 3" />
-    <text x="70" y="70" fontSize="12" fill="currentColor" textAnchor="middle">covered</text>
-    <text x="70" y="86" fontSize="10" fill="currentColor" textAnchor="middle">(it happened)</text>
-    <text x="230" y="70" fontSize="12" fill="currentColor" textAnchor="middle">checked</text>
-    <text x="230" y="86" fontSize="10" fill="currentColor" textAnchor="middle">(it was right)</text>
-    <text x="150" y="72" fontSize="12" fontWeight="700" fill="currentColor" textAnchor="middle">closed</text>
-    <text x="150" y="88" fontSize="10" fill="currentColor" textAnchor="middle">row</text>
+  <svg viewBox="0 0 300 150" role="img" aria-label="Two overlapping circles. The left circle is covered, the right circle is checked. Only the overlap, covered and checked, closes a plan row." className="block h-auto w-full mx-auto" style={{ maxWidth: 320, aspectRatio: "2 / 1", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="closure-quiet" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="closure-pass" x2="0" y2="1" className="text-fig-emerald-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="closure-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="closure-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="300" height="150"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="closure-glow" filterUnits="userSpaceOnUse" x="100" y="0" width="100" height="150"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#closure-shadow)" aria-hidden="true">
+      <circle cx="109" cy="76" r="68" /><circle cx="191" cy="76" r="68" />
+    </g>
+    <g className="fill-card">
+      <circle cx="109" cy="73" r="69" /><circle cx="191" cy="73" r="69" />
+    </g>
+    <g fill="url(#closure-quiet)" className="stroke-fig-generic" strokeWidth="1.8">
+      <circle cx="109" cy="73" r="69" />
+      <circle cx="191" cy="73" r="69" strokeDasharray="5 3" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#closure-rim)">
+      <circle cx="109" cy="73" r="67.5" /><circle cx="191" cy="73" r="67.5" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#closure-glow)" aria-hidden="true">
+      <path d="M150 17.5 A69 69 0 0 1 150 128.5 A69 69 0 0 1 150 17.5 Z" transform="translate(0 7)" className="fig-shadow" />
+      <path d="M150 17.5 A69 69 0 0 1 150 128.5 A69 69 0 0 1 150 17.5 Z" className="fill-fig-emerald" fillOpacity="0.55" />
+    </g>
+    <path d="M150 17.5 A69 69 0 0 1 150 128.5 A69 69 0 0 1 150 17.5 Z" className="fill-card" />
+    <path d="M150 17.5 A69 69 0 0 1 150 128.5 A69 69 0 0 1 150 17.5 Z" fill="url(#closure-pass)" className="stroke-fig-emerald" strokeWidth="2.5" data-fig-focus="closed-row" />
+    <path d="M150 20 A67 67 0 0 1 150 126 A67 67 0 0 1 150 20 Z" fill="none" stroke="url(#closure-rim)" className="fig-fx" />
+    <path d="M143 51 L148 56 L157 46" fill="none" className="stroke-fig-emerald" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    <g fill="currentColor" textAnchor="middle" fontSize="12" style={{ fontSize: "min(12.25px, calc(11.5px * (300px / 100cqw)))" }}>
+      <text x="81" y="69" fontSize="1.14em" fontWeight="600">covered</text>
+      <text x="81" y="85">(it happened)</text>
+      <text x="219" y="69" fontSize="1.14em" fontWeight="600">checked</text>
+      <text x="219" y="85">(it was right)</text>
+      <g className="fill-fig-emerald-text" fontSize="1.14em" fontWeight="700">
+        <text x="150" y="77">closed</text>
+        <text x="150" y="93">row</text>
+      </g>
+    </g>
   </svg>
 </VisualRecap>
 

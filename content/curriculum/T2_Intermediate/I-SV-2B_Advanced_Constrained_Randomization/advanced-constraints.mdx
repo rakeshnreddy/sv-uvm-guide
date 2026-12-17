@@ -106,21 +106,81 @@ is_write=1 on 61 of 1000 calls
 
 Count the legal combinations. `is_write = 1` allows 16 values of `addr`, and `is_write = 0` allows all 256. That makes 272 legal `(is_write, addr)` pairs, and the solver picks one uniformly (§18.5.9). So `is_write` is 1 with probability 16/272, about 5.9 %, not 50 %. The narrow right-hand side made the left-hand side rare, exactly as in the party analogy. If the specification wants writes on half the calls, add `solve is_write before addr;`, which changes the odds without changing the legal pairs ([I-SV-2A](/curriculum/T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/index#solvebefore-changes-the-odds-never-the-legal-set)).
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 126" role="img" aria-labelledby="ac-impl-title ac-impl-desc" style={{ width: "100%", maxWidth: 520 }}>
-    <title id="ac-impl-title">{"Only 16 of the 272 legal (is_write, addr) pairs have is_write = 1"}</title>
-    <desc id="ac-impl-desc">{"A bar drawn to scale with 272 equal units, one per legal (is_write, addr) pair. The first 256 units, shaded, are the pairs with is_write = 0: every addr from 0 to 255 is allowed. The last 16 units, a thin segment marked with a tick, are the pairs with is_write = 1: only addr 0 to 15 is allowed. The solver picks one unit uniformly, so is_write is 1 with probability 16/272, about 5.9 percent. A note below: with solve is_write before addr, is_write is 1 on half the calls and the same 272 pairs stay legal."}</desc>
-    <text x="180" y="14" fontSize="10.5" textAnchor="middle" fill="currentColor">{"272 legal (is_write, addr) pairs, each one equally likely"}</text>
-    <rect x="8" y="24" width="323.76" height="30" strokeWidth="1.2" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="170" y="43" fontSize="10" textAnchor="middle" fill="currentColor">{"is_write = 0: any addr, 256 pairs"}</text>
-    <rect x="331.76" y="24" width="20.24" height="30" strokeWidth="1.5" className="fill-amber-500/35 stroke-amber-600 dark:stroke-amber-400" />
-    <text x="341.9" y="44" fontSize="11" fontWeight="700" textAnchor="middle" fill="currentColor">{"✓"}</text>
-    <line x1="341.9" y1="54" x2="341.9" y2="66" strokeWidth="1.2" stroke="currentColor" />
-    <text x="352" y="78" fontSize="10" textAnchor="end" fill="currentColor">{"is_write = 1: addr < 16, only 16 pairs"}</text>
-    <text x="352" y="93" fontSize="10.5" fontWeight="700" textAnchor="end" fill="currentColor">{"P(is_write = 1) = 16/272 ≈ 5.9 %"}</text>
-    <text x="8" y="116" fontSize="10" fill="currentColor">{"With solve is_write before addr: P = 1/2, the same 272 pairs."}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Drawn to scale, one unit per legal pair. The solver picks a pair, not a value of <code>is_write</code>, so the narrow right-hand side leaves the left-hand side only the thin ✓ segment (§18.5.5, §18.5.9). This is the party analogy: coming (<code>is_write = 1</code>) owns only the few pairs whose dish is allowed.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 482 }}>
+    <div className="fig-titlebar max-sm:!py-1 max-sm:!leading-[17px]" aria-hidden="true" data-fig-title style={{ padding: "6px 10px" }}><span>{"Only 16 of the 272 legal (is_write, addr) pairs have is_write = 1"}</span></div>
+    <div className="fig-stage max-sm:!py-0" style={{ containerType: "inline-size", padding: 4 }}>
+      <svg viewBox="0 0 360 126" role="img" aria-labelledby="ac-impl-title ac-impl-desc" className="hidden h-auto w-full text-foreground sm:block" fill="currentColor" textAnchor="middle" fontSize="12" style={{ fontSize: "min(12.3px, calc(15.5px * (360px / 100cqw)))" }}>
+        <title id="ac-impl-title">{"Only 16 of the 272 legal (is_write, addr) pairs have is_write = 1"}</title>
+        <desc id="ac-impl-desc">{"A bar drawn to scale with 272 equal units, one per legal (is_write, addr) pair. The first 256 units, shaded, are the pairs with is_write = 0: every addr from 0 to 255 is allowed. The last 16 units, a thin segment marked with a tick, are the pairs with is_write = 1: only addr 0 to 15 is allowed. The solver picks one unit uniformly, so is_write is 1 with probability 16/272, about 5.9 percent. A note below: with solve is_write before addr, is_write is 1 on half the calls and the same 272 pairs stay legal."}</desc>
+        <defs>
+          <linearGradient id="ac-impl-low" x2="0" y2="1" className="fig-grad-rest text-fig-slate-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-impl-high" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-impl-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" /></linearGradient>
+          <filter id="ac-impl-shadow" filterUnits="userSpaceOnUse" x="0" y="12" width="360" height="60"><feGaussianBlur stdDeviation="2.3" /></filter>
+          <filter id="ac-impl-glow" filterUnits="userSpaceOnUse" x="315" y="10" width="45" height="60"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <text x="180" y="14" fontWeight="500">{"272 legal (is_write, addr) pairs, each one equally likely"}</text>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ac-impl-shadow)" aria-hidden="true">
+          <rect x="11" y="26" width="319" height="32" rx="4" />
+          <rect x="331" y="30" width="18" height="32" rx="3" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ac-impl-glow)" aria-hidden="true">
+          <rect x="330" y="23" width="20" height="32" className="fill-fig-cyan" fillOpacity="0.55" />
+        </g>
+        <rect x="10" y="23" width="340" height="32" rx="4" className="fill-card" />
+        <path d="M330 23 H14 Q10 23 10 27 V51 Q10 55 14 55 H330 Z" fill="url(#ac-impl-low)" className="stroke-fig-slate" strokeWidth="1.25" />
+        <path d="M329 24.25 H14 Q11.25 24.25 11.25 27 V51" fill="none" stroke="url(#ac-impl-rim)" className="fig-fx" />
+        <path d="M30 55 v-4 M50 55 v-4 M70 55 v-4 M90 55 v-6 M110 55 v-4 M130 55 v-4 M150 55 v-4 M170 55 v-6 M190 55 v-4 M210 55 v-4 M230 55 v-4 M250 55 v-6 M270 55 v-4 M290 55 v-4 M310 55 v-4" className="stroke-fig-slate" strokeWidth="1.1" />
+        <text x="170" y="42" fontWeight="500" className="fill-fig-slate-text">{"is_write = 0: any addr, 256 pairs"}</text>
+        <g data-fig-focus="write-pairs">
+          <path d="M330 23 H346 Q350 23 350 27 V51 Q350 55 346 55 H330 Z" fill="url(#ac-impl-high)" className="stroke-fig-cyan" strokeWidth="2" />
+          <path d="M331.5 53 V24.5 H346 Q348.5 24.5 348.5 27 V51" fill="none" stroke="url(#ac-impl-rim)" className="fig-fx" />
+          <text x="340" y="44" fontWeight="700" fontSize="1.15em" className="fill-fig-cyan-text">{"✓"}</text>
+        </g>
+        <path d="M340 56 V67 Q340 72 335 72 H323" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+        <text x="317" y="76" textAnchor="end" className="fill-fig-cyan-text" fontWeight="600">{"is_write = 1: addr < 16, only 16 pairs"}</text>
+        <text x="317" y="94" textAnchor="end" fontSize="1.1em" fontWeight="700">{"P(is_write = 1) = 16/272 ≈ 5.9 %"}</text>
+        <path d="M10 104 H350" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" />
+        <text x="180" y="120">{"With solve is_write before addr: P = 1/2, the same 272 pairs."}</text>
+      </svg>
+      <svg viewBox="0 0 360 105" role="img" aria-labelledby="ac-impl-title-s ac-impl-desc-s" className="block h-auto w-full sm:hidden text-foreground [--pair-label:11.5px] min-[420px]:[--pair-label:12.5px] min-[480px]:[--pair-label:15.5px]" fill="currentColor" textAnchor="middle" fontSize="12" style={{ fontSize: "min(12.3px, calc(var(--pair-label) * (360px / 100cqw)))" }}>
+        <title id="ac-impl-title-s">{"Only 16 of the 272 legal (is_write, addr) pairs have is_write = 1"}</title>
+        <desc id="ac-impl-desc-s">{"A bar drawn to scale with 272 equal units, one per legal (is_write, addr) pair. The first 256 units, shaded, are the pairs with is_write = 0: every addr from 0 to 255 is allowed. The last 16 units, a thin segment marked with a tick, are the pairs with is_write = 1: only addr 0 to 15 is allowed. The solver picks one unit uniformly, so is_write is 1 with probability 16/272, about 5.9 percent. A note below: with solve is_write before addr, is_write is 1 on half the calls and the same 272 pairs stay legal."}</desc>
+        <defs>
+          <linearGradient id="ac-impl-low-s" x2="0" y2="1" className="fig-grad-rest text-fig-slate-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-impl-high-s" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-impl-rim-s" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" /></linearGradient>
+          <filter id="ac-impl-shadow-s" filterUnits="userSpaceOnUse" x="0" y="12" width="360" height="60"><feGaussianBlur stdDeviation="2.3" /></filter>
+          <filter id="ac-impl-glow-s" filterUnits="userSpaceOnUse" x="315" y="10" width="45" height="60"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <text x="180" y="12" fontWeight="500">{"272 legal (is_write, addr) pairs, each one equally likely"}</text>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ac-impl-shadow-s)" aria-hidden="true">
+          <rect x="11" y="22" width="319" height="26" rx="4" />
+          <rect x="331" y="25" width="18" height="26" rx="3" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ac-impl-glow-s)" aria-hidden="true">
+          <rect x="330" y="19" width="20" height="26" className="fill-fig-cyan" fillOpacity="0.55" />
+        </g>
+        <rect x="10" y="19" width="340" height="26" rx="4" className="fill-card" />
+        <path d="M330 19 H14 Q10 19 10 23 V41 Q10 45 14 45 H330 Z" fill="url(#ac-impl-low-s)" className="stroke-fig-slate" strokeWidth="1.25" />
+        <path d="M329 20.25 H14 Q11.25 20.25 11.25 23 V41" fill="none" stroke="url(#ac-impl-rim-s)" className="fig-fx" />
+        <path d="M30 45 v-3 M50 45 v-3 M70 45 v-3 M90 45 v-4.5 M110 45 v-3 M130 45 v-3 M150 45 v-3 M170 45 v-4.5 M190 45 v-3 M210 45 v-3 M230 45 v-3 M250 45 v-4.5 M270 45 v-3 M290 45 v-3 M310 45 v-3" className="stroke-fig-slate" strokeWidth="1.1" />
+        <text x="170" y="35" fontWeight="500" className="fill-fig-slate-text">{"is_write = 0: any addr, 256 pairs"}</text>
+        <g data-fig-focus="write-pairs">
+          <path d="M330 19 H346 Q350 19 350 23 V41 Q350 45 346 45 H330 Z" fill="url(#ac-impl-high-s)" className="stroke-fig-cyan" strokeWidth="2" />
+          <path d="M331.5 43 V20.5 H346 Q348.5 20.5 348.5 23 V41" fill="none" stroke="url(#ac-impl-rim-s)" className="fig-fx" />
+          <text x="340" y="37" fontWeight="700" fontSize="1.15em" className="fill-fig-cyan-text">{"✓"}</text>
+        </g>
+        <path d="M340 46 V53 Q340 58 335 58 H323" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+        <text x="317" y="62" textAnchor="end" className="fill-fig-cyan-text" fontWeight="600">{"is_write = 1: addr < 16, only 16 pairs"}</text>
+        <text x="317" y="78.5" textAnchor="end" fontSize="1.1em" fontWeight="700">{"P(is_write = 1) = 16/272 ≈ 5.9 %"}</text>
+        <path d="M10 86 H350" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" />
+        <text x="180" y="100">{"With solve is_write before addr: P = 1/2, the same 272 pairs."}</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 max-sm:mt-1 max-sm:text-pretty text-sm text-muted-foreground">Drawn to scale, one unit per legal pair. The solver picks a pair, not a value of <code>is_write</code>, so the narrow right-hand side leaves the left-hand side only the thin ✓ segment (§18.5.5, §18.5.9). This is the party analogy: coming (<code>is_write = 1</code>) owns only the few pairs whose dish is allowed.</figcaption>
 </figure>
 
 **See it on a grid.** The heatmap below has two 3-bit variables, `x` and `y`, so 64 pairs. Constraint `c_imp` is `(x == 0) -> (y == 0)`.
@@ -388,68 +448,178 @@ The group can mix single variables, whole unpacked arrays and slices such as `a[
 The picture for `unique {x, y}` is the 3-bit grid again, with the diagonal removed:
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 268 282" role="img" aria-label="An 8 by 8 grid of every (x, y) pair for two 3-bit variables. The 8 cells on the diagonal, where x equals y, are crossed out by unique of x and y; the other 56 cells stay legal." style={{ width: "100%", maxWidth: 300 }}>
-  <title>{"unique {x, y} removes the 8 pairs where x == y"}</title>
-  <path d="M44 34h208M44 34v208M44 60h208M70 34v208M44 86h208M96 34v208M44 112h208M122 34v208M44 138h208M148 34v208M44 164h208M174 34v208M44 190h208M200 34v208M44 216h208M226 34v208M44 242h208M252 34v208" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1" />
-  <path d="M50 40l14 14M64 40l-14 14M76 66l14 14M90 66l-14 14M102 92l14 14M116 92l-14 14M128 118l14 14M142 118l-14 14M154 144l14 14M168 144l-14 14M180 170l14 14M194 170l-14 14M206 196l14 14M220 196l-14 14M232 222l14 14M246 222l-14 14" fill="none" stroke="currentColor" strokeWidth="2" />
-  <text x="57" y="26" fontSize="12" textAnchor="middle" fill="currentColor">0</text>
-  <text x="83" y="26" fontSize="12" textAnchor="middle" fill="currentColor">1</text>
-  <text x="109" y="26" fontSize="12" textAnchor="middle" fill="currentColor">2</text>
-  <text x="135" y="26" fontSize="12" textAnchor="middle" fill="currentColor">3</text>
-  <text x="161" y="26" fontSize="12" textAnchor="middle" fill="currentColor">4</text>
-  <text x="187" y="26" fontSize="12" textAnchor="middle" fill="currentColor">5</text>
-  <text x="213" y="26" fontSize="12" textAnchor="middle" fill="currentColor">6</text>
-  <text x="239" y="26" fontSize="12" textAnchor="middle" fill="currentColor">7</text>
-  <text x="34" y="51" fontSize="12" textAnchor="middle" fill="currentColor">0</text>
-  <text x="34" y="77" fontSize="12" textAnchor="middle" fill="currentColor">1</text>
-  <text x="34" y="103" fontSize="12" textAnchor="middle" fill="currentColor">2</text>
-  <text x="34" y="129" fontSize="12" textAnchor="middle" fill="currentColor">3</text>
-  <text x="34" y="155" fontSize="12" textAnchor="middle" fill="currentColor">4</text>
-  <text x="34" y="181" fontSize="12" textAnchor="middle" fill="currentColor">5</text>
-  <text x="34" y="207" fontSize="12" textAnchor="middle" fill="currentColor">6</text>
-  <text x="34" y="233" fontSize="12" textAnchor="middle" fill="currentColor">7</text>
-  <text x="148" y="12" fontSize="12" textAnchor="middle" fill="currentColor">x</text>
-  <text x="16" y="142" fontSize="12" textAnchor="middle" fill="currentColor">y</text>
-  <text x="148" y="266" fontSize="12" textAnchor="middle" fill="currentColor">✕ = removed (x == y): 8 of 64</text>
-</svg>
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 360 }}>
+    <div className="fig-titlebar" aria-hidden="true" data-fig-title style={{ padding: "4px 10px", lineHeight: "19px" }}><span>{"unique {x, y} removes the 8 pairs where x == y"}</span></div>
+    <div className="fig-stage" style={{ padding: 0 }}>
+      <svg viewBox="0 0 268 282" role="img" aria-label="An 8 by 8 grid of every (x, y) pair for two 3-bit variables. The 8 cells on the diagonal, where x equals y, are crossed out by unique of x and y; the other 56 cells stay legal." className="mx-auto block h-auto max-w-full text-foreground" width="244" fontSize="15.5" fontWeight="500" textAnchor="middle" fill="currentColor">
+        <title>{"unique {x, y} removes the 8 pairs where x == y"}</title>
+        <defs>
+          <linearGradient id="ac-unique-body" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-unique-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" /></linearGradient>
+          <filter id="ac-unique-shadow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2" /></filter>
+          <filter id="ac-unique-glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <rect x="32" y="40" width="232" height="232" rx="5" className="fig-well stroke-fig-generic" strokeWidth="1.7" />
+        <path d="M61 40v232 M32 69h232 M90 40v232 M32 98h232 M119 40v232 M32 127h232 M148 40v232 M32 156h232 M177 40v232 M32 185h232 M206 40v232 M32 214h232 M235 40v232 M32 243h232" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+        <g data-fig-focus="removed-diagonal">
+          <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ac-unique-shadow)" aria-hidden="true">
+            <path d="M46.5 54.5m-9 -6h18v17h-18Z M75.5 83.5m-9 -6h18v17h-18Z M104.5 112.5m-9 -6h18v17h-18Z M133.5 141.5m-9 -6h18v17h-18Z M162.5 170.5m-9 -6h18v17h-18Z M191.5 199.5m-9 -6h18v17h-18Z M220.5 228.5m-9 -6h18v17h-18Z M249.5 257.5m-9 -6h18v17h-18Z" />
+          </g>
+          <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ac-unique-glow)" aria-hidden="true">
+            <path d="M46.5 54.5m-10 -10h20v20h-20Z M75.5 83.5m-10 -10h20v20h-20Z M104.5 112.5m-10 -10h20v20h-20Z M133.5 141.5m-10 -10h20v20h-20Z M162.5 170.5m-10 -10h20v20h-20Z M191.5 199.5m-10 -10h20v20h-20Z M220.5 228.5m-10 -10h20v20h-20Z M249.5 257.5m-10 -10h20v20h-20Z" className="fill-tier-current" fillOpacity="0.65" />
+          </g>
+          <g transform="translate(35.5 43.5)">
+            <rect width="22" height="22" rx="4" className="fill-card" />
+            <rect width="22" height="22" rx="4" className="fig-fx fill-tier-current" fillOpacity="0.12" />
+            <rect width="22" height="22" rx="4" fill="url(#ac-unique-body)" className="fig-fx" />
+            <rect x="1" y="1" width="20" height="20" rx="3" fill="none" stroke="url(#ac-unique-rim)" className="fig-fx" />
+          </g>
+          <g transform="translate(64.5 72.5)">
+            <rect width="22" height="22" rx="4" className="fill-card" />
+            <rect width="22" height="22" rx="4" className="fig-fx fill-tier-current" fillOpacity="0.12" />
+            <rect width="22" height="22" rx="4" fill="url(#ac-unique-body)" className="fig-fx" />
+            <rect x="1" y="1" width="20" height="20" rx="3" fill="none" stroke="url(#ac-unique-rim)" className="fig-fx" />
+          </g>
+          <g transform="translate(93.5 101.5)">
+            <rect width="22" height="22" rx="4" className="fill-card" />
+            <rect width="22" height="22" rx="4" className="fig-fx fill-tier-current" fillOpacity="0.12" />
+            <rect width="22" height="22" rx="4" fill="url(#ac-unique-body)" className="fig-fx" />
+            <rect x="1" y="1" width="20" height="20" rx="3" fill="none" stroke="url(#ac-unique-rim)" className="fig-fx" />
+          </g>
+          <g transform="translate(122.5 130.5)">
+            <rect width="22" height="22" rx="4" className="fill-card" />
+            <rect width="22" height="22" rx="4" className="fig-fx fill-tier-current" fillOpacity="0.12" />
+            <rect width="22" height="22" rx="4" fill="url(#ac-unique-body)" className="fig-fx" />
+            <rect x="1" y="1" width="20" height="20" rx="3" fill="none" stroke="url(#ac-unique-rim)" className="fig-fx" />
+          </g>
+          <g transform="translate(151.5 159.5)">
+            <rect width="22" height="22" rx="4" className="fill-card" />
+            <rect width="22" height="22" rx="4" className="fig-fx fill-tier-current" fillOpacity="0.12" />
+            <rect width="22" height="22" rx="4" fill="url(#ac-unique-body)" className="fig-fx" />
+            <rect x="1" y="1" width="20" height="20" rx="3" fill="none" stroke="url(#ac-unique-rim)" className="fig-fx" />
+          </g>
+          <g transform="translate(180.5 188.5)">
+            <rect width="22" height="22" rx="4" className="fill-card" />
+            <rect width="22" height="22" rx="4" className="fig-fx fill-tier-current" fillOpacity="0.12" />
+            <rect width="22" height="22" rx="4" fill="url(#ac-unique-body)" className="fig-fx" />
+            <rect x="1" y="1" width="20" height="20" rx="3" fill="none" stroke="url(#ac-unique-rim)" className="fig-fx" />
+          </g>
+          <g transform="translate(209.5 217.5)">
+            <rect width="22" height="22" rx="4" className="fill-card" />
+            <rect width="22" height="22" rx="4" className="fig-fx fill-tier-current" fillOpacity="0.12" />
+            <rect width="22" height="22" rx="4" fill="url(#ac-unique-body)" className="fig-fx" />
+            <rect x="1" y="1" width="20" height="20" rx="3" fill="none" stroke="url(#ac-unique-rim)" className="fig-fx" />
+          </g>
+          <g transform="translate(238.5 246.5)">
+            <rect width="22" height="22" rx="4" className="fill-card" />
+            <rect width="22" height="22" rx="4" className="fig-fx fill-tier-current" fillOpacity="0.12" />
+            <rect width="22" height="22" rx="4" fill="url(#ac-unique-body)" className="fig-fx" />
+            <rect x="1" y="1" width="20" height="20" rx="3" fill="none" stroke="url(#ac-unique-rim)" className="fig-fx" />
+          </g>
+          <path d="M46.5 54.5m-6.5 -6.5l13 13m0 -13l-13 13 M75.5 83.5m-6.5 -6.5l13 13m0 -13l-13 13 M104.5 112.5m-6.5 -6.5l13 13m0 -13l-13 13 M133.5 141.5m-6.5 -6.5l13 13m0 -13l-13 13 M162.5 170.5m-6.5 -6.5l13 13m0 -13l-13 13 M191.5 199.5m-6.5 -6.5l13 13m0 -13l-13 13 M220.5 228.5m-6.5 -6.5l13 13m0 -13l-13 13 M249.5 257.5m-6.5 -6.5l13 13m0 -13l-13 13" fill="none" className="stroke-tier-current" strokeWidth="3.5" strokeLinecap="round" />
+        </g>
+        <text x="46.5" y="32">0</text>
+        <text x="75.5" y="32">1</text>
+        <text x="104.5" y="32">2</text>
+        <text x="133.5" y="32">3</text>
+        <text x="162.5" y="32">4</text>
+        <text x="191.5" y="32">5</text>
+        <text x="220.5" y="32">6</text>
+        <text x="249.5" y="32">7</text>
+        <text x="21" y="60">0</text>
+        <text x="21" y="89">1</text>
+        <text x="21" y="118">2</text>
+        <text x="21" y="147">3</text>
+        <text x="21" y="176">4</text>
+        <text x="21" y="205">5</text>
+        <text x="21" y="234">6</text>
+        <text x="21" y="263">7</text>
+        <text x="148" y="15" fontWeight="700">x</text>
+        <text x="21" y="15" fontWeight="700">y</text>
+      </svg>
+    </div>
+    <div className="fig-legend justify-center" style={{ padding: "3px 6px" }}>
+      <span className="fig-chip text-sm font-semibold text-tier-current" style={{ lineHeight: "17px", padding: "1px 10px" }}>✕ = removed (x == y): 8 of 64</span>
+    </div>
+  </div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Each cell is one (x, y) pair. unique removes the 8 crossed cells on the diagonal; the solver picks uniformly among the 56 that remain, so P(x == 0) is still 7/56 = 1/8.</figcaption>
 </figure>
 
 **The classic mistake is the pigeonhole.** `unique` needs at least as many distinct values as members. `rand bit [1:0] v[5]; unique {v};` asks for five different 2-bit values, but only four exist, so **every** call fails. Nothing relaxes the rule: `unique` is a hard constraint, not a preference. Check the count whenever the group size is random or configurable: sixteen outstanding tags fill a 4-bit space exactly, and a seventeenth cannot be generated.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 160" role="img" aria-labelledby="ac-pigeon-title ac-pigeon-desc" style={{ width: "100%", maxWidth: 520 }}>
-    <title id="ac-pigeon-title">{"unique {v} on rand bit [1:0] v[5]: five members, only four values"}</title>
-    <desc id="ac-pigeon-desc">{"Five slots in a row, v[0] to v[4]. Four value tokens, 0, 1, 2 and 3, fill v[0] to v[3], one each. v[4] is a dashed slot with a question mark and a cross: every 2-bit value is already held by another member, so no value is left for it. Any assignment ends the same way, so no legal combination exists and every randomize() call fails. A note at the bottom: by the same count, 16 outstanding tags fill a 4-bit space and a 17th cannot be generated."}</desc>
-    <text x="8" y="16" fontSize="10.5" fontWeight="600" fill="currentColor">{"unique {v}: 5 members"}</text>
-    <text x="352" y="16" fontSize="10.5" fontWeight="600" textAnchor="end" fill="currentColor">{"bit [1:0]: only 4 values"}</text>
-    <rect x="20" y="28" width="56" height="56" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <text x="48" y="42" fontSize="10" textAnchor="middle" fill="currentColor">{"v[0]"}</text>
-    <circle cx="48" cy="64" r="12" strokeWidth="1.2" className="fill-cyan-500/20 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="48" y="68" fontSize="11" fontWeight="700" textAnchor="middle" fill="currentColor">{"0"}</text>
-    <rect x="86" y="28" width="56" height="56" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <text x="114" y="42" fontSize="10" textAnchor="middle" fill="currentColor">{"v[1]"}</text>
-    <circle cx="114" cy="64" r="12" strokeWidth="1.2" className="fill-cyan-500/20 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="114" y="68" fontSize="11" fontWeight="700" textAnchor="middle" fill="currentColor">{"1"}</text>
-    <rect x="152" y="28" width="56" height="56" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <text x="180" y="42" fontSize="10" textAnchor="middle" fill="currentColor">{"v[2]"}</text>
-    <circle cx="180" cy="64" r="12" strokeWidth="1.2" className="fill-cyan-500/20 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="180" y="68" fontSize="11" fontWeight="700" textAnchor="middle" fill="currentColor">{"2"}</text>
-    <rect x="218" y="28" width="56" height="56" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-    <text x="246" y="42" fontSize="10" textAnchor="middle" fill="currentColor">{"v[3]"}</text>
-    <circle cx="246" cy="64" r="12" strokeWidth="1.2" className="fill-cyan-500/20 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="246" y="68" fontSize="11" fontWeight="700" textAnchor="middle" fill="currentColor">{"3"}</text>
-    <rect x="284" y="28" width="56" height="56" rx="6" strokeWidth="1.5" strokeDasharray="4 3" className="fill-rose-500/10 stroke-rose-600 dark:stroke-rose-400" />
-    <text x="312" y="42" fontSize="10" textAnchor="middle" fill="currentColor">{"v[4]"}</text>
-    <text x="312" y="64" fontSize="13" fontWeight="700" textAnchor="middle" fill="currentColor">{"?"}</text>
-    <text x="312" y="79" fontSize="11" fontWeight="700" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">{"✕"}</text>
-    <text x="147" y="100" fontSize="10" textAnchor="middle" fill="currentColor">{"0, 1, 2 and 3: each used once"}</text>
-    <text x="312" y="100" fontSize="10" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">{"no value left"}</text>
-    <text x="8" y="122" fontSize="10" fill="currentColor">{"Any value for v[4] repeats another member: no legal"}</text>
-    <text x="8" y="136" fontSize="10" fill="currentColor">{"combination exists, so every randomize() call fails."}</text>
-    <text x="8" y="154" fontSize="10" fontWeight="600" fill="currentColor">{"Same count: 16 tags fill bit [3:0]; no room for a 17th."}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration (◇) of the pigeonhole count. Which member takes which value does not matter: five members need five different values, and a 2-bit type has four. <code>unique</code> is not a soft constraint, so nothing relaxes it (§18.5.13), and every call fails (§18.5.4). Before you put a configurable group in <code>unique</code>, compare its member count with the number of values each member can take.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 500 }}>
+    <div className="fig-titlebar max-sm:!leading-[17px]" aria-hidden="true" data-fig-title style={{ padding: "4px 10px" }}><span>{"unique {v} on rand bit [1:0] v[5]: five members, only four values"}</span></div>
+    <div className="fig-stage max-sm:!py-0" style={{ containerType: "inline-size", padding: 4 }}>
+      <svg viewBox="0 0 360 160" role="img" aria-labelledby="ac-pigeon-title ac-pigeon-desc" className="block h-auto w-full text-foreground [--slot-label:12px] min-[420px]:[--slot-label:13px] min-[480px]:[--slot-label:15.5px]" textAnchor="middle" fill="currentColor" fontSize="12" style={{ fontSize: "min(12.5px, calc(var(--slot-label) * (360px / 100cqw)))" }}>
+        <title id="ac-pigeon-title">{"unique {v} on rand bit [1:0] v[5]: five members, only four values"}</title>
+        <desc id="ac-pigeon-desc">{"Five slots in a row, v[0] to v[4]. Four value tokens, 0, 1, 2 and 3, fill v[0] to v[3], one each. v[4] is a dashed slot with a question mark and a cross: every 2-bit value is already held by another member, so no value is left for it. Any assignment ends the same way, so no legal combination exists and every randomize() call fails. A note at the bottom: by the same count, 16 outstanding tags fill a 4-bit space and a 17th cannot be generated."}</desc>
+        <defs>
+          <linearGradient id="ac-pigeon-token" x2="0" y2="1" className="fig-grad-rest text-fig-indigo-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-pigeon-error" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-pigeon-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" /></linearGradient>
+          <filter id="ac-pigeon-shadow" filterUnits="userSpaceOnUse" x="0" y="15" width="360" height="85"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="ac-pigeon-glow" filterUnits="userSpaceOnUse" x="266" y="7" width="94" height="90"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g fontSize="1.04em" fontWeight="600">
+          <text x="7" y="14" textAnchor="start">{"unique {v}: 5 members"}</text>
+          <text x="353" y="14" textAnchor="end">{"bit [1:0]: only 4 values"}</text>
+        </g>
+        <g className="fig-well stroke-fig-generic" strokeWidth="1.1">
+          <rect x="7" y="23" width="58" height="59" rx="7" />
+          <rect x="73" y="23" width="58" height="59" rx="7" />
+          <rect x="139" y="23" width="58" height="59" rx="7" />
+          <rect x="205" y="23" width="58" height="59" rx="7" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ac-pigeon-shadow)" aria-hidden="true">
+          <circle cx="36" cy="63" r="14" />
+          <circle cx="102" cy="63" r="14" />
+          <circle cx="168" cy="63" r="14" />
+          <circle cx="234" cy="63" r="14" />
+          <rect x="283" y="28" width="60" height="59" rx="7" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ac-pigeon-glow)" aria-hidden="true">
+          <rect x="282" y="21" width="62" height="59" rx="7" className="fill-fig-rose" fillOpacity="0.55" />
+        </g>
+        <text x="36" y="39" className="font-mono" fontWeight="500">{"v[0]"}</text>
+        <circle cx="36" cy="60" r="15" className="fill-card" />
+        <circle cx="36" cy="60" r="15" fill="url(#ac-pigeon-token)" className="stroke-fig-indigo" strokeWidth="1.4" />
+        <circle cx="36" cy="60" r="13.8" fill="none" stroke="url(#ac-pigeon-rim)" className="fig-fx" />
+        <text x="36" y="65" className="fill-fig-indigo-text" fontSize="1.22em" fontWeight="700">{"0"}</text>
+        <text x="102" y="39" className="font-mono" fontWeight="500">{"v[1]"}</text>
+        <circle cx="102" cy="60" r="15" className="fill-card" />
+        <circle cx="102" cy="60" r="15" fill="url(#ac-pigeon-token)" className="stroke-fig-indigo" strokeWidth="1.4" />
+        <circle cx="102" cy="60" r="13.8" fill="none" stroke="url(#ac-pigeon-rim)" className="fig-fx" />
+        <text x="102" y="65" className="fill-fig-indigo-text" fontSize="1.22em" fontWeight="700">{"1"}</text>
+        <text x="168" y="39" className="font-mono" fontWeight="500">{"v[2]"}</text>
+        <circle cx="168" cy="60" r="15" className="fill-card" />
+        <circle cx="168" cy="60" r="15" fill="url(#ac-pigeon-token)" className="stroke-fig-indigo" strokeWidth="1.4" />
+        <circle cx="168" cy="60" r="13.8" fill="none" stroke="url(#ac-pigeon-rim)" className="fig-fx" />
+        <text x="168" y="65" className="fill-fig-indigo-text" fontSize="1.22em" fontWeight="700">{"2"}</text>
+        <text x="234" y="39" className="font-mono" fontWeight="500">{"v[3]"}</text>
+        <circle cx="234" cy="60" r="15" className="fill-card" />
+        <circle cx="234" cy="60" r="15" fill="url(#ac-pigeon-token)" className="stroke-fig-indigo" strokeWidth="1.4" />
+        <circle cx="234" cy="60" r="13.8" fill="none" stroke="url(#ac-pigeon-rim)" className="fig-fx" />
+        <text x="234" y="65" className="fill-fig-indigo-text" fontSize="1.22em" fontWeight="700">{"3"}</text>
+        <g data-fig-focus="v[4]" className="fill-fig-rose-text" fontWeight="700">
+          <rect x="282" y="21" width="62" height="59" rx="7" className="fill-card" />
+          <rect x="282" y="21" width="62" height="59" rx="7" fill="url(#ac-pigeon-error)" className="stroke-fig-rose" strokeWidth="2.2" strokeDasharray="5 3" />
+          <rect x="283.6" y="22.6" width="58.8" height="55.8" rx="5.4" fill="none" stroke="url(#ac-pigeon-rim)" className="fig-fx" />
+          <text x="313" y="37" className="font-mono">{"v[4]"}</text>
+          <text x="313" y="57" fontSize="1.45em">{"?"}</text>
+          <text x="313" y="74" fontSize="1.15em">{"✕"}</text>
+        </g>
+        <path d="M8 86 v3 H262 v-3 M135 89 v3" fill="none" className="stroke-fig-generic" />
+        <text x="135" y="104" fontWeight="500">{"0, 1, 2 and 3: each used once"}</text>
+        <text x="313" y="104" fontWeight="700" className="fill-fig-rose-text">{"no value left"}</text>
+        <text x="180" y="121">{"Any value for v[4] repeats another member: no legal"}</text>
+        <text x="180" y="135">{"combination exists, so every randomize() call fails."}</text>
+        <path d="M7 142 H353" className="fig-fx stroke-fig-generic" strokeOpacity="0.4" />
+        <text x="180" y="155" fontWeight="600">{"Same count: 16 tags fill bit [3:0]; no room for a 17th."}</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 max-sm:mt-1 sm:px-[13px] text-sm text-muted-foreground">Conceptual illustration (◇) of the pigeonhole count. Which member takes which value does not matter: five members need five different values, and a 2-bit type has four. <code>unique</code> is not a soft constraint, so nothing relaxes it (§18.5.13), and every call fails (§18.5.4). Before you put a configurable group in <code>unique</code>, compare its member count with the number of values each member can take.</figcaption>
 </figure>
 
 **`unique` versus `randc`.** A `randc` variable cycles through its values *across calls* on one object ([I-SV-2A](/curriculum/T2_Intermediate/I-SV-2A_Constrained_Randomization_Fundamentals/index#randc-one-permutation-per-object)). `unique` makes several members differ *within one call*. To give each beat of a burst a different tag, you need `unique`.
@@ -514,59 +684,191 @@ The last row matters: the parts of a guard are evaluated in no particular order,
 
 **The guard ladder.** The same rules as one picture to remember. Read each column from the top and stop at the first rule that matches.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 304" role="img" aria-labelledby="ac-guard-title ac-guard-desc" style={{ width: "100%", maxWidth: 520 }}>
-    <title id="ac-guard-title">{"The guard ladder: how FALSE, TRUE, ERROR and RANDOM combine"}</title>
-    <desc id="ac-guard-desc">{"Two ranked columns; the first rule that matches wins. Conjunction (&&): rule 1, any FALSE gives FALSE; rule 2, otherwise any ERROR gives ERROR; rule 3, otherwise any RANDOM gives RANDOM; rule 4, otherwise TRUE. Disjunction (||): rule 1, any TRUE gives TRUE; rule 2, otherwise any ERROR gives ERROR; rule 3, otherwise any RANDOM gives RANDOM; rule 4, otherwise FALSE. Rule 1 in each column is marked with a tick because it outranks ERROR; rule 2 is marked with a cross because it fails randomize(). Negation (!): ERROR and RANDOM pass through; TRUE and FALSE swap. The final value decides what the solver gets: TRUE, an unconditional constraint; FALSE, the constraint is eliminated with no error; ERROR, an error and randomize() fails; RANDOM, a conditional constraint. Example on n3, whose next is null: next != null && next.v > 3 is FALSE && ERROR, so rule 1 gives FALSE: no constraint and no error."}</desc>
-    <text x="8" y="14" fontSize="10.5" fontWeight="600" fill="currentColor">{"Combine the parts: the first rule that matches wins"}</text>
-    <text x="108" y="36" fontSize="10.5" fontWeight="700" textAnchor="middle" fill="currentColor">{"&& (and)"}</text>
-    <text x="272" y="36" fontSize="10.5" fontWeight="700" textAnchor="middle" fill="currentColor">{"|| (or)"}</text>
-    <circle cx="16" cy="52" r="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="16" y="56" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">{"1"}</text>
-    <rect x="30" y="41" width="156" height="22" rx="4" strokeWidth="1.2" className="fill-emerald-500/10 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="38" y="56" fontSize="9.5" fill="currentColor">{"any FALSE → FALSE"}</text>
-    <text x="177" y="56" fontSize="11" fontWeight="700" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">{"✓"}</text>
-    <rect x="192" y="41" width="160" height="22" rx="4" strokeWidth="1.2" className="fill-emerald-500/10 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="200" y="56" fontSize="9.5" fill="currentColor">{"any TRUE → TRUE"}</text>
-    <text x="342" y="56" fontSize="11" fontWeight="700" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">{"✓"}</text>
-    <circle cx="16" cy="78" r="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="16" y="82" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">{"2"}</text>
-    <rect x="30" y="67" width="156" height="22" rx="4" strokeWidth="1.2" className="fill-rose-500/10 stroke-rose-600 dark:stroke-rose-400" />
-    <text x="38" y="82" fontSize="9.5" fill="currentColor">{"else any ERROR → ERROR"}</text>
-    <text x="177" y="82" fontSize="11" fontWeight="700" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">{"✕"}</text>
-    <rect x="192" y="67" width="160" height="22" rx="4" strokeWidth="1.2" className="fill-rose-500/10 stroke-rose-600 dark:stroke-rose-400" />
-    <text x="200" y="82" fontSize="9.5" fill="currentColor">{"else any ERROR → ERROR"}</text>
-    <text x="342" y="82" fontSize="11" fontWeight="700" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">{"✕"}</text>
-    <circle cx="16" cy="104" r="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="16" y="108" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">{"3"}</text>
-    <rect x="30" y="93" width="156" height="22" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <text x="38" y="108" fontSize="9.5" fill="currentColor">{"else any RANDOM → RANDOM"}</text>
-    <rect x="192" y="93" width="160" height="22" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <text x="200" y="108" fontSize="9.5" fill="currentColor">{"else any RANDOM → RANDOM"}</text>
-    <circle cx="16" cy="130" r="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="16" y="134" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">{"4"}</text>
-    <rect x="30" y="119" width="156" height="22" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <text x="38" y="134" fontSize="9.5" fill="currentColor">{"else TRUE"}</text>
-    <rect x="192" y="119" width="160" height="22" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <text x="200" y="134" fontSize="9.5" fill="currentColor">{"else FALSE"}</text>
-    <text x="8" y="160" fontSize="10" fill="currentColor">{"! (not): ERROR and RANDOM pass through; TRUE and FALSE swap."}</text>
-    <text x="8" y="182" fontSize="10.5" fontWeight="600" fill="currentColor">{"The final value decides what the solver gets:"}</text>
-    <rect x="8" y="190" width="168" height="34" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <text x="92" y="204" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">{"TRUE"}</text>
-    <text x="92" y="217" fontSize="10" textAnchor="middle" fill="currentColor">{"unconditional constraint"}</text>
-    <rect x="184" y="190" width="168" height="34" rx="4" strokeWidth="1.2" className="fill-emerald-500/10 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="268" y="204" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">{"FALSE"}</text>
-    <text x="268" y="217" fontSize="10" textAnchor="middle" fill="currentColor">{"eliminated, no error ✓"}</text>
-    <rect x="8" y="230" width="168" height="34" rx="4" strokeWidth="1.2" className="fill-rose-500/10 stroke-rose-600 dark:stroke-rose-400" />
-    <text x="92" y="244" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">{"ERROR"}</text>
-    <text x="92" y="257" fontSize="10" textAnchor="middle" fill="currentColor">{"randomize() fails ✕"}</text>
-    <rect x="184" y="230" width="168" height="34" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-    <text x="268" y="244" fontSize="10" fontWeight="700" textAnchor="middle" fill="currentColor">{"RANDOM"}</text>
-    <text x="268" y="257" fontSize="10" textAnchor="middle" fill="currentColor">{"conditional constraint"}</text>
-    <text x="8" y="282" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"n3: next != null && next.v > 3"}</text>
-    <text x="8" y="297" fontSize="10" fill="currentColor">{"= FALSE && ERROR → rule 1: FALSE, no error ✓"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Built from the §18.5.12 rules and their truth tables (Figure 18-3), redrawn as a ranked list. Rule 1 is the only rule that outranks ERROR, so a null check protects a read through the handle only when its own result can win: FALSE under <code>&&</code>, TRUE under <code>||</code>.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 512 }}>
+    <div className="fig-titlebar max-sm:!py-1 max-sm:!leading-[17px]" aria-hidden="true" data-fig-title style={{ padding: "6px 10px" }}><span>{"The guard ladder: how FALSE, TRUE, ERROR and RANDOM combine"}</span></div>
+    <div className="fig-stage max-sm:!py-0" style={{ containerType: "inline-size", padding: 4 }}>
+      <svg viewBox="0 0 360 304" role="img" aria-labelledby="ac-guard-title ac-guard-desc" className="hidden h-auto w-full text-foreground sm:block" fill="currentColor" textAnchor="middle" fontSize="11.5" style={{ fontSize: "min(11.6px, calc(15.5px * (360px / 100cqw)))" }}>
+        <title id="ac-guard-title">{"The guard ladder: how FALSE, TRUE, ERROR and RANDOM combine"}</title>
+        <desc id="ac-guard-desc">{"Two ranked columns; the first rule that matches wins. Conjunction (&&): rule 1, any FALSE gives FALSE; rule 2, otherwise any ERROR gives ERROR; rule 3, otherwise any RANDOM gives RANDOM; rule 4, otherwise TRUE. Disjunction (||): rule 1, any TRUE gives TRUE; rule 2, otherwise any ERROR gives ERROR; rule 3, otherwise any RANDOM gives RANDOM; rule 4, otherwise FALSE. Rule 1 in each column is marked with a tick because it outranks ERROR; rule 2 is marked with a cross because it fails randomize(). Negation (!): ERROR and RANDOM pass through; TRUE and FALSE swap. The final value decides what the solver gets: TRUE, an unconditional constraint; FALSE, the constraint is eliminated with no error; ERROR, an error and randomize() fails; RANDOM, a conditional constraint. Example on n3, whose next is null: next != null && next.v > 3 is FALSE && ERROR, so rule 1 gives FALSE: no constraint and no error."}</desc>
+        <defs>
+          <linearGradient id="ac-guard-emerald" x2="0" y2="1" className="text-fig-emerald-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-guard-rose" x2="0" y2="1" className="fig-grad-rest text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-guard-quiet" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-guard-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" /></linearGradient>
+          <filter id="ac-guard-shadow" filterUnits="userSpaceOnUse" x="-8" y="20" width="376" height="155"><feGaussianBlur stdDeviation="2.2" /></filter>
+          <filter id="ac-guard-glow" filterUnits="userSpaceOnUse" x="-10" y="20" width="380" height="64"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <text x="180" y="14" fontSize="1.08em" fontWeight="600">{"Combine the parts: the first rule that matches wins"}</text>
+        <g fontWeight="700" fontSize="1.08em">
+          <text x="86" y="33">{"&& (and)"}</text>
+          <text x="274" y="33">{"|| (or)"}</text>
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ac-guard-shadow)" aria-hidden="true">
+          <rect x="6" y="46" width="348" height="28" rx="6" />
+          <rect x="6" y="78.5" width="348" height="24" rx="6" />
+          <rect x="6" y="108.5" width="348" height="24" rx="6" />
+          <rect x="6" y="138.5" width="348" height="24" rx="6" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ac-guard-glow)" aria-hidden="true">
+          <rect x="5" y="41" width="350" height="28" rx="6" className="fill-fig-emerald" fillOpacity="0.45" />
+        </g>
+        <path d="M180 69 V76 M180 100 V106 M180 130 V136" className="stroke-fig-generic" strokeWidth="1.5" />
+        <g data-fig-focus="rule-1" className="fill-fig-emerald-text" fontWeight="700">
+          <rect x="4" y="41" width="352" height="28" rx="6" className="fill-card" />
+          <rect x="4" y="41" width="352" height="28" rx="6" fill="url(#ac-guard-emerald)" className="stroke-fig-emerald" strokeWidth="1.95" />
+          <rect x="5.5" y="42.5" width="349" height="25" rx="4.5" fill="none" stroke="url(#ac-guard-rim)" className="fig-fx" />
+          <circle cx="180" cy="55" r="10" className="fill-card stroke-fig-emerald" strokeWidth="1.7" />
+          <text x="180" y="59" fontWeight="700">{"1"}</text>
+          <text x="79" y="59">{"any FALSE → FALSE"}</text>
+          <text x="156" y="59.5" fontSize="1.12em" fontWeight="700">{"✓"}</text>
+          <text x="269" y="59">{"any TRUE → TRUE"}</text>
+          <text x="346" y="59.5" fontSize="1.12em" fontWeight="700">{"✓"}</text>
+        </g>
+        <g className="fill-fig-rose-text">
+          <rect x="4" y="76" width="352" height="24" rx="6" className="fill-card" />
+          <rect x="4" y="76" width="352" height="24" rx="6" fill="url(#ac-guard-rose)" className="stroke-fig-rose" strokeWidth="1.05" />
+          <rect x="5.5" y="77.5" width="349" height="21" rx="4.5" fill="none" stroke="url(#ac-guard-rim)" className="fig-fx" />
+          <circle cx="180" cy="88" r="9" className="fill-card stroke-fig-rose" strokeWidth="1.1" />
+          <text x="180" y="92" fontWeight="700">{"2"}</text>
+          <text x="79" y="92">{"else any ERROR → ERROR"}</text>
+          <text x="156" y="92.5" fontSize="1.12em" fontWeight="700">{"✕"}</text>
+          <text x="269" y="92">{"else any ERROR → ERROR"}</text>
+          <text x="346" y="92.5" fontSize="1.12em" fontWeight="700">{"✕"}</text>
+        </g>
+        <g>
+          <rect x="4" y="106" width="352" height="24" rx="6" className="fill-card" />
+          <rect x="4" y="106" width="352" height="24" rx="6" fill="url(#ac-guard-quiet)" className="stroke-fig-generic" strokeWidth="1.05" />
+          <rect x="5.5" y="107.5" width="349" height="21" rx="4.5" fill="none" stroke="url(#ac-guard-rim)" className="fig-fx" />
+          <circle cx="180" cy="118" r="9" className="fill-card stroke-fig-generic" strokeWidth="1.1" />
+          <text x="180" y="122" fontWeight="700">{"3"}</text>
+          <text x="86" y="122">{"else any RANDOM → RANDOM"}</text>
+          <text x="274" y="122">{"else any RANDOM → RANDOM"}</text>
+        </g>
+        <g>
+          <rect x="4" y="136" width="352" height="24" rx="6" className="fill-card" />
+          <rect x="4" y="136" width="352" height="24" rx="6" fill="url(#ac-guard-quiet)" className="stroke-fig-generic" strokeWidth="1.05" />
+          <rect x="5.5" y="137.5" width="349" height="21" rx="4.5" fill="none" stroke="url(#ac-guard-rim)" className="fig-fx" />
+          <circle cx="180" cy="148" r="9" className="fill-card stroke-fig-generic" strokeWidth="1.1" />
+          <text x="180" y="152" fontWeight="700">{"4"}</text>
+          <text x="86" y="152">{"else TRUE"}</text>
+          <text x="274" y="152">{"else FALSE"}</text>
+        </g>
+        <text x="180" y="175">{"! (not): ERROR and RANDOM pass through; TRUE and FALSE swap."}</text>
+        <text x="180" y="192" fontWeight="600" fontSize="1.06em">{"The final value decides what the solver gets:"}</text>
+        <rect x="4" y="198" width="352" height="70" rx="7" className="fig-well stroke-fig-generic" />
+        <path d="M180 202 V264 M10 233 H350" className="fig-fx stroke-fig-generic" strokeOpacity="0.55" />
+        <g>
+          <text x="92" y="212" fontWeight="700">{"TRUE"}</text>
+          <text x="92" y="226">{"unconditional constraint"}</text>
+        </g>
+        <g className="fill-fig-emerald-text">
+          <text x="268" y="212" fontWeight="700">{"FALSE"}</text>
+          <text x="268" y="226">{"eliminated, no error ✓"}</text>
+        </g>
+        <g className="fill-fig-rose-text">
+          <text x="92" y="247" fontWeight="700">{"ERROR"}</text>
+          <text x="92" y="261">{"randomize() fails ✕"}</text>
+        </g>
+        <g>
+          <text x="268" y="247" fontWeight="700">{"RANDOM"}</text>
+          <text x="268" y="261">{"conditional constraint"}</text>
+        </g>
+        <text x="180" y="283" className="font-mono">{"n3: next != null && next.v > 3"}</text>
+        <text x="180" y="300" fontWeight="600">{"= FALSE && ERROR → rule 1: FALSE, no error ✓"}</text>
+      </svg>
+      <svg viewBox="0 0 360 289" role="img" aria-labelledby="ac-guard-title-s ac-guard-desc-s" className="block h-auto w-full sm:hidden text-foreground [--guard-label:11.15px] min-[420px]:[--guard-label:12px] min-[480px]:[--guard-label:14px]" fill="currentColor" textAnchor="middle" fontSize="11.5" style={{ fontSize: "min(11.6px, calc(var(--guard-label) * (360px / 100cqw)))" }}>
+        <title id="ac-guard-title-s">{"The guard ladder: how FALSE, TRUE, ERROR and RANDOM combine"}</title>
+        <desc id="ac-guard-desc-s">{"Two ranked columns; the first rule that matches wins. Conjunction (&&): rule 1, any FALSE gives FALSE; rule 2, otherwise any ERROR gives ERROR; rule 3, otherwise any RANDOM gives RANDOM; rule 4, otherwise TRUE. Disjunction (||): rule 1, any TRUE gives TRUE; rule 2, otherwise any ERROR gives ERROR; rule 3, otherwise any RANDOM gives RANDOM; rule 4, otherwise FALSE. Rule 1 in each column is marked with a tick because it outranks ERROR; rule 2 is marked with a cross because it fails randomize(). Negation (!): ERROR and RANDOM pass through; TRUE and FALSE swap. The final value decides what the solver gets: TRUE, an unconditional constraint; FALSE, the constraint is eliminated with no error; ERROR, an error and randomize() fails; RANDOM, a conditional constraint. Example on n3, whose next is null: next != null && next.v > 3 is FALSE && ERROR, so rule 1 gives FALSE: no constraint and no error."}</desc>
+        <defs>
+          <linearGradient id="ac-guard-emerald-s" x2="0" y2="1" className="text-fig-emerald-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-guard-rose-s" x2="0" y2="1" className="fig-grad-rest text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-guard-quiet-s" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-guard-rim-s" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" /></linearGradient>
+          <filter id="ac-guard-shadow-s" filterUnits="userSpaceOnUse" x="-8" y="20" width="376" height="167"><feGaussianBlur stdDeviation="2.2" /></filter>
+          <filter id="ac-guard-glow-s" filterUnits="userSpaceOnUse" x="-10" y="20" width="380" height="64"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <text x="180" y="13" fontSize="1.08em" fontWeight="600">{"Combine the parts: the first rule that matches wins"}</text>
+        <g fontWeight="700" fontSize="1.08em">
+          <text x="86" y="30">{"&& (and)"}</text>
+          <text x="274" y="30">{"|| (or)"}</text>
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ac-guard-shadow-s)" aria-hidden="true">
+          <rect x="6" y="42" width="348" height="24" rx="6" />
+          <rect x="6" y="69.5" width="348" height="22" rx="6" />
+          <rect x="6" y="96.5" width="348" height="34" rx="6" />
+          <rect x="6" y="135.5" width="348" height="22" rx="6" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ac-guard-glow-s)" aria-hidden="true">
+          <rect x="5" y="37" width="350" height="24" rx="6" className="fill-fig-emerald" fillOpacity="0.45" />
+        </g>
+        <path d="M180 61 V67 M180 89 V94 M180 128 V133" className="stroke-fig-generic" strokeWidth="1.5" />
+        <g data-fig-focus="rule-1" className="fill-fig-emerald-text" fontWeight="700">
+          <rect x="4" y="37" width="352" height="24" rx="6" className="fill-card" />
+          <rect x="4" y="37" width="352" height="24" rx="6" fill="url(#ac-guard-emerald-s)" className="stroke-fig-emerald" strokeWidth="1.95" />
+          <rect x="5.5" y="38.5" width="349" height="21" rx="4.5" fill="none" stroke="url(#ac-guard-rim-s)" className="fig-fx" />
+          <circle cx="180" cy="49" r="9" className="fill-card stroke-fig-emerald" strokeWidth="1.7" />
+          <text x="180" y="53" fontWeight="700">{"1"}</text>
+          <text x="79" y="53">{"any FALSE → FALSE"}</text>
+          <text x="156" y="53.5" fontSize="1.12em" fontWeight="700">{"✓"}</text>
+          <text x="269" y="53">{"any TRUE → TRUE"}</text>
+          <text x="346" y="53.5" fontSize="1.12em" fontWeight="700">{"✓"}</text>
+        </g>
+        <g className="fill-fig-rose-text">
+          <rect x="4" y="67" width="352" height="22" rx="6" className="fill-card" />
+          <rect x="4" y="67" width="352" height="22" rx="6" fill="url(#ac-guard-rose-s)" className="stroke-fig-rose" strokeWidth="1.05" />
+          <rect x="5.5" y="68.5" width="349" height="19" rx="4.5" fill="none" stroke="url(#ac-guard-rim-s)" className="fig-fx" />
+          <circle cx="180" cy="78" r="9" className="fill-card stroke-fig-rose" strokeWidth="1.1" />
+          <text x="180" y="82" fontWeight="700">{"2"}</text>
+          <text x="79" y="82">{"else any ERROR → ERROR"}</text>
+          <text x="156" y="82.5" fontSize="1.12em" fontWeight="700">{"✕"}</text>
+          <text x="269" y="82">{"else any ERROR → ERROR"}</text>
+          <text x="346" y="82.5" fontSize="1.12em" fontWeight="700">{"✕"}</text>
+        </g>
+        <g>
+          <rect x="4" y="94" width="352" height="34" rx="6" className="fill-card" />
+          <rect x="4" y="94" width="352" height="34" rx="6" fill="url(#ac-guard-quiet-s)" className="stroke-fig-generic" strokeWidth="1.05" />
+          <rect x="5.5" y="95.5" width="349" height="31" rx="4.5" fill="none" stroke="url(#ac-guard-rim-s)" className="fig-fx" />
+          <circle cx="180" cy="111" r="9" className="fill-card stroke-fig-generic" strokeWidth="1.1" />
+          <text x="180" y="115" fontWeight="700">{"3"}</text>
+          <text x="89" y="108">{"else any RANDOM "}<tspan x="87.5" y="121">{"→ RANDOM"}</tspan></text>
+          <text x="274" y="108">{"else any RANDOM "}<tspan x="272.5" y="121">{"→ RANDOM"}</tspan></text>
+        </g>
+        <g>
+          <rect x="4" y="133" width="352" height="22" rx="6" className="fill-card" />
+          <rect x="4" y="133" width="352" height="22" rx="6" fill="url(#ac-guard-quiet-s)" className="stroke-fig-generic" strokeWidth="1.05" />
+          <rect x="5.5" y="134.5" width="349" height="19" rx="4.5" fill="none" stroke="url(#ac-guard-rim-s)" className="fig-fx" />
+          <circle cx="180" cy="144" r="9" className="fill-card stroke-fig-generic" strokeWidth="1.1" />
+          <text x="180" y="148" fontWeight="700">{"4"}</text>
+          <text x="86" y="148">{"else TRUE"}</text>
+          <text x="274" y="148">{"else FALSE"}</text>
+        </g>
+        <text x="180" y="169">{"! (not): ERROR and RANDOM pass through; TRUE and FALSE swap."}</text>
+        <text x="180" y="183" fontWeight="600" fontSize="1.06em">{"The final value decides what the solver gets:"}</text>
+        <rect x="4" y="188" width="352" height="66" rx="7" className="fig-well stroke-fig-generic" />
+        <path d="M180 192 V250 M10 221 H350" className="fig-fx stroke-fig-generic" strokeOpacity="0.55" />
+        <g>
+          <text x="92" y="201" fontWeight="700">{"TRUE"}</text>
+          <text x="92" y="214">{"unconditional constraint"}</text>
+        </g>
+        <g className="fill-fig-emerald-text">
+          <text x="268" y="201" fontWeight="700">{"FALSE"}</text>
+          <text x="268" y="214">{"eliminated, no error ✓"}</text>
+        </g>
+        <g className="fill-fig-rose-text">
+          <text x="92" y="234" fontWeight="700">{"ERROR"}</text>
+          <text x="92" y="247">{"randomize() fails ✕"}</text>
+        </g>
+        <g>
+          <text x="268" y="234" fontWeight="700">{"RANDOM"}</text>
+          <text x="268" y="247">{"conditional constraint"}</text>
+        </g>
+        <text x="180" y="269" className="font-mono">{"n3: next != null && next.v > 3"}</text>
+        <text x="180" y="283" fontWeight="600">{"= FALSE && ERROR → rule 1: FALSE, no error ✓"}</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground max-sm:mt-1">Built from the §18.5.12 rules and their truth tables (Figure 18-3), redrawn as a ranked list. Rule 1 is the only rule that outranks ERROR, so a null check protects a read through the handle only when its own result can win: FALSE under <code>&&</code>, TRUE under <code>||</code>.</figcaption>
 </figure>
 
 **Predict with the ladder:** a colleague writes `if (next != null || next.v > 3) v == 0;`, meaning "only when `next` exists". What does the guard evaluate to on n3, and on n1?
@@ -750,36 +1052,76 @@ endclass`}
   mistake="Reading a -> b as 'a first, then b', and trusting that a constraint that looks satisfiable never fails. Both sides constrain each other, and a size, a function argument or a randc variable settled first can land in a dead end."
   inTestbench="Every sequence item: mode rules such as kind == WRAP -> …, payload sizes and byte budgets, distinct tags with unique, and header objects reached through rand handles that new() creates."
 >
-  <svg viewBox="0 0 300 286" role="img" aria-labelledby="ac-recap-title ac-recap-desc" style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 300 286" role="img" aria-labelledby="ac-recap-title ac-recap-desc" className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 360, aspectRatio: "300 / 286", containerType: "inline-size" }}>
     <title id="ac-recap-title">{"One randomize() call: gather, settle a few things first, then solve the rest together"}</title>
     <desc id="ac-recap-desc">{"Three boxes from top to bottom, joined by arrows. Box 1, gather the problem: this object plus every object behind an active rand handle. Box 2, dashed, settled before the joint solve: guards, where FALSE drops a rule and ERROR fails the call; random function arguments, solved first and then used as state; array sizes, solved first and then state inside foreach; randc variables, first within each step. A cross marks that a dead end here makes randomize() fail. The standard does not fix the order of the items in box 2. Box 3, one joint Boolean problem: both directions, and each legal combination equally likely unless a dist or solve…before reshapes the odds. Two outcomes below: a tick for returns 1, a cross for no solution, returns 0."}</desc>
     <defs>
-      <marker id="ac-recap-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+      <linearGradient id="ac-recap-quiet" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="ac-recap-error" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="ac-recap-error-rest" x2="0" y2="1" className="fig-grad-rest text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="ac-recap-pass" x2="0" y2="1" className="text-fig-emerald-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="ac-recap-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="ac-recap-shadow" filterUnits="userSpaceOnUse" x="-8" y="-8" width="316" height="302"><feGaussianBlur stdDeviation="2.2" /></filter>
+      <filter id="ac-recap-glow" filterUnits="userSpaceOnUse" x="0" y="126" width="300" height="48"><feGaussianBlur stdDeviation="3.5" /></filter>
+      <marker id="ac-recap-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M1 1 L7 4 L1 7" fill="none" className="stroke-fig-generic" strokeWidth="1.6" strokeLinejoin="round" />
       </marker>
     </defs>
-    <rect x="4" y="4" width="292" height="42" rx="6" strokeWidth="1.2" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="12" y="20" fontSize="10.5" fontWeight="600" fill="currentColor">{"① Gather the problem"}</text>
-    <text x="12" y="36" fontSize="9.5" fill="currentColor">{"this object + every object behind an active rand handle"}</text>
-    <line x1="150" y1="46" x2="150" y2="60" strokeWidth="1.2" stroke="currentColor" markerEnd="url(#ac-recap-head)" />
-    <rect x="4" y="62" width="292" height="100" rx="6" strokeWidth="1.5" strokeDasharray="5 3" className="fill-amber-500/10 stroke-amber-600 dark:stroke-amber-400" />
-    <text x="12" y="78" fontSize="10.5" fontWeight="600" fill="currentColor">{"② Settled before the joint solve"}</text>
-    <text x="12" y="94" fontSize="9.5" fill="currentColor">{"guards: FALSE drops a rule; ERROR fails the call"}</text>
-    <text x="12" y="108" fontSize="9.5" fill="currentColor">{"random function arguments: first, then state"}</text>
-    <text x="12" y="122" fontSize="9.5" fill="currentColor">{"array sizes: first, then state inside foreach"}</text>
-    <text x="12" y="136" fontSize="9.5" fill="currentColor">{"randc variables: first, within each step"}</text>
-    <text x="12" y="153" fontSize="9.5" fontWeight="600" className="fill-rose-700 dark:fill-rose-300">{"✕ a dead end here makes randomize() fail"}</text>
-    <line x1="150" y1="162" x2="150" y2="176" strokeWidth="1.2" stroke="currentColor" markerEnd="url(#ac-recap-head)" />
-    <rect x="4" y="178" width="292" height="42" rx="6" strokeWidth="1.2" className="fill-violet-500/10 stroke-violet-600 dark:stroke-violet-400" />
-    <text x="12" y="194" fontSize="10.5" fontWeight="600" fill="currentColor">{"③ One joint Boolean problem"}</text>
-    <text x="12" y="210" fontSize="9.5" fill="currentColor">{"both directions; uniform unless dist or solve…before"}</text>
-    <rect x="4" y="230" width="140" height="28" rx="6" strokeWidth="1.2" className="fill-emerald-500/10 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="74" y="248" fontSize="10" textAnchor="middle" fill="currentColor">{"✓ returns 1"}</text>
-    <rect x="156" y="230" width="140" height="28" rx="6" strokeWidth="1.2" className="fill-rose-500/10 stroke-rose-600 dark:stroke-rose-400" />
-    <text x="226" y="248" fontSize="10" textAnchor="middle" fill="currentColor">{"✕ no solution: returns 0"}</text>
-    <line x1="100" y1="220" x2="74" y2="228" strokeWidth="1" stroke="currentColor" markerEnd="url(#ac-recap-head)" />
-    <line x1="200" y1="220" x2="226" y2="228" strokeWidth="1" stroke="currentColor" markerEnd="url(#ac-recap-head)" />
-    <text x="4" y="278" fontSize="9" fill="currentColor" fillOpacity="0.8">{"The standard does not fix the order of the items in ②."}</text>
+    <rect x="4" y="55" width="292" height="113" rx="9" className="fig-well stroke-fig-generic" strokeWidth="1.7" strokeDasharray="6 3" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ac-recap-shadow)" aria-hidden="true">
+      <rect x="6" y="6" width="288" height="39" rx="7" />
+      <rect x="16" y="146" width="268" height="18" rx="5" />
+      <rect x="6" y="184" width="288" height="39" rx="7" />
+      <rect x="6" y="237" width="112" height="26" rx="12" />
+      <rect x="132" y="237" width="162" height="26" rx="12" />
+    </g>
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.7" strokeDasharray="4 2" markerEnd="url(#ac-recap-head)">
+      <path d="M150 43 V53" />
+      <path d="M150 169 V179" />
+      <path d="M62 221 V232" />
+      <path d="M213 221 V232" />
+    </g>
+    <g fill="currentColor" textAnchor="middle" fontSize="11.85" style={{ fontSize: "min(11.85px, calc(12px * (300px / 100cqw)))" }}>
+      <rect x="4" y="3" width="292" height="39" rx="7" className="fill-card" />
+      <rect x="4" y="3" width="292" height="39" rx="7" fill="url(#ac-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="5.4" y="4.4" width="289.2" height="36.2" rx="5.6" fill="none" stroke="url(#ac-recap-rim)" className="fig-fx" />
+      <text x="150" y="19" fontSize="1.12em" fontWeight="700">{"① Gather the problem"}</text>
+      <text x="150" y="34" letterSpacing="-0.018em">{"this object + every object behind an active rand handle"}</text>
+      <text x="150" y="71" fontSize="1.12em" fontWeight="700">{"② Settled before the joint solve"}</text>
+      <circle cx="16" cy="83" r="2" className="fig-solid fill-fig-generic" />
+      <circle cx="16" cy="98" r="2" className="fig-solid fill-fig-generic" />
+      <circle cx="16" cy="113" r="2" className="fig-solid fill-fig-generic" />
+      <circle cx="16" cy="128" r="2" className="fig-solid fill-fig-generic" />
+      <g textAnchor="start">
+        <text x="24" y="87">{"guards: FALSE drops a rule; ERROR fails the call"}</text>
+        <text x="24" y="102">{"random function arguments: first, then state"}</text>
+        <text x="24" y="117">{"array sizes: first, then state inside foreach"}</text>
+        <text x="24" y="132">{"randc variables: first, within each step"}</text>
+      </g>
+      <g data-fig-focus="early-dead-end">
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ac-recap-glow)" aria-hidden="true">
+          <rect x="14" y="139" width="272" height="21" rx="5" className="fill-fig-rose" fillOpacity="0.55" />
+        </g>
+        <rect x="14" y="139" width="272" height="21" rx="5" className="fill-card" />
+        <rect x="14" y="139" width="272" height="21" rx="5" fill="url(#ac-recap-error)" className="stroke-fig-rose" strokeWidth="2.5" />
+        <rect x="16" y="141" width="268" height="17" rx="3" fill="none" stroke="url(#ac-recap-rim)" className="fig-fx" />
+        <text x="150" y="153.5" fontWeight="700" className="fill-fig-rose-text">{"✕ a dead end here makes randomize() fail"}</text>
+      </g>
+      <rect x="4" y="181" width="292" height="39" rx="7" className="fill-card" />
+      <rect x="4" y="181" width="292" height="39" rx="7" fill="url(#ac-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="5.4" y="182.4" width="289.2" height="36.2" rx="5.6" fill="none" stroke="url(#ac-recap-rim)" className="fig-fx" />
+      <text x="150" y="197" fontSize="1.12em" fontWeight="700">{"③ One joint Boolean problem"}</text>
+      <text x="150" y="212">{"both directions; uniform unless dist or solve…before"}</text>
+      <rect x="4" y="234" width="116" height="26" rx="13" className="fill-card" />
+      <rect x="4" y="234" width="116" height="26" rx="13" fill="url(#ac-recap-pass)" className="stroke-fig-emerald" strokeWidth="1.5" />
+      <rect x="5.4" y="235.4" width="113.2" height="23.2" rx="11.6" fill="none" stroke="url(#ac-recap-rim)" className="fig-fx" />
+      <text x="62" y="251" fontWeight="600" className="fill-fig-emerald-text">{"✓ returns 1"}</text>
+      <rect x="130" y="234" width="166" height="26" rx="13" className="fill-card" />
+      <rect x="130" y="234" width="166" height="26" rx="13" fill="url(#ac-recap-error-rest)" className="stroke-fig-rose" strokeWidth="1.5" />
+      <rect x="131.4" y="235.4" width="163.2" height="23.2" rx="11.6" fill="none" stroke="url(#ac-recap-rim)" className="fig-fx" />
+      <text x="213" y="251" fontWeight="600" className="fill-fig-rose-text">{"✕ no solution: returns 0"}</text>
+      <text x="150" y="279" fillOpacity="0.85">{"The standard does not fix the order of the items in ②."}</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -1289,25 +1631,51 @@ PASS=1000 FAIL=0
 - **R8 is the silent one.** Written as `data.sum() <= 1000`, the total has the 8-bit element type and can never exceed 255, so the rule is always true and limits nothing, while the real total can reach 16 × 255 = 4,080 (§18.5.7.2). R5 is safe as written because every operand is 32 bits wide.
 - **WRAP is the rarest kind.** No `solve…before` is present, so the solver favours kinds that own more legal combinations. INCR allows 16 lengths at any address that keeps the burst in its page (R5); FIXED allows 4 lengths; WRAP allows 4 lengths, only aligned addresses, and its longer bursts fit fewer page offsets. If every legal `(kind, len, bsize, addr)` combination were equally likely, the split would be about 71 % INCR, 19 % FIXED and 11 % WRAP. Because `len` also sets the size of `data`, the standard solves it in the size step first (§18.5.7.1), and tools may partition that step differently, so treat the exact split as illustrative. If the specification wants the kinds equally often, add `solve kind before len, addr;`.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 129" role="img" aria-labelledby="ac-kata-title ac-kata-desc" style={{ width: "100%", maxWidth: 520 }}>
-    <title id="ac-kata-title">{"Each kind's share of the legal burst_item combinations"}</title>
-    <desc id="ac-kata-desc">{"A stacked bar drawn to scale. INCR takes 70.7 percent, FIXED 18.7 percent and WRAP 10.6 percent of the legal (kind, len, bsize, addr) combinations, counted as if each combination were equally likely. WRAP is rarest because it allows only aligned addresses, and its longer bursts (2 to 16 beats) fit fewer offsets inside the 256-byte page of rule R5. The split is illustrative: len is also an array size, so tools may solve it first and split differently."}</desc>
-    <text x="8" y="14" fontSize="10.5" fontWeight="600" fill="currentColor">{"Share of legal (kind, len, bsize, addr) combinations"}</text>
-    <rect x="8" y="24" width="243.2" height="32" strokeWidth="1.2" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="129.6" y="44" fontSize="10.5" fontWeight="600" textAnchor="middle" fill="currentColor">{"INCR 70.7 %"}</text>
-    <rect x="251.2" y="24" width="64.33" height="32" strokeWidth="1.2" className="fill-violet-500/15 stroke-violet-600 dark:stroke-violet-400" />
-    <text x="283.37" y="37" fontSize="9.5" fontWeight="600" textAnchor="middle" fill="currentColor">{"FIXED"}</text>
-    <text x="283.37" y="50" fontSize="9.5" textAnchor="middle" fill="currentColor">{"18.7 %"}</text>
-    <rect x="315.53" y="24" width="36.47" height="32" strokeWidth="1.2" className="fill-amber-500/30 stroke-amber-600 dark:stroke-amber-400" />
-    <text x="333.77" y="37" fontSize="9.5" fontWeight="600" textAnchor="middle" fill="currentColor">{"WRAP"}</text>
-    <text x="333.77" y="50" fontSize="9" textAnchor="middle" fill="currentColor">{"10.6 %"}</text>
-    <text x="8" y="74" fontSize="10" fill="currentColor">{"WRAP is rarest: aligned addresses only, and its longer"}</text>
-    <text x="8" y="89" fontSize="10" fill="currentColor">{"bursts fit fewer offsets inside the 256-byte page (R5)."}</text>
-    <text x="8" y="106" fontSize="10" fill="currentColor">{"Illustrative: len is also a size,"}</text>
-    <text x="8" y="121" fontSize="10" fill="currentColor">{"so tools may split differently."}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Drawn to scale from an enumeration of every legal <code>(kind, len, bsize, addr)</code> combination under R2 to R5, counted as if each were equally likely. Kinds that own more legal combinations win. Because <code>len</code> also sets the size of <code>data</code>, the standard solves it in the size step first (§18.5.7.1), so treat the exact split as illustrative.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 484 }}>
+    <div className="fig-titlebar max-sm:!py-[3px] max-sm:!leading-4" aria-hidden="true" data-fig-title style={{ padding: "6px 10px", fontSize: "clamp(12.5px, 3.2vw, 14px)" }}><span>{"Each kind's share of the legal burst_item combinations"}</span></div>
+    <div className="fig-stage max-sm:!py-0" style={{ containerType: "inline-size", padding: 4 }}>
+      <svg viewBox="0 0 360 129" role="img" aria-labelledby="ac-kata-title ac-kata-desc" className="block h-auto w-full text-foreground [--kata-label:11.75px] min-[420px]:[--kata-label:12.75px] min-[480px]:[--kata-label:15.5px]" textAnchor="middle" fill="currentColor" fontSize="12" style={{ fontSize: "min(12.3px, calc(var(--kata-label) * (360px / 100cqw)))" }}>
+        <title id="ac-kata-title">{"Each kind's share of the legal burst_item combinations"}</title>
+        <desc id="ac-kata-desc">{"A stacked bar drawn to scale. INCR takes 70.7 percent, FIXED 18.7 percent and WRAP 10.6 percent of the legal (kind, len, bsize, addr) combinations, counted as if each combination were equally likely. WRAP is rarest because it allows only aligned addresses, and its longer bursts (2 to 16 beats) fit fewer offsets inside the 256-byte page of rule R5. The split is illustrative: len is also an array size, so tools may solve it first and split differently."}</desc>
+        <defs>
+          <linearGradient id="ac-kata-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="ac-kata-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" /></linearGradient>
+          <filter id="ac-kata-shadow" filterUnits="userSpaceOnUse" x="0" y="16" width="300" height="62"><feGaussianBlur stdDeviation="2.2" /></filter>
+          <filter id="ac-kata-glow" filterUnits="userSpaceOnUse" x="245" y="12" width="58" height="63"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <text x="180" y="14" fontWeight="600">{"Share of legal (kind, len, bsize, addr) combinations"}</text>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ac-kata-shadow)" aria-hidden="true">
+          <rect x="9" y="27" width="249" height="38" rx="5" />
+          <rect x="259" y="31" width="28" height="38" rx="4" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ac-kata-glow)" aria-hidden="true">
+          <rect x="258.32" y="24" width="29.68" height="38" rx="4" className="fill-tier-current" fillOpacity="0.6" />
+        </g>
+        <rect x="8" y="24" width="280" height="38" rx="5" className="fill-card" />
+        <path d="M205.96 24 H13 Q8 24 8 29 V57 Q8 62 13 62 H205.96 Z" fill="url(#ac-kata-glass)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <path d="M204.5 25.25 H13 Q9.25 25.25 9.25 29 V57" fill="none" stroke="url(#ac-kata-rim)" className="fig-fx" />
+        <text x="106.98" y="47.5" fontWeight="600" fontSize="1.08em">{"INCR 70.7 %"}</text>
+        <rect x="205.96" y="24" width="52.36" height="38" fill="url(#ac-kata-glass)" className="stroke-fig-generic" strokeWidth="1.5" />
+        <path d="M207.25 60 V25.25 H257" fill="none" stroke="url(#ac-kata-rim)" className="fig-fx" />
+        <text x="232.14" y="39.5" fontWeight="600">{"FIXED"}</text>
+        <text x="232.14" y="54">{"18.7 %"}</text>
+        <g data-fig-focus="WRAP">
+          <path d="M258.32 24 H283 Q288 24 288 29 V57 Q288 62 283 62 H258.32 Z" className="fig-fx fill-tier-current" fillOpacity="0.18" />
+          <path d="M258.32 24 H283 Q288 24 288 29 V57 Q288 62 283 62 H258.32 Z" fill="url(#ac-kata-glass)" className="stroke-tier-current" strokeWidth="2.5" />
+          <path d="M260.07 60 V25.75 H283 Q286.25 25.75 286.25 29 V57" fill="none" stroke="url(#ac-kata-rim)" className="fig-fx" />
+          <path d="M289 43 H302" className="stroke-tier-current" strokeWidth="1.5" />
+          <text x="328" y="39.5" fontWeight="700" className="fill-tier-current">{"WRAP"}</text>
+          <text x="328" y="54" fontWeight="700" className="fill-tier-current">{"10.6 %"}</text>
+        </g>
+        <text x="180" y="81">{"WRAP is rarest: aligned addresses only, and its longer"}</text>
+        <text x="180" y="96">{"bursts fit fewer offsets inside the 256-byte page (R5)."}</text>
+        <path d="M8 105 H352" className="fig-fx stroke-fig-generic" strokeOpacity="0.35" />
+        <text x="180" y="121">{"Illustrative: len is also a size,"}{" "}{"so tools may split differently."}</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 max-sm:mt-1 max-sm:text-pretty text-sm text-muted-foreground">Drawn to scale from an enumeration of every legal <code>(kind, len, bsize, addr)</code> combination under R2 to R5, counted as if each were equally likely. Kinds that own more legal combinations win. Because <code>len</code> also sets the size of <code>data</code>, the standard solves it in the size step first (§18.5.7.1), so treat the exact split as illustrative.</figcaption>
 </figure>
 
 </details>

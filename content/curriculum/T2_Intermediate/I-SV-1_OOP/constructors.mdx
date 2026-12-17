@@ -19,70 +19,231 @@ sources:
 - **The Analogy:** a building goes up one floor at a time. The foundation, the root base class, is built first. Each floor gets its fixtures (the initial values written in its variable declarations, such as `int count = 5;`) and then its finishing work (the rest of its constructor code) before the next floor goes on top. *Where it breaks:* in SystemVerilog, a virtual call made while the foundation is being finished already runs the most-derived version of the method (the top floor's, if the top floor overrides it), although the floors above the foundation have no fixtures yet (§8.17 NOTE 2). A real builder cannot use a floor that does not exist.
 
 <figure className="my-6">
-<svg viewBox="0 0 360 288" role="img" aria-labelledby="ctor-floors-title" aria-describedby="ctor-floors-desc" style={{ width: "100%", maxWidth: 360 }}>
+<div className="glass-liquid fig-panel not-prose mx-auto max-w-[358px] sm:max-w-[486px]">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Build from the root up: the order in which a crc_item object is constructed</span></div>
+<div className="fig-stage" style={{ containerType: "inline-size" }}>
+<svg viewBox="0 0 360 288" role="img" aria-labelledby="ctor-floors-title" aria-describedby="ctor-floors-desc" className="hidden h-auto w-full sm:block" fontSize="10" style={{ fontSize: "min(10px, calc(13px * (360px / 100cqw)))" }}>
   <title id="ctor-floors-title">Build from the root up: the order in which a crc_item object is constructed</title>
   <desc id="ctor-floors-desc">Three floors stacked with the root base class at the bottom: base_item, then bus_item, then crc_item. A dashed arrow on the left points down: super.new calls go down first. A cyan dashed arrow on the right points up: work runs back up, root first. Each floor has two numbered boxes, its initializers and then the rest of its constructor body, and the work runs in this order: 1, base_item initializers; 2, the rest of base_item's body; 3, bus_item initializers, which set addr; 4, the rest of bus_item's body; 5, crc_item initializers, which set crc; 6, the rest of crc_item's body. A flag on box 2 warns that a virtual method called there already dispatches to the most-derived override (crc_item's, if crc_item overrides the method), while addr and crc are still undefined.</desc>
   <defs>
-    <marker id="ctor-qt-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </marker>
-    <marker id="ctor-qt-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" />
-    </marker>
+    <linearGradient id="ctor-floors-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="ctor-floors-hazard" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="ctor-floors-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="ctor-floors-shadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="384" height="312"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="ctor-floors-glow" filterUnits="userSpaceOnUse" x="-16" y="-16" width="392" height="320"><feGaussianBlur stdDeviation="4.5" /></filter>
   </defs>
-  <rect x="78" y="12" width="204" height="52" rx="4" fill="rgba(8,145,178,0.07)" stroke="rgb(8,145,178)" />
-  <text x="86" y="26" fontSize="11" fill="currentColor"><tspan fontFamily="monospace" fontWeight="bold">{"crc_item"}</tspan><tspan>{" adds crc"}</tspan></text>
-  <rect x="82" y="32" width="98" height="28" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="94" cy="46" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="94" y="50" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"5"}</text>
-  <text x="106" y="44" fontSize="11" fill="currentColor">{"initializers"}</text>
-  <text x="106" y="56" fontSize="11" fill="currentColor" fillOpacity="0.75">{"(fixtures)"}</text>
-  <rect x="184" y="32" width="94" height="28" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="196" cy="46" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="196" y="50" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"6"}</text>
-  <text x="208" y="44" fontSize="11" fill="currentColor">{"rest of body"}</text>
-  <text x="208" y="56" fontSize="11" fill="currentColor" fillOpacity="0.75">{"(finishing)"}</text>
-  <rect x="78" y="70" width="204" height="52" rx="4" fill="rgba(8,145,178,0.07)" stroke="rgb(8,145,178)" />
-  <text x="86" y="84" fontSize="11" fill="currentColor"><tspan fontFamily="monospace" fontWeight="bold">{"bus_item"}</tspan><tspan>{" adds addr"}</tspan></text>
-  <rect x="82" y="90" width="98" height="28" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="94" cy="104" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="94" y="108" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"3"}</text>
-  <text x="106" y="102" fontSize="11" fill="currentColor">{"initializers"}</text>
-  <text x="106" y="114" fontSize="11" fill="currentColor" fillOpacity="0.75">{"(fixtures)"}</text>
-  <rect x="184" y="90" width="94" height="28" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="196" cy="104" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="196" y="108" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"4"}</text>
-  <text x="208" y="102" fontSize="11" fill="currentColor">{"rest of body"}</text>
-  <text x="208" y="114" fontSize="11" fill="currentColor" fillOpacity="0.75">{"(finishing)"}</text>
-  <rect x="78" y="128" width="204" height="52" rx="4" fill="rgba(8,145,178,0.07)" stroke="rgb(8,145,178)" />
-  <text x="86" y="142" fontSize="11" fill="currentColor"><tspan fontFamily="monospace" fontWeight="bold">{"base_item"}</tspan><tspan>{" root base class"}</tspan></text>
-  <rect x="82" y="148" width="98" height="28" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="94" cy="162" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="94" y="166" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"1"}</text>
-  <text x="106" y="160" fontSize="11" fill="currentColor">{"initializers"}</text>
-  <text x="106" y="172" fontSize="11" fill="currentColor" fillOpacity="0.75">{"(fixtures)"}</text>
-  <rect x="184" y="148" width="94" height="28" rx="3" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" strokeWidth="1.5" />
-  <circle cx="196" cy="162" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="196" y="166" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"2"}</text>
-  <text x="208" y="160" fontSize="11" fill="currentColor">{"rest of body"}</text>
-  <text x="208" y="172" fontSize="11" fill="currentColor" fillOpacity="0.75">{"(finishing) ⚑"}</text>
-  <line x1="74" y1="186" x2="286" y2="186" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
-  <line x1="70" y1="18" x2="70" y2="174" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 3" markerEnd="url(#ctor-qt-open)" />
-  <text x="4" y="88" fontSize="11" fontFamily="monospace" fill="currentColor">{"super.new"}</text>
-  <text x="4" y="102" fontSize="11" fill="currentColor">{"calls go"}</text>
-  <text x="4" y="116" fontSize="11" fill="currentColor">{"down first"}</text>
-  <line x1="290" y1="174" x2="290" y2="18" stroke="rgb(8,145,178)" strokeWidth="2" strokeDasharray="9 3" markerEnd="url(#ctor-qt-up)" />
-  <text x="296" y="88" fontSize="11" fill="currentColor">{"work runs"}</text>
-  <text x="296" y="102" fontSize="11" fill="currentColor">{"back up,"}</text>
-  <text x="296" y="116" fontSize="11" fill="currentColor">{"root first"}</text>
-  <line x1="231" y1="176" x2="231" y2="198" stroke="rgb(245,158,11)" strokeWidth="1.5" />
-  <rect x="4" y="198" width="352" height="84" rx="6" fill="rgba(245,158,11,0.10)" stroke="rgb(245,158,11)" />
-  <text x="12" y="213" fontSize="11" fill="currentColor">{"⚑ Box 2 hazard: a virtual method called here"}</text>
-  <text x="12" y="227" fontSize="11" fill="currentColor">{"already dispatches to the most-derived override"}</text>
-  <text x="12" y="241" fontSize="11" fill="currentColor">{"(crc_item's, if it overrides it), while addr"}</text>
-  <text x="12" y="255" fontSize="11" fill="currentColor">{"(box 3) and crc (box 5) are still undefined"}</text>
-  <text x="12" y="269" fontSize="11" fill="currentColor">{"(§8.7, §8.17 NOTE 2)."}</text>
+  <rect x="70" y="2" width="220" height="59" rx="7" className="fig-well stroke-fig-generic" />
+  <rect x="70" y="67" width="220" height="59" rx="7" className="fig-well stroke-fig-generic" />
+  <rect x="70" y="132" width="220" height="59" rx="7" className="fig-well stroke-fig-generic" />
+  <path d="M67 196 H230 M238 196 H293" className="stroke-fig-generic" strokeWidth="2" strokeLinecap="round" />
+  <path d="M234 185 V207" className="stroke-fig-rose" strokeWidth="1.5" />
+  <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ctor-floors-shadow)" aria-hidden="true">
+    <rect x="77" y="24" width="97" height="34" rx="5" />
+    <rect x="186" y="24" width="97" height="34" rx="5" />
+    <rect x="77" y="89" width="97" height="34" rx="5" />
+    <rect x="186" y="89" width="97" height="34" rx="5" />
+    <rect x="77" y="154" width="97" height="34" rx="5" />
+    <rect x="186" y="158" width="97" height="34" rx="5" />
+  </g>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ctor-floors-glow)" aria-hidden="true">
+    <rect x="185" y="151" width="99" height="34" rx="5" className="fill-fig-rose" />
+  </g>
+  <g fill="currentColor">
+    <text x="78" y="16"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"crc_item"}</tspan><tspan x="282" textAnchor="end" fillOpacity="0.85">{" adds crc"}</tspan></text>
+    <path d="M175 38 h10" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="76" y="21" width="99" height="34" rx="5" className="fill-card" />
+    <rect x="76" y="21" width="99" height="34" rx="5" fill="url(#ctor-floors-glass)" className="fig-fx" />
+    <rect x="76" y="21" width="99" height="34" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="77.25" y="22.25" width="96.5" height="31.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim)" className="fig-fx" />
+    <circle cx="90" cy="38" r="8" className="fill-foreground" />
+    <text x="90" y="38" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"5"}</text>
+    <text x="103" y="36" fontWeight="500">{"initializers"}</text>
+    <text x="103" y="48.5" fillOpacity="0.82">{"(fixtures)"}</text>
+    <rect x="185" y="21" width="99" height="34" rx="5" className="fill-card" />
+    <rect x="185" y="21" width="99" height="34" rx="5" fill="url(#ctor-floors-glass)" className="fig-fx" />
+    <rect x="185" y="21" width="99" height="34" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="186.25" y="22.25" width="96.5" height="31.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim)" className="fig-fx" />
+    <circle cx="199" cy="38" r="8" className="fill-foreground" />
+    <text x="199" y="38" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"6"}</text>
+    <text x="212" y="36" fontWeight="500">{"rest of body"}</text>
+    <text x="212" y="48.5" fillOpacity="0.82">{"(finishing)"}</text>
+  </g>
+  <g fill="currentColor">
+    <text x="78" y="81"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"bus_item"}</tspan><tspan x="282" textAnchor="end" fillOpacity="0.85">{" adds addr"}</tspan></text>
+    <path d="M175 103 h10" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="76" y="86" width="99" height="34" rx="5" className="fill-card" />
+    <rect x="76" y="86" width="99" height="34" rx="5" fill="url(#ctor-floors-glass)" className="fig-fx" />
+    <rect x="76" y="86" width="99" height="34" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="77.25" y="87.25" width="96.5" height="31.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim)" className="fig-fx" />
+    <circle cx="90" cy="103" r="8" className="fill-foreground" />
+    <text x="90" y="103" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"3"}</text>
+    <text x="103" y="101" fontWeight="500">{"initializers"}</text>
+    <text x="103" y="113.5" fillOpacity="0.82">{"(fixtures)"}</text>
+    <rect x="185" y="86" width="99" height="34" rx="5" className="fill-card" />
+    <rect x="185" y="86" width="99" height="34" rx="5" fill="url(#ctor-floors-glass)" className="fig-fx" />
+    <rect x="185" y="86" width="99" height="34" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="186.25" y="87.25" width="96.5" height="31.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim)" className="fig-fx" />
+    <circle cx="199" cy="103" r="8" className="fill-foreground" />
+    <text x="199" y="103" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"4"}</text>
+    <text x="212" y="101" fontWeight="500">{"rest of body"}</text>
+    <text x="212" y="113.5" fillOpacity="0.82">{"(finishing)"}</text>
+  </g>
+  <g fill="currentColor">
+    <text x="78" y="146"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"base_item"}</tspan><tspan x="282" textAnchor="end" fillOpacity="0.85">{" root base class"}</tspan></text>
+    <path d="M175 168 h10" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="76" y="151" width="99" height="34" rx="5" className="fill-card" />
+    <rect x="76" y="151" width="99" height="34" rx="5" fill="url(#ctor-floors-glass)" className="fig-fx" />
+    <rect x="76" y="151" width="99" height="34" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="77.25" y="152.25" width="96.5" height="31.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim)" className="fig-fx" />
+    <circle cx="90" cy="168" r="8" className="fill-foreground" />
+    <text x="90" y="168" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"1"}</text>
+    <text x="103" y="166" fontWeight="500">{"initializers"}</text>
+    <text x="103" y="178.5" fillOpacity="0.82">{"(fixtures)"}</text>
+    <rect x="185" y="151" width="99" height="34" rx="5" className="fill-card" />
+    <rect x="185" y="151" width="99" height="34" rx="5" fill="url(#ctor-floors-hazard)" className="fig-fx" />
+    <rect x="185" y="151" width="99" height="34" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="box-2" />
+    <rect x="187" y="153" width="95" height="30" rx="3" fill="none" stroke="url(#ctor-floors-rim)" className="fig-fx" />
+    <circle cx="199" cy="168" r="8" className="fill-fig-rose-text" />
+    <text x="199" y="168" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"2"}</text>
+    <text x="212" y="166" fontWeight="700">{"rest of body"}</text>
+    <text x="212" y="178.5" className="fill-fig-rose-text">{"(finishing) ⚑"}</text>
+  </g>
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M59 7 V186" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="5 4" />
+    <path d="M55 179 l4 7 4 -7" className="stroke-fig-generic" strokeWidth="1.8" />
+    <path d="M301 186 V7" className="stroke-fig-cyan" strokeWidth="2" strokeDasharray="9 4" />
+    <path d="M297 14 l4 -7 4 7" className="stroke-fig-cyan" strokeWidth="2" />
+  </g>
+  <g fill="currentColor" textAnchor="middle">
+    <text x="28" y="87" className="font-mono" fontWeight="700">{"super.new"}</text>
+    <text x="28" y="101">{"calls go"}</text>
+    <text x="28" y="115">{"down first"}</text>
+  </g>
+  <g className="fill-fig-cyan-text" textAnchor="middle">
+    <text x="332" y="87" fontWeight="700">{"work runs"}</text>
+    <text x="332" y="101">{"back up,"}</text>
+    <text x="332" y="115">{"root first"}</text>
+  </g>
+  <rect x="34" y="207" width="292" height="78" rx="6" className="fig-well stroke-fig-generic" />
+  <g fill="currentColor">
+    <text x="45" y="222.0" className="fill-fig-rose-text" fontWeight="600">{"⚑ Box 2 hazard: a virtual method called here"}</text>
+    <text x="45" y="235.5">{"already dispatches to the most-derived override"}</text>
+    <text x="45" y="249.0">{"(crc_item's, if it overrides it), while addr"}</text>
+    <text x="45" y="262.5">{"(box 3) and crc (box 5) are still undefined"}</text>
+    <text x="45" y="276.0" fillOpacity="0.82">{"(§8.7, §8.17 NOTE 2)."}</text>
+  </g>
 </svg>
+<svg viewBox="0 0 340 384" role="img" aria-labelledby="ctor-floors-title-s" aria-describedby="ctor-floors-desc-s" className="block h-auto w-full sm:hidden" fontSize="13" style={{ fontSize: "min(13px, calc(13px * (340px / 100cqw)))" }}>
+  <title id="ctor-floors-title-s">Build from the root up: the order in which a crc_item object is constructed</title>
+  <desc id="ctor-floors-desc-s">Three floors stacked with the root base class at the bottom: base_item, then bus_item, then crc_item. A dashed arrow on the left points down: super.new calls go down first. A cyan dashed arrow on the right points up: work runs back up, root first. Each floor has two numbered boxes, its initializers and then the rest of its constructor body, and the work runs in this order: 1, base_item initializers; 2, the rest of base_item's body; 3, bus_item initializers, which set addr; 4, the rest of bus_item's body; 5, crc_item initializers, which set crc; 6, the rest of crc_item's body. A flag on box 2 warns that a virtual method called there already dispatches to the most-derived override (crc_item's, if crc_item overrides the method), while addr and crc are still undefined.</desc>
+  <defs>
+    <linearGradient id="ctor-floors-glass-s" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="ctor-floors-hazard-s" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="ctor-floors-rim-s" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="ctor-floors-shadow-s" filterUnits="userSpaceOnUse" x="-12" y="-12" width="364" height="408"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="ctor-floors-glow-s" filterUnits="userSpaceOnUse" x="-16" y="-16" width="372" height="416"><feGaussianBlur stdDeviation="4.5" /></filter>
+  </defs>
+  <rect x="26" y="44" width="288" height="70" rx="7" className="fig-well stroke-fig-generic" />
+  <rect x="26" y="121" width="288" height="70" rx="7" className="fig-well stroke-fig-generic" />
+  <rect x="26" y="198" width="288" height="70" rx="7" className="fig-well stroke-fig-generic" />
+  <path d="M23 273 H237 M245 273 H317" className="stroke-fig-generic" strokeWidth="2" strokeLinecap="round" />
+  <path d="M241 261 V286" className="stroke-fig-rose" strokeWidth="1.5" />
+  <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ctor-floors-shadow-s)" aria-hidden="true">
+    <rect x="34" y="70" width="129" height="40" rx="5" />
+    <rect x="177" y="70" width="129" height="40" rx="5" />
+    <rect x="34" y="147" width="129" height="40" rx="5" />
+    <rect x="177" y="147" width="129" height="40" rx="5" />
+    <rect x="34" y="224" width="129" height="40" rx="5" />
+    <rect x="177" y="228" width="129" height="40" rx="5" />
+  </g>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ctor-floors-glow-s)" aria-hidden="true">
+    <rect x="176" y="221" width="131" height="40" rx="5" className="fill-fig-rose" />
+  </g>
+  <g fill="currentColor">
+    <text x="35" y="61"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"crc_item"}</tspan><tspan x="305" textAnchor="end" fillOpacity="0.85">{" adds crc"}</tspan></text>
+    <path d="M164 87 h12" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="33" y="67" width="131" height="40" rx="5" className="fill-card" />
+    <rect x="33" y="67" width="131" height="40" rx="5" fill="url(#ctor-floors-glass-s)" className="fig-fx" />
+    <rect x="33" y="67" width="131" height="40" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="34.25" y="68.25" width="128.5" height="37.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim-s)" className="fig-fx" />
+    <circle cx="50" cy="87" r="10" className="fill-foreground" />
+    <text x="50" y="87" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"5"}</text>
+    <text x="67" y="84" fontWeight="500">{"initializers"}</text>
+    <text x="67" y="99" fillOpacity="0.82">{"(fixtures)"}</text>
+    <rect x="176" y="67" width="131" height="40" rx="5" className="fill-card" />
+    <rect x="176" y="67" width="131" height="40" rx="5" fill="url(#ctor-floors-glass-s)" className="fig-fx" />
+    <rect x="176" y="67" width="131" height="40" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="177.25" y="68.25" width="128.5" height="37.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim-s)" className="fig-fx" />
+    <circle cx="193" cy="87" r="10" className="fill-foreground" />
+    <text x="193" y="87" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"6"}</text>
+    <text x="210" y="84" fontWeight="500">{"rest of body"}</text>
+    <text x="210" y="99" fillOpacity="0.82">{"(finishing)"}</text>
+  </g>
+  <g fill="currentColor">
+    <text x="35" y="138"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"bus_item"}</tspan><tspan x="305" textAnchor="end" fillOpacity="0.85">{" adds addr"}</tspan></text>
+    <path d="M164 164 h12" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="33" y="144" width="131" height="40" rx="5" className="fill-card" />
+    <rect x="33" y="144" width="131" height="40" rx="5" fill="url(#ctor-floors-glass-s)" className="fig-fx" />
+    <rect x="33" y="144" width="131" height="40" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="34.25" y="145.25" width="128.5" height="37.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim-s)" className="fig-fx" />
+    <circle cx="50" cy="164" r="10" className="fill-foreground" />
+    <text x="50" y="164" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"3"}</text>
+    <text x="67" y="161" fontWeight="500">{"initializers"}</text>
+    <text x="67" y="176" fillOpacity="0.82">{"(fixtures)"}</text>
+    <rect x="176" y="144" width="131" height="40" rx="5" className="fill-card" />
+    <rect x="176" y="144" width="131" height="40" rx="5" fill="url(#ctor-floors-glass-s)" className="fig-fx" />
+    <rect x="176" y="144" width="131" height="40" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="177.25" y="145.25" width="128.5" height="37.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim-s)" className="fig-fx" />
+    <circle cx="193" cy="164" r="10" className="fill-foreground" />
+    <text x="193" y="164" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"4"}</text>
+    <text x="210" y="161" fontWeight="500">{"rest of body"}</text>
+    <text x="210" y="176" fillOpacity="0.82">{"(finishing)"}</text>
+  </g>
+  <g fill="currentColor">
+    <text x="35" y="215"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"base_item"}</tspan><tspan x="305" textAnchor="end" fillOpacity="0.85">{" root base class"}</tspan></text>
+    <path d="M164 241 h12" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="33" y="221" width="131" height="40" rx="5" className="fill-card" />
+    <rect x="33" y="221" width="131" height="40" rx="5" fill="url(#ctor-floors-glass-s)" className="fig-fx" />
+    <rect x="33" y="221" width="131" height="40" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="34.25" y="222.25" width="128.5" height="37.5" rx="3.75" fill="none" stroke="url(#ctor-floors-rim-s)" className="fig-fx" />
+    <circle cx="50" cy="241" r="10" className="fill-foreground" />
+    <text x="50" y="241" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"1"}</text>
+    <text x="67" y="238" fontWeight="500">{"initializers"}</text>
+    <text x="67" y="253" fillOpacity="0.82">{"(fixtures)"}</text>
+    <rect x="176" y="221" width="131" height="40" rx="5" className="fill-card" />
+    <rect x="176" y="221" width="131" height="40" rx="5" fill="url(#ctor-floors-hazard-s)" className="fig-fx" />
+    <rect x="176" y="221" width="131" height="40" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="box-2" />
+    <rect x="178" y="223" width="127" height="36" rx="3" fill="none" stroke="url(#ctor-floors-rim-s)" className="fig-fx" />
+    <circle cx="193" cy="241" r="10" className="fill-fig-rose-text" />
+    <text x="193" y="241" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"2"}</text>
+    <text x="210" y="238" fontWeight="700">{"rest of body"}</text>
+    <text x="210" y="253" className="fill-fig-rose-text">{"(finishing) ⚑"}</text>
+  </g>
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M15 49 V263" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="5 4" />
+    <path d="M11 256 l4 7 4 -7" className="stroke-fig-generic" strokeWidth="1.8" />
+    <path d="M325 263 V49" className="stroke-fig-cyan" strokeWidth="2" strokeDasharray="9 4" />
+    <path d="M321 56 l4 -7 4 7" className="stroke-fig-cyan" strokeWidth="2" />
+  </g>
+  <g fill="currentColor">
+    <text x="12" y="15" className="font-mono" fontWeight="700">{"super.new"}</text>
+    <text x="12" y="32"><tspan>{"calls go"}</tspan><tspan dx="0.28em">{"down first"}</tspan></text>
+  </g>
+  <g className="fill-fig-cyan-text" textAnchor="end">
+    <text x="328" y="15" fontWeight="700">{"work runs"}</text>
+    <text x="328" y="32"><tspan>{"back up,"}</tspan><tspan dx="0.28em">{"root first"}</tspan></text>
+  </g>
+  <rect x="3" y="286" width="334" height="95" rx="6" className="fig-well stroke-fig-generic" />
+  <g fill="currentColor">
+    <text x="14" y="304" className="fill-fig-rose-text" fontWeight="600">{"⚑ Box 2 hazard: a virtual method called here"}</text>
+    <text x="14" y="321">{"already dispatches to the most-derived override"}</text>
+    <text x="14" y="338">{"(crc_item's, if it overrides it), while addr"}</text>
+    <text x="14" y="355">{"(box 3) and crc (box 5) are still undefined"}</text>
+    <text x="14" y="372" fillOpacity="0.82">{"(§8.7, §8.17 NOTE 2)."}</text>
+  </g>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration of §8.7 and §8.17, drawn for the classes you build in Make It Work (<code>crc_item</code> extends <code>bus_item</code>, which extends <code>base_item</code>). The calls go down to the root first; then each floor gets its fixtures (its initializers) and its finishing work (the rest of its constructor body), root first, boxes 1 to 6. Where the analogy breaks: a virtual call made while the foundation is being finished (box 2) already runs the most-derived override of the method (the top floor's, <code>crc_item</code>'s, if <code>crc_item</code> overrides it).</figcaption>
 </figure>
 
@@ -179,70 +340,223 @@ Try the rule on a three-level chain: the classes of the [Make It Work](#make-it-
 Here is the floors picture from the Quick Take again, now with the real contents of each box for `c = new("pkt0");`.
 
 <figure className="my-6">
-<svg viewBox="0 0 360 348" role="img" aria-labelledby="ctor-order-title" aria-describedby="ctor-order-desc" style={{ width: "100%", maxWidth: 400 }}>
+<div className="glass-liquid fig-panel not-prose mx-auto max-w-[378px] sm:max-w-[486px]">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Construction order for c = new("pkt0"), box by box</span></div>
+<div className="fig-stage" style={{ containerType: "inline-size" }}>
+<svg viewBox="0 0 360 348" role="img" aria-labelledby="ctor-order-title" aria-describedby="ctor-order-desc" className="hidden h-auto w-full sm:block" fontSize="10.75" style={{ fontSize: "min(10.75px, calc(13.5px * (360px / 100cqw)))" }}>
   <title id="ctor-order-title">Construction order for c = new("pkt0"), box by box</title>
   <desc id="ctor-order-desc">Three floors with the root base class at the bottom. A dashed arrow on the left shows the super.new(name) calls going down first; a cyan dashed arrow on the right shows the work running back up, boxes 1 to 6 in order. Box 1, base_item initializers: none are declared, so id is 0 and name is the empty string. Box 2, the rest of base_item's body: count++; id = count; this.name = name; and a $display. Box 3, bus_item initializer: addr = 32'h100. Box 4, the rest of bus_item's body: a $display of addr. Box 5, crc_item initializer: crc = 8'h5a. Box 6, the rest of crc_item's body: a $display of crc. A note says that on the way down, each super.new(name) argument is evaluated before the calling class's own initializers run, so any of those properties it reads is still undefined (§8.7).</desc>
   <defs>
-    <marker id="ctor-d-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </marker>
-    <marker id="ctor-d-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" />
-    </marker>
+    <linearGradient id="ctor-order-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="ctor-order-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="ctor-order-shadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="384" height="372"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="ctor-order-glow" filterUnits="userSpaceOnUse" x="-16" y="-16" width="392" height="380"><feGaussianBlur stdDeviation="4" /></filter>
   </defs>
-  <line x1="8" y1="14" x2="34" y2="14" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 3" markerEnd="url(#ctor-d-open)" />
-  <text x="42" y="18" fontSize="11" fill="currentColor"><tspan fontFamily="monospace">{"super.new(name)"}</tspan><tspan>{" calls go down first"}</tspan></text>
-  <line x1="8" y1="32" x2="34" y2="32" stroke="rgb(8,145,178)" strokeWidth="2" strokeDasharray="9 3" markerEnd="url(#ctor-d-up)" />
-  <text x="42" y="36" fontSize="11" fill="currentColor">{"work runs back up, root first: boxes 1 to 6"}</text>
-  <rect x="26" y="44" width="308" height="60" rx="4" fill="rgba(8,145,178,0.07)" stroke="rgb(8,145,178)" />
-  <text x="32" y="58" fontSize="11" fill="currentColor"><tspan fontFamily="monospace" fontWeight="bold">{"crc_item"}</tspan><tspan>{" extends bus_item"}</tspan></text>
-  <rect x="32" y="64" width="120" height="34" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="44" cy="77" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="44" y="81" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"5"}</text>
-  <text x="58" y="81" fontSize="11" fill="currentColor">{"initializers"}</text>
-  <text x="40" y="94" fontSize="11" fontFamily="monospace" fill="currentColor">{"crc = 8'h5a"}</text>
-  <rect x="158" y="64" width="170" height="34" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="170" cy="77" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="170" y="81" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"6"}</text>
-  <text x="184" y="81" fontSize="11" fill="currentColor">{"rest of body"}</text>
-  <text x="166" y="94" fontSize="11" fontFamily="monospace" fill="currentColor">{"$display(..., crc);"}</text>
-  <rect x="26" y="110" width="308" height="60" rx="4" fill="rgba(8,145,178,0.07)" stroke="rgb(8,145,178)" />
-  <text x="32" y="124" fontSize="11" fill="currentColor"><tspan fontFamily="monospace" fontWeight="bold">{"bus_item"}</tspan><tspan>{" extends base_item"}</tspan></text>
-  <rect x="32" y="130" width="120" height="34" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="44" cy="143" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="44" y="147" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"3"}</text>
-  <text x="58" y="147" fontSize="11" fill="currentColor">{"initializers"}</text>
-  <text x="40" y="160" fontSize="11" fontFamily="monospace" fill="currentColor">{"addr = 32'h100"}</text>
-  <rect x="158" y="130" width="170" height="34" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="170" cy="143" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="170" y="147" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"4"}</text>
-  <text x="184" y="147" fontSize="11" fill="currentColor">{"rest of body"}</text>
-  <text x="166" y="160" fontSize="11" fontFamily="monospace" fill="currentColor">{"$display(..., addr);"}</text>
-  <rect x="26" y="176" width="308" height="86" rx="4" fill="rgba(8,145,178,0.07)" stroke="rgb(8,145,178)" />
-  <text x="32" y="190" fontSize="11" fill="currentColor"><tspan fontFamily="monospace" fontWeight="bold">{"base_item"}</tspan><tspan>{" root base class"}</tspan></text>
-  <rect x="32" y="196" width="120" height="60" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="44" cy="209" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="44" y="213" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"1"}</text>
-  <text x="58" y="213" fontSize="11" fill="currentColor">{"initializers"}</text>
-  <text x="40" y="227" fontSize="11" fill="currentColor">{"none, so defaults:"}</text>
-  <text x="40" y="240" fontSize="11" fontFamily="monospace" fill="currentColor">{"id = 0"}</text>
-  <text x="40" y="253" fontSize="11" fontFamily="monospace" fill="currentColor">{"name = \"\""}</text>
-  <rect x="158" y="196" width="170" height="60" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-  <circle cx="170" cy="209" r="8" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-  <text x="170" y="213" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"2"}</text>
-  <text x="184" y="213" fontSize="11" fill="currentColor">{"rest of body"}</text>
-  <text x="166" y="227" fontSize="11" fontFamily="monospace" fill="currentColor">{"count++; id = count;"}</text>
-  <text x="166" y="240" fontSize="11" fontFamily="monospace" fill="currentColor">{"this.name = name;"}</text>
-  <text x="166" y="253" fontSize="11" fontFamily="monospace" fill="currentColor">{"$display(...);"}</text>
-  <line x1="20" y1="268" x2="340" y2="268" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
-  <line x1="14" y1="48" x2="14" y2="256" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 3" markerEnd="url(#ctor-d-open)" />
-  <line x1="346" y1="256" x2="346" y2="48" stroke="rgb(8,145,178)" strokeWidth="2" strokeDasharray="9 3" markerEnd="url(#ctor-d-up)" />
-  <rect x="4" y="276" width="352" height="66" rx="6" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.4" />
-  <text x="12" y="292" fontSize="11" fill="currentColor">{"On the way down, each super.new(name) argument is"}</text>
-  <text x="12" y="306" fontSize="11" fill="currentColor">{"evaluated before the calling class's own initializers"}</text>
-  <text x="12" y="320" fontSize="11" fill="currentColor">{"run, so any of those properties it reads is still"}</text>
-  <text x="12" y="334" fontSize="11" fill="currentColor">{"undefined (§8.7)."}</text>
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M10 10 V267" className="stroke-fig-generic" strokeWidth="1.8" strokeDasharray="5 4" />
+    <path d="M5 258 l5 9 5 -9" className="stroke-fig-generic" strokeWidth="2" />
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#ctor-order-glow)" aria-hidden="true">
+      <path d="M350 267 V25" className="stroke-fig-cyan" strokeWidth="7" />
+    </g>
+    <g data-fig-focus="root-first" className="stroke-fig-cyan" strokeWidth="2.5">
+      <path d="M350 267 V25" strokeDasharray="10 5" />
+      <path d="M345 34 l5 -9 5 9" />
+    </g>
+  </g>
+  <text x="22" y="13" fill="currentColor"><tspan className="font-mono" fontWeight="600">{"super.new(name)"}</tspan><tspan>{" calls go down first"}</tspan></text>
+  <text x="338" y="32" textAnchor="end" className="fill-fig-cyan-text" fontWeight="600">{"work runs back up, root first: boxes 1 to 6"}</text>
+  <rect x="20" y="43" width="320" height="62" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="20" y="112" width="320" height="62" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="20" y="181" width="320" height="92" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.25" />
+  <path d="M16 279 H344" className="stroke-fig-generic" strokeWidth="2" strokeLinecap="round" />
+  <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ctor-order-shadow)" aria-hidden="true">
+    <rect x="29" y="65" width="120" height="36" rx="5" />
+    <rect x="161" y="65" width="170" height="36" rx="5" />
+    <rect x="29" y="134" width="120" height="36" rx="5" />
+    <rect x="161" y="134" width="170" height="36" rx="5" />
+    <rect x="29" y="203" width="120" height="66" rx="5" />
+    <rect x="161" y="203" width="170" height="66" rx="5" />
+  </g>
+  <g fill="currentColor">
+    <text x="30" y="57"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"crc_item"}</tspan><tspan x="330" textAnchor="end" fillOpacity="0.85">{" extends bus_item"}</tspan></text>
+    <path d="M150 80 H160" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="28" y="62" width="122" height="36" rx="5" className="fill-card" />
+    <rect x="28" y="62" width="122" height="36" rx="5" fill="url(#ctor-order-glass)" className="fig-fx" />
+    <rect x="28" y="62" width="122" height="36" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="29.25" y="63.25" width="119.5" height="33.5" rx="3.75" fill="none" stroke="url(#ctor-order-rim)" className="fig-fx" />
+    <circle cx="42" cy="73.5" r="8.5" className="fill-foreground" />
+    <text x="42" y="73.5" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"5"}</text>
+    <text x="56" y="77.25" fontWeight="600">{"initializers"}</text>
+    <text x="38" y="92" className="font-mono">{"crc = 8'h5a"}</text>
+    <rect x="160" y="62" width="172" height="36" rx="5" className="fill-card" />
+    <rect x="160" y="62" width="172" height="36" rx="5" fill="url(#ctor-order-glass)" className="fig-fx" />
+    <rect x="160" y="62" width="172" height="36" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="161.25" y="63.25" width="169.5" height="33.5" rx="3.75" fill="none" stroke="url(#ctor-order-rim)" className="fig-fx" />
+    <circle cx="174" cy="73.5" r="8.5" className="fill-foreground" />
+    <text x="174" y="73.5" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"6"}</text>
+    <text x="188" y="77.25" fontWeight="600">{"rest of body"}</text>
+    <text x="170" y="92" className="font-mono">{"$display(..., crc);"}</text>
+  </g>
+  <g fill="currentColor">
+    <text x="30" y="126"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"bus_item"}</tspan><tspan x="330" textAnchor="end" fillOpacity="0.85">{" extends base_item"}</tspan></text>
+    <path d="M150 149 H160" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="28" y="131" width="122" height="36" rx="5" className="fill-card" />
+    <rect x="28" y="131" width="122" height="36" rx="5" fill="url(#ctor-order-glass)" className="fig-fx" />
+    <rect x="28" y="131" width="122" height="36" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="29.25" y="132.25" width="119.5" height="33.5" rx="3.75" fill="none" stroke="url(#ctor-order-rim)" className="fig-fx" />
+    <circle cx="42" cy="142.5" r="8.5" className="fill-foreground" />
+    <text x="42" y="142.5" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"3"}</text>
+    <text x="56" y="146.25" fontWeight="600">{"initializers"}</text>
+    <text x="38" y="161" className="font-mono">{"addr = 32'h100"}</text>
+    <rect x="160" y="131" width="172" height="36" rx="5" className="fill-card" />
+    <rect x="160" y="131" width="172" height="36" rx="5" fill="url(#ctor-order-glass)" className="fig-fx" />
+    <rect x="160" y="131" width="172" height="36" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="161.25" y="132.25" width="169.5" height="33.5" rx="3.75" fill="none" stroke="url(#ctor-order-rim)" className="fig-fx" />
+    <circle cx="174" cy="142.5" r="8.5" className="fill-foreground" />
+    <text x="174" y="142.5" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"4"}</text>
+    <text x="188" y="146.25" fontWeight="600">{"rest of body"}</text>
+    <text x="170" y="161" className="font-mono">{"$display(..., addr);"}</text>
+  </g>
+  <g fill="currentColor">
+    <text x="30" y="195"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"base_item"}</tspan><tspan x="330" textAnchor="end" fillOpacity="0.85">{" root base class"}</tspan></text>
+    <path d="M150 233 H160" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="28" y="200" width="122" height="66" rx="5" className="fill-card" />
+    <rect x="28" y="200" width="122" height="66" rx="5" fill="url(#ctor-order-glass)" className="fig-fx" />
+    <rect x="28" y="200" width="122" height="66" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="29.25" y="201.25" width="119.5" height="63.5" rx="3.75" fill="none" stroke="url(#ctor-order-rim)" className="fig-fx" />
+    <circle cx="42" cy="211.5" r="8.5" className="fill-foreground" />
+    <text x="42" y="211.5" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"1"}</text>
+    <text x="56" y="215.25" fontWeight="600">{"initializers"}</text>
+    <text x="38" y="230" fillOpacity="0.85">{"none, so defaults:"}</text>
+    <text x="38" y="244.5" className="font-mono">{"id = 0"}</text>
+    <text x="38" y="259" className="font-mono">{"name = \"\""}</text>
+    <rect x="160" y="200" width="172" height="66" rx="5" className="fill-card" />
+    <rect x="160" y="200" width="172" height="66" rx="5" fill="url(#ctor-order-glass)" className="fig-fx" />
+    <rect x="160" y="200" width="172" height="66" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="161.25" y="201.25" width="169.5" height="63.5" rx="3.75" fill="none" stroke="url(#ctor-order-rim)" className="fig-fx" />
+    <circle cx="174" cy="211.5" r="8.5" className="fill-foreground" />
+    <text x="174" y="211.5" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"2"}</text>
+    <text x="188" y="215.25" fontWeight="600">{"rest of body"}</text>
+    <text x="170" y="230" className="font-mono">{"count++; id = count;"}</text>
+    <text x="170" y="244.5" className="font-mono">{"this.name = name;"}</text>
+    <text x="170" y="259" className="font-mono">{"$display(...);"}</text>
+  </g>
+  <rect x="2" y="287" width="356" height="59" rx="6" className="fig-well stroke-fig-generic" />
+  <g fill="currentColor">
+    <text x="12" y="301">{"On the way down, each super.new(name) argument is"}</text>
+    <text x="12" y="314">{"evaluated before the calling class's own initializers"}</text>
+    <text x="12" y="327">{"run, so any of those properties it reads is still"}</text>
+    <text x="12" y="340">{"undefined (§8.7)."}</text>
+  </g>
 </svg>
+<svg viewBox="0 0 360 430" role="img" aria-labelledby="ctor-order-title-s" aria-describedby="ctor-order-desc-s" className="block h-auto w-full sm:hidden" fontSize="13.25" style={{ fontSize: "min(13.25px, calc(13.5px * (360px / 100cqw)))" }}>
+  <title id="ctor-order-title-s">Construction order for c = new("pkt0"), box by box</title>
+  <desc id="ctor-order-desc-s">Three floors with the root base class at the bottom. A dashed arrow on the left shows the super.new(name) calls going down first; a cyan dashed arrow on the right shows the work running back up, boxes 1 to 6 in order. Box 1, base_item initializers: none are declared, so id is 0 and name is the empty string. Box 2, the rest of base_item's body: count++; id = count; this.name = name; and a $display. Box 3, bus_item initializer: addr = 32'h100. Box 4, the rest of bus_item's body: a $display of addr. Box 5, crc_item initializer: crc = 8'h5a. Box 6, the rest of crc_item's body: a $display of crc. A note says that on the way down, each super.new(name) argument is evaluated before the calling class's own initializers run, so any of those properties it reads is still undefined (§8.7).</desc>
+  <defs>
+    <linearGradient id="ctor-order-s-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="ctor-order-s-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="ctor-order-s-shadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="384" height="454"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="ctor-order-s-glow" filterUnits="userSpaceOnUse" x="-16" y="-16" width="392" height="462"><feGaussianBlur stdDeviation="4" /></filter>
+  </defs>
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M10 10 V332" className="stroke-fig-generic" strokeWidth="1.8" strokeDasharray="5 4" />
+    <path d="M5 323 l5 9 5 -9" className="stroke-fig-generic" strokeWidth="2" />
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#ctor-order-s-glow)" aria-hidden="true">
+      <path d="M350 332 V30" className="stroke-fig-cyan" strokeWidth="7" />
+    </g>
+    <g data-fig-focus="root-first" className="stroke-fig-cyan" strokeWidth="2.5">
+      <path d="M350 332 V30" strokeDasharray="10 5" />
+      <path d="M345 39 l5 -9 5 9" />
+    </g>
+  </g>
+  <text x="22" y="15" fill="currentColor"><tspan className="font-mono" fontWeight="600">{"super.new(name)"}</tspan><tspan>{" calls go down first"}</tspan></text>
+  <text x="338" y="38" textAnchor="end" className="fill-fig-cyan-text" fontWeight="600">{"work runs back up, root first: boxes 1 to 6"}</text>
+  <rect x="20" y="53" width="320" height="77" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="20" y="139" width="320" height="77" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.25" />
+  <rect x="20" y="225" width="320" height="113" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.25" />
+  <path d="M16 344 H344" className="stroke-fig-generic" strokeWidth="2" strokeLinecap="round" />
+  <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ctor-order-s-shadow)" aria-hidden="true">
+    <rect x="28" y="80" width="121" height="46" rx="5" />
+    <rect x="160" y="80" width="172" height="46" rx="5" />
+    <rect x="28" y="166" width="121" height="46" rx="5" />
+    <rect x="160" y="166" width="172" height="46" rx="5" />
+    <rect x="28" y="252" width="121" height="82" rx="5" />
+    <rect x="160" y="252" width="172" height="82" rx="5" />
+  </g>
+  <g fill="currentColor">
+    <text x="30" y="70"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"crc_item"}</tspan><tspan x="330" textAnchor="end" fillOpacity="0.85">{" extends bus_item"}</tspan></text>
+    <path d="M150 100 H159" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="27" y="77" width="123" height="46" rx="5" className="fill-card" />
+    <rect x="27" y="77" width="123" height="46" rx="5" fill="url(#ctor-order-s-glass)" className="fig-fx" />
+    <rect x="27" y="77" width="123" height="46" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="28.25" y="78.25" width="120.5" height="43.5" rx="3.75" fill="none" stroke="url(#ctor-order-s-rim)" className="fig-fx" />
+    <circle cx="43" cy="91" r="10" className="fill-foreground" />
+    <text x="43" y="91" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"5"}</text>
+    <text x="59" y="95.5" fontWeight="600">{"initializers"}</text>
+    <text x="34" y="115" className="font-mono">{"crc = 8'h5a"}</text>
+    <rect x="159" y="77" width="174" height="46" rx="5" className="fill-card" />
+    <rect x="159" y="77" width="174" height="46" rx="5" fill="url(#ctor-order-s-glass)" className="fig-fx" />
+    <rect x="159" y="77" width="174" height="46" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="160.25" y="78.25" width="171.5" height="43.5" rx="3.75" fill="none" stroke="url(#ctor-order-s-rim)" className="fig-fx" />
+    <circle cx="175" cy="91" r="10" className="fill-foreground" />
+    <text x="175" y="91" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"6"}</text>
+    <text x="191" y="95.5" fontWeight="600">{"rest of body"}</text>
+    <text x="166" y="115" className="font-mono">{"$display(..., crc);"}</text>
+  </g>
+  <g fill="currentColor">
+    <text x="30" y="156"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"bus_item"}</tspan><tspan x="330" textAnchor="end" fillOpacity="0.85">{" extends base_item"}</tspan></text>
+    <path d="M150 186 H159" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="27" y="163" width="123" height="46" rx="5" className="fill-card" />
+    <rect x="27" y="163" width="123" height="46" rx="5" fill="url(#ctor-order-s-glass)" className="fig-fx" />
+    <rect x="27" y="163" width="123" height="46" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="28.25" y="164.25" width="120.5" height="43.5" rx="3.75" fill="none" stroke="url(#ctor-order-s-rim)" className="fig-fx" />
+    <circle cx="43" cy="177" r="10" className="fill-foreground" />
+    <text x="43" y="177" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"3"}</text>
+    <text x="59" y="181.5" fontWeight="600">{"initializers"}</text>
+    <text x="34" y="201" className="font-mono">{"addr = 32'h100"}</text>
+    <rect x="159" y="163" width="174" height="46" rx="5" className="fill-card" />
+    <rect x="159" y="163" width="174" height="46" rx="5" fill="url(#ctor-order-s-glass)" className="fig-fx" />
+    <rect x="159" y="163" width="174" height="46" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="160.25" y="164.25" width="171.5" height="43.5" rx="3.75" fill="none" stroke="url(#ctor-order-s-rim)" className="fig-fx" />
+    <circle cx="175" cy="177" r="10" className="fill-foreground" />
+    <text x="175" y="177" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"4"}</text>
+    <text x="191" y="181.5" fontWeight="600">{"rest of body"}</text>
+    <text x="166" y="201" className="font-mono">{"$display(..., addr);"}</text>
+  </g>
+  <g fill="currentColor">
+    <text x="30" y="242"><tspan className="font-mono" fontWeight="700" fontSize="1.08em">{"base_item"}</tspan><tspan x="330" textAnchor="end" fillOpacity="0.85">{" root base class"}</tspan></text>
+    <path d="M150 290 H159" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="27" y="249" width="123" height="82" rx="5" className="fill-card" />
+    <rect x="27" y="249" width="123" height="82" rx="5" fill="url(#ctor-order-s-glass)" className="fig-fx" />
+    <rect x="27" y="249" width="123" height="82" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="28.25" y="250.25" width="120.5" height="79.5" rx="3.75" fill="none" stroke="url(#ctor-order-s-rim)" className="fig-fx" />
+    <circle cx="43" cy="263" r="10" className="fill-foreground" />
+    <text x="43" y="263" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"1"}</text>
+    <text x="59" y="267.5" fontWeight="600">{"initializers"}</text>
+    <text x="34" y="287" fillOpacity="0.85">{"none, so defaults:"}</text>
+    <text x="34" y="305" className="font-mono">{"id = 0"}</text>
+    <text x="34" y="323" className="font-mono">{"name = \"\""}</text>
+    <rect x="159" y="249" width="174" height="82" rx="5" className="fill-card" />
+    <rect x="159" y="249" width="174" height="82" rx="5" fill="url(#ctor-order-s-glass)" className="fig-fx" />
+    <rect x="159" y="249" width="174" height="82" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="160.25" y="250.25" width="171.5" height="79.5" rx="3.75" fill="none" stroke="url(#ctor-order-s-rim)" className="fig-fx" />
+    <circle cx="175" cy="263" r="10" className="fill-foreground" />
+    <text x="175" y="263" textAnchor="middle" dominantBaseline="central" className="fill-card" fontWeight="700">{"2"}</text>
+    <text x="191" y="267.5" fontWeight="600">{"rest of body"}</text>
+    <text x="166" y="287" className="font-mono">{"count++; id = count;"}</text>
+    <text x="166" y="305" className="font-mono">{"this.name = name;"}</text>
+    <text x="166" y="323" className="font-mono">{"$display(...);"}</text>
+  </g>
+  <rect x="2" y="352" width="356" height="76" rx="6" className="fig-well stroke-fig-generic" />
+  <g fill="currentColor">
+    <text x="12" y="370">{"On the way down, each super.new(name) argument is"}</text>
+    <text x="12" y="387">{"evaluated before the calling class's own initializers"}</text>
+    <text x="12" y="404">{"run, so any of those properties it reads is still"}</text>
+    <text x="12" y="421">{"undefined (§8.7)."}</text>
+  </g>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration of §8.7 and §8.17 for the Make It Work classes. Read the three steps from any floor: step 1 is every floor below it, step 2 is its left box (initializers) and step 3 is its right box (the rest of its body).</figcaption>
 </figure>
 
@@ -409,35 +723,121 @@ endclass
 ```
 
 <figure className="my-6">
-<svg viewBox="0 0 360 212" role="img" aria-labelledby="ctor-scope-title" aria-describedby="ctor-scope-desc" style={{ width: "100%", maxWidth: 400 }}>
+<div className="glass-liquid fig-panel not-prose mx-auto max-w-[370px] sm:max-w-[486px]">
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span className="text-balance">Which addr each name reaches inside new, for p = new(5)</span></div>
+<div className="fig-stage" style={{ containerType: "inline-size" }}>
+<svg viewBox="0 0 360 212" role="img" aria-labelledby="ctor-scope-title" aria-describedby="ctor-scope-desc" className="hidden h-auto w-full sm:block" fontSize="11" style={{ fontSize: "min(11px, calc(14px * (360px / 100cqw)))" }}>
   <title id="ctor-scope-title">Which addr each name reaches inside new, for p = new(5)</title>
   <desc id="ctor-scope-desc">The outer box is the Packet object, with its property addr, still 0. Inside it, a dashed box is the scope of function new(int addr = 0), called as new(5), which holds the argument addr = 5. In the line addr = addr;, arrows from both names go to the argument: the innermost scope wins (§8.11), so the property is never touched. In the line this.addr = addr;, an arrow from this.addr goes out to the property, and an arrow from the right-hand addr goes to the argument.</desc>
   <defs>
-    <marker id="ctor-scope-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(8,145,178)" />
+    <linearGradient id="ctor-scope-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="ctor-scope-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="ctor-scope-shadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="384" height="236"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="ctor-scope-glow" filterUnits="userSpaceOnUse" x="-16" y="-16" width="392" height="244"><feGaussianBlur stdDeviation="3.5" /></filter>
+    <marker id="ctor-scope-arrow" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" className="fig-solid fill-fig-generic" />
     </marker>
   </defs>
-  <rect x="4" y="4" width="352" height="204" rx="6" fill="rgba(99,102,241,0.06)" stroke="rgb(99,102,241)" />
-  <text x="12" y="20" fontSize="11" fill="currentColor"><tspan fontFamily="monospace" fontWeight="bold">{"class Packet"}</tspan><tspan>{" (the object this refers to)"}</tspan></text>
-  <rect x="14" y="28" width="172" height="24" rx="3" fill="rgba(99,102,241,0.12)" stroke="rgb(99,102,241)" />
-  <text x="22" y="44" fontSize="11" fontFamily="monospace" fill="currentColor">{"property addr = 0"}</text>
-  <text x="194" y="44" fontSize="11" fill="currentColor">{"← only this.addr reaches it"}</text>
-  <rect x="14" y="62" width="332" height="138" rx="4" fill="rgba(8,145,178,0.05)" stroke="rgb(8,145,178)" strokeDasharray="5 3" />
-  <text x="22" y="78" fontSize="11" fontFamily="monospace" fill="currentColor">{"function new(int addr = 0)"}</text>
-  <text x="202" y="78" fontSize="11" fill="currentColor">{"called as new(5)"}</text>
-  <text x="30" y="110" fontSize="11" fontFamily="monospace" fill="currentColor">{"addr = addr;"}</text>
-  <text x="116" y="110" fontSize="11" fill="currentColor">{"✕ bug"}</text>
-  <rect x="214" y="124" width="124" height="24" rx="3" fill="rgba(8,145,178,0.12)" stroke="rgb(8,145,178)" />
-  <text x="220" y="140" fontSize="11" fontFamily="monospace" fill="currentColor">{"argument addr = 5"}</text>
-  <text x="30" y="166" fontSize="11" fontFamily="monospace" fill="currentColor">{"this.addr = addr;"}</text>
-  <text x="150" y="166" fontSize="11" fill="currentColor">{"✓ fix"}</text>
-  <text x="222" y="166" fontSize="11" fill="currentColor">{"innermost scope"}</text>
-  <text x="222" y="180" fontSize="11" fill="currentColor">{"wins (§8.11)"}</text>
-  <path d="M 43 114 C 43 130, 150 132, 212 130" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#ctor-scope-arrow)" />
-  <path d="M 91 114 C 91 126, 160 134, 212 136" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#ctor-scope-arrow)" />
-  <path d="M 122 156 C 122 146, 180 142, 212 142" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#ctor-scope-arrow)" />
-  <path d="M 27 162 H 20 V 54" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#ctor-scope-arrow)" />
+  <rect x="3" y="3" width="354" height="206" rx="10" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="13" y="64" width="334" height="134" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.5" strokeDasharray="5 4" />
+  <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ctor-scope-shadow)" aria-hidden="true">
+    <rect x="16" y="30" width="177" height="26" rx="6" />
+    <rect x="44" y="128" width="149" height="26" rx="6" />
+  </g>
+  <rect x="15" y="27" width="179" height="26" rx="6" className="fill-card" />
+  <rect x="15" y="27" width="179" height="26" rx="6" fill="url(#ctor-scope-glass)" className="fig-fx" />
+  <rect x="15" y="27" width="179" height="26" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="16.3" y="28.3" width="176.4" height="23.4" rx="4.7" fill="none" stroke="url(#ctor-scope-rim)" className="fig-fx" />
+  <rect x="43" y="125" width="151" height="26" rx="6" className="fill-card" />
+  <rect x="43" y="125" width="151" height="26" rx="6" fill="url(#ctor-scope-glass)" className="fig-fx" />
+  <rect x="43" y="125" width="151" height="26" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="44.3" y="126.3" width="148.4" height="23.4" rx="4.7" fill="none" stroke="url(#ctor-scope-rim)" className="fig-fx" />
+  <g fill="none" className="stroke-fig-generic" strokeWidth="1.8" markerEnd="url(#ctor-scope-arrow)">
+    <path d="M102 109 V123" />
+    <path d="M155 109 V123" />
+    <path d="M155 167 V153" />
+  </g>
+  <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#ctor-scope-glow)" aria-hidden="true">
+    <path d="M109 187 H39 Q28 187 28 176 V59" fill="none" className="stroke-tier-current" strokeWidth="7" />
+  </g>
+  <g data-fig-focus="this-addr-to-property">
+    <path d="M109 187 H39 Q28 187 28 176 V61" fill="none" className="stroke-tier-current" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M23.5 62 L28 54 L32.5 62 Z" className="fig-solid fill-tier-current" />
+  </g>
+  <rect x="207" y="92" width="46" height="17" rx="8.5" className="fill-fig-rose-fill" />
+  <rect x="207" y="169" width="46" height="17" rx="8.5" className="fill-fig-emerald-fill" />
+  <g fill="currentColor">
+    <text x="16" y="19"><tspan className="font-mono" fontWeight="700">{"class Packet"}</tspan><tspan>{" (the object this refers to)"}</tspan></text>
+    <text x="104.5" y="44" textAnchor="middle" className="font-mono" fontSize="1.15em" fontWeight="600">{"property addr = 0"}</text>
+    <text x="207" y="44" fontWeight="500">{"← only this.addr reaches it"}</text>
+    <text x="43" y="81" className="font-mono" fontWeight="600">{"function new(int addr = 0)"}</text>
+    <text x="337" y="81" textAnchor="end">{"called as new(5)"}</text>
+    <text x="178" y="104" textAnchor="end" className="font-mono" fontSize="1.15em" fontWeight="500">{"addr = addr;"}</text>
+    <text x="230" y="104" textAnchor="middle" className="fill-fig-rose-text" fontWeight="600">{"✕ bug"}</text>
+    <text x="118.5" y="142" textAnchor="middle" className="font-mono" fontSize="1.15em" fontWeight="600">{"argument addr = 5"}</text>
+    <text x="178" y="181" textAnchor="end" className="font-mono" fontSize="1.15em" fontWeight="600">{"this.addr = addr;"}</text>
+    <text x="230" y="181" textAnchor="middle" className="fill-fig-emerald-text" fontWeight="600">{"✓ fix"}</text>
+    <text x="207" y="136" fontWeight="500">{"innermost scope"}</text>
+    <text x="207" y="149">{"wins (§8.11)"}</text>
+  </g>
 </svg>
+<svg viewBox="0 0 360 264" role="img" aria-labelledby="ctor-scope-title-s" aria-describedby="ctor-scope-desc-s" className="block h-auto w-full sm:hidden" fontSize="13.5" style={{ fontSize: "min(13.5px, calc(13px * (360px / 100cqw)))" }}>
+  <title id="ctor-scope-title-s">Which addr each name reaches inside new, for p = new(5)</title>
+  <desc id="ctor-scope-desc-s">The outer box is the Packet object, with its property addr, still 0. Inside it, a dashed box is the scope of function new(int addr = 0), called as new(5), which holds the argument addr = 5. In the line addr = addr;, arrows from both names go to the argument: the innermost scope wins (§8.11), so the property is never touched. In the line this.addr = addr;, an arrow from this.addr goes out to the property, and an arrow from the right-hand addr goes to the argument.</desc>
+  <defs>
+    <linearGradient id="ctor-scope-glass-s" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="ctor-scope-rim-s" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="ctor-scope-shadow-s" filterUnits="userSpaceOnUse" x="-12" y="-12" width="384" height="288"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="ctor-scope-glow-s" filterUnits="userSpaceOnUse" x="-16" y="-16" width="392" height="296"><feGaussianBlur stdDeviation="3.5" /></filter>
+    <marker id="ctor-scope-arrow-s" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" className="fig-solid fill-fig-generic" />
+    </marker>
+  </defs>
+  <rect x="3" y="3" width="354" height="258" rx="10" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="13" y="81" width="334" height="169" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.5" strokeDasharray="5 4" />
+  <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ctor-scope-shadow-s)" aria-hidden="true">
+    <rect x="16" y="35" width="153" height="36" rx="6" />
+    <rect x="44" y="159" width="149" height="34" rx="6" />
+  </g>
+  <rect x="15" y="32" width="155" height="36" rx="6" className="fill-card" />
+  <rect x="15" y="32" width="155" height="36" rx="6" fill="url(#ctor-scope-glass-s)" className="fig-fx" />
+  <rect x="15" y="32" width="155" height="36" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="16.3" y="33.3" width="152.4" height="33.4" rx="4.7" fill="none" stroke="url(#ctor-scope-rim-s)" className="fig-fx" />
+  <rect x="43" y="156" width="151" height="34" rx="6" className="fill-card" />
+  <rect x="43" y="156" width="151" height="34" rx="6" fill="url(#ctor-scope-glass-s)" className="fig-fx" />
+  <rect x="43" y="156" width="151" height="34" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="44.3" y="157.3" width="148.4" height="31.4" rx="4.7" fill="none" stroke="url(#ctor-scope-rim-s)" className="fig-fx" />
+  <g fill="none" className="stroke-fig-generic" strokeWidth="1.8" markerEnd="url(#ctor-scope-arrow-s)">
+    <path d="M98 135 V154" />
+    <path d="M159 135 V154" />
+    <path d="M159 212 V192" />
+  </g>
+  <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#ctor-scope-glow-s)" aria-hidden="true">
+    <path d="M111 232 H39 Q28 232 28 221 V74" fill="none" className="stroke-tier-current" strokeWidth="7" />
+  </g>
+  <g data-fig-focus="this-addr-to-property">
+    <path d="M111 232 H39 Q28 232 28 221 V78" fill="none" className="stroke-tier-current" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M23 79 L28 69 L33 79 Z" className="fig-solid fill-tier-current" />
+  </g>
+  <rect x="206" y="115" width="54" height="22" rx="11" className="fill-fig-rose-fill" />
+  <rect x="206" y="211" width="54" height="22" rx="11" className="fill-fig-emerald-fill" />
+  <g fill="currentColor">
+    <text x="16" y="23"><tspan className="font-mono" fontWeight="700">{"class Packet"}</tspan><tspan>{" (the object this refers to)"}</tspan></text>
+    <text x="92.5" y="55" textAnchor="middle" className="font-mono" fontWeight="600">{"property addr = 0"}</text>
+    <text x="180" y="54" fontSize="0.92em" fontWeight="500">{"← only this.addr reaches it"}</text>
+    <text x="39" y="102" fontSize="0.92em" className="font-mono" fontWeight="600">{"function new(int addr = 0)"}</text>
+    <text x="337" y="102" fontSize="0.92em" textAnchor="end">{"called as new(5)"}</text>
+    <text x="185" y="130" textAnchor="end" className="font-mono" fontSize="1.04em" fontWeight="500">{"addr = addr;"}</text>
+    <text x="233" y="130" textAnchor="middle" className="fill-fig-rose-text" fontWeight="600">{"✕ bug"}</text>
+    <text x="118.5" y="178" textAnchor="middle" className="font-mono" fontWeight="600">{"argument addr = 5"}</text>
+    <text x="185" y="226" textAnchor="end" className="font-mono" fontSize="1.04em" fontWeight="600">{"this.addr = addr;"}</text>
+    <text x="233" y="226" textAnchor="middle" className="fill-fig-emerald-text" fontWeight="600">{"✓ fix"}</text>
+    <text x="206" y="170" fontWeight="500">{"innermost scope"}</text>
+    <text x="206" y="186">{"wins (§8.11)"}</text>
+  </g>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration. An unqualified name resolves to the innermost scope, here the argument (§8.11), so <code>addr = addr;</code> never reaches the property. Only <code>this.addr</code> does.</figcaption>
 </figure>
 
@@ -634,56 +1034,105 @@ k.setup();         // virtual call on a finished object`}
   inTestbench="A static counter plus a const id gives every transaction a unique, unchangeable id at birth. In UVM the factory calls new with fixed shapes: new(string name) with a default for objects, new(string name, uvm_component parent) for components."
 >
   <figure className="m-0">
-  <svg viewBox="0 0 280 196" role="img" aria-labelledby="ctor-rc-title" aria-describedby="ctor-rc-desc" style={{ width: "100%", maxWidth: 300 }}>
+  <div className="mx-auto max-w-[300px]" style={{ containerType: "inline-size" }}>
+  <svg viewBox="0 0 280 196" role="img" aria-labelledby="ctor-rc-title" aria-describedby="ctor-rc-desc" className="block h-auto w-full" fontSize="12" style={{ fontSize: "min(13.1px, calc(12.25px * (280px / 100cqw)))" }}>
     <title id="ctor-rc-title">The floors picture: build from the root up</title>
     <desc id="ctor-rc-desc">Three floors, root at the bottom: base_item with boxes 1 and 2, bus_item with boxes 3 and 4, crc_item with boxes 5 and 6. On each floor the left box is its initializers and the right box is the rest of its body. Calls to super.new go down first; work runs back up, root first, boxes 1 to 6. Box 2 is flagged: a virtual call there sees undefined subclass fields.</desc>
     <defs>
-      <marker id="ctor-rc-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      </marker>
-      <marker id="ctor-rc-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" />
-      </marker>
+      <linearGradient id="ctor-rc-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="ctor-rc-hazard" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="ctor-rc-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="ctor-rc-shadow" filterUnits="userSpaceOnUse" x="90" y="-6" width="175" height="140"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="ctor-rc-glow" filterUnits="userSpaceOnUse" x="158" y="72" width="114" height="62"><feGaussianBlur stdDeviation="4.5" /></filter>
     </defs>
-    <rect x="34" y="8" width="212" height="36" rx="4" fill="rgba(8,145,178,0.07)" stroke="rgb(8,145,178)" />
-    <text x="40" y="30" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"crc_item"}</text>
-    <rect x="118" y="14" width="60" height="24" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-    <circle cx="130" cy="26" r="7" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-    <text x="130" y="30" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"5"}</text>
-    <text x="141" y="30" fontSize="11" fill="currentColor">{"init"}</text>
-    <rect x="182" y="14" width="60" height="24" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-    <circle cx="194" cy="26" r="7" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-    <text x="194" y="30" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"6"}</text>
-    <text x="205" y="30" fontSize="11" fill="currentColor">{"body"}</text>
-    <rect x="34" y="48" width="212" height="36" rx="4" fill="rgba(8,145,178,0.07)" stroke="rgb(8,145,178)" />
-    <text x="40" y="70" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"bus_item"}</text>
-    <rect x="118" y="54" width="60" height="24" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-    <circle cx="130" cy="66" r="7" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-    <text x="130" y="70" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"3"}</text>
-    <text x="141" y="70" fontSize="11" fill="currentColor">{"init"}</text>
-    <rect x="182" y="54" width="60" height="24" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-    <circle cx="194" cy="66" r="7" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-    <text x="194" y="70" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"4"}</text>
-    <text x="205" y="70" fontSize="11" fill="currentColor">{"body"}</text>
-    <rect x="34" y="88" width="212" height="36" rx="4" fill="rgba(8,145,178,0.07)" stroke="rgb(8,145,178)" />
-    <text x="40" y="110" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"base_item"}</text>
-    <rect x="118" y="94" width="60" height="24" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-    <circle cx="130" cy="106" r="7" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-    <text x="130" y="110" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"1"}</text>
-    <text x="141" y="110" fontSize="11" fill="currentColor">{"init"}</text>
-    <rect x="182" y="94" width="60" height="24" rx="3" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" strokeWidth="1.5" />
-    <circle cx="194" cy="106" r="7" fill="rgba(8,145,178,0.15)" stroke="rgb(8,145,178)" />
-    <text x="194" y="110" fontSize="11" fontWeight="bold" textAnchor="middle" fill="currentColor">{"2"}</text>
-    <text x="205" y="110" fontSize="11" fill="currentColor">{"body ⚑"}</text>
-    <line x1="30" y1="130" x2="250" y2="130" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
-    <line x1="22" y1="12" x2="22" y2="120" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 3" markerEnd="url(#ctor-rc-open)" />
-    <line x1="258" y1="120" x2="258" y2="12" stroke="rgb(8,145,178)" strokeWidth="2" strokeDasharray="9 3" markerEnd="url(#ctor-rc-up)" />
-    <line x1="4" y1="146" x2="24" y2="146" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 3" markerEnd="url(#ctor-rc-open)" />
-    <text x="30" y="150" fontSize="11" fill="currentColor">{"super.new calls go down first"}</text>
-    <line x1="4" y1="164" x2="24" y2="164" stroke="rgb(8,145,178)" strokeWidth="2" strokeDasharray="9 3" markerEnd="url(#ctor-rc-up)" />
-    <text x="30" y="168" fontSize="11" fill="currentColor">{"work runs back up, root first"}</text>
-    <text x="4" y="188" fontSize="11" fill="currentColor">{"⚑ Box 2: a virtual call sees undefined fields"}</text>
+    <g className="fig-well stroke-fig-generic">
+      <rect x="21" y="3" width="238" height="36" rx="7" />
+      <rect x="21" y="44" width="238" height="36" rx="7" />
+      <rect x="21" y="85" width="238" height="36" rx="7" />
+    </g>
+    <path d="M18 127 H262" className="stroke-fig-generic" strokeWidth="2" strokeLinecap="round" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#ctor-rc-shadow)" aria-hidden="true">
+      <rect x="107" y="11" width="60" height="26" rx="5" />
+      <rect x="177" y="11" width="75" height="26" rx="5" />
+      <rect x="107" y="52" width="60" height="26" rx="5" />
+      <rect x="177" y="52" width="75" height="26" rx="5" />
+      <rect x="107" y="93" width="60" height="26" rx="5" />
+      <rect x="177" y="97" width="75" height="26" rx="5" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#ctor-rc-glow)" aria-hidden="true">
+      <rect x="176" y="90" width="77" height="26" rx="5" className="fill-fig-rose" />
+    </g>
+    <g fill="currentColor" dominantBaseline="central">
+      <text x="28" y="21" className="font-mono" fontWeight="700">{"crc_item"}</text>
+      <path d="M168 21 h8" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="106" y="8" width="62" height="26" rx="5" className="fill-card" />
+      <rect x="106" y="8" width="62" height="26" rx="5" fill="url(#ctor-rc-glass)" className="fig-fx" />
+      <rect x="106" y="8" width="62" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+      <rect x="107.25" y="9.25" width="59.5" height="23.5" rx="3.75" fill="none" stroke="url(#ctor-rc-rim)" className="fig-fx" />
+      <circle cx="120" cy="21" r="8.5" className="fill-foreground" />
+      <text x="120" y="21" textAnchor="middle" className="fill-card" fontWeight="700">{"5"}</text>
+      <text x="134" y="21" fontWeight="500">{"init"}</text>
+      <rect x="176" y="8" width="77" height="26" rx="5" className="fill-card" />
+      <rect x="176" y="8" width="77" height="26" rx="5" fill="url(#ctor-rc-glass)" className="fig-fx" />
+      <rect x="176" y="8" width="77" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+      <rect x="177.25" y="9.25" width="74.5" height="23.5" rx="3.75" fill="none" stroke="url(#ctor-rc-rim)" className="fig-fx" />
+      <circle cx="190" cy="21" r="8.5" className="fill-foreground" />
+      <text x="190" y="21" textAnchor="middle" className="fill-card" fontWeight="700">{"6"}</text>
+      <text x="204" y="21" fontWeight="500">{"body"}</text>
+    </g>
+    <g fill="currentColor" dominantBaseline="central">
+      <text x="28" y="62" className="font-mono" fontWeight="700">{"bus_item"}</text>
+      <path d="M168 62 h8" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="106" y="49" width="62" height="26" rx="5" className="fill-card" />
+      <rect x="106" y="49" width="62" height="26" rx="5" fill="url(#ctor-rc-glass)" className="fig-fx" />
+      <rect x="106" y="49" width="62" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+      <rect x="107.25" y="50.25" width="59.5" height="23.5" rx="3.75" fill="none" stroke="url(#ctor-rc-rim)" className="fig-fx" />
+      <circle cx="120" cy="62" r="8.5" className="fill-foreground" />
+      <text x="120" y="62" textAnchor="middle" className="fill-card" fontWeight="700">{"3"}</text>
+      <text x="134" y="62" fontWeight="500">{"init"}</text>
+      <rect x="176" y="49" width="77" height="26" rx="5" className="fill-card" />
+      <rect x="176" y="49" width="77" height="26" rx="5" fill="url(#ctor-rc-glass)" className="fig-fx" />
+      <rect x="176" y="49" width="77" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+      <rect x="177.25" y="50.25" width="74.5" height="23.5" rx="3.75" fill="none" stroke="url(#ctor-rc-rim)" className="fig-fx" />
+      <circle cx="190" cy="62" r="8.5" className="fill-foreground" />
+      <text x="190" y="62" textAnchor="middle" className="fill-card" fontWeight="700">{"4"}</text>
+      <text x="204" y="62" fontWeight="500">{"body"}</text>
+    </g>
+    <g fill="currentColor" dominantBaseline="central">
+      <text x="28" y="103" className="font-mono" fontWeight="700">{"base_item"}</text>
+      <path d="M168 103 h8" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="106" y="90" width="62" height="26" rx="5" className="fill-card" />
+      <rect x="106" y="90" width="62" height="26" rx="5" fill="url(#ctor-rc-glass)" className="fig-fx" />
+      <rect x="106" y="90" width="62" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.2" />
+      <rect x="107.25" y="91.25" width="59.5" height="23.5" rx="3.75" fill="none" stroke="url(#ctor-rc-rim)" className="fig-fx" />
+      <circle cx="120" cy="103" r="8.5" className="fill-foreground" />
+      <text x="120" y="103" textAnchor="middle" className="fill-card" fontWeight="700">{"1"}</text>
+      <text x="134" y="103" fontWeight="500">{"init"}</text>
+      <rect x="176" y="90" width="77" height="26" rx="5" className="fill-card" />
+      <rect x="176" y="90" width="77" height="26" rx="5" fill="url(#ctor-rc-hazard)" className="fig-fx" />
+      <rect x="176" y="90" width="77" height="26" rx="5" fill="none" className="stroke-fig-rose" strokeWidth="2.5" data-fig-focus="box-2" />
+      <rect x="178" y="92" width="73" height="22" rx="3" fill="none" stroke="url(#ctor-rc-rim)" className="fig-fx" />
+      <circle cx="190" cy="103" r="8.5" className="fill-fig-rose-text" />
+      <text x="190" y="103" textAnchor="middle" className="fill-card" fontWeight="700">{"2"}</text>
+      <text x="204" y="103" fontWeight="700">{"body ⚑"}</text>
+    </g>
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 7 V117" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="5 4" />
+      <path d="M5 110 l4 7 4 -7" className="stroke-fig-generic" strokeWidth="1.8" />
+      <path d="M271 117 V7" className="stroke-fig-cyan" strokeWidth="2" strokeDasharray="9 4" />
+      <path d="M267 14 l4 -7 4 7" className="stroke-fig-cyan" strokeWidth="2" />
+      <path d="M5 142 H23" className="stroke-fig-generic" strokeWidth="1.6" strokeDasharray="5 4" />
+      <path d="M16 138 l7 4 -7 4" className="stroke-fig-generic" strokeWidth="1.8" />
+      <path d="M5 162 H23" className="stroke-fig-cyan" strokeWidth="2" strokeDasharray="9 4" />
+      <path d="M16 158 l7 4 -7 4" className="stroke-fig-cyan" strokeWidth="2" />
+    </g>
+    <g dominantBaseline="central">
+      <text x="30" y="142" fill="currentColor">{"super.new calls go down first"}</text>
+      <text x="30" y="162" className="fill-fig-cyan-text" fontWeight="500">{"work runs back up, root first"}</text>
+      <text x="7" y="184" className="fill-fig-rose-text" fontWeight="600">{"⚑ Box 2: a virtual call sees undefined fields"}</text>
+    </g>
   </svg>
+  </div>
   <figcaption className="mt-2 text-xs text-muted-foreground">Conceptual illustration of §8.7 and §8.17: the floors picture from the Quick Take, in brief.</figcaption>
   </figure>
 </VisualRecap>

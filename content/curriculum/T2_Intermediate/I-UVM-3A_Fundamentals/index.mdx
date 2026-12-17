@@ -648,30 +648,94 @@ finish_item(req);           seq_item_port.item_done();`}
   mistake="Thinking the sequencer buffers items so the sequence can run ahead. With a get_next_item driver, while item 1 is driven the sequence is still inside finish_item(item 1)."
   inTestbench="Every active agent: tests and top sequences call start(); sequences call start_item/finish_item; the agent's driver loops on get_next_item/item_done. A missing item_done() is a classic hang."
 >
-  <svg viewBox="0 0 320 176" role="img" aria-label="Three lanes, SEQ, SQR and DRV. The driver asks with get_next_item. The sequence calls start_item and waits for the grant, randomizes, then finish_item puts the item into the sequencer. The sequencer hands the item to the driver, which drives it, then calls item_done, and only then does finish_item return." style={{ width: "100%", maxWidth: 380 }}>
-    <text x="10" y="14" fontSize="11" fill="currentColor">SEQ</text>
-    <text x="140" y="14" fontSize="11" fill="currentColor">SQR</text>
-    <text x="262" y="14" fontSize="11" fill="currentColor">DRV</text>
-    <line x1="22" y1="20" x2="22" y2="172" stroke="currentColor" strokeOpacity="0.4" />
-    <line x1="150" y1="20" x2="150" y2="172" stroke="currentColor" strokeOpacity="0.4" />
-    <line x1="272" y1="20" x2="272" y2="172" stroke="currentColor" strokeOpacity="0.4" />
-    <line x1="272" y1="32" x2="154" y2="32" stroke="rgb(139,92,246)" />
-    <text x="178" y="28" fontSize="9" fill="currentColor">1 get_next_item ⏸</text>
-    <line x1="22" y1="50" x2="146" y2="50" stroke="rgb(6,182,212)" />
-    <text x="28" y="46" fontSize="9" fill="currentColor">2 start_item ⏸</text>
-    <line x1="150" y1="66" x2="26" y2="66" stroke="rgb(6,182,212)" strokeDasharray="4 3" />
-    <text x="60" y="62" fontSize="9" fill="currentColor">3 grant</text>
-    <text x="28" y="82" fontSize="9" fill="currentColor">4 randomize()</text>
-    <line x1="22" y1="98" x2="146" y2="98" stroke="rgb(6,182,212)" />
-    <text x="28" y="94" fontSize="9" fill="currentColor">5 finish_item ⏸ → FIFO</text>
-    <line x1="150" y1="114" x2="268" y2="114" stroke="rgb(139,92,246)" strokeDasharray="4 3" />
-    <text x="160" y="110" fontSize="9" fill="currentColor">6 req to DRV</text>
-    <rect x="266" y="118" width="12" height="22" fill="rgba(6,182,212,0.3)" />
-    <text x="222" y="133" fontSize="9" fill="currentColor">7 drive</text>
-    <line x1="272" y1="152" x2="154" y2="152" stroke="rgb(139,92,246)" />
-    <text x="178" y="148" fontSize="9" fill="currentColor">8 item_done</text>
-    <line x1="150" y1="166" x2="26" y2="166" stroke="rgb(6,182,212)" strokeDasharray="4 3" />
-    <text x="40" y="162" fontSize="9" fill="currentColor">9 finish_item returns</text>
+  <svg viewBox="0 0 320 176" role="img" aria-label="Three lanes, SEQ, SQR and DRV. The driver asks with get_next_item. The sequence calls start_item and waits for the grant, randomizes, then finish_item puts the item into the sequencer. The sequencer hands the item to the driver, which drives it, then calls item_done, and only then does finish_item return." className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 380, aspectRatio: "320 / 176", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="iuvm3a-bench" x2="0" y2="1" className="fig-grad-rest text-fig-amber-body">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="iuvm3a-wait" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="iuvm3a-finish" x2="0" y2="1" className="text-tier-current">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="iuvm3a-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="iuvm3a-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="340" height="200"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="iuvm3a-glow" filterUnits="userSpaceOnUse" x="0" y="92" width="40" height="100"><feGaussianBlur stdDeviation="3.5" /></filter>
+    </defs>
+    <g className="fig-fx text-fig-amber" aria-hidden="true">
+      <rect x="15" y="20" width="10" height="153" rx="5" className="fig-rail" />
+      <rect x="172" y="20" width="10" height="153" rx="5" className="fig-rail" />
+      <rect x="295" y="20" width="10" height="153" rx="5" className="fig-rail" />
+    </g>
+    <path d="M20 21 V173 M177 21 V173 M300 21 V173" fill="none" className="stroke-fig-generic" strokeWidth="1.8" strokeDasharray="4 3" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#iuvm3a-shadow)" aria-hidden="true">
+      <rect x="2" y="5" width="36" height="19" rx="9" />
+      <rect x="159" y="5" width="36" height="19" rx="9" />
+      <rect x="282" y="5" width="36" height="19" rx="9" />
+      <rect x="16" y="114" width="8" height="58" rx="3" />
+    </g>
+    <g className="fill-card">
+      <rect x="1" y="2" width="38" height="19" rx="9.5" />
+      <rect x="158" y="2" width="38" height="19" rx="9.5" />
+      <rect x="281" y="2" width="38" height="19" rx="9.5" />
+      <rect x="16" y="51" width="8" height="26" rx="3" />
+      <rect x="296" y="39" width="8" height="86" rx="3" />
+    </g>
+    <g fill="url(#iuvm3a-bench)" className="stroke-fig-amber" strokeWidth="1.7">
+      <rect x="1" y="2" width="38" height="19" rx="9.5" />
+      <rect x="158" y="2" width="38" height="19" rx="9.5" />
+      <rect x="281" y="2" width="38" height="19" rx="9.5" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#iuvm3a-rim)" aria-hidden="true">
+      <rect x="2.5" y="3.5" width="35" height="16" rx="8" />
+      <rect x="159.5" y="3.5" width="35" height="16" rx="8" />
+      <rect x="282.5" y="3.5" width="35" height="16" rx="8" />
+    </g>
+    <g fill="url(#iuvm3a-wait)" className="stroke-fig-generic" strokeWidth="1.7">
+      <rect x="16" y="51" width="8" height="26" rx="3" />
+      <rect x="296" y="39" width="8" height="86" rx="3" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#iuvm3a-glow)" aria-hidden="true">
+      <rect x="13" y="108" width="14" height="65" rx="5" className="fill-tier-current" fillOpacity="0.55" />
+    </g>
+    <rect x="15" y="107" width="10" height="67" rx="3" className="fill-card" />
+    <rect x="15" y="107" width="10" height="67" rx="3" fill="url(#iuvm3a-finish)" fillOpacity="0.42" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="finish-item-wait" />
+    <rect x="17" y="109" width="6" height="63" rx="1.5" fill="none" stroke="url(#iuvm3a-rim)" className="fig-fx" />
+    <path d="M296 42 H180 M24 54 H174" className="fig-fx fig-trace stroke-fig-amber" strokeWidth="6" />
+    <path d="M296 42 H185 M24 54 H169" fill="none" className="stroke-foreground" strokeWidth="1.8" />
+    <polygon points="178,42 186,38 186,46" className="fig-solid fill-foreground" />
+    <polygon points="176,54 168,50 168,58" className="fig-solid fill-foreground" />
+    <path d="M177 74 H26" fill="none" className="stroke-fig-generic" strokeWidth="1.8" strokeDasharray="5 3" />
+    <path d="M33 70 L26 74 L33 78" fill="none" className="stroke-fig-generic" strokeWidth="1.8" />
+    <rect x="16" y="82" width="8" height="10" rx="2" className="fig-solid fill-fig-amber" />
+    <path d="M26 111 H174" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="6" />
+    <path d="M26 111 H169" fill="none" className="stroke-fig-indigo" strokeWidth="2" />
+    <polygon points="176,111 168,107 168,115" className="fig-solid fill-fig-indigo" />
+    <path d="M177 122 H290" fill="none" className="stroke-fig-indigo" strokeWidth="2" strokeDasharray="5 3" />
+    <polygon points="295,122 287,118 287,126" className="fig-solid fill-fig-indigo" />
+    <rect x="295" y="129" width="10" height="14" rx="2" className="fig-solid fill-fig-amber" />
+    <path d="M300 158 H179 M186 154 L179 158 L186 162" fill="none" className="stroke-foreground" strokeWidth="1.8" />
+    <path d="M177 170 H27" fill="none" className="stroke-fig-generic" strokeWidth="1.8" strokeDasharray="5 3" />
+    <path d="M34 166 L27 170 L34 174" fill="none" className="stroke-fig-generic" strokeWidth="1.8" />
+    <g fill="currentColor" textAnchor="middle" fontSize="12" style={{ fontSize: "min(13.4px, calc(11.65px * (320px / 100cqw)))" }}>
+      <g className="fill-fig-amber-text" fontWeight="700" fontSize="1.06em">
+        <text x="20" y="16">SEQ</text>
+        <text x="177" y="16">SQR</text>
+        <text x="300" y="16">DRV</text>
+      </g>
+      <text x="237" y="36">1 get_next_item ⏸</text>
+      <text x="100" y="47.5">2 start_item ⏸</text>
+      <text x="100" y="68.5">3 grant</text>
+      <text x="32" y="90.5" textAnchor="start">4 randomize()</text>
+      <text x="101" y="105" fontWeight="600">5 finish_item ⏸ → FIFO</text>
+      <text x="237" y="116.5" className="fill-fig-indigo-text">6 req to DRV</text>
+      <text x="288" y="139.5" textAnchor="end">7 drive</text>
+      <text x="238" y="152.5">8 item_done</text>
+      <text x="101" y="164.5" fontWeight="600">9 finish_item returns</text>
+    </g>
   </svg>
 </VisualRecap>
 

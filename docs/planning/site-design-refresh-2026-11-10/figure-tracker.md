@@ -11,10 +11,10 @@
 
 | Kind | Done | Kit-drawn | New look | Old look | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| hand-drawn | 52 | 0 | 77 | 179 | 308 |
+| hand-drawn | 52 | 0 | 139 | 117 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
 | interactive | 109 | 0 | 180 | 76 | 365 |
-| All | 200 | 1084 | 257 | 255 | 1796 |
+| All | 200 | 1084 | 319 | 193 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -46,34 +46,34 @@
 
 | Lesson | Hand-drawn | Kit | Interactive | Left | Status |
 | --- | ---: | ---: | ---: | ---: | --- |
-| I-SV-1_OOP/constructors | 4 | 5 | 0 | 4 | open |
+| I-SV-1_OOP/constructors | 4 | 5 | 0 | 0 | finished |
 | I-SV-1_OOP/copying-and-cloning | 2 | 9 | 1 | 0 | finished |
 | I-SV-1_OOP/index | 2 | 8 | 5 | 3 | open |
-| I-SV-1_OOP/parameterized-classes | 3 | 10 | 0 | 3 | open |
+| I-SV-1_OOP/parameterized-classes | 3 | 10 | 0 | 0 | finished |
 | I-SV-1_OOP/polymorphism-pitfalls | 5 | 5 | 2 | 7 | open |
-| I-SV-2A_Constrained_Randomization_Fundamentals/constraint-blocks | 4 | 4 | 3 | 4 | open |
+| I-SV-2A_Constrained_Randomization_Fundamentals/constraint-blocks | 4 | 4 | 3 | 0 | finished |
 | I-SV-2A_Constrained_Randomization_Fundamentals/index | 13 | 2 | 6 | 14 | open |
-| I-SV-2B_Advanced_Constrained_Randomization/advanced-constraints | 6 | 6 | 3 | 6 | open |
+| I-SV-2B_Advanced_Constrained_Randomization/advanced-constraints | 6 | 6 | 3 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/controlling-randomization | 0 | 10 | 1 | 0 | finished |
-| I-SV-2B_Advanced_Constrained_Randomization/index | 6 | 6 | 0 | 6 | open |
+| I-SV-2B_Advanced_Constrained_Randomization/index | 6 | 6 | 0 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/randomization-methods | 9 | 7 | 1 | 10 | open |
-| I-SV-2B_Advanced_Constrained_Randomization/solver-debug | 5 | 6 | 3 | 5 | open |
-| I-SV-3A_Functional_Coverage_Fundamentals/coverage-options | 1 | 5 | 2 | 2 | open |
+| I-SV-2B_Advanced_Constrained_Randomization/solver-debug | 5 | 6 | 3 | 0 | finished |
+| I-SV-3A_Functional_Coverage_Fundamentals/coverage-options | 1 | 5 | 2 | 1 | open |
 | I-SV-3A_Functional_Coverage_Fundamentals/index | 12 | 4 | 2 | 13 | open |
-| I-SV-3B_Advanced_Functional_Coverage/closure-workflow | 4 | 4 | 1 | 4 | open |
+| I-SV-3B_Advanced_Functional_Coverage/closure-workflow | 4 | 4 | 1 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/coverage-apis | 0 | 5 | 0 | 0 | finished |
-| I-SV-3B_Advanced_Functional_Coverage/index | 3 | 6 | 1 | 3 | open |
+| I-SV-3B_Advanced_Functional_Coverage/index | 3 | 6 | 1 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/linking-coverage | 2 | 5 | 0 | 0 | finished |
 | I-SV-4A_SVA_Fundamentals/immediate-vs-concurrent | 2 | 5 | 1 | 0 | finished |
 | I-SV-4A_SVA_Fundamentals/index | 4 | 12 | 2 | 5 | open |
 | I-SV-4B_Advanced_Temporal_Logic/index | 0 | 14 | 2 | 1 | open |
-| I-SV-4B_Advanced_Temporal_Logic/local-variables | 3 | 12 | 0 | 3 | open |
-| I-SV-4B_Advanced_Temporal_Logic/multi-clocking | 10 | 3 | 1 | 10 | open |
+| I-SV-4B_Advanced_Temporal_Logic/local-variables | 3 | 12 | 0 | 0 | finished |
+| I-SV-4B_Advanced_Temporal_Logic/multi-clocking | 10 | 3 | 1 | 0 | finished |
 | I-SV-4C_Checkers/index | 0 | 10 | 2 | 0 | finished |
 | I-SV-5_Synchronization_and_IPC/events | 2 | 11 | 1 | 0 | finished |
 | I-SV-5_Synchronization_and_IPC/index | 0 | 12 | 1 | 0 | finished |
 | I-SV-5_Synchronization_and_IPC/mailboxes | 2 | 5 | 1 | 0 | finished |
-| I-SV-5_Synchronization_and_IPC/semaphores | 4 | 7 | 2 | 4 | open |
+| I-SV-5_Synchronization_and_IPC/semaphores | 4 | 7 | 2 | 0 | finished |
 | I-SV-6_Compiler_Directives_and_Generates/index | 0 | 12 | 1 | 0 | finished |
 | I-SV-7_DPI_and_Foreign_Language_Interfaces/index | 2 | 14 | 1 | 3 | open |
 | I-SV-8_Power_Intent_and_UPF/index | 0 | 15 | 1 | 0 | finished |
@@ -83,16 +83,16 @@
 | I-UVM-1C_UVM_Phasing/index | 2 | 11 | 4 | 4 | open |
 | I-UVM-1D_Reporting_and_Run_Control/index | 2 | 9 | 1 | 3 | open |
 | I-UVM-2A_Component_Roles/index | 3 | 10 | 2 | 4 | open |
-| I-UVM-2B_TLM_Connections/index | 1 | 13 | 6 | 3 | open |
+| I-UVM-2B_TLM_Connections/index | 1 | 13 | 6 | 2 | open |
 | I-UVM-2C_Configuration_and_Resources/index | 1 | 8 | 1 | 2 | open |
-| I-UVM-3A_Fundamentals/index | 1 | 8 | 4 | 2 | open |
+| I-UVM-3A_Fundamentals/index | 1 | 8 | 4 | 1 | open |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab | 1 | 5 | 2 | 2 | open |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/index | 1 | 12 | 1 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/interrupt-handling | 0 | 13 | 3 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/layered-sequences | 1 | 12 | 2 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-arbitration | 2 | 9 | 3 | 3 | open |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-libraries | 0 | 9 | 0 | 0 | finished |
-| I-UVM-3B_Advanced_Sequencing_and_Layering/sequencer-driver-handshake | 3 | 8 | 1 | 3 | open |
+| I-UVM-3B_Advanced_Sequencing_and_Layering/sequencer-driver-handshake | 3 | 8 | 1 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer | 1 | 6 | 1 | 2 | open |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences | 1 | 14 | 2 | 3 | open |
 | I-UVM-3C_First_Complete_Testbench/index | 1 | 11 | 5 | 2 | open |
@@ -134,7 +134,7 @@
 
 | Lesson | Hand-drawn | Kit | Interactive | Left | Status |
 | --- | ---: | ---: | ---: | ---: | --- |
-| E-AI-1_AI_Driven_Verification/index | 4 | 6 | 3 | 4 | open |
+| E-AI-1_AI_Driven_Verification/index | 4 | 6 | 3 | 0 | finished |
 | E-CUST-1_UVM_Methodology_Customization/index | 0 | 11 | 2 | 1 | open |
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug | 0 | 10 | 1 | 0 | finished |
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab | 0 | 13 | 2 | 0 | finished |

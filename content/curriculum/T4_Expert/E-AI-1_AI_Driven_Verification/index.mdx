@@ -69,61 +69,120 @@ A few terms from the prerequisites, restated in one line each:
 4. **Unreachable bins.** A bin with probability 0 under your constraints is never hit, by any number of seeds. Either the constraint is wrong or the bin should be excluded; only the specification can say which.
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 360 315" role="img" aria-label="Four panels, one per reason coverage flattens. Panel 1, coupon-collector tail: the share of 100 equally likely bins hit rises fast, then flattens, on a samples axis from 0 to about 520; about 519 samples hit all of them, and the last 10 bins alone take about 293. Panel 2, rare bins: five bins are likely and one is rare; a bin hit with probability p takes about 1 over p samples, 200 for p of 1 in 200. Panel 3, deep states: a bin reached only by filling the FIFO and then a read and a write in the same cycle has a probability of about the product of the step probabilities; three bars shrink from p1 to p1 times p2 to a further step. Panel 4, unreachable bins: one bin has probability 0 and is never hit by any number of seeds; the specification decides whether to fix the constraint or exclude the bin." style={{ width: "100%", maxWidth: 460 }}>
-    <rect x="5" y="5" width="170" height="150" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.3" />
-    <rect x="185" y="5" width="170" height="150" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.3" />
-    <rect x="5" y="160" width="170" height="150" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.3" />
-    <rect x="185" y="160" width="170" height="150" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.3" />
-    <text x="13" y="22" fontSize="11" fontWeight="600" fill="currentColor">1. Coupon-collector tail</text>
-    <line x1="20" y1="100" x2="165" y2="100" stroke="currentColor" strokeOpacity="0.6" />
-    <line x1="20" y1="100" x2="20" y2="34" stroke="currentColor" strokeOpacity="0.6" />
-    <line x1="20" y1="40" x2="165" y2="40" stroke="currentColor" strokeOpacity="0.3" strokeDasharray="3 3" />
-    <text x="24" y="36" fontSize="10" fill="currentColor">all 100 bins</text>
-    <polyline fill="none" className="stroke-cyan-600 dark:stroke-cyan-400" strokeWidth="2" points="20,100 33.9,76.6 47.9,62 61.8,53.4 75.8,48.1 103.7,42.9 131.5,41.1 165,40.3" />
-    <text x="165" y="112" fontSize="10" textAnchor="end" fill="currentColor">samples, 0 to about 520</text>
-    <text x="13" y="130" fontSize="10" fill="currentColor">n × H(n): 519 for 100 bins</text>
-    <text x="13" y="143" fontSize="10" fill="currentColor">last 10 bins: about 293</text>
-    <text x="193" y="22" fontSize="11" fontWeight="600" fill="currentColor">2. Rare bins</text>
-    <line x1="195" y1="100" x2="345" y2="100" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="200" y="55" width="16" height="45" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="222" y="55" width="16" height="45" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="244" y="55" width="16" height="45" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="266" y="55" width="16" height="45" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="288" y="55" width="16" height="45" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="310" y="97" width="16" height="3" className="fill-amber-500/60 stroke-amber-600 dark:stroke-amber-400" />
-    <text x="318" y="90" fontSize="10" textAnchor="middle" fill="currentColor">rare</text>
-    <text x="345" y="112" fontSize="10" textAnchor="end" fill="currentColor">bins</text>
-    <text x="193" y="130" fontSize="10" fill="currentColor">hit with probability p:</text>
-    <text x="193" y="143" fontSize="10" fill="currentColor">about 1/p (1/200 → 200)</text>
-    <text x="13" y="177" fontSize="11" fontWeight="600" fill="currentColor">3. Deep states</text>
-    <text x="47" y="199" fontSize="10" textAnchor="middle" fill="currentColor">p1</text>
-    <text x="132" y="199" fontSize="10" textAnchor="middle" fill="currentColor">p2</text>
-    <rect x="15" y="205" width="64" height="28" rx="4" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="47" y="223" fontSize="10" textAnchor="middle" fill="currentColor">fill FIFO</text>
-    <line x1="79" y1="219" x2="94" y2="219" stroke="currentColor" />
-    <path d="M100,219 L93,215 L93,223 Z" fill="currentColor" />
-    <rect x="100" y="205" width="64" height="28" rx="4" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="132" y="223" fontSize="10" textAnchor="middle" fill="currentColor">read+write</text>
-    <rect x="15" y="242" width="100" height="7" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="121" y="249" fontSize="10" fill="currentColor">p1</text>
-    <rect x="15" y="255" width="50" height="7" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="71" y="262" fontSize="10" fill="currentColor">p1 × p2</text>
-    <rect x="15" y="268" width="12" height="7" className="fill-amber-500/60 stroke-amber-600 dark:stroke-amber-400" />
-    <text x="33" y="275" fontSize="10" fill="currentColor">× p3 …</text>
-    <text x="13" y="285" fontSize="10" fill="currentColor">p ≈ p1 × p2 × …</text>
-    <text x="13" y="298" fontSize="10" fill="currentColor">falls with every step</text>
-    <text x="193" y="177" fontSize="11" fontWeight="600" fill="currentColor">4. Unreachable bins</text>
-    <line x1="195" y1="260" x2="345" y2="260" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="200" y="215" width="16" height="45" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="222" y="215" width="16" height="45" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="244" y="215" width="16" height="45" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="266" y="215" width="16" height="45" fill="none" className="stroke-rose-600 dark:stroke-rose-400" strokeDasharray="3 3" />
-    <rect x="288" y="215" width="16" height="45" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="274" y="208" fontSize="10" textAnchor="middle" fill="currentColor">p = 0</text>
-    <text x="345" y="272" fontSize="10" textAnchor="end" fill="currentColor">bins</text>
-    <text x="193" y="285" fontSize="10" fill="currentColor">never hit, by any seed count</text>
-    <text x="193" y="298" fontSize="10" fill="currentColor">spec decides: fix or exclude</text>
-  </svg>
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 462 }}>
+    <div className="fig-stage" style={{ containerType: "inline-size", padding: 0 }}>
+      <svg viewBox="0 0 360 315" role="img" aria-label="Four panels, one per reason coverage flattens. Panel 1, coupon-collector tail: the share of 100 equally likely bins hit rises fast, then flattens, on a samples axis from 0 to about 520; about 519 samples hit all of them, and the last 10 bins alone take about 293. Panel 2, rare bins: five bins are likely and one is rare; a bin hit with probability p takes about 1 over p samples, 200 for p of 1 in 200. Panel 3, deep states: a bin reached only by filling the FIFO and then a read and a write in the same cycle has a probability of about the product of the step probabilities; three bars shrink from p1 to p1 times p2 to a further step. Panel 4, unreachable bins: one bin has probability 0 and is never hit by any number of seeds; the specification decides whether to fix the constraint or exclude the bin." className="block h-auto w-full" fill="currentColor" fontSize="11.5" style={{ fontSize: "min(13px, calc(12.8px * (360px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="eai-coverage-quiet" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="eai-coverage-shade" x2="0" y2="1">
+            <stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-shade" />
+          </linearGradient>
+          <linearGradient id="eai-coverage-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="eai-coverage-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="380" height="335"><feGaussianBlur stdDeviation="2" /></filter>
+          <filter id="eai-coverage-glow" filterUnits="userSpaceOnUse" x="245" y="157" width="72" height="110"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <g className="fig-fx" stroke="currentColor" strokeOpacity="0.17">
+          <rect x="4" y="4" width="172" height="148" rx="8" className="fig-well" />
+          <rect x="184" y="4" width="172" height="148" rx="8" className="fig-well" />
+          <rect x="4" y="158" width="172" height="153" rx="8" className="fig-well" />
+          <rect x="184" y="158" width="172" height="153" rx="8" className="fig-well" />
+          <path d="M12 115 H168 M192 115 H348 M12 272 H168 M192 272 H348" fill="none" />
+        </g>
+        <g className="fig-fx fig-fx-blur" filter="url(#eai-coverage-shadow)" aria-hidden="true">
+          <path className="fig-shadow" d="M199 47 h16 v50 h-16z M223 47 h16 v50 h-16z M247 47 h16 v50 h-16z M271 91 h16 v6 h-16z M295 47 h16 v50 h-16z M319 47 h16 v50 h-16z" />
+          <rect x="13" y="196" width="60" height="22" rx="5" className="fig-shadow" />
+          <rect x="94" y="196" width="73" height="22" rx="5" className="fig-shadow" />
+          <path className="fig-shadow" d="M13 226 h98 v7 h-98z M13 241 h48 v7 h-48z M13 256 h10 v7 h-10z" />
+          <path className="fig-shadow" d="M199 205 h16 v50 h-16z M223 205 h16 v50 h-16z M247 205 h16 v50 h-16z M295 205 h16 v50 h-16z" />
+          <rect x="261" y="189" width="36" height="16" rx="5" className="fig-shadow" />
+        </g>
+        <g>
+          <text x="11" y="21" fontSize="1.1em" fontWeight="700">1. Coupon-collector tail</text>
+          <path d="M16 39 V94 H166" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+          <path d="M16 39 H166" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 3" />
+          <text x="18" y="35">all 100 bins</text>
+          <g fill="none" stroke="currentColor" strokeLinejoin="round">
+            <polyline className="fig-fx fig-trace" strokeWidth="6" points="16,94 30.4,72.55 44.9,59.17 59.2,51.28 73.7,46.43 102.6,41.66 131.3,40.01 166,39.28" />
+            <polyline strokeWidth="2" points="16,94 30.4,72.55 44.9,59.17 59.2,51.28 73.7,46.43 102.6,41.66 131.3,40.01 166,39.28" />
+          </g>
+          <text x="166" y="108" textAnchor="end">samples, 0 to about 520</text>
+          <text x="11" y="129">n × H(n): 519 for 100 bins</text>
+          <text x="11" y="144">last 10 bins: about 293</text>
+        </g>
+        <g>
+          <text x="191" y="21" fontSize="1.1em" fontWeight="700">2. Rare bins</text>
+          <path d="M194 94 H346" className="stroke-fig-generic" strokeWidth="1.5" />
+          <rect x="198" y="44" width="18" height="50" className="fig-solid fill-fig-generic" />
+          <rect x="222" y="44" width="18" height="50" className="fig-solid fill-fig-generic" />
+          <rect x="246" y="44" width="18" height="50" className="fig-solid fill-fig-generic" />
+          <rect x="270" y="88" width="18" height="6" className="fig-solid fill-fig-generic" />
+          <rect x="294" y="44" width="18" height="50" className="fig-solid fill-fig-generic" />
+          <rect x="318" y="44" width="18" height="50" className="fig-solid fill-fig-generic" />
+          <path className="fig-fx" fill="url(#eai-coverage-shade)" d="M198 44 h18 v50 h-18z M222 44 h18 v50 h-18z M246 44 h18 v50 h-18z M294 44 h18 v50 h-18z M318 44 h18 v50 h-18z" />
+          <path className="fig-fx" stroke="url(#eai-coverage-rim)" fill="none" d="M199 93 V45 H215 V93 M223 93 V45 H239 V93 M247 93 V45 H263 V93 M295 93 V45 H311 V93 M319 93 V45 H335 V93" />
+          <rect x="271" y="89" width="16" height="4" className="fig-fx" fill="url(#eai-coverage-shade)" stroke="url(#eai-coverage-rim)" />
+          <text x="279" y="81" textAnchor="middle" fontWeight="600">rare</text>
+          <text x="346" y="108" textAnchor="end">bins</text>
+          <text x="191" y="129">hit with probability p:</text>
+          <text x="191" y="144">about 1/p (1/200 → 200)</text>
+        </g>
+        <g>
+          <text x="11" y="175" fontSize="1.1em" fontWeight="700">3. Deep states</text>
+          <text x="43" y="189" textAnchor="middle">p1</text>
+          <text x="130.5" y="189" textAnchor="middle">p2</text>
+          <rect x="12" y="194" width="62" height="22" rx="5" className="fill-card stroke-fig-generic" strokeWidth="1.5" />
+          <rect x="93" y="194" width="75" height="22" rx="5" className="fill-card stroke-fig-generic" strokeWidth="1.5" />
+          <g className="fig-fx" fill="url(#eai-coverage-quiet)" stroke="url(#eai-coverage-rim)">
+            <rect x="13.25" y="195.25" width="59.5" height="19.5" rx="4" />
+            <rect x="94.25" y="195.25" width="72.5" height="19.5" rx="4" />
+          </g>
+          <text x="43" y="209" textAnchor="middle">fill FIFO</text>
+          <path d="M75 205 H90" fill="none" stroke="currentColor" strokeDasharray="3 2" strokeWidth="1.5" />
+          <path d="M85 201 L91 205 L85 209" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <text x="130.5" y="209" textAnchor="middle">read+write</text>
+          <rect x="12" y="223" width="100" height="7" className="fig-solid fig-ramp-mark fill-fig-ramp-5" />
+          <text x="118" y="231">p1</text>
+          <rect x="12" y="238" width="50" height="7" className="fig-solid fig-ramp-mark fill-fig-ramp-3" />
+          <text x="68" y="246">p1 × p2</text>
+          <rect x="12" y="253" width="12" height="7" className="fig-solid fig-ramp-mark fill-fig-ramp-1" />
+          <text x="30" y="261">× p3 …</text>
+          <g className="fig-fx" fill="url(#eai-coverage-shade)" stroke="url(#eai-coverage-rim)">
+            <rect x="13" y="224" width="98" height="5" />
+            <rect x="13" y="239" width="48" height="5" />
+            <rect x="13" y="254" width="10" height="5" />
+          </g>
+          <text x="11" y="286">p ≈ p1 × p2 × …</text>
+          <text x="11" y="301">falls with every step</text>
+        </g>
+        <g>
+          <text x="191" y="175" fontSize="1.1em" fontWeight="700">4. Unreachable bins</text>
+          <g transform="translate(0 4)">
+            <path d="M194 248 H346" className="stroke-fig-generic" strokeWidth="1.5" />
+            <rect x="198" y="198" width="18" height="50" className="fig-solid fill-fig-generic" />
+            <rect x="222" y="198" width="18" height="50" className="fig-solid fill-fig-generic" />
+            <rect x="246" y="198" width="18" height="50" className="fig-solid fill-fig-generic" />
+            <rect x="294" y="198" width="18" height="50" className="fig-solid fill-fig-generic" />
+            <path className="fig-fx" fill="url(#eai-coverage-shade)" d="M198 198 h18 v50 h-18z M222 198 h18 v50 h-18z M246 198 h18 v50 h-18z M294 198 h18 v50 h-18z" />
+            <path className="fig-fx" stroke="url(#eai-coverage-rim)" fill="none" d="M199 247 V199 H215 V247 M223 247 V199 H239 V247 M247 247 V199 H263 V247 M295 247 V199 H311 V247" />
+            <g className="fig-fx fig-fx-blur fig-glow" filter="url(#eai-coverage-glow)" aria-hidden="true">
+              <rect x="270" y="198" width="18" height="50" fill="none" className="stroke-tier-current" strokeWidth="4" />
+            </g>
+            <rect x="270" y="198" width="18" height="50" rx="2" fill="none" className="stroke-tier-current" strokeWidth="2.5" strokeDasharray="5 3" data-fig-focus="unreachable-bin" />
+            <rect x="260" y="178" width="38" height="16" rx="5" className="fill-card stroke-tier-current" strokeWidth="1.5" />
+            <rect x="261" y="179" width="36" height="14" rx="4" className="fig-fx fill-tier-current" fillOpacity="0.13" stroke="url(#eai-coverage-rim)" />
+            <text x="279" y="190" textAnchor="middle" fontWeight="700">p = 0</text>
+            <text x="346" y="262" textAnchor="end">bins</text>
+          </g>
+          <text x="191" y="286">never hit, by any seed count</text>
+          <text x="191" y="301">spec decides: fix or exclude</text>
+        </g>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">**Why coverage flattens: four reasons.** The four reasons at a glance. Panels 1 to 3 are slow but reachable; only panel 4 never closes. Panel 1 is the average for 100 equally likely bins (calculated in Make It Work); panels 2 to 4 are schematic, not to scale.</figcaption>
 </figure>
 
@@ -393,33 +452,97 @@ A speed-up claim is a ratio, and a ratio is meaningless without its denominator.
 **Why the target matters.** Take two generators on 100 equally likely bins. A uniform random one needs *n*(H(*n*) − H(*n* − *k*)) samples on average to cover *k* bins. An ideal one that never repeats a bin needs exactly *k*. The ratio between them depends entirely on where you stop:
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 380 260" role="img" aria-label="Line chart. X axis: target coverage of 100 equally likely bins, 0 to 100 percent. Y axis: expected samples, 0 to 500. Uniform random needs 68.8 samples at 50 percent, 225.8 at 90 percent and 518.7 at 100 percent. An ideal no-repeat generator needs 50, 90 and 100. The ratio grows from 1.38 times to 2.51 times to 5.19 times." style={{ width: "100%", maxWidth: 460 }}>
-    <line x1="48" y1="212" x2="348" y2="212" stroke="currentColor" strokeOpacity="0.6" />
-    <line x1="48" y1="212" x2="48" y2="22" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="40" y="215" fontSize="10" textAnchor="end" fill="currentColor">0</text>
-    <text x="40" y="146" fontSize="10" textAnchor="end" fill="currentColor">200</text>
-    <text x="40" y="77" fontSize="10" textAnchor="end" fill="currentColor">400</text>
-    <line x1="44" y1="142.9" x2="348" y2="142.9" stroke="currentColor" strokeOpacity="0.15" />
-    <line x1="44" y1="73.8" x2="348" y2="73.8" stroke="currentColor" strokeOpacity="0.15" />
-    <text x="48" y="228" fontSize="10" textAnchor="middle" fill="currentColor">0%</text>
-    <text x="198" y="228" fontSize="10" textAnchor="middle" fill="currentColor">50%</text>
-    <text x="318" y="228" fontSize="10" textAnchor="middle" fill="currentColor">90%</text>
-    <text x="352" y="228" fontSize="10" textAnchor="middle" fill="currentColor">100%</text>
-    <text x="198" y="248" fontSize="10" textAnchor="middle" fill="currentColor">target coverage of 100 bins</text>
-    <text x="12" y="16" fontSize="10" fill="currentColor">expected samples</text>
-    <polyline fill="none" className="stroke-cyan-600 dark:stroke-cyan-400" strokeWidth="2.5" points="48.0,212.0 60.0,210.6 72.0,209.1 84.0,207.6 96.0,206.0 108.0,204.3 120.0,202.6 132.0,200.7 144.0,198.8 156.0,196.7 168.0,194.5 180.0,192.1 192.0,189.6 198.0,188.2 204.0,186.8 216.0,183.9 228.0,180.6 240.0,177.0 252.0,173.0 264.0,168.5 276.0,163.2 288.0,157.1 300.0,149.6 306.0,145.1 312.0,140.0 318.0,134.0 324.0,126.7 330.0,117.4 336.0,104.8 342.0,84.6 345.0,67.4 348.0,32.8" />
-    <line x1="48" y1="212" x2="348" y2="177.5" className="stroke-violet-600 dark:stroke-violet-400" strokeWidth="2.5" strokeDasharray="6 4" />
-    <circle cx="198" cy="188.2" r="3.5" fill="currentColor" />
-    <circle cx="318" cy="134.0" r="3.5" fill="currentColor" />
-    <circle cx="348" cy="32.8" r="3.5" fill="currentColor" />
-    <text x="198" y="178" fontSize="10" textAnchor="middle" fill="currentColor">1.38×</text>
-    <text x="304" y="128" fontSize="10" textAnchor="end" fill="currentColor">2.51×</text>
-    <text x="340" y="30" fontSize="10" textAnchor="end" fill="currentColor">5.19×</text>
-    <line x1="60" y1="40" x2="84" y2="40" className="stroke-cyan-600 dark:stroke-cyan-400" strokeWidth="2.5" />
-    <text x="90" y="44" fontSize="10" fill="currentColor">uniform random (solid)</text>
-    <line x1="60" y1="58" x2="84" y2="58" className="stroke-violet-600 dark:stroke-violet-400" strokeWidth="2.5" strokeDasharray="6 4" />
-    <text x="90" y="62" fontSize="10" fill="currentColor">ideal no-repeat (dashed)</text>
-  </svg>
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 462 }}>
+    <div className="fig-stage" style={{ containerType: "inline-size", padding: 0, aspectRatio: "380 / 215", overflow: "hidden" }}>
+      <svg viewBox="0 0 380 260" role="img" aria-label="Line chart. X axis: target coverage of 100 equally likely bins, 0 to 100 percent. Y axis: expected samples, 0 to 500. Uniform random needs 68.8 samples at 50 percent, 225.8 at 90 percent and 518.7 at 100 percent. An ideal no-repeat generator needs 50, 90 and 100. The ratio grows from 1.38 times to 2.51 times to 5.19 times." className="block h-auto w-full" fill="currentColor" fontSize="12" style={{ fontSize: "min(14px, calc(12.8px * (380px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="eai-ratio-low" x2="0" y2="1" className="text-fig-ramp-1-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="eai-ratio-mid" x2="0" y2="1" className="text-fig-ramp-3-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="eai-ratio-high" x2="0" y2="1" className="text-fig-ramp-5-body">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="eai-ratio-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="eai-ratio-shadow" filterUnits="userSpaceOnUse" x="140" y="0" width="220" height="170"><feGaussianBlur stdDeviation="3" /></filter>
+        </defs>
+        <rect x="4" y="4" width="372" height="208" rx="10" className="fig-well" />
+        <g fill="none" className="stroke-fig-generic">
+          <path d="M42 29 V172 H350 M42 172 v4 M196 172 v4 M319.2 172 v4 M350 172 v4" strokeWidth="1.4" />
+          <path d="M42 62 H350 M42 117 H162 M230 117 H350 M196 153.1 V172 M319.2 109.9 V172 M350 29.3 V172" className="fig-fx" strokeOpacity="0.27" />
+        </g>
+        <g textAnchor="end">
+          <text x="34" y="176">0</text>
+          <text x="34" y="121">200</text>
+          <text x="34" y="66">400</text>
+        </g>
+        <g textAnchor="middle">
+          <text x="42" y="189">0%</text>
+          <text x="196" y="189">50%</text>
+          <text x="315" y="189">90%</text>
+          <text x="354" y="189">100%</text>
+          <text x="196" y="207" fontWeight="600">target coverage of 100 bins</text>
+        </g>
+        <text x="14" y="19" fontWeight="600">expected samples</text>
+        <g fill="none" stroke="currentColor" strokeLinejoin="round">
+          <polyline className="fig-fx fig-trace" strokeWidth="6" points="42.0,172.0 54.3,170.9 66.6,169.7 79.0,168.5 91.3,167.2 103.6,165.9 115.9,164.5 128.2,163.0 140.6,161.5 152.9,159.8 165.2,158.0 177.5,156.2 189.8,154.1 196.0,153.1 202.2,152.0 214.5,149.6 226.8,147.0 239.1,144.1 251.4,141.0 263.8,137.3 276.1,133.2 288.4,128.3 294.6,125.5 300.7,122.3 306.9,118.8 313.0,114.7 319.2,109.9 325.4,104.1 331.5,96.7 337.7,86.6 340.8,79.8 343.8,70.6 346.9,56.8 350.0,29.3" />
+          <polyline strokeWidth="2.5" points="42.0,172.0 54.3,170.9 66.6,169.7 79.0,168.5 91.3,167.2 103.6,165.9 115.9,164.5 128.2,163.0 140.6,161.5 152.9,159.8 165.2,158.0 177.5,156.2 189.8,154.1 196.0,153.1 202.2,152.0 214.5,149.6 226.8,147.0 239.1,144.1 251.4,141.0 263.8,137.3 276.1,133.2 288.4,128.3 294.6,125.5 300.7,122.3 306.9,118.8 313.0,114.7 319.2,109.9 325.4,104.1 331.5,96.7 337.7,86.6 340.8,79.8 343.8,70.6 346.9,56.8 350.0,29.3" />
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeDasharray="6 4">
+          <path d="M42 172 L350 144.5" className="fig-fx fig-trace" strokeWidth="6" />
+          <path d="M42 172 L350 144.5" strokeWidth="2.5" />
+        </g>
+        <g data-fig-focus="speed-up-ratios" textAnchor="middle" fontSize="1.08em" fontWeight="700">
+          <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#eai-ratio-shadow)" fill="none" strokeWidth="5">
+            <rect x="169" y="109" width="54" height="24" rx="6" className="stroke-fig-ramp-1" />
+            <rect x="246" y="84" width="54" height="24" rx="6" className="stroke-fig-ramp-3" />
+            <rect x="276" y="17.3" width="54" height="24" rx="6" className="stroke-fig-ramp-5" />
+          </g>
+          <g className="fig-fx fig-fx-blur" filter="url(#eai-ratio-shadow)">
+            <rect x="170" y="114" width="52" height="23" rx="6" className="fig-shadow" />
+            <rect x="247" y="89" width="52" height="23" rx="6" className="fig-shadow" />
+            <rect x="277" y="22" width="52" height="23" rx="6" className="fig-shadow" />
+          </g>
+          <path d="M196 133 V153.1 M300 100 L319.2 109.9 M330 29.3 H350" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="1.5" />
+          <g>
+            <rect x="169" y="109" width="54" height="24" rx="6" className="fill-card" />
+            <rect x="169" y="109" width="54" height="24" rx="6" className="fig-fx" fill="url(#eai-ratio-low)" />
+            <rect x="171" y="111" width="50" height="20" rx="4" className="fig-fx" fill="none" stroke="url(#eai-ratio-rim)" />
+            <rect x="169" y="109" width="54" height="24" rx="6" className="stroke-fig-ramp-1" strokeWidth="2.5" fill="none" />
+            <circle cx="196" cy="153.1" r="5.2" className="fill-card" />
+            <circle cx="196" cy="153.1" r="4" className="fig-solid fig-ramp-mark fill-fig-ramp-1" />
+            <text x="196" y="121" dy="0.35em">1.38×</text>
+          </g>
+          <g>
+            <rect x="246" y="84" width="54" height="24" rx="6" className="fill-card" />
+            <rect x="246" y="84" width="54" height="24" rx="6" className="fig-fx" fill="url(#eai-ratio-mid)" />
+            <rect x="248" y="86" width="50" height="20" rx="4" className="fig-fx" fill="none" stroke="url(#eai-ratio-rim)" />
+            <rect x="246" y="84" width="54" height="24" rx="6" className="stroke-fig-ramp-3" strokeWidth="2.5" fill="none" />
+            <circle cx="319.2" cy="109.9" r="5.2" className="fill-card" />
+            <circle cx="319.2" cy="109.9" r="4" className="fig-solid fig-ramp-mark fill-fig-ramp-3" />
+            <text x="273" y="96" dy="0.35em">2.51×</text>
+          </g>
+          <g>
+            <rect x="276" y="17.3" width="54" height="24" rx="6" className="fill-card" />
+            <rect x="276" y="17.3" width="54" height="24" rx="6" className="fig-fx" fill="url(#eai-ratio-high)" />
+            <rect x="278" y="19.3" width="50" height="20" rx="4" className="fig-fx" fill="none" stroke="url(#eai-ratio-rim)" />
+            <rect x="276" y="17.3" width="54" height="24" rx="6" className="stroke-fig-ramp-5" strokeWidth="2.5" fill="none" />
+            <circle cx="350" cy="29.3" r="5.2" className="fill-card" />
+            <circle cx="350" cy="29.3" r="4" className="fig-solid fig-ramp-mark fill-fig-ramp-5" />
+            <text x="303" y="29.3" dy="0.35em">5.19×</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div className="fig-legend items-center justify-center text-xs leading-4" data-fig-key style={{ aspectRatio: "380 / 45", gap: 6, padding: "4px" }}>
+      <span className="fig-chip" style={{ paddingInline: 6 }}><svg aria-hidden="true" className="flex-none" width="20" height="10" viewBox="0 0 20 10"><path d="M0 5 H20" stroke="currentColor" strokeWidth="2.5" /></svg><span>uniform random (solid)</span></span>
+      <span className="fig-chip" style={{ paddingInline: 6 }}><svg aria-hidden="true" className="flex-none" width="20" height="10" viewBox="0 0 20 10"><path d="M0 5 H20" className="stroke-fig-generic" strokeWidth="2.5" strokeDasharray="6 4" /></svg><span>ideal no-repeat (dashed)</span></span>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">**Speed-up depends on the target.** Same two generators, three different speed-ups. Uniform random needs 68.8, 225.8 and 518.7 samples on average to reach 50%, 90% and 100% of 100 equally likely bins; the ideal generator needs 50, 90 and 100. Always ask "to which target?". Values from the calculator in Make It Work.</figcaption>
 </figure>
 
@@ -554,21 +677,62 @@ c_full_write_no_read: cover property (@(posedge clk) disable iff (!rst_n)
   mistake="The three misconceptions. Trusting an assertion because it compiles (a zero cover count means every attempt may have been vacuous). Treating ML closure as a replacement for the coverage model (it cannot hit a probability-0 bin or notice a missing one). Budgeting with a vendor's speed-up (it depends on target, baseline and design; pilot it on yours)."
   inTestbench="LLM-drafted bind checkers and sequences pass the review checklist, covers and a mutation run before they are committed as ordinary source. ML test ranking runs with a random control slice. ML failure clusters are confirmed by debugging at least one run per cluster. Coverage exclusions carry a spec reference and a human approver."
 >
-  <svg viewBox="0 0 340 150" role="img" aria-label="Two columns. Left, AI may: draft SVA and sequences, rank tests, cluster failures, suggest causes. Right, engineers own: the plan and coverage model, which checks are accepted, waivers and exclusions, sign-off. Underneath, the entry gate for every AI artifact: review, a cover hit, a mutant that fires, a simulation or formal pass, and recorded provenance." style={{ width: "100%", maxWidth: 380 }}>
-    <rect x="5" y="5" width="160" height="105" rx="6" className="fill-violet-500/10 stroke-violet-600 dark:stroke-violet-400" />
-    <rect x="175" y="5" width="160" height="105" rx="6" className="fill-emerald-500/10 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="13" y="24" fontSize="11" fontWeight="600" fill="currentColor">AI may</text>
-    <text x="13" y="46" fontSize="10" fill="currentColor">draft SVA and sequences</text>
-    <text x="13" y="64" fontSize="10" fill="currentColor">rank tests</text>
-    <text x="13" y="82" fontSize="10" fill="currentColor">cluster failures</text>
-    <text x="13" y="100" fontSize="10" fill="currentColor">suggest causes</text>
-    <text x="183" y="24" fontSize="11" fontWeight="600" fill="currentColor">Engineers own</text>
-    <text x="183" y="46" fontSize="10" fill="currentColor">plan and coverage model</text>
-    <text x="183" y="64" fontSize="10" fill="currentColor">which checks are accepted</text>
-    <text x="183" y="82" fontSize="10" fill="currentColor">waivers and exclusions</text>
-    <text x="183" y="100" fontSize="10" fill="currentColor">sign-off</text>
-    <text x="170" y="130" fontSize="10" textAnchor="middle" fill="currentColor">entry gate: review, cover hit, mutant fires,</text>
-    <text x="170" y="144" fontSize="10" textAnchor="middle" fill="currentColor">sim or formal pass, provenance recorded</text>
+  <svg viewBox="0 0 340 150" role="img" aria-label="Two columns. Left, AI may: draft SVA and sequences, rank tests, cluster failures, suggest causes. Right, engineers own: the plan and coverage model, which checks are accepted, waivers and exclusions, sign-off. Underneath, the entry gate for every AI artifact: review, a cover hit, a mutant that fires, a simulation or formal pass, and recorded provenance." data-recap-picture="wide" className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 360, containerType: "inline-size", aspectRatio: "340 / 150" }}>
+    <defs>
+      <linearGradient id="eai-roles-glass" x2="0" y2="1" className="fig-grad-quiet">
+        <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+      </linearGradient>
+      <linearGradient id="eai-roles-rim" x2="0" y2="1">
+        <stop offset="0" className="fig-rim-top" /><stop offset="0.65" className="fig-rim-end" />
+      </linearGradient>
+      <filter id="eai-roles-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="176"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="eai-roles-glow" filterUnits="userSpaceOnUse" x="-10" y="96" width="360" height="66"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#eai-roles-shadow)" aria-hidden="true">
+      <rect x="5" y="6" width="157" height="98" rx="8" />
+      <rect x="172" y="6" width="163" height="98" rx="8" />
+      <rect x="6" y="116" width="328" height="36" rx="8" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#eai-roles-glow)" aria-hidden="true">
+      <rect x="4" y="109" width="332" height="36" rx="8" className="fill-tier-current" fillOpacity="0.65" />
+    </g>
+    <g className="fill-card stroke-fig-generic" strokeWidth="1.5">
+      <rect x="4" y="3" width="159" height="98" rx="8" />
+      <rect x="171" y="3" width="165" height="98" rx="8" />
+    </g>
+    <g className="fig-fx" fill="url(#eai-roles-glass)">
+      <rect x="4" y="3" width="159" height="98" rx="8" />
+      <rect x="171" y="3" width="165" height="98" rx="8" />
+    </g>
+    <g className="fig-fx" fill="none" stroke="url(#eai-roles-rim)">
+      <rect x="5.3" y="4.3" width="156.4" height="95.4" rx="6.7" />
+      <rect x="172.3" y="4.3" width="162.4" height="95.4" rx="6.7" />
+    </g>
+    <path d="M12 28H155 M179 28H328" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" />
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13 21.5l1-4 8-8 3 3-8 8z M20 11.5l3 3" />
+      <circle cx="186" cy="12.5" r="3" />
+      <path d="M180 22a6 4.5 0 0 1 12 0" />
+    </g>
+    <g fill="currentColor" fontSize="12" style={{ fontSize: "min(12.4px, calc(11.5px * (340px / 100cqw)))" }}>
+      <text x="31" y="20.5" fontSize="1.14em" fontWeight="700">AI may</text>
+      <text x="12" y="43">draft SVA and sequences</text>
+      <text x="12" y="60">rank tests</text>
+      <text x="12" y="77">cluster failures</text>
+      <text x="12" y="94">suggest causes</text>
+      <text x="198" y="20.5" fontSize="1.14em" fontWeight="700">Engineers own</text>
+      <text x="179" y="43">plan and coverage model</text>
+      <text x="179" y="60">which checks are accepted</text>
+      <text x="179" y="77">waivers and exclusions</text>
+      <text x="179" y="94">sign-off</text>
+      <g data-fig-focus="entry-gate" textAnchor="middle" fontWeight="500">
+        <rect x="4" y="109" width="332" height="36" rx="8" className="fill-card stroke-tier-current" strokeWidth="2.5" />
+        <rect x="5.25" y="110.25" width="329.5" height="33.5" rx="6.75" className="fig-fx fill-tier-current" fillOpacity="0.1" />
+        <rect x="5.75" y="110.75" width="328.5" height="32.5" rx="6.25" fill="url(#eai-roles-glass)" stroke="url(#eai-roles-rim)" className="fig-fx" />
+        <text x="170" y="124">entry gate: review, cover hit, mutant fires,</text>
+        <text x="170" y="139">sim or formal pass, provenance recorded</text>
+      </g>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -902,31 +1066,106 @@ For the wider family, Fine and Ziv (DAC 2003) used Bayesian networks to direct g
 Signature bucketing groups runs by a normalized first error message ([E-DBG-1](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug)). It fails in two directions: one root cause can produce several messages (a checker fires in different places), and one message can hide several causes (a generic timeout). Failure clustering treats triage as a data-mining problem: describe each failure by features (message, failing checker, time, the components and signals involved) and cluster them, as Poulos and Veneris do for RTL regression failures (ITC 2014). Commercial tools offer ML-based triage (Cadence Verisium AutoTriage, announced September 2022, per the vendor's description). Practice that keeps it honest: debug at least one run from every cluster, review a sample of each cluster's members, and treat "new cluster" as a signal to look. Sources: Poulos and Veneris 2014; the Verisium announcement (vendor, tool-dependent).
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 340 185" role="img" aria-label="Six failing runs. The letter is the true root cause, known only after debugging: A1, A2 and A3 share cause A, B1 has cause B, C1 and C2 share cause C. Top row, signature buckets by first error message: message 1 holds A1 and A2, message 2 holds A3, and a timeout bucket holds B1, C1 and C2. So cause A is split across two buckets and the timeout hides two causes. Bottom row, after regrouping by features such as failing checker, component and time: cluster A holds A1, A2 and A3, cluster B holds B1, cluster C holds C1 and C2." style={{ width: "100%", maxWidth: 440 }}>
-    <text x="5" y="16" fontSize="11" fontWeight="600" fill="currentColor">Signature buckets (first error message)</text>
-    <rect x="5" y="24" width="105" height="50" rx="5" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="117" y="24" width="105" height="50" rx="5" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="229" y="24" width="106" height="50" rx="5" className="fill-rose-500/10 stroke-rose-600 dark:stroke-rose-400" />
-    <text x="57" y="42" fontSize="10" textAnchor="middle" fill="currentColor">message 1</text>
-    <text x="57" y="62" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">A1 A2</text>
-    <text x="169" y="42" fontSize="10" textAnchor="middle" fill="currentColor">message 2</text>
-    <text x="169" y="62" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">A3</text>
-    <text x="282" y="42" fontSize="10" textAnchor="middle" fill="currentColor">timeout</text>
-    <text x="282" y="62" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">B1 C1 C2</text>
-    <text x="170" y="96" fontSize="10" textAnchor="middle" fill="currentColor">regroup by features: checker, component, time</text>
-    <path d="M170,101 L170,110" fill="none" stroke="currentColor" />
-    <path d="M170,115 L166,108 L174,108 Z" fill="currentColor" />
-    <text x="5" y="131" fontSize="11" fontWeight="600" fill="currentColor">Feature clusters</text>
-    <rect x="5" y="137" width="105" height="44" rx="5" className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400" />
-    <rect x="117" y="137" width="105" height="44" rx="5" className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400" />
-    <rect x="229" y="137" width="106" height="44" rx="5" className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="57" y="153" fontSize="10" textAnchor="middle" fill="currentColor">cluster A</text>
-    <text x="57" y="172" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">A1 A2 A3</text>
-    <text x="169" y="153" fontSize="10" textAnchor="middle" fill="currentColor">cluster B</text>
-    <text x="169" y="172" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">B1</text>
-    <text x="282" y="153" fontSize="10" textAnchor="middle" fill="currentColor">cluster C</text>
-    <text x="282" y="172" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">C1 C2</text>
-  </svg>
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 442 }}>
+    <div className="fig-stage" style={{ containerType: "inline-size", padding: 0 }}>
+      <svg viewBox="0 0 340 185" role="img" aria-label="Six failing runs. The letter is the true root cause, known only after debugging: A1, A2 and A3 share cause A, B1 has cause B, C1 and C2 share cause C. Top row, signature buckets by first error message: message 1 holds A1 and A2, message 2 holds A3, and a timeout bucket holds B1, C1 and C2. So cause A is split across two buckets and the timeout hides two causes. Bottom row, after regrouping by features such as failing checker, component and time: cluster A holds A1, A2 and A3, cluster B holds B1, cluster C holds C1 and C2." className="block h-auto w-full" fill="currentColor" fontSize="12" style={{ fontSize: "min(12.6px, calc(13.2px * (340px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="eai-buckets-body" x2="0" y2="1" className="fig-grad-quiet">
+            <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
+          </linearGradient>
+          <linearGradient id="eai-buckets-rim" x2="0" y2="1">
+            <stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" />
+          </linearGradient>
+          <filter id="eai-buckets-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="205"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="eai-regroup-glow" filterUnits="userSpaceOnUse" x="150" y="86" width="40" height="46"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur" filter="url(#eai-buckets-shadow)" aria-hidden="true">
+          <rect x="6" y="26" width="84" height="47" rx="6" className="fig-shadow" />
+          <rect x="98" y="26" width="68" height="47" rx="6" className="fig-shadow" />
+          <rect x="174" y="26" width="160" height="47" rx="6" className="fig-shadow" />
+          <rect x="6" y="133" width="160" height="47" rx="6" className="fig-shadow" />
+          <rect x="174" y="133" width="68" height="47" rx="6" className="fig-shadow" />
+          <rect x="250" y="133" width="84" height="47" rx="6" className="fig-shadow" />
+        </g>
+        <g>
+          <rect x="5" y="23" width="86" height="47" rx="6" className="fill-card" />
+          <rect x="5" y="23" width="86" height="47" rx="6" className="fig-fx" fill="url(#eai-buckets-body)" />
+          <rect x="6.25" y="24.25" width="83.5" height="44.5" rx="4.75" className="fig-fx" fill="none" stroke="url(#eai-buckets-rim)" />
+          <rect x="5" y="23" width="86" height="47" rx="6" className="stroke-fig-generic" fill="none" strokeWidth="1.5" />
+        </g>
+        <g>
+          <rect x="97" y="23" width="70" height="47" rx="6" className="fill-card" />
+          <rect x="97" y="23" width="70" height="47" rx="6" className="fig-fx" fill="url(#eai-buckets-body)" />
+          <rect x="98.25" y="24.25" width="67.5" height="44.5" rx="4.75" className="fig-fx" fill="none" stroke="url(#eai-buckets-rim)" />
+          <rect x="97" y="23" width="70" height="47" rx="6" className="stroke-fig-generic" fill="none" strokeWidth="1.5" />
+        </g>
+        <g>
+          <rect x="173" y="23" width="162" height="47" rx="6" className="fill-card" />
+          <rect x="173" y="23" width="162" height="47" rx="6" className="fig-fx" fill="url(#eai-buckets-body)" />
+          <rect x="174.25" y="24.25" width="159.5" height="44.5" rx="4.75" className="fig-fx" fill="none" stroke="url(#eai-buckets-rim)" />
+          <rect x="173" y="23" width="162" height="47" rx="6" className="stroke-fig-generic" fill="none" strokeWidth="1.5" />
+        </g>
+        <g>
+          <rect x="5" y="130" width="162" height="47" rx="6" className="fill-card" />
+          <rect x="5" y="130" width="162" height="47" rx="6" className="fig-fx" fill="url(#eai-buckets-body)" />
+          <rect x="6.25" y="131.25" width="159.5" height="44.5" rx="4.75" className="fig-fx" fill="none" stroke="url(#eai-buckets-rim)" />
+          <rect x="5" y="130" width="162" height="47" rx="6" className="stroke-fig-generic" fill="none" strokeWidth="1.5" />
+        </g>
+        <g>
+          <rect x="173" y="130" width="70" height="47" rx="6" className="fill-card" />
+          <rect x="173" y="130" width="70" height="47" rx="6" className="fig-fx" fill="url(#eai-buckets-body)" />
+          <rect x="174.25" y="131.25" width="67.5" height="44.5" rx="4.75" className="fig-fx" fill="none" stroke="url(#eai-buckets-rim)" />
+          <rect x="173" y="130" width="70" height="47" rx="6" className="stroke-fig-generic" fill="none" strokeWidth="1.5" />
+        </g>
+        <g>
+          <rect x="249" y="130" width="86" height="47" rx="6" className="fill-card" />
+          <rect x="249" y="130" width="86" height="47" rx="6" className="fig-fx" fill="url(#eai-buckets-body)" />
+          <rect x="250.25" y="131.25" width="83.5" height="44.5" rx="4.75" className="fig-fx" fill="none" stroke="url(#eai-buckets-rim)" />
+          <rect x="249" y="130" width="86" height="47" rx="6" className="stroke-fig-generic" fill="none" strokeWidth="1.5" />
+        </g>
+        <g className="fig-fx fill-fig-rose-fill" aria-hidden="true">
+          <rect x="13" y="45" width="26" height="20" rx="4" />
+          <rect x="57" y="45" width="26" height="20" rx="4" />
+          <rect x="119" y="45" width="26" height="20" rx="4" />
+          <rect x="195" y="45" width="26" height="20" rx="4" />
+          <rect x="257" y="45" width="26" height="20" rx="4" />
+          <rect x="301" y="45" width="26" height="20" rx="4" />
+          <rect x="13" y="152" width="26" height="20" rx="4" />
+          <rect x="57" y="152" width="26" height="20" rx="4" />
+          <rect x="119" y="152" width="26" height="20" rx="4" />
+          <rect x="195" y="152" width="26" height="20" rx="4" />
+          <rect x="257" y="152" width="26" height="20" rx="4" />
+          <rect x="301" y="152" width="26" height="20" rx="4" />
+        </g>
+        <text x="6" y="16" fontSize="1.1em" fontWeight="650">Signature buckets (first error message)</text>
+        <g textAnchor="middle" fontWeight="500">
+          <text x="48" y="39">message 1</text>
+          <text x="48" y="59.5" className="font-mono fill-fig-rose-text" fontSize="1.14em" fontWeight="700" style={{ wordSpacing: "calc(44px - 3ch)" }}>A1 A2</text>
+          <text x="132" y="39">message 2</text>
+          <text x="132" y="59.5" className="font-mono fill-fig-rose-text" fontSize="1.14em" fontWeight="700">A3</text>
+          <text x="254" y="39">timeout</text>
+          <text x="261" y="59.5" dx="0 0 0 18" className="font-mono fill-fig-rose-text" fontSize="1.14em" fontWeight="700" style={{ wordSpacing: "calc(44px - 3ch)" }}>B1 C1 C2</text>
+        </g>
+        <g data-fig-focus="regroup-by-features">
+          <text x="170" y="91" textAnchor="middle" fontWeight="600">regroup by features: checker, component, time</text>
+          <g className="fig-fx fig-fx-blur fig-glow" filter="url(#eai-regroup-glow)" aria-hidden="true">
+            <path d="M170 98 V116" className="stroke-tier-current" strokeWidth="7" />
+          </g>
+          <path d="M170 98 V110" className="stroke-tier-current" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M164 108 H176 L170 117 Z" className="fig-solid fill-tier-current" />
+        </g>
+        <text x="6" y="123" fontSize="1.1em" fontWeight="650">Feature clusters</text>
+        <g textAnchor="middle" fontWeight="500">
+          <text x="86" y="146">cluster A</text>
+          <text x="79" y="166.5" dx="0 0 0 0 0 0 18" className="font-mono fill-fig-rose-text" fontSize="1.14em" fontWeight="700" style={{ wordSpacing: "calc(44px - 3ch)" }}>A1 A2 A3</text>
+          <text x="208" y="146">cluster B</text>
+          <text x="208" y="166.5" className="font-mono fill-fig-rose-text" fontSize="1.14em" fontWeight="700">B1</text>
+          <text x="292" y="146">cluster C</text>
+          <text x="292" y="166.5" className="font-mono fill-fig-rose-text" fontSize="1.14em" fontWeight="700" style={{ wordSpacing: "calc(44px - 3ch)" }}>C1 C2</text>
+        </g>
+      </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">**Signature buckets against feature clusters.** The two ways signature bucketing fails, on six failing runs. Each letter is the true root cause, known only after debugging. Top: cause A is split across two messages, and one timeout bucket hides causes B and C. Bottom: clustering by features regroups them, when the features separate the causes; that is why you still debug at least one run from every cluster.</figcaption>
 </figure>
 

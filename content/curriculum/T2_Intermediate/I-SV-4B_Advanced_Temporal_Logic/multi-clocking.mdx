@@ -38,50 +38,74 @@ Try to check the crossing with one clock and both choices fail:
 - **Check on `dst_clk` only.** Suppose `src_pulse` is high from just after the 60 ns `src_clk` edge to just after the 70 ns edge. The `src_clk` tick at 70 ns samples it as 1, but the `dst_clk` ticks at 60 and 75 ns both sample 0. A `dst_clk` assertion never starts an attempt for that pulse.
 - **Check on `src_clk` only.** You can no longer count the window in destination ticks, which is what the synchronizer's latency is measured in, and you sample the destination's output at instants that have nothing to do with its own flops.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 224" role="img" aria-label="Two clock lanes from 45 to 80 nanoseconds. src_clk ticks at 50, 60, 70 and 80; dst_clk ticks at 45, 60 and 75. src_pulse rises just after 60 and falls just after 70. The src_clk tick at 70 samples it as 1. The dst_clk ticks at 60 and 75 both sample it as 0, so a check clocked only by dst_clk never sees the pulse." style={{ width: "100%", maxWidth: 560 }}>
-  <text x="4.0" y="44.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_clk"}</text>
-  <line x1="70.0" y1="40.0" x2="342.0" y2="40.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="114.0" y1="28.0" x2="114.0" y2="46.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M110.0,32 L114.0,26 L118.0,32" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="114.0" y="20.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"50"}</text>
-  <line x1="190.0" y1="28.0" x2="190.0" y2="46.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M186.0,32 L190.0,26 L194.0,32" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="190.0" y="20.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"60"}</text>
-  <line x1="266.0" y1="28.0" x2="266.0" y2="46.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M262.0,32 L266.0,26 L270.0,32" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="266.0" y="20.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"70"}</text>
-  <line x1="342.0" y1="28.0" x2="342.0" y2="46.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M338.0,32 L342.0,26 L346.0,32" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="342.0" y="20.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"80"}</text>
-  <text x="4.0" y="96.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_pulse"}</text>
-  <path d="M76.0,98 H201.4 V78 H277.4 V98 H345.8 V98" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="4.0" y="154.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_clk"}</text>
-  <line x1="70.0" y1="150.0" x2="342.0" y2="150.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="76.0" y1="138.0" x2="76.0" y2="156.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M72.0,142 L76.0,136 L80.0,142" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="76.0" y="168.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"45"}</text>
-  <line x1="190.0" y1="138.0" x2="190.0" y2="156.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M186.0,142 L190.0,136 L194.0,142" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="190.0" y="168.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"60"}</text>
-  <line x1="304.0" y1="138.0" x2="304.0" y2="156.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M300.0,142 L304.0,136 L308.0,142" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="304.0" y="168.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"75"}</text>
-  <line x1="266.0" y1="46.0" x2="266.0" y2="74.0" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3"/>
-  <circle cx="266.0" cy="78.0" r="4" fill="currentColor"/>
-  <text x="258.0" y="74.0" textAnchor="end" fontSize="10" fontWeight="600" fill="currentColor">{"1"}</text>
-  <line x1="190.0" y1="136.0" x2="190.0" y2="102.0" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3"/>
-  <circle cx="190.0" cy="98.0" r="4" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="182.0" y="114.0" textAnchor="end" fontSize="10" fontWeight="600" fill="currentColor">{"0"}</text>
-  <line x1="304.0" y1="136.0" x2="304.0" y2="102.0" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3"/>
-  <circle cx="304.0" cy="98.0" r="4" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="296.0" y="114.0" textAnchor="end" fontSize="10" fontWeight="600" fill="currentColor">{"0"}</text>
-  <circle cx="10.0" cy="192.0" r="4" fill="currentColor"/>
-  <text x="20.0" y="196.0" textAnchor="start" fontSize="10" fill="currentColor">{"src_clk tick at 70 ns samples src_pulse = 1"}</text>
-  <circle cx="10.0" cy="210.0" r="4" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="20.0" y="214.0" textAnchor="start" fontSize="10" fill="currentColor">{"dst_clk ticks at 60 and 75 ns sample 0"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">x-axis: simulation time in ns. Up-arrows are rising edges (ticks); dashed lines show what each tick samples. The pulse lives between two `dst_clk` ticks, so only the `src_clk` tick at 70 ns sees it. That is why a crossing check starts its attempt on the source clock.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 224" role="img" aria-label="Two clock lanes from 45 to 80 nanoseconds. src_clk ticks at 50, 60, 70 and 80; dst_clk ticks at 45, 60 and 75. src_pulse rises just after 60 and falls just after 70. The src_clk tick at 70 samples it as 1. The dst_clk ticks at 60 and 75 both sample it as 0, so a check clocked only by dst_clk never sees the pulse." preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="13" className="block w-full text-foreground tabular-nums [--label:12.5px] max-[359px]:[--label:11.25px] min-[480px]:[--label:16px] [&_text]:origin-center [&_circle]:origin-center [&_text]:[transform-box:fill-box] [&_circle]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))] [&_circle]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(154px, calc(62.2222cqw - 57px), 278px)", "--aspect": "calc(360 / 224 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(var(--label) * 224px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-pulse-level" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+          <linearGradient id="mc-signals" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <filter id="mc-sample-glow" filterUnits="userSpaceOnUse" x="251" y="19" width="42" height="92"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <rect x="1" y="1" width="358" height="222" rx="7" className="fig-well" />
+        <g className="fig-fx">
+          <rect x="1" y="1" width="82" height="222" rx="7" fill="url(#mc-signals)" />
+          <path d="M6 74 H78 M6 149 H78" className="stroke-fig-generic" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.5">
+          <path d="M88 46 H349 M88 182 H349" vectorEffect="non-scaling-stroke" />
+          <path d="M128 55 V31 m-4 7 4 -7 4 7 M200 55 V31 m-4 7 4 -7 4 7 M344 55 V31 m-4 7 4 -7 4 7 M92 191 V167 m-4 7 4 -7 4 7 M200 191 V167 m-4 7 4 -7 4 7 M308 191 V167 m-4 7 4 -7 4 7" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </g>
+        <rect x="210.8" y="91" width="72" height="36" fill="url(#mc-pulse-level)" className="fig-fx" />
+        <g fill="none" strokeWidth="6" className="fig-fx">
+          <path d="M92 127 H210.8 M282.8 91 V127 H344" className="fig-trace fig-trace-flat stroke-fig-slate" vectorEffect="non-scaling-stroke" />
+          <path d="M210.8 127 V91 H282.8" className="fig-trace fig-trace-flat stroke-fig-cyan" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" strokeWidth="2.5">
+          <path d="M92 127 H210.8 M282.8 91 V127 H344" className="stroke-fig-slate" vectorEffect="non-scaling-stroke" />
+          <path d="M210.8 127 V91 H282.8" className="stroke-fig-cyan" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="stroke-fig-slate fill-card" strokeWidth="2">
+          <path d="M200 163 V133 M308 163 V133" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+          <circle cx="200" cy="127" r="5.5" vectorEffect="non-scaling-stroke" />
+          <circle cx="308" cy="127" r="5.5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#mc-sample-glow)" aria-hidden="true">
+          <path d="M272 55 V82" className="stroke-fig-cyan" strokeWidth="5" strokeOpacity="0.55" />
+        </g>
+        <circle cx="272" cy="91" r="8" className="fig-fx fill-card" />
+        <g data-fig-focus="src-clk-70ns-samples-high">
+          <path d="M272 55 V31 m-4 7 4 -7 4 7" className="stroke-foreground" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" fill="none" vectorEffect="non-scaling-stroke" />
+          <path d="M272 58 V84" className="stroke-fig-cyan" strokeWidth="2.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+          <circle cx="272" cy="91" r="6.5" className="fig-solid fill-fig-cyan" />
+        </g>
+        <text x="42" y="46" dy="0.35em" className="font-mono font-semibold">{"src_clk"}</text>
+        <g fontWeight="500">
+          <text x="128" y="19">{"50"}</text>
+          <text x="200" y="19">{"60"}</text>
+          <text x="272" y="19" fontWeight="750">{"70"}</text>
+          <text x="344" y="19">{"80"}</text>
+        </g>
+        <text x="42" y="110" dy="0.35em" className="font-mono font-semibold">{"src_pulse"}</text>
+        <text x="42" y="182" dy="0.35em" className="font-mono font-semibold">{"dst_clk"}</text>
+        <g fontWeight="500">
+          <text x="92" y="215">{"45"}</text>
+          <text x="200" y="215">{"60"}</text>
+          <text x="308" y="215">{"75"}</text>
+        </g>
+        <g fontWeight="700">
+          <text x="257" y="81" className="fill-fig-cyan-text">{"1"}</text>
+          <text x="186" y="152" className="fill-fig-slate-text">{"0"}</text>
+          <text x="294" y="152" className="fill-fig-slate-text">{"0"}</text>
+        </g>
+      </svg>
+    </div>
+    <div className="fig-legend text-xs leading-[18px] min-[480px]:text-[16px] sm:leading-5 max-sm:!gap-1 max-sm:!py-2" data-fig-key style={{ display: "grid", justifyItems: "start" }}>
+      <span className="fig-chip max-sm:!py-0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="flex-none"><circle cx="8" cy="8" r="5.5" className="fig-solid fill-fig-cyan" /></svg><span>{"src_clk tick at 70 ns samples src_pulse = 1"}</span></span>
+      <span className="fig-chip max-sm:!py-0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="flex-none"><circle cx="8" cy="8" r="5" className="fill-card stroke-fig-slate" strokeWidth="2" /></svg><span>{"dst_clk ticks at 60 and 75 ns sample 0"}</span></span>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-3 text-sm text-muted-foreground">x-axis: simulation time in ns. Up-arrows are rising edges (ticks); dashed lines show what each tick samples. The pulse lives between two `dst_clk` ticks, so only the `src_clk` tick at 70 ns sees it. That is why a crossing check starts its attempt on the source clock.</figcaption>
 </figure>
 
 A multiclock assertion starts each attempt on the source clock and checks the result on the destination clock.
@@ -121,60 +145,92 @@ Every multiclock operator answers one question: when the property leaves a tick 
 <details>
 <summary>Check your prediction: which dst_clk tick each operator checks</summary>
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 256" role="img" aria-label="Two clock lanes from 40 to 80 nanoseconds. src_clk ticks at 40, 50, 60, 70 and 80; dst_clk ticks at 45, 60 and 75. Signal a is sampled 1 at the src_clk ticks at 50 (attempt A) and 60 (attempt B). Arrow 1, solid: from A at 50 to the dst_clk tick at 60, used by |=>, |->, ##1 and ##0 alike. Arrow 2, dashed: from B at 60 straight down to the dst_clk tick at 60 in the same time slot, used by |-> and ##0. Arrow 3, dotted: from B at 60 to the dst_clk tick at 75, used by |=> and ##1." style={{ width: "100%", maxWidth: 560 }}>
-  <line x1="204.0" y1="16" x2="204.0" y2="184" stroke="currentColor" strokeOpacity="0.35" strokeDasharray="2 3"/>
-  <text x="204.0" y="12" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"60 ns: same time slot"}</text>
-  <text x="4" y="62" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_clk"}</text>
-  <line x1="64.0" y1="58" x2="344.0" y2="58" stroke="currentColor" strokeOpacity="0.5"/>
-  <line x1="92.0" y1="46" x2="92.0" y2="64" stroke="currentColor" strokeWidth="2"/>
-  <path d="M88.0,50 L92.0,44 L96.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="92.0" y="78" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"40"}</text>
-  <line x1="148.0" y1="46" x2="148.0" y2="64" stroke="currentColor" strokeWidth="2"/>
-  <path d="M144.0,50 L148.0,44 L152.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="148.0" y="78" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"50"}</text>
-  <line x1="204.0" y1="46" x2="204.0" y2="64" stroke="currentColor" strokeWidth="2"/>
-  <path d="M200.0,50 L204.0,44 L208.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="204.0" y="78" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"60"}</text>
-  <line x1="260.0" y1="46" x2="260.0" y2="64" stroke="currentColor" strokeWidth="2"/>
-  <path d="M256.0,50 L260.0,44 L264.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="260.0" y="78" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"70"}</text>
-  <line x1="316.0" y1="46" x2="316.0" y2="64" stroke="currentColor" strokeWidth="2"/>
-  <path d="M312.0,50 L316.0,44 L320.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="316.0" y="78" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"80"}</text>
-  <text x="4" y="172" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_clk"}</text>
-  <line x1="64.0" y1="168" x2="344.0" y2="168" stroke="currentColor" strokeOpacity="0.5"/>
-  <line x1="120.0" y1="156" x2="120.0" y2="174" stroke="currentColor" strokeWidth="2"/>
-  <path d="M116.0,160 L120.0,154 L124.0,160" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="120.0" y="188" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"45"}</text>
-  <line x1="204.0" y1="156" x2="204.0" y2="174" stroke="currentColor" strokeWidth="2"/>
-  <path d="M200.0,160 L204.0,154 L208.0,160" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="204.0" y="188" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"60"}</text>
-  <line x1="288.0" y1="156" x2="288.0" y2="174" stroke="currentColor" strokeWidth="2"/>
-  <path d="M284.0,160 L288.0,154 L292.0,160" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="288.0" y="188" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"75"}</text>
-  <circle cx="148.0" cy="32" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="148.0" y="36" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"A"}</text>
-  <circle cx="204.0" cy="32" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="204.0" y="36" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"B"}</text>
-  <text x="316.0" y="28" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.8">{"A, B: a sampled 1"}</text>
-  <line x1="148.0" y1="84" x2="201.0" y2="150" stroke="currentColor" strokeWidth="1.5"/>
-  <path d="M194.7,147.0 L201.0,150 L199.4,143.2 Z" fill="currentColor"/>
-  <text x="150.0" y="120" textAnchor="end" fontSize="10" fill="currentColor">{"1"}</text>
-  <line x1="207.0" y1="84" x2="207.0" y2="150" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 3"/>
-  <path d="M204.0,143.7 L207.0,150 L210.0,143.7 Z" fill="currentColor"/>
-  <text x="216.0" y="120" textAnchor="start" fontSize="10" fill="currentColor">{"2"}</text>
-  <line x1="210.0" y1="84" x2="286.0" y2="150" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3"/>
-  <path d="M279.2,148.2 L286.0,150 L283.2,143.6 Z" fill="currentColor"/>
-  <text x="270.0" y="110" textAnchor="start" fontSize="10" fill="currentColor">{"3"}</text>
-  <line x1="6" y1="208" x2="30" y2="208" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="36" y="212" fontSize="10" fill="currentColor"><tspan fontWeight="600">{"1"}</tspan>{"  A at 50: |=>, |->, ##1 and ##0 all go to 60"}</text>
-  <line x1="6" y1="226" x2="30" y2="226" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 3"/>
-  <text x="36" y="230" fontSize="10" fill="currentColor"><tspan fontWeight="600">{"2"}</tspan>{"  B at 60: |-> and ##0 stay at 60 (coincident tick)"}</text>
-  <line x1="6" y1="244" x2="30" y2="244" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3"/>
-  <text x="36" y="248" fontSize="10" fill="currentColor"><tspan fontWeight="600">{"3"}</tspan>{"  B at 60: |=> and ##1 go to 75 (strictly later)"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">Up-arrows are rising edges (ticks). Attempt A starts at 50 ns, where no `dst_clk` tick exists, so all four operators move to the next `dst_clk` tick, 60 ns. Attempt B starts at 60 ns, where both clocks tick in the same time slot: `|->` and `##0` check right there, while `|=>` and `##1` skip it and check at 75 ns.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 278" role="img" aria-label="Two clock lanes from 40 to 80 nanoseconds. src_clk ticks at 40, 50, 60, 70 and 80; dst_clk ticks at 45, 60 and 75. Signal a is sampled 1 at the src_clk ticks at 50 (attempt A) and 60 (attempt B). Arrow 1, solid: from A at 50 to the dst_clk tick at 60, used by |=>, |->, ##1 and ##0 alike. Arrow 2, dashed: from B at 60 straight down to the dst_clk tick at 60 in the same time slot, used by |-> and ##0. Arrow 3, dotted: from B at 60 to the dst_clk tick at 75, used by |=> and ##1." preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="13" className="block w-full text-foreground tabular-nums [&_text]:origin-center [&_circle]:origin-center [&_text]:[transform-box:fill-box] [&_circle]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))] [&_circle]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(173px, calc(54.3cqw - 12px), 320px)", "--aspect": "calc(360 / 278 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(clamp(11.1px, 3.54cqw, 16px) * 278px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-clock-labels" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-attempt" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-slot" x2="0" y2="1" className="text-tier-current fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-slot-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.45" className="fig-rim-end" /></linearGradient>
+          <filter id="mc-slot-shadow" filterUnits="userSpaceOnUse" x="118" y="-15" width="126" height="290"><feGaussianBlur stdDeviation="3" /></filter>
+          <filter id="mc-slot-glow" filterUnits="userSpaceOnUse" x="164" y="-15" width="84" height="290"><feGaussianBlur stdDeviation="5" /></filter>
+          <marker id="mc-check" markerWidth="9" markerHeight="8" refX="6" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L9 4 L0 8 Z" className="fig-solid fill-foreground" /></marker>
+        </defs>
+        <g transform="translate(0 22)">
+        <rect x="1" y="1" width="358" height="254" rx="7" className="fig-well" />
+        <g className="fig-fx">
+          <rect x="1" y="42" width="68" height="210" rx="7" fill="url(#mc-clock-labels)" />
+          <path d="M7 147 H63" className="stroke-fig-generic" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#mc-slot-shadow)" aria-hidden="true">
+          <rect x="189" y="10" width="34" height="242" rx="9" />
+          <circle cx="147" cy="28" r="14.5" /><circle cx="206" cy="28" r="14.5" />
+        </g>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#mc-slot-glow)" aria-hidden="true">
+          <rect x="188" y="4" width="36" height="248" rx="10" fill="none" className="stroke-tier-current" strokeWidth="5" strokeOpacity="0.6" />
+        </g>
+        <g data-fig-focus="coincident-60ns-ticks">
+          <rect x="188" y="3" width="36" height="250" rx="10" className="fill-card" />
+          <rect x="188" y="3" width="36" height="250" rx="10" fill="url(#mc-slot)" className="fig-fx" />
+          <rect x="190" y="5" width="32" height="246" rx="8" stroke="url(#mc-slot-rim)" fill="none" className="fig-fx" vectorEffect="non-scaling-stroke" />
+          <path d="M188 39 V13 Q188 3 198 3 H214 Q224 3 224 13 V39 M188 225 V243 Q188 253 198 253 H214 Q224 253 224 243 V225" fill="none" className="stroke-tier-current" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          <text x="206" y="-10" letterSpacing="-0.02em" dy="0.35em" fontWeight="700" className="fill-tier-current">{"60 ns: same time slot"}</text>
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.5">
+          <path d="M74 69 H350 M74 214 H350" vectorEffect="non-scaling-stroke" />
+          <path d="M88 76 V47 m-4 8 4 -8 4 8 M147 76 V47 m-4 8 4 -8 4 8 M265 76 V47 m-4 8 4 -8 4 8 M324 76 V47 m-4 8 4 -8 4 8 M117.5 221 V194 m-4 8 4 -8 4 8 M294.5 221 V194 m-4 8 4 -8 4 8" className="stroke-foreground/80" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d="M206 76 V47 m-4 8 4 -8 4 8 M206 221 V194 m-4 8 4 -8 4 8" className="stroke-tier-current" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fontWeight="500">
+          <text x="35" y="69" dy="0.35em" fontSize="1.08em" className="font-mono font-semibold">{"src_clk"}</text>
+          <text x="88" y="95" dy="0.35em">{"40"}</text>
+          <text x="147" y="95" dy="0.35em">{"50"}</text>
+          <text x="206" y="95" dy="0.35em" className="font-bold fill-foreground">{"60"}</text>
+          <text x="265" y="95" dy="0.35em">{"70"}</text>
+          <text x="324" y="95" dy="0.35em">{"80"}</text>
+          <text x="35" y="214" dy="0.35em" fontSize="1.08em" className="font-mono font-semibold">{"dst_clk"}</text>
+          <text x="117.5" y="238" dy="0.35em">{"45"}</text>
+          <text x="206" y="238" dy="0.35em" className="font-bold fill-foreground">{"60"}</text>
+          <text x="294.5" y="238" dy="0.35em">{"75"}</text>
+        </g>
+        <g className="fill-card">
+          <circle cx="147" cy="25" r="14.5" /><circle cx="206" cy="25" r="14.5" />
+        </g>
+        <g fill="url(#mc-attempt)" className="stroke-fig-cyan" strokeWidth="1.75">
+          <circle cx="147" cy="25" r="14.5" vectorEffect="non-scaling-stroke" /><circle cx="206" cy="25" r="14.5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="fill-fig-cyan-text" fontWeight="700">
+          <text x="147" y="25" dy="0.35em">{"A"}</text>
+          <text x="206" y="25" dy="0.35em">{"B"}</text>
+          <text x="232" y="25" dy="0.35em" textAnchor="start" style={{ transformOrigin: "left center" }} fontWeight="600">{"A, B: a sampled 1"}</text>
+        </g>
+        <g className="stroke-foreground" strokeWidth="2.25" fill="none" markerEnd="url(#mc-check)">
+          <path d="M147 113 L198 181" vectorEffect="non-scaling-stroke" />
+          <path d="M206 113 V181" strokeDasharray="7 4" vectorEffect="non-scaling-stroke" />
+          <path d="M214 113 L293 181" strokeDasharray="2 4" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="fill-card stroke-fig-generic" strokeWidth="1.5">
+          <circle cx="146" cy="153" r="15" vectorEffect="non-scaling-stroke" />
+          <circle cx="236" cy="161" r="15" vectorEffect="non-scaling-stroke" />
+          <circle cx="281" cy="136" r="15" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fontWeight="700">
+          <text x="146" y="153" dy="0.35em">{"1"}</text>
+          <text x="236" y="161" dy="0.35em">{"2"}</text>
+          <text x="281" y="136" dy="0.35em">{"3"}</text>
+        </g>
+        </g>
+      </svg>
+    </div>
+    <div className="fig-legend text-xs leading-[18px] min-[480px]:text-[16px] sm:leading-5 max-sm:!gap-1 max-sm:!py-2" data-fig-key style={{ display: "grid", justifyItems: "start" }}>
+      <span className="fig-chip max-sm:!py-0"><svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="flex-none"><path d="M0 6 H26" className="stroke-foreground" strokeWidth="2.25" /></svg><span><strong>{"1"}</strong>{"  A at 50: |=>, |->, ##1 and ##0 all go to 60"}</span></span>
+      <span className="fig-chip max-sm:!py-0"><svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="flex-none"><path d="M0 6 H26" className="stroke-foreground" strokeWidth="2.25" strokeDasharray="7 4" /></svg><span><strong>{"2"}</strong>{"  B at 60: |-> and ##0 stay at 60 (coincident tick)"}</span></span>
+      <span className="fig-chip max-sm:!py-0"><svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="flex-none"><path d="M0 6 H26" className="stroke-foreground" strokeWidth="2.25" strokeDasharray="2 4" /></svg><span><strong>{"3"}</strong>{"  B at 60: |=> and ##1 go to 75 (strictly later)"}</span></span>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-3 text-sm text-muted-foreground">Up-arrows are rising edges (ticks). Attempt A starts at 50 ns, where no `dst_clk` tick exists, so all four operators move to the next `dst_clk` tick, 60 ns. Attempt B starts at 60 ns, where both clocks tick in the same time slot: `|->` and `##0` check right there, while `|=>` and `##1` skip it and check at 75 ns.</figcaption>
 </figure>
 
 **Debrief.**
@@ -206,94 +262,70 @@ In a singly clocked sequence, `##0` never waits: `a ##0 b` needs `b` on the same
 
 The trap is that clocks with different periods coincide only at some edges (in the Make It Work bench, every 30 ns). A check written with `|->` therefore starts counting one destination tick earlier for the attempts that start on a coincident edge than for all the others. With an exact-latency check, `src_pulse |-> @(posedge dst_clk) ##2 dst_pulse`, that shift is a false failure: a pulse sampled on a coincident edge such as 90 ns is checked one tick before the synchronizer delivers it, while every other pulse passes (the kata below traces it). With the bench's window `##[0:3]`, a `|->` version still passes, but on coincident edges it silently uses up the one tick of margin: if the synchronizer latency grew by one tick, it would fail only for those pulses. Either way the result is an intermittent failure that comes and goes when someone changes a clock period.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 124" role="img" aria-label="src_clk ticks every 10 nanoseconds and dst_clk every 15 nanoseconds, from 0 to 180 nanoseconds. Dotted lines with a dot on top mark the edges where both clocks tick in the same time slot: 30, 60, 90, 120, 150 and 180 nanoseconds." style={{ width: "100%", maxWidth: 560 }}>
-  <text x="4.0" y="46.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_clk"}</text>
-  <line x1="58.0" y1="42.0" x2="342.0" y2="42.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <text x="4.0" y="92.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_clk"}</text>
-  <line x1="58.0" y1="88.0" x2="342.0" y2="88.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="107.9" y1="20.0" x2="107.9" y2="98.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.45" strokeDasharray="2 3"/>
-  <line x1="153.8" y1="20.0" x2="153.8" y2="98.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.45" strokeDasharray="2 3"/>
-  <line x1="199.7" y1="20.0" x2="199.7" y2="98.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.45" strokeDasharray="2 3"/>
-  <line x1="245.6" y1="20.0" x2="245.6" y2="98.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.45" strokeDasharray="2 3"/>
-  <line x1="291.5" y1="20.0" x2="291.5" y2="98.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.45" strokeDasharray="2 3"/>
-  <line x1="337.4" y1="20.0" x2="337.4" y2="98.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.45" strokeDasharray="2 3"/>
-  <line x1="77.3" y1="32.0" x2="77.3" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M73.3,36 L77.3,30 L81.3,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="92.6" y1="32.0" x2="92.6" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M88.6,36 L92.6,30 L96.6,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="107.9" y1="32.0" x2="107.9" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M103.9,36 L107.9,30 L111.9,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="123.2" y1="32.0" x2="123.2" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M119.2,36 L123.2,30 L127.2,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="138.5" y1="32.0" x2="138.5" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M134.5,36 L138.5,30 L142.5,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="153.8" y1="32.0" x2="153.8" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M149.8,36 L153.8,30 L157.8,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="169.1" y1="32.0" x2="169.1" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M165.1,36 L169.1,30 L173.1,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="184.4" y1="32.0" x2="184.4" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M180.4,36 L184.4,30 L188.4,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="199.7" y1="32.0" x2="199.7" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M195.7,36 L199.7,30 L203.7,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="215.0" y1="32.0" x2="215.0" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M211.0,36 L215.0,30 L219.0,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="230.3" y1="32.0" x2="230.3" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M226.3,36 L230.3,30 L234.3,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="245.6" y1="32.0" x2="245.6" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M241.6,36 L245.6,30 L249.6,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="260.9" y1="32.0" x2="260.9" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M256.9,36 L260.9,30 L264.9,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="276.2" y1="32.0" x2="276.2" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M272.2,36 L276.2,30 L280.2,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="291.5" y1="32.0" x2="291.5" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M287.5,36 L291.5,30 L295.5,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="306.8" y1="32.0" x2="306.8" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M302.8,36 L306.8,30 L310.8,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="322.1" y1="32.0" x2="322.1" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M318.1,36 L322.1,30 L326.1,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="337.4" y1="32.0" x2="337.4" y2="48.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M333.4,36 L337.4,30 L341.4,36" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="85.0" y1="78.0" x2="85.0" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M81.0,82 L85.0,76 L89.0,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="107.9" y1="78.0" x2="107.9" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M103.9,82 L107.9,76 L111.9,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="130.8" y1="78.0" x2="130.8" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M126.8,82 L130.8,76 L134.8,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="153.8" y1="78.0" x2="153.8" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M149.8,82 L153.8,76 L157.8,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="176.8" y1="78.0" x2="176.8" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M172.8,82 L176.8,76 L180.8,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="199.7" y1="78.0" x2="199.7" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M195.7,82 L199.7,76 L203.7,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="222.7" y1="78.0" x2="222.7" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M218.7,82 L222.7,76 L226.7,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="245.6" y1="78.0" x2="245.6" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M241.6,82 L245.6,76 L249.6,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="268.6" y1="78.0" x2="268.6" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M264.6,82 L268.6,76 L272.6,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="291.5" y1="78.0" x2="291.5" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M287.5,82 L291.5,76 L295.5,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="314.5" y1="78.0" x2="314.5" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M310.5,82 L314.5,76 L318.5,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="337.4" y1="78.0" x2="337.4" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M333.4,82 L337.4,76 L341.4,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <circle cx="107.9" cy="14.0" r="3.5" fill="currentColor"/>
-  <text x="107.9" y="116.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"30"}</text>
-  <circle cx="153.8" cy="14.0" r="3.5" fill="currentColor"/>
-  <text x="153.8" y="116.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"60"}</text>
-  <circle cx="199.7" cy="14.0" r="3.5" fill="currentColor"/>
-  <text x="199.7" y="116.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"90"}</text>
-  <circle cx="245.6" cy="14.0" r="3.5" fill="currentColor"/>
-  <text x="245.6" y="116.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"120"}</text>
-  <circle cx="291.5" cy="14.0" r="3.5" fill="currentColor"/>
-  <text x="291.5" y="116.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"150"}</text>
-  <circle cx="337.4" cy="14.0" r="3.5" fill="currentColor"/>
-  <text x="337.4" y="116.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"180"}</text>
-  <text x="62.0" y="116.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"0"}</text>
-  <text x="4.0" y="116.0" textAnchor="start" fontSize="10" fill="currentColor" fillOpacity="0.8">{"ns"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">x-axis: simulation time, 0 to 180 ns. The dots and dotted lines mark the coincident edges, one every 30 ns. Only an attempt that starts on one of these edges can see `|->` or `##0` pick a different `dst_clk` tick from `|=>` or `##1`, so a wrong operator fails periodically, and moves when a clock period changes.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 124" role="img" aria-label="src_clk ticks every 10 nanoseconds and dst_clk every 15 nanoseconds, from 0 to 180 nanoseconds. Dotted lines with a dot on top mark the edges where both clocks tick in the same time slot: 30, 60, 90, 120, 150 and 180 nanoseconds." preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="13" className="block w-full text-foreground tabular-nums [--label:12px] max-[359px]:[--label:11.25px] min-[480px]:[--label:16px] [&_text]:origin-center [&_circle]:origin-center [&_text]:[transform-box:fill-box] [&_circle]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))] [&_circle]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(120px, calc(34.4444cqw + 5.25px), 201px)", "--aspect": "calc(360 / 124 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(var(--label) * 124px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-period-labels" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-period-light" x2="0" y2="1" className="text-tier-current fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-period-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.5" className="fig-rim-end" /></linearGradient>
+          <filter id="mc-period-blur" filterUnits="userSpaceOnUse" x="94" y="-12" width="274" height="128"><feGaussianBlur stdDeviation="3" /></filter>
+        </defs>
+        <rect x="1" y="1" width="358" height="99" rx="7" className="fig-well" />
+        <g className="fig-fx">
+          <rect x="1" y="1" width="62" height="99" rx="7" fill="url(#mc-period-labels)" />
+          <path d="M7 59 H57" className="stroke-fig-generic" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M72 41 H351 M72 82 H351" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <g className="stroke-foreground/80" strokeWidth="2">
+            <path d="M87 47 V29 m-4 6 4 -6 4 6 M102 47 V29 m-4 6 4 -6 4 6 M132 47 V29 m-4 6 4 -6 4 6 M147 47 V29 m-4 6 4 -6 4 6 M177 47 V29 m-4 6 4 -6 4 6 M192 47 V29 m-4 6 4 -6 4 6 M222 47 V29 m-4 6 4 -6 4 6 M237 47 V29 m-4 6 4 -6 4 6 M267 47 V29 m-4 6 4 -6 4 6 M282 47 V29 m-4 6 4 -6 4 6 M312 47 V29 m-4 6 4 -6 4 6 M327 47 V29 m-4 6 4 -6 4 6" vectorEffect="non-scaling-stroke" />
+            <path d="M94.5 88 V70 m-4 6 4 -6 4 6 M139.5 88 V70 m-4 6 4 -6 4 6 M184.5 88 V70 m-4 6 4 -6 4 6 M229.5 88 V70 m-4 6 4 -6 4 6 M274.5 88 V70 m-4 6 4 -6 4 6 M319.5 88 V70 m-4 6 4 -6 4 6" vectorEffect="non-scaling-stroke" />
+          </g>
+        </g>
+        <g data-fig-focus="coincident-edges-every-30ns">
+          <g className="fig-fx" aria-hidden="true">
+            <path d="M117 11 V91 M162 11 V91 M207 11 V91 M252 11 V91 M297 11 V91 M342 11 V91" stroke="url(#mc-period-light)" strokeWidth="14" strokeLinecap="round" fill="none" opacity="0.55" />
+            <g className="fig-fx-blur fig-glow-soft" filter="url(#mc-period-blur)">
+              <path d="M117 11 V91 M162 11 V91 M207 11 V91 M252 11 V91 M297 11 V91 M342 11 V91" className="stroke-tier-current" strokeWidth="6" fill="none" />
+            </g>
+          </g>
+          <g fill="none" className="stroke-tier-current" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M117 19 V25 M162 19 V25 M207 19 V25 M252 19 V25 M297 19 V25 M342 19 V25 M117 51 V66 M162 51 V66 M207 51 V66 M252 51 V66 M297 51 V66 M342 51 V66 M117 92 V97 M162 92 V97 M207 92 V97 M252 92 V97 M297 92 V97 M342 92 V97" strokeWidth="2" strokeDasharray="0.5 4" />
+            <path d="M117 47 V29 m-4 6 4 -6 4 6 M162 47 V29 m-4 6 4 -6 4 6 M207 47 V29 m-4 6 4 -6 4 6 M252 47 V29 m-4 6 4 -6 4 6 M297 47 V29 m-4 6 4 -6 4 6 M342 47 V29 m-4 6 4 -6 4 6 M117 88 V70 m-4 6 4 -6 4 6 M162 88 V70 m-4 6 4 -6 4 6 M207 88 V70 m-4 6 4 -6 4 6 M252 88 V70 m-4 6 4 -6 4 6 M297 88 V70 m-4 6 4 -6 4 6 M342 88 V70 m-4 6 4 -6 4 6" strokeWidth="2.75" vectorEffect="non-scaling-stroke" />
+          </g>
+          <g className="fill-tier-current">
+            <circle cx="117" cy="11" r="4.5" className="fig-solid" />
+            <circle cx="162" cy="11" r="4.5" className="fig-solid" />
+            <circle cx="207" cy="11" r="4.5" className="fig-solid" />
+            <circle cx="252" cy="11" r="4.5" className="fig-solid" />
+            <circle cx="297" cy="11" r="4.5" className="fig-solid" />
+            <circle cx="342" cy="11" r="4.5" className="fig-solid" />
+          </g>
+          <g className="fig-fx" fill="none" stroke="url(#mc-period-rim)" strokeWidth="1" aria-hidden="true">
+            <circle cx="117" cy="11" r="3.6" /><circle cx="162" cy="11" r="3.6" /><circle cx="207" cy="11" r="3.6" />
+            <circle cx="252" cy="11" r="3.6" /><circle cx="297" cy="11" r="3.6" /><circle cx="342" cy="11" r="3.6" />
+          </g>
+        </g>
+        <g className="font-mono font-semibold">
+          <text x="32" y="41" dy="0.35em">{"src_clk"}</text>
+          <text x="32" y="82" dy="0.35em">{"dst_clk"}</text>
+        </g>
+        <g fontWeight="600">
+          <text x="117" y="112" dy="0.35em">{"30"}</text>
+          <text x="162" y="112" dy="0.35em">{"60"}</text>
+          <text x="207" y="112" dy="0.35em">{"90"}</text>
+          <text x="252" y="112" dy="0.35em">{"120"}</text>
+          <text x="297" y="112" dy="0.35em">{"150"}</text>
+          <text x="342" y="112" dy="0.35em">{"180"}</text>
+          <text x="72" y="112" dy="0.35em">{"0"}</text>
+          <text x="32" y="112" dy="0.35em">{"ns"}</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-[13px] text-sm text-muted-foreground">x-axis: simulation time, 0 to 180 ns. The dots and dotted lines mark the coincident edges, one every 30 ns. Only an attempt that starts on one of these edges can see `|->` or `##0` pick a different `dst_clk` tick from `|=>` or `##1`, so a wrong operator fails periodically, and moves when a clock period changes.</figcaption>
 </figure>
 
 Choose from what the hardware does. A receiving flop that rises in the same time slot as the launching flop reads the *old* value, because the launching flop updates in the NBA region after every flop has read its inputs ([F3C](/curriculum/T1_Foundational/F3C_Delta_Cycles_and_Race_Conditions/index)). So the first receiving tick that can see a value launched at a source tick is **strictly later**: use `|=>` or `##1`. Use `|->` or `##0` only when you mean "on this very tick if the other clock ticks now".
@@ -361,39 +393,82 @@ Trace these examples from §16.13.3, where `c` and `d` are clocks and `v` to `z`
 | `@(c) v \|=> (w ##1 @(d) x) and (y ##1 z)` | `v`, `w`, `y`, `z` | `x` | `c` distributes into both operands of `and` |
 | `@(d) @(c) x` | `x` | nothing | the later clocking event overrides the earlier |
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 134" role="img" aria-label="The expression @(c) w ##1 (x ##1 @(d) y) |=> z with each operand boxed. Under w, x and z is the letter c; under y is the letter d. Above, a solid bar for clock c runs from @(c) across w and x to @(d); a dashed bar for clock d runs from @(d) to the closing parenthesis, where a thick stop ends it; then a solid bar for c continues across |=> to z." style={{ width: "100%", maxWidth: 560 }}>
-  <text x="40.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">{"@(c)"}</text>
-  <rect x="63.0" y="62.0" width="18.0" height="22.0" rx="3" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="72.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fontWeight="600" fill="currentColor">{"w"}</text>
-  <text x="72.0" y="102.0" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">{"c"}</text>
-  <text x="98.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">{"##1"}</text>
-  <text x="122.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">{"("}</text>
-  <rect x="129.0" y="62.0" width="18.0" height="22.0" rx="3" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="138.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fontWeight="600" fill="currentColor">{"x"}</text>
-  <text x="138.0" y="102.0" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">{"c"}</text>
-  <text x="164.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">{"##1"}</text>
-  <text x="200.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">{"@(d)"}</text>
-  <rect x="223.0" y="62.0" width="18.0" height="22.0" rx="3" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="232.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fontWeight="600" fill="currentColor">{"y"}</text>
-  <text x="232.0" y="102.0" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">{"d"}</text>
-  <text x="252.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">{")"}</text>
-  <text x="282.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">{"|=>"}</text>
-  <rect x="309.0" y="62.0" width="18.0" height="22.0" rx="3" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="318.0" y="78.0" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fontWeight="600" fill="currentColor">{"z"}</text>
-  <text x="318.0" y="102.0" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">{"c"}</text>
-  <line x1="56.0" y1="42.0" x2="182.0" y2="42.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M176,38 L183,42 L176,46" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="119.0" y="34.0" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">{"c"}</text>
-  <line x1="216.0" y1="42.0" x2="250.0" y2="42.0" stroke="currentColor" strokeWidth="2" strokeDasharray="5 3"/>
-  <line x1="252.0" y1="30.0" x2="252.0" y2="52.0" stroke="currentColor" strokeWidth="3.5"/>
-  <text x="232.0" y="34.0" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">{"d"}</text>
-  <line x1="262.0" y1="42.0" x2="338.0" y2="42.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M332,38 L339,42 L332,46" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="300.0" y="34.0" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">{"c"}</text>
-  <text x="4.0" y="126.0" textAnchor="start" fontSize="10" fill="currentColor">{"solid bar: c governs; dashed bar: d; thick stop: ) ends d"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">The second row of the table drawn out. `c` flows left to right and into the parentheses, so it governs `w` and `x`. `@(d)` takes over for `y`, but the closing parenthesis stops it, so `z`, after `|=>`, is back on `c` (§16.13.3).</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 134" role="img" aria-label="The expression @(c) w ##1 (x ##1 @(d) y) |=> z with each operand boxed. Under w, x and z is the letter c; under y is the letter d. Above, a solid bar for clock c runs from @(c) across w and x to @(d); a dashed bar for clock d runs from @(d) to the closing parenthesis, where a thick stop ends it; then a solid bar for c continues across |=> to z." preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="13" className="block w-full text-foreground [--label:13px] max-[359px]:[--label:11.25px] min-[480px]:[--label:16px] sm:[--label:19px] [&_text]:origin-center [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(97px, calc(37.2222cqw - 30px), 170px)", "--aspect": "calc(360 / 134 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(var(--label) * 134px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-flow-body" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-flow-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+          <filter id="mc-flow-shadow" x="-10%" y="-50%" width="120%" height="210%"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="mc-flow-glow" filterUnits="userSpaceOnUse" x="244" y="0" width="48" height="86"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <g className="fig-fx fig-fx-blur" filter="url(#mc-flow-shadow)" aria-hidden="true">
+          <rect x="54" y="61" width="22" height="38" rx="5" className="fig-shadow" />
+          <rect x="129" y="61" width="22" height="38" rx="5" className="fig-shadow" />
+          <rect x="233" y="61" width="22" height="38" rx="5" className="fig-shadow" />
+          <rect x="327" y="61" width="22" height="38" rx="5" className="fig-shadow" />
+        </g>
+        <g className="fill-card stroke-fig-generic" strokeWidth="1.5">
+          <rect x="53" y="58" width="24" height="38" rx="5" vectorEffect="non-scaling-stroke" />
+          <rect x="128" y="58" width="24" height="38" rx="5" vectorEffect="non-scaling-stroke" />
+          <rect x="232" y="58" width="24" height="38" rx="5" vectorEffect="non-scaling-stroke" />
+          <rect x="326" y="58" width="24" height="38" rx="5" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="fig-fx" fill="url(#mc-flow-body)" stroke="url(#mc-flow-rim)" aria-hidden="true">
+          <rect x="54" y="59.5" width="22" height="35" rx="4" vectorEffect="non-scaling-stroke" />
+          <rect x="129" y="59.5" width="22" height="35" rx="4" vectorEffect="non-scaling-stroke" />
+          <rect x="233" y="59.5" width="22" height="35" rx="4" vectorEffect="non-scaling-stroke" />
+          <rect x="327" y="59.5" width="22" height="35" rx="4" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g data-fig-focus="closing-parenthesis-stops-d">
+          <rect x="260" y="27" width="16" height="69" rx="8" className="fig-fx fill-tier-current" fillOpacity="0.1" />
+          <g className="fig-fx fig-fx-blur fig-glow" filter="url(#mc-flow-glow)" aria-hidden="true">
+            <rect x="264" y="20" width="8" height="34" rx="4" className="fill-tier-current" fillOpacity="0.65" />
+          </g>
+          <path d="M268 21 V52" className="stroke-tier-current" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="font-mono [font-variant-ligatures:none]">
+          <text x="27" y="77" dy="0.35em">{"@(c)"}</text>
+          <text x="65" y="77" dy="0.35em" fontWeight="700">{"w"}</text>
+          <text x="65" y="116" dy="0.35em" fontWeight="600">{"c"}</text>
+          <text x="96" y="77" dy="0.35em">{"##1"}</text>
+          <text x="119" y="77" dy="0.35em">{"("}</text>
+          <text x="140" y="77" dy="0.35em" fontWeight="700">{"x"}</text>
+          <text x="140" y="116" dy="0.35em" fontWeight="600">{"c"}</text>
+          <text x="171" y="77" dy="0.35em">{"##1"}</text>
+          <text x="208" y="77" dy="0.35em">{"@(d)"}</text>
+          <text x="244" y="77" dy="0.35em" fontWeight="700">{"y"}</text>
+          <text x="244" y="116" dy="0.35em" fontWeight="600">{"d"}</text>
+          <text x="268" y="77" dy="0.35em" fontWeight="700">{")"}</text>
+          <text x="301" y="77" dy="0.35em">{"|=>"}</text>
+          <text x="338" y="77" dy="0.35em" fontWeight="700">{"z"}</text>
+          <text x="338" y="116" dy="0.35em" fontWeight="600">{"c"}</text>
+        </g>
+        <g fill="none" className="stroke-foreground" strokeWidth="2.5" strokeLinejoin="round">
+          <path d="M27 37 H199 M279 37 H348" className="fig-fx fig-trace" strokeWidth="7" vectorEffect="non-scaling-stroke" />
+          <path d="M27 37 H199 M193 31 L199 37 L193 43 M279 37 H348 M342 31 L348 37 L342 43" vectorEffect="non-scaling-stroke" />
+          <path d="M208 37 H266" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g className="font-mono" fontWeight="700">
+          <text x="113" y="13" dy="0.35em">{"c"}</text>
+          <text x="237" y="13" dy="0.35em">{"d"}</text>
+          <text x="313" y="13" dy="0.35em">{"c"}</text>
+        </g>
+      </svg>
+    </div>
+    <div className="fig-legend justify-center text-[11.75px] leading-4 min-[480px]:text-[14px] sm:text-[16px] sm:leading-5 max-sm:!px-2 max-sm:!py-1.5" data-fig-key>
+      <span className="fig-chip max-sm:!gap-1 max-sm:!px-1">
+        <svg aria-hidden="true" width="34" height="14" viewBox="0 0 34 14" className="flex-none" fill="none">
+          <path d="M0 7 H11 M8 4 L11 7 L8 10" className="stroke-foreground" strokeWidth="2" />
+          <path d="M15 7 H31" className="stroke-foreground" strokeWidth="2" strokeDasharray="6 4" />
+          <path d="M32 1 V13" className="stroke-tier-current" strokeWidth="4" />
+        </svg>
+        <span>{"solid bar: c governs; dashed bar: d; thick stop: ) ends d"}</span>
+      </span>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-[13px] text-sm text-muted-foreground">The second row of the table drawn out. `c` flows left to right and into the parentheses, so it governs `w` and `x`. `@(d)` takes over for `y`, but the closing parenthesis stops it, so `z`, after `|=>`, is back on `c` (§16.13.3).</figcaption>
 </figure>
 
 Clock flow also makes two rewrites exact: `@(c) x ##1 y |=> @(d) z` means the same as `@(c) x |=> y |=> @(d) z`, and `@(c) x ##0 y |=> @(d) z` means the same as `@(c) x |-> y |=> @(d) z` (§16.13.3).
@@ -429,62 +504,77 @@ a_pulse_crosses: assert property (
 | 75, 90 ns | window ticks 2 and 3: `dst_pulse` held at 0 | still open | (already ended) |
 | 105 ns | window tick 4: `dst_pulse` sampled 0 | **fails**: a false alarm | (already ended) |
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 254" role="img" aria-label="Timeline from 45 to 110 nanoseconds. An attempt starts at the src_clk tick at 50 nanoseconds; its window is the dst_clk ticks at 60, 75, 90 and 105. dst_rst_n is low from 62 to 100 nanoseconds and dst_pulse stays 0. Marker 1 at 62 nanoseconds: the attempt is disabled when the condition is not src_rst_n or not dst_rst_n. Marker 2 at 105 nanoseconds: the attempt fails when the condition names only src_rst_n." style={{ width: "100%", maxWidth: 560 }}>
-  <rect x="92.0" y="8.0" width="220.0" height="18.0" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="150.0" y="21.0" textAnchor="start" fontSize="10" fill="currentColor">{"attempt started at 50 ns"}</text>
-  <text x="4.0" y="60.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_clk"}</text>
-  <line x1="68.0" y1="56.0" x2="342.0" y2="56.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="92.0" y1="46.0" x2="92.0" y2="62.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M88.0,50 L92.0,44 L96.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="132.0" y1="46.0" x2="132.0" y2="62.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M128.0,50 L132.0,44 L136.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="172.0" y1="46.0" x2="172.0" y2="62.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M168.0,50 L172.0,44 L176.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="212.0" y1="46.0" x2="212.0" y2="62.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M208.0,50 L212.0,44 L216.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="252.0" y1="46.0" x2="252.0" y2="62.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M248.0,50 L252.0,44 L256.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="292.0" y1="46.0" x2="292.0" y2="62.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M288.0,50 L292.0,44 L296.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="332.0" y1="46.0" x2="332.0" y2="62.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M328.0,50 L332.0,44 L336.0,50" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="88.0" y="72.0" textAnchor="end" fontSize="10" fill="currentColor" fillOpacity="0.85">{"50"}</text>
-  <text x="4.0" y="104.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_clk"}</text>
-  <line x1="68.0" y1="100.0" x2="342.0" y2="100.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="72.0" y1="90.0" x2="72.0" y2="106.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M68.0,94 L72.0,88 L76.0,94" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="132.0" y1="90.0" x2="132.0" y2="106.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M128.0,94 L132.0,88 L136.0,94" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="192.0" y1="90.0" x2="192.0" y2="106.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M188.0,94 L192.0,88 L196.0,94" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="252.0" y1="90.0" x2="252.0" y2="106.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M248.0,94 L252.0,88 L256.0,94" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="312.0" y1="90.0" x2="312.0" y2="106.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M308.0,94 L312.0,88 L316.0,94" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="128.0" y="116.0" textAnchor="end" fontSize="10" fill="currentColor" fillOpacity="0.85">{"60"}</text>
-  <text x="188.0" y="116.0" textAnchor="end" fontSize="10" fill="currentColor" fillOpacity="0.85">{"75"}</text>
-  <text x="248.0" y="116.0" textAnchor="end" fontSize="10" fill="currentColor" fillOpacity="0.85">{"90"}</text>
-  <text x="308.0" y="116.0" textAnchor="end" fontSize="10" fill="currentColor" fillOpacity="0.85">{"105"}</text>
-  <text x="4.0" y="152.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_rst_n"}</text>
-  <path d="M72.0,134 H140.0 V152 H292.0 V134 H340.0 V134" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="4.0" y="188.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_pulse"}</text>
-  <path d="M72.0,184 H340.0" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="200.0" y="178.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"held at 0"}</text>
-  <line x1="140.0" y1="28.0" x2="140.0" y2="194.0" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 3"/>
-  <circle cx="140.0" cy="203.0" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="140.0" y="207.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"1"}</text>
-  <line x1="312.0" y1="28.0" x2="312.0" y2="194.0" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 3"/>
-  <circle cx="312.0" cy="203.0" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="312.0" y="207.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"2"}</text>
-  <circle cx="10.0" cy="224.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="10.0" y="228.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"1"}</text>
-  <text x="22.0" y="228.0" textAnchor="start" fontSize="10" fill="currentColor">{"62 ns: disabled, when both resets are listed"}</text>
-  <circle cx="10.0" cy="242.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="10.0" y="246.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"2"}</text>
-  <text x="22.0" y="246.0" textAnchor="start" fontSize="10" fill="currentColor">{"105 ns: fails, when only !src_rst_n is listed"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">x-axis: simulation time in ns. The traced table above, drawn on one timeline. The shaded bar is the attempt; the reset falls between ticks, so a condition that names `dst_rst_n` ends the attempt at once (marker 1), while one that does not lets it run to the last window tick and fail (marker 2).</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 254" role="img" aria-label="Timeline from 45 to 110 nanoseconds. An attempt starts at the src_clk tick at 50 nanoseconds; its window is the dst_clk ticks at 60, 75, 90 and 105. dst_rst_n is low from 62 to 100 nanoseconds and dst_pulse stays 0. Marker 1 at 62 nanoseconds: the attempt is disabled when the condition is not src_rst_n or not dst_rst_n. Marker 2 at 105 nanoseconds: the attempt fails when the condition names only src_rst_n." preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="13" className="block w-full text-foreground tabular-nums [--label:12.25px] max-[359px]:[--label:11.25px] min-[480px]:[--label:16px] [&_text]:origin-center [&_circle]:origin-center [&_text]:[transform-box:fill-box] [&_circle]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))] [&_circle]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(179px, calc(70.5556cqw - 58.65px), 324px)", "--aspect": "calc(360 / 254 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(var(--label) * 254px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-reset-signals" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-reset-level" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+          <linearGradient id="mc-attempt-body" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-attempt-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+          <filter id="mc-attempt-shadow" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="2.5" /></filter>
+          <filter id="mc-reset-glow" filterUnits="userSpaceOnUse" x="139" y="139" width="40" height="60"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <rect x="1" y="1" width="358" height="252" rx="7" className="fig-well" />
+        <g className="fig-fx">
+          <rect x="1" y="40" width="82" height="186" rx="6" fill="url(#mc-reset-signals)" />
+          <path d="M7 86 H77 M7 136 H77 M7 188 H77" className="stroke-fig-generic" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
+          <rect x="111" y="9" width="220" height="32" rx="5" className="fig-shadow fig-fx-blur" filter="url(#mc-attempt-shadow)" />
+        </g>
+        <rect x="111" y="6" width="220" height="32" rx="5" className="fill-card stroke-fig-cyan" strokeWidth="1.75" vectorEffect="non-scaling-stroke" />
+        <rect x="112" y="7.5" width="218" height="29" rx="4" fill="url(#mc-attempt-body)" stroke="url(#mc-attempt-rim)" className="fig-fx" vectorEffect="non-scaling-stroke" />
+        <text x="221" y="22" dy="0.35em" className="fill-fig-cyan-text" fontWeight="600">{"attempt started at 50 ns"}</text>
+        <g fill="none" strokeDasharray="4 3" strokeWidth="1.75">
+          <path d="M159 38 V155 M159 181 V221" className="stroke-fig-generic" vectorEffect="non-scaling-stroke" />
+          <path d="M331 38 V94 M331 146 V221" className="stroke-fig-rose" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeLinejoin="round" strokeLinecap="round">
+          <path d="M88 62 H354 M88 110 H354" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path d="M111 72 V51 m-4 7 4 -7 4 7 M151 72 V51 m-4 7 4 -7 4 7 M191 72 V51 m-4 7 4 -7 4 7 M231 72 V51 m-4 7 4 -7 4 7 M271 72 V51 m-4 7 4 -7 4 7 M311 72 V51 m-4 7 4 -7 4 7 M351 72 V51 m-4 7 4 -7 4 7" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <path d="M91 120 V99 m-4 7 4 -7 4 7 M151 120 V99 m-4 7 4 -7 4 7 M211 120 V99 m-4 7 4 -7 4 7 M271 120 V99 m-4 7 4 -7 4 7 M331 120 V99 m-4 7 4 -7 4 7" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        </g>
+        <text x="42" y="62" dy="0.35em" className="font-mono font-semibold">{"src_clk"}</text>
+        <text x="111" y="85" dy="0.35em" fontWeight="500">{"50"}</text>
+        <text x="42" y="110" dy="0.35em" className="font-mono font-semibold">{"dst_clk"}</text>
+        <g fontWeight="500">
+          <text x="148" y="134" dy="0.35em">{"60"}</text>
+          <text x="211" y="134" dy="0.35em">{"75"}</text>
+          <text x="271" y="134" dy="0.35em">{"90"}</text>
+          <text x="331" y="134" dy="0.35em">{"105"}</text>
+        </g>
+        <text x="42" y="168" dy="0.35em" className="font-mono font-semibold">{"dst_rst_n"}</text>
+        <g className="fig-fx" strokeWidth="6">
+          <rect x="91" y="155" width="68" height="26" fill="url(#mc-reset-level)" />
+          <rect x="311" y="155" width="40" height="26" fill="url(#mc-reset-level)" />
+          <path d="M91 155 H159 M311 181 V155 H351" className="fig-trace fig-trace-flat stroke-fig-cyan" vectorEffect="non-scaling-stroke" />
+          <path d="M159 155 V181 H311 M91 212 H351" className="fig-trace fig-trace-flat stroke-fig-slate" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" strokeWidth="2.5">
+          <path d="M91 155 H159 M311 181 V155 H351" className="stroke-fig-cyan" vectorEffect="non-scaling-stroke" />
+          <path d="M159 181 H311 M91 212 H351" className="stroke-fig-slate" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g data-fig-focus="dst-rst-n-falls-at-62ns">
+          <g className="fig-fx fig-fx-blur fig-glow" filter="url(#mc-reset-glow)" aria-hidden="true">
+            <path d="M159 155 V181" className="stroke-fig-slate" strokeWidth="8" strokeOpacity="0.6" />
+          </g>
+          <path d="M159 155 V181" className="stroke-fig-slate" strokeWidth="3.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <circle cx="159" cy="181" r="5" className="fig-solid fill-fig-slate" />
+        </g>
+        <text x="42" y="207" dy="0.35em" className="font-mono font-semibold">{"dst_pulse"}</text>
+        <text x="235" y="203" dy="0.35em" className="fill-fig-slate-text" fontWeight="500">{"held at 0"}</text>
+        <circle cx="159" cy="235" r="14" className="fill-card stroke-fig-generic" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <text x="159" y="235" dy="0.35em" fontWeight="700">{"1"}</text>
+        <circle cx="331" cy="235" r="14" className="fill-card stroke-fig-rose" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <text x="331" y="235" dy="0.35em" fontWeight="700" className="fill-fig-rose-text">{"2"}</text>
+      </svg>
+    </div>
+    <div className="fig-legend text-xs leading-[18px] min-[480px]:text-[16px] sm:leading-5 max-sm:!gap-1 max-sm:!py-2" data-fig-key style={{ display: "grid", justifyItems: "start" }}>
+      <span className="fig-chip max-sm:!py-0"><strong className="flex size-[18px] sm:size-5 shrink-0 items-center justify-center rounded-full border border-fig-generic">{"1"}</strong><span>{"62 ns: disabled, when both resets are listed"}</span></span>
+      <span className="fig-chip max-sm:!py-0"><strong className="flex size-[18px] sm:size-5 shrink-0 items-center justify-center rounded-full border border-fig-rose text-fig-rose-text">{"2"}</strong><span>{"105 ns: fails, when only !src_rst_n is listed"}</span></span>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-[13px] text-sm text-muted-foreground">x-axis: simulation time in ns. The traced table above, drawn on one timeline. The shaded bar is the attempt; the reset falls between ticks, so a condition that names `dst_rst_n` ends the attempt at once (marker 1), while one that does not lets it run to the last window tick and fail (marker 2).</figcaption>
 </figure>
 
 The left column reports a lost pulse that the test itself caused by resetting one side. The right column stays silent, which is what a reset is for.
@@ -586,46 +676,65 @@ Sometimes you only need to know *that* a sequence on another clock has finished.
 <details>
 <summary>Check your prediction: how long each status lasts</summary>
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 192" role="img" aria-label="Timeline from 35 to 80 nanoseconds. src_clk ticks every 10 nanoseconds; dst_clk ticks at 45, 60 and 75. s_burst_done reaches its end point at the src_clk tick at 50. The triggered status is true only during the 50 nanosecond time step, where no dst_clk tick occurs. The matched status is held from 50 nanoseconds until the dst_clk tick at 60, which sees it; the dst_clk ticks at 45 and 75 do not." style={{ width: "100%", maxWidth: 560 }}>
-  <text x="4.0" y="40.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_clk"}</text>
-  <line x1="68.0" y1="36.0" x2="342.0" y2="36.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="101.0" y1="26.0" x2="101.0" y2="42.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M97.0,30 L101.0,24 L105.0,30" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="101.0" y="16.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"40"}</text>
-  <line x1="159.0" y1="26.0" x2="159.0" y2="42.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M155.0,30 L159.0,24 L163.0,30" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="159.0" y="16.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"50"}</text>
-  <line x1="217.0" y1="26.0" x2="217.0" y2="42.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M213.0,30 L217.0,24 L221.0,30" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="217.0" y="16.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"60"}</text>
-  <line x1="275.0" y1="26.0" x2="275.0" y2="42.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M271.0,30 L275.0,24 L279.0,30" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="275.0" y="16.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"70"}</text>
-  <line x1="333.0" y1="26.0" x2="333.0" y2="42.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M329.0,30 L333.0,24 L337.0,30" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="333.0" y="16.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"80"}</text>
-  <text x="4.0" y="80.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{".triggered"}</text>
-  <rect x="157.0" y="70.0" width="4.0" height="12.0" fill="currentColor" fillOpacity="0.8"/>
-  <text x="169.0" y="80.0" textAnchor="start" fontSize="10" fill="currentColor">{"true only in the 50 ns time step"}</text>
-  <text x="4.0" y="120.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{".matched"}</text>
-  <rect x="159.0" y="110.0" width="58.0" height="12.0" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="225.0" y="120.0" textAnchor="start" fontSize="10" fill="currentColor">{"held to dst_clk 60"}</text>
-  <text x="4.0" y="170.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_clk"}</text>
-  <line x1="68.0" y1="166.0" x2="342.0" y2="166.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="130.0" y1="156.0" x2="130.0" y2="172.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M126.0,160 L130.0,154 L134.0,160" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="130.0" y="184.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"45"}</text>
-  <line x1="217.0" y1="156.0" x2="217.0" y2="172.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M213.0,160 L217.0,154 L221.0,160" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="217.0" y="184.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"60"}</text>
-  <line x1="304.0" y1="156.0" x2="304.0" y2="172.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M300.0,160 L304.0,154 L308.0,160" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="304.0" y="184.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"75"}</text>
-  <line x1="217.0" y1="152.0" x2="217.0" y2="128.0" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3"/>
-  <circle cx="217.0" cy="128.0" r="3.5" fill="currentColor"/>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">x-axis: simulation time in ns. `s_burst_done` ends at the 50 ns `src_clk` tick. `.triggered` lasts only for that time step, and no `dst_clk` tick falls in it. `.matched` holds the end point until the Observed region after the first `dst_clk` tick after the match, 60 ns, so exactly that one destination tick sees it (§16.13.6).</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage max-[359px]:!px-0" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 192" role="img" aria-label="Timeline from 35 to 80 nanoseconds. src_clk ticks every 10 nanoseconds; dst_clk ticks at 45, 60 and 75. s_burst_done reaches its end point at the src_clk tick at 50. The triggered status is true only during the 50 nanosecond time step, where no dst_clk tick occurs. The matched status is held from 50 nanoseconds until the dst_clk tick at 60, which sees it; the dst_clk ticks at 45 and 75 do not." preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="13" className="block w-full text-foreground tabular-nums [--label:12px] max-[389px]:[--label:11.25px] min-[450px]:[--label:14px] min-[525px]:[--label:16px] [&_text]:origin-center [&_circle]:origin-center [&_text]:[transform-box:fill-box] [&_circle]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))] [&_circle]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(158px, calc(53.3333cqw + 3.73px), 306.67px)", "--aspect": "calc(360 / 192 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(var(--label) * 192px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-status-labels" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-held-body" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-held-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+          <filter id="mc-held-blur" filterUnits="userSpaceOnUse" x="145" y="87" width="104" height="95"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <rect x="1" y="1" width="358" height="190" rx="7" className="fig-well" />
+        <g className="fig-fx" aria-hidden="true">
+          <rect x="1" y="15" width="82" height="165" rx="6" fill="url(#mc-status-labels)" />
+          <path d="M7 55 H77 M7 95 H77 M7 137 H77" className="stroke-fig-generic" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M87 35 H350 M87 161 H350" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path d="M112 42 V24 m-4 6 4 -6 4 6 M168 42 V24 m-4 6 4 -6 4 6 M224 42 V24 m-4 6 4 -6 4 6 M280 42 V24 m-4 6 4 -6 4 6 M336 42 V24 m-4 6 4 -6 4 6" className="stroke-foreground/80" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <path d="M140 168 V150 m-4 6 4 -6 4 6 M308 168 V150 m-4 6 4 -6 4 6" className="stroke-foreground/80" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <path d="M168 46 V64" className="stroke-fig-generic max-[389px]:hidden" strokeWidth="1.5" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+          <path d="M168 86 V103" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+        </g>
+        <text x="42" y="35" dy="0.35em" className="font-mono font-semibold">{"src_clk"}</text>
+        <g fontWeight="500">
+          <text x="112" y="13" dy="0.35em">{"40"}</text>
+          <text x="168" y="13" dy="0.35em" fontWeight="700">{"50"}</text>
+          <text x="224" y="13" dy="0.35em">{"60"}</text>
+          <text x="280" y="13" dy="0.35em">{"70"}</text>
+          <text x="336" y="13" dy="0.35em">{"80"}</text>
+        </g>
+        <text x="42" y="75" dy="0.35em" className="font-mono font-semibold max-[359px]:tracking-[-0.065em]">{".triggered"}</text>
+        <path d="M168 67 V83" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="9" vectorEffect="non-scaling-stroke" />
+        <path d="M168 67 V83" className="stroke-fig-cyan" strokeWidth="4" vectorEffect="non-scaling-stroke" />
+        <g className="max-[389px]:[transform:translate(-52px,-20px)]">
+          <text x="178" y="75" dy="0.35em" textAnchor="start" style={{ transformOrigin: "left center" }}>{"true only in the 50 ns time step"}</text>
+        </g>
+        <g data-fig-focus="matched-held-to-dst-clk-60">
+          <g className="fig-fx fig-fx-blur" filter="url(#mc-held-blur)" aria-hidden="true">
+            <rect x="168" y="113" width="56" height="18" rx="3" className="fig-shadow" />
+            <path d="M224 133 V165" className="fig-glow stroke-fig-cyan" strokeWidth="7" strokeOpacity="0.5" />
+          </g>
+          <rect x="168" y="106" width="56" height="18" rx="3" className="fill-card stroke-fig-cyan" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          <rect x="169.5" y="108" width="53" height="14" rx="2" className="fig-fx" fill="url(#mc-held-body)" stroke="url(#mc-held-rim)" vectorEffect="non-scaling-stroke" />
+          <path d="M224 136 V147" className="stroke-fig-cyan" strokeWidth="2" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+          <circle cx="224" cy="132" r="4.5" className="fig-solid fill-fig-cyan-text" />
+          <path d="M224 168 V150 m-4 6 4 -6 4 6" fill="none" className="stroke-fig-cyan" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <text x="42" y="115" dy="0.35em" className="font-mono font-bold">{".matched"}</text>
+          <text x="235" y="115" dy="0.35em" textAnchor="start" style={{ transformOrigin: "left center" }} fontWeight="600">{"held to dst_clk 60"}</text>
+        </g>
+        <text x="42" y="161" dy="0.35em" className="font-mono font-semibold">{"dst_clk"}</text>
+        <g fontWeight="500">
+          <text x="140" y="180" dy="0.35em">{"45"}</text>
+          <text x="224" y="180" dy="0.35em" className="fill-fig-cyan-text" fontWeight="700">{"60"}</text>
+          <text x="308" y="180" dy="0.35em">{"75"}</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-[13px] text-sm text-muted-foreground">x-axis: simulation time in ns. `s_burst_done` ends at the 50 ns `src_clk` tick. `.triggered` lasts only for that time step, and no `dst_clk` tick falls in it. `.matched` holds the end point until the Observed region after the first `dst_clk` tick after the match, 60 ns, so exactly that one destination tick sees it (§16.13.6).</figcaption>
 </figure>
 
 Only the 60 ns tick sees `.matched` true: the 45 ns tick comes before the end point and the 75 ns tick after the status is cleared. No `dst_clk` tick sees `.triggered`, because no `dst_clk` tick falls in the 50 ns time step.
@@ -859,101 +968,104 @@ SUMMARY delivered=1 lost=2 spacing_errors=1
 | 105 to 150 | dst | `dst_sync` never sees the short 0, so `dst_pulse` stays 0 | 1 | 111 | 0 |
 | 150 | dst | both windows close: two `PULSE_LOST` failures | 1 | 111 | 0 |
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 294" role="img" aria-label="Waveform of the failing run from 40 to 160 nanoseconds. src_clk ticks every 10 nanoseconds and dst_clk every 15. src_pulse is sampled 1 at 50, 90 and 100. src_tgl rises after 50, falls after 90 and rises again after 100. dst_sync goes 000, 001 after 60, 011 after 75, 111 after 90 and stays 111. dst_pulse is high from 75 to 90. Marker 1 at 90 on dst_clk: dst_pulse sampled 1 and the 50 nanosecond attempt passes. Marker 2 at 100 on src_clk: SPACING. Marker 3 at 150 on dst_clk: both windows, the dst_clk ticks 105 to 150, close and PULSE_LOST is reported twice." style={{ width: "100%", maxWidth: 560 }}>
-  <circle cx="182.0" cy="12.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="182.0" y="16.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"1"}</text>
-  <circle cx="204.0" cy="12.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="204.0" y="16.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"2"}</text>
-  <circle cx="314.0" cy="12.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="314.0" y="16.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"3"}</text>
-  <text x="4.0" y="52.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_clk"}</text>
-  <line x1="68.0" y1="48.0" x2="342.0" y2="48.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="72.0" y1="38.0" x2="72.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M68.0,42 L72.0,36 L76.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="94.0" y1="38.0" x2="94.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M90.0,42 L94.0,36 L98.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="116.0" y1="38.0" x2="116.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M112.0,42 L116.0,36 L120.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="138.0" y1="38.0" x2="138.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M134.0,42 L138.0,36 L142.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="160.0" y1="38.0" x2="160.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M156.0,42 L160.0,36 L164.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="182.0" y1="38.0" x2="182.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M178.0,42 L182.0,36 L186.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="204.0" y1="38.0" x2="204.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M200.0,42 L204.0,36 L208.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="226.0" y1="38.0" x2="226.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M222.0,42 L226.0,36 L230.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="248.0" y1="38.0" x2="248.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M244.0,42 L248.0,36 L252.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="270.0" y1="38.0" x2="270.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M266.0,42 L270.0,36 L274.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="292.0" y1="38.0" x2="292.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M288.0,42 L292.0,36 L296.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="314.0" y1="38.0" x2="314.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M310.0,42 L314.0,36 L318.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="336.0" y1="38.0" x2="336.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M332.0,42 L336.0,36 L340.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="94.0" y="30.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"50"}</text>
-  <text x="182.0" y="30.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"90"}</text>
-  <text x="204.0" y="30.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"100"}</text>
-  <text x="4.0" y="80.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_pulse"}</text>
-  <path d="M72.0,80 H74.2 V66 H96.2 V80 H162.2 V66 H206.2 V80 H338.2 V80" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="4.0" y="112.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_tgl"}</text>
-  <path d="M72.0,112 H96.2 V98 H184.2 V112 H206.2 V98 H338.2 V98" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <path d="M117.0,128 V133 H182.0 V128" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="149.5" y="124.0" textAnchor="middle" fontSize="10" fill="currentColor">{"50 ns attempt"}</text>
-  <path d="M216.0,128 V133 H313.0 V128" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="264.5" y="124.0" textAnchor="middle" fontSize="10" fill="currentColor">{"90, 100 ns attempts"}</text>
-  <text x="4.0" y="160.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_clk"}</text>
-  <line x1="68.0" y1="156.0" x2="342.0" y2="156.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="83.0" y1="146.0" x2="83.0" y2="162.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M79.0,150 L83.0,144 L87.0,150" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="83.0" y="174.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"45"}</text>
-  <line x1="116.0" y1="146.0" x2="116.0" y2="162.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M112.0,150 L116.0,144 L120.0,150" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="116.0" y="174.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"60"}</text>
-  <line x1="149.0" y1="146.0" x2="149.0" y2="162.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M145.0,150 L149.0,144 L153.0,150" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="149.0" y="174.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"75"}</text>
-  <line x1="182.0" y1="146.0" x2="182.0" y2="162.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M178.0,150 L182.0,144 L186.0,150" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="182.0" y="174.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"90"}</text>
-  <line x1="215.0" y1="146.0" x2="215.0" y2="162.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M211.0,150 L215.0,144 L219.0,150" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="215.0" y="174.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"105"}</text>
-  <line x1="248.0" y1="146.0" x2="248.0" y2="162.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M244.0,150 L248.0,144 L252.0,150" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="248.0" y="174.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"120"}</text>
-  <line x1="281.0" y1="146.0" x2="281.0" y2="162.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M277.0,150 L281.0,144 L285.0,150" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="281.0" y="174.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"135"}</text>
-  <line x1="314.0" y1="146.0" x2="314.0" y2="162.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M310.0,150 L314.0,144 L318.0,150" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="314.0" y="174.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"150"}</text>
-  <text x="4.0" y="197.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_sync"}</text>
-  <path d="M72.0,192.0 L72.0,184 H113.0 L116.0,192.0 L113.0,200 H72.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="94.0" y="196.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"000"}</text>
-  <path d="M116.0,192.0 L119.0,184 H146.0 L149.0,192.0 L146.0,200 H119.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="132.5" y="196.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"001"}</text>
-  <path d="M149.0,192.0 L152.0,184 H179.0 L182.0,192.0 L179.0,200 H152.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="165.5" y="196.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"011"}</text>
-  <path d="M182.0,192.0 L185.0,184 H338.2 L338.2,192.0 L338.2,200 H185.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="260.1" y="196.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"111"}</text>
-  <text x="4.0" y="228.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_pulse"}</text>
-  <path d="M72.0,228 H151.2 V214 H184.2 V228 H338.2 V228" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <circle cx="10.0" cy="246.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="10.0" y="250.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"1"}</text>
-  <text x="22.0" y="250.0" textAnchor="start" fontSize="10" fill="currentColor">{"90 ns, dst_clk: dst_pulse sampled 1, 50 ns attempt passes"}</text>
-  <circle cx="10.0" cy="264.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="10.0" y="268.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"2"}</text>
-  <text x="22.0" y="268.0" textAnchor="start" fontSize="10" fill="currentColor">{"100 ns, src_clk: SPACING (pulses at 90 and 100 ns)"}</text>
-  <circle cx="10.0" cy="282.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="10.0" y="286.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"3"}</text>
-  <text x="22.0" y="286.0" textAnchor="start" fontSize="10" fill="currentColor">{"150 ns, dst_clk: both windows close, two PULSE_LOST"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">x-axis: simulation time in ns; signal changes are drawn just after the edge that causes them. The trace table as a waveform. The `src_tgl` low between 90 and 100 ns falls between `dst_clk` ticks, so `dst_sync` never sees it and stays 111. Read the failures backwards: from marker 3, the four window ticks 150, 135, 120, 105 lead back to the first `dst_clk` tick strictly after the 90 and 100 ns source ticks, and the root cause, marker 2, sits on the source clock.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage max-sm:!py-1 max-[359px]:!px-0" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 294" role="img" aria-label="Waveform of the failing run from 40 to 160 nanoseconds. src_clk ticks every 10 nanoseconds and dst_clk every 15. src_pulse is sampled 1 at 50, 90 and 100. src_tgl rises after 50, falls after 90 and rises again after 100. dst_sync goes 000, 001 after 60, 011 after 75, 111 after 90 and stays 111. dst_pulse is high from 75 to 90. Marker 1 at 90 on dst_clk: dst_pulse sampled 1 and the 50 nanosecond attempt passes. Marker 2 at 100 on src_clk: SPACING. Marker 3 at 150 on dst_clk: both windows, the dst_clk ticks 105 to 150, close and PULSE_LOST is reported twice." preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="13" className="block w-full text-foreground tabular-nums [--label:11.5px] max-[359px]:[--label:11.1px] min-[450px]:[--label:13.5px] min-[525px]:[--label:16px] [&_text]:origin-center [&_circle]:origin-center [&_text]:[transform-box:fill-box] [&_circle]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))] [&_circle]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(212px, calc(81.6667cqw - 65.67px), 355.33px)", "--aspect": "calc(360 / 294 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(var(--label) * 294px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-run-names" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-run-high" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+          <linearGradient id="mc-run-bus" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-run-error" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-run-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+          <filter id="mc-run-shadow" filterUnits="userSpaceOnUse" x="70" y="0" width="290" height="280"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="mc-run-glow" filterUnits="userSpaceOnUse" x="186" y="-12" width="60" height="60"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <rect x="1" y="1" width="358" height="292" rx="7" className="fig-well" />
+        <g className="fig-fx">
+          <rect x="1" y="47" width="74" height="101" rx="5" fill="url(#mc-run-names)" />
+          <rect x="1" y="188" width="74" height="105" rx="5" fill="url(#mc-run-names)" />
+          <path d="M7 81 H69 M7 114 H69 M7 232 H69 M7 269 H69" className="stroke-fig-generic" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
+          <path d="M106 75 V142 M194 75 V148 M216 75 V144 M227 122 V148 M128 184 V195 M161 184 V195 M227 184 V195 M260 184 V195 M293 184 V195" fill="none" className="stroke-fig-generic" strokeOpacity="0.5" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+          <g className="fig-fx-blur" filter="url(#mc-run-shadow)">
+            <circle cx="216" cy="22" r="12" className="fig-shadow" />
+            <rect x="85" y="241" width="264" height="26" className="fig-shadow" />
+          </g>
+        </g>
+        <path d="M128 172 V178 H187 M227 172 V178 H319" fill="none" className="stroke-fig-generic" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <circle cx="194" cy="178" r="12" className="fill-card stroke-fig-emerald" strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
+        <text x="194" y="178" dy="0.35em" className="fill-fig-emerald-text" fontWeight="700">{"1"}</text>
+        <g data-fig-focus="spacing-at-100ns-on-src-clk">
+          <g className="fig-fx fig-fx-blur fig-glow" filter="url(#mc-run-glow)" aria-hidden="true">
+            <circle cx="216" cy="16" r="15" className="fill-fig-rose" />
+          </g>
+          <circle cx="216" cy="16" r="13" className="fill-card stroke-fig-rose" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          <circle cx="216" cy="16" r="11" className="fig-fx" fill="url(#mc-run-error)" stroke="url(#mc-run-rim)" vectorEffect="non-scaling-stroke" />
+          <text x="216" y="16" dy="0.35em" className="fill-fig-rose-text" fontWeight="800">{"2"}</text>
+          <path d="M216 74 V56 m-3.5 6 3.5 -6 3.5 6" fill="none" className="stroke-fig-rose" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </g>
+        <circle cx="326" cy="178" r="12" className="fill-card stroke-fig-rose" strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
+        <text x="326" y="178" dy="0.35em" className="fill-fig-rose-text" fontWeight="700">{"3"}</text>
+        <text x="38" y="65" dy="0.35em" className="font-mono font-semibold">{"src_clk"}</text>
+        <g className="stroke-fig-generic" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M81 65 H211 M221 65 H353 M81 205 H353" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path d="M84 74 v-18 m-3.5 6 3.5 -6 3.5 6 M106 74 v-18 m-3.5 6 3.5 -6 3.5 6 M128 74 v-18 m-3.5 6 3.5 -6 3.5 6 M150 74 v-18 m-3.5 6 3.5 -6 3.5 6 M172 74 v-18 m-3.5 6 3.5 -6 3.5 6 M194 74 v-18 m-3.5 6 3.5 -6 3.5 6 M238 74 v-18 m-3.5 6 3.5 -6 3.5 6 M260 74 v-18 m-3.5 6 3.5 -6 3.5 6 M282 74 v-18 m-3.5 6 3.5 -6 3.5 6 M304 74 v-18 m-3.5 6 3.5 -6 3.5 6 M326 74 v-18 m-3.5 6 3.5 -6 3.5 6 M348 74 v-18 m-3.5 6 3.5 -6 3.5 6" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <path d="M95 214 v-18 m-3.5 6 3.5 -6 3.5 6 M128 214 v-18 m-3.5 6 3.5 -6 3.5 6 M161 214 v-18 m-3.5 6 3.5 -6 3.5 6 M194 214 v-18 m-3.5 6 3.5 -6 3.5 6 M227 214 v-18 m-3.5 6 3.5 -6 3.5 6 M260 214 v-18 m-3.5 6 3.5 -6 3.5 6 M293 214 v-18 m-3.5 6 3.5 -6 3.5 6 M326 214 v-18 m-3.5 6 3.5 -6 3.5 6" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fontWeight="500">
+          <text x="106" y="42" dy="0.35em">{"50"}</text>
+          <text x="191" y="42" dy="0.35em">{"90"}</text>
+          <text x="216" y="42" dy="0.35em" className="fill-fig-rose-text" fontWeight="700">{"100"}</text>
+        </g>
+        <text x="38" y="98" dy="0.35em" className="font-mono font-semibold">{"src_pulse"}</text>
+        <text x="38" y="131" dy="0.35em" className="font-mono font-semibold">{"src_tgl"}</text>
+        <g className="fig-fx" strokeWidth="6">
+          <path d="M86.2 89 H108.2 V107 H86.2 Z M174.2 89 H218.2 V107 H174.2 Z" fill="url(#mc-run-high)" />
+          <path d="M108.2 122 H196.2 V140 H108.2 Z M218.2 122 H350.2 V140 H218.2 Z" fill="url(#mc-run-high)" />
+          <rect x="163.2" y="274" width="33" height="14" fill="url(#mc-run-high)" />
+          <path d="M86.2 107 V89 H108.2 M174.2 107 V89 H218.2 M108.2 140 V122 H196.2 M218.2 140 V122 H350.2 M163.2 288 V274 H196.2" className="fig-trace fig-trace-flat stroke-fig-cyan" vectorEffect="non-scaling-stroke" />
+          <path d="M84 107 H86.2 M108.2 89 V107 H174.2 M218.2 89 V107 H350.2 M84 140 H108.2 M196.2 122 V140 H218.2 M84 288 H163.2 M196.2 274 V288 H350.2" className="fig-trace fig-trace-flat stroke-fig-slate" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round">
+          <path d="M84 107 H86.2 M108.2 89 V107 H174.2 M218.2 89 V107 H350.2 M84 140 H108.2 M196.2 122 V140 H218.2 M84 288 H163.2 M196.2 274 V288 H350.2" className="stroke-fig-slate" vectorEffect="non-scaling-stroke" />
+          <path d="M86.2 107 V89 H108.2 M174.2 107 V89 H218.2 M108.2 140 V122 H196.2 M218.2 140 V122 H350.2 M163.2 288 V274 H196.2" className="stroke-fig-cyan" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fontWeight="500">
+          <text x="149" y="157" dy="0.35em">{"50 ns attempt"}</text>
+          <text x="264" y="157" dy="0.35em">{"90, 100 ns attempts"}</text>
+        </g>
+        <text x="38" y="205" dy="0.35em" className="font-mono font-semibold">{"dst_clk"}</text>
+        <g fontWeight="500">
+          <text x="95" y="225" dy="0.35em">{"45"}</text>
+          <text x="128" y="225" dy="0.35em">{"60"}</text>
+          <text x="161" y="225" dy="0.35em">{"75"}</text>
+          <text x="194" y="225" dy="0.35em">{"90"}</text>
+          <text x="227" y="225" dy="0.35em">{"105"}</text>
+          <text x="260" y="225" dy="0.35em">{"120"}</text>
+          <text x="293" y="225" dy="0.35em">{"135"}</text>
+          <text x="326" y="225" dy="0.35em">{"150"}</text>
+        </g>
+        <text x="38" y="251" dy="0.35em" className="font-mono font-semibold">{"dst_sync"}</text>
+        <path d="M84 238 H128 L130.2 251 128 264 H84 Z M130.2 251 132.4 238 H161 L163.2 251 161 264 H132.4 Z M163.2 251 165.4 238 H194 L196.2 251 194 264 H165.4 Z M196.2 251 198.4 238 H350.2 V264 H198.4 Z" className="fill-card" />
+        <path d="M84 238 H128 L130.2 251 128 264 H84 Z M130.2 251 132.4 238 H161 L163.2 251 161 264 H132.4 Z M163.2 251 165.4 238 H194 L196.2 251 194 264 H165.4 Z M196.2 251 198.4 238 H350.2 V264 H198.4 Z" fill="url(#mc-run-bus)" className="fig-fx" />
+        <path d="M84 238 H128 L130.2 251 128 264 H84 Z M130.2 251 132.4 238 H161 L163.2 251 161 264 H132.4 Z M163.2 251 165.4 238 H194 L196.2 251 194 264 H165.4 Z M196.2 251 198.4 238 H350.2 V264 H198.4 Z" className="fill-fig-indigo-fill stroke-fig-indigo" strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d="M86 239.5 H127 M133.4 239.5 H160 M166.4 239.5 H193 M199.4 239.5 H348" className="fig-fx" stroke="hsl(var(--fig-obj-highlight))" vectorEffect="non-scaling-stroke" />
+        <g className="font-mono fill-fig-indigo-text" fontWeight="600">
+          <text x="106" y="251" dy="0.35em">{"000"}</text>
+          <text x="146.7" y="251" dy="0.35em">{"001"}</text>
+          <text x="179.7" y="251" dy="0.35em">{"011"}</text>
+          <text x="272" y="251" dy="0.35em">{"111"}</text>
+        </g>
+        <text x="38" y="281" dy="0.35em" className="font-mono font-semibold">{"dst_pulse"}</text>
+      </svg>
+    </div>
+    <div className="fig-legend text-[11.25px] leading-4 min-[450px]:text-[13px] min-[525px]:text-[16px] sm:leading-5 max-sm:!gap-[3px] max-sm:!py-1 max-sm:!px-2" data-fig-key style={{ display: "grid", justifyItems: "start" }}>
+      <span className="fig-chip !py-0 max-sm:!px-1.5"><strong className="flex size-[18px] sm:size-6 shrink-0 items-center justify-center rounded-full border border-fig-emerald text-fig-emerald-text">{"1"}</strong><span>{"90 ns, dst_clk: dst_pulse sampled 1, 50 ns attempt passes"}</span></span>
+      <span className="fig-chip !py-0 max-sm:!px-1.5"><strong className="flex size-[18px] sm:size-6 shrink-0 items-center justify-center rounded-full border-2 border-fig-rose text-fig-rose-text">{"2"}</strong><span>{"100 ns, src_clk: SPACING (pulses at 90 and 100 ns)"}</span></span>
+      <span className="fig-chip !py-0 max-sm:!px-1.5"><strong className="flex size-[18px] sm:size-6 shrink-0 items-center justify-center rounded-full border border-fig-rose text-fig-rose-text">{"3"}</strong><span>{"150 ns, dst_clk: both windows close, two PULSE_LOST"}</span></span>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-[13px] text-sm text-muted-foreground">x-axis: simulation time in ns; signal changes are drawn just after the edge that causes them. The trace table as a waveform. The `src_tgl` low between 90 and 100 ns falls between `dst_clk` ticks, so `dst_sync` never sees it and stays 111. Read the failures backwards: from marker 3, the four window ticks 150, 135, 120, 105 lead back to the first `dst_clk` tick strictly after the 90 and 100 ns source ticks, and the root cause, marker 2, sits on the source clock.</figcaption>
 </figure>
 
 Notice where each message appears: the root cause (`SPACING`) at 100 ns, on the source clock, and the symptom (`PULSE_LOST`) at 150 ns, on the destination clock, where the windows close.
@@ -1046,35 +1158,52 @@ A local variable belongs to one attempt (see [Local Variables](/curriculum/T2_In
 
 If an instance of a named property has **two or more** semantic leading clocks, for example `(@(posedge clk1) ...) and (@(posedge clk2) ...)`, the standard creates a separate copy of the local variable for each leading clock. Each copy is initialized at that clock's first tick at or after the start of the attempt, and each copy is used only by the subproperty on that clock. The two copies can therefore hold different values. If both halves must compare against the same captured value, capture it in the antecedent on the leading clock, before the property splits, so both branches receive the same value by the local-variable flow rules (§16.10).
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 164" role="img" aria-label="Three clock lanes: clk, clk1 and clk2. At the clk tick t0, f is sampled 1. The first clk2 tick after t0 is t2, where the clk2 copy of v is assigned e. The first clk1 tick after t0, which comes after t2, is t1, where the clk1 copy of v is assigned e. The clk1 tick before t0 is not used." style={{ width: "100%", maxWidth: 560 }}>
-  <text x="4.0" y="44.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"clk"}</text>
-  <line x1="60.0" y1="40.0" x2="342.0" y2="40.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="90.0" y1="30.0" x2="90.0" y2="46.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M86.0,34 L90.0,28 L94.0,34" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="250.0" y1="30.0" x2="250.0" y2="46.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M246.0,34 L250.0,28 L254.0,34" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="90.0" y="60.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.9">{"t0: f sampled 1"}</text>
-  <text x="4.0" y="92.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"clk1"}</text>
-  <line x1="60.0" y1="88.0" x2="342.0" y2="88.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="70.0" y1="78.0" x2="70.0" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M66.0,82 L70.0,76 L74.0,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="190.0" y1="78.0" x2="190.0" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M186.0,82 L190.0,76 L194.0,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="310.0" y1="78.0" x2="310.0" y2="94.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M306.0,82 L310.0,76 L314.0,82" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="190.0" y="108.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.9">{"t1: clk1 copy of v = e"}</text>
-  <text x="4.0" y="140.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"clk2"}</text>
-  <line x1="60.0" y1="136.0" x2="342.0" y2="136.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="140.0" y1="126.0" x2="140.0" y2="142.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M136.0,130 L140.0,124 L144.0,130" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="230.0" y1="126.0" x2="230.0" y2="142.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M226.0,130 L230.0,124 L234.0,130" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <line x1="320.0" y1="126.0" x2="320.0" y2="142.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M316.0,130 L320.0,124 L324.0,130" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="140.0" y="156.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.9">{"t2: clk2 copy of v = e"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">The standard's example in §16.13.7: `a1` asserts `@(posedge clk) f |=> p`, and `p` declares `logic v = e;` and joins a `clk1` half and a `clk2` half with `and`. Because of `|=>`, the attempt of `p` starts strictly after t0. Each copy of `v` is assigned at the first tick of its own clock after t0, so the two copies can sample `e` at different times. Tick positions are illustrative, not to scale.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 164" role="img" aria-label="Three clock lanes: clk, clk1 and clk2. At the clk tick t0, f is sampled 1. The first clk2 tick after t0 is t2, where the clk2 copy of v is assigned e. The first clk1 tick after t0, which comes after t2, is t1, where the clk1 copy of v is assigned e. The clk1 tick before t0 is not used." preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="13" className="block w-full text-foreground tabular-nums [--label:13px] max-[359px]:[--label:11.5px] min-[480px]:[--label:16px] [&_text]:origin-center [&_circle]:origin-center [&_text]:[transform-box:fill-box] [&_circle]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))] [&_circle]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(148px, calc(45.5556cqw + 4.36px), 263.11px)", "--aspect": "calc(360 / 164 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(var(--label) * 164px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-copy-lanes" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-copy-body" x2="0" y2="1" className="text-tier-current fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-copy-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+          <filter id="mc-copy-blur" filterUnits="userSpaceOnUse" x="110" y="38" width="136" height="126"><feGaussianBlur stdDeviation="3.5" /></filter>
+        </defs>
+        <rect x="1" y="1" width="358" height="162" rx="7" className="fig-well" />
+        <g className="fig-fx" aria-hidden="true">
+          <rect x="1" y="1" width="54" height="162" rx="7" fill="url(#mc-copy-lanes)" />
+          <path d="M7 54 H49 M7 107 H49" className="stroke-fig-generic" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" className="stroke-fig-generic" strokeWidth="1.5">
+          <path d="M62 21 H350 M62 74 H350 M62 127 H350" vectorEffect="non-scaling-stroke" />
+          <path d="M104 31 V136" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+          <path d="M264 28 V10 m-4 6 4 -6 4 6 M76 81 V63 m-4 6 4 -6 4 6 M320 81 V63 m-4 6 4 -6 4 6 M239 134 V116 m-4 6 4 -6 4 6 M332 134 V116 m-4 6 4 -6 4 6" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d="M104 28 V10 m-4 6 4 -6 4 6" className="stroke-foreground" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </g>
+        <text x="28" y="21" dy="0.35em" className="font-mono font-semibold">{"clk"}</text>
+        <text x="112" y="41" dy="0.35em" textAnchor="start" style={{ transformOrigin: "left center" }} fontWeight="600">{"t0: f sampled 1"}</text>
+        <text x="28" y="74" dy="0.35em" className="font-mono font-semibold">{"clk1"}</text>
+        <g data-fig-focus="first-tick-of-each-clock-after-t0">
+          <g className="fig-fx fig-fx-blur" filter="url(#mc-copy-blur)" aria-hidden="true">
+            <circle cx="198" cy="80" r="12" className="fig-shadow" /><circle cx="146" cy="133" r="12" className="fig-shadow" />
+            <g className="fig-glow-soft fill-tier-current"><circle cx="198" cy="74" r="17" /><circle cx="146" cy="127" r="17" /></g>
+          </g>
+          <g className="fill-card stroke-tier-current" strokeWidth="2.5">
+            <circle cx="198" cy="74" r="13.5" vectorEffect="non-scaling-stroke" />
+            <circle cx="146" cy="127" r="13.5" vectorEffect="non-scaling-stroke" />
+          </g>
+          <g fill="url(#mc-copy-body)" stroke="url(#mc-copy-rim)" className="fig-fx">
+            <circle cx="198" cy="74" r="11.5" vectorEffect="non-scaling-stroke" />
+            <circle cx="146" cy="127" r="11.5" vectorEffect="non-scaling-stroke" />
+          </g>
+          <path d="M198 81 V66 m-4 6 4 -6 4 6 M146 134 V119 m-4 6 4 -6 4 6" fill="none" className="stroke-tier-current" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </g>
+        <text x="198" y="99" dy="0.35em" fontWeight="650" className="fill-tier-current">{"t1: clk1 copy of v = e"}</text>
+        <text x="28" y="127" dy="0.35em" className="font-mono font-semibold">{"clk2"}</text>
+        <text x="146" y="152" dy="0.35em" fontWeight="650" className="fill-tier-current">{"t2: clk2 copy of v = e"}</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-[13px] text-sm text-muted-foreground">The standard's example in §16.13.7: `a1` asserts `@(posedge clk) f |=> p`, and `p` declares `logic v = e;` and joins a `clk1` half and a `clk2` half with `and`. Because of `|=>`, the attempt of `p` starts strictly after t0. Each copy of `v` is assigned at the first tick of its own clock after t0, so the two copies can sample `e` at different times. Tick positions are illustrative, not to scale.</figcaption>
 </figure>
 
 ### Expert: `.matched` and `.triggered` at the edges of their rules
@@ -1109,54 +1238,89 @@ Simulation of a crossing is exact: the receiving flop either sees the new value 
 
 Partial resets are a related trap. In the Make It Work design, if only event 1 is sent and then only `dst_rst_n` pulses after it has been delivered (for example low from 95 to 100 ns), `dst_sync` returns to 000 while `src_tgl` stays 1. After the release, the shift register sees 0 then 1 and produces a **phantom** `dst_pulse` at the 135 ns tick with no source event behind it. A disable condition with both resets hides the assertion failures during the reset, but the design still needs a reset-domain-crossing rule, such as resetting both domains together. Formal tools model the clocks from constraints you give them, such as their relative frequencies, so a multiclock proof is only as good as those constraints (tool-dependent). The course does not teach multiclock formal set-up. [E-INT-1](/curriculum/T4_Expert/E-INT-1_Integrating_UVM_with_Formal_Verification/index) works on one clock; it shows how a formal harness declares its clock and reset, how assumptions limit a proof, and how a wrong clock can make a proof vacuous.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 214" role="img" aria-label="Timeline from 84 to 140 nanoseconds with dst_clk ticks at 90, 105, 120 and 135. dst_rst_n is low from 95 to 100. src_tgl stays 1 throughout. dst_sync is 011, then 111 after 90, 000 during the reset from 95, 001 after 105, 011 after 120 and 111 after 135. dst_pulse is high until 90, low, then high again from 120 to 135. Marker 1 at 90: event 1 delivered. Marker 2 at 135: dst_pulse sampled 1 with no source event, a phantom pulse." style={{ width: "100%", maxWidth: 560 }}>
-  <circle cx="94.0" cy="12.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="94.0" y="16.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"1"}</text>
-  <circle cx="319.0" cy="12.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="319.0" y="16.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"2"}</text>
-  <text x="4.0" y="52.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_clk"}</text>
-  <line x1="62.0" y1="48.0" x2="344.0" y2="48.0" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
-  <line x1="94.0" y1="38.0" x2="94.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M90.0,42 L94.0,36 L98.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="94.0" y="30.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"90"}</text>
-  <line x1="169.0" y1="38.0" x2="169.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M165.0,42 L169.0,36 L173.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="169.0" y="30.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"105"}</text>
-  <line x1="244.0" y1="38.0" x2="244.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M240.0,42 L244.0,36 L248.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="244.0" y="30.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"120"}</text>
-  <line x1="319.0" y1="38.0" x2="319.0" y2="54.0" stroke="currentColor" strokeWidth="2"/>
-  <path d="M315.0,42 L319.0,36 L323.0,42" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="319.0" y="30.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"135"}</text>
-  <text x="4.0" y="80.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_rst_n"}</text>
-  <path d="M64.0,66 H119.0 V80 H144.0 V66 H344.0 V66" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="4.0" y="110.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_tgl"}</text>
-  <path d="M64.0,98 H344.0" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="204.0" y="94.0" textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.85">{"stays 1"}</text>
-  <text x="4.0" y="133.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_sync"}</text>
-  <path d="M64.0,128.0 L64.0,120 H91.0 L94.0,128.0 L91.0,136 H64.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="79.0" y="132.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"011"}</text>
-  <path d="M94.0,128.0 L97.0,120 H116.0 L119.0,128.0 L116.0,136 H97.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="106.5" y="132.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"111"}</text>
-  <path d="M119.0,128.0 L122.0,120 H166.0 L169.0,128.0 L166.0,136 H122.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="144.0" y="132.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"000"}</text>
-  <path d="M169.0,128.0 L172.0,120 H241.0 L244.0,128.0 L241.0,136 H172.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="206.5" y="132.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"001"}</text>
-  <path d="M244.0,128.0 L247.0,120 H316.0 L319.0,128.0 L316.0,136 H247.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="281.5" y="132.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"011"}</text>
-  <path d="M319.0,128.0 L322.0,120 H344.0 L344.0,128.0 L344.0,136 H322.0 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/>
-  <text x="331.5" y="132.0" textAnchor="middle" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"111"}</text>
-  <text x="4.0" y="164.0" textAnchor="start" fontSize="10" fontFamily="ui-monospace, monospace" fill="currentColor">{"dst_pulse"}</text>
-  <path d="M64.0,150 H97.0 V164 H247.0 V150 H322.0 V164 H344.0 V164" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <circle cx="10.0" cy="184.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="10.0" y="188.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"1"}</text>
-  <text x="22.0" y="188.0" textAnchor="start" fontSize="10" fill="currentColor">{"90 ns: event 1 delivered, dst_pulse sampled 1"}</text>
-  <circle cx="10.0" cy="202.0" r="7" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="10.0" y="206.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"2"}</text>
-  <text x="22.0" y="206.0" textAnchor="start" fontSize="10" fill="currentColor">{"135 ns: dst_pulse sampled 1 with no source event"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">x-axis: simulation time in ns. Only event 1 is sent, and only the destination resets (95 to 100 ns). The reset clears the history in `dst_sync` but not `src_tgl`, so after the release the shift register sees 0 then 1 again and produces a second `dst_pulse` (marker 2). No source attempt is open, so the crossing assertion cannot flag it.</figcaption>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel">
+    <div className="fig-stage max-sm:!py-1 max-[359px]:!px-0" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 214" role="img" aria-label="Timeline from 84 to 140 nanoseconds with dst_clk ticks at 90, 105, 120 and 135. dst_rst_n is low from 95 to 100. src_tgl stays 1 throughout. dst_sync is 011, then 111 after 90, 000 during the reset from 95, 001 after 105, 011 after 120 and 111 after 135. dst_pulse is high until 90, low, then high again from 120 to 135. Marker 1 at 90: event 1 delivered. Marker 2 at 135: dst_pulse sampled 1 with no source event, a phantom pulse." preserveAspectRatio="none" textAnchor="middle" fill="currentColor" fontSize="13" className="block w-full text-foreground tabular-nums [--label:11.5px] max-[359px]:[--label:11.1px] min-[450px]:[--label:13px] min-[525px]:[--label:16px] [--key-space:40.75px] sm:[--key-space:71.75px] [&_text]:origin-center [&_circle]:origin-center [&_text]:[transform-box:fill-box] [&_circle]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))] [&_circle]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(161.36px, calc(59.4444cqw - var(--key-space)), 261.89px)", "--aspect": "calc(360 / 214 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(var(--label) * 214px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-phantom-names" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-phantom-high" x2="0" y2="1" className="text-fig-cyan"><stop offset="0" className="fig-stop-level" /><stop offset="1" className="fig-stop-none" /></linearGradient>
+          <linearGradient id="mc-phantom-bus" x2="0" y2="1" className="text-fig-indigo-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-phantom-error" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="mc-phantom-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+          <filter id="mc-phantom-shadow" filterUnits="userSpaceOnUse" x="68" y="112" width="300" height="110"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="mc-phantom-glow" filterUnits="userSpaceOnUse" x="301" y="168" width="62" height="60"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <rect x="1" y="1" width="358" height="212" rx="7" className="fig-well" />
+        <g className="fig-fx">
+          <rect x="1" y="19" width="71" height="165" rx="5" fill="url(#mc-phantom-names)" />
+          <path d="M6 49 H67 M6 80 H67 M6 112 H67 M6 152 H67" className="stroke-fig-generic" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
+          <path d="M107 44 V119 M182 44 V119 M257 44 V119 M332 44 V119 M107 146 V183 M182 146 V177 M257 146 V177 M332 146 V182" fill="none" className="stroke-fig-generic" strokeDasharray="2 3" strokeOpacity="0.5" vectorEffect="non-scaling-stroke" />
+          <g className="fig-fx-blur" filter="url(#mc-phantom-shadow)">
+            <rect x="78" y="122" width="278" height="27" className="fig-shadow" />
+            <circle cx="332" cy="203" r="12" className="fig-shadow" />
+          </g>
+        </g>
+        <circle cx="107" cy="197" r="12" className="fill-card stroke-fig-generic" strokeWidth="1.75" vectorEffect="non-scaling-stroke" />
+        <text x="107" y="197" dy="0.35em" fontWeight="700">{"1"}</text>
+        <g data-fig-focus="phantom-dst-pulse-sampled-at-135ns">
+          <g className="fig-fx fig-fx-blur fig-glow" filter="url(#mc-phantom-glow)" aria-hidden="true">
+            <circle cx="332" cy="197" r="15" className="fill-fig-rose" />
+          </g>
+          <circle cx="332" cy="197" r="13" className="fill-card stroke-fig-rose" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          <circle cx="332" cy="197" r="11" className="fig-fx" fill="url(#mc-phantom-error)" stroke="url(#mc-phantom-rim)" vectorEffect="non-scaling-stroke" />
+          <text x="332" y="197" dy="0.35em" fontWeight="800" className="fill-fig-rose-text">{"2"}</text>
+          <rect x="261" y="159" width="75" height="17" className="fig-fx" fill="url(#mc-phantom-high)" />
+          <path d="M261 176 V159 H336" className="fig-fx fig-trace fig-trace-flat stroke-fig-cyan" strokeWidth="8" vectorEffect="non-scaling-stroke" />
+          <path d="M261 176 V159 H336" className="stroke-fig-cyan" fill="none" strokeWidth="3.25" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </g>
+        <text x="36.5" y="35" dy="0.35em" className="font-mono font-semibold">{"dst_clk"}</text>
+        <g fill="none" className="stroke-fig-generic" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M77 35 H357" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path d="M107 44 V26 m-3.5 6 3.5 -6 3.5 6 M182 44 V26 m-3.5 6 3.5 -6 3.5 6 M257 44 V26 m-3.5 6 3.5 -6 3.5 6 M332 44 V26 m-3.5 6 3.5 -6 3.5 6" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fontWeight="500">
+          <text x="107" y="12" dy="0.35em">{"90"}</text>
+          <text x="182" y="12" dy="0.35em">{"105"}</text>
+          <text x="257" y="12" dy="0.35em">{"120"}</text>
+          <text x="332" y="12" dy="0.35em" fontWeight="700">{"135"}</text>
+        </g>
+        <text x="36.5" y="63" dy="0.35em" className="font-mono font-semibold">{"dst_rst_n"}</text>
+        <text x="36.5" y="96" dy="0.35em" className="font-mono font-semibold">{"src_tgl"}</text>
+        <text x="219.5" y="87" dy="0.35em" className="fill-fig-cyan-text" fontWeight="500">{"stays 1"}</text>
+        <g className="fig-fx" strokeWidth="6">
+          <path d="M77 55 H132 V72 H77 Z M157 55 H357 V72 H157 Z" fill="url(#mc-phantom-high)" />
+          <rect x="77" y="102" width="280" height="16" fill="url(#mc-phantom-high)" />
+          <rect x="77" y="159" width="34" height="17" fill="url(#mc-phantom-high)" />
+          <path d="M77 55 H132 M157 72 V55 H357 M77 102 H357 M77 159 H111" className="fig-trace fig-trace-flat stroke-fig-cyan" vectorEffect="non-scaling-stroke" />
+          <path d="M132 55 V72 H157 M111 159 V176 H261 M336 159 V176 H357" className="fig-trace fig-trace-flat stroke-fig-slate" vectorEffect="non-scaling-stroke" />
+        </g>
+        <g fill="none" strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round">
+          <path d="M132 55 V72 H157 M111 159 V176 H261 M336 159 V176 H357" className="stroke-fig-slate" vectorEffect="non-scaling-stroke" />
+          <path d="M77 55 H132 M157 72 V55 H357 M77 102 H357 M77 159 H111" className="stroke-fig-cyan" vectorEffect="non-scaling-stroke" />
+        </g>
+        <text x="36.5" y="132.5" dy="0.35em" className="font-mono font-semibold">{"dst_sync"}</text>
+        <path d="M77 119 H105 L107 132.5 105 146 H77 Z M107 132.5 109 119 H130 L132 132.5 130 146 H109 Z M132 132.5 134 119 H182 L184 132.5 182 146 H134 Z M184 132.5 186 119 H257 L259 132.5 257 146 H186 Z M259 132.5 261 119 H332 L334 132.5 332 146 H261 Z M334 132.5 336 119 H357 V146 H336 Z" className="fill-card" />
+        <path d="M77 119 H105 L107 132.5 105 146 H77 Z M107 132.5 109 119 H130 L132 132.5 130 146 H109 Z M132 132.5 134 119 H182 L184 132.5 182 146 H134 Z M184 132.5 186 119 H257 L259 132.5 257 146 H186 Z M259 132.5 261 119 H332 L334 132.5 332 146 H261 Z M334 132.5 336 119 H357 V146 H336 Z" className="fig-fx" fill="url(#mc-phantom-bus)" />
+        <path d="M77 119 H105 L107 132.5 105 146 H77 Z M107 132.5 109 119 H130 L132 132.5 130 146 H109 Z M132 132.5 134 119 H182 L184 132.5 182 146 H134 Z M184 132.5 186 119 H257 L259 132.5 257 146 H186 Z M259 132.5 261 119 H332 L334 132.5 332 146 H261 Z M334 132.5 336 119 H357 V146 H336 Z" className="fill-fig-indigo-fill stroke-fig-indigo" strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d="M79 120.5 H104 M110 120.5 H129 M135 120.5 H181 M187 120.5 H256 M262 120.5 H331 M337 120.5 H355" className="fig-fx" stroke="hsl(var(--fig-obj-highlight))" vectorEffect="non-scaling-stroke" />
+        <g className="font-mono fill-fig-indigo-text max-sm:tracking-[-0.06em]" fontWeight="600">
+          <text x="91.5" y="132.5" dy="0.35em">{"011"}</text>
+          <text x="119.5" y="132.5" dy="0.35em">{"111"}</text>
+          <text x="158" y="132.5" dy="0.35em">{"000"}</text>
+          <text x="221.5" y="132.5" dy="0.35em">{"001"}</text>
+          <text x="296.5" y="132.5" dy="0.35em">{"011"}</text>
+          <text x="346" y="132.5" dy="0.35em">{"111"}</text>
+        </g>
+        <text x="36.5" y="167.5" dy="0.35em" className="font-mono font-semibold">{"dst_pulse"}</text>
+      </svg>
+    </div>
+    <div className="fig-legend text-[11.5px] leading-4 min-[450px]:text-[13px] min-[525px]:text-[16px] sm:leading-5 max-sm:!gap-[3px] max-sm:!py-1 max-sm:!px-2" data-fig-key style={{ display: "grid", justifyItems: "start" }}>
+      <span className="fig-chip max-sm:!py-0 max-sm:!px-1.5"><strong className="flex size-[18px] sm:size-5 shrink-0 items-center justify-center rounded-full border border-fig-generic">{"1"}</strong><span>{"90 ns: event 1 delivered, dst_pulse sampled 1"}</span></span>
+      <span className="fig-chip max-sm:!py-0 max-sm:!px-1.5"><strong className="flex size-[18px] sm:size-5 shrink-0 items-center justify-center rounded-full border-2 border-fig-rose text-fig-rose-text">{"2"}</strong><span>{"135 ns: dst_pulse sampled 1 with no source event"}</span></span>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-[13px] text-sm text-muted-foreground">x-axis: simulation time in ns. Only event 1 is sent, and only the destination resets (95 to 100 ns). The reset clears the history in `dst_sync` but not `src_tgl`, so after the release the shift register sees 0 then 1 again and produces a second `dst_pulse` (marker 2). No source attempt is open, so the crossing assertion cannot flag it.</figcaption>
 </figure>
 
 ### Interview angles
@@ -1185,30 +1349,54 @@ Partial resets are a related trap. In the Make It Work design, if only event 1 i
 
 **One glance before the quiz: the anatomy of a crossing check.** Each numbered part of the Make It Work assertion has one job, and leaving it out or changing it causes one of the mistakes on this page.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 bg-background/40 p-3">
-  <svg viewBox="0 0 360 188" role="img" aria-label="The final crossing assertion written one part per line, with numbered badges: 1 the leading clock at posedge src_clk, 2 disable iff with not src_rst_n or not dst_rst_n, 3 the antecedent src_pulse, 4 the non-overlapping implication, 5 the destination clock at posedge dst_clk, 6 the bounded window ##[0:3] dst_pulse." style={{ width: "100%", maxWidth: 560 }}>
-  <text x="26.0" y="20.0" textAnchor="start" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"a_pulse_crosses: assert property ("}</text>
-  <circle cx="12.0" cy="38.0" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="12.0" y="42.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"1"}</text>
-  <text x="44.0" y="42.0" textAnchor="start" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"@(posedge src_clk)"}</text>
-  <circle cx="12.0" cy="60.0" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="12.0" y="64.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"2"}</text>
-  <text x="44.0" y="64.0" textAnchor="start" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"disable iff (!src_rst_n || !dst_rst_n)"}</text>
-  <circle cx="12.0" cy="82.0" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="12.0" y="86.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"3"}</text>
-  <text x="44.0" y="86.0" textAnchor="start" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"src_pulse"}</text>
-  <circle cx="12.0" cy="104.0" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="12.0" y="108.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"4"}</text>
-  <text x="44.0" y="108.0" textAnchor="start" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"|=>"}</text>
-  <circle cx="12.0" cy="126.0" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="12.0" y="130.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"5"}</text>
-  <text x="44.0" y="130.0" textAnchor="start" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"@(posedge dst_clk)"}</text>
-  <circle cx="12.0" cy="148.0" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-  <text x="12.0" y="152.0" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{"6"}</text>
-  <text x="44.0" y="152.0" textAnchor="start" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{"##[0:3] dst_pulse"}</text>
-  <text x="26.0" y="174.0" textAnchor="start" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">{");"}</text>
-  </svg>
-  <figcaption className="mt-2 text-sm text-muted-foreground">The Make It Work assertion, one part per line. The table below gives each numbered part its job and the mistake it prevents.</figcaption>
+<figure className="not-prose my-6">
+  <div className="overflow-hidden rounded-xl border border-code-border bg-code-surface text-code-foreground">
+    <div className="fig-stage bg-code-surface max-[359px]:!px-0" style={{ containerType: "inline-size" }}>
+      <svg viewBox="0 0 360 188" role="img" aria-label="The final crossing assertion written one part per line, with numbered badges: 1 the leading clock at posedge src_clk, 2 disable iff with not src_rst_n or not dst_rst_n, 3 the antecedent src_pulse, 4 the non-overlapping implication, 5 the destination clock at posedge dst_clk, 6 the bounded window ##[0:3] dst_pulse." preserveAspectRatio="none" fill="currentColor" className="block w-full text-code-foreground [--label:11.5px] max-[359px]:[--label:11px] min-[385px]:[--label:12.5px] min-[430px]:[--label:14px] min-[485px]:[--label:16px] min-[540px]:[--label:17.5px] [&_text]:origin-left [&_text]:[transform-box:fill-box] [&_text]:[transform:scaleX(var(--aspect))]" style={{ "--plot-height": "clamp(180px, calc(52.2222cqw + 3.82px), 300.44px)", "--aspect": "calc(360 / 188 * var(--plot-height) / 100cqw)", height: "var(--plot-height)", fontSize: "calc(var(--label) * 188px / var(--plot-height))" }}>
+        <defs>
+          <linearGradient id="mc-parts-body" x2="0" y2="1"><stop offset="0" stopColor="hsl(var(--code-border))" /><stop offset="1" stopColor="hsl(var(--code-surface))" /></linearGradient>
+          <filter id="mc-parts-shadow" x="-40%" y="-10%" width="180%" height="125%"><feGaussianBlur stdDeviation="1.6" /></filter>
+        </defs>
+        <rect x="1" y="24" width="358" height="140" rx="7" className="fig-well" style={{ "--fig-well": "var(--code-surface)" }} />
+        <path d="M35 25 H352 M35 48 H352 M35 71 H352 M35 94 H352 M35 117 H352 M35 140 H352 M35 163 H352" className="fig-fx" stroke="hsl(var(--code-border))" vectorEffect="non-scaling-stroke" />
+        <g data-fig-focus="six-numbered-badges">
+          <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#mc-parts-shadow)" transform="translate(0 2)" aria-hidden="true">
+            <rect x="6" y="27.5" width="22" height="18" rx="5" />
+            <rect x="6" y="50.5" width="22" height="18" rx="5" />
+            <rect x="6" y="73.5" width="22" height="18" rx="5" />
+            <rect x="6" y="96.5" width="22" height="18" rx="5" />
+            <rect x="6" y="119.5" width="22" height="18" rx="5" />
+            <rect x="6" y="142.5" width="22" height="18" rx="5" />
+          </g>
+          <g fill="url(#mc-parts-body)" stroke="hsl(var(--code-muted))" strokeWidth="1.6">
+            <rect x="6" y="27.5" width="22" height="18" rx="5" vectorEffect="non-scaling-stroke" />
+            <rect x="6" y="50.5" width="22" height="18" rx="5" vectorEffect="non-scaling-stroke" />
+            <rect x="6" y="73.5" width="22" height="18" rx="5" vectorEffect="non-scaling-stroke" />
+            <rect x="6" y="96.5" width="22" height="18" rx="5" vectorEffect="non-scaling-stroke" />
+            <rect x="6" y="119.5" width="22" height="18" rx="5" vectorEffect="non-scaling-stroke" />
+            <rect x="6" y="142.5" width="22" height="18" rx="5" vectorEffect="non-scaling-stroke" />
+          </g>
+        </g>
+        <g fill="currentColor" className="font-mono [font-variant-ligatures:none]" fontWeight="500">
+          <text x="18" y="12.5" dy="0.35em">{"a_pulse_crosses: assert property ("}</text>
+          <text x="17" y="36.5" dy="0.35em" textAnchor="middle" className="!origin-center font-sans font-bold">{"1"}</text>
+          <text x="38" y="36.5" dy="0.35em">{"@(posedge src_clk)"}</text>
+          <text x="17" y="59.5" dy="0.35em" textAnchor="middle" className="!origin-center font-sans font-bold">{"2"}</text>
+          <text x="38" y="59.5" dy="0.35em">{"disable iff (!src_rst_n || !dst_rst_n)"}</text>
+          <text x="17" y="82.5" dy="0.35em" textAnchor="middle" className="!origin-center font-sans font-bold">{"3"}</text>
+          <text x="38" y="82.5" dy="0.35em">{"src_pulse"}</text>
+          <text x="17" y="105.5" dy="0.35em" textAnchor="middle" className="!origin-center font-sans font-bold">{"4"}</text>
+          <text x="38" y="105.5" dy="0.35em">{"|=>"}</text>
+          <text x="17" y="128.5" dy="0.35em" textAnchor="middle" className="!origin-center font-sans font-bold">{"5"}</text>
+          <text x="38" y="128.5" dy="0.35em">{"@(posedge dst_clk)"}</text>
+          <text x="17" y="151.5" dy="0.35em" textAnchor="middle" className="!origin-center font-sans font-bold">{"6"}</text>
+          <text x="38" y="151.5" dy="0.35em">{"##[0:3] dst_pulse"}</text>
+          <text x="18" y="175.5" dy="0.35em">{");"}</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption className="mt-2 px-[13px] text-sm text-muted-foreground">The Make It Work assertion, one part per line. The table below gives each numbered part its job and the mistake it prevents.</figcaption>
 </figure>
 
 | Part | Its job | The mistake it prevents |

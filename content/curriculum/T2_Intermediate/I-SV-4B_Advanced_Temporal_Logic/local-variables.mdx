@@ -15,27 +15,64 @@ sources:
 - **The Analogy:** A parcel tag. Each parcel that enters the warehouse gets its own tag that records what is inside; at the exit, you compare the parcel with its own tag. A second parcel gets a second tag, so tags never overwrite each other. *Where it breaks:* the tag exists only inside the attempt, so nobody outside can read it, not even the assertion's own failure message. And a tag does not tell you which parcel leaving the warehouse is yours: when several are in flight, you must also number them, which this page calls a **ticket**.
 
 <figure>
-  <svg viewBox="0 0 360 160" role="img" aria-label="The parcel-tag analogy. Three transfers are in flight inside a FIFO. Each carries a ticket number and a tag holding the byte that went in: ticket 3 with tag D4, ticket 2 with tag C3, and ticket 1 with tag B2, nearest the exit. At the exit, ticket 1 leaves with byte B2, which is compared with its own tag B2 and matches. A note says a tag is private: nothing outside its attempt can read it." style={{ width: "100%", maxWidth: 420 }}>
-    <text x="175" y="18" textAnchor="middle" fontSize="11" fill="currentColor">in flight inside the FIFO</text>
-    <rect x="70" y="28" width="210" height="72" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="80" y="41" width="58" height="46" rx="6" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="109" y="59" textAnchor="middle" fontSize="10" fill="currentColor">ticket #3</text>
-    <text x="109" y="77" textAnchor="middle" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">tag D4</text>
-    <rect x="146" y="41" width="58" height="46" rx="6" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="175" y="59" textAnchor="middle" fontSize="10" fill="currentColor">ticket #2</text>
-    <text x="175" y="77" textAnchor="middle" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">tag C3</text>
-    <rect x="212" y="41" width="58" height="46" rx="6" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="241" y="59" textAnchor="middle" fontSize="10" fill="currentColor">ticket #1</text>
-    <text x="241" y="77" textAnchor="middle" fontSize="11" fontFamily="ui-monospace, monospace" fill="currentColor">tag B2</text>
-    <text x="30" y="57" textAnchor="middle" fontSize="11" fill="currentColor">in</text>
-    <line x1="8" y1="64" x2="62" y2="64" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M70,64 L61,59 L61,69 Z" fill="currentColor" />
-    <text x="318" y="57" textAnchor="middle" fontSize="11" fill="currentColor">out</text>
-    <line x1="282" y1="64" x2="340" y2="64" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M350,64 L341,59 L341,69 Z" fill="currentColor" />
-    <text x="180" y="124" textAnchor="middle" fontSize="11" fill="currentColor">exit: ticket #1 leaves with B2; its own tag says B2 ✓</text>
-    <text x="180" y="148" textAnchor="middle" fontSize="10.5" fill="currentColor" fillOpacity="0.75">a tag is private: nothing outside its attempt can read it</text>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 422 }}>
+  <div className="fig-stage" style={{ containerType: "inline-size", padding: "1px 4px" }}>
+  <svg viewBox="0 0 360 160" role="img" aria-label="The parcel-tag analogy. Three transfers are in flight inside a FIFO. Each carries a ticket number and a tag holding the byte that went in: ticket 3 with tag D4, ticket 2 with tag C3, and ticket 1 with tag B2, nearest the exit. At the exit, ticket 1 leaves with byte B2, which is compared with its own tag B2 and matches. A note says a tag is private: nothing outside its attempt can read it." className="block h-auto w-full text-foreground" textAnchor="middle" fill="currentColor" fontSize="12" style={{ fontSize: "min(13.5px, calc(13px * (360px / 100cqw)))" }}>
+    <defs>
+      <linearGradient id="lv-ticket-quiet" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="lv-ticket-match" x2="0" y2="1" className="text-fig-emerald-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="lv-ticket-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="1" className="fig-rim-end" /></linearGradient>
+      <filter id="lv-ticket-shadow" filterUnits="userSpaceOnUse" x="42" y="20" width="276" height="96"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="lv-ticket-glow" filterUnits="userSpaceOnUse" x="206" y="15" width="110" height="94"><feGaussianBlur stdDeviation="4.5" /></filter>
+    </defs>
+    <text x="180" y="18" fontWeight="600">in flight inside the FIFO</text>
+    <rect x="52" y="26" width="256" height="78" rx="10" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#lv-ticket-shadow)" aria-hidden="true">
+      <rect x="65" y="42" width="68" height="54" rx="6" />
+      <rect x="146" y="42" width="68" height="54" rx="6" />
+      <rect x="227" y="42" width="68" height="54" rx="6" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#lv-ticket-glow)" aria-hidden="true">
+      <rect x="225" y="34" width="72" height="56" rx="7" className="fill-fig-emerald" />
+    </g>
+    <g transform="translate(64 39)">
+      <path d="M6 0 H64 Q70 0 70 6 V23 A4 4 0 0 0 70 31 V48 Q70 54 64 54 H6 Q0 54 0 48 V31 A4 4 0 0 0 0 23 V6 Q0 0 6 0 Z" className="fill-card" />
+      <path d="M6 0 H64 Q70 0 70 6 V23 A4 4 0 0 0 70 31 V48 Q70 54 64 54 H6 Q0 54 0 48 V31 A4 4 0 0 0 0 23 V6 Q0 0 6 0 Z" fill="url(#lv-ticket-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <path d="M2 10 V6 Q2 2 6 2 H64 Q68 2 68 6 V10" fill="none" stroke="url(#lv-ticket-rim)" className="fig-fx" />
+      <path d="M8 27 H62" className="fig-fx stroke-fig-generic" strokeDasharray="2 3" strokeOpacity="0.65" />
+      <text x="35" y="18" fontWeight="500">ticket #3</text>
+      <text x="35" y="45" className="font-mono fill-fig-indigo-text" fontWeight="600">tag D4</text>
+    </g>
+    <g transform="translate(145 39)">
+      <path d="M6 0 H64 Q70 0 70 6 V23 A4 4 0 0 0 70 31 V48 Q70 54 64 54 H6 Q0 54 0 48 V31 A4 4 0 0 0 0 23 V6 Q0 0 6 0 Z" className="fill-card" />
+      <path d="M6 0 H64 Q70 0 70 6 V23 A4 4 0 0 0 70 31 V48 Q70 54 64 54 H6 Q0 54 0 48 V31 A4 4 0 0 0 0 23 V6 Q0 0 6 0 Z" fill="url(#lv-ticket-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <path d="M2 10 V6 Q2 2 6 2 H64 Q68 2 68 6 V10" fill="none" stroke="url(#lv-ticket-rim)" className="fig-fx" />
+      <path d="M8 27 H62" className="fig-fx stroke-fig-generic" strokeDasharray="2 3" strokeOpacity="0.65" />
+      <text x="35" y="18" fontWeight="500">ticket #2</text>
+      <text x="35" y="45" className="font-mono fill-fig-indigo-text" fontWeight="600">tag C3</text>
+    </g>
+    <g transform="translate(226 35)" data-fig-focus="ticket-1-b2">
+      <path d="M6 0 H64 Q70 0 70 6 V23 A4 4 0 0 0 70 31 V48 Q70 54 64 54 H6 Q0 54 0 48 V31 A4 4 0 0 0 0 23 V6 Q0 0 6 0 Z" className="fill-card" />
+      <path d="M6 0 H64 Q70 0 70 6 V23 A4 4 0 0 0 70 31 V48 Q70 54 64 54 H6 Q0 54 0 48 V31 A4 4 0 0 0 0 23 V6 Q0 0 6 0 Z" fill="url(#lv-ticket-match)" className="stroke-fig-emerald" strokeWidth="2.5" />
+      <path d="M2 10 V6 Q2 2 6 2 H64 Q68 2 68 6 V10" fill="none" stroke="url(#lv-ticket-rim)" className="fig-fx" />
+      <path d="M8 27 H62" className="fig-fx stroke-fig-emerald" strokeDasharray="2 3" strokeOpacity="0.65" />
+      <text x="35" y="18" fontWeight="700">ticket #1</text>
+      <text x="35" y="45" className="font-mono fill-fig-emerald-text" fontWeight="600">tag B2</text>
+    </g>
+    <g className="fill-fig-indigo-text" fontWeight="600">
+      <text x="26" y="57">in</text>
+      <text x="333" y="57">out</text>
+    </g>
+    <path d="M6 67 H41 M309 67 H344" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="7" />
+    <path d="M6 67 H41" className="stroke-fig-indigo" strokeWidth="1.8" />
+    <path d="M41 62 L51 67 L41 72 Z" className="fig-solid fill-fig-indigo" />
+    <path d="M309 67 H344" className="stroke-fig-indigo" strokeWidth="1.8" />
+    <path d="M344 62 L354 67 L344 72 Z" className="fig-solid fill-fig-indigo" />
+    <text x="180" y="124" fontWeight="600" className="fill-fig-emerald-text">exit: ticket #1 leaves with B2; its own tag says B2 ✓</text>
+    <text x="180" y="147" className="fill-muted-foreground">a tag is private: nothing outside its attempt can read it</text>
   </svg>
+  </div>
+</div>
   <figcaption>The analogy as a picture. The tag is the local variable that holds the byte an attempt captured; the ticket is the number that tells the attempt which output is its own when several transfers are in flight. The values match the Make It Work bench at the moment ticket 1 leaves: its bytes A1, B2, C3 and D4 enter in that order with tickets 0 to 3, ticket 0 (A1) has already left, and tickets 1, 2 and 3 (B2, C3 and D4) are inside together.</figcaption>
 </figure>
 
@@ -358,54 +395,97 @@ The sampled `in_cnt` at a transfer's input edge is the number of transfers accep
 <summary>Compare both properties at a glance</summary>
 
 <figure>
-  <svg viewBox="0 0 360 200" role="img" aria-label="In-flight windows of the four transfers, edges 2 to 9. Output handshakes at edges 4, 7, 8 and 9. T0 A1 is in flight from edge 2 to its own handshake at edge 4 and passes; the no-ticket property also ends at edge 4. T1 B2 is in flight from edge 3 to edge 7 and passes with the ticket; without the ticket it ends at edge 4, T0's handshake. T2 C3 is in flight from edge 5 to edge 8 and fails there with the ticket, the planted bug; without the ticket it ends at edge 7, T1's handshake. T3 D4 is in flight from edge 6 to edge 9 and passes; without the ticket it ends at edge 7." style={{ width: "100%", maxWidth: 440 }}>
-    <text x="8" y="22" fontSize="10" fill="currentColor" fillOpacity="0.75">edge</text>
-    <text x="74" y="22" textAnchor="middle" fontSize="10" fill="currentColor">2</text>
-    <text x="111" y="22" textAnchor="middle" fontSize="10" fill="currentColor">3</text>
-    <text x="148" y="22" textAnchor="middle" fontSize="10" fill="currentColor">4</text>
-    <text x="185" y="22" textAnchor="middle" fontSize="10" fill="currentColor">5</text>
-    <text x="222" y="22" textAnchor="middle" fontSize="10" fill="currentColor">6</text>
-    <text x="259" y="22" textAnchor="middle" fontSize="10" fill="currentColor">7</text>
-    <text x="296" y="22" textAnchor="middle" fontSize="10" fill="currentColor">8</text>
-    <text x="333" y="22" textAnchor="middle" fontSize="10" fill="currentColor">9</text>
-    <line x1="74" y1="50" x2="74" y2="152" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 3" />
-    <line x1="111" y1="50" x2="111" y2="152" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 3" />
-    <line x1="148" y1="50" x2="148" y2="152" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 3" />
-    <line x1="185" y1="50" x2="185" y2="152" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 3" />
-    <line x1="222" y1="50" x2="222" y2="152" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 3" />
-    <line x1="259" y1="50" x2="259" y2="152" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 3" />
-    <line x1="296" y1="50" x2="296" y2="152" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 3" />
-    <line x1="333" y1="50" x2="333" y2="152" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 3" />
-    <text x="8" y="44" fontSize="10" fill="currentColor">out hs</text>
-    <text x="148" y="44" textAnchor="middle" fontSize="10" fill="currentColor">▼</text>
-    <text x="259" y="44" textAnchor="middle" fontSize="10" fill="currentColor">▼</text>
-    <text x="296" y="44" textAnchor="middle" fontSize="10" fill="currentColor">▼</text>
-    <text x="333" y="44" textAnchor="middle" fontSize="10" fill="currentColor">▼</text>
-    <text x="8" y="66" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">T0 A1</text>
-    <rect x="74" y="57" width="74" height="10" rx="3" className="fill-cyan-500/15 stroke-cyan-500" />
-    <path d="M148,53 L157,62 L148,71 L139,62 Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="148" cy="62" r="3.5" fill="currentColor" />
-    <text x="161" y="66" fontSize="11" fill="currentColor">✓</text>
-    <text x="8" y="92" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">T1 B2</text>
-    <rect x="111" y="83" width="148" height="10" rx="3" className="fill-cyan-500/15 stroke-cyan-500" />
-    <path d="M148,79 L157,88 L148,97 L139,88 Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="259" cy="88" r="3.5" fill="currentColor" />
-    <text x="266" y="92" fontSize="11" fill="currentColor">✓</text>
-    <text x="8" y="118" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">T2 C3</text>
-    <rect x="185" y="109" width="111" height="10" rx="3" className="fill-cyan-500/15 stroke-cyan-500" />
-    <path d="M259,105 L268,114 L259,123 L250,114 Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="296" cy="114" r="3.5" fill="currentColor" />
-    <text x="303" y="118" fontSize="11" fill="currentColor">✕</text>
-    <text x="8" y="144" fontSize="10.5" fontFamily="ui-monospace, monospace" fill="currentColor">T3 D4</text>
-    <rect x="222" y="135" width="111" height="10" rx="3" className="fill-cyan-500/15 stroke-cyan-500" />
-    <path d="M259,131 L268,140 L259,149 L250,140 Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="333" cy="140" r="3.5" fill="currentColor" />
-    <text x="340" y="144" fontSize="11" fill="currentColor">✓</text>
-    <circle cx="14" cy="170" r="3.5" fill="currentColor" />
-    <text x="26" y="174" fontSize="10" fill="currentColor">own handshake, found by the ticket (✓ pass, ✕ fail)</text>
-    <path d="M14,183 L21,190 L14,197 L7,190 Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <text x="26" y="194" fontSize="10" fill="currentColor">{"where (out_vld && out_rdy)[->1] ends, no ticket"}</text>
-  </svg>
+  <div className="glass-liquid fig-panel mx-auto grid" style={{ maxWidth: 448 }}>
+    <div className="fig-stage" style={{ gridArea: "1 / 1", containerType: "inline-size", padding: "0 4px" }}>
+      <svg viewBox="0 0 360 200" role="img" aria-label="In-flight windows of the four transfers, edges 2 to 9. Output handshakes at edges 4, 7, 8 and 9. T0 A1 is in flight from edge 2 to its own handshake at edge 4 and passes; the no-ticket property also ends at edge 4. T1 B2 is in flight from edge 3 to edge 7 and passes with the ticket; without the ticket it ends at edge 4, T0's handshake. T2 C3 is in flight from edge 5 to edge 8 and fails there with the ticket, the planted bug; without the ticket it ends at edge 7, T1's handshake. T3 D4 is in flight from edge 6 to edge 9 and passes; without the ticket it ends at edge 7." className="block h-auto w-full text-foreground" textAnchor="middle" fill="currentColor" fontSize="12.5" style={{ fontSize: "min(14px, calc(13px * (360px / 100cqw)))" }}>
+        <defs>
+          <linearGradient id="lv-flight-body" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="lv-flight-fail" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+          <linearGradient id="lv-flight-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+          <filter id="lv-flight-shadow" filterUnits="userSpaceOnUse" x="58" y="40" width="284" height="112"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="lv-flight-glow" filterUnits="userSpaceOnUse" x="284" y="85" width="44" height="44"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <rect x="2" y="41" width="356" height="106" rx="8" className="fig-well" />
+        <rect x="2" y="41" width="55" height="106" rx="8" className="fig-fx fill-foreground" fillOpacity="0.055" />
+        <g className="fig-fx stroke-fig-generic" fill="none">
+          <path d="M6 68 H354 M6 94 H354 M6 120 H354" strokeOpacity="0.16" />
+          <path d="M72 42 V146 M108 42 V146 M180 42 V146 M216 42 V146" strokeDasharray="3 3" strokeOpacity="0.32" />
+          <path d="M144 40 V146 M252 40 V146 M288 40 V146 M324 40 V146" strokeDasharray="3 3" strokeOpacity="0.65" />
+        </g>
+        <g fontWeight="600">
+          <text x="29" y="17" className="fill-muted-foreground">edge</text>
+          <text x="72" y="17">2</text>
+          <text x="108" y="17">3</text>
+          <text x="144" y="17">4</text>
+          <text x="180" y="17">5</text>
+          <text x="216" y="17">6</text>
+          <text x="252" y="17">7</text>
+          <text x="288" y="17">8</text>
+          <text x="324" y="17">9</text>
+          <text x="29" y="35" className="fill-muted-foreground">out hs</text>
+          <text x="144" y="35">▼</text>
+          <text x="252" y="35">▼</text>
+          <text x="288" y="35">▼</text>
+          <text x="324" y="35">▼</text>
+        </g>
+        <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#lv-flight-shadow)" aria-hidden="true">
+          <rect x="73" y="52" width="70" height="12" rx="3" />
+          <rect x="109" y="78" width="142" height="12" rx="3" />
+          <rect x="181" y="104" width="106" height="12" rx="3" />
+          <rect x="217" y="130" width="106" height="12" rx="3" />
+          <circle cx="306" cy="113" r="9" />
+        </g>
+        <g className="fill-card">
+          <rect x="72" y="49" width="72" height="12" rx="3" />
+          <rect x="108" y="75" width="144" height="12" rx="3" />
+          <rect x="180" y="101" width="108" height="12" rx="3" />
+          <rect x="216" y="127" width="108" height="12" rx="3" />
+        </g>
+        <g fill="url(#lv-flight-body)" className="stroke-fig-cyan" strokeWidth="1.6">
+          <rect x="72" y="49" width="72" height="12" rx="3" />
+          <rect x="108" y="75" width="144" height="12" rx="3" />
+          <rect x="180" y="101" width="108" height="12" rx="3" />
+          <rect x="216" y="127" width="108" height="12" rx="3" />
+        </g>
+        <g className="fig-fx" fill="none" stroke="url(#lv-flight-rim)">
+          <rect x="73.5" y="50.5" width="69" height="9" rx="1.5" />
+          <rect x="109.5" y="76.5" width="141" height="9" rx="1.5" />
+          <rect x="181.5" y="102.5" width="105" height="9" rx="1.5" />
+          <rect x="217.5" y="128.5" width="105" height="9" rx="1.5" />
+        </g>
+        <g className="fill-card stroke-foreground" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M144 45 l10 10 -10 10 -10 -10 Z" />
+          <path d="M144 72 l9 9 -9 9 -9 -9 Z" />
+          <path d="M252 98 l9 9 -9 9 -9 -9 Z" />
+          <path d="M252 124 l9 9 -9 9 -9 -9 Z" />
+        </g>
+        <circle cx="144" cy="55" r="4" className="fig-solid fill-foreground" />
+        <circle cx="252" cy="81" r="4.5" className="fig-solid fill-foreground stroke-card" strokeWidth="1.2" />
+        <circle cx="288" cy="107" r="4.5" className="fig-solid fill-foreground stroke-card" strokeWidth="1.2" />
+        <circle cx="324" cy="133" r="4.5" className="fig-solid fill-foreground stroke-card" strokeWidth="1.2" />
+        <text x="29" y="55" dy="0.35em" className="font-mono" fontWeight="600">T0 A1</text>
+        <text x="164" y="55" dy="0.35em" className="fill-fig-emerald-text" fontSize="1.15em" fontWeight="700">✓</text>
+        <text x="29" y="81" dy="0.35em" className="font-mono" fontWeight="600">T1 B2</text>
+        <text x="270" y="81" dy="0.35em" className="fill-fig-emerald-text" fontSize="1.15em" fontWeight="700">✓</text>
+        <text x="29" y="107" dy="0.35em" className="font-mono" fontWeight="600">T2 C3</text>
+        <g className="fig-fx fig-fx-blur fig-glow" filter="url(#lv-flight-glow)" aria-hidden="true">
+          <circle cx="306" cy="107" r="11" className="fill-fig-rose" fillOpacity="0.55" />
+        </g>
+        <g data-fig-focus="t2-failure-edge-8">
+          <circle cx="306" cy="107" r="10" className="fill-card" />
+          <circle cx="306" cy="107" r="10" fill="url(#lv-flight-fail)" className="stroke-fig-rose" strokeWidth="2.5" />
+          <circle cx="306" cy="107" r="8.25" fill="none" stroke="url(#lv-flight-rim)" className="fig-fx" />
+          <text x="306" y="107" dy="0.35em" className="fill-fig-rose-text" fontWeight="700">✕</text>
+        </g>
+        <text x="29" y="133" dy="0.35em" className="font-mono" fontWeight="600">T3 D4</text>
+        <text x="342" y="133" dy="0.35em" className="fill-fig-emerald-text" fontSize="1.15em" fontWeight="700">✓</text>
+      </svg>
+    </div>
+    <div className="fig-legend text-foreground text-xs sm:text-[13px]" data-fig-key style={{ gridArea: "1 / 1", alignSelf: "center", marginTop: "41.5%", display: "grid", gap: 3, padding: "4px 6px" }}>
+      <span className="fig-chip leading-4 sm:leading-5 !py-0"><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" className="flex-none"><circle cx="9" cy="8" r="4.5" className="fig-solid fill-foreground" /></svg><span>own handshake, found by the ticket (✓ pass, ✕ fail)</span></span>
+      <span className="fig-chip leading-4 sm:leading-5 !py-0"><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" className="flex-none"><path d="M9 1 L16 8 L9 15 L2 8 Z" className="fill-card stroke-foreground" strokeWidth="1.8" strokeLinejoin="round" /></svg><span>{"where (out_vld && out_rdy)[->1] ends, no ticket"}</span></span>
+    </div>
+  </div>
   <figcaption>The two pictures above, side by side. Each bar is one transfer in flight, from its input edge to its own output handshake (▼ marks the four output handshakes). With tickets, every transfer ends at its own handshake, and only T2 fails, on the planted bug. Without them, T1 lands on T0's handshake and T2 and T3 both land on T1's, so three transfers are compared with an older transfer's data. x-axis: rising edges 2 to 9 of the Make It Work bench.</figcaption>
 </figure>
 
@@ -550,34 +630,63 @@ endproperty`}
   mistake="Storing the value in a module-level variable, or waiting for the next output handshake with no ticket: both pair a transfer with someone else's data as soon as two transfers overlap."
   inTestbench="Interface or bound-checker assertions on FIFOs, pipelines and request/response paths; tickets for in-order streams, a scoreboard for out-of-order ones."
 >
-  <svg viewBox="0 0 300 214" role="img" aria-label="Two attempts, A1 and A2, each with its own box holding its own v: A1 holds 11 and A2 holds 22. A crossed-out arrow between the boxes shows they never share a value. Below, a three-step strip: capture, with tkt = in_cnt and d = in_data; pair, with out_cnt == tkt; check with ##0, out_data == d on that same tick. Each attempt waits for its own ticket." style={{ width: "100%", maxWidth: 340 }}>
-    <rect x="10" y="20" width="110" height="70" rx="10" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="65" y="42" textAnchor="middle" fontSize="13" fontWeight="600" fill="currentColor">attempt A1</text>
-    <rect x="35" y="52" width="60" height="26" rx="6" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="65" y="70" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">v = 11</text>
-    <rect x="180" y="20" width="110" height="70" rx="10" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="235" y="42" textAnchor="middle" fontSize="13" fontWeight="600" fill="currentColor">attempt A2</text>
-    <rect x="205" y="52" width="60" height="26" rx="6" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="235" y="70" textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="currentColor">v = 22</text>
-    <line x1="124" y1="55" x2="176" y2="55" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 3" />
-    <line x1="140" y1="45" x2="160" y2="65" stroke="currentColor" strokeWidth="2" />
-    <line x1="160" y1="45" x2="140" y2="65" stroke="currentColor" strokeWidth="2" />
-    <text x="150" y="110" textAnchor="middle" fontSize="11" fill="currentColor">no sharing between attempts</text>
-    <rect x="4" y="130" width="88" height="48" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="48" y="146" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor">capture</text>
-    <text x="48" y="161" textAnchor="middle" fontSize="9.5" fontFamily="ui-monospace, monospace" fill="currentColor">tkt = in_cnt</text>
-    <text x="48" y="173" textAnchor="middle" fontSize="9.5" fontFamily="ui-monospace, monospace" fill="currentColor">d = in_data</text>
-    <line x1="93" y1="154" x2="100" y2="154" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M106,154 L99,150 L99,158 Z" fill="currentColor" />
-    <rect x="106" y="130" width="88" height="48" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="150" y="149" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor">pair</text>
-    <text x="150" y="167" textAnchor="middle" fontSize="9.5" fontFamily="ui-monospace, monospace" fill="currentColor">out_cnt == tkt</text>
-    <line x1="195" y1="154" x2="202" y2="154" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M208,154 L201,150 L201,158 Z" fill="currentColor" />
-    <rect x="208" y="130" width="88" height="48" rx="8" className="fill-cyan-500/10 stroke-cyan-500" />
-    <text x="252" y="149" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor">check (##0)</text>
-    <text x="252" y="167" textAnchor="middle" fontSize="9.5" fontFamily="ui-monospace, monospace" fill="currentColor">out_data == d</text>
-    <text x="150" y="202" textAnchor="middle" fontSize="11" fill="currentColor">each attempt waits for its own ticket</text>
+  <svg viewBox="-12 0 324 214" role="img" aria-label="Two attempts, A1 and A2, each with its own box holding its own v: A1 holds 11 and A2 holds 22. A crossed-out arrow between the boxes shows they never share a value. Below, a three-step strip: capture, with tkt = in_cnt and d = in_data; pair, with out_cnt == tkt; check with ##0, out_data == d on that same tick. Each attempt waits for its own ticket." className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 367, aspectRatio: "324 / 214", containerType: "inline-size" }}>
+    <defs>
+      <linearGradient id="lv-recap-value" x2="0" y2="1" className="text-fig-indigo-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="lv-recap-quiet" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="lv-recap-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="lv-recap-shadow" filterUnits="userSpaceOnUse" x="-8" y="20" width="316" height="184"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="lv-recap-glow" filterUnits="userSpaceOnUse" x="0" y="12" width="300" height="66"><feGaussianBlur stdDeviation="4.5" /></filter>
+    </defs>
+    <g className="fig-well stroke-fig-generic" strokeWidth="1.5">
+      <rect x="4" y="3" width="114" height="70" rx="10" />
+      <rect x="182" y="3" width="114" height="70" rx="10" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#lv-recap-shadow)" aria-hidden="true">
+      <path d="M24 37 H98 L105 52 L98 67 H24 L17 52 Z M202 37 H276 L283 52 L276 67 H202 L195 52 Z" />
+      <rect x="6" y="105" width="288" height="86" rx="8" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#lv-recap-glow)" aria-hidden="true">
+      <path d="M23 29 H99 L107 45 L99 61 H23 L15 45 Z M201 29 H277 L285 45 L277 61 H201 L193 45 Z" className="fill-fig-indigo" />
+    </g>
+    <g data-fig-focus="private-copies" strokeLinejoin="round">
+      <path d="M23 30 H99 L106 45 L99 60 H23 L16 45 Z M201 30 H277 L284 45 L277 60 H201 L194 45 Z" className="fill-card" />
+      <path d="M23 30 H99 L106 45 L99 60 H23 L16 45 Z M201 30 H277 L284 45 L277 60 H201 L194 45 Z" fill="url(#lv-recap-value)" className="stroke-fig-indigo" strokeWidth="2.5" />
+      <path d="M25 32 H97 L104 45 L97 58 H25 L18 45 Z M203 32 H275 L282 45 L275 58 H203 L196 45 Z" className="fig-fx" fill="none" stroke="url(#lv-recap-rim)" />
+    </g>
+    <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M124 45 H176" strokeWidth="1.6" strokeDasharray="4 4" />
+      <path d="M129 40 L123 45 L129 50 M171 40 L177 45 L171 50" strokeWidth="1.8" />
+      <path d="M141 36 L159 54 M159 36 L141 54" strokeWidth="3" />
+    </g>
+    <rect x="4" y="102" width="292" height="86" rx="8" className="fill-card" />
+    <rect x="4" y="102" width="292" height="86" rx="8" fill="url(#lv-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.5" y="103.5" width="289" height="83" rx="6.5" className="fig-fx" fill="none" stroke="url(#lv-recap-rim)" />
+    <path d="M125 103 V187 M31 138 H295 M31 163 H295" className="fig-fx stroke-fig-generic" strokeOpacity="0.45" />
+    <g className="stroke-fig-generic" strokeWidth="1.7" fill="none" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M19 125 V144 M19 155 V169" strokeDasharray="3 3" />
+      <path d="M15 140 L19 144 L23 140 M15 165 L19 169 L23 165" />
+    </g>
+    <circle cx="19" cy="120" r="3" className="fig-solid fill-foreground" />
+    <circle cx="19" cy="150.5" r="3" className="fig-solid fill-foreground" />
+    <circle cx="19" cy="175.5" r="3" className="fig-solid fill-foreground" />
+    <g fill="currentColor" textAnchor="middle" fontSize="12.5" style={{ fontSize: "min(14px, calc(12.8px * (324px / 100cqw)))" }}>
+      <text x="61" y="22" fontSize="1.17em" fontWeight="600">attempt A1</text>
+      <text x="61" y="45" dy="0.35em" className="font-mono fill-fig-indigo-text" fontSize="1.25em" fontWeight="700">v = 11</text>
+      <text x="239" y="22" fontSize="1.17em" fontWeight="600">attempt A2</text>
+      <text x="239" y="45" dy="0.35em" className="font-mono fill-fig-indigo-text" fontSize="1.25em" fontWeight="700">v = 22</text>
+      <text x="150" y="92" fontWeight="600">no sharing between attempts</text>
+      <g textAnchor="start">
+        <text x="34" y="120" dy="0.35em" fontWeight="600">capture</text>
+        <text x="139" y="117" className="font-mono [font-variant-ligatures:none]" fontSize="0.94em">tkt = in_cnt</text>
+        <text x="139" y="132" className="font-mono [font-variant-ligatures:none]" fontSize="0.94em">d = in_data</text>
+        <text x="34" y="150.5" dy="0.35em" fontWeight="600">pair</text>
+        <text x="139" y="150.5" dy="0.35em" className="font-mono [font-variant-ligatures:none]" fontSize="0.94em">out_cnt == tkt</text>
+        <text x="34" y="175.5" dy="0.35em" fontWeight="600">check (##0)</text>
+        <text x="139" y="175.5" dy="0.35em" className="font-mono [font-variant-ligatures:none]" fontSize="0.94em">out_data == d</text>
+      </g>
+      <text x="150" y="207" fontWeight="500">each attempt waits for its own ticket</text>
+    </g>
   </svg>
 </VisualRecap>
 
