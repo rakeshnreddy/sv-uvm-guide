@@ -60,6 +60,58 @@ const inputClass =
 const smallButton =
   "inline-flex h-10 min-w-10 items-center justify-center rounded-md border border-border/70 px-2 text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md sections 13 and 14). The point: several set() calls compete for one get(), and one database
+// entry wins (or none does). Focal part: the get() call being predicted until the prediction is revealed, then the
+// entry the lookup returned (or, when get() returns 0, the nearest miss; with an empty database, the get() call stays). Its outline is an absolute overlay, so no box
+// changes size. Everything that sits on the prediction card is opaque. Code and the trace log stay the code screen.
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** The lit rim and the deeper shadow of the focal object (offset 7). */
+const RAISED = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A part with no protected meaning (a set() call, a losing entry, the reach readout): opaque neutral glass at rest. */
+const READOUT = cn("border-border bg-card", QUIET_BODY, AT_REST);
+/** A recessed, opaque well; its border is the parts' own hairline. */
+const WELL = "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]";
+/**
+ * The get() call: the active call (cyan), at full strength while it is the focal part. After the reveal its body rests
+ * at 40%; its rim keeps the full cyan, the only cyan rim that clears 3:1 on the light page.
+ */
+const GET_FOCAL = cn(
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]",
+  RAISED,
+);
+const GET_REST = cn(
+  "border-fig-cyan bg-card bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-cyan-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  AT_REST,
+);
+/** The entry get() returned: ok (emerald), full strength and raised. */
+const ENTRY_WINNER = cn(
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]",
+  RAISED,
+);
+/** A match tick or miss cross: ok emerald or error rose chips, glyph and word kept. */
+const MARK_OK = "border-fig-emerald bg-fig-emerald-fill text-fig-emerald-text";
+const MARK_MISS = "border-fig-rose bg-fig-rose-fill text-fig-rose-text";
+
+/**
+ * The figure's focal part: an empty overlay with a 2.5 px outline in the secondary neutral, fig-generic (the strongest
+ * outline in the figure), raised with a soft glow. It lies on the part's own border, takes no layout and holds no text.
+ */
+function FocalRing({ id }: { id: string }) {
+  return (
+    <span
+      aria-hidden
+      data-fig-focus={id}
+      className="pointer-events-none absolute inset-0 rounded-lg border-[2.5px] border-fig-generic shadow-[0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))]"
+    />
+  );
+}
+
 function RevealSignal({ id, onReveal }: { id: string; onReveal: (id: string) => void }) {
   useEffect(() => {
     onReveal(id);
@@ -87,9 +139,9 @@ function SetRow({
   const id = useId();
   const n = index + 1;
   return (
-    <li className="space-y-2 rounded-lg border border-border/70 bg-background/60 p-2">
+    <li className={cn("space-y-2 rounded-lg border p-2", READOUT)}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded bg-muted px-1.5 font-mono text-xs font-bold">set #{n}</span>
+        <span className="rounded bg-muted px-1.5 font-mono text-xs font-bold text-foreground">set #{n}</span>
         <code className="min-w-0 flex-1 break-all font-mono text-xs text-foreground [font-variant-ligatures:none]">{opToSource(op)}</code>
       </div>
       <div className="grid gap-2 text-xs text-muted-foreground grid-cols-[repeat(auto-fit,minmax(min(100%,120px),1fr))]">
@@ -165,12 +217,12 @@ function SetRow({
   );
 }
 
-function GetRow({ op, onChange }: { op: CfgGetOp; onChange: (next: CfgGetOp) => void }) {
+function GetRow({ op, onChange, focal }: { op: CfgGetOp; onChange: (next: CfgGetOp) => void; focal: boolean }) {
   const id = useId();
   return (
-    <div className="space-y-2 rounded-lg border border-sky-500/50 bg-sky-500/[0.05] p-2">
+    <div className={cn("relative space-y-2 rounded-lg border p-2", focal ? GET_FOCAL : GET_REST)}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded bg-sky-500/20 px-1.5 font-mono text-xs font-bold">get</span>
+        <span className="rounded bg-fig-cyan-fill px-1.5 font-mono text-xs font-bold text-fig-cyan-text">get</span>
         <code className="min-w-0 flex-1 break-all font-mono text-xs text-foreground [font-variant-ligatures:none]">{opToSource(op)}</code>
       </div>
       <div className="grid gap-2 text-xs text-muted-foreground grid-cols-[repeat(auto-fit,minmax(min(100%,120px),1fr))]">
@@ -204,13 +256,15 @@ function GetRow({ op, onChange }: { op: CfgGetOp; onChange: (next: CfgGetOp) => 
           </select>
         </label>
       </div>
+      {/* Last child, so the space-y margin of the row's own parts does not change. */}
+      {focal ? <FocalRing id="get-call" /> : null}
     </div>
   );
 }
 
 function Mark({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={cn("rounded border px-1 text-xs font-semibold", ok ? "border-emerald-500/60 text-emerald-800 dark:text-emerald-200" : "border-rose-500/60 text-rose-700 dark:text-rose-200")}>
+    <span className={cn("rounded border px-1 text-xs font-semibold", ok ? MARK_OK : MARK_MISS)}>
       {ok ? "✓" : "✕"} {label}
     </span>
   );
@@ -221,6 +275,8 @@ function Resolution({ ops, run, getId }: { ops: CfgOp[]; run: ConfigRun; getId: 
   const sets = ops.filter((o): o is CfgSetOp => o.kind === "set");
   const label = (setId: string) => `set #${sets.findIndex((s) => s.id === setId) + 1}`;
   const rows = [...g.candidates].sort((a, b) => Number(b.fieldMatches) - Number(a.fieldMatches) || a.queuePos - b.queuePos);
+  // The focal entry: the one returned, or when get() returns 0 the nearest miss (sorted first).
+  const focalKey = rows.find((c) => c.winner)?.resource.key ?? rows[0]?.resource.key;
   return (
     <div className="space-y-2">
       <p className="text-label text-muted-foreground">
@@ -232,13 +288,14 @@ function Resolution({ ops, run, getId }: { ops: CfgOp[]; run: ConfigRun; getId: 
           <li
             key={c.resource.key}
             className={cn(
-              "rounded-lg border p-2 text-xs",
-              c.winner ? "border-emerald-500 bg-emerald-500/10" : c.eligible ? "border-amber-500/60 bg-amber-500/[0.06]" : "border-border/60 opacity-80",
+              "relative rounded-lg border p-2 text-xs",
+              c.winner ? ENTRY_WINNER : c.eligible || c.resource.key === focalKey ? READOUT : cn(WELL, "text-muted-foreground"),
             )}
           >
+            {c.resource.key === focalKey ? <FocalRing id={c.winner ? "returned-entry" : "nearest-miss"} /> : null}
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-semibold text-foreground">{c.resource.setIds.map(label).join(" + ")}</span>
-              {c.winner ? <span className="font-bold text-emerald-800 dark:text-emerald-200">★ Returned</span> : c.eligible ? <span className="font-semibold text-amber-800 dark:text-amber-200">Matches, loses</span> : null}
+              {c.winner ? <span className="font-bold text-fig-emerald-text">★ Returned</span> : c.eligible ? <span className="font-semibold text-foreground">Matches, loses</span> : null}
               <span className="ml-auto font-mono text-xs [font-variant-ligatures:none]">
                 precedence {c.resource.precedence} · queue position {c.queuePos + 1}
               </span>
@@ -264,7 +321,7 @@ function ReachTree({ ops, getId }: { ops: CfgOp[]; getId: string }) {
   const g = ops.find((o) => o.id === getId) as CfgGetOp | undefined;
   const sets = ops.filter((o) => o.kind === "set");
   return (
-    <div className="rounded-xl border border-border bg-card p-3">
+    <div className={cn("rounded-xl border p-3", READOUT)}>
       <p className="mb-2 text-label text-muted-foreground">
         What every component would read for &apos;{g?.field}&apos; ({g?.type}) at the same moment
       </p>
@@ -279,11 +336,11 @@ function ReachTree({ ops, getId }: { ops: CfgOp[]; getId: string }) {
                 {shortName(p)}
               </span>
               {r?.found ? (
-                <span className="rounded border border-emerald-500/60 px-1 text-xs text-emerald-800 dark:text-emerald-200">
+                <span className="rounded border border-fig-emerald bg-fig-emerald-fill px-1 text-xs text-fig-emerald-text">
                   ✓ {r.value} (set #{sets.findIndex((s) => s.id === r.setId) + 1})
                 </span>
               ) : (
-                <span className="rounded border border-dashed border-slate-400/70 px-1 text-xs text-muted-foreground">— get returns 0</span>
+                <span className="rounded border border-dashed border-fig-slate px-1 text-xs text-muted-foreground">— get returns 0</span>
               )}
             </li>
           );
@@ -367,6 +424,7 @@ export default function ConfigDbExplorer() {
       }
       fidelity="model"
       assumptions={CONFIG_DB_MODEL_ASSUMPTIONS}
+      className="fig-panel"
     >
       <SegmentedControl label="Scenario" options={CONFIG_PRESETS.map((p) => ({ value: p.id, label: p.label }))} value={presetId} onChange={loadPreset} />
       <p className="text-sm text-foreground">{preset.summary}</p>
@@ -391,7 +449,7 @@ export default function ConfigDbExplorer() {
           <button type="button" className={smallButton} disabled={setCalls.length >= 5} onClick={addSet}>
             + Add set(){setCalls.length >= 5 ? " (limit 5)" : ""}
           </button>
-          <GetRow op={getOp} onChange={(next) => replaceOp(getId, next)} />
+          <GetRow op={getOp} focal={!revealed || g.candidates.length === 0} onChange={(next) => replaceOp(getId, next)} />
         </div>
         <div className="min-w-0 space-y-3">
           <CodeTrace
@@ -426,7 +484,7 @@ export default function ConfigDbExplorer() {
             <strong>{g.found ? `get returns 1: ${variable} = ${g.value}.` : `get returns 0: ${variable} is unchanged.`}</strong> {explainGet(ops, run, getId)}
           </p>
           <Resolution ops={ops} run={run} getId={getId} />
-          <details className="rounded-lg border border-border/70 p-2 text-sm">
+          <details className={cn("rounded-lg border p-2 text-sm", WELL)}>
             <summary className="cursor-pointer font-medium text-foreground">Log with +UVM_CONFIG_DB_TRACE (abbreviated)</summary>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-xs leading-5 text-code-foreground [font-variant-ligatures:none]">{run.trace.join("\n")}</pre>
           </details>
