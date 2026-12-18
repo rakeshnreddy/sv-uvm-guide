@@ -145,3 +145,18 @@ window show the site's sticky header painted over part of it: the screenshot met
 - The `after/` capture folders predate the final rim alpha edit (no size change); no third capture round was run.
 - BEFORE captures for @210 at 1440 and for @296 1440 light s11 to s14 were never taken; those rows are compared with
   the matching @296 or dark BEFORE instead.
+
+### Review fixes
+
+- **Fault (art): the get() card's focal ring sat 8 px below the card's top edge** in the default state of both embeds.
+  Cause: `FocalRing` (`absolute inset-0`) was the last child of the row's `space-y-2`, so space-y gave the ring itself
+  `margin-top: 0.5rem`, which moves an absolutely placed inset-0 box down. Fix: the row's two parts (the call line and
+  the field grid) now sit in their own `space-y-2` wrapper, and the ring is a sibling of that wrapper, so no margin
+  reaches it. Nothing else changed: same words, controls, classes on the parts, and the same outer height (the 1440 dark
+  and 390 light default images are 2810 and 4588 device px tall before and after). The entry cards' rings were already
+  outside a space-y parent and are unchanged.
+- Looked at: fresh default captures of @296 and @210 at 390 and 1440 in both themes (`fix/` beside `after/`). The ring
+  now lies on the cyan border on all four sides, and the `if (!uvm_config_db` line no longer touches it.
+- Checks: `tests/components/ConfigDbExplorer.test.tsx` and `tests/components/a11y-phase0.test.tsx` pass (19 tests),
+  eslint clean, tsc clean. Gate with `--only` against `ff51a6869521559c155978b386b2cc50b2cb9067`: @296 PASS and @210 PASS
+  (G2, G5 min marks 3.39:1, G6, G7, G11 to G17), each with the two accepted G14 REVIEW notes ("No drawing isolated").

@@ -220,43 +220,45 @@ function SetRow({
 function GetRow({ op, onChange, focal }: { op: CfgGetOp; onChange: (next: CfgGetOp) => void; focal: boolean }) {
   const id = useId();
   return (
-    <div className={cn("relative space-y-2 rounded-lg border p-2", focal ? GET_FOCAL : GET_REST)}>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded bg-fig-cyan-fill px-1.5 font-mono text-xs font-bold text-fig-cyan-text">get</span>
-        <code className="min-w-0 flex-1 break-all font-mono text-xs text-foreground [font-variant-ligatures:none]">{opToSource(op)}</code>
+    <div className={cn("relative rounded-lg border p-2", focal ? GET_FOCAL : GET_REST)}>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded bg-fig-cyan-fill px-1.5 font-mono text-xs font-bold text-fig-cyan-text">get</span>
+          <code className="min-w-0 flex-1 break-all font-mono text-xs text-foreground [font-variant-ligatures:none]">{opToSource(op)}</code>
+        </div>
+        <div className="grid gap-2 text-xs text-muted-foreground grid-cols-[repeat(auto-fit,minmax(min(100%,120px),1fr))]">
+          <label htmlFor={`${id}-caller`} className="flex flex-col gap-0.5">
+            Called in (this)
+            <select id={`${id}-caller`} className={inputClass} value={op.caller} onChange={(e) => onChange({ ...op, caller: e.target.value, cntxt: e.target.value })}>
+              {STANDARD_CFG_TREE.paths.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label htmlFor={`${id}-phase`} className="flex flex-col gap-0.5">
+            When
+            <select id={`${id}-phase`} className={inputClass} value={op.phase} onChange={(e) => onChange({ ...op, phase: e.target.value as CfgPhase })}>
+              <option value="build">{PHASE_LABELS.build}</option>
+              <option value="run">{PHASE_LABELS.run}</option>
+            </select>
+          </label>
+          <label htmlFor={`${id}-field`} className="flex flex-col gap-0.5">
+            field_name
+            <input id={`${id}-field`} className={inputClass} value={op.field} spellCheck={false} onChange={(e) => onChange({ ...op, field: e.target.value })} />
+          </label>
+          <label htmlFor={`${id}-type`} className="flex flex-col gap-0.5">
+            type T
+            <select id={`${id}-type`} className={inputClass} value={op.type} onChange={(e) => onChange({ ...op, type: e.target.value })}>
+              {CONFIG_TYPES.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
-      <div className="grid gap-2 text-xs text-muted-foreground grid-cols-[repeat(auto-fit,minmax(min(100%,120px),1fr))]">
-        <label htmlFor={`${id}-caller`} className="flex flex-col gap-0.5">
-          Called in (this)
-          <select id={`${id}-caller`} className={inputClass} value={op.caller} onChange={(e) => onChange({ ...op, caller: e.target.value, cntxt: e.target.value })}>
-            {STANDARD_CFG_TREE.paths.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor={`${id}-phase`} className="flex flex-col gap-0.5">
-          When
-          <select id={`${id}-phase`} className={inputClass} value={op.phase} onChange={(e) => onChange({ ...op, phase: e.target.value as CfgPhase })}>
-            <option value="build">{PHASE_LABELS.build}</option>
-            <option value="run">{PHASE_LABELS.run}</option>
-          </select>
-        </label>
-        <label htmlFor={`${id}-field`} className="flex flex-col gap-0.5">
-          field_name
-          <input id={`${id}-field`} className={inputClass} value={op.field} spellCheck={false} onChange={(e) => onChange({ ...op, field: e.target.value })} />
-        </label>
-        <label htmlFor={`${id}-type`} className="flex flex-col gap-0.5">
-          type T
-          <select id={`${id}-type`} className={inputClass} value={op.type} onChange={(e) => onChange({ ...op, type: e.target.value })}>
-            {CONFIG_TYPES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {/* Last child, so the space-y margin of the row's own parts does not change. */}
+      {/* Outside the space-y group: a space-y margin on an absolute inset-0 ring would push it off the border. */}
       {focal ? <FocalRing id="get-call" /> : null}
     </div>
   );
