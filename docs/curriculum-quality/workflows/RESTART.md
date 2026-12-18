@@ -3,7 +3,21 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 53 (2026-12-17, current)
+## Start here: after checkpoint 54 (2026-12-18, current)
+
+**Live.** Checkpoint 54 (`baa9b79be`): figures batch 9, the four components batch 7 deferred
+(`TemporalLogicExplorer`, `ConfigDbExplorer`, `AxiIdOrderingVisualizer`, `MethodologyPhaseVisualizer`), drawn by
+Opus and reviewed by Fable (1 fault fixed; rulings and follow-ups in `cloud/batch-9.md`). It cost about 3 points of
+the all-models meter (1.8M subagent tokens; setup 95 minutes against 40, mostly ConfigDbExplorer captures). Tracker:
+609 of 712 designed visuals done (86%); 103 old look (77 hand-drawn, 26 embeds in 7 components).
+
+**Owner decision 2026-12-18: no Codex.** Claude finishes the work. Codex round 4 was stopped before it drew
+anything; `CODEX-TASK-6-2026-12-18.md` is not to be used. Next, in order: batch 8's six components
+(`batch-8-args.json` with `from: origin/main`, `reviewModel` fable, a `ceiling`; about 5 points); `InteractiveCode`
+(7 embeds); the 77 hand-drawn figures with `figures-lessons.js` (Opus workers per lesson); the follow-ups in
+`cloud/batch-9.md` (the invalid recess shadow in seven components is the most visible).
+
+## Start here (older): after checkpoint 53 (2026-12-17)
 
 **Live.** Checkpoint 53 (`fb645190a`): Codex task 5 packages B to F (20 components in the new look; `TASKS.md`
 rows 6, 8 and 10 done in the repository, for the owner to mark) and Codex round 3 (39 hand-drawn figures in 21
