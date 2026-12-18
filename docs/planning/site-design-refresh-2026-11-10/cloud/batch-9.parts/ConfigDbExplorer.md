@@ -47,7 +47,7 @@ Both embeds are `<ConfigDbExplorer />` with no props, so the component has one c
 - **Reach tree.** Opaque neutral readout at rest. Found chip: emerald fill and text. "— get returns 0": dashed
   `border-fig-slate` (logic 0), was literal `slate-400`.
 - **Kept.** All buttons (`↑ ↓ ✕`, "+ Add set()") keep their secondary look, class constant and size (S2, S9); the
-  inputs and selects keep theirs. 13 literal palette classes removed, none added.
+  inputs and selects keep theirs. All 21 literal palette classes (sky, emerald, rose, amber, slate) removed, none added.
 - No word, aria value, role, title, test id, form value, border width, padding or element order changed. Added
   elements: the `FocalRing` span (one at a time). The `get()` row and each entry `li` took `relative`.
 
