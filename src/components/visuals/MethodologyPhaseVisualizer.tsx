@@ -70,13 +70,45 @@ export function classifyInsert(result: InsertResult): Answer {
   return result.steps.some((s) => s.kind === "parallel") ? "parallel" : "serial";
 }
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14)
+// The lesson asks where load_fw runs ("its own slot", "a parallel branch", "PH_BAD_ADD", "runs but calls nothing"), so
+// after the reveal the focal part is the place the answer is read: the schedule that received load_fw, raised on an
+// opaque card with the foreground ring; when add() fails, the UVM_FATAL line (an error) is the focal part and both
+// schedules rest. The custom phase is the testbench's own phase (the generated code is owned by the testbench), so its
+// chip is amber at full strength; the built-in phases are neutral glass at rest. The two schedules sit on the amber
+// prediction card, so each is opaque (S7, S12).
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A built-in phase: neutral glass at rest. */
+const PHASE_CHIP = cn(
+  "border-fig-generic text-foreground bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]",
+  AT_REST,
+);
+/** The custom phase: the testbench hue (amber) at full strength, over the opaque card. */
+const CUSTOM_CHIP = cn(
+  "border-fig-amber bg-card font-semibold text-foreground bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))]",
+  "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_4px_9px_-4px_hsl(var(--fig-obj-shadow))]",
+);
+/** A schedule at rest: a recessed, opaque tray whose border is the parts' own hairline. */
+const SCHEDULE_TRAY = "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+/** The schedule that received load_fw: an opaque raised card with the foreground ring drawn inside its 1 px rim (the
+ * ring takes no layout; the 12 px padding keeps the chips clear of it). */
+const SCHEDULE_FOCAL =
+  "border-fig-generic bg-card ring-2 ring-inset ring-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]";
+/** The UVM_FATAL line: an error, and the focal part when add() fails (the ring is drawn inside, no layout). */
+const FATAL_LINE =
+  "rounded-lg border border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] px-3 py-2 font-mono text-[12px] text-foreground ring-2 ring-inset ring-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))] [font-variant-ligatures:none]";
+
 function ScheduleView({ title, steps, highlight }: { title: string; steps: ScheduleStep[]; highlight: boolean }) {
   const chip = (name: string, custom: boolean) => (
     <span
       key={name}
       className={cn(
         "inline-flex min-h-7 items-center rounded-full border px-2 py-0.5 font-mono text-xs [font-variant-ligatures:none]",
-        custom ? "border-violet-500 bg-violet-500/15 font-semibold text-violet-900 dark:text-violet-100" : "border-border/70 bg-card text-foreground",
+        custom ? CUSTOM_CHIP : PHASE_CHIP,
       )}
     >
       {custom ? "✚ " : ""}
@@ -84,7 +116,10 @@ function ScheduleView({ title, steps, highlight }: { title: string; steps: Sched
     </span>
   );
   return (
-    <div className={cn("rounded-xl border p-3", highlight ? "border-cyan-500/60" : "border-border/70")}>
+    <div
+      className={cn("rounded-xl border p-3", highlight ? SCHEDULE_FOCAL : SCHEDULE_TRAY)}
+      data-fig-focus={highlight ? "schedule-with-load-fw" : undefined}
+    >
       <p className="mb-2 text-label text-muted-foreground">{title}</p>
       <ol className="flex flex-wrap items-center gap-1.5" aria-label={`${title} in execution order`}>
         {steps.map((s, i) => (
@@ -92,7 +127,7 @@ function ScheduleView({ title, steps, highlight }: { title: string; steps: Sched
             {s.kind === "phase" ? (
               chip(s.name, Boolean(s.custom))
             ) : (
-              <span className="inline-flex flex-col gap-1 rounded-lg border border-dashed border-violet-500/60 p-1" aria-label="parallel branch">
+              <span className="inline-flex flex-col gap-1 rounded-lg border border-dashed border-fig-amber p-1" aria-label="parallel branch">
                 {s.lanes.map((lane, j) => (
                   <span key={j} className="flex flex-wrap items-center gap-1">
                     <span aria-hidden className="text-xs text-muted-foreground">
@@ -143,6 +178,7 @@ export default function MethodologyPhaseVisualizer() {
       summary="A custom task phase needs the right container (the common domain or the uvm schedule), an anchor that lives in that container, and an exec_task that calls your component."
       fidelity="model"
       assumptions={METHODOLOGY_PHASE_ASSUMPTIONS}
+      className="fig-panel"
     >
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
         <div className="space-y-1">
@@ -173,7 +209,7 @@ export default function MethodologyPhaseVisualizer() {
               type="button"
               onClick={() => setExecTask((v) => !v)}
               aria-label={execTask ? "Remove the exec_task override" : "Add the exec_task override"}
-              className="min-h-7 rounded-md border border-cyan-400/50 bg-cyan-400/10 px-2 py-0.5 font-mono text-xs text-cyan-100 hover:bg-cyan-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 [font-variant-ligatures:none]"
+              className="min-h-7 rounded-md border border-primary bg-primary px-2 py-0.5 font-mono text-xs text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground [font-variant-ligatures:none]"
             >
               {execTask ? "remove exec_task" : "add exec_task"}
             </button>
@@ -184,17 +220,17 @@ export default function MethodologyPhaseVisualizer() {
       <PredictionPrompt question="Run the test. Where does load_fw run, and is soc_env's load_fw_phase task called?" options={options} resetKey={key}>
         <div className="space-y-3">
           {result.fatal ? (
-            <p aria-live="polite" className="rounded-lg border border-rose-500/50 bg-rose-500/10 px-3 py-2 font-mono text-[12px] text-rose-800 [font-variant-ligatures:none] dark:text-rose-200">
+            <p aria-live="polite" className={FATAL_LINE} data-fig-focus="uvm-fatal">
               ✕ UVM_FATAL [{result.fatal.id}] {result.fatal.message}
             </p>
           ) : (
             <p aria-live="polite" className="text-sm text-foreground">
-              <strong>{result.componentMethodCalled ? "✓ load_fw runs for every component. " : "! load_fw runs, but calls nothing. "}</strong>
+              <strong className={result.componentMethodCalled ? "text-fig-emerald-text" : undefined}>{result.componentMethodCalled ? "✓ load_fw runs for every component. " : "! load_fw runs, but calls nothing. "}</strong>
               Added to node &apos;{containerNodeName(target)}&apos;.
             </p>
           )}
-          <ScheduleView title="Common domain (build … final)" steps={commonSteps} highlight={target === "common"} />
-          <ScheduleView title="uvm domain · schedule uvm_sched (runs beside run_phase)" steps={schedSteps} highlight={target === "uvm_sched"} />
+          <ScheduleView title="Common domain (build … final)" steps={commonSteps} highlight={result.ok && target === "common"} />
+          <ScheduleView title="uvm domain · schedule uvm_sched (runs beside run_phase)" steps={schedSteps} highlight={result.ok && target === "uvm_sched"} />
           {result.notes.length ? (
             <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               {result.notes.map((n) => (
