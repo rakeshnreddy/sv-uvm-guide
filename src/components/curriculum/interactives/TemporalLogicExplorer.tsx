@@ -30,13 +30,39 @@ const ASSUMPTIONS = [
 
 const tone: Record<AttemptStatus, MarkerTone> = { PASS: "pass", FAIL: "fail", VACUOUS: "vacuous", PENDING: "pending", DISABLED: "info" };
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14)
+// Both lessons ask which operators pass or fail the one attempt A{k}, so the focal part is the selected operator's
+// result card in the comparison: full strength, raised, with a foreground ring. The other cards rest at 40%.
+// The cards sit on the amber prediction card, so each is opaque (bg-card under its tint).
+// Pass is a clean end (emerald, ok) and fail a fault (rose, error); vacuous, pending and disabled are neither,
+// so they rest as neutral glass (vacuous keeps its dashed outline).
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+
 const resultClass: Record<AttemptStatus, string> = {
-  PASS: "border-emerald-500/60 bg-emerald-500/10",
-  FAIL: "border-rose-500/60 bg-rose-500/10",
-  VACUOUS: "border-dashed border-slate-400/70",
-  PENDING: "border-amber-500/60 bg-amber-500/10",
-  DISABLED: "border-sky-500/60 bg-sky-500/10",
+  PASS: "border-fig-emerald bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  FAIL: "border-fig-rose bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  VACUOUS: cn("border-dashed border-fig-generic", QUIET_BODY),
+  PENDING: cn("border-fig-generic", QUIET_BODY),
+  DISABLED: cn("border-fig-generic", QUIET_BODY),
 };
+
+/** The focal card: its state hue at full strength, raised (offset 7) with a glow in that hue, and the foreground ring. */
+const focalClass: Record<AttemptStatus, string> = {
+  PASS: "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--fig-emerald)/var(--fig-glow))]",
+  FAIL: "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow)),0_0_16px_-2px_hsl(var(--fig-rose)/var(--fig-glow))]",
+  VACUOUS: "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]",
+  PENDING: "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]",
+  DISABLED: "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]",
+};
+
+/** A step glyph in the "how it matched" list: a match is ok, a failure is an error, the rest stay muted. */
+const stepGlyphClass = (kind: string) => (kind === "match" ? "text-fig-emerald-text" : kind === "fail" ? "text-fig-rose-text" : "text-muted-foreground");
 
 function Rich({ text }: { text: string }) {
   return (
@@ -156,6 +182,7 @@ export default function TemporalLogicExplorer() {
       summary="Pick an operator family and an operator, predict what one attempt reports, then compare every operator in the family on the same trace. Toggle cells to build corner cases."
       fidelity="model"
       assumptions={ASSUMPTIONS}
+      className="fig-panel"
     >
       <div className="space-y-4" data-testid="temporal-logic-explorer">
         <SegmentedControl<string> label="Operator family" value={family.id} onChange={changeFamily} options={temporalFamilies.map((f) => ({ value: f.id, label: f.label }))} />
@@ -198,7 +225,16 @@ export default function TemporalLogicExplorer() {
               {family.operators.map((op, i) => {
                 const a = evaluations[i].attempts[k];
                 return (
-                  <li key={op.property} aria-current={i === index ? "true" : undefined} className={cn("rounded-lg border p-3 text-sm", resultClass[a.status], i === index && "ring-2 ring-cyan-500")}>
+                  <li
+                    key={op.property}
+                    aria-current={i === index ? "true" : undefined}
+                    data-fig-focus={i === index ? "selected-operator-result" : undefined}
+                    className={cn(
+                      "rounded-lg border bg-card p-3 text-sm text-foreground",
+                      resultClass[a.status],
+                      i === index ? cn(focalClass[a.status], "ring-2 ring-foreground ring-offset-2 ring-offset-card") : AT_REST,
+                    )}
+                  >
                     <code className="block font-mono text-[12.5px] [font-variant-ligatures:none]">{op.property}</code>
                     <p className="mt-1 font-semibold">
                       <span aria-hidden>{statusGlyph[a.status]} </span>
@@ -218,7 +254,7 @@ export default function TemporalLogicExplorer() {
                     <span className="w-20 shrink-0 font-mono text-xs text-muted-foreground">
                       {s.toEdge !== undefined && s.toEdge !== s.edge ? `edges ${s.edge}–${s.toEdge}` : `edge ${s.edge}`}
                     </span>
-                    <span aria-hidden>{s.kind === "match" ? "✓" : s.kind === "fail" ? "✕" : s.kind === "wait" ? "…" : "→"}</span>
+                    <span aria-hidden className={stepGlyphClass(s.kind)}>{s.kind === "match" ? "✓" : s.kind === "fail" ? "✕" : s.kind === "wait" ? "…" : "→"}</span>
                     <code className="font-mono text-[12.5px] [font-variant-ligatures:none]">{s.element}</code>
                     <span className="min-w-0 text-muted-foreground">{s.detail}</span>
                   </li>

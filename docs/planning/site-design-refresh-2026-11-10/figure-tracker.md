@@ -13,8 +13,8 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | hand-drawn | 52 | 0 | 179 | 77 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
-| interactive | 109 | 0 | 223 | 33 | 365 |
-| All | 200 | 1084 | 402 | 110 | 1796 |
+| interactive | 109 | 0 | 230 | 26 | 365 |
+| All | 200 | 1084 | 409 | 103 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -65,8 +65,8 @@
 | I-SV-3B_Advanced_Functional_Coverage/index | 3 | 6 | 1 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/linking-coverage | 2 | 5 | 0 | 0 | finished |
 | I-SV-4A_SVA_Fundamentals/immediate-vs-concurrent | 2 | 5 | 1 | 0 | finished |
-| I-SV-4A_SVA_Fundamentals/index | 4 | 12 | 2 | 5 | open |
-| I-SV-4B_Advanced_Temporal_Logic/index | 0 | 14 | 2 | 1 | open |
+| I-SV-4A_SVA_Fundamentals/index | 4 | 12 | 2 | 4 | open |
+| I-SV-4B_Advanced_Temporal_Logic/index | 0 | 14 | 2 | 0 | finished |
 | I-SV-4B_Advanced_Temporal_Logic/local-variables | 3 | 12 | 0 | 0 | finished |
 | I-SV-4B_Advanced_Temporal_Logic/multi-clocking | 10 | 3 | 1 | 0 | finished |
 | I-SV-4C_Checkers/index | 0 | 10 | 2 | 0 | finished |
@@ -84,7 +84,7 @@
 | I-UVM-1D_Reporting_and_Run_Control/index | 2 | 9 | 1 | 3 | open |
 | I-UVM-2A_Component_Roles/index | 3 | 10 | 2 | 0 | finished |
 | I-UVM-2B_TLM_Connections/index | 1 | 13 | 6 | 0 | finished |
-| I-UVM-2C_Configuration_and_Resources/index | 1 | 8 | 1 | 2 | open |
+| I-UVM-2C_Configuration_and_Resources/index | 1 | 8 | 1 | 1 | open |
 | I-UVM-3A_Fundamentals/index | 1 | 8 | 4 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab | 1 | 5 | 2 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/index | 1 | 12 | 1 | 0 | finished |
@@ -111,7 +111,7 @@
 | A-UVM-4B_Advanced_RAL_Techniques/index | 2 | 12 | 1 | 0 | finished |
 | A-UVM-5_UVM_Callbacks/index | 3 | 8 | 2 | 0 | finished |
 | A-UVM-6_Scoreboards_and_Reference_Models/index | 0 | 7 | 4 | 1 | open |
-| A-UVM-7_VIP_Construction/index | 0 | 16 | 4 | 1 | open |
+| A-UVM-7_VIP_Construction/index | 0 | 16 | 4 | 0 | finished |
 | A-UVM-8_Multi_Agent_Topologies/index | 0 | 15 | 2 | 2 | open |
 | A-UVM-9_Reset_and_Error_Injection/index | 0 | 8 | 2 | 2 | open |
 | B-AHB-1_AHB_Design_Timing_Mechanics/index | 3 | 11 | 3 | 0 | finished |
@@ -121,11 +121,11 @@
 | B-AMBA-2_Protocol_Intuition_and_Memory_Hooks/index | 3 | 18 | 3 | 5 | open |
 | B-AMBA-F1_Bridges_and_System_Integration/index | 1 | 20 | 1 | 0 | finished |
 | B-AMBA-F2_Future_Protocols_ACE_CHI/index | 0 | 16 | 0 | 0 | finished |
-| B-AMBA-F3_Interview_Debug_Clinic/index | 0 | 26 | 5 | 3 | open |
+| B-AMBA-F3_Interview_Debug_Clinic/index | 0 | 26 | 5 | 2 | open |
 | B-APB-1_APB_Protocol_and_Verification/index | 0 | 17 | 0 | 0 | finished |
 | B-AXI-1_AXI_Channel_Architecture/index | 2 | 20 | 5 | 4 | open |
 | B-AXI-2_AXI_Burst_Math/index | 5 | 7 | 1 | 6 | open |
-| B-AXI-3_AXI_Ordering_and_IDs/index | 0 | 16 | 1 | 1 | open |
+| B-AXI-3_AXI_Ordering_and_IDs/index | 0 | 16 | 1 | 0 | finished |
 | B-AXI-4_AXI_Expert_Features_Cache_Atomics/index | 3 | 16 | 1 | 0 | finished |
 | B-AXI-5_AXI_Pitfalls_Interconnect_Deadlocks/index | 0 | 13 | 2 | 2 | open |
 | B-AXI-6_AXI_Verification_Performance/index | 0 | 15 | 2 | 0 | finished |
@@ -135,7 +135,7 @@
 | Lesson | Hand-drawn | Kit | Interactive | Left | Status |
 | --- | ---: | ---: | ---: | ---: | --- |
 | E-AI-1_AI_Driven_Verification/index | 4 | 6 | 3 | 0 | finished |
-| E-CUST-1_UVM_Methodology_Customization/index | 0 | 11 | 2 | 1 | open |
+| E-CUST-1_UVM_Methodology_Customization/index | 0 | 11 | 2 | 0 | finished |
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug | 0 | 10 | 1 | 0 | finished |
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab | 0 | 13 | 2 | 0 | finished |
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/index | 0 | 8 | 2 | 1 | open |
@@ -161,7 +161,3 @@
 | MultiAgentCoordinationVisualizer | 3 | 2 |
 | TelemetryEventBusVisualizer | 3 | 3 |
 | UvmPhasingDiagram | 3 | 3 |
-| AxiIdOrderingVisualizer | 2 | 2 |
-| ConfigDbExplorer | 2 | 2 |
-| TemporalLogicExplorer | 2 | 2 |
-| MethodologyPhaseVisualizer | 1 | 1 |
