@@ -173,6 +173,38 @@ export function isLegalReadResult(preset: ReadAfterWritePreset, result: Record<s
   return preset.reads.every((r) => result[r.key] !== undefined && checkReadValue(preset.write, r, result[r.key]).legal);
 }
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14)
+// B-AXI-3 asks the learner to "play the slave ... and watch the checker mark each transfer", so the focal part of a
+// played situation is the checker's record: the list of transfers sent (or, for read after write, the read results
+// checked), raised on an opaque card with the foreground ring. The F3 clinic opens on the two-master case and asks
+// the learner to "use the extended IDs the slave sees", so there the focal part is the ID-extension table.
+// Everything else rests: the transaction chips are neutral glass, the play area is a recessed opaque tray on the
+// amber prediction card (S7, S12). A legal mark is ok (emerald), a broken rule is an error (rose).
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a part with no role, the foreground over the card at the quiet alphas. */
+const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** A transaction chip: neutral glass at rest. */
+const CHIP = cn("rounded-lg border border-fig-generic px-3 py-1.5 text-sm", QUIET_BODY, AT_REST);
+/** The play area: a recessed, opaque tray whose border is the parts' own hairline. */
+const TRAY = "rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-3 shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+/** The focal part: an opaque raised card (offset 7) with the foreground ring drawn inside its 1 px rim (the rim is in
+ * the secondary neutral, so the figure gate can measure the outline; the ring takes no layout). */
+const FOCAL =
+  "rounded-md border border-fig-generic bg-card ring-2 ring-inset ring-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]";
+/** The focal checker list inside the play tray: it takes the tray's own padding for its inset, so its text keeps the
+ * same width (padding plus the 1 px rim equals the margins taken) and line breaks and the tray keeps its height (padding and negative margins cancel). */
+const FOCAL_IN_TRAY = cn("-mx-2 mt-0.5 -mb-1.5 px-[7px] py-[5px]", FOCAL);
+/** The focal ID-extension table on the stage. The frame spaces its children with space-y-4 (16 px), which wins over a
+ * plain margin, so the important margins (16 - 6 above, -6 below) cancel the 6 px padding that keeps the table's text
+ * clear of the ring; the frame keeps its height. */
+const FOCAL_TABLE = cn("!-mb-1.5 !mt-2.5 overflow-x-auto px-[7px] py-[5px]", FOCAL);
+/** A checker verdict: legal is ok, a broken rule is an error. */
+const verdictText = (legal: boolean) => (legal ? "text-fig-emerald-text" : "text-fig-rose-text");
+
 const KIND_NAMES: Record<OrderingKind, { ch: string; valid: string; id: string | null; data: string; last: string | null }> = {
   "read-data": { ch: "R", valid: "RVALID", id: "RID", data: "RDATA", last: "RLAST" },
   "write-response": { ch: "B", valid: "BVALID", id: "BID", data: "BRESP", last: null },
@@ -253,7 +285,7 @@ function SequenceView({ preset }: { preset: OrderingPreset }) {
     <>
       <ul className="flex flex-wrap gap-2" aria-label="Outstanding transactions in issue order">
         {preset.requests.map((r, i) => (
-          <li key={r.key} className="rounded-lg border border-border/70 bg-background/50 px-3 py-1.5 text-sm">
+          <li key={r.key} className={CHIP}>
             <span className="text-xs text-muted-foreground">#{i + 1} </span>
             <span className="font-semibold">{r.label}</span>{" "}
             <span className="font-mono text-xs [font-variant-ligatures:none]">
@@ -265,7 +297,7 @@ function SequenceView({ preset }: { preset: OrderingPreset }) {
       </ul>
 
       {preset.masterIdBits ? (
-        <div className="overflow-x-auto">
+        <div className={FOCAL_TABLE} data-fig-focus="slave-id-extension">
           <table className="min-w-[300px] text-left text-sm">
             <caption className="mb-1 text-left text-xs text-muted-foreground">Interconnect ID extension (A5.3.5): slave ID = {"{"}master port, master ARID{"}"}</caption>
             <thead className="text-xs text-muted-foreground">
@@ -294,11 +326,11 @@ function SequenceView({ preset }: { preset: OrderingPreset }) {
         <div className="space-y-3">
           <OrderWave preset={preset} sequence={seq} />
           {last ? (
-            <p aria-live="polite" className={cn("text-sm", last.check.legal ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+            <p aria-live="polite" className={cn("text-sm", verdictText(last.check.legal))}>
               {last.check.legal ? "✓ " : "✕ "}Last transfer ({last.key}): {last.check.reason} ({last.check.clause})
             </p>
           ) : null}
-          <div className="rounded-xl border border-border/60 p-3">
+          <div className={TRAY}>
             <p className="mb-2 text-sm font-semibold text-foreground">Play the {preset.kind === "write-data" ? "master" : "slave"}: send the next {names.ch} transfer</p>
             <div className="flex flex-wrap gap-2" role="group" aria-label={`Send the next ${names.ch} transfer`}>
               {preset.requests.map((r) => (
@@ -328,10 +360,14 @@ function SequenceView({ preset }: { preset: OrderingPreset }) {
               </button>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Illegal transfers are recorded with ✕ so you can see what a checker would catch.</p>
-            <ol className="mt-2 space-y-1 text-sm" aria-label="Transfers sent so far">
+            <ol
+              className={cn("space-y-1 text-sm", !preset.masterIdBits && replay.length > 0 ? FOCAL_IN_TRAY : "mt-2")}
+              data-fig-focus={!preset.masterIdBits && replay.length > 0 ? "checker-marks" : undefined}
+              aria-label="Transfers sent so far"
+            >
               {replay.map((b, i) => (
-                <li key={i} className={b.check.legal ? "text-foreground" : "text-rose-700 dark:text-rose-300"}>
-                  <span aria-hidden>{b.check.legal ? "✓" : "✕"}</span> <span className="font-mono">{i + 1}. {b.key}</span>
+                <li key={i} className={b.check.legal ? "text-foreground" : "text-fig-rose-text"}>
+                  <span aria-hidden className={verdictText(b.check.legal)}>{b.check.legal ? "✓" : "✕"}</span> <span className="font-mono">{i + 1}. {b.key}</span>
                   {preset.kind !== "write-response" && b.last ? <span className="font-mono text-xs"> ({names.last ?? "last"})</span> : null}: {b.check.legal ? "" : "Illegal. "}{b.check.reason}
                 </li>
               ))}
@@ -415,7 +451,7 @@ function ReadAfterWriteView({ preset }: { preset: ReadAfterWritePreset }) {
   return (
     <>
       <ul className="flex flex-wrap gap-2" aria-label="Transactions in issue order">
-        <li className="rounded-lg border border-border/70 bg-background/50 px-3 py-1.5 text-sm">
+        <li className={CHIP}>
           <span className="font-semibold">Write</span>{" "}
           <span className="font-mono text-xs [font-variant-ligatures:none]">
             AWID={write.id} · {write.addr} ← {write.newValue}
@@ -423,7 +459,7 @@ function ReadAfterWriteView({ preset }: { preset: ReadAfterWritePreset }) {
           <span className="text-xs text-muted-foreground"> · B at edge {write.bEdge}</span>
         </li>
         {preset.reads.map((r) => (
-          <li key={r.key} className="rounded-lg border border-border/70 bg-background/50 px-3 py-1.5 text-sm">
+          <li key={r.key} className={CHIP}>
             <span className="font-semibold">{r.label}</span>{" "}
             <span className="font-mono text-xs [font-variant-ligatures:none]">
               ARID={r.id} · {write.addr}
@@ -436,7 +472,7 @@ function ReadAfterWriteView({ preset }: { preset: ReadAfterWritePreset }) {
       <PredictionPrompt question={preset.question} options={options} resetKey={preset.id}>
         <div className="space-y-3">
           <ReadAfterWriteWave preset={preset} result={result} />
-          <div className="rounded-xl border border-border/60 p-3">
+          <div className={TRAY}>
             <p className="mb-2 text-sm font-semibold text-foreground">Play the slave: choose the data each read returns</p>
             <div className="space-y-2">
               {preset.reads.map((r) => (
@@ -466,7 +502,7 @@ function ReadAfterWriteView({ preset }: { preset: ReadAfterWritePreset }) {
                 Clear
               </button>
             </div>
-            <ul className="mt-2 space-y-1 text-sm" aria-label="Read results checked" aria-live="polite">
+            <ul className={cn("space-y-1 text-sm", FOCAL_IN_TRAY)} data-fig-focus="checker-marks" aria-label="Read results checked" aria-live="polite">
               {preset.reads.map((r) => {
                 const value = result[r.key];
                 if (value === undefined) {
@@ -478,8 +514,8 @@ function ReadAfterWriteView({ preset }: { preset: ReadAfterWritePreset }) {
                 }
                 const check = checkReadValue(write, r, value);
                 return (
-                  <li key={r.key} className={check.legal ? "text-foreground" : "text-rose-700 dark:text-rose-300"}>
-                    <span aria-hidden>{check.legal ? "✓" : "✕"}</span> {check.reason} ({check.clause})
+                  <li key={r.key} className={check.legal ? "text-foreground" : "text-fig-rose-text"}>
+                    <span aria-hidden className={verdictText(check.legal)}>{check.legal ? "✓" : "✕"}</span> {check.reason} ({check.clause})
                   </li>
                 );
               })}
@@ -512,6 +548,7 @@ export default function AxiIdOrderingVisualizer({ initialPreset }: AxiIdOrdering
         summary="Pick a situation, predict which order (or which read data) is legal, then play it yourself. The model checks every transfer against the ordering rules."
         fidelity="model"
         assumptions={AXI_ORDERING_ASSUMPTIONS}
+        className="fig-panel"
       >
         <SegmentedControl label="Ordering situation" options={ID_ORDERING_MENU} value={presetId} onChange={setPresetId} />
         <p className="text-sm text-foreground">{summary}</p>
