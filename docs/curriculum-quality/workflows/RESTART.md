@@ -3,7 +3,46 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 54 (2026-12-18, current)
+## Start here: after checkpoint 55 (2026-12-21, current)
+
+**Live.** Checkpoint 55 (`0d2a422a7`): `InteractiveCode` in the new figure look (7 embeds in 7 lessons), re-gated
+locally by an Opus worker and reviewed by the lead (`cloud/interactivecode-2026-12-16.md`, rulings L1 to L4 at its
+end). Two findings: the step bar ran under the first glyph of unindented lines (moved to Monaco's gutter), and gate
+G2 read Monaco's own DOM, so its result depended on load timing (it now leaves `.monaco-editor` out). A base
+captured before this gate change holds Monaco's nodes: capture a fresh base for a lesson with a Monaco editor before
+its next gated change. Tracker: 616 of 712 designed visuals done or in the new look; 96 old look (77 hand-drawn,
+19 embeds in batch 8's six components).
+
+**One line of work.** On 2026-12-21 every branch, local and on GitHub, was checked file by file against `main`:
+`InteractiveCode` was the only work that had not landed. The owner asked for no leftovers: 44 local and 194 GitHub
+branches whose work is live or superseded were deleted, each kept as a local tag `archive/<name>` or
+`archive/origin/<name>` (on this machine only). GitHub keeps `main`, `curriculum-quality-program`,
+`deploy/cloudflare` (named in the deploy runbook) and nine branches that never landed (three `backup/*`,
+`codex/full-stack-uvm-refactor`, `codex/modernize-f2-systemverilog-language-basics`, two `gemini/*` pilots,
+`components/finish-held`, `figures/hand-drawn-fills`); the owner decides on those.
+
+**Running when this was written (owner: multi-agent workflows, Fable leads and reviews, Opus does the work).**
+- Batch 8 (`figures-batch.js`, args in the tools folder as `figure-workflows/batch-8-args-2026-12-21.json`): the six
+  components, worktree `sv-uvm-guide-b8`, branch `figures/batch-8`, port 3210, ceiling 3.5M.
+- Batch 10 (`figures-lessons.js`, which now takes `args.port`; args `batch-10-args.json`): 46 hand-drawn figures in
+  the 11 lessons that hold no pending component, worktree `sv-uvm-guide-la`, branch `figures/batch-10`, port 3211,
+  ceiling 4M. Standing rules H1 to H8 are in its args.
+- If a run stopped: `Workflow` with the same `scriptPath` and `resumeFromRunId` (the run ids are in the session);
+  otherwise start it again with the same args, the setup stage keeps an existing worktree.
+
+**Next, in order.** 1. Review each batch's write-up and rendered pages, rule, close (`figures-close.js`), release by
+file list. 2. Batch 11: the last 31 hand-drawn figures in 11 lessons (`lessons-wave-b-2026-12-21.json` in the tools
+folder), after batch 8 is released, since those lessons embed its components. 3. The shadow pass: 14 places in 10
+files write `hsl(var(--fig-obj-shadow)/0.5)` or the same with `--fig-obj-highlight`; both tokens already carry an
+alpha, so the whole box-shadow is dropped. Fix in one pass with captures (the look changes where a shadow starts
+to draw). 4. The other follow-ups in `cloud/batch-9.md` and L4 of the InteractiveCode rulings. 5. `TASKS.md` rows
+7, 9, 11, 15 to 17.
+
+**Machine.** Wait only when swap used is over 12 GB, memory free is under 20% or disk is under 5 GB. A 6 GB swap
+line stopped the InteractiveCode worker after 7 minutes on 2026-12-21; swap sits near 8 to 10 GB on this machine
+with nothing wrong.
+
+## Start here (older): after checkpoint 54 (2026-12-18)
 
 **Live.** Checkpoint 54 (`baa9b79be`): figures batch 9, the four components batch 7 deferred
 (`TemporalLogicExplorer`, `ConfigDbExplorer`, `AxiIdOrderingVisualizer`, `MethodologyPhaseVisualizer`), drawn by

@@ -31,7 +31,8 @@ const FROM = args.from || 'origin/curriculum-quality-program'
 const TOOLS = args.tools
 const STATE = `${TOOLS}/batch-${B}`
 const P = 'docs/planning/site-design-refresh-2026-11-10'
-const URL = 'http://127.0.0.1:3210'
+const PORT = args.port || 3210 // a second lane may run on 3211 (two dev servers at most on this machine)
+const URL = `http://127.0.0.1:${PORT}`
 const EVID = `test-results/design-previews/batch-${B}`
 const T = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
 const LESSONS = args.lessons // [{ lesson: 'content/curriculum/.../x.mdx', figures: ['figure@785', ...] }]
@@ -44,7 +45,7 @@ const CTX = `You are part of "figures batch ${B}" for a course site that teaches
 WHERE YOU WORK
 - Git worktree (the ONLY place you may edit): ${WT} (branch ${BRANCH}, cut from curriculum-quality-program). cd there first.
 - The main checkout ${MAIN} belongs to other jobs: never edit, stage or commit there. Never push to main or curriculum-quality-program. Do not edit TASKS.md, any component under src/, the diagram kit, scripts/figure-gates*, scripts/figure-gates.exceptions.json or an existing baseline file. You edit only the figures named in your order, inside the one lesson file you own.
-- A dev server for the worktree runs at ${URL} (hot reload). ${STATE}/dev.sh status|start|stop manages it (one server only, port 3210): if it is down, run "${STATE}/dev.sh start" and wait; never start one any other way. Never run "next build" or "npm run build" (node_modules is a symlink).
+- A dev server for the worktree runs at ${URL} (hot reload). ${STATE}/dev.sh status|start|stop manages it (this batch has one server, port ${PORT}; another batch may run its own server on another port: never stop or use that one): if it is down, run "${STATE}/dev.sh start" and wait; never start one any other way. Never run "next build" or "npm run build" (node_modules is a symlink).
 - MACHINE: 16 GB, shared with other projects. EVERY browser job (capture, gate run, Playwright script) goes through scripts/browser-slot.sh (read its header; two slots for the whole machine) and you run ONE at a time and wait for it. Before a browser job check "sysctl -n vm.swapusage", "memory_pressure -Q | tail -1" and "df -g /": wait only if swap used is over 12 GB, memory free is under 20% or free disk is under 5 GB; then wait five minutes and look again, six times at most, then report it. tsc is not needed (MDX only); run "npm run generate:curriculum" never. A slow command is not a hung one: allow a gate run 15 minutes and a page load 300 s; retry a browser timeout once.
 - git: commit only your own paths (git commit --no-verify -m "<subject>" -m "${T}" -- <paths>). If the index is locked, wait ten seconds and retry. Never stash, reset, checkout, restore or clean. No path under /Users, no secret and no email address in a committed file.
 
@@ -66,7 +67,7 @@ const SETUP = `${CTX}
 
 YOU ARE THE SETUP JOB. Nothing is drawn yet; you are the only job running.
 1. Worktree: if ${WT} does not exist: cd ${MAIN} && git fetch -q origin && git worktree add -b ${BRANCH} ${WT} ${FROM} ; ln -s ${MAIN}/node_modules ${WT}/node_modules ; copy ${MAIN}/.env* files that exist into it. Record the base commit (git -C ${WT} rev-parse HEAD); every gate run uses --base <that commit>.
-2. mkdir -p ${STATE} and write ${STATE}/dev.sh (bash; start|stop|status) exactly as ${TOOLS}/batch-6/dev.sh does it, with this batch's worktree and state folder. First make sure nothing else listens on 3210 (lsof -i :3210); if another server of this project is there and its batch is finished, stop it with its own dev.sh; if a running batch owns it, stop and report. Start the server and prove one lesson route returns 200.
+2. mkdir -p ${STATE} and write ${STATE}/dev.sh (bash; start|stop|status) exactly as ${TOOLS}/batch-6/dev.sh does it, with this batch's worktree, state folder and port ${PORT} (not the port in that file). First make sure nothing else listens on ${PORT} (lsof -i :${PORT}); if another server of this project is there and its batch is finished, stop it with its own dev.sh; if a running batch owns it, stop and report. Start the server and prove one lesson route returns 200.
 3. For each lesson below, check each figure id with "node scripts/figure-capture.cjs --list" against the lesson (ids are <tag>@<line> in the current MDX; if a line moved, give the current id and say so). Lessons and figures: ${JSON.stringify(LESSONS)}
 4. Gate bases, before any edit: for each lesson run the gate's --capture-base once (see the script header), through scripts/browser-slot.sh, one at a time; if a base file for this base commit exists, skip it. Note the file.
 5. BEFORE captures of every listed figure at 390 and 1440, both themes, into ${EVID}/<lesson slug>/before/ (through browser-slot, one at a time).
