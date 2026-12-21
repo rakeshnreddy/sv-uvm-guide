@@ -158,9 +158,12 @@ function reconcile(source, dom) {
       continue;
     }
     const { paint, drawingWords, ...el } = dom[pos++];
+    // The source lists each text node; the page reads one textContent per
+    // <text>, which joins its <tspan>s with no space ("▼" + "0" is "▼0").
+    // Compare the characters without whitespace, so only the split differs.
+    // G2 still compares the words and their spacing exactly.
     const sameWords = (a, b) =>
-      a.join(" ").replace(/\s+/g, " ").trim() ===
-      b.join(" ").replace(/\s+/g, " ").trim();
+      a.join("").replace(/\s+/g, "") === b.join("").replace(/\s+/g, "");
     const stale =
       item.kind === "drawing" &&
       (!drawingWords.length ||

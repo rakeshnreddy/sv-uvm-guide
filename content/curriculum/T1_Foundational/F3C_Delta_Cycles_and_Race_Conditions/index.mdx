@@ -1129,14 +1129,16 @@ Then work the procedure. The symptom table above feeds step 4:
 - [ ] I can choose a fix for a testbench race and explain why `#0` is not one.
 
 <figure className="not-prose my-6">
-<ul className="grid list-none gap-2 p-0 grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))]">
-<li className="rounded-lg border border-border/70 bg-muted/20 p-3 text-sm text-foreground"><span className="font-semibold">◆ Flops</span><br /><code className="font-mono text-xs">always_ff</code> with <code className="font-mono text-xs">{"<="}</code></li>
-<li className="rounded-lg border border-border/70 bg-muted/20 p-3 text-sm text-foreground"><span className="font-semibold">◆ One writer</span><br />per variable</li>
-<li className="rounded-lg border border-border/70 bg-muted/20 p-3 text-sm text-foreground"><span className="font-semibold">◆ TB drives</span><br />clocking block; before F4C, <code className="font-mono text-xs">{"<="}</code> or opposite edge</li>
-<li className="rounded-lg border border-border/70 bg-muted/20 p-3 text-sm text-foreground"><span className="font-semibold">▼ TB samples</span><br />clocking-block inputs</li>
-<li className="rounded-lg border border-border/70 bg-muted/20 p-3 text-sm text-foreground"><span className="font-semibold">✕ Never</span><br /><code className="font-mono text-xs">#0</code> to fix ordering</li>
-<li className="rounded-lg border border-border/70 bg-muted/20 p-3 text-sm text-foreground"><span className="font-semibold">✓ Prove it</span><br />reorder, same stimulus</li>
+<div className="glass-liquid fig-panel">
+<ul className="fig-stage grid list-none gap-2 m-0 grid-cols-2 max-[479px]:!p-1 sm:grid-cols-3">
+<li className="rounded-lg border-[1.5px] border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] p-3 max-[479px]:p-2.5 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] text-sm text-foreground"><span className="font-semibold">◆ Flops</span><br /><code className="font-mono text-xs">always_ff</code> with <code className="font-mono text-xs">{"<="}</code></li>
+<li className="rounded-lg border-[1.5px] border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] p-3 max-[479px]:p-2.5 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] text-sm text-foreground"><span className="font-semibold">◆ One writer</span><br />per variable</li>
+<li className="rounded-lg border-[1.5px] border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] p-3 max-[479px]:p-2.5 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] text-sm text-foreground"><span className="font-semibold">◆ TB drives</span><br />clocking block; before F4C, <code className="font-mono text-xs">{"<="}</code> or opposite edge</li>
+<li className="rounded-lg border-[1.5px] border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] p-3 max-[479px]:p-2.5 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] text-sm text-foreground"><span className="font-semibold">▼ TB samples</span><br />clocking-block inputs</li>
+<li className="rounded-lg border-[1.5px] border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] p-3 max-[479px]:p-2.5 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] text-sm text-foreground"><span className="font-semibold text-fig-rose-text">✕ Never</span><br /><code className="font-mono text-xs">#0</code> to fix ordering</li>
+<li className="rounded-lg border-[1.5px] border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] p-3 max-[479px]:p-2.5 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] text-sm text-foreground"><span className="font-semibold text-fig-emerald-text">✓ Prove it</span><br />reorder, same stimulus</li>
 </ul>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">The six race-free rules, small enough to remember in a code review.</figcaption>
 </figure>
 

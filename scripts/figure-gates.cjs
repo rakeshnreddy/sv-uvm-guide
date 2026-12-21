@@ -203,7 +203,8 @@ function samples(matrix, acknowledge, kitNotes, isolated = false) {
     marks = [],
     small = [],
     unmeasured = [],
-    perView = [];
+    perView = [],
+    thickStrikes = new Set();
   for (const v of matrix) {
     let count = 0;
     if (v.measurementError)
@@ -213,6 +214,9 @@ function samples(matrix, acknowledge, kitNotes, isolated = false) {
         error: v.measurementError,
       });
     for (const r of v.pixels) {
+      // An element marked data-fig-strike that is not a thin strike is read
+      // as paint; name it so a reviewer sees why its text was measured so.
+      for (const label of r.thickStrikes || []) thickStrikes.add(`${r.name}: ${label}`);
       const minimum = (items) =>
         items
           .filter((item) => item.ratio != null && !item.kit)
@@ -292,8 +296,11 @@ function samples(matrix, acknowledge, kitNotes, isolated = false) {
   return {
     G5: result(
       complete && !bad.length && !unmeasured.length,
-      `${text.length} texts (min ${floor(text)}:1), ${marks.length} marks (min ${floor(marks)}:1), ${bad.length} below floor, ${unmeasured.length} unmeasured`,
-      { perView, perFigure, bad, unmeasured },
+      `${text.length} texts (min ${floor(text)}:1), ${marks.length} marks (min ${floor(marks)}:1), ${bad.length} below floor, ${unmeasured.length} unmeasured` +
+        (thickStrikes.size
+          ? `; ${thickStrikes.size} data-fig-strike element(s) not thin, read as paint: ${[...thickStrikes].join("; ")}`
+          : ""),
+      { perView, perFigure, bad, unmeasured, thickStrikes: [...thickStrikes] },
     ),
     G6: result(
       complete && !small.length,

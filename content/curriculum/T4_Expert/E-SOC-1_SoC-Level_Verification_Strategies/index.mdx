@@ -693,57 +693,114 @@ What the SoC strategy needs from you is awareness, not the tool flow:
 Look at the picture. Every block reached 100% in its own regression, yet the system cross still has holes.
 
 <figure className="not-prose my-6">
+<div className="glass-liquid fig-panel">
+<div className="fig-stage">
   <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", alignItems: "flex-start" }}>
-  <svg viewBox="0 0 300 160" role="img" aria-label="Block coverage from each block's own bench: four bars, SPI, DMA, UART and DDR controller, all at 100 percent." style={{ flex: "1 1 260px", maxWidth: 380, height: "auto" }}>
+  <svg viewBox="0 0 300 160" role="img" aria-label="Block coverage from each block's own bench: four bars, SPI, DMA, UART and DDR controller, all at 100 percent." className="text-foreground" style={{ flex: "1 1 260px", maxWidth: 380, height: "auto" }}>
+    <defs>
+      <linearGradient id="esoc1-blk-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="esoc1-blk-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="340" height="200"><feGaussianBlur stdDeviation="2.2" /></filter>
+    </defs>
+    <rect x="74" y="30" width="162" height="120" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1.25" />
+    <g className="fig-fx fig-fx-blur" filter="url(#esoc1-blk-shadow)" aria-hidden="true"><rect x="81" y="38.5" width="150" height="18" rx="3" className="fig-shadow" stroke="none" /><rect x="81" y="68.5" width="150" height="18" rx="3" className="fig-shadow" stroke="none" /><rect x="81" y="98.5" width="150" height="18" rx="3" className="fig-shadow" stroke="none" /><rect x="81" y="128.5" width="150" height="18" rx="3" className="fig-shadow" stroke="none" /></g>
+    <rect x="80" y="36" width="150" height="18" rx="3" className="fill-card" stroke="none" />
+    <rect x="80" y="36" width="150" height="18" rx="3" className="fig-fx fill-fig-cyan" fillOpacity="0.4" stroke="none" />
+    <rect x="80" y="36" width="150" height="18" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="81.3" y="37.3" width="147.4" height="15.4" rx="1.8" fill="none" stroke="url(#esoc1-blk-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="80" y="66" width="150" height="18" rx="3" className="fill-card" stroke="none" />
+    <rect x="80" y="66" width="150" height="18" rx="3" className="fig-fx fill-fig-cyan" fillOpacity="0.4" stroke="none" />
+    <rect x="80" y="66" width="150" height="18" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="81.3" y="67.3" width="147.4" height="15.4" rx="1.8" fill="none" stroke="url(#esoc1-blk-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="80" y="96" width="150" height="18" rx="3" className="fill-card" stroke="none" />
+    <rect x="80" y="96" width="150" height="18" rx="3" className="fig-fx fill-fig-cyan" fillOpacity="0.4" stroke="none" />
+    <rect x="80" y="96" width="150" height="18" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="81.3" y="97.3" width="147.4" height="15.4" rx="1.8" fill="none" stroke="url(#esoc1-blk-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="80" y="126" width="150" height="18" rx="3" className="fill-card" stroke="none" />
+    <rect x="80" y="126" width="150" height="18" rx="3" className="fig-fx fill-fig-cyan" fillOpacity="0.4" stroke="none" />
+    <rect x="80" y="126" width="150" height="18" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="81.3" y="127.3" width="147.4" height="15.4" rx="1.8" fill="none" stroke="url(#esoc1-blk-rim)" strokeWidth="1" className="fig-fx" />
     <text x="6" y="20" fontSize="15" fill="currentColor" fontWeight="bold">Block coverage (own benches)</text>
     <text x="6" y="50" fontSize="14" fill="currentColor">SPI</text>
-    <rect x="80" y="36" width="150" height="18" fill="currentColor" fillOpacity="0.35" stroke="currentColor" />
-    <text x="238" y="50" fontSize="14" fill="currentColor">100%</text>
+    <text x="241" y="50" fontSize="14" fill="currentColor">100%</text>
     <text x="6" y="80" fontSize="14" fill="currentColor">DMA</text>
-    <rect x="80" y="66" width="150" height="18" fill="currentColor" fillOpacity="0.35" stroke="currentColor" />
-    <text x="238" y="80" fontSize="14" fill="currentColor">100%</text>
+    <text x="241" y="80" fontSize="14" fill="currentColor">100%</text>
     <text x="6" y="110" fontSize="14" fill="currentColor">UART</text>
-    <rect x="80" y="96" width="150" height="18" fill="currentColor" fillOpacity="0.35" stroke="currentColor" />
-    <text x="238" y="110" fontSize="14" fill="currentColor">100%</text>
+    <text x="241" y="110" fontSize="14" fill="currentColor">100%</text>
     <text x="6" y="140" fontSize="14" fill="currentColor">DDR ctl</text>
-    <rect x="80" y="126" width="150" height="18" fill="currentColor" fillOpacity="0.35" stroke="currentColor" />
-    <text x="238" y="140" fontSize="14" fill="currentColor">100%</text>
+    <text x="241" y="140" fontSize="14" fill="currentColor">100%</text>
   </svg>
-  <svg viewBox="0 0 320 200" role="img" aria-label="SoC cross of three masters (CPU, DMA, DBG) by four targets (DDR, SRAM, SPI, unmapped hole). Seven cells are hit, three are holes (CPU to hole, DMA to SRAM, DBG to SPI) and two are waived (DMA to SPI, DBG to hole)." style={{ flex: "1 1 280px", maxWidth: 400, height: "auto" }}>
+  <svg viewBox="0 0 320 200" role="img" aria-label="SoC cross of three masters (CPU, DMA, DBG) by four targets (DDR, SRAM, SPI, unmapped hole). Seven cells are hit, three are holes (CPU to hole, DMA to SRAM, DBG to SPI) and two are waived (DMA to SPI, DBG to hole)." className="text-foreground" style={{ flex: "1 1 280px", maxWidth: 400, height: "auto" }}>
+    <defs>
+      <linearGradient id="esoc1-x-cyan-rest" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="esoc1-x-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="esoc1-x-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="240"><feGaussianBlur stdDeviation="2.2" /></filter>
+      <filter id="esoc1-x-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="240"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="57" y="54" width="262" height="137" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1.25" />
+    <g className="fig-fx fig-fx-blur fig-glow-soft" filter="url(#esoc1-x-glow)" aria-hidden="true"><rect x="255" y="59" width="58" height="38" rx="3" fill="none" className="stroke-fig-rose" strokeWidth="5" /><rect x="127" y="103" width="58" height="38" rx="3" fill="none" className="stroke-fig-rose" strokeWidth="5" /><rect x="191" y="147" width="58" height="38" rx="3" fill="none" className="stroke-fig-rose" strokeWidth="5" /></g>
+    <g className="fig-fx fig-fx-blur" filter="url(#esoc1-x-shadow)" aria-hidden="true"><rect x="63" y="60.5" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /><rect x="127" y="60.5" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /><rect x="191" y="60.5" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /><rect x="63" y="104.5" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /><rect x="255" y="104.5" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /><rect x="63" y="148.5" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /><rect x="127" y="148.5" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /><rect x="255" y="63" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /><rect x="127" y="107" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /><rect x="191" y="151" width="60" height="40" rx="3" className="fig-shadow" stroke="none" /></g>
+    <rect x="62" y="58" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <rect x="62" y="58" width="60" height="40" rx="3" fill="url(#esoc1-x-cyan-rest)" stroke="none" className="fig-fx" />
+    <rect x="62" y="58" width="60" height="40" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="63.3" y="59.3" width="57.4" height="37.4" rx="1.8" fill="none" stroke="url(#esoc1-x-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="126" y="58" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <rect x="126" y="58" width="60" height="40" rx="3" fill="url(#esoc1-x-cyan-rest)" stroke="none" className="fig-fx" />
+    <rect x="126" y="58" width="60" height="40" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="127.3" y="59.3" width="57.4" height="37.4" rx="1.8" fill="none" stroke="url(#esoc1-x-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="190" y="58" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <rect x="190" y="58" width="60" height="40" rx="3" fill="url(#esoc1-x-cyan-rest)" stroke="none" className="fig-fx" />
+    <rect x="190" y="58" width="60" height="40" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="191.3" y="59.3" width="57.4" height="37.4" rx="1.8" fill="none" stroke="url(#esoc1-x-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="62" y="102" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <rect x="62" y="102" width="60" height="40" rx="3" fill="url(#esoc1-x-cyan-rest)" stroke="none" className="fig-fx" />
+    <rect x="62" y="102" width="60" height="40" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="63.3" y="103.3" width="57.4" height="37.4" rx="1.8" fill="none" stroke="url(#esoc1-x-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="254" y="102" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <rect x="254" y="102" width="60" height="40" rx="3" fill="url(#esoc1-x-cyan-rest)" stroke="none" className="fig-fx" />
+    <rect x="254" y="102" width="60" height="40" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="255.3" y="103.3" width="57.4" height="37.4" rx="1.8" fill="none" stroke="url(#esoc1-x-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="62" y="146" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <rect x="62" y="146" width="60" height="40" rx="3" fill="url(#esoc1-x-cyan-rest)" stroke="none" className="fig-fx" />
+    <rect x="62" y="146" width="60" height="40" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="63.3" y="147.3" width="57.4" height="37.4" rx="1.8" fill="none" stroke="url(#esoc1-x-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="126" y="146" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <rect x="126" y="146" width="60" height="40" rx="3" fill="url(#esoc1-x-cyan-rest)" stroke="none" className="fig-fx" />
+    <rect x="126" y="146" width="60" height="40" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="127.3" y="147.3" width="57.4" height="37.4" rx="1.8" fill="none" stroke="url(#esoc1-x-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="190.75" y="102.75" width="58.5" height="38.5" rx="3" className="fig-well stroke-fig-generic" strokeWidth="1.5" strokeDasharray="1 2" />
+    <rect x="254.75" y="146.75" width="58.5" height="38.5" rx="3" className="fig-well stroke-fig-generic" strokeWidth="1.5" strokeDasharray="1 2" />
+    <rect x="254" y="58" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <rect x="126" y="102" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <rect x="190" y="146" width="60" height="40" rx="3" className="fill-card" stroke="none" />
+    <g data-fig-focus="system-holes" className="fill-fig-rose-fill stroke-fig-rose" strokeWidth="2.5" strokeDasharray="4 3">
+      <rect x="255.25" y="59.25" width="57.5" height="37.5" rx="3" />
+      <rect x="127.25" y="103.25" width="57.5" height="37.5" rx="3" />
+      <rect x="191.25" y="147.25" width="57.5" height="37.5" rx="3" />
+    </g>
     <text x="6" y="20" fontSize="15" fill="currentColor" fontWeight="bold">SoC cross: master × target</text>
-    <text x="92" y="50" fontSize="13" fill="currentColor" textAnchor="middle">DDR</text>
-    <text x="156" y="50" fontSize="13" fill="currentColor" textAnchor="middle">SRAM</text>
-    <text x="220" y="50" fontSize="13" fill="currentColor" textAnchor="middle">SPI</text>
-    <text x="284" y="50" fontSize="13" fill="currentColor" textAnchor="middle">hole</text>
+    <text x="92" y="48" fontSize="13" fill="currentColor" textAnchor="middle">DDR</text>
+    <text x="156" y="48" fontSize="13" fill="currentColor" textAnchor="middle">SRAM</text>
+    <text x="220" y="48" fontSize="13" fill="currentColor" textAnchor="middle">SPI</text>
+    <text x="284" y="48" fontSize="13" fill="currentColor" textAnchor="middle">hole</text>
     <text x="6" y="83" fontSize="13" fill="currentColor">CPU</text>
     <text x="6" y="127" fontSize="13" fill="currentColor">DMA</text>
     <text x="6" y="171" fontSize="13" fill="currentColor">DBG</text>
-    <rect x="62" y="58" width="60" height="40" fill="currentColor" fillOpacity="0.3" stroke="currentColor" />
     <text x="92" y="83" fontSize="13" fill="currentColor" textAnchor="middle">hit</text>
-    <rect x="126" y="58" width="60" height="40" fill="currentColor" fillOpacity="0.3" stroke="currentColor" />
     <text x="156" y="83" fontSize="13" fill="currentColor" textAnchor="middle">hit</text>
-    <rect x="190" y="58" width="60" height="40" fill="currentColor" fillOpacity="0.3" stroke="currentColor" />
     <text x="220" y="83" fontSize="13" fill="currentColor" textAnchor="middle">hit</text>
-    <rect x="254" y="58" width="60" height="40" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
-    <text x="284" y="83" fontSize="13" fill="currentColor" textAnchor="middle" fontWeight="bold">HOLE</text>
-    <rect x="62" y="102" width="60" height="40" fill="currentColor" fillOpacity="0.3" stroke="currentColor" />
+    <text x="284" y="83" fontSize="13" className="fill-fig-rose-text" textAnchor="middle" fontWeight="bold">HOLE</text>
     <text x="92" y="127" fontSize="13" fill="currentColor" textAnchor="middle">hit</text>
-    <rect x="126" y="102" width="60" height="40" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
-    <text x="156" y="127" fontSize="13" fill="currentColor" textAnchor="middle" fontWeight="bold">HOLE</text>
-    <rect x="190" y="102" width="60" height="40" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeDasharray="1 2" />
-    <text x="220" y="127" fontSize="13" fill="currentColor" textAnchor="middle">waived</text>
-    <rect x="254" y="102" width="60" height="40" fill="currentColor" fillOpacity="0.3" stroke="currentColor" />
+    <text x="156" y="127" fontSize="13" className="fill-fig-rose-text" textAnchor="middle" fontWeight="bold">HOLE</text>
+    <text x="220" y="127" fontSize="13" fill="currentColor" fillOpacity="0.8" textAnchor="middle">waived</text>
     <text x="284" y="127" fontSize="13" fill="currentColor" textAnchor="middle">hit</text>
-    <rect x="62" y="146" width="60" height="40" fill="currentColor" fillOpacity="0.3" stroke="currentColor" />
     <text x="92" y="171" fontSize="13" fill="currentColor" textAnchor="middle">hit</text>
-    <rect x="126" y="146" width="60" height="40" fill="currentColor" fillOpacity="0.3" stroke="currentColor" />
     <text x="156" y="171" fontSize="13" fill="currentColor" textAnchor="middle">hit</text>
-    <rect x="190" y="146" width="60" height="40" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
-    <text x="220" y="171" fontSize="13" fill="currentColor" textAnchor="middle" fontWeight="bold">HOLE</text>
-    <rect x="254" y="146" width="60" height="40" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeDasharray="1 2" />
-    <text x="284" y="171" fontSize="13" fill="currentColor" textAnchor="middle">waived</text>
+    <text x="220" y="171" fontSize="13" className="fill-fig-rose-text" textAnchor="middle" fontWeight="bold">HOLE</text>
+    <text x="284" y="171" fontSize="13" fill="currentColor" fillOpacity="0.8" textAnchor="middle">waived</text>
   </svg>
   </div>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Merged block coverage is 100%, but the system cross has three holes (dashed, bold HOLE): the CPU never touched an unmapped address (so DECERR handling is unproven), the DMA never wrote SRAM, and the debug port never reached SPI. None of these appears in any block's report. The two dotted cells are waived, each with a written reason and a reviewer: the address map gives the DMA no route to SPI, and the debug decoder cannot produce an unmapped address.</figcaption>
 </figure>
 

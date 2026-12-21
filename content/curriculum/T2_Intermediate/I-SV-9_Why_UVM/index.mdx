@@ -285,23 +285,47 @@ phase.drop_objection(this);
 ```
 
 <figure className="my-6">
-  <svg viewBox="0 0 340 238" role="img" aria-label="The UVM phase order in three bands. At time 0: build_phase top-down, then connect_phase, end_of_elaboration_phase and start_of_simulation_phase. Then run_phase consumes simulation time, runs concurrently in every component, and ends when every objection is dropped. Then extract_phase, check_phase, report_phase and final_phase." style={{ width: "100%", maxWidth: 420 }}>
-    <rect x="8" y="8" width="324" height="88" rx="6" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" />
-    <text x="18" y="25" fontSize="11" fontWeight="600" fill="currentColor">At time 0, in this order</text>
-    <text x="18" y="42" fontSize="10.5" fill="currentColor">1. build_phase (top-down)</text>
-    <text x="18" y="56" fontSize="10.5" fill="currentColor">2. connect_phase</text>
-    <text x="18" y="70" fontSize="10.5" fill="currentColor">3. end_of_elaboration_phase</text>
-    <text x="18" y="84" fontSize="10.5" fill="currentColor">4. start_of_simulation_phase</text>
-    <line x1="170" y1="96" x2="170" y2="112" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="8" y="112" width="324" height="56" rx="6" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="18" y="129" fontSize="11" fontWeight="600" fill="currentColor">5. run_phase: consumes simulation time</text>
-    <text x="18" y="145" fontSize="10.5" fill="currentColor">runs concurrently in every component;</text>
-    <text x="18" y="159" fontSize="10.5" fill="currentColor">ends when every objection is dropped</text>
-    <line x1="170" y1="168" x2="170" y2="184" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="8" y="184" width="324" height="46" rx="6" fill="rgba(99,102,241,0.10)" stroke="rgb(99,102,241)" />
-    <text x="18" y="201" fontSize="11" fontWeight="600" fill="currentColor">Then, in this order</text>
-    <text x="18" y="219" fontSize="10.5" fill="currentColor">6. extract 7. check 8. report 9. final</text>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 440 }}>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 246" role="img" aria-label="The UVM phase order in three bands. At time 0: build_phase top-down, then connect_phase, end_of_elaboration_phase and start_of_simulation_phase. Then run_phase consumes simulation time, runs concurrently in every component, and ends when every objection is dropped. Then extract_phase, check_phase, report_phase and final_phase." className="mx-auto block h-auto w-full">
+    <defs>
+      <linearGradient id="isv9-ph-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="isv9-ph-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="isv9-ph-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="286"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="isv9-ph-glow" filterUnits="userSpaceOnUse" x="-20" y="90" width="380" height="110"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#isv9-ph-shadow)" aria-hidden="true">
+      <rect x="7" y="7" width="326" height="88" rx="7" className="fig-shadow" stroke="none" />
+      <rect x="7" y="119" width="326" height="60" rx="7" className="fig-shadow" stroke="none" />
+      <rect x="7" y="195" width="326" height="46" rx="7" className="fig-shadow" stroke="none" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#isv9-ph-glow)" aria-hidden="true">
+      <rect x="6" y="114" width="328" height="60" rx="7" fill="none" strokeWidth="4" className="stroke-tier-current" />
+    </g>
+    <line x1="170" y1="96" x2="170" y2="114" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="170" y1="174" x2="170" y2="192" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="6" y="4" width="328" height="92" rx="7" className="fill-card" stroke="none" />
+    <rect x="6" y="4" width="328" height="92" rx="7" fill="url(#isv9-ph-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="7.3" y="5.3" width="325.4" height="89.4" rx="5.8" fill="none" stroke="url(#isv9-ph-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="18" y="23" fontSize="11.5" fontWeight="600" fill="currentColor">At time 0, in this order</text>
+    <text x="18" y="41" fontSize="11.25" fill="currentColor">1. build_phase (top-down)</text>
+    <text x="18" y="56" fontSize="11.25" fill="currentColor">2. connect_phase</text>
+    <text x="18" y="71" fontSize="11.25" fill="currentColor">3. end_of_elaboration_phase</text>
+    <text x="18" y="86" fontSize="11.25" fill="currentColor">4. start_of_simulation_phase</text>
+    <rect x="6" y="114" width="328" height="60" rx="7" className="fill-card" stroke="none" />
+    <rect data-fig-focus="run-phase-band" x="6" y="114" width="328" height="60" rx="7" fill="url(#isv9-ph-quiet)" className="stroke-tier-current" strokeWidth="2.5" />
+    <rect x="7.8" y="115.8" width="324.4" height="56.4" rx="5.4" fill="none" stroke="url(#isv9-ph-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="18" y="133" fontSize="11.5" fontWeight="600" fill="currentColor">5. run_phase: consumes simulation time</text>
+    <text x="18" y="150" fontSize="11.25" fill="currentColor">runs concurrently in every component;</text>
+    <text x="18" y="165" fontSize="11.25" fill="currentColor">ends when every objection is dropped</text>
+    <rect x="6" y="192" width="328" height="48" rx="7" className="fill-card" stroke="none" />
+    <rect x="6" y="192" width="328" height="48" rx="7" fill="url(#isv9-ph-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="7.3" y="193.3" width="325.4" height="45.4" rx="5.8" fill="none" stroke="url(#isv9-ph-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="18" y="211" fontSize="11.5" fontWeight="600" fill="currentColor">Then, in this order</text>
+    <text x="18" y="229" fontSize="11.25" fill="currentColor">6. extract 7. check 8. report 9. final</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The phase order this paragraph lists (IEEE 1800.2-2020 §9.8.1), as one strip. Steps 6 to 9 are extract_phase, check_phase, report_phase and final_phase. Only the middle band takes simulation time, and it ends normally when every objection is dropped (§13.1.4.1.5). [I-UVM-1C](/curriculum/T2_Intermediate/I-UVM-1C_UVM_Phasing/index) steps through the full timeline.</figcaption>
 </figure>
 
@@ -500,44 +524,65 @@ Two more facts about the shape of a UVM bench, which [I-UVM-1A](/curriculum/T2_I
 - Every component is created in a parent's `build_phase` with `::type_id::create(name, this)`, never with `new`, so the factory can substitute it and the hierarchy knows its name.
 
 <figure className="my-6">
-  <svg viewBox="0 0 340 300" role="img" aria-label="The two branches of the UVM class tree. uvm_object at the top. Left branch, transient objects: uvm_transaction, then uvm_sequence_item, then uvm_sequence_base, then uvm_sequence. Right branch, quasi-static components: uvm_report_object, then uvm_component, which uvm_test, uvm_env, uvm_agent, uvm_driver, uvm_monitor, uvm_scoreboard, uvm_subscriber and uvm_sequencer_base extend; uvm_sequencer extends uvm_sequencer_base." style={{ width: "100%", maxWidth: 420 }}>
-    <rect x="110" y="8" width="120" height="24" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="170" y="24" fontSize="11" textAnchor="middle" fill="currentColor">uvm_object</text>
-    <path d="M170 32 V44 M86 44 H254 M86 44 V56 M254 44 V56" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="8" y="56" width="156" height="24" rx="5" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="86" y="72" fontSize="10.5" textAnchor="middle" fill="currentColor">uvm_transaction</text>
-    <path d="M86 80 V92" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="8" y="92" width="156" height="24" rx="5" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="86" y="108" fontSize="10.5" textAnchor="middle" fill="currentColor">uvm_sequence_item</text>
-    <path d="M86 116 V128" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="8" y="128" width="156" height="24" rx="5" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="86" y="144" fontSize="10.5" textAnchor="middle" fill="currentColor">uvm_sequence_base</text>
-    <path d="M86 152 V164" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="8" y="164" width="156" height="24" rx="5" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="86" y="180" fontSize="10.5" textAnchor="middle" fill="currentColor">uvm_sequence</text>
-    <text x="8" y="210" fontSize="10.5" fontWeight="600" fill="currentColor">Objects: transient</text>
-    <text x="8" y="224" fontSize="10" fill="currentColor" opacity="0.8">created and dropped</text>
-    <text x="8" y="237" fontSize="10" fill="currentColor" opacity="0.8">throughout the run</text>
-    <rect x="176" y="56" width="156" height="24" rx="5" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" />
-    <text x="254" y="72" fontSize="10.5" textAnchor="middle" fill="currentColor">uvm_report_object</text>
-    <path d="M254 80 V92" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="176" y="92" width="156" height="24" rx="5" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" />
-    <text x="254" y="108" fontSize="10.5" textAnchor="middle" fill="currentColor">uvm_component</text>
-    <path d="M254 116 V128" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="176" y="128" width="156" height="128" rx="5" fill="rgba(6,182,212,0.06)" stroke="rgb(6,182,212)" />
-    <text x="186" y="144" fontSize="10.5" fill="currentColor">uvm_test</text>
-    <text x="186" y="157" fontSize="10.5" fill="currentColor">uvm_env</text>
-    <text x="186" y="170" fontSize="10.5" fill="currentColor">uvm_agent</text>
-    <text x="186" y="183" fontSize="10.5" fill="currentColor">uvm_driver</text>
-    <text x="186" y="196" fontSize="10.5" fill="currentColor">uvm_monitor</text>
-    <text x="186" y="209" fontSize="10.5" fill="currentColor">uvm_scoreboard</text>
-    <text x="186" y="222" fontSize="10.5" fill="currentColor">uvm_subscriber</text>
-    <text x="186" y="235" fontSize="10.5" fill="currentColor">uvm_sequencer_base</text>
-    <path d="M192 239 V247 H200" fill="none" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="204" y="250" fontSize="10.5" fill="currentColor">uvm_sequencer</text>
-    <text x="176" y="276" fontSize="10.5" fontWeight="600" fill="currentColor">Components: quasi-static</text>
-    <text x="176" y="290" fontSize="10" fill="currentColor" opacity="0.8">exist throughout simulation</text>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 440 }}>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 306" role="img" aria-label="The two branches of the UVM class tree. uvm_object at the top. Left branch, transient objects: uvm_transaction, then uvm_sequence_item, then uvm_sequence_base, then uvm_sequence. Right branch, quasi-static components: uvm_report_object, then uvm_component, which uvm_test, uvm_env, uvm_agent, uvm_driver, uvm_monitor, uvm_scoreboard, uvm_subscriber and uvm_sequencer_base extend; uvm_sequencer extends uvm_sequencer_base." className="mx-auto block h-auto w-full">
+    <defs>
+      <linearGradient id="isv9-tree-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="isv9-tree-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="isv9-tree-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="346"><feGaussianBlur stdDeviation="2.2" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#isv9-tree-shadow)" aria-hidden="true"><rect x="111" y="9" width="118" height="26" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="59" width="150" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="95" width="150" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="131" width="150" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="11" y="167" width="150" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="179" y="59" width="150" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="179" y="95" width="150" height="24" rx="5" className="fig-shadow" stroke="none" /><rect x="179" y="131" width="150" height="134" rx="5" className="fig-shadow" stroke="none" /></g>
+    <path d="M170 32 V44 M86 44 H254 M86 44 V56 M254 44 V56 M86 80 V92 M86 116 V128 M86 152 V164 M254 80 V92 M254 116 V128" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="110" y="6" width="120" height="26" rx="5" className="fill-card" stroke="none" />
+    <rect x="110" y="6" width="120" height="26" rx="5" fill="url(#isv9-tree-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="111.3" y="7.3" width="117.4" height="23.4" rx="3.8" fill="none" stroke="url(#isv9-tree-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="170" y="23.5" fontSize="11.5" textAnchor="middle" fill="currentColor">uvm_object</text>
+    <rect x="10" y="56" width="152" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="10" y="56" width="152" height="24" rx="5" fill="url(#isv9-tree-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="11.3" y="57.3" width="149.4" height="21.4" rx="3.8" fill="none" stroke="url(#isv9-tree-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="86" y="72" fontSize="11.25" textAnchor="middle" fill="currentColor">uvm_transaction</text>
+    <rect x="10" y="92" width="152" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="10" y="92" width="152" height="24" rx="5" fill="url(#isv9-tree-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="11.3" y="93.3" width="149.4" height="21.4" rx="3.8" fill="none" stroke="url(#isv9-tree-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="86" y="108" fontSize="11.25" textAnchor="middle" fill="currentColor">uvm_sequence_item</text>
+    <rect x="10" y="128" width="152" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="10" y="128" width="152" height="24" rx="5" fill="url(#isv9-tree-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="11.3" y="129.3" width="149.4" height="21.4" rx="3.8" fill="none" stroke="url(#isv9-tree-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="86" y="144" fontSize="11.25" textAnchor="middle" fill="currentColor">uvm_sequence_base</text>
+    <rect x="10" y="164" width="152" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="10" y="164" width="152" height="24" rx="5" fill="url(#isv9-tree-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="11.3" y="165.3" width="149.4" height="21.4" rx="3.8" fill="none" stroke="url(#isv9-tree-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="86" y="180" fontSize="11.25" textAnchor="middle" fill="currentColor">uvm_sequence</text>
+    <text x="12" y="212" fontSize="11.5" fontWeight="600" fill="currentColor">Objects: transient</text>
+    <text x="12" y="227" fontSize="11.25" fill="currentColor" opacity="0.8">created and dropped</text>
+    <text x="12" y="241" fontSize="11.25" fill="currentColor" opacity="0.8">throughout the run</text>
+    <rect x="178" y="56" width="152" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="178" y="56" width="152" height="24" rx="5" fill="url(#isv9-tree-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="179.3" y="57.3" width="149.4" height="21.4" rx="3.8" fill="none" stroke="url(#isv9-tree-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="254" y="72" fontSize="11.25" textAnchor="middle" fill="currentColor">uvm_report_object</text>
+    <rect x="178" y="92" width="152" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="178" y="92" width="152" height="24" rx="5" fill="url(#isv9-tree-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="179.3" y="93.3" width="149.4" height="21.4" rx="3.8" fill="none" stroke="url(#isv9-tree-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="254" y="108" fontSize="11.25" textAnchor="middle" fill="currentColor">uvm_component</text>
+    <rect x="178" y="128" width="152" height="134" rx="5" className="fill-card" stroke="none" />
+    <rect x="178" y="128" width="152" height="134" rx="5" fill="url(#isv9-tree-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="179.3" y="129.3" width="149.4" height="131.4" rx="3.8" fill="none" stroke="url(#isv9-tree-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="188" y="145" fontSize="11.25" fill="currentColor">uvm_test</text>
+    <text x="188" y="158.5" fontSize="11.25" fill="currentColor">uvm_env</text>
+    <text x="188" y="172" fontSize="11.25" fill="currentColor">uvm_agent</text>
+    <text x="188" y="185.5" fontSize="11.25" fill="currentColor">uvm_driver</text>
+    <text x="188" y="199" fontSize="11.25" fill="currentColor">uvm_monitor</text>
+    <text x="188" y="212.5" fontSize="11.25" fill="currentColor">uvm_scoreboard</text>
+    <text x="188" y="226" fontSize="11.25" fill="currentColor">uvm_subscriber</text>
+    <text x="188" y="239.5" fontSize="11.25" fill="currentColor">uvm_sequencer_base</text>
+    <path d="M194 243.5 V251.5 H202" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="206" y="255" fontSize="11.25" fill="currentColor">uvm_sequencer</text>
+    <text x="180" y="281" fontSize="11.5" fontWeight="600" fill="currentColor">Components: quasi-static</text>
+    <text x="180" y="296" fontSize="11.25" fill="currentColor" opacity="0.8">exist throughout simulation</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The two branches behind the mapping table (IEEE 1800.2-2020 §5.1). Each line means "extends": the lower class extends the one above it, and every class in the large box except uvm_sequencer extends uvm_component directly; uvm_sequencer extends uvm_sequencer_base, as its hook line shows (§13.2 to §13.9, §15.3, §15.5). The standard lets an implementation insert classes between two classes it shows (§1.4.3). Your fifo_txn would sit under uvm_sequence_item; your fifo_drv under uvm_driver.</figcaption>
 </figure>
 
@@ -604,43 +649,58 @@ UVM did not appear from nothing; it standardized what several vendor libraries h
 />
 
 <figure className="my-6">
-  <svg viewBox="0 0 340 168" role="img" aria-label="A to-scale timeline from 2006 to 2024. AVM May 2006, OVM 1.0 January 2008, UVM 1.0 February 2011, UVM 1.2 June 2014, IEEE 1800.2-2017 February 2017, IEEE 1800.2-2020 June 2020, uvm-core 2020.3.1 September 2024. Pre-IEEE releases are hollow circles, IEEE standards are filled circles, and the reference implementation is a square." style={{ width: "100%", maxWidth: 520 }}>
-    <line x1="16" y1="80" x2="334" y2="80" stroke="currentColor" strokeOpacity="0.5" />
-    <line x1="20" y1="76" x2="20" y2="84" stroke="currentColor" strokeOpacity="0.5" />
-    <line x1="86" y1="76" x2="86" y2="84" stroke="currentColor" strokeOpacity="0.5" />
-    <line x1="168.5" y1="76" x2="168.5" y2="84" stroke="currentColor" strokeOpacity="0.5" />
-    <line x1="251" y1="76" x2="251" y2="84" stroke="currentColor" strokeOpacity="0.5" />
-    <line x1="317" y1="76" x2="317" y2="84" stroke="currentColor" strokeOpacity="0.5" />
-    <text x="20" y="140" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.7">2006</text>
-    <text x="86" y="140" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.7">2010</text>
-    <text x="168.5" y="140" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.7">2015</text>
-    <text x="251" y="140" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.7">2020</text>
-    <text x="317" y="140" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.7">2024</text>
-    <circle cx="26" cy="80" r="4" fill="none" stroke="currentColor" />
-    <circle cx="53" cy="80" r="4" fill="none" stroke="currentColor" />
-    <circle cx="104" cy="80" r="4" fill="none" stroke="currentColor" />
-    <circle cx="159" cy="80" r="4" fill="none" stroke="currentColor" />
-    <circle cx="203.5" cy="80" r="4.5" fill="currentColor" />
-    <circle cx="258" cy="80" r="4.5" fill="currentColor" />
-    <rect x="323" y="75" width="10" height="10" fill="rgb(6,182,212)" />
-    <path d="M26 74 V58 M104 74 V58 M203.5 74 V58 M328 74 V58 M53 86 V96 M159 86 V96 M258 86 V96" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-    <text x="8" y="40" fontSize="10.5" fontWeight="600" fill="currentColor">AVM</text>
-    <text x="8" y="53" fontSize="10" fill="currentColor" opacity="0.8">May 2006</text>
-    <text x="104" y="40" fontSize="10.5" fontWeight="600" textAnchor="middle" fill="currentColor">UVM 1.0</text>
-    <text x="104" y="53" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.8">Feb 2011</text>
-    <text x="203.5" y="40" fontSize="10.5" fontWeight="600" textAnchor="middle" fill="currentColor">1800.2-2017</text>
-    <text x="203.5" y="53" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.8">Feb 2017</text>
-    <text x="334" y="27" fontSize="10.5" fontWeight="600" textAnchor="end" fill="currentColor">uvm-core</text>
-    <text x="334" y="40" fontSize="10" textAnchor="end" fill="currentColor">2020.3.1</text>
-    <text x="334" y="53" fontSize="10" textAnchor="end" fill="currentColor" opacity="0.8">Sep 2024</text>
-    <text x="53" y="109" fontSize="10.5" fontWeight="600" textAnchor="middle" fill="currentColor">OVM 1.0</text>
-    <text x="53" y="122" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.8">Jan 2008</text>
-    <text x="159" y="109" fontSize="10.5" fontWeight="600" textAnchor="middle" fill="currentColor">UVM 1.2</text>
-    <text x="159" y="122" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.8">Jun 2014</text>
-    <text x="258" y="109" fontSize="10.5" fontWeight="600" textAnchor="middle" fill="currentColor">1800.2-2020</text>
-    <text x="258" y="122" fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.8">Jun 2020</text>
-    <text x="8" y="160" fontSize="10" fill="currentColor" opacity="0.8">hollow: pre-IEEE release; filled: IEEE standard</text>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 460 }}>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 176" role="img" aria-label="A to-scale timeline from 2006 to 2024. AVM May 2006, OVM 1.0 January 2008, UVM 1.0 February 2011, UVM 1.2 June 2014, IEEE 1800.2-2017 February 2017, IEEE 1800.2-2020 June 2020, uvm-core 2020.3.1 September 2024. Pre-IEEE releases are hollow circles, IEEE standards are filled circles, and the reference implementation is a square." className="mx-auto block h-auto w-full">
+    <defs>
+      <linearGradient id="isv9-time-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <filter id="isv9-time-shadow" filterUnits="userSpaceOnUse" x="-20" y="40" width="380" height="80"><feGaussianBlur stdDeviation="1.6" /></filter>
+      <filter id="isv9-time-glow" filterUnits="userSpaceOnUse" x="170" y="50" width="70" height="64"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <line x1="16" y1="82" x2="334" y2="82" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="20" y1="77" x2="20" y2="87" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="86" y1="77" x2="86" y2="87" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="168.5" y1="77" x2="168.5" y2="87" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="251" y1="77" x2="251" y2="87" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="317" y1="77" x2="317" y2="87" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="20" y="148" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.75">2006</text>
+    <text x="86" y="148" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.75">2010</text>
+    <text x="168.5" y="148" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.75">2015</text>
+    <text x="251" y="148" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.75">2020</text>
+    <text x="317" y="148" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.75">2024</text>
+    <g className="fig-fx fig-fx-blur" filter="url(#isv9-time-shadow)" aria-hidden="true"><circle cx="26" cy="84" r="4.5" className="fig-shadow" stroke="none" /><circle cx="53" cy="84" r="4.5" className="fig-shadow" stroke="none" /><circle cx="104" cy="84" r="4.5" className="fig-shadow" stroke="none" /><circle cx="159" cy="84" r="4.5" className="fig-shadow" stroke="none" /><circle cx="203.5" cy="86" r="5.5" className="fig-shadow" stroke="none" /><circle cx="258" cy="84" r="5" className="fig-shadow" stroke="none" /><rect x="323" y="77" width="10" height="10" className="fig-shadow" stroke="none" /></g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#isv9-time-glow)" aria-hidden="true"><circle cx="203.5" cy="82" r="8" className="fill-tier-current" stroke="none" /></g>
+    <circle cx="26" cy="82" r="4.5" className="fill-card" stroke="none" />
+    <circle cx="26" cy="82" r="4.5" fill="url(#isv9-time-quiet)" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="53" cy="82" r="4.5" className="fill-card" stroke="none" />
+    <circle cx="53" cy="82" r="4.5" fill="url(#isv9-time-quiet)" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="104" cy="82" r="4.5" className="fill-card" stroke="none" />
+    <circle cx="104" cy="82" r="4.5" fill="url(#isv9-time-quiet)" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="159" cy="82" r="4.5" className="fill-card" stroke="none" />
+    <circle cx="159" cy="82" r="4.5" fill="url(#isv9-time-quiet)" stroke="currentColor" strokeWidth="1.5" />
+    <circle data-fig-focus="first-ieee-edition" cx="203.5" cy="82" r="6" className="fill-tier-current stroke-tier-current" strokeWidth="1.5" />
+    <circle cx="258" cy="82" r="5" fill="currentColor" />
+    <rect x="323" y="77" width="10" height="10" fill="currentColor" />
+    <path d="M26 74 V58 M104 74 V58 M203.5 72 V58 M328 73 V58 M53 90 V100 M159 90 V100 M258 90 V100" fill="none" className="fig-fx stroke-fig-generic" strokeOpacity="0.6" strokeWidth="1" />
+    <text x="8" y="38" fontSize="11.5" fontWeight="600" fill="currentColor">AVM</text>
+    <text x="8" y="52" fontSize="11.25" fill="currentColor" opacity="0.8">May 2006</text>
+    <text x="104" y="38" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">UVM 1.0</text>
+    <text x="104" y="52" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.8">Feb 2011</text>
+    <text x="203.5" y="38" fontSize="11.5" fontWeight="600" textAnchor="middle" className="fill-tier-current">1800.2-2017</text>
+    <text x="203.5" y="52" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.8">Feb 2017</text>
+    <text x="334" y="24" fontSize="11.5" fontWeight="600" textAnchor="end" fill="currentColor">uvm-core</text>
+    <text x="334" y="38" fontSize="11.25" textAnchor="end" fill="currentColor">2020.3.1</text>
+    <text x="334" y="52" fontSize="11.25" textAnchor="end" fill="currentColor" opacity="0.8">Sep 2024</text>
+    <text x="53" y="114" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">OVM 1.0</text>
+    <text x="53" y="128" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.8">Jan 2008</text>
+    <text x="159" y="114" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">UVM 1.2</text>
+    <text x="159" y="128" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.8">Jun 2014</text>
+    <text x="258" y="114" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">1800.2-2020</text>
+    <text x="258" y="128" fontSize="11.25" textAnchor="middle" fill="currentColor" opacity="0.8">Jun 2020</text>
+    <text x="8" y="169" fontSize="11.25" fill="currentColor" opacity="0.8">hollow: pre-IEEE release; filled: IEEE standard</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The same dates as the lineage diagram, to scale (one tick per five years, plus 2024). The square is the uvm-core reference implementation. Nearly eleven years of vendor and Accellera releases came before the first IEEE edition; URM, eRM and VMM are concept sources with no date here.</figcaption>
 </figure>
 
@@ -705,38 +765,62 @@ phase.drop_objection(this);`}
   mistake="Expecting a mechanism to fail loudly. A late override does nothing, an unchecked get leaves the vif null, a missing raise ends run_phase at time 0, an unconnected analysis port delivers to nobody, a missing item_done blocks finish_item, and a plain $error is missing from the report counts."
   inTestbench="A typical UVM bench uses all six: the test sets overrides and configuration, raises and drops objections around its sequences; the env connects analysis ports; checks report with uvm_error."
 >
-  <svg viewBox="0 0 340 236" role="img" aria-label="Six rows. 1 hard-coded new: factory; a late override does nothing. 2 constructor arguments: configuration database; get returns 0 and the vif stays null. 3 end by counting: objections; no raise ends at time 0, no drop hangs. 4 one mailbox per consumer: analysis port; nothing connected means nobody receives. 5 generator in env: sequences; no item_done means finish_item waits. 6 home-made verdict: reporting; a plain $error is not counted. Footer: the agent packages limits 1, 2 and 4." style={{ width: "100%", maxWidth: 400 }}>
-    <text x="8" y="16" fontSize="10" fontWeight="600" fill="currentColor">Limit</text>
-    <text x="122" y="16" fontSize="10" fontWeight="600" fill="currentColor">UVM answer</text>
-    <text x="210" y="16" fontSize="10" fontWeight="600" fill="currentColor">Silent failure</text>
-    <line x1="8" y1="22" x2="332" y2="22" stroke="currentColor" strokeOpacity="0.4" />
-    <text x="8" y="38" fontSize="10" fill="currentColor">1 hard-coded new</text>
-    <text x="122" y="38" fontSize="10" fill="currentColor">factory</text>
-    <text x="210" y="38" fontSize="10" fill="currentColor">late override:</text>
-    <text x="210" y="50" fontSize="10" fill="currentColor" opacity="0.8">does nothing</text>
-    <text x="8" y="70" fontSize="10" fill="currentColor">2 constructor args</text>
-    <text x="122" y="70" fontSize="10" fill="currentColor">config_db</text>
-    <text x="210" y="70" fontSize="10" fill="currentColor">get returns 0:</text>
-    <text x="210" y="82" fontSize="10" fill="currentColor" opacity="0.8">vif stays null</text>
-    <text x="8" y="102" fontSize="10" fill="currentColor">3 end by counting</text>
-    <text x="122" y="102" fontSize="10" fill="currentColor">objections</text>
-    <text x="210" y="102" fontSize="10" fill="currentColor">no raise: ends at 0</text>
-    <text x="210" y="114" fontSize="10" fill="currentColor" opacity="0.8">no drop: hangs</text>
-    <text x="8" y="134" fontSize="10" fill="currentColor">4 mailbox per</text>
-    <text x="8" y="146" fontSize="10" fill="currentColor">consumer</text>
-    <text x="122" y="134" fontSize="10" fill="currentColor">analysis port</text>
-    <text x="210" y="134" fontSize="10" fill="currentColor">nothing connected:</text>
-    <text x="210" y="146" fontSize="10" fill="currentColor" opacity="0.8">nobody receives</text>
-    <text x="8" y="166" fontSize="10" fill="currentColor">5 generator in env</text>
-    <text x="122" y="166" fontSize="10" fill="currentColor">sequences</text>
-    <text x="210" y="166" fontSize="10" fill="currentColor">no item_done:</text>
-    <text x="210" y="178" fontSize="10" fill="currentColor" opacity="0.8">finish_item waits</text>
-    <text x="8" y="198" fontSize="10" fill="currentColor">6 home-made verdict</text>
-    <text x="122" y="198" fontSize="10" fill="currentColor">reporting</text>
-    <text x="210" y="198" fontSize="10" fill="currentColor">plain $error:</text>
-    <text x="210" y="210" fontSize="10" fill="currentColor" opacity="0.8">not counted</text>
-    <line x1="8" y1="218" x2="332" y2="218" stroke="currentColor" strokeOpacity="0.4" />
-    <text x="8" y="232" fontSize="10" fontWeight="600" fill="currentColor">agent = 1 + 2 + 4, packaged: active or passive</text>
+  <svg viewBox="0 0 320 310" role="img" aria-label="Six rows. 1 hard-coded new: factory; a late override does nothing. 2 constructor arguments: configuration database; get returns 0 and the vif stays null. 3 end by counting: objections; no raise ends at time 0, no drop hangs. 4 one mailbox per consumer: analysis port; nothing connected means nobody receives. 5 generator in env: sequences; no item_done means finish_item waits. 6 home-made verdict: reporting; a plain $error is not counted. Footer: the agent packages limits 1, 2 and 4." className="mx-auto block h-auto w-full max-w-[316px]" data-recap-picture="wide">
+    <defs>
+      <linearGradient id="isv9-recap-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="isv9-recap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="isv9-recap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="350"><feGaussianBlur stdDeviation="2.2" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#isv9-recap-shadow)" aria-hidden="true"><rect x="3" y="43" width="314" height="36" rx="6" className="fig-shadow" stroke="none" /><rect x="3" y="83" width="314" height="36" rx="6" className="fig-shadow" stroke="none" /><rect x="3" y="123" width="314" height="36" rx="6" className="fig-shadow" stroke="none" /><rect x="3" y="163" width="314" height="36" rx="6" className="fig-shadow" stroke="none" /><rect x="3" y="203" width="314" height="36" rx="6" className="fig-shadow" stroke="none" /><rect x="3" y="243" width="314" height="36" rx="6" className="fig-shadow" stroke="none" /></g>
+    <text x="8" y="15" fontSize="11.25" fontWeight="600" fill="currentColor">Limit</text>
+    <text x="312" y="15" fontSize="11.25" fontWeight="600" textAnchor="end" fill="currentColor">UVM answer</text>
+    <text x="8" y="29" fontSize="11.25" fontWeight="600" className="fill-fig-rose-text">Silent failure</text>
+    <line x1="2" y1="34.5" x2="318" y2="34.5" className="stroke-fig-generic" strokeWidth="1" />
+    <rect x="2" y="40" width="316" height="36" rx="6" className="fill-card" stroke="none" />
+    <rect x="2" y="40" width="316" height="36" rx="6" fill="url(#isv9-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="3.3" y="41.3" width="313.4" height="33.4" rx="4.8" fill="none" stroke="url(#isv9-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="10" y="55" fontSize="11.25" fill="currentColor">1 hard-coded new</text>
+    <text x="310" y="55" fontSize="11.25" fontWeight="600" textAnchor="end" fill="currentColor">factory</text>
+    <text x="10" y="69.5" fontSize="11.25" className="fill-fig-rose-text">late override:</text>
+    <text x="124" y="69.5" fontSize="11.25" fill="currentColor" opacity="0.8">does nothing</text>
+    <rect x="2" y="80" width="316" height="36" rx="6" className="fill-card" stroke="none" />
+    <rect x="2" y="80" width="316" height="36" rx="6" fill="url(#isv9-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="3.3" y="81.3" width="313.4" height="33.4" rx="4.8" fill="none" stroke="url(#isv9-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="10" y="95" fontSize="11.25" fill="currentColor">2 constructor args</text>
+    <text x="310" y="95" fontSize="11.25" fontWeight="600" textAnchor="end" fill="currentColor">config_db</text>
+    <text x="10" y="109.5" fontSize="11.25" className="fill-fig-rose-text">get returns 0:</text>
+    <text x="124" y="109.5" fontSize="11.25" fill="currentColor" opacity="0.8">vif stays null</text>
+    <rect x="2" y="120" width="316" height="36" rx="6" className="fill-card" stroke="none" />
+    <rect x="2" y="120" width="316" height="36" rx="6" fill="url(#isv9-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="3.3" y="121.3" width="313.4" height="33.4" rx="4.8" fill="none" stroke="url(#isv9-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="10" y="135" fontSize="11.25" fill="currentColor">3 end by counting</text>
+    <text x="310" y="135" fontSize="11.25" fontWeight="600" textAnchor="end" fill="currentColor">objections</text>
+    <text x="10" y="149.5" fontSize="11.25" className="fill-fig-rose-text">no raise: ends at 0</text>
+    <text x="124" y="149.5" fontSize="11.25" className="fill-fig-rose-text">no drop: hangs</text>
+    <rect x="2" y="160" width="316" height="36" rx="6" className="fill-card" stroke="none" />
+    <rect x="2" y="160" width="316" height="36" rx="6" fill="url(#isv9-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="3.3" y="161.3" width="313.4" height="33.4" rx="4.8" fill="none" stroke="url(#isv9-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="10" y="175" fontSize="11.25" fill="currentColor">4 mailbox per</text>
+    <text x="81" y="175" fontSize="11.25" fill="currentColor">consumer</text>
+    <text x="310" y="175" fontSize="11.25" fontWeight="600" textAnchor="end" fill="currentColor">analysis port</text>
+    <text x="10" y="189.5" fontSize="11.25" className="fill-fig-rose-text">nothing connected:</text>
+    <text x="124" y="189.5" fontSize="11.25" fill="currentColor" opacity="0.8">nobody receives</text>
+    <rect x="2" y="200" width="316" height="36" rx="6" className="fill-card" stroke="none" />
+    <rect x="2" y="200" width="316" height="36" rx="6" fill="url(#isv9-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="3.3" y="201.3" width="313.4" height="33.4" rx="4.8" fill="none" stroke="url(#isv9-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="10" y="215" fontSize="11.25" fill="currentColor">5 generator in env</text>
+    <text x="310" y="215" fontSize="11.25" fontWeight="600" textAnchor="end" fill="currentColor">sequences</text>
+    <text x="10" y="229.5" fontSize="11.25" className="fill-fig-rose-text">no item_done:</text>
+    <text x="124" y="229.5" fontSize="11.25" fill="currentColor" opacity="0.8">finish_item waits</text>
+    <rect x="2" y="240" width="316" height="36" rx="6" className="fill-card" stroke="none" />
+    <rect x="2" y="240" width="316" height="36" rx="6" fill="url(#isv9-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.2" />
+    <rect x="3.3" y="241.3" width="313.4" height="33.4" rx="4.8" fill="none" stroke="url(#isv9-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="10" y="255" fontSize="11.25" fill="currentColor">6 home-made verdict</text>
+    <text x="310" y="255" fontSize="11.25" fontWeight="600" textAnchor="end" fill="currentColor">reporting</text>
+    <text x="10" y="269.5" fontSize="11.25" className="fill-fig-rose-text">plain $error:</text>
+    <text x="124" y="269.5" fontSize="11.25" fill="currentColor" opacity="0.8">not counted</text>
+    <line x1="2" y1="284.5" x2="318" y2="284.5" className="stroke-fig-generic" strokeWidth="1" />
+    <text x="8" y="302" fontSize="11.25" fontWeight="600" fill="currentColor">agent = 1 + 2 + 4, packaged: active or passive</text>
   </svg>
 </VisualRecap>
 

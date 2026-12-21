@@ -280,11 +280,168 @@ function accessible(node, suffix = "") {
   });
   return entries;
 }
-function handWords(node) {
-  const drawings = descendants(
-    node,
-    (n) => n.name === "svg" && attr(n, "aria-hidden") !== "true",
+// An attribute's value as the learner's tools read it: aria-label="x" and
+// aria-label={"x"} are the same value.
+function attributeValue(a) {
+  if (a.value == null || typeof a.value !== "object") return a.value;
+  const expression = a.value.data?.estree?.body?.[0]?.expression;
+  if (expression?.type === "Literal") return String(expression.value);
+  return "{" + a.value.value + "}";
+}
+// The attributes of an HTML picture that carry words or what it shows: the
+// words themselves, the role and names assistive technology reads, table
+// structure (scope, spans, headers), language and direction, and ids that
+// labels point at. Class names, style, data-fig-* and the other layout
+// attributes are paint, except the hiding ones pictureHiding reads.
+const pictureAttributes = new Set([
+  "alt", "title", "src", "href",
+  "scope", "colSpan", "colspan", "rowSpan", "rowspan", "headers", "abbr",
+  "lang", "xmlLang", "dir", "id", "htmlFor", "dateTime", "start", "reversed",
+]);
+const pictureAttribute = (name) =>
+  name === "role" || name?.startsWith("aria-") || pictureAttributes.has(name);
+// Elements that carry no role of their own: a picture may gain, lose or swap
+// these around its words. Every other element name (table, th, td, code, li,
+// a heading, strong, ...) gives its words a role and is compared in order.
+const neutralElements = new Set(["div", "span"]);
+// Classes that hide or reveal what an element holds, with any variant prefix
+// (sm:hidden, dark:invisible). Display classes such as sm:block count only on
+// an element that also carries one of these, where they reveal it again.
+// scale-0 shrinks an element to nothing, text-[0px] sets its words at no
+// size and opacity-[0] is opacity-0 written as an arbitrary value.
+const HIDING_CLASS_RE =
+  /^(?:hidden|sr-only|not-sr-only|invisible|visible|collapse|opacity-0|text-transparent|scale-(?:[xy]-)?0|text-\[0(?:\.0*)?(?:px|em|rem)?\]|opacity-\[0(?:\.0*)?%?\])$/;
+const DISPLAY_CLASS_RE =
+  /^(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|table|table-cell|table-row|contents|flow-root|list-item)$/;
+const HIDING_STYLE_RES = [
+  ["display", /\bdisplay\s*:\s*["'`]?none\b/],
+  ["visibility", /\bvisibility\s*:\s*["'`]?(?:hidden|collapse)\b/],
+  ["opacity", /\bopacity\s*:\s*["'`]?0*(?:\.0*)?["'`]?\s*(?:[,;}]|$)/],
+  ["content-visibility", /\bcontent-?[vV]isibility\s*:\s*["'`]?hidden\b/],
+  ["font-size", /\bfont-?[sS]ize\s*:\s*["'`]?0(?:px|em|rem)?["'`]?\s*(?:[,;}]|$)/],
+];
+// What hides an element of a picture from a reader or from assistive
+// technology: the hidden and inert attributes, a hiding class, an inline
+// style that hides it. Empty when nothing does.
+function pictureHiding(n) {
+  const marks = [];
+  for (const a of n.attributes || []) {
+    if (a.name === "hidden" || a.name === "inert") {
+      // hidden={false} and inert={false} hide nothing (a literal false reads
+      // as "false").
+      const value = attributeValue(a);
+      if (value !== "false" && value !== "{false}") marks.push(`${a.name}=${value ?? ""}`);
+    } else if (a.name === "className" || a.name === "class") {
+      const tokens = String(attributeValue(a) ?? "")
+        .split(/[\s"'`{}()+,?]+/)
+        .filter(Boolean);
+      const base = (t) => t.replace(/^!/, "").split(":").at(-1).replace(/^!/, "");
+      const hiding = tokens.filter((t) => HIDING_CLASS_RE.test(base(t)));
+      if (hiding.length)
+        marks.push(
+          ...tokens.filter(
+            (t) => HIDING_CLASS_RE.test(base(t)) || DISPLAY_CLASS_RE.test(base(t)),
+          ),
+        );
+    } else if (a.name === "style") {
+      const value = String(attributeValue(a) ?? "");
+      for (const [property, re] of HIDING_STYLE_RES)
+        if (re.test(value)) marks.push(`style:${property}`);
+    }
+  }
+  return marks.sort();
+}
+// What G2 compares for a figure with no svg (an HTML picture): its words in
+// document order, one entry per whitespace-separated word (so wrapping a word
+// in a new element is not a change of words); its word-bearing attributes in
+// document order; the names of its elements that give words a role, in
+// document order; and every element holding words that something hides,
+// with what hides it. div and span wrappers, layout classes and layout style
+// are not compared.
+function pictureWords(node) {
+  const words = [];
+  const attributes = [];
+  const elements = [];
+  const hidden = [];
+  walk(node, (n) => {
+    if (n.name && !neutralElements.has(n.name)) elements.push(n.name);
+    // An element holds words when it has text or a named descendant (an img
+    // alt, an aria-label, a title); hiding a decorative element is paint.
+    const named = descendants(n, (c) =>
+      ["alt", "aria-label", "title"].some((k) => attr(c, k)),
+    ).flatMap((c) =>
+      ["alt", "aria-label", "title"].map((k) => attr(c, k)).filter(Boolean),
+    );
+    if (n.name && (strings(n).length || named.length)) {
+      const marks = pictureHiding(n);
+      if (marks.length)
+        hidden.push([norm([...strings(n), ...named.map(String)].join(" ")), marks]);
+    }
+    if (n.type === "text" || n.type === "inlineCode")
+      words.push(...n.value.split(/\s+/).filter(Boolean));
+    else if (/^mdx(?:Text|Flow)Expression$/.test(n.type))
+      words.push(...strings(n).flatMap((s) => s.split(/\s+/)).filter(Boolean));
+    for (const a of n.attributes || []) {
+      if (!pictureAttribute(a.name)) continue;
+      // A decorative element with no words of its own may be hidden from
+      // assistive technology without changing what the figure says.
+      if (
+        a.name === "aria-hidden" &&
+        n !== node &&
+        !strings(n).length &&
+        (attributeValue(a) === "true" || a.value == null)
+      )
+        continue;
+      attributes.push([a.name, attributeValue(a)]);
+    }
+  });
+  return { words, attributes, elements, hidden };
+}
+// Which responsive copy of a drawing an svg is: "phone" when it or a wrapper
+// inside the figure is hidden from the sm breakpoint up, "wide" when it is
+// hidden below a breakpoint and shown above it, null when it always shows.
+function composition(chain) {
+  const classes = chain.flatMap((n) =>
+    String(attr(n, "className") || "").split(/\s+/),
   );
+  if (classes.some((c) => /^(?:sm|md|lg):hidden$/.test(c))) return "phone";
+  if (
+    classes.includes("hidden") &&
+    classes.some((c) => /^(?:sm|md|lg):(?:block|flex|grid|inline|inline-block|inline-flex|table)$/.test(c))
+  )
+    return "wide";
+  return null;
+}
+function handWords(node) {
+  const drawings = [];
+  const chains = [];
+  (function find(n, chain) {
+    if (n.name === "svg" && attr(n, "aria-hidden") !== "true") {
+      drawings.push(n);
+      chains.push([...chain, n]);
+    }
+    for (const child of n.children || []) find(child, n === node ? chain : [...chain, n]);
+  })(node, []);
+  // One drawing may be drawn twice, a wide copy and a phone copy side by side
+  // in the source. A wide copy next to a phone copy is one drawing; every other
+  // svg is a drawing of its own.
+  const kinds = chains.map(composition);
+  const groups = [];
+  kinds.forEach((kind, i) => {
+    const last = groups.at(-1);
+    if (
+      kind &&
+      last &&
+      last.end === i - 1 &&
+      last.kinds.every(Boolean) &&
+      !last.kinds.includes(kind)
+    ) {
+      last.kinds.push(kind);
+      last.end = i;
+    } else groups.push({ kinds: [kind], end: i });
+  });
+  const group = [];
+  groups.forEach((g, gi) => g.kinds.forEach(() => group.push(gi)));
   const captions = descendants(node, (n) => n.name === "figcaption").map(
     strings,
   );
@@ -340,6 +497,8 @@ function handWords(node) {
         ),
       );
       return {
+        group: group[i],
+        kind: kinds[i],
         words: [...words, ...loose],
         titles,
         descriptions,
@@ -400,6 +559,11 @@ async function inspectSource(source, loaders = new Map()) {
     if (kind === "drawing") {
       item.words = handWords(n);
       edits.push([start(n), end(n), "[[drawing]]"]);
+    } else if (kind === "picture" && n.name === "figure") {
+      // An HTML picture: its words and word-bearing attributes are compared
+      // in compareWords, its markup (classes, style, wrappers) is paint.
+      item.picture = pictureWords(n);
+      edits.push([start(n), end(n), "[[picture]]"]);
     } else {
       // Remove only permitted keys inside their actual JSX attributes / object data.
       for (const a of n.attributes || []) {
@@ -486,8 +650,19 @@ function compareWords(base, current, accept = () => false) {
   for (const [i, item] of after.entries()) {
     if (!before[i]) continue;
     const a = item.words,
-      b = before[i].words,
-      want = b.versions[0];
+      b = before[i].words;
+    // Pair each composition with its own drawing in the base. When the figure
+    // holds as many drawings as the base did (a wide and a phone copy of one
+    // drawing count once), the k-th drawing is compared with the base's k-th,
+    // a copy with the base copy of the same kind if there is one. Otherwise
+    // every composition is compared with the base's first drawing.
+    const groups = (list) => new Set(list.map((v) => v.group)).size;
+    const paired = groups(a.versions) === groups(b.versions);
+    const counterpart = (v) => {
+      if (!paired) return b.versions[0];
+      const mine = b.versions.filter((w) => w.group === v.group);
+      return mine.find((w) => w.kind === v.kind) || mine[0];
+    };
     const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
     if (
       !same(a.captions, b.captions) ||
@@ -497,10 +672,11 @@ function compareWords(base, current, accept = () => false) {
     if (
       !a.versions.length ||
       a.strips.length > 1 ||
-      a.strips.some((s) => !want?.titles.flat().includes(s))
+      a.strips.some((s) => !b.versions.some((w) => w.titles.flat().includes(s)))
     )
       failures.push(item.name + ": missing drawing or incorrect title strip");
     a.versions.forEach((v, j) => {
+      const want = counterpart(v);
       for (const key of ["words", "titles", "descriptions", "aria"])
         if (!same(v[key], want?.[key])) {
           const index = v[key].findIndex(
@@ -519,6 +695,28 @@ function compareWords(base, current, accept = () => false) {
           item.name + ": dangling aria reference " + v.badRefs.join(", "),
         );
     });
+  }
+  // HTML pictures (a figure with no svg): their words, word-bearing
+  // attributes, role-giving element names and hidden word-holders, in order.
+  // The prose holds a placeholder for each, so a
+  // picture added, removed or moved already fails the prose comparison.
+  const pictures = (v) => v.visuals.filter((i) => i.picture);
+  const was = pictures(base),
+    now = pictures(current);
+  if (was.length !== now.length)
+    failures.push(`Picture count ${was.length} → ${now.length}`);
+  for (const [i, item] of now.entries()) {
+    if (!was[i]) continue;
+    for (const key of ["words", "attributes", "elements", "hidden"]) {
+      const x = was[i].picture[key],
+        y = item.picture[key];
+      if (JSON.stringify(x) === JSON.stringify(y)) continue;
+      let k = 0;
+      while (k < Math.max(x.length, y.length) && JSON.stringify(x[k]) === JSON.stringify(y[k])) k++;
+      failures.push(
+        `${item.name} picture: ${key}[${k}] differs (${JSON.stringify(x[k])} → ${JSON.stringify(y[k])})`,
+      );
+    }
   }
   return failures;
 }

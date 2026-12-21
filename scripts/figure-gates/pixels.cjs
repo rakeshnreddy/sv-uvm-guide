@@ -11,6 +11,90 @@ const lum = (r, g, b) =>
   0.0722 * linear[Math.round(b)];
 const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
+// True for each text whose glyph boxes meet the box of a strike-through mark
+// (an element with data-fig-strike). A struck glyph is measured against the
+// surface under the strike, not against the strike itself: the strike is
+// drawn across the glyph on purpose (as G12 already allows).
+function struckTexts(texts, strikes) {
+  return texts.map((t) =>
+    t.rects.some(([x, y, w, h]) =>
+      strikes.some(([sx, sy, sw, sh]) => x < sx + sw && sx < x + w && y < sy + sh && sy < y + h),
+    ),
+  );
+}
+// Only a thin strike counts as one: a rect whose smaller side (its own width
+// and height attributes, not its rotated box) is at most 3 units, or a line
+// whose stroke width is at most 3 units. Any other element that carries
+// data-fig-strike is paint like any other, and text over it is measured
+// against it.
+const STRIKE_MAX = 3;
+function thinStrike({ tag, width, height, strokeWidth }) {
+  if (tag === "rect")
+    return Math.min(width, height) > 0 && Math.min(width, height) <= STRIKE_MAX;
+  if (tag === "line") return strokeWidth > 0 && strokeWidth <= STRIKE_MAX;
+  return false;
+}
+// The thin strikes' boxes, the CSS that hides them for the surface capture,
+// and the labels of the marked elements that are not thin.
+function splitStrikes(strikes) {
+  const thin = strikes.filter(thinStrike);
+  return {
+    boxes: thin.map((s) => s.box),
+    hide: thin.length
+      ? thin.map((s) => `[data-gate-strike="${s.index}"]`).join(",") +
+        "{visibility:hidden!important}"
+      : "",
+    thick: strikes.filter((s) => !thinStrike(s)).map((s) => s.label),
+  };
+}
+// The contrast of a mark at one sample point (CSS px): the strongest
+// difference between the page and the page with that mark hidden, within two
+// device pixels of the point.
+function markContrast(actual, bg, w, h, x, y) {
+  const l = (buf, k) => lum(buf[k], buf[k + 1], buf[k + 2]);
+  let best = 1;
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) {
+      const xx = Math.round(x * DPR) + dx,
+        yy = Math.round(y * DPR) + dy;
+      if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+      const k = 3 * (yy * w + xx);
+      best = Math.max(best, contrast(l(actual, k), l(bg, k)));
+    }
+  return best;
+}
+// The contrast of one text's ink against a background capture (the page with
+// text hidden), over the pixels of its glyph boxes. Pixels that match an
+// antialiased blend of the ink decide; with none, the lowest pixel does.
+function textContrast(t, rects, actual, bg, w, h) {
+  const pixel = (x, y) => 3 * (Math.round(y) * w + Math.round(x));
+  const a = (t.opacity * t.rgba[3]) / 255;
+  let fallback = Infinity,
+    painted = Infinity;
+  for (const [rx, ry, rw, rh] of rects) {
+    for (let y = Math.max(0, Math.ceil(ry * DPR)); y < Math.min(h, (ry + rh) * DPR); y++)
+      for (let x = Math.max(0, Math.ceil(rx * DPR)); x < Math.min(w, (rx + rw) * DPR); x++) {
+        const k = pixel(x, y);
+        const ink = t.rgba.slice(0, 3).map((v, j) => a * v + (1 - a) * bg[k + j]);
+        const cr = contrast(lum(bg[k], bg[k + 1], bg[k + 2]), lum(...ink));
+        fallback = Math.min(fallback, cr);
+        // A bounding box also contains neighbouring rules and glyphs.
+        // Match the pixel to an antialiased blend of this label's ink.
+        const delta = ink.map((value, j) => value - bg[k + j]);
+        const change = delta.map((_, j) => actual[k + j] - bg[k + j]);
+        const norm = delta.reduce((sum, value) => sum + value * value, 0);
+        const cover = change.reduce((sum, value, j) => sum + value * delta[j], 0) / norm;
+        if (
+          cover > 0.35 &&
+          cover < 1.12 &&
+          change.every((value, j) => Math.abs(value - cover * delta[j]) < 5)
+        )
+          painted = Math.min(painted, cr);
+      }
+  }
+  return Number.isFinite(painted) ? painted : fallback;
+}
+
 function visibleRect(rect, clipBoxes = []) {
   if (!rect) return null;
   let left = rect.x;
@@ -107,9 +191,17 @@ function collectRegions(rows) {
     if (row.domIndex == null || row.controlOnly) continue;
     const root = document.querySelector(`[data-gate-item="${row.domIndex}"]`);
     const regionsForRow = [];
+    // An HTML picture (a lesson figure with no svg) is read for its focal
+    // part only: its focal outline is a CSS border measured against what is
+    // under it. Its words and other paint are not sampled here.
+    let pictureOnly = false;
     if (!root.matches("[data-mdx-interactive]")) {
       if (root.matches("svg,[data-diagram]")) regionsForRow.push(root);
-      else regionsForRow.push(...root.querySelectorAll("svg"));
+      else if (root.querySelector("svg")) regionsForRow.push(...root.querySelectorAll("svg"));
+      else if (root.querySelector("[data-fig-focus]:not([data-fig-focus=false])")) {
+        regionsForRow.push(root);
+        pictureOnly = true;
+      }
     } else {
       for (const el of root.querySelectorAll(
         "figure,svg,.fig-stage,.fig-titlebar,.fig-legend,.fig-chip,[aria-roledescription=slide],ol,table,[role=img],[class*='fig-'],[style*='--fig-']",
@@ -187,6 +279,7 @@ function collectRegions(rows) {
         line: row.line,
         kit: ["architecture", "sequence", "timing"].includes(row.key),
         name: row.name,
+        ...(pictureOnly ? { focusOnly: true } : {}),
       });
     }
   }
@@ -360,6 +453,27 @@ function readInk(root, focusOnly) {
       size: parseFloat(c.fontSize) * (m ? Math.hypot(m.c, m.d) : 1),
       rects: rects.map((r) => [r.x - box.x, r.y - box.y, r.width, r.height]),
       clips: clipBoxesFor(e),
+    });
+  }
+  const strikes = [];
+  for (const e of root.querySelectorAll("[data-fig-strike]")) {
+    if (!visible(e) || e.closest("[data-gate-region]") !== root) continue;
+    const r = e.getBoundingClientRect();
+    if (!(r.width > 0 || r.height > 0)) continue;
+    const tag = e.tagName.toLowerCase();
+    const length = (name) => {
+      const v = e[name]?.baseVal?.value;
+      return Number.isFinite(v) ? v : parseFloat(e.getAttribute(name)) || 0;
+    };
+    e.setAttribute("data-gate-strike", String(strikes.length));
+    strikes.push({
+      index: strikes.length,
+      box: [r.x - box.x - 1, r.y - box.y - 1, r.width + 2, r.height + 2],
+      tag,
+      width: tag === "rect" ? length("width") : 0,
+      height: tag === "rect" ? length("height") : 0,
+      strokeWidth: parseFloat(getComputedStyle(e).strokeWidth) || 0,
+      label: [tag, e.getAttribute("class") || ""].join(" ").trim(),
     });
   }
   const layers = [];
@@ -580,7 +694,7 @@ function readInk(root, focusOnly) {
       clips: clipBoxesFor(markEl),
     });
   }
-  return { texts, marks };
+  return { texts, marks, strikes };
 }
 const hiddenText =
   "[data-gate-text]{-webkit-text-fill-color:transparent!important;text-shadow:none!important} svg [data-gate-text]{fill:transparent!important;stroke:transparent!important}";
@@ -590,7 +704,7 @@ const hiddenMark =
 async function sampleRegion(locator, focusOnly) {
   await locator.scrollIntoViewIfNeeded();
   const data = await locator.evaluate(readInk, focusOnly);
-  if (!data.texts.length && !data.marks.length) return { texts: [], marks: [] };
+  if (!data.texts.length && !data.marks.length) return { texts: [], marks: [], thickStrikes: [] };
   // Screenshots of the same element have identical origin even far below the
   // fold. Scroll wide kit stages to include both ends of the actual drawing.
   const scrollers = locator.locator(".fig-stage");
@@ -611,6 +725,7 @@ async function sampleRegion(locator, focusOnly) {
     mr = data.marks.map(() => []),
     textTrimmed = data.texts.map(() => false),
     markTrimmed = data.marks.map(() => false);
+  const thickStrikes = new Set();
   for (const offset of offsets) {
     await scrollers.evaluateAll(
       (es, x) =>
@@ -652,56 +767,24 @@ async function sampleRegion(locator, focusOnly) {
     };
     const actual = await shot();
     const bgText = hasVisibleTexts ? await shot(hiddenText) : actual;
+    const strikes = splitStrikes(geometry.strikes || []);
+    for (const label of strikes.thick) thickStrikes.add(label);
+    const struck = struckTexts(clippedTexts, strikes.boxes);
+    const bgStruck = hasVisibleTexts && struck.some(Boolean)
+      ? await shot(hiddenText + strikes.hide) : bgText;
 
     const w = actual.info.width,
       h = actual.info.height;
-    if ([bgText].some((im) => im.info.width !== w || im.info.height !== h))
+    if ([bgText, bgStruck].some((im) => im.info.width !== w || im.info.height !== h))
       throw Error("Visual resized during pixel capture");
     const pixel = (x, y) => 3 * (Math.round(y) * w + Math.round(x));
     const valid = (x, y) =>
       x >= 0 && y >= 0 && Math.round(x) < w && Math.round(y) < h;
-    const l = (buf, k) => lum(buf[k], buf[k + 1], buf[k + 2]);
     for (const [i, t] of geometry.texts.entries()) {
       const rects = clippedTexts[i].rects;
       if (!rects.length) continue;
-      const bg = bgText.data,
-        a = (t.opacity * t.rgba[3]) / 255;
-      let fallback = Infinity,
-        painted = Infinity;
-      for (const [rx, ry, rw, rh] of rects) {
-        for (
-          let y = Math.max(0, Math.ceil(ry * DPR));
-          y < Math.min(h, (ry + rh) * DPR);
-          y++
-        )
-          for (
-            let x = Math.max(0, Math.ceil(rx * DPR));
-            x < Math.min(w, (rx + rw) * DPR);
-            x++
-          ) {
-            const k = pixel(x, y);
-            const ink = t.rgba
-              .slice(0, 3)
-              .map((v, j) => a * v + (1 - a) * bg[k + j]);
-            const cr = contrast(l(bg, k), lum(...ink));
-            fallback = Math.min(fallback, cr);
-            // A bounding box also contains neighbouring rules and glyphs.
-            // Match the pixel to an antialiased blend of this label's ink.
-            const delta = ink.map((value, j) => value - bg[k + j]);
-            const change = delta.map((_, j) => actual.data[k + j] - bg[k + j]);
-            const norm = delta.reduce((sum, value) => sum + value * value, 0);
-            const cover =
-              change.reduce((sum, value, j) => sum + value * delta[j], 0) /
-              norm;
-            if (
-              cover > 0.35 &&
-              cover < 1.12 &&
-              change.every((value, j) => Math.abs(value - cover * delta[j]) < 5)
-            )
-              painted = Math.min(painted, cr);
-          }
-      }
-      tr[i] = Math.min(tr[i], Number.isFinite(painted) ? painted : fallback);
+      const bg = (struck[i] ? bgStruck : bgText).data;
+      tr[i] = Math.min(tr[i], textContrast(t, rects, actual.data, bg, w, h));
     }
     for (const layer of activeLayers) {
       const rule = hiddenMark.replaceAll(
@@ -715,19 +798,7 @@ async function sampleRegion(locator, focusOnly) {
         if (m.layer !== layer) continue;
         for (const [x, y] of clippedMarks[i].pts) {
           if (!valid(x * DPR, y * DPR)) continue;
-          let best = 1;
-          for (let dy = -2; dy <= 2; dy++)
-            for (let dx = -2; dx <= 2; dx++) {
-              const xx = Math.round(x * DPR) + dx,
-                yy = Math.round(y * DPR) + dy;
-              if (!valid(xx, yy)) continue;
-              const k = pixel(xx, yy);
-              best = Math.max(
-                best,
-                contrast(l(actual.data, k), l(bgMark.data, k)),
-              );
-            }
-          mr[i].push(best);
+          mr[i].push(markContrast(actual.data, bgMark.data, w, h, x, y));
         }
       }
     }
@@ -740,8 +811,9 @@ async function sampleRegion(locator, focusOnly) {
   await locator.evaluate((e) => {
     for (const n of [
       e,
-      ...e.querySelectorAll("[data-gate-text],[data-gate-mark]"),
+      ...e.querySelectorAll("[data-gate-text],[data-gate-mark],[data-gate-strike]"),
     ]) {
+      n.removeAttribute("data-gate-strike");
       n.removeAttribute("data-gate-text");
       n.removeAttribute("data-gate-mark");
       n.removeAttribute("data-gate-layer");
@@ -783,7 +855,7 @@ async function sampleRegion(locator, focusOnly) {
       ratio,
     });
   }
-  return { texts, marks };
+  return { texts, marks, thickStrikes: [...thickStrikes] };
 }
 async function measure(page, rows, { focusOnly = false } = {}) {
   // Sticky site navigation occludes pixels when Playwright scrolls its crop
@@ -806,10 +878,10 @@ async function measure(page, rows, { focusOnly = false } = {}) {
   const out = [];
   for (const r of regions) {
     const el = page.locator(`[data-gate-region="${r.id}"]`);
-    const samples = await sampleRegion(el, focusOnly);
+    const samples = await sampleRegion(el, focusOnly || !!r.focusOnly);
     out.push({ ...r, ...samples });
   }
   await overlay.evaluate((e) => e.remove());
   return out;
 }
-module.exports = { measure, collectRegions, visibleRect };
+module.exports = { measure, collectRegions, visibleRect, struckTexts, splitStrikes, thinStrike, textContrast, markContrast };

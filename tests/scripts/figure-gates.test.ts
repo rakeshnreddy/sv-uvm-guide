@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { interactiveWords, openDetailsForEmptyEmbeds } from "../../scripts/figure-gates/browser.cjs";
-import { visibleRect } from "../../scripts/figure-gates/pixels.cjs";
+import { interactiveWords, openDetailsForEmptyEmbeds, reconcile } from "../../scripts/figure-gates/browser.cjs";
+import { collectRegions, markContrast, splitStrikes, struckTexts, textContrast, thinStrike, visibleRect } from "../../scripts/figure-gates/pixels.cjs";
 import {
   addedPaints,
   changedLineColours,
@@ -774,5 +774,306 @@ describe("figure gate G5 overflow clipping", () => {
       width: 100,
       height: 10,
     });
+  });
+});
+
+describe("figure gate G2 on HTML pictures (batch 10 closing)", () => {
+  const picture = (rows: string) =>
+    `Intro paragraph.\n\n<figure className="my-6" aria-label="Update order">\n  <div className="rounded border">${rows}</div>\n  <figcaption>The update happens last.</figcaption>\n</figure>\n\nOutro paragraph.\n`;
+  const plain = picture('<div className="row"><code>a = b</code> runs first</div><div className="row">then <code>{"q <= d"}</code> updates</div>');
+
+  it("passes a restyled picture whose words, order and aria are the same", async () => {
+    const restyled = picture(
+      '<div className="glass-liquid fig-panel" style={{ padding: 4 }}><div className="row bg-fig-amber-body" data-fig-focus="row"><code className="font-mono">a = b</code> <span className="text-muted-foreground">runs first</span></div></div><div className="row border-fig-amber">then <code>{"q <= d"}</code> updates<span aria-hidden="true" className="fig-fx" /></div>',
+    );
+    const base = await inspectSource(plain);
+    expect(base.visuals[0].kind).toBe("picture");
+    expect(compareWords(base, await inspectSource(restyled))).toEqual([]);
+  });
+
+  it("fails a changed, added, removed or reordered word, a changed aria-label, and a changed prose character", async () => {
+    const base = await inspectSource(plain);
+    for (const changed of [
+      plain.replace("runs first", "runs second"),
+      plain.replace("runs first", "runs first now"),
+      plain.replace("runs first", "runs"),
+      plain.replace("runs first", "first runs"),
+      plain.replace("The update happens last.", "The update happens first."),
+      plain.replace('aria-label="Update order"', 'aria-label="Update orders"'),
+      plain.replace('<div className="row">then', '<div className="row" role="note">then'),
+      plain.replace("Outro paragraph.", "Outro paragraph!"),
+    ]) {
+      expect(compareWords(base, await inspectSource(changed)), changed).not.toEqual([]);
+    }
+  });
+
+  it("derives the base the same way when only the figure's source is compared (--only)", async () => {
+    const base = await inspectSource(plain);
+    const raw = (await inspectSource(plain.replace('className="rounded border"', 'className="glass-liquid"'))).visuals[0].raw;
+    expect(compareWords(await inspectSource(base.visuals[0].raw), await inspectSource(raw))).toEqual([]);
+    const reworded = (await inspectSource(plain.replace("updates", "update"))).visuals[0].raw;
+    expect(compareWords(await inspectSource(base.visuals[0].raw), await inspectSource(reworded))).not.toEqual([]);
+  });
+});
+
+describe("figure gate G2 on what else gives an HTML picture's words meaning (batch 10 closing review)", () => {
+  const table =
+    'Intro.\n\n<figure role="group" aria-label="Order">\n  <table lang="en">\n    <thead><tr><th scope="col">Step</th><th scope="col">Code</th></tr></thead>\n    <tbody><tr><td>one</td><td><code>a = b</code></td></tr><tr><td colSpan={2}>then</td></tr></tbody>\n  </table>\n  <figcaption>Order.</figcaption>\n</figure>\n\nOutro.\n';
+
+  it("passes added div and span wrappers, layout classes and layout style", async () => {
+    const base = await inspectSource(table);
+    const restyled = table
+      .replace("<table", '<div className="glass-liquid fig-panel overflow-x-auto"><table className="w-full"')
+      .replace("</table>", "</table></div>")
+      .replace("<td>one</td>", '<td className="px-2 sm:px-4" style={{ padding: 4 }}><span className="font-mono">one</span></td>')
+      .replace("<code>", '<code className="text-fig-ink">');
+    expect(compareWords(base, await inspectSource(restyled))).toEqual([]);
+  });
+
+  it("fails a role-giving element replaced by a div or span", async () => {
+    const base = await inspectSource(table);
+    for (const changed of [
+      table.replace(/<(\/?)(table|thead|tbody|tr|th|td)\b/g, "<$1div"),
+      table.replace('<th scope="col">Step</th>', '<td scope="col">Step</td>'),
+      table.replace("<code>a = b</code>", "<span>a = b</span>"),
+    ])
+      expect(compareWords(base, await inspectSource(changed)), changed).not.toEqual([]);
+  });
+
+  it("fails a hiding class, the hidden or inert attribute, or an inline style that hides a cell with words", async () => {
+    const base = await inspectSource(table);
+    for (const cell of [
+      '<td className="hidden">one</td>',
+      '<td className="sr-only">one</td>',
+      '<td className="sm:invisible">one</td>',
+      '<td className="opacity-0">one</td>',
+      '<td className={cn("px-2", "hidden")}>one</td>',
+      "<td hidden>one</td>",
+      "<td inert>one</td>",
+      '<td style={{ display: "none" }}>one</td>',
+      '<td style={{ visibility: "hidden" }}>one</td>',
+      "<td style={{ opacity: 0 }}>one</td>",
+    ])
+      expect(compareWords(base, await inspectSource(table.replace("<td>one</td>", cell))), cell).not.toEqual([]);
+    // A reveal class changes when a hidden cell shows.
+    const hiddenBase = await inspectSource(table.replace("<td>one</td>", '<td className="hidden">one</td>'));
+    expect(
+      compareWords(hiddenBase, await inspectSource(table.replace("<td>one</td>", '<td className="hidden sm:table-cell">one</td>'))),
+    ).not.toEqual([]);
+  });
+
+  it("passes a hiding class on a decorative element with no words", async () => {
+    const base = await inspectSource(table);
+    const decorated = table.replace("<td>one</td>", '<td>one<span className="hidden sm:block fig-fx" /></td>');
+    expect(compareWords(base, await inspectSource(decorated))).toEqual([]);
+  });
+
+  it("fails a changed or removed scope, colSpan or lang", async () => {
+    const base = await inspectSource(table);
+    for (const changed of [
+      table.replace('<th scope="col">Step</th>', "<th>Step</th>"),
+      table.replace('scope="col">Code', 'scope="row">Code'),
+      table.replace("<td colSpan={2}>", "<td>"),
+      table.replace("colSpan={2}", "colSpan={1}"),
+      table.replace(' lang="en"', ""),
+      table.replace("<td>one</td>", '<td rowSpan={2}>one</td>'),
+    ])
+      expect(compareWords(base, await inspectSource(changed)), changed).not.toEqual([]);
+  });
+});
+
+describe("figure gate G2 on a figure with two different drawings (batch 10 closing)", () => {
+  const two = (first: string, second: string, cls = "") =>
+    `<figure><svg role="img" aria-label="Bars"${cls}><text>SPI</text><text>${first}</text></svg><svg role="img" aria-label="Cross"${cls}><text>CPU</text><text>${second}</text></svg><figcaption>Two views.</figcaption></figure>`;
+
+  it("compares each drawing with its own base drawing, not the second with the first", async () => {
+    const base = await inspectSource(two("100%", "HOLE"));
+    expect(compareWords(base, await inspectSource(two("100%", "HOLE", ' className="text-foreground"')))).toEqual([]);
+  });
+
+  it("still fails a changed word or aria-label in the second drawing", async () => {
+    const base = await inspectSource(two("100%", "HOLE"));
+    expect(compareWords(base, await inspectSource(two("100%", "HOLES")))).not.toEqual([]);
+    expect(compareWords(base, await inspectSource(two("100%", "HOLE").replace('"Cross"', '"Crossed"')))).not.toEqual([]);
+    expect(compareWords(base, await inspectSource(two("90%", "HOLE")))).not.toEqual([]);
+  });
+
+  it("pairs a wide and a phone copy of one drawing with that drawing, and each with its own copy", async () => {
+    const one = '<figure><svg role="img" aria-label="Handles"><text>b</text><text>c</text></svg></figure>';
+    const copies = '<figure><svg role="img" aria-label="Handles" className="hidden sm:block"><text>b</text><text>c</text></svg><svg role="img" aria-label="Handles" className="block sm:hidden"><text>b</text><text>c</text></svg></figure>';
+    const base = await inspectSource(one);
+    expect(compareWords(base, await inspectSource(copies))).toEqual([]);
+    expect(compareWords(base, await inspectSource(copies.replace("<text>c</text></svg></figure>", "<text>d</text></svg></figure>")))).not.toEqual([]);
+    // Two drawings, each with a wide and a phone copy: the second pair is
+    // compared with the base's second drawing.
+    const pair = (w: string) => copies.replace(/<\/?figure>/g, "").replaceAll("Handles", w);
+    const both = await inspectSource(`<figure>${pair("One")}${pair("Two")}</figure>`);
+    expect(compareWords(both, await inspectSource(`<figure>${pair("One")}${pair("Two")}</figure>`))).toEqual([]);
+    expect(compareWords(both, await inspectSource(`<figure>${pair("One")}${pair("Too")}</figure>`))).not.toEqual([]);
+  });
+});
+
+describe("figure gate G5 on struck glyphs (batch 10 closing)", () => {
+  // A 20 x 10 device-pixel crop (10 x 5 CSS px at DPR 2). The glyph box is the
+  // whole crop; a strike crosses its middle rows.
+  const w = 20, h = 10;
+  const image = (paint: (x: number, y: number) => number) => {
+    const data = new Uint8Array(w * h * 3);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) data.fill(paint(x, y), 3 * (y * w + x), 3 * (y * w + x) + 3);
+    return data;
+  };
+  const onStrike = (y: number) => y >= 4 && y < 6;
+  const glyph = (x: number) => x % 4 === 0;
+  const rects: Array<[number, number, number, number]> = [[0, 0, 10, 5]];
+  const text = (ink: number) => ({ rgba: [ink, ink, ink, 255], opacity: 1, rects });
+  // The surface is white, the strike is drawn in a dark colour close to the ink.
+  const scene = (ink: number) => ({
+    actual: image((x, y) => (glyph(x) ? ink : onStrike(y) ? 34 : 255)),
+    withStrike: image((x, y) => (onStrike(y) ? 34 : 255)),
+    surface: image(() => 255),
+  });
+
+  it("flags only texts whose glyph boxes meet a strike's box", () => {
+    expect(struckTexts([{ rects }, { rects: [[40, 40, 5, 5]] }], [[2, 1, 6, 1]])).toEqual([true, false]);
+    expect(struckTexts([{ rects }], [])).toEqual([false]);
+  });
+
+  it("passes a struck digit with good contrast against the surface under its strike", () => {
+    const { actual, withStrike, surface } = scene(30);
+    // The old measurement read the strike as the glyph's background.
+    expect(textContrast(text(30), rects, actual, withStrike, w, h)).toBeLessThan(1.1);
+    expect(textContrast(text(30), rects, actual, surface, w, h)).toBeGreaterThan(4.5);
+  });
+
+  it("still fails text that is low-contrast against its real background, struck or not", () => {
+    const { actual, surface } = scene(200);
+    expect(textContrast(text(200), rects, actual, surface, w, h)).toBeLessThan(4.5);
+    const unstruck = image((x) => (glyph(x) ? 200 : 255));
+    expect(textContrast(text(200), rects, unstruck, image(() => 255), w, h)).toBeLessThan(4.5);
+  });
+});
+
+describe("figure gate G17 on an HTML focal part (batch 10 closing)", () => {
+  it("reads a lesson figure with no svg as one region for its focal part only", () => {
+    document.body.innerHTML = `
+      <figure data-gate-item="0"><div class="border-fig-amber" data-fig-focus="update">q &lt;= d</div></figure>
+      <figure data-gate-item="1"><div>no focal part</div></figure>
+      <figure data-gate-item="2"><svg></svg></figure>`;
+    for (const e of document.querySelectorAll("figure,svg"))
+      e.getBoundingClientRect = () => new DOMRect(0, 0, 100, 40);
+    const rows = [0, 1, 2].map((domIndex) => ({ domIndex, line: 10 + domIndex, name: "F" + domIndex, key: "picture" }));
+    const regions = collectRegions(rows);
+    expect(regions.map((r: { index: number; focusOnly?: boolean }) => [r.index, !!r.focusOnly])).toEqual([[0, true], [2, false]]);
+    document.body.innerHTML = "";
+  });
+
+  it("measures a plain outline as strong and a faint one as weak", () => {
+    const w = 10, h = 10;
+    const fill = (v: number) => new Uint8Array(w * h * 3).fill(v);
+    // Amber-like dark outline on a light card, against the card under it.
+    expect(markContrast(fill(90), fill(250), w, h, 2, 2)).toBeGreaterThan(3);
+    expect(markContrast(fill(225), fill(250), w, h, 2, 2)).toBeLessThan(3);
+  });
+
+  it("fails G17 for a faint HTML focal outline and for one with no measurement, and passes a plain one", async () => {
+    const { auditResults } = await import("../../scripts/figure-gates/audit.cjs");
+    const view = (marks: Array<{ focal: boolean; ratio: number | null; label: string }>) => ({
+      rows: [{ name: "Picture", line: 20, domIndex: 0, hasStage: true, hasTokens: true }],
+      width: 1440, theme: "light", artwork: { 0: { parts: [] } },
+      audits: { 0: { findings: [], depth: true, focus: 1 } },
+      pixels: [{ index: 0, kit: false, marks, texts: [] }],
+    });
+    const g17 = (marks: Array<{ focal: boolean; ratio: number | null; label: string }>) =>
+      auditResults([view(marks)], null, "", []).G17.status;
+    expect(g17([{ focal: true, ratio: 4.2, label: "DIV border-fig-amber" }])).toBe("PASS");
+    expect(g17([{ focal: true, ratio: 1.6, label: "DIV border-fig-amber" }])).toBe("FAIL");
+    expect(g17([{ focal: true, ratio: null, label: "DIV border-fig-amber" }])).toBe("FAIL");
+    expect(g17([])).toBe("FAIL");
+  });
+});
+
+describe("figure gate G1 on drawing words split by tspans (batch 10 last items)", () => {
+  // The source reader lists each text node of a drawing; the page reads one
+  // textContent per <text>, which joins its <tspan>s with no space.
+  const source = {
+    kind: "drawing", key: "drawing", name: "Recap", line: 392,
+    words: { versions: [{ titles: [], descriptions: [], words: ["clk", "▼", "0", "✓ ", "$rose(req) true", "edge 1"] }] },
+  };
+  const dom = (words: string[]) => [{
+    key: "drawing", name: "Recap", panel: false, hasStage: true, hasTokens: true, unstyled: 0,
+    titleStrip: true, recap: true, controlOnly: false, paint: "",
+    drawingWords: [{ titles: [], descriptions: [], words }],
+  }];
+  it("reads a recap drawing whose <text> joins a tspan glyph and a digit as the new look", () => {
+    const [row] = reconcile([source], dom(["clk", "▼0", "✓ $rose(req) true", "edge 1"]));
+    expect(row.stale).toBe(false);
+    expect(row.look).toBe("new look");
+  });
+  it("still reads a drawing whose words changed as old (stale)", () => {
+    for (const words of [["clk", "▼1", "✓ $rose(req) true", "edge 1"], ["clk", "▼0", "✓ $rose(req) true", "edge 2"], ["clk", "▼0", "✓ $rose(req) true"]]) {
+      const [row] = reconcile([source], dom(words));
+      expect(row.stale).toBe(true);
+      expect(row.look).toBe("old");
+    }
+  });
+});
+
+describe("figure gate G5: only a thin strike counts as one (batch 10 last items)", () => {
+  const glyph = { rects: [[10, 10, 8, 12]] as Array<[number, number, number, number]> };
+  const box: [number, number, number, number] = [0, 0, 40, 40];
+  const strike = (over: Record<string, unknown>) => ({ index: 0, box, tag: "rect", width: 1.2, height: 30, strokeWidth: 0, label: "rect fig-solid", ...over });
+  it("keeps the batch's thin rotated card strike (1.2 x 30 rect) and a thin line as strikes", () => {
+    const s = splitStrikes([strike({}), strike({ index: 1, tag: "line", width: 0, height: 0, strokeWidth: 1.5, label: "line" })]);
+    expect(s.boxes).toHaveLength(2);
+    expect(s.thick).toEqual([]);
+    expect(s.hide).toBe('[data-gate-strike="0"],[data-gate-strike="1"]{visibility:hidden!important}');
+    expect(struckTexts([glyph], s.boxes)).toEqual([true]);
+    expect(thinStrike(strike({ width: 3, height: 30 }))).toBe(true);
+  });
+  it("reads a plate, a thick bar, a thick line or a path marked data-fig-strike as paint and names it", () => {
+    for (const over of [
+      { width: 40, height: 16, label: "rect plate" },
+      { width: 3.5, height: 30, label: "rect bar" },
+      { tag: "line", width: 0, height: 0, strokeWidth: 6, label: "line thick" },
+      { tag: "path", width: 0, height: 0, strokeWidth: 1, label: "path" },
+    ]) {
+      const s = splitStrikes([strike(over)]);
+      expect(s.boxes).toEqual([]);
+      expect(s.hide).toBe("");
+      expect(s.thick).toEqual([over.label]);
+      // The text over it is not struck, so it is measured against the plate.
+      expect(struckTexts([glyph], s.boxes)).toEqual([false]);
+    }
+    // Before the bound, every marked element counted as a strike: the plate's box struck the text.
+    expect(struckTexts([glyph], [box])).toEqual([true]);
+  });
+});
+
+describe("figure gate G2: more hiding on HTML pictures (batch 10 last items)", () => {
+  const table =
+    'Intro.\n\n<figure role="group" aria-label="Order">\n  <table>\n    <tbody><tr><td>one</td><td>two</td></tr></tbody>\n  </table>\n  <figcaption>Order.</figcaption>\n</figure>\n\nOutro.\n';
+  it("fails a cell with words hidden by scale-0, text-[0px] or opacity-[0], with or without a variant", async () => {
+    const base = await inspectSource(table);
+    for (const cell of [
+      '<td className="scale-0">one</td>',
+      '<td className="sm:scale-0">one</td>',
+      '<td className="text-[0px]">one</td>',
+      '<td className="dark:text-[0px]">one</td>',
+      '<td className="opacity-[0]">one</td>',
+      '<td className="md:hover:opacity-[0]">one</td>',
+    ])
+      expect(compareWords(base, await inspectSource(table.replace("<td>one</td>", cell))), cell).not.toEqual([]);
+  });
+  it("passes hidden={false} and inert={false}, and near classes that do not hide", async () => {
+    const base = await inspectSource(table);
+    for (const cell of [
+      "<td hidden={false}>one</td>",
+      "<td inert={false}>one</td>",
+      '<td className="scale-95 text-[11px] opacity-[0.8]">one</td>',
+    ])
+      expect(compareWords(base, await inspectSource(table.replace("<td>one</td>", cell))), cell).toEqual([]);
+    for (const cell of ["<td hidden={true}>one</td>", "<td inert={true}>one</td>"])
+      expect(compareWords(base, await inspectSource(table.replace("<td>one</td>", cell))), cell).not.toEqual([]);
   });
 });

@@ -356,5 +356,45 @@
     "element": "composition 2: words[14]",
     "value": "else any RANDOM ",
     "reason": "The phone rung-3 label now wraps into a tspan on a second line; the joined words are unchanged (Codex round 2 review fix)."
+  },
+  {
+    "gate": "G2",
+    "lesson": "I-SV-1_OOP--polymorphism-pitfalls",
+    "base": "626921f0eb5c37f267c466742e5dfaf70d144387",
+    "owner": "reviewer",
+    "figure": "figure",
+    "element": "composition 2: words[11]",
+    "value": "Arrows are handles.",
+    "reason": "The phone composition sets the footer 'Arrows are handles. Both reach the one object; the name picks the slot.' as two text elements; the joined words are identical to the base (batch 10 closing, ruling L5)."
+  },
+  {
+    "gate": "G2",
+    "lesson": "I-SV-2A_Constrained_Randomization_Fundamentals",
+    "base": "626921f0eb5c37f267c466742e5dfaf70d144387",
+    "owner": "reviewer",
+    "figure": "Where c_opcode sends opcode: a stacked bar of the dist weights, to scale",
+    "element": "composition 2: words[0]",
+    "value": "opcode dist { 4'h0 := 10, [4'h1:4'h3] :/ 70, ",
+    "reason": "The phone composition sets the dist code line as two tspans on two lines; the joined words are identical to the base (batch 10 closing, ruling L5)."
+  },
+  {
+    "gate": "G2",
+    "lesson": "I-SV-2A_Constrained_Randomization_Fundamentals",
+    "base": "626921f0eb5c37f267c466742e5dfaf70d144387",
+    "owner": "reviewer",
+    "figure": "The same dist with [4'h1:4'h3] := 70: a stacked bar, to scale",
+    "element": "composition 2: words[0]",
+    "value": "opcode dist { 4'h0 := 10, [4'h1:4'h3] := 70, ",
+    "reason": "The phone composition sets the dist code line as two tspans on two lines; the joined words are identical to the base (batch 10 closing, ruling L5)."
+  },
+  {
+    "gate": "G1",
+    "lesson": "I-SV-2A_Constrained_Randomization_Fundamentals",
+    "base": "626921f0eb5c37f267c466742e5dfaf70d144387",
+    "owner": "reviewer",
+    "figure": "The priority ladder for soft constraints",
+    "line": 2143,
+    "value": "old",
+    "reason": "New look without a title strip: the strip repeated the in-drawing heading directly below it and was removed (batch 10 closing, rulings L7 and L9)."
   }
 ]

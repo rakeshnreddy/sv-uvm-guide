@@ -18,44 +18,115 @@ sources:
 - **The Analogy:** A universal remote labelled with the base model. Only the buttons printed on the label exist for you; that is what compiles. A *virtual* button asks the TV that is actually connected what to do. A plain button always performs the label's action, whatever TV is connected. `$cast` is checking the TV's model plate before you use the extra buttons only that model has. *Where it breaks:* a remote has no data. Class **properties** (variables) never ask the connected object anything: reading `h.addr` always uses the handle's class, even for a property the subclass declared again.
 
 <figure className="my-6">
-  <svg viewBox="0 0 360 252" role="img" aria-labelledby="pp-qt-title" aria-describedby="pp-qt-desc" style={{ width: "100%", maxWidth: 360 }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 518 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>One base_txn handle, one bad_crc_txn object: who decides each call</span></div>
+<div className="fig-stage">
+  <svg viewBox="0 0 360 252" role="img" aria-labelledby="pp-qt-title" aria-describedby="pp-qt-desc" className="mx-auto hidden h-auto w-full sm:block">
     <title id="pp-qt-title">{"One base_txn handle, one bad_crc_txn object: who decides each call"}</title>
     <desc id="pp-qt-desc">{"A pill labelled base_txn h, the label, points to one object that new built as a bad_crc_txn. The object has three parts: the base_txn part, which h can see (addr, virtual describe(), kind(), report()); the crc_txn part (crc, kind(), describe()) and the bad_crc_txn part (describe(), corrupt()), both hidden from h. Four calls through h: h.corrupt() is a compile error, because the label's class has no corrupt(); h.kind() is non-virtual, so the label decides and base_txn::kind runs; h.describe() is virtual, so the object decides and bad_crc_txn::describe runs; h.addr is a property, so it reads the label's slot, base_txn::addr."}</desc>
     <defs>
+      <linearGradient id="pp-qt-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-qt-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="pp-qt-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="292"><feGaussianBlur stdDeviation="2.4" /></filter>
       <marker id="pp-qt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(8,145,178)" />
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
       </marker>
     </defs>
-    <text x="4" y="12" fontSize="9.5" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.75">{"LABEL"}</text>
-    <text x="4" y="24" fontSize="9.5" fill="currentColor" fillOpacity="0.75">{"the declared class"}</text>
-    <rect x="4" y="44" width="88" height="24" rx="12" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
+    <g className="fig-fx fig-fx-blur" filter="url(#pp-qt-shadow)" aria-hidden="true">
+      <rect x="5" y="48" width="86" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="146" y="54" width="200" height="44" rx="6" className="fig-shadow" stroke="none" />
+    </g>
+    <text x="4" y="12" fontSize="9.5" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.8">{"LABEL"}</text>
+    <text x="4" y="24" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"the declared class"}</text>
+    <rect x="4" y="44" width="88" height="24" rx="12" className="fill-card" stroke="none" />
+    <rect x="4" y="44" width="88" height="24" rx="12" fill="url(#pp-qt-quiet)" stroke="none" className="fig-fx" />
+    <rect x="4" y="44" width="88" height="24" rx="12" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="45.3" width="85.4" height="21.4" rx="10.7" fill="none" stroke="url(#pp-qt-rim)" strokeWidth="1" className="fig-fx" />
     <text x="14" y="60" fontSize="11" fontFamily="monospace" fill="currentColor">{"base_txn h"}</text>
-    <path d="M 92 56 L 134 56" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#pp-qt-arrow)" />
-    <text x="4" y="88" fontSize="9.5" fill="currentColor" fillOpacity="0.75">{"the arrow is the"}</text>
-    <text x="4" y="100" fontSize="9.5" fill="currentColor" fillOpacity="0.75">{"handle h"}</text>
-    <text x="136" y="12" fontSize="9.5" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.75">{"OBJECT"}</text>
-    <text x="136" y="24" fontSize="9.5" fill="currentColor" fillOpacity="0.75">{"what new built"}</text>
-    <rect x="136" y="30" width="220" height="142" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
+    <path d="M 92 56 L 134 56" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-qt-arrow)" />
+    <text x="4" y="88" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"the arrow is the"}</text>
+    <text x="4" y="100" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"handle h"}</text>
+    <text x="136" y="12" fontSize="9.5" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.8">{"OBJECT"}</text>
+    <text x="136" y="24" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"what new built"}</text>
+    <rect x="136" y="30" width="220" height="142" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
     <text x="144" y="44" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"one bad_crc_txn object"}</text>
-    <rect x="144" y="50" width="204" height="44" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="150" y="62" fontSize="9.5" fill="currentColor">{"base_txn part: h can see it"}</text>
-    <text x="150" y="76" fontSize="10" fontFamily="monospace" fill="currentColor">{"addr, virtual describe(),"}</text>
-    <text x="150" y="89" fontSize="10" fontFamily="monospace" fill="currentColor">{"kind(), report()"}</text>
-    <rect x="144" y="98" width="204" height="32" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 2" />
-    <text x="150" y="110" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"crc_txn part: hidden from h"}</text>
-    <text x="150" y="124" fontSize="10" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"crc, kind(), describe()"}</text>
-    <rect x="144" y="134" width="204" height="32" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 2" />
-    <text x="150" y="146" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"bad_crc_txn part: hidden from h"}</text>
-    <text x="150" y="160" fontSize="10" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"describe(), corrupt()"}</text>
-    <text x="4" y="192" fontSize="10.5" fontFamily="monospace" fill="currentColor">{"h.corrupt()"}</text>
-    <text x="88" y="192" fontSize="10.5" fill="currentColor">{"✕ compile error: not in the label (§8.14)"}</text>
-    <text x="4" y="210" fontSize="10.5" fontFamily="monospace" fill="currentColor">{"h.kind()"}</text>
+    <rect x="144" y="50" width="204" height="44" rx="5" className="fill-card" stroke="none" />
+    <rect x="144" y="50" width="204" height="44" rx="5" fill="url(#pp-qt-quiet)" stroke="none" className="fig-fx" />
+    <rect x="144" y="50" width="204" height="44" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="145.3" y="51.3" width="201.4" height="41.4" rx="3.8" fill="none" stroke="url(#pp-qt-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="152" y="63" fontSize="9.5" fontWeight="600" fill="currentColor">{"base_txn part: h can see it"}</text>
+    <text x="152" y="77" fontSize="10" fontFamily="monospace" fill="currentColor">{"addr, virtual describe(),"}</text>
+    <text x="152" y="89" fontSize="10" fontFamily="monospace" fill="currentColor">{"kind(), report()"}</text>
+    <rect x="144" y="100" width="204" height="31" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="4 3" />
+    <text x="152" y="112" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"crc_txn part: hidden from h"}</text>
+    <text x="152" y="125" fontSize="10" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"crc, kind(), describe()"}</text>
+    <rect x="144" y="135" width="204" height="31" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="4 3" />
+    <text x="152" y="147" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"bad_crc_txn part: hidden from h"}</text>
+    <text x="152" y="160" fontSize="10" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"describe(), corrupt()"}</text>
+    <path d="M 4 198.5 H 356 M 4 216.5 H 356 M 4 234.5 H 356" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="0.75" strokeOpacity="0.45" />
+    <text x="4" y="192" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"h.corrupt()"}</text>
+    <text x="88" y="192" fontSize="10.5" className="fill-fig-rose-text">{"✕ compile error: not in the label (§8.14)"}</text>
+    <text x="4" y="210" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"h.kind()"}</text>
     <text x="88" y="210" fontSize="10.5" fill="currentColor">{"label decides: base_txn::kind runs (§8.14)"}</text>
-    <text x="4" y="228" fontSize="10.5" fontFamily="monospace" fill="currentColor">{"h.describe()"}</text>
+    <text x="4" y="228" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"h.describe()"}</text>
     <text x="88" y="228" fontSize="10.5" fill="currentColor">{"object decides: bad_crc_txn::describe (§8.20)"}</text>
-    <text x="4" y="246" fontSize="10.5" fontFamily="monospace" fill="currentColor">{"h.addr"}</text>
+    <text x="4" y="246" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"h.addr"}</text>
     <text x="88" y="246" fontSize="10.5" fill="currentColor">{"label's slot: base_txn::addr (§8.14)"}</text>
   </svg>
+  <svg viewBox="0 0 340 456" role="img" aria-labelledby="pp-qt-title-s" aria-describedby="pp-qt-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+    <title id="pp-qt-title-s">{"One base_txn handle, one bad_crc_txn object: who decides each call"}</title>
+    <desc id="pp-qt-desc-s">{"A pill labelled base_txn h, the label, points to one object that new built as a bad_crc_txn. The object has three parts: the base_txn part, which h can see (addr, virtual describe(), kind(), report()); the crc_txn part (crc, kind(), describe()) and the bad_crc_txn part (describe(), corrupt()), both hidden from h. Four calls through h: h.corrupt() is a compile error, because the label's class has no corrupt(); h.kind() is non-virtual, so the label decides and base_txn::kind runs; h.describe() is virtual, so the object decides and bad_crc_txn::describe runs; h.addr is a property, so it reads the label's slot, base_txn::addr."}</desc>
+    <defs>
+      <linearGradient id="pp-qt-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-qt-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="pp-qt-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="496"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <marker id="pp-qt-s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
+      </marker>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#pp-qt-s-shadow)" aria-hidden="true">
+      <rect x="7" y="44" width="100" height="26" rx="13" className="fig-shadow" stroke="none" />
+      <rect x="14" y="140" width="312" height="56" rx="6" className="fig-shadow" stroke="none" />
+    </g>
+    <text x="6" y="14" fontSize="11.25" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.8">{"LABEL"}</text>
+    <text x="6" y="30" fontSize="11.25" fill="currentColor" fillOpacity="0.8">{"the declared class"}</text>
+    <rect x="6" y="40" width="102" height="26" rx="13" className="fill-card" stroke="none" />
+    <rect x="6" y="40" width="102" height="26" rx="13" fill="url(#pp-qt-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="6" y="40" width="102" height="26" rx="13" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="41.3" width="99.4" height="23.4" rx="11.7" fill="none" stroke="url(#pp-qt-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="18" y="57.5" fontSize="12" fontFamily="monospace" fill="currentColor">{"base_txn h"}</text>
+    <path d="M 94 66 L 94 106" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-qt-s-arrow)" />
+    <text x="118" y="51" fontSize="11.25" fill="currentColor" fillOpacity="0.8">{"the arrow is the"}</text>
+    <text x="118" y="66" fontSize="11.25" fill="currentColor" fillOpacity="0.8">{"handle h"}</text>
+    <text x="6" y="88" fontSize="11.25" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.8">{"OBJECT"}</text>
+    <text x="6" y="103" fontSize="11.25" fill="currentColor" fillOpacity="0.8">{"what new built"}</text>
+    <rect x="4" y="108" width="332" height="182" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <text x="14" y="127" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"one bad_crc_txn object"}</text>
+    <rect x="12" y="136" width="316" height="56" rx="5" className="fill-card" stroke="none" />
+    <rect x="12" y="136" width="316" height="56" rx="5" fill="url(#pp-qt-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="12" y="136" width="316" height="56" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="13.3" y="137.3" width="313.4" height="53.4" rx="3.8" fill="none" stroke="url(#pp-qt-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="22" y="153" fontSize="11.25" fontWeight="600" fill="currentColor">{"base_txn part: h can see it"}</text>
+    <text x="22" y="169" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"addr, virtual describe(),"}</text>
+    <text x="22" y="184" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"kind(), report()"}</text>
+    <rect x="12" y="200" width="316" height="38" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="4 3" />
+    <text x="22" y="215" fontSize="11.25" fill="currentColor" fillOpacity="0.8">{"crc_txn part: hidden from h"}</text>
+    <text x="22" y="230" fontSize="11.5" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"crc, kind(), describe()"}</text>
+    <rect x="12" y="244" width="316" height="38" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="4 3" />
+    <text x="22" y="259" fontSize="11.25" fill="currentColor" fillOpacity="0.8">{"bad_crc_txn part: hidden from h"}</text>
+    <text x="22" y="274" fontSize="11.5" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"describe(), corrupt()"}</text>
+    <path d="M 6 337.5 H 334 M 6 377.5 H 334 M 6 417.5 H 334" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="0.75" strokeOpacity="0.45" />
+    <text x="6" y="312" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"h.corrupt()"}</text>
+    <text x="16" y="328" fontSize="11.25" className="fill-fig-rose-text">{"✕ compile error: not in the label (§8.14)"}</text>
+    <text x="6" y="352" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"h.kind()"}</text>
+    <text x="16" y="368" fontSize="11.25" fill="currentColor">{"label decides: base_txn::kind runs (§8.14)"}</text>
+    <text x="6" y="392" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"h.describe()"}</text>
+    <text x="16" y="408" fontSize="11.25" fill="currentColor">{"object decides: bad_crc_txn::describe (§8.20)"}</text>
+    <text x="6" y="432" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="currentColor">{"h.addr"}</text>
+    <text x="16" y="448" fontSize="11.25" fill="currentColor">{"label's slot: base_txn::addr (§8.14)"}</text>
+  </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration, drawn for the three classes this page builds (<code>bad_crc_txn</code> extends <code>crc_txn</code>, which extends <code>base_txn</code>). In the analogy, the label is the remote's printed buttons and the object is the TV that is actually connected. The label decides what compiles and which non-virtual body runs (§8.14); a virtual method lets the object decide (§8.20); a property never asks the object. The recap at the end of Build Your Mental Model repeats this picture.</figcaption>
 </figure>
 
@@ -317,32 +388,113 @@ Expected output (illustrative; §8.14 gives the same result for its own `Packet`
 ```
 
 <figure className="my-6">
-  <svg viewBox="0 0 340 214" role="img" aria-label="Handles b, declared base_txn, and c, declared crc_txn, both point to the same crc_txn object. The object holds two variables named addr: base_txn::addr equal to 1 and crc_txn::addr equal to 2. b.addr and c.get_addr() read base_txn::addr; c.addr reads crc_txn::addr." style={{ width: "100%", maxWidth: 420 }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 518 }}>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 214" role="img" aria-label="Handles b, declared base_txn, and c, declared crc_txn, both point to the same crc_txn object. The object holds two variables named addr: base_txn::addr equal to 1 and crc_txn::addr equal to 2. b.addr and c.get_addr() read base_txn::addr; c.addr reads crc_txn::addr." className="mx-auto hidden h-auto w-full sm:block">
     <defs>
+      <linearGradient id="pp-addr-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-addr-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="pp-addr-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="254"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="pp-addr-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="254"><feGaussianBlur stdDeviation="4.5" /></filter>
       <marker id="pp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(8,145,178)" />
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
       </marker>
     </defs>
-    <rect x="6" y="20" width="96" height="24" rx="12" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#pp-addr-glow)" aria-hidden="true"><rect x="1" y="172" width="338" height="25" rx="6" className="fill-fig-generic" stroke="none" /></g>
+    <g className="fig-fx fig-fx-blur" filter="url(#pp-addr-shadow)" aria-hidden="true">
+      <rect x="7" y="24" width="94" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="7" y="100" width="94" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="161" y="50" width="162" height="30" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="3" y="177" width="334" height="23" rx="5" className="fig-shadow" stroke="none" />
+    </g>
+    <rect x="6" y="20" width="96" height="24" rx="12" className="fill-card" stroke="none" />
+    <rect x="6" y="20" width="96" height="24" rx="12" fill="url(#pp-addr-quiet)" stroke="none" className="fig-fx" />
+    <rect x="6" y="20" width="96" height="24" rx="12" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="21.3" width="93.4" height="21.4" rx="10.7" fill="none" stroke="url(#pp-addr-rim)" strokeWidth="1" className="fig-fx" />
     <text x="16" y="36" fontSize="11" fontFamily="monospace" fill="currentColor">base_txn b</text>
-    <rect x="6" y="96" width="96" height="24" rx="12" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
+    <rect x="6" y="96" width="96" height="24" rx="12" className="fill-card" stroke="none" />
+    <rect x="6" y="96" width="96" height="24" rx="12" fill="url(#pp-addr-quiet)" stroke="none" className="fig-fx" />
+    <rect x="6" y="96" width="96" height="24" rx="12" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="97.3" width="93.4" height="21.4" rx="10.7" fill="none" stroke="url(#pp-addr-rim)" strokeWidth="1" className="fig-fx" />
     <text x="16" y="112" fontSize="11" fontFamily="monospace" fill="currentColor">crc_txn c</text>
-    <path d="M 102 32 C 126 32, 130 34, 150 34" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#pp-arrow)" />
-    <path d="M 102 108 C 126 108, 130 40, 150 40" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#pp-arrow)" />
-    <rect x="150" y="18" width="184" height="112" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
+    <path d="M 102 32 C 126 32, 130 34, 150 34" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-arrow)" />
+    <path d="M 102 108 C 126 108, 130 40, 150 40" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-arrow)" />
+    <rect x="150" y="18" width="184" height="112" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
     <text x="158" y="34" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="currentColor">one crc_txn object</text>
-    <rect x="160" y="46" width="164" height="30" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.5" />
+    <rect x="160" y="46" width="164" height="30" rx="5" className="fill-card" stroke="none" />
+    <rect x="160" y="46" width="164" height="30" rx="5" fill="url(#pp-addr-quiet)" stroke="none" className="fig-fx" />
+    <rect x="160" y="46" width="164" height="30" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="161.3" y="47.3" width="161.4" height="27.4" rx="3.8" fill="none" stroke="url(#pp-addr-rim)" strokeWidth="1" className="fig-fx" />
     <text x="168" y="65" fontSize="11" fontFamily="monospace" fill="currentColor">base_txn::addr = 1</text>
-    <rect x="160" y="88" width="164" height="30" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 2" />
+    <rect x="160" y="88" width="164" height="30" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="4 3" />
     <text x="168" y="107" fontSize="11" fontFamily="monospace" fill="currentColor">crc_txn::addr = 2</text>
-    <text x="6" y="156" fontSize="10.5" fontFamily="monospace" fill="currentColor">b.addr</text>
-    <text x="96" y="156" fontSize="10.5" fontFamily="monospace" fill="currentColor">reads base_txn::addr (1)</text>
-    <text x="6" y="174" fontSize="10.5" fontFamily="monospace" fill="currentColor">c.addr</text>
-    <text x="96" y="174" fontSize="10.5" fontFamily="monospace" fill="currentColor">reads crc_txn::addr (2)</text>
-    <text x="6" y="192" fontSize="10.5" fontFamily="monospace" fill="currentColor">c.get_addr()</text>
-    <text x="96" y="192" fontSize="10.5" fontFamily="monospace" fill="currentColor">reads base_txn::addr (1)</text>
-    <text x="6" y="208" fontSize="10" fill="currentColor" fillOpacity="0.7">Arrows are handles. Both reach the one object; the name picks the slot.</text>
+    <path d="M 4 155.5 H 336" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="0.75" strokeOpacity="0.45" />
+    <text x="11" y="149" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">b.addr</text>
+    <text x="96" y="149" fontSize="10.5" fontFamily="monospace" fill="currentColor">reads base_txn::addr (1)</text>
+    <text x="11" y="167" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">c.addr</text>
+    <text x="96" y="167" fontSize="10.5" fontFamily="monospace" fill="currentColor">reads crc_txn::addr (2)</text>
+    <rect x="3" y="173" width="334" height="23" rx="5" className="fill-card" stroke="none" />
+    <rect x="3" y="173" width="334" height="23" rx="5" fill="url(#pp-addr-quiet)" stroke="none" className="fig-fx" />
+    <rect x="3" y="173" width="334" height="23" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="2.25" data-fig-focus="get-addr-row" />
+    <rect x="4.6" y="174.6" width="330.8" height="19.8" rx="3.6" fill="none" stroke="url(#pp-addr-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="11" y="188" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="currentColor">c.get_addr()</text>
+    <text x="96" y="188" fontSize="10.5" fontFamily="monospace" fill="currentColor">reads base_txn::addr (1)</text>
+    <text x="11" y="210" fontSize="10" fill="currentColor" fillOpacity="0.8">Arrows are handles. Both reach the one object; the name picks the slot.</text>
   </svg>
+  <svg viewBox="0 0 332 246" role="img" aria-label="Handles b, declared base_txn, and c, declared crc_txn, both point to the same crc_txn object. The object holds two variables named addr: base_txn::addr equal to 1 and crc_txn::addr equal to 2. b.addr and c.get_addr() read base_txn::addr; c.addr reads crc_txn::addr." className="mx-auto block h-auto w-full sm:hidden">
+    <defs>
+      <linearGradient id="pp-addr-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-addr-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="pp-addr-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="286"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="pp-addr-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="286"><feGaussianBlur stdDeviation="4.5" /></filter>
+      <marker id="pp-arrow-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
+      </marker>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#pp-addr-s-glow)" aria-hidden="true"><rect x="1" y="173" width="330" height="30" rx="6" className="fill-fig-generic" stroke="none" /></g>
+    <g className="fig-fx fig-fx-blur" filter="url(#pp-addr-s-shadow)" aria-hidden="true">
+      <rect x="5" y="12" width="98" height="26" rx="13" className="fig-shadow" stroke="none" />
+      <rect x="5" y="92" width="98" height="26" rx="13" className="fig-shadow" stroke="none" />
+      <rect x="159" y="38" width="158" height="32" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="3" y="178" width="326" height="28" rx="5" className="fig-shadow" stroke="none" />
+    </g>
+    <rect x="4" y="8" width="100" height="26" rx="13" className="fill-card" stroke="none" />
+    <rect x="4" y="8" width="100" height="26" rx="13" fill="url(#pp-addr-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="4" y="8" width="100" height="26" rx="13" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="9.3" width="97.4" height="23.4" rx="11.7" fill="none" stroke="url(#pp-addr-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="16" y="25.5" fontSize="12" fontFamily="monospace" fill="currentColor">base_txn b</text>
+    <rect x="4" y="88" width="100" height="26" rx="13" className="fill-card" stroke="none" />
+    <rect x="4" y="88" width="100" height="26" rx="13" fill="url(#pp-addr-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="4" y="88" width="100" height="26" rx="13" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="89.3" width="97.4" height="23.4" rx="11.7" fill="none" stroke="url(#pp-addr-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="16" y="105.5" fontSize="12" fontFamily="monospace" fill="currentColor">crc_txn c</text>
+    <path d="M 104 21 C 124 21, 128 22, 146 22" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-arrow-s)" />
+    <path d="M 104 101 C 124 101, 128 30, 146 30" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-arrow-s)" />
+    <rect x="146" y="6" width="182" height="116" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <text x="156" y="24" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="currentColor">one crc_txn object</text>
+    <rect x="156" y="34" width="162" height="32" rx="5" className="fill-card" stroke="none" />
+    <rect x="156" y="34" width="162" height="32" rx="5" fill="url(#pp-addr-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="156" y="34" width="162" height="32" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="157.3" y="35.3" width="159.4" height="29.4" rx="3.8" fill="none" stroke="url(#pp-addr-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="165" y="54.5" fontSize="11.75" fontFamily="monospace" fill="currentColor">base_txn::addr = 1</text>
+    <rect x="156" y="78" width="162" height="32" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="4 3" />
+    <text x="165" y="98.5" fontSize="11.75" fontFamily="monospace" fill="currentColor">crc_txn::addr = 2</text>
+    <path d="M 4 150.5 H 328" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="0.75" strokeOpacity="0.45" />
+    <text x="11" y="142" fontSize="11.75" fontFamily="monospace" fontWeight="bold" fill="currentColor">b.addr</text>
+    <text x="104" y="142" fontSize="11.75" fontFamily="monospace" fill="currentColor">reads base_txn::addr (1)</text>
+    <text x="11" y="166" fontSize="11.75" fontFamily="monospace" fontWeight="bold" fill="currentColor">c.addr</text>
+    <text x="104" y="166" fontSize="11.75" fontFamily="monospace" fill="currentColor">reads crc_txn::addr (2)</text>
+    <rect x="3" y="174" width="326" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="3" y="174" width="326" height="28" rx="5" fill="url(#pp-addr-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="3" y="174" width="326" height="28" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="2.25" data-fig-focus="get-addr-row" />
+    <rect x="4.6" y="175.6" width="322.8" height="24.8" rx="3.6" fill="none" stroke="url(#pp-addr-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="11" y="191.6" fontSize="11.75" fontFamily="monospace" fontWeight="bold" fill="currentColor">c.get_addr()</text>
+    <text x="104" y="191.6" fontSize="11.75" fontFamily="monospace" fill="currentColor">reads base_txn::addr (1)</text>
+    <text x="11" y="220" fontSize="11.75" fill="currentColor" fillOpacity="0.8">{"Arrows are handles."}</text>
+    <text x="11" y="236" fontSize="11.75" fill="currentColor" fillOpacity="0.8">{" Both reach the one object; the name picks the slot."}</text>
+  </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Properties never dispatch: which <code>addr</code> a name reaches depends only on the class the name is resolved in (§8.14).</figcaption>
 </figure>
 
@@ -386,53 +538,157 @@ Moving a handle up or down the hierarchy has its own words:
 - A **downcast** goes the other way: from a superclass variable to a subclass variable. Written as a plain assignment, `c = h;`, it is **illegal, whatever object `h` holds** (§8.16). The compiler knows only that `h` is declared `base_txn`, and a `base_txn` might not be a `crc_txn`.
 
 <figure className="my-6">
-  <svg viewBox="0 0 360 302" role="img" aria-labelledby="pp-cast-title" aria-describedby="pp-cast-desc" style={{ width: "100%", maxWidth: 400 }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 518 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>The cast ladder: up is free, down needs a run-time check</span></div>
+<div className="fig-stage">
+  <svg viewBox="0 0 360 302" role="img" aria-labelledby="pp-cast-title" aria-describedby="pp-cast-desc" className="mx-auto hidden h-auto w-full sm:block">
     <title id="pp-cast-title">{"The cast ladder: up is free, down needs a run-time check"}</title>
     <desc id="pp-cast-desc">{"Three classes stacked top to bottom: base_txn, then crc_txn, then bad_crc_txn, joined by lines labelled extends. h is declared base_txn and c is declared crc_txn. Three arrows run between the base_txn and crc_txn levels. Arrow 1 points up: h = c; an upcast, implicit and always legal. Arrow 2 points down and is struck through: c = h; a compile error whatever object h holds. Arrow 3 points down and is dashed: $cast(c, h), a run-time check that succeeds when the object is a crc_txn or a bad_crc_txn; when the object is a plain base_txn, the function form returns 0, the task form gives a run-time error, and c keeps its old value."}</desc>
     <defs>
+      <linearGradient id="pp-cast-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-cast-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="pp-cast-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="342"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="pp-cast-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="342"><feGaussianBlur stdDeviation="4.5" /></filter>
       <marker id="pp-cast-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(8,145,178)" />
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-emerald" />
       </marker>
       <marker id="pp-cast-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(225,29,72)" />
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-rose" />
       </marker>
-      <marker id="pp-cast-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <marker id="pp-cast-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor" strokeWidth="1.75" />
       </marker>
     </defs>
-    <rect x="8" y="8" width="128" height="26" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#pp-cast-glow)" aria-hidden="true"><rect x="296" y="37" width="44" height="34" rx="7" className="fill-fig-generic" stroke="none" /><path d="M 292 25 V 81" className="stroke-fig-generic" strokeWidth="4" fill="none" /></g>
+    <g className="fig-fx fig-fx-blur" filter="url(#pp-cast-shadow)" aria-hidden="true">
+      <rect x="9" y="12" width="126" height="26" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="9" y="78" width="126" height="26" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="9" y="144" width="126" height="26" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="298" y="42" width="42" height="32" rx="6" className="fig-shadow" stroke="none" />
+    </g>
+    <rect x="8" y="8" width="128" height="26" rx="5" className="fill-card" stroke="none" />
+    <rect x="8" y="8" width="128" height="26" rx="5" fill="url(#pp-cast-quiet)" stroke="none" className="fig-fx" />
+    <rect x="8" y="8" width="128" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.3" y="9.3" width="125.4" height="23.4" rx="3.8" fill="none" stroke="url(#pp-cast-rim)" strokeWidth="1" className="fig-fx" />
     <text x="72" y="25" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">{"base_txn"}</text>
-    <rect x="8" y="74" width="128" height="26" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
+    <rect x="8" y="74" width="128" height="26" rx="5" className="fill-card" stroke="none" />
+    <rect x="8" y="74" width="128" height="26" rx="5" fill="url(#pp-cast-quiet)" stroke="none" className="fig-fx" />
+    <rect x="8" y="74" width="128" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.3" y="75.3" width="125.4" height="23.4" rx="3.8" fill="none" stroke="url(#pp-cast-rim)" strokeWidth="1" className="fig-fx" />
     <text x="72" y="91" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">{"crc_txn"}</text>
-    <rect x="8" y="140" width="128" height="26" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
+    <rect x="8" y="140" width="128" height="26" rx="5" className="fill-card" stroke="none" />
+    <rect x="8" y="140" width="128" height="26" rx="5" fill="url(#pp-cast-quiet)" stroke="none" className="fig-fx" />
+    <rect x="8" y="140" width="128" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.3" y="141.3" width="125.4" height="23.4" rx="3.8" fill="none" stroke="url(#pp-cast-rim)" strokeWidth="1" className="fig-fx" />
     <text x="72" y="157" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">{"bad_crc_txn"}</text>
-    <line x1="72" y1="34" x2="72" y2="74" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="78" y="58" fontSize="9.5" fill="currentColor" fillOpacity="0.75">{"extends"}</text>
-    <line x1="72" y1="100" x2="72" y2="140" stroke="currentColor" strokeOpacity="0.6" />
-    <text x="78" y="124" fontSize="9.5" fill="currentColor" fillOpacity="0.75">{"extends"}</text>
-    <line x1="136" y1="21" x2="352" y2="21" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="2 3" />
-    <line x1="136" y1="87" x2="352" y2="87" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="2 3" />
-    <text x="340" y="17" fontSize="10" fontFamily="monospace" fill="currentColor" fillOpacity="0.75">{"h"}</text>
-    <text x="340" y="83" fontSize="10" fontFamily="monospace" fill="currentColor" fillOpacity="0.75">{"c"}</text>
-    <line x1="164" y1="85" x2="164" y2="25" stroke="rgb(8,145,178)" strokeWidth="2" markerEnd="url(#pp-cast-solid)" />
+    <line x1="72" y1="34" x2="72" y2="74" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="80" y="58" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"extends"}</text>
+    <line x1="72" y1="100" x2="72" y2="140" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="80" y="124" fontSize="9.5" fill="currentColor" fillOpacity="0.8">{"extends"}</text>
+    <line x1="136" y1="21" x2="334" y2="21" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" strokeDasharray="2 3" />
+    <line x1="136" y1="87" x2="334" y2="87" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" strokeDasharray="2 3" />
+    <text x="342" y="24.5" fontSize="10" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"h"}</text>
+    <text x="342" y="90.5" fontSize="10" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"c"}</text>
+    <line x1="164" y1="85" x2="164" y2="25" className="stroke-fig-emerald" strokeWidth="2" markerEnd="url(#pp-cast-solid)" />
     <text x="170" y="50" fontSize="11" fontWeight="bold" fill="currentColor">{"①"}</text>
     <text x="170" y="64" fontSize="10" fontFamily="monospace" fill="currentColor">{"h = c;"}</text>
-    <line x1="228" y1="23" x2="228" y2="83" stroke="rgb(225,29,72)" strokeWidth="2" markerEnd="url(#pp-cast-bad)" />
-    <circle cx="228" cy="53" r="8" fill="rgba(225,29,72,0.15)" stroke="rgb(225,29,72)" />
-    <text x="228" y="57" textAnchor="middle" fontSize="11" fontWeight="bold" fill="rgb(225,29,72)">{"✕"}</text>
-    <text x="240" y="50" fontSize="11" fontWeight="bold" fill="currentColor">{"②"}</text>
-    <text x="240" y="64" fontSize="10" fontFamily="monospace" fill="currentColor">{"c = h;"}</text>
-    <line x1="292" y1="23" x2="292" y2="83" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 3" markerEnd="url(#pp-cast-open)" />
-    <text x="298" y="50" fontSize="11" fontWeight="bold" fill="currentColor">{"③"}</text>
-    <text x="298" y="64" fontSize="10" fontFamily="monospace" fill="currentColor">{"$cast"}</text>
-    <text x="4" y="192" fontSize="10.5" fill="currentColor"><tspan fontWeight="bold">{"① "}</tspan><tspan fontFamily="monospace">{"h = c;"}</tspan><tspan>{"  ✓ upcast: implicit, always legal (§8.16)"}</tspan></text>
-    <text x="4" y="210" fontSize="10.5" fill="currentColor"><tspan fontWeight="bold">{"② "}</tspan><tspan fontFamily="monospace">{"c = h;"}</tspan><tspan>{"  ✕ compile error, whatever h holds (§8.16)"}</tspan></text>
+    <line x1="228" y1="23" x2="228" y2="44.5" className="stroke-fig-rose" strokeWidth="2" />
+    <line x1="228" y1="61.5" x2="228" y2="83" className="stroke-fig-rose" strokeWidth="2" markerEnd="url(#pp-cast-bad)" />
+    <circle cx="228" cy="53" r="8.5" className="fill-card stroke-fig-rose" strokeWidth="1.5" />
+    <text x="228" y="57" textAnchor="middle" fontSize="11" fontWeight="bold" className="fill-fig-rose-text">{"✕"}</text>
+    <text x="242" y="50" fontSize="11" fontWeight="bold" fill="currentColor">{"②"}</text>
+    <text x="242" y="64" fontSize="10" fontFamily="monospace" fill="currentColor">{"c = h;"}</text>
+    <line x1="292" y1="23" x2="292" y2="83" stroke="currentColor" strokeWidth="2.25" strokeDasharray="5 3" markerEnd="url(#pp-cast-open)" />
+    <rect x="297" y="38" width="42" height="32" rx="6" className="fill-card" stroke="none" />
+    <rect x="297" y="38" width="42" height="32" rx="6" fill="url(#pp-cast-quiet)" stroke="none" className="fig-fx" />
+    <rect x="297" y="38" width="42" height="32" rx="6" fill="none" className="stroke-current" strokeWidth="2.25" data-fig-focus="cast-check" />
+    <rect x="298.6" y="39.6" width="38.8" height="28.8" rx="4.6" fill="none" stroke="url(#pp-cast-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="302" y="51" fontSize="11" fontWeight="bold" fill="currentColor">{"③"}</text>
+    <text x="302" y="64" fontSize="10" fontFamily="monospace" fill="currentColor">{"$cast"}</text>
+    <path d="M 4 178.5 H 356" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="0.75" strokeOpacity="0.45" />
+    <text x="4" y="192" fontSize="10.5" fill="currentColor"><tspan fontWeight="bold">{"① "}</tspan><tspan fontFamily="monospace">{"h = c;"}</tspan><tspan className="fill-fig-emerald-text">{"  ✓ upcast: implicit, always legal (§8.16)"}</tspan></text>
+    <text x="4" y="210" fontSize="10.5" fill="currentColor"><tspan fontWeight="bold">{"② "}</tspan><tspan fontFamily="monospace">{"c = h;"}</tspan><tspan className="fill-fig-rose-text">{"  ✕ compile error, whatever h holds (§8.16)"}</tspan></text>
     <text x="4" y="228" fontSize="10.5" fill="currentColor"><tspan fontWeight="bold">{"③ "}</tspan><tspan fontFamily="monospace">{"$cast(c, h)"}</tspan><tspan>{"  run-time check (§8.16, §6.24.2):"}</tspan></text>
-    <text x="22" y="246" fontSize="10.5" fill="currentColor">{"✓ object is a crc_txn or bad_crc_txn: c refers to it"}</text>
-    <text x="22" y="264" fontSize="10.5" fill="currentColor">{"✕ object is a plain base_txn: the function"}</text>
-    <text x="34" y="280" fontSize="10.5" fill="currentColor">{"returns 0, the task gives a run-time error,"}</text>
-    <text x="34" y="296" fontSize="10.5" fill="currentColor">{"and c keeps its old value"}</text>
+    <text x="22" y="246" fontSize="10.5" className="fill-fig-emerald-text">{"✓ object is a crc_txn or bad_crc_txn: c refers to it"}</text>
+    <text x="22" y="264" fontSize="10.5" className="fill-fig-rose-text">{"✕ object is a plain base_txn: the function"}</text>
+    <text x="34" y="280" fontSize="10.5" className="fill-fig-rose-text">{"returns 0, the task gives a run-time error,"}</text>
+    <text x="34" y="296" fontSize="10.5" className="fill-fig-rose-text">{"and c keeps its old value"}</text>
   </svg>
+  <svg viewBox="0 0 340 332" role="img" aria-labelledby="pp-cast-title-s" aria-describedby="pp-cast-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+    <title id="pp-cast-title-s">{"The cast ladder: up is free, down needs a run-time check"}</title>
+    <desc id="pp-cast-desc-s">{"Three classes stacked top to bottom: base_txn, then crc_txn, then bad_crc_txn, joined by lines labelled extends. h is declared base_txn and c is declared crc_txn. Three arrows run between the base_txn and crc_txn levels. Arrow 1 points up: h = c; an upcast, implicit and always legal. Arrow 2 points down and is struck through: c = h; a compile error whatever object h holds. Arrow 3 points down and is dashed: $cast(c, h), a run-time check that succeeds when the object is a crc_txn or a bad_crc_txn; when the object is a plain base_txn, the function form returns 0, the task form gives a run-time error, and c keeps its old value."}</desc>
+    <defs>
+      <linearGradient id="pp-cast-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-cast-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="pp-cast-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="372"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="pp-cast-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="372"><feGaussianBlur stdDeviation="4.5" /></filter>
+      <marker id="pp-cast-solid-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-emerald" />
+      </marker>
+      <marker id="pp-cast-bad-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-rose" />
+      </marker>
+      <marker id="pp-cast-open-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor" strokeWidth="1.75" />
+      </marker>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#pp-cast-s-glow)" aria-hidden="true"><rect x="279" y="40" width="54" height="38" rx="7" className="fill-fig-generic" stroke="none" /><path d="M 268 26 V 94" className="stroke-fig-generic" strokeWidth="4" fill="none" /></g>
+    <g className="fig-fx fig-fx-blur" filter="url(#pp-cast-s-shadow)" aria-hidden="true">
+      <rect x="7" y="12" width="114" height="28" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="7" y="86" width="114" height="28" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="7" y="160" width="114" height="28" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="281" y="45" width="50" height="36" rx="6" className="fig-shadow" stroke="none" />
+    </g>
+    <rect x="6" y="8" width="116" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="6" y="8" width="116" height="28" rx="5" fill="url(#pp-cast-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="6" y="8" width="116" height="28" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="9.3" width="113.4" height="25.4" rx="3.8" fill="none" stroke="url(#pp-cast-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="64" y="26" textAnchor="middle" fontSize="12" fontFamily="monospace" fill="currentColor">{"base_txn"}</text>
+    <rect x="6" y="82" width="116" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="6" y="82" width="116" height="28" rx="5" fill="url(#pp-cast-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="6" y="82" width="116" height="28" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="83.3" width="113.4" height="25.4" rx="3.8" fill="none" stroke="url(#pp-cast-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="64" y="100" textAnchor="middle" fontSize="12" fontFamily="monospace" fill="currentColor">{"crc_txn"}</text>
+    <rect x="6" y="156" width="116" height="28" rx="5" className="fill-card" stroke="none" />
+    <rect x="6" y="156" width="116" height="28" rx="5" fill="url(#pp-cast-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="6" y="156" width="116" height="28" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="157.3" width="113.4" height="25.4" rx="3.8" fill="none" stroke="url(#pp-cast-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="64" y="174" textAnchor="middle" fontSize="12" fontFamily="monospace" fill="currentColor">{"bad_crc_txn"}</text>
+    <line x1="64" y1="36" x2="64" y2="82" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="72" y="63" fontSize="11.25" fill="currentColor" fillOpacity="0.8">{"extends"}</text>
+    <line x1="64" y1="110" x2="64" y2="156" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="72" y="137" fontSize="11.25" fill="currentColor" fillOpacity="0.8">{"extends"}</text>
+    <line x1="122" y1="22" x2="318" y2="22" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" strokeDasharray="2 3" />
+    <line x1="122" y1="96" x2="318" y2="96" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" strokeDasharray="2 3" />
+    <text x="324" y="26" fontSize="12" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"h"}</text>
+    <text x="324" y="100" fontSize="12" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"c"}</text>
+    <line x1="144" y1="94" x2="144" y2="26" className="stroke-fig-emerald" strokeWidth="2" markerEnd="url(#pp-cast-solid-s)" />
+    <text x="151" y="55" fontSize="12" fontWeight="bold" fill="currentColor">{"①"}</text>
+    <text x="151" y="72" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"h = c;"}</text>
+    <line x1="206" y1="24" x2="206" y2="50" className="stroke-fig-rose" strokeWidth="2" />
+    <line x1="206" y1="68" x2="206" y2="92" className="stroke-fig-rose" strokeWidth="2" markerEnd="url(#pp-cast-bad-s)" />
+    <circle cx="206" cy="59" r="9" className="fill-card stroke-fig-rose" strokeWidth="1.5" />
+    <text x="206" y="63.5" textAnchor="middle" fontSize="12" fontWeight="bold" className="fill-fig-rose-text">{"✕"}</text>
+    <text x="221" y="55" fontSize="12" fontWeight="bold" fill="currentColor">{"②"}</text>
+    <text x="221" y="72" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"c = h;"}</text>
+    <line x1="268" y1="24" x2="268" y2="92" stroke="currentColor" strokeWidth="2.25" strokeDasharray="5 3" markerEnd="url(#pp-cast-open-s)" />
+    <rect x="276" y="41" width="52" height="36" rx="6" className="fill-card" stroke="none" />
+    <rect x="276" y="41" width="52" height="36" rx="6" fill="url(#pp-cast-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="276" y="41" width="52" height="36" rx="6" fill="none" className="stroke-current" strokeWidth="2.25" data-fig-focus="cast-check" />
+    <rect x="277.6" y="42.6" width="48.8" height="32.8" rx="4.6" fill="none" stroke="url(#pp-cast-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="283" y="56" fontSize="12" fontWeight="bold" fill="currentColor">{"③"}</text>
+    <text x="283" y="70" fontSize="11.5" fontFamily="monospace" fill="currentColor">{"$cast"}</text>
+    <path d="M 4 200.5 H 336" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="0.75" strokeOpacity="0.45" />
+    <text x="4" y="218" fontSize="11.25" fill="currentColor"><tspan fontWeight="bold">{"① "}</tspan><tspan fontFamily="monospace">{"h = c;"}</tspan><tspan className="fill-fig-emerald-text">{"  ✓ upcast: implicit, always legal (§8.16)"}</tspan></text>
+    <text x="4" y="238" fontSize="11.25" fill="currentColor"><tspan fontWeight="bold">{"② "}</tspan><tspan fontFamily="monospace">{"c = h;"}</tspan><tspan className="fill-fig-rose-text">{"  ✕ compile error, whatever h holds (§8.16)"}</tspan></text>
+    <text x="4" y="258" fontSize="11.25" fill="currentColor"><tspan fontWeight="bold">{"③ "}</tspan><tspan fontFamily="monospace">{"$cast(c, h)"}</tspan><tspan>{"  run-time check (§8.16, §6.24.2):"}</tspan></text>
+    <text x="20" y="277" fontSize="11.25" className="fill-fig-emerald-text">{"✓ object is a crc_txn or bad_crc_txn: c refers to it"}</text>
+    <text x="20" y="296" fontSize="11.25" className="fill-fig-rose-text">{"✕ object is a plain base_txn: the function"}</text>
+    <text x="33" y="312" fontSize="11.25" className="fill-fig-rose-text">{"returns 0, the task gives a run-time error,"}</text>
+    <text x="33" y="328" fontSize="11.25" className="fill-fig-rose-text">{"and c keeps its old value"}</text>
+  </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration of the two bullets above, with <code>h</code> declared <code>base_txn</code> and <code>c</code> declared <code>crc_txn</code>. Going up the ladder is always legal, because every <code>crc_txn</code> is a <code>base_txn</code>. Going down is never legal as a plain assignment, because legality is decided from declared types; only <code>$cast</code> looks at the object, at run time (§8.16, §6.24.2).</figcaption>
 </figure>
 
@@ -508,49 +764,193 @@ end
 | 1 | B, a `base_txn` | 0 | still A | **A again** |
 
 <figure className="my-6">
-  <svg viewBox="0 0 360 236" role="img" aria-labelledby="pp-stale-title" aria-describedby="pp-stale-desc" style={{ width: "100%", maxWidth: 400 }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 518 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Two snapshots of the loop: c still refers to A after the failed cast</span></div>
+<div className="fig-stage">
+  <svg viewBox="0 0 360 236" role="img" aria-labelledby="pp-stale-title" aria-describedby="pp-stale-desc" className="mx-auto hidden h-auto w-full sm:block">
     <title id="pp-stale-title">{"Two snapshots of the loop: c still refers to A after the failed cast"}</title>
     <desc id="pp-stale-desc">{"Two snapshots, one per iteration. At i = 0, q[0] and c both refer to object A, a crc_txn, and q[1] refers to object B, a base_txn; the cast returned 1 and sb.check receives A. At i = 1, the cast of q[1] fails and returns 0. Nothing assigns c, so it still refers to A, and sb.check receives A again. B is never checked."}</desc>
     <defs>
+      <linearGradient id="pp-stale-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-stale-rose" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-stale-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="pp-stale-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="276"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="pp-stale-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="276"><feGaussianBlur stdDeviation="4.5" /></filter>
       <marker id="pp-stale-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(8,145,178)" />
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
       </marker>
       <marker id="pp-stale-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(225,29,72)" />
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-rose" />
       </marker>
     </defs>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#pp-stale-glow)" aria-hidden="true"><rect x="6" y="158" width="56" height="24" rx="12" className="fill-fig-rose" stroke="none" /><path d="M 60 170 C 120 170, 150 158, 198 156" className="stroke-fig-rose" strokeWidth="3" fill="none" /></g>
+    <g className="fig-fx fig-fx-blur" filter="url(#pp-stale-shadow)" aria-hidden="true">
+      <rect x="9" y="26" width="50" height="20" rx="10" className="fig-shadow" stroke="none" />
+      <rect x="9" y="52" width="50" height="20" rx="10" className="fig-shadow" stroke="none" />
+      <rect x="9" y="78" width="50" height="20" rx="10" className="fig-shadow" stroke="none" />
+      <rect x="9" y="138" width="50" height="20" rx="10" className="fig-shadow" stroke="none" />
+      <rect x="9" y="164" width="50" height="20" rx="10" className="fig-shadow" stroke="none" />
+      <rect x="9" y="190" width="50" height="20" rx="10" className="fig-shadow" stroke="none" />
+      <rect x="201" y="30" width="148" height="26" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="201" y="74" width="148" height="26" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="201" y="142" width="148" height="26" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="201" y="186" width="148" height="26" rx="5" className="fig-shadow" stroke="none" />
+    </g>
     <text x="4" y="13" fontSize="10.5" fontWeight="bold" fill="currentColor">{"i = 0: $cast returns 1, so c = A; sb.check gets A"}</text>
-    <rect x="8" y="22" width="52" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
+    <rect x="8" y="22" width="52" height="20" rx="10.0" className="fill-card" stroke="none" />
+    <rect x="8" y="22" width="52" height="20" rx="10.0" fill="url(#pp-stale-quiet)" stroke="none" className="fig-fx" />
+    <rect x="8" y="22" width="52" height="20" rx="10.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.3" y="23.3" width="49.4" height="17.4" rx="8.8" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="34" y="36" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">{"q[0]"}</text>
-    <rect x="8" y="48" width="52" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
+    <rect x="8" y="48" width="52" height="20" rx="10.0" className="fill-card" stroke="none" />
+    <rect x="8" y="48" width="52" height="20" rx="10.0" fill="url(#pp-stale-quiet)" stroke="none" className="fig-fx" />
+    <rect x="8" y="48" width="52" height="20" rx="10.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.3" y="49.3" width="49.4" height="17.4" rx="8.8" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="34" y="62" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">{"c"}</text>
-    <rect x="8" y="74" width="52" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
+    <rect x="8" y="74" width="52" height="20" rx="10.0" className="fill-card" stroke="none" />
+    <rect x="8" y="74" width="52" height="20" rx="10.0" fill="url(#pp-stale-quiet)" stroke="none" className="fig-fx" />
+    <rect x="8" y="74" width="52" height="20" rx="10.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.3" y="75.3" width="49.4" height="17.4" rx="8.8" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="34" y="88" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">{"q[1]"}</text>
-    <rect x="200" y="26" width="150" height="26" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
+    <rect x="200" y="26" width="150" height="26" rx="5" className="fill-card" stroke="none" />
+    <rect x="200" y="26" width="150" height="26" rx="5" fill="url(#pp-stale-quiet)" stroke="none" className="fig-fx" />
+    <rect x="200" y="26" width="150" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="201.3" y="27.3" width="147.4" height="23.4" rx="3.8" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="208" y="43" fontSize="11" fontFamily="monospace" fill="currentColor">{"A: crc_txn"}</text>
-    <rect x="200" y="70" width="150" height="26" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
+    <rect x="200" y="70" width="150" height="26" rx="5" className="fill-card" stroke="none" />
+    <rect x="200" y="70" width="150" height="26" rx="5" fill="url(#pp-stale-quiet)" stroke="none" className="fig-fx" />
+    <rect x="200" y="70" width="150" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="201.3" y="71.3" width="147.4" height="23.4" rx="3.8" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="208" y="87" fontSize="11" fontFamily="monospace" fill="currentColor">{"B: base_txn"}</text>
-    <path d="M 60 32 L 198 34" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
-    <path d="M 60 58 C 120 58, 150 46, 198 44" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
-    <path d="M 60 84 L 198 84" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
-    <line x1="4" y1="106" x2="356" y2="106" stroke="currentColor" strokeOpacity="0.25" />
+    <path d="M 60 32 L 198 34" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
+    <path d="M 60 58 C 120 58, 150 46, 198 44" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
+    <path d="M 60 84 L 198 84" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
+    <line x1="4" y1="106" x2="356" y2="106" className="stroke-fig-generic" strokeWidth="1" />
     <text x="4" y="125" fontSize="10.5" fontWeight="bold" fill="currentColor">{"i = 1: $cast returns 0, c unchanged; sb.check gets A again"}</text>
-    <rect x="8" y="134" width="52" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
+    <rect x="8" y="134" width="52" height="20" rx="10.0" className="fill-card" stroke="none" />
+    <rect x="8" y="134" width="52" height="20" rx="10.0" fill="url(#pp-stale-quiet)" stroke="none" className="fig-fx" />
+    <rect x="8" y="134" width="52" height="20" rx="10.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.3" y="135.3" width="49.4" height="17.4" rx="8.8" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="34" y="148" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">{"q[0]"}</text>
-    <rect x="8" y="160" width="52" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(225,29,72)" strokeWidth="1.5" />
+    <rect x="8" y="160" width="52" height="20" rx="10.0" className="fill-card" stroke="none" />
+    <rect x="8" y="160" width="52" height="20" rx="10.0" fill="url(#pp-stale-rose)" stroke="none" className="fig-fx" />
+    <rect x="8" y="160" width="52" height="20" rx="10.0" fill="none" className="stroke-fig-rose" strokeWidth="2.25" data-fig-focus="stale-handle" />
+    <rect x="9.6" y="161.6" width="48.8" height="16.8" rx="8.6" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="34" y="174" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">{"c"}</text>
-    <rect x="8" y="186" width="52" height="20" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
+    <rect x="8" y="186" width="52" height="20" rx="10.0" className="fill-card" stroke="none" />
+    <rect x="8" y="186" width="52" height="20" rx="10.0" fill="url(#pp-stale-quiet)" stroke="none" className="fig-fx" />
+    <rect x="8" y="186" width="52" height="20" rx="10.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.3" y="187.3" width="49.4" height="17.4" rx="8.8" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="34" y="200" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="currentColor">{"q[1]"}</text>
-    <rect x="200" y="138" width="150" height="26" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
+    <rect x="200" y="138" width="150" height="26" rx="5" className="fill-card" stroke="none" />
+    <rect x="200" y="138" width="150" height="26" rx="5" fill="url(#pp-stale-quiet)" stroke="none" className="fig-fx" />
+    <rect x="200" y="138" width="150" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="201.3" y="139.3" width="147.4" height="23.4" rx="3.8" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="208" y="155" fontSize="11" fontFamily="monospace" fill="currentColor">{"A: crc_txn"}</text>
-    <rect x="200" y="182" width="150" height="26" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
+    <rect x="200" y="182" width="150" height="26" rx="5" className="fill-card" stroke="none" />
+    <rect x="200" y="182" width="150" height="26" rx="5" fill="url(#pp-stale-quiet)" stroke="none" className="fig-fx" />
+    <rect x="200" y="182" width="150" height="26" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="201.3" y="183.3" width="147.4" height="23.4" rx="3.8" fill="none" stroke="url(#pp-stale-rim)" strokeWidth="1" className="fig-fx" />
     <text x="208" y="199" fontSize="11" fontFamily="monospace" fill="currentColor">{"B: base_txn"}</text>
-    <path d="M 60 144 L 198 146" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
-    <path d="M 60 170 C 120 170, 150 158, 198 156" fill="none" stroke="rgb(225,29,72)" strokeWidth="1.5" strokeDasharray="5 3" markerEnd="url(#pp-stale-bad)" />
-    <text x="96" y="186" fontSize="10" fill="currentColor">{"✕ stale: still A"}</text>
-    <path d="M 60 196 L 198 196" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
-    <text x="4" y="228" fontSize="10" fill="currentColor" fillOpacity="0.75">{"Arrows are handles. The failed cast never writes c."}</text>
+    <path d="M 60 144 L 198 146" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
+    <path d="M 60 170 C 120 170, 150 158, 198 156" fill="none" className="stroke-fig-rose" strokeWidth="2" strokeDasharray="5 3" markerEnd="url(#pp-stale-bad)" />
+    <text x="96" y="186" fontSize="10" fontWeight="600" className="fill-fig-rose-text">{"✕ stale: still A"}</text>
+    <path d="M 60 196 L 198 196" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow)" />
+    <text x="4" y="228" fontSize="10" fill="currentColor" fillOpacity="0.8">{"Arrows are handles. The failed cast never writes c."}</text>
   </svg>
+  <svg viewBox="0 0 332 268" role="img" aria-labelledby="pp-stale-title-s" aria-describedby="pp-stale-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+    <title id="pp-stale-title-s">{"Two snapshots of the loop: c still refers to A after the failed cast"}</title>
+    <desc id="pp-stale-desc-s">{"Two snapshots, one per iteration. At i = 0, q[0] and c both refer to object A, a crc_txn, and q[1] refers to object B, a base_txn; the cast returned 1 and sb.check receives A. At i = 1, the cast of q[1] fails and returns 0. Nothing assigns c, so it still refers to A, and sb.check receives A again. B is never checked."}</desc>
+    <defs>
+      <linearGradient id="pp-stale-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-stale-s-rose" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-stale-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="pp-stale-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="308"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="pp-stale-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="308"><feGaussianBlur stdDeviation="4.5" /></filter>
+      <marker id="pp-stale-arrow-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
+      </marker>
+      <marker id="pp-stale-bad-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-rose" />
+      </marker>
+    </defs>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#pp-stale-s-glow)" aria-hidden="true"><rect x="2" y="180" width="64" height="28" rx="14" className="fill-fig-rose" stroke="none" /><path d="M 64 194 C 110 194, 140 178, 174 175" className="stroke-fig-rose" strokeWidth="3" fill="none" /></g>
+    <g className="fig-fx fig-fx-blur" filter="url(#pp-stale-s-shadow)" aria-hidden="true">
+      <rect x="5" y="28" width="58" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="5" y="58" width="58" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="5" y="88" width="58" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="5" y="156" width="58" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="5" y="186" width="58" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="5" y="216" width="58" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="177" y="34" width="148" height="30" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="177" y="84" width="148" height="30" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="177" y="162" width="148" height="30" rx="5" className="fig-shadow" stroke="none" />
+      <rect x="177" y="212" width="148" height="30" rx="5" className="fig-shadow" stroke="none" />
+    </g>
+    <text x="4" y="15" fontSize="11.75" fontWeight="bold" fill="currentColor">{"i = 0: $cast returns 1, so c = A; sb.check gets A"}</text>
+    <rect x="4" y="24" width="60" height="24" rx="12.0" className="fill-card" stroke="none" />
+    <rect x="4" y="24" width="60" height="24" rx="12.0" fill="url(#pp-stale-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="4" y="24" width="60" height="24" rx="12.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="25.3" width="57.4" height="21.4" rx="10.8" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="34" y="40.5" textAnchor="middle" fontSize="12" fontFamily="monospace" fill="currentColor">{"q[0]"}</text>
+    <rect x="4" y="54" width="60" height="24" rx="12.0" className="fill-card" stroke="none" />
+    <rect x="4" y="54" width="60" height="24" rx="12.0" fill="url(#pp-stale-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="4" y="54" width="60" height="24" rx="12.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="55.3" width="57.4" height="21.4" rx="10.8" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="34" y="70.5" textAnchor="middle" fontSize="12" fontFamily="monospace" fill="currentColor">{"c"}</text>
+    <rect x="4" y="84" width="60" height="24" rx="12.0" className="fill-card" stroke="none" />
+    <rect x="4" y="84" width="60" height="24" rx="12.0" fill="url(#pp-stale-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="4" y="84" width="60" height="24" rx="12.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="85.3" width="57.4" height="21.4" rx="10.8" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="34" y="100.5" textAnchor="middle" fontSize="12" fontFamily="monospace" fill="currentColor">{"q[1]"}</text>
+    <rect x="176" y="30" width="150" height="30" rx="5" className="fill-card" stroke="none" />
+    <rect x="176" y="30" width="150" height="30" rx="5" fill="url(#pp-stale-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="176" y="30" width="150" height="30" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="177.3" y="31.3" width="147.4" height="27.4" rx="3.8" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="186" y="49.5" fontSize="12" fontFamily="monospace" fill="currentColor">{"A: crc_txn"}</text>
+    <rect x="176" y="80" width="150" height="30" rx="5" className="fill-card" stroke="none" />
+    <rect x="176" y="80" width="150" height="30" rx="5" fill="url(#pp-stale-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="176" y="80" width="150" height="30" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="177.3" y="81.3" width="147.4" height="27.4" rx="3.8" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="186" y="99.5" fontSize="12" fontFamily="monospace" fill="currentColor">{"B: base_txn"}</text>
+    <path d="M 64 36 L 174 41" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow-s)" />
+    <path d="M 64 66 C 110 66, 140 50, 174 47" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow-s)" />
+    <path d="M 64 96 L 174 95" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow-s)" />
+    <line x1="4" y1="124.5" x2="328" y2="124.5" className="stroke-fig-generic" strokeWidth="1" />
+    <text x="4" y="143" fontSize="11.75" fontWeight="bold" fill="currentColor">{"i = 1: $cast returns 0, c unchanged; sb.check gets A again"}</text>
+    <rect x="4" y="152" width="60" height="24" rx="12.0" className="fill-card" stroke="none" />
+    <rect x="4" y="152" width="60" height="24" rx="12.0" fill="url(#pp-stale-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="4" y="152" width="60" height="24" rx="12.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="153.3" width="57.4" height="21.4" rx="10.8" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="34" y="168.5" textAnchor="middle" fontSize="12" fontFamily="monospace" fill="currentColor">{"q[0]"}</text>
+    <rect x="4" y="182" width="60" height="24" rx="12.0" className="fill-card" stroke="none" />
+    <rect x="4" y="182" width="60" height="24" rx="12.0" fill="url(#pp-stale-s-rose)" stroke="none" className="fig-fx" />
+    <rect x="4" y="182" width="60" height="24" rx="12.0" fill="none" className="stroke-fig-rose" strokeWidth="2.25" data-fig-focus="stale-handle" />
+    <rect x="5.6" y="183.6" width="56.8" height="20.8" rx="10.6" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="34" y="198.5" textAnchor="middle" fontSize="12" fontFamily="monospace" fill="currentColor">{"c"}</text>
+    <rect x="4" y="212" width="60" height="24" rx="12.0" className="fill-card" stroke="none" />
+    <rect x="4" y="212" width="60" height="24" rx="12.0" fill="url(#pp-stale-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="4" y="212" width="60" height="24" rx="12.0" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="213.3" width="57.4" height="21.4" rx="10.8" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="34" y="228.5" textAnchor="middle" fontSize="12" fontFamily="monospace" fill="currentColor">{"q[1]"}</text>
+    <rect x="176" y="158" width="150" height="30" rx="5" className="fill-card" stroke="none" />
+    <rect x="176" y="158" width="150" height="30" rx="5" fill="url(#pp-stale-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="176" y="158" width="150" height="30" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="177.3" y="159.3" width="147.4" height="27.4" rx="3.8" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="186" y="177.5" fontSize="12" fontFamily="monospace" fill="currentColor">{"A: crc_txn"}</text>
+    <rect x="176" y="208" width="150" height="30" rx="5" className="fill-card" stroke="none" />
+    <rect x="176" y="208" width="150" height="30" rx="5" fill="url(#pp-stale-s-quiet)" stroke="none" className="fig-fx" />
+    <rect x="176" y="208" width="150" height="30" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="177.3" y="209.3" width="147.4" height="27.4" rx="3.8" fill="none" stroke="url(#pp-stale-s-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="186" y="227.5" fontSize="12" fontFamily="monospace" fill="currentColor">{"B: base_txn"}</text>
+    <path d="M 64 164 L 174 169" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow-s)" />
+    <path d="M 64 194 C 110 194, 140 178, 174 175" fill="none" className="stroke-fig-rose" strokeWidth="2" strokeDasharray="5 3" markerEnd="url(#pp-stale-bad-s)" />
+    <text x="72" y="210" fontSize="11.75" fontWeight="600" className="fill-fig-rose-text">{"✕ stale: still A"}</text>
+    <path d="M 64 224 L 174 223" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-stale-arrow-s)" />
+    <text x="4" y="260" fontSize="11.75" fill="currentColor" fillOpacity="0.8">{"Arrows are handles. The failed cast never writes c."}</text>
+  </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Conceptual illustration of the table above. A failed function-form <code>$cast</code> returns 0 and does not assign, so <code>c</code> keeps the handle from the previous iteration (§6.24.2), and object B never reaches the scoreboard.</figcaption>
 </figure>
 
@@ -592,33 +992,47 @@ if (!$cast(c, h)) $fatal(1, "not a crc_txn: %s", h.describe());`}
   mistake="Overriding a method that is not virtual in the base class, declaring a property again in a subclass, or ignoring the result of $cast. None of them produces an error message."
   inTestbench="Drivers, queues and scoreboards hold base-class handles. Make every extension point virtual at the root, and downcast only where subclass members are needed, with a checked $cast."
 >
-  <svg viewBox="0 0 300 214" role="img" aria-labelledby="pp-recap-title" aria-describedby="pp-recap-desc" style={{ width: "100%", maxWidth: 340 }}>
+  <svg viewBox="0 0 300 214" role="img" aria-labelledby="pp-recap-title" aria-describedby="pp-recap-desc" data-recap-picture="wide" className="mx-auto block h-auto w-full max-w-[316px]">
     <title id="pp-recap-title">{"Label and object: the picture from the Quick Take"}</title>
     <desc id="pp-recap-desc">{"The label, base_txn h, points to one object with three parts: base_txn, crc_txn and bad_crc_txn. Only the base_txn part is visible through h; the other two are drawn dashed. Four rules underneath: does it compile? ask the label. A virtual method runs the object's latest override. A property reads the slot of the class it is named through or written in (the label's class, or the class a method was written in) and never dispatches. A downcast needs $cast, with its result tested."}</desc>
     <defs>
+      <linearGradient id="pp-recap-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="pp-recap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="pp-recap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="340" height="254"><feGaussianBlur stdDeviation="2.4" /></filter>
       <marker id="pp-recap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(8,145,178)" />
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
       </marker>
     </defs>
-    <text x="4" y="12" fontSize="9.5" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.75">{"LABEL"}</text>
-    <rect x="4" y="34" width="84" height="24" rx="12" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
+    <g className="fig-fx fig-fx-blur" filter="url(#pp-recap-shadow)" aria-hidden="true">
+      <rect x="5" y="38" width="82" height="24" rx="12" className="fig-shadow" stroke="none" />
+      <rect x="129" y="30" width="158" height="24" rx="5" className="fig-shadow" stroke="none" />
+    </g>
+    <text x="4" y="12" fontSize="10.75" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.8">{"LABEL"}</text>
+    <rect x="4" y="34" width="84" height="24" rx="12" className="fill-card" stroke="none" />
+    <rect x="4" y="34" width="84" height="24" rx="12" fill="url(#pp-recap-quiet)" stroke="none" className="fig-fx" />
+    <rect x="4" y="34" width="84" height="24" rx="12" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="35.3" width="81.4" height="21.4" rx="10.7" fill="none" stroke="url(#pp-recap-rim)" strokeWidth="1" className="fig-fx" />
     <text x="12" y="50" fontSize="11" fontFamily="monospace" fill="currentColor">{"base_txn h"}</text>
-    <path d="M 88 46 L 118 46" fill="none" stroke="rgb(8,145,178)" strokeWidth="1.5" markerEnd="url(#pp-recap-arrow)" />
-    <text x="120" y="12" fontSize="9.5" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.75">{"OBJECT"}</text>
-    <rect x="120" y="18" width="176" height="94" rx="4" fill="rgba(99,102,241,0.1)" stroke="rgb(99,102,241)" />
-    <rect x="128" y="26" width="160" height="24" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.7" />
-    <text x="136" y="42" fontSize="10.5" fontFamily="monospace" fill="currentColor">{"base_txn part"}</text>
-    <rect x="128" y="54" width="160" height="24" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 2" />
-    <text x="136" y="70" fontSize="10.5" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"crc_txn part"}</text>
-    <rect x="128" y="82" width="160" height="24" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 2" />
-    <text x="136" y="98" fontSize="10.5" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"bad_crc_txn part"}</text>
-    <text x="4" y="80" fontSize="9.5" fill="currentColor" fillOpacity="0.75">{"solid: h sees it"}</text>
-    <text x="4" y="94" fontSize="9.5" fill="currentColor" fillOpacity="0.75">{"dashed: hidden"}</text>
-    <text x="4" y="134" fontSize="10.5" fill="currentColor"><tspan fontWeight="bold">{"Compiles? "}</tspan><tspan>{"ask the label (§8.14)"}</tspan></text>
-    <text x="4" y="152" fontSize="10.5" fill="currentColor"><tspan fontWeight="bold">{"Virtual? "}</tspan><tspan>{"the object's latest override (§8.20)"}</tspan></text>
-    <text x="4" y="170" fontSize="10.5" fill="currentColor"><tspan fontWeight="bold">{"Property? "}</tspan><tspan>{"the slot of the class it is named"}</tspan></text>
-    <text x="66" y="184" fontSize="10.5" fill="currentColor">{"through or written in; never dispatched"}</text>
-    <text x="4" y="202" fontSize="10.5" fill="currentColor"><tspan fontWeight="bold">{"Downcast? "}</tspan><tspan>{"$cast, and test the result (§8.16)"}</tspan></text>
+    <path d="M 88 46 L 118 46" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#pp-recap-arrow)" />
+    <text x="120" y="12" fontSize="10.75" fontWeight="bold" letterSpacing="1" fill="currentColor" fillOpacity="0.8">{"OBJECT"}</text>
+    <rect x="120" y="18" width="176" height="94" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="128" y="26" width="160" height="24" rx="5" className="fill-card" stroke="none" />
+    <rect x="128" y="26" width="160" height="24" rx="5" fill="url(#pp-recap-quiet)" stroke="none" className="fig-fx" />
+    <rect x="128" y="26" width="160" height="24" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="129.3" y="27.3" width="157.4" height="21.4" rx="3.8" fill="none" stroke="url(#pp-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="136" y="42" fontSize="10.75" fontFamily="monospace" fill="currentColor">{"base_txn part"}</text>
+    <rect x="128" y="54" width="160" height="24" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="4 3" />
+    <text x="136" y="70" fontSize="10.75" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"crc_txn part"}</text>
+    <rect x="128" y="82" width="160" height="24" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="4 3" />
+    <text x="136" y="98" fontSize="10.75" fontFamily="monospace" fill="currentColor" fillOpacity="0.8">{"bad_crc_txn part"}</text>
+    <text x="4" y="80" fontSize="10.75" fill="currentColor" fillOpacity="0.8">{"solid: h sees it"}</text>
+    <text x="4" y="95" fontSize="10.75" fill="currentColor" fillOpacity="0.8">{"dashed: hidden"}</text>
+    <path d="M 4 120.5 H 296" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="0.75" strokeOpacity="0.45" />
+    <text x="4" y="136" fontSize="10.75" fill="currentColor"><tspan fontWeight="bold">{"Compiles? "}</tspan><tspan>{"ask the label (§8.14)"}</tspan></text>
+    <text x="4" y="154" fontSize="10.75" fill="currentColor"><tspan fontWeight="bold">{"Virtual? "}</tspan><tspan>{"the object's latest override (§8.20)"}</tspan></text>
+    <text x="4" y="172" fontSize="10.75" fill="currentColor"><tspan fontWeight="bold">{"Property? "}</tspan><tspan>{"the slot of the class it is named"}</tspan></text>
+    <text x="64" y="186" fontSize="10.75" fill="currentColor">{"through or written in; never dispatched"}</text>
+    <text x="4" y="205" fontSize="10.75" fill="currentColor"><tspan fontWeight="bold">{"Downcast? "}</tspan><tspan>{"$cast, and test the result (§8.16)"}</tspan></text>
   </svg>
 </VisualRecap>
 

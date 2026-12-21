@@ -315,19 +315,50 @@ if (!uvm_config_db#(virtual bus_if)::get(this, "", "vif", vif))
   mistake="Setting virtual bus_if and getting virtual bus_if.drv_mp (or int vs bit [31:0]). The types differ, so get() returns 0 without any message."
   inTestbench="tb_top publishes virtual interfaces with set(null, ...); the test publishes one configuration object per agent; every component checks the result of a required get() and calls uvm_fatal when it fails."
 >
-  <svg viewBox="0 0 320 150" role="img" aria-label="Three filters, then precedence: exact field, exact type, scope glob match; highest precedence wins; ties go to the most recent set." style={{ width: "100%", maxWidth: 360 }}>
-    <rect x="8" y="8" width="96" height="30" rx="6" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" />
-    <text x="16" y="27" fontSize="11" fill="currentColor">field ==</text>
-    <rect x="112" y="8" width="96" height="30" rx="6" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" />
-    <text x="120" y="27" fontSize="11" fill="currentColor">type T ==</text>
-    <rect x="216" y="8" width="96" height="30" rx="6" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" />
-    <text x="224" y="27" fontSize="11" fill="currentColor">scope glob ✓</text>
-    <rect x="8" y="50" width="304" height="40" rx="6" fill="rgba(16,185,129,0.10)" stroke="rgb(16,185,129)" />
-    <text x="18" y="67" fontSize="11" fill="currentColor">build: precedence = 1000 − depth of cntxt</text>
-    <text x="18" y="82" fontSize="10" fill="currentColor" opacity="0.8">null 1000 · test 999 · env 998 · agent 997</text>
-    <rect x="8" y="100" width="304" height="40" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-    <text x="18" y="117" fontSize="11" fill="currentColor">before or after build: every set is 1000</text>
-    <text x="18" y="132" fontSize="10" fill="currentColor" opacity="0.8">tie → the most recent set() wins</text>
+  <svg viewBox="0 0 320 168" role="img" aria-label="Three filters, then precedence: exact field, exact type, scope glob match; highest precedence wins; ties go to the most recent set." data-recap-picture="wide" style={{ display: "block", width: "100%", maxWidth: 360 }}>
+    <defs>
+      <linearGradient id="iuvm2c-who-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="iuvm2c-who-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="iuvm2c-who-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="208"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="iuvm2c-who-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="208"><feGaussianBlur stdDeviation="4.5" /></filter>
+      <marker id="iuvm2c-who-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
+      </marker>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#iuvm2c-who-shadow)" aria-hidden="true">
+      <rect x="9" y="9" width="94" height="30" rx="6" className="fig-shadow" stroke="none" />
+      <rect x="113" y="9" width="94" height="30" rx="6" className="fig-shadow" stroke="none" />
+      <rect x="217" y="9" width="94" height="30" rx="6" className="fig-shadow" stroke="none" />
+      <rect x="10" y="72" width="300" height="42" rx="6" className="fig-shadow" stroke="none" />
+    </g>
+    <rect x="8" y="6" width="96" height="30" rx="6" className="fill-card" stroke="none" />
+    <rect x="8" y="6" width="96" height="30" rx="6" fill="url(#iuvm2c-who-quiet)" className="fig-fx" stroke="none" />
+    <rect x="8" y="6" width="96" height="30" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="9.2" y="7.2" width="93.6" height="27.6" rx="5" fill="none" stroke="url(#iuvm2c-who-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="18" y="25.5" fontSize="11.5" fill="currentColor">field ==</text>
+    <rect x="112" y="6" width="96" height="30" rx="6" className="fill-card" stroke="none" />
+    <rect x="112" y="6" width="96" height="30" rx="6" fill="url(#iuvm2c-who-quiet)" className="fig-fx" stroke="none" />
+    <rect x="112" y="6" width="96" height="30" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="113.2" y="7.2" width="93.6" height="27.6" rx="5" fill="none" stroke="url(#iuvm2c-who-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="122" y="25.5" fontSize="11.5" fill="currentColor">type T ==</text>
+    <rect x="216" y="6" width="96" height="30" rx="6" className="fill-card" stroke="none" />
+    <rect x="216" y="6" width="96" height="30" rx="6" fill="url(#iuvm2c-who-quiet)" className="fig-fx" stroke="none" />
+    <rect x="216" y="6" width="96" height="30" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <rect x="217.2" y="7.2" width="93.6" height="27.6" rx="5" fill="none" stroke="url(#iuvm2c-who-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="226" y="25.5" fontSize="11.5" fill="currentColor">scope glob ✓</text>
+    <path d="M 56 36 V 44 H 264 V 36 M 160 36 V 44" fill="none" className="stroke-fig-generic" strokeWidth="1.25" />
+    <path d="M 160 44 V 58" fill="none" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#iuvm2c-who-arrow)" />
+    <rect x="2" y="59" width="316" height="106" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#iuvm2c-who-glow)" aria-hidden="true"><rect x="8" y="65" width="304" height="44" rx="6" className="fill-fig-generic" stroke="none" /></g>
+    <rect x="8" y="65" width="304" height="44" rx="6" className="fill-card" stroke="none" />
+    <rect x="8" y="65" width="304" height="44" rx="6" fill="url(#iuvm2c-who-quiet)" className="fig-fx" stroke="none" />
+    <rect x="9.5" y="66.5" width="301" height="41" rx="5" fill="none" stroke="url(#iuvm2c-who-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="8" y="65" width="304" height="44" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="2.5" data-fig-focus="build-precedence" />
+    <text x="18" y="83" fontSize="11.5" fill="currentColor" fontWeight="600">build: precedence = 1000 − depth of cntxt</text>
+    <text x="18" y="100" fontSize="11.5" fill="currentColor" fillOpacity="0.8">null 1000 · test 999 · env 998 · agent 997</text>
+    <rect x="8" y="115" width="304" height="44" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.25" strokeDasharray="4 3" />
+    <text x="18" y="133" fontSize="11.5" fill="currentColor">before or after build: every set is 1000</text>
+    <text x="18" y="150" fontSize="11.5" fill="currentColor" fillOpacity="0.8">tie → the most recent set() wins</text>
   </svg>
 </VisualRecap>
 

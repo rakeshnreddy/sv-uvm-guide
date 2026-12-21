@@ -90,23 +90,37 @@ Each copy has its own bugs, and a change to the address map is made four times. 
 **Versions.** 1.0 (2018), 2.0 (2021), 2.1 (October 2023, which added `dist` weights) and 3.0 (August 2024, which added behavioral coverage). A 3.1 draft went to public review in 2026; until Accellera approves it, 3.0 is the standard. Tools differ in which version they accept, so check before you rely on a feature.
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 340 120" role="img" aria-label="PSS release timeline, evenly spaced, not to scale: 1.0 in 2018; 2.0 in 2021; 2.1 in October 2023, which added dist weights; 3.0 in August 2024, the current standard, which added behavioral coverage; a 3.1 draft in public review in 2026, not approved." style={{ width: "100%", maxWidth: 480 }}>
-    <line x1="34" y1="60" x2="238" y2="60" stroke="currentColor" />
-    <line x1="238" y1="60" x2="306" y2="60" stroke="currentColor" strokeDasharray="4 3" />
-    <circle cx="34" cy="60" r="5" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <circle cx="102" cy="60" r="5" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <circle cx="170" cy="60" r="5" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <circle cx="238" cy="60" r="7" className="fill-cyan-500/70 stroke-cyan-600 dark:stroke-cyan-400" />
-    <circle cx="306" cy="60" r="5" fill="none" stroke="currentColor" strokeDasharray="2 2" />
-    <text x="4" y="32" fontSize="10" fill="currentColor">1.0 (2018)</text>
-    <text x="170" y="32" fontSize="10" textAnchor="middle" fill="currentColor">2.1 (Oct 2023)</text>
-    <text x="170" y="45" fontSize="10" textAnchor="middle" fill="currentColor">adds dist weights</text>
-    <text x="336" y="32" fontSize="10" textAnchor="end" fill="currentColor">3.1 draft (2026)</text>
-    <text x="336" y="45" fontSize="10" textAnchor="end" fill="currentColor">not approved</text>
-    <text x="102" y="84" fontSize="10" textAnchor="middle" fill="currentColor">2.0 (2021)</text>
-    <text x="238" y="84" fontSize="10" textAnchor="middle" fontWeight="bold" fill="currentColor">3.0 (Aug 2024): current</text>
-    <text x="238" y="97" fontSize="10" textAnchor="middle" fill="currentColor">adds behavioral coverage</text>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 480 }}>
+<div className="fig-stage">
+  <svg viewBox="0 0 340 120" role="img" aria-label="PSS release timeline, evenly spaced, not to scale: 1.0 in 2018; 2.0 in 2021; 2.1 in October 2023, which added dist weights; 3.0 in August 2024, the current standard, which added behavioral coverage; a 3.1 draft in public review in 2026, not approved." className="mx-auto block h-auto w-full">
+    <defs>
+      <linearGradient id="epss-rel-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <filter id="epss-rel-shadow" filterUnits="userSpaceOnUse" x="0" y="30" width="340" height="60"><feGaussianBlur stdDeviation="1.6" /></filter>
+      <filter id="epss-rel-glow" filterUnits="userSpaceOnUse" x="204" y="26" width="68" height="68"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <line x1="34" y1="60" x2="238" y2="60" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="238" y1="60" x2="306" y2="60" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+    <g className="fig-fx fig-fx-blur" filter="url(#epss-rel-shadow)" aria-hidden="true"><circle cx="34" cy="62" r="5" className="fig-shadow" stroke="none" /><circle cx="102" cy="62" r="5" className="fig-shadow" stroke="none" /><circle cx="170" cy="62" r="5" className="fig-shadow" stroke="none" /><circle cx="238" cy="64" r="7.5" className="fig-shadow" stroke="none" /></g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#epss-rel-glow)" aria-hidden="true"><circle cx="238" cy="60" r="10" className="fill-tier-current" stroke="none" /></g>
+    <circle cx="34" cy="60" r="5" className="fill-card" stroke="none" />
+    <circle cx="34" cy="60" r="5" fill="url(#epss-rel-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <circle cx="102" cy="60" r="5" className="fill-card" stroke="none" />
+    <circle cx="102" cy="60" r="5" fill="url(#epss-rel-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <circle cx="170" cy="60" r="5" className="fill-card" stroke="none" />
+    <circle cx="170" cy="60" r="5" fill="url(#epss-rel-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <circle data-fig-focus="current-standard" cx="238" cy="60" r="7" className="fill-tier-current stroke-tier-current" strokeWidth="2.5" />
+    <circle cx="306" cy="60" r="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="2 2" />
+    <text x="4" y="30" fontSize="11.5" fill="currentColor">1.0 (2018)</text>
+    <text x="170" y="30" fontSize="11.5" textAnchor="middle" fill="currentColor">2.1 (Oct 2023)</text>
+    <text x="170" y="44" fontSize="11.5" textAnchor="middle" fill="currentColor" opacity="0.8">adds dist weights</text>
+    <text x="336" y="30" fontSize="11.5" textAnchor="end" fill="currentColor">3.1 draft (2026)</text>
+    <text x="336" y="44" fontSize="11.5" textAnchor="end" fill="currentColor" opacity="0.8">not approved</text>
+    <text x="102" y="86" fontSize="11.5" textAnchor="middle" fill="currentColor">2.0 (2021)</text>
+    <text x="238" y="86" fontSize="11.5" textAnchor="middle" fontWeight="bold" fill="currentColor">3.0 (Aug 2024): current</text>
+    <text x="238" y="100" fontSize="11.5" textAnchor="middle" fill="currentColor" opacity="0.8">adds behavioral coverage</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">Accellera PSS releases, evenly spaced (not to scale). The larger, darker dot is the current standard; the dashed dot is a draft that is not yet a standard. dist weights arrived in 2.1 and behavioral coverage in 3.0, so a tool's supported version decides which features you can use.</figcaption>
 </figure>
 
@@ -581,41 +595,59 @@ component mem_c {
 <summary>Answer: P(len) for burst_write</summary>
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 360 190" role="img" aria-label="Probability of each len value from 1 to 16. len 1: 10 percent. len 4: 30 percent. len 8 to 16: 6.7 percent each. len 2, 3, 5, 6 and 7: never." style={{ width: "100%", maxWidth: 480 }}>
-    <line x1="20" y1="150" x2="344" y2="150" stroke="currentColor" />
-    <rect x="22" y="130" width="14" height="20" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="82" y="90" width="14" height="60" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="162" y="137" width="14" height="13" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="182" y="137" width="14" height="13" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="202" y="137" width="14" height="13" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="222" y="137" width="14" height="13" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="242" y="137" width="14" height="13" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="262" y="137" width="14" height="13" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="282" y="137" width="14" height="13" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="302" y="137" width="14" height="13" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="322" y="137" width="14" height="13" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="29" y="124" fontSize="10" textAnchor="middle" fill="currentColor">10%</text>
-    <text x="89" y="84" fontSize="10" textAnchor="middle" fill="currentColor">30%</text>
-    <text x="249" y="128" fontSize="10" textAnchor="middle" fill="currentColor">6.7% each</text>
-    <text x="29" y="164" fontSize="9" textAnchor="middle" fill="currentColor">1</text>
-    <text x="49" y="164" fontSize="9" textAnchor="middle" fill="currentColor">2</text>
-    <text x="69" y="164" fontSize="9" textAnchor="middle" fill="currentColor">3</text>
-    <text x="89" y="164" fontSize="9" textAnchor="middle" fill="currentColor">4</text>
-    <text x="109" y="164" fontSize="9" textAnchor="middle" fill="currentColor">5</text>
-    <text x="129" y="164" fontSize="9" textAnchor="middle" fill="currentColor">6</text>
-    <text x="149" y="164" fontSize="9" textAnchor="middle" fill="currentColor">7</text>
-    <text x="169" y="164" fontSize="9" textAnchor="middle" fill="currentColor">8</text>
-    <text x="189" y="164" fontSize="9" textAnchor="middle" fill="currentColor">9</text>
-    <text x="209" y="164" fontSize="9" textAnchor="middle" fill="currentColor">10</text>
-    <text x="229" y="164" fontSize="9" textAnchor="middle" fill="currentColor">11</text>
-    <text x="249" y="164" fontSize="9" textAnchor="middle" fill="currentColor">12</text>
-    <text x="269" y="164" fontSize="9" textAnchor="middle" fill="currentColor">13</text>
-    <text x="289" y="164" fontSize="9" textAnchor="middle" fill="currentColor">14</text>
-    <text x="309" y="164" fontSize="9" textAnchor="middle" fill="currentColor">15</text>
-    <text x="329" y="164" fontSize="9" textAnchor="middle" fill="currentColor">16</text>
-    <text x="99" y="182" fontSize="10" textAnchor="middle" fill="currentColor">2, 3, 5, 6, 7: never</text>
-    <text x="249" y="182" fontSize="10" textAnchor="middle" fill="currentColor">len</text>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 480 }}>
+<div className="fig-stage">
+  <svg viewBox="0 0 360 190" role="img" aria-label="Probability of each len value from 1 to 16. len 1: 10 percent. len 4: 30 percent. len 8 to 16: 6.7 percent each. len 2, 3, 5, 6 and 7: never." className="mx-auto block h-auto w-full">
+    <defs>
+      <linearGradient id="epss-len-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-shade" /></linearGradient>
+    </defs>
+    <rect x="6" y="8" width="344" height="142" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="22" y="110" width="14" height="40" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-2" stroke="none" />
+    <rect x="22" y="110" width="14" height="40" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="82" y="30" width="14" height="120" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-4" stroke="none" />
+    <rect x="82" y="30" width="14" height="120" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="162" y="124" width="14" height="26" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-1" stroke="none" />
+    <rect x="162" y="124" width="14" height="26" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="182" y="124" width="14" height="26" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-1" stroke="none" />
+    <rect x="182" y="124" width="14" height="26" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="202" y="124" width="14" height="26" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-1" stroke="none" />
+    <rect x="202" y="124" width="14" height="26" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="222" y="124" width="14" height="26" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-1" stroke="none" />
+    <rect x="222" y="124" width="14" height="26" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="242" y="124" width="14" height="26" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-1" stroke="none" />
+    <rect x="242" y="124" width="14" height="26" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="262" y="124" width="14" height="26" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-1" stroke="none" />
+    <rect x="262" y="124" width="14" height="26" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="282" y="124" width="14" height="26" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-1" stroke="none" />
+    <rect x="282" y="124" width="14" height="26" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="302" y="124" width="14" height="26" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-1" stroke="none" />
+    <rect x="302" y="124" width="14" height="26" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <rect x="322" y="124" width="14" height="26" rx="1.5" className="fig-solid fig-ramp-mark fill-fig-ramp-1" stroke="none" />
+    <rect x="322" y="124" width="14" height="26" rx="1.5" fill="url(#epss-len-shade)" stroke="none" className="fig-fx" />
+    <text x="29" y="104" fontSize="12" textAnchor="middle" fill="currentColor">10%</text>
+    <text x="89" y="24" fontSize="12" textAnchor="middle" fill="currentColor">30%</text>
+    <text x="249" y="118" fontSize="12" textAnchor="middle" fill="currentColor">6.7% each</text>
+    <text x="29" y="169" fontSize="12" textAnchor="middle" fill="currentColor">1</text>
+    <text x="49" y="169" fontSize="12" textAnchor="middle" fill="currentColor">2</text>
+    <text x="69" y="169" fontSize="12" textAnchor="middle" fill="currentColor">3</text>
+    <text x="89" y="169" fontSize="12" textAnchor="middle" fill="currentColor">4</text>
+    <text x="109" y="169" fontSize="12" textAnchor="middle" fill="currentColor">5</text>
+    <text x="129" y="169" fontSize="12" textAnchor="middle" fill="currentColor">6</text>
+    <text x="149" y="169" fontSize="12" textAnchor="middle" fill="currentColor">7</text>
+    <text x="169" y="169" fontSize="12" textAnchor="middle" fill="currentColor">8</text>
+    <text x="189" y="169" fontSize="12" textAnchor="middle" fill="currentColor">9</text>
+    <text x="209" y="169" fontSize="12" textAnchor="middle" fill="currentColor">10</text>
+    <text x="229" y="169" fontSize="12" textAnchor="middle" fill="currentColor">11</text>
+    <text x="249" y="169" fontSize="12" textAnchor="middle" fill="currentColor">12</text>
+    <text x="269" y="169" fontSize="12" textAnchor="middle" fill="currentColor">13</text>
+    <text x="289" y="169" fontSize="12" textAnchor="middle" fill="currentColor">14</text>
+    <text x="309" y="169" fontSize="12" textAnchor="middle" fill="currentColor">15</text>
+    <text x="329" y="169" fontSize="12" textAnchor="middle" fill="currentColor">16</text>
+    <text x="99" y="185" fontSize="12" textAnchor="middle" fill="currentColor" opacity="0.8">2, 3, 5, 6, 7: never</text>
+    <text x="249" y="185" fontSize="12" textAnchor="middle" fill="currentColor" opacity="0.8">len</text>
   </svg>
+</div>
+</div>
   <figcaption className="mt-2 text-sm text-muted-foreground">P(len) for burst_write. The weights are 10 for 1, 30 for 4, and 60 spread over the nine values 8 to 16 (:/ divides a weight across a range; := gives each value the full weight). Values outside the dist list are excluded unless another constraint forces them.</figcaption>
 </figure>
 
@@ -722,48 +754,64 @@ sequence {
   mistake="Declaring input mem_region_r region; (a resource is never an input, §13.4.1), or expecting parallel to take turns on a pool [1]: two lockers that must start together have no legal scenario, while schedule may order them (§12.3.4, §12.3.5, §14.2.1)."
   inTestbench="With mem_real_sv the tool emits mem_stress_a_vseq, one fork … join per parallel round, whose templates start mem_wr_seq and mem_rd_seq on p_sequencer.mem_sqr; with mem_real_c it emits mem_stress_a(). Your agents, scoreboard and C HAL stay hand-written. Keep the schedule report with every failing seed."
 >
-  <svg viewBox="0 0 340 304" role="img" aria-label="Six timing rules, each drawn as bars over scenario time. Buffer: the consumer starts after the producer completes. Stream: one producer and one consumer start together. State: a write overlaps no read and no other write; two reads overlap each other, and a second write waits for both. One resource instance: a lock runs alone; two shares overlap; a second lock waits for both sharers. Parallel: both branches start together. Schedule: the tool may run branch 2 after branch 1." style={{ width: "100%", maxWidth: 420 }}>
-      <text x="4" y="14" fontSize="11" fontWeight="bold" fill="currentColor">buffer: consumer starts after producer completes</text>
-      <text x="4" y="28" fontSize="11" fill="currentColor">prod</text>
-      <rect x="50" y="20" width="112" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-      <text x="4" y="39" fontSize="11" fill="currentColor">cons</text>
-      <rect x="162" y="31" width="112" height="8" fill="none" stroke="currentColor" />
-      <line x1="4" y1="51" x2="336" y2="51" stroke="currentColor" strokeOpacity="0.2" />
-      <text x="4" y="64" fontSize="11" fontWeight="bold" fill="currentColor">stream: producer and consumer start together</text>
-      <text x="4" y="78" fontSize="11" fill="currentColor">prod</text>
-      <rect x="50" y="70" width="168" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-      <text x="4" y="89" fontSize="11" fill="currentColor">cons</text>
-      <rect x="50" y="81" width="196" height="8" fill="none" stroke="currentColor" />
-      <line x1="4" y1="101" x2="336" y2="101" stroke="currentColor" strokeOpacity="0.2" />
-      <text x="4" y="114" fontSize="11" fontWeight="bold" fill="currentColor">state: a writer overlaps no reader or writer</text>
-      <text x="4" y="128" fontSize="11" fill="currentColor">write</text>
-      <rect x="50" y="120" width="84" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-      <rect x="260" y="120" width="70" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-      <text x="4" y="139" fontSize="11" fill="currentColor">read</text>
-      <rect x="134" y="131" width="98" height="8" fill="none" stroke="currentColor" />
-      <text x="4" y="150" fontSize="11" fill="currentColor">read</text>
-      <rect x="134" y="142" width="126" height="8" fill="none" stroke="currentColor" />
-      <line x1="4" y1="151" x2="336" y2="151" stroke="currentColor" strokeOpacity="0.2" />
-      <text x="4" y="164" fontSize="11" fontWeight="bold" fill="currentColor">one instance: lock alone, sharers may overlap</text>
-      <text x="4" y="178" fontSize="11" fill="currentColor">lock</text>
-      <rect x="50" y="170" width="84" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-      <rect x="246" y="170" width="84" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-      <text x="4" y="189" fontSize="11" fill="currentColor">share</text>
-      <rect x="134" y="181" width="98" height="8" fill="none" stroke="currentColor" />
-      <text x="4" y="200" fontSize="11" fill="currentColor">share</text>
-      <rect x="148" y="192" width="98" height="8" fill="none" stroke="currentColor" />
-      <line x1="4" y1="201" x2="336" y2="201" stroke="currentColor" strokeOpacity="0.2" />
-      <text x="4" y="214" fontSize="11" fontWeight="bold" fill="currentColor">parallel: branches start together, none waits</text>
-      <text x="4" y="228" fontSize="11" fill="currentColor">br 1</text>
-      <rect x="50" y="220" width="140" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-      <text x="4" y="239" fontSize="11" fill="currentColor">br 2</text>
-      <rect x="50" y="231" width="210" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-      <line x1="4" y1="251" x2="336" y2="251" stroke="currentColor" strokeOpacity="0.2" />
-      <text x="4" y="264" fontSize="11" fontWeight="bold" fill="currentColor">schedule: any legal order, even serial</text>
-      <text x="4" y="278" fontSize="11" fill="currentColor">br 1</text>
-      <rect x="50" y="270" width="105" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
-      <text x="4" y="289" fontSize="11" fill="currentColor">br 2</text>
-      <rect x="155" y="281" width="105" height="8" className="fill-cyan-500/40 stroke-cyan-600 dark:stroke-cyan-400" />
+  <svg viewBox="0 0 340 351" role="img" aria-label="Six timing rules, each drawn as bars over scenario time. Buffer: the consumer starts after the producer completes. Stream: one producer and one consumer start together. State: a write overlaps no read and no other write; two reads overlap each other, and a second write waits for both. One resource instance: a lock runs alone; two shares overlap; a second lock waits for both sharers. Parallel: both branches start together. Schedule: the tool may run branch 2 after branch 1." data-recap-picture="wide" style={{ display: "block", width: "100%", maxWidth: 420 }}>
+    <defs>
+      <linearGradient id="epss-rules-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-shade" /></linearGradient>
+      <filter id="epss-rules-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="371"><feGaussianBlur stdDeviation="1.4" /></filter>
+    </defs>
+    <rect x="2" y="2" width="336" height="49" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="2" y="56" width="336" height="49" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="2" y="110" width="336" height="63" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="2" y="178" width="336" height="63" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="2" y="246" width="336" height="49" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="2" y="300" width="336" height="49" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <g className="fig-fx fig-fx-blur" filter="url(#epss-rules-shadow)" aria-hidden="true"><rect x="50" y="24" width="112" height="9" rx="2" className="fig-shadow" stroke="none" /><rect x="50" y="78" width="168" height="9" rx="2" className="fig-shadow" stroke="none" /><rect x="50" y="132" width="84" height="9" rx="2" className="fig-shadow" stroke="none" /><rect x="260" y="132" width="70" height="9" rx="2" className="fig-shadow" stroke="none" /><rect x="50" y="200" width="84" height="9" rx="2" className="fig-shadow" stroke="none" /><rect x="246" y="200" width="84" height="9" rx="2" className="fig-shadow" stroke="none" /><rect x="50" y="268" width="140" height="9" rx="2" className="fig-shadow" stroke="none" /><rect x="50" y="282" width="210" height="9" rx="2" className="fig-shadow" stroke="none" /><rect x="50" y="322" width="105" height="9" rx="2" className="fig-shadow" stroke="none" /><rect x="155" y="336" width="105" height="9" rx="2" className="fig-shadow" stroke="none" /></g>
+    <text x="10" y="17" fontSize="12" fontWeight="bold" fill="currentColor">buffer: consumer starts after producer completes</text>
+    <text x="10" y="31" fontSize="12" fill="currentColor">prod</text>
+    <rect x="50" y="22" width="112" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="50" y="22" width="112" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
+    <text x="10" y="45" fontSize="12" fill="currentColor">cons</text>
+    <rect x="162.75" y="36.75" width="110.5" height="7.5" rx="1.5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="10" y="71" fontSize="12" fontWeight="bold" fill="currentColor">stream: producer and consumer start together</text>
+    <text x="10" y="85" fontSize="12" fill="currentColor">prod</text>
+    <rect x="50" y="76" width="168" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="50" y="76" width="168" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
+    <text x="10" y="99" fontSize="12" fill="currentColor">cons</text>
+    <rect x="50.75" y="90.75" width="194.5" height="7.5" rx="1.5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="10" y="125" fontSize="12" fontWeight="bold" fill="currentColor">state: a writer overlaps no reader or writer</text>
+    <text x="10" y="139" fontSize="12" fill="currentColor">write</text>
+    <rect x="50" y="130" width="84" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="50" y="130" width="84" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
+    <rect x="260" y="130" width="70" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="260" y="130" width="70" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
+    <text x="10" y="153" fontSize="12" fill="currentColor">read</text>
+    <rect x="134.75" y="144.75" width="96.5" height="7.5" rx="1.5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="10" y="167" fontSize="12" fill="currentColor">read</text>
+    <rect x="134.75" y="158.75" width="124.5" height="7.5" rx="1.5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="10" y="193" fontSize="12" fontWeight="bold" fill="currentColor">one instance: lock alone, sharers may overlap</text>
+    <text x="10" y="207" fontSize="12" fill="currentColor">lock</text>
+    <rect x="50" y="198" width="84" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="50" y="198" width="84" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
+    <rect x="246" y="198" width="84" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="246" y="198" width="84" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
+    <text x="10" y="221" fontSize="12" fill="currentColor">share</text>
+    <rect x="134.75" y="212.75" width="96.5" height="7.5" rx="1.5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="10" y="235" fontSize="12" fill="currentColor">share</text>
+    <rect x="148.75" y="226.75" width="96.5" height="7.5" rx="1.5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="10" y="261" fontSize="12" fontWeight="bold" fill="currentColor">parallel: branches start together, none waits</text>
+    <text x="10" y="275" fontSize="12" fill="currentColor">br 1</text>
+    <rect x="50" y="266" width="140" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="50" y="266" width="140" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
+    <text x="10" y="289" fontSize="12" fill="currentColor">br 2</text>
+    <rect x="50" y="280" width="210" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="50" y="280" width="210" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
+    <text x="10" y="315" fontSize="12" fontWeight="bold" fill="currentColor">schedule: any legal order, even serial</text>
+    <text x="10" y="329" fontSize="12" fill="currentColor">br 1</text>
+    <rect x="50" y="320" width="105" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="50" y="320" width="105" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
+    <text x="10" y="343" fontSize="12" fill="currentColor">br 2</text>
+    <rect x="155" y="334" width="105" height="9" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="155" y="334" width="105" height="9" rx="2" fill="url(#epss-rules-shade)" stroke="none" className="fig-fx" />
   </svg>
   <p className="mt-2 text-xs text-muted-foreground">Each bar is one action executing; time runs left to right in scenario steps, not clock cycles. Filled bars are producers, writers, lockers or branches; outlined bars are consumers, readers or sharers.</p>
 </VisualRecap>
