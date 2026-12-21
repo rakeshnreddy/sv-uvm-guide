@@ -13,8 +13,8 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | hand-drawn | 52 | 0 | 179 | 77 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
-| interactive | 109 | 0 | 230 | 26 | 365 |
-| All | 200 | 1084 | 409 | 103 | 1796 |
+| interactive | 109 | 0 | 237 | 19 | 365 |
+| All | 200 | 1084 | 416 | 96 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -31,7 +31,7 @@
 | F2B_Dynamic_Structures/index | 15 | 4 | 12 | 0 | finished |
 | F2C_Procedural_Code_and_Flow_Control/flow-control | 2 | 5 | 9 | 0 | finished |
 | F2C_Procedural_Code_and_Flow_Control/index | 4 | 6 | 16 | 0 | finished |
-| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 2 | open |
+| F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 1 | open |
 | F2D_Reusable_Code_and_Parallelism/ipc | 4 | 9 | 9 | 0 | finished |
 | F2D_Reusable_Code_and_Parallelism/tasks-functions | 3 | 11 | 8 | 0 | finished |
 | F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 1 | open |
@@ -39,7 +39,7 @@
 | F3B_Scheduling_Regions/index | 9 | 6 | 12 | 1 | open |
 | F3C_Delta_Cycles_and_Race_Conditions/index | 6 | 11 | 6 | 1 | open |
 | F4A_Modules_and_Packages/index | 0 | 15 | 1 | 0 | finished |
-| F4B_Interfaces_and_Modports/index | 5 | 17 | 4 | 1 | open |
+| F4B_Interfaces_and_Modports/index | 5 | 17 | 4 | 0 | finished |
 | F4C_Clocking_Blocks/index | 7 | 9 | 3 | 0 | finished |
 
 ## T2_Intermediate
@@ -56,7 +56,7 @@
 | I-SV-2B_Advanced_Constrained_Randomization/advanced-constraints | 6 | 6 | 3 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/controlling-randomization | 0 | 10 | 1 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/index | 6 | 6 | 0 | 0 | finished |
-| I-SV-2B_Advanced_Constrained_Randomization/randomization-methods | 9 | 7 | 1 | 10 | open |
+| I-SV-2B_Advanced_Constrained_Randomization/randomization-methods | 9 | 7 | 1 | 9 | open |
 | I-SV-2B_Advanced_Constrained_Randomization/solver-debug | 5 | 6 | 3 | 0 | finished |
 | I-SV-3A_Functional_Coverage_Fundamentals/coverage-options | 1 | 5 | 2 | 0 | finished |
 | I-SV-3A_Functional_Coverage_Fundamentals/index | 12 | 4 | 2 | 12 | open |
@@ -94,7 +94,7 @@
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequence-libraries | 0 | 9 | 0 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/sequencer-driver-handshake | 3 | 8 | 1 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/uvm-virtual-sequencer | 1 | 6 | 1 | 0 | finished |
-| I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences | 1 | 14 | 2 | 2 | open |
+| I-UVM-3B_Advanced_Sequencing_and_Layering/virtual-sequences | 1 | 14 | 2 | 1 | open |
 | I-UVM-3C_First_Complete_Testbench/index | 1 | 11 | 5 | 0 | finished |
 | I-UVM-4_UVM_Policy_Classes/index | 2 | 4 | 1 | 0 | finished |
 | I-UVM-5_UVM_Container_Classes/index | 1 | 9 | 2 | 0 | finished |
@@ -115,7 +115,7 @@
 | A-UVM-8_Multi_Agent_Topologies/index | 0 | 15 | 2 | 2 | open |
 | A-UVM-9_Reset_and_Error_Injection/index | 0 | 8 | 2 | 2 | open |
 | B-AHB-1_AHB_Design_Timing_Mechanics/index | 3 | 11 | 3 | 0 | finished |
-| B-AHB-2_AHB_Pitfalls_and_Deadlocks/index | 0 | 26 | 3 | 1 | open |
+| B-AHB-2_AHB_Pitfalls_and_Deadlocks/index | 0 | 26 | 3 | 0 | finished |
 | B-AHB-3_AHB_Verification/index | 2 | 12 | 1 | 0 | finished |
 | B-AMBA-1_Protocol_Families_and_Tradeoffs/index | 0 | 21 | 1 | 0 | finished |
 | B-AMBA-2_Protocol_Intuition_and_Memory_Hooks/index | 3 | 18 | 3 | 5 | open |
@@ -140,8 +140,8 @@
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab | 0 | 13 | 2 | 0 | finished |
 | E-DBG-1_Advanced_UVM_Debug_Methodologies/index | 0 | 8 | 2 | 1 | open |
 | E-EMU-1_Emulation_Aware_Verification/index | 2 | 12 | 1 | 0 | finished |
-| E-INT-1_Integrating_UVM_with_Formal_Verification/index | 1 | 16 | 2 | 2 | open |
-| E-PERF-1_UVM_Performance/index | 3 | 12 | 2 | 4 | open |
+| E-INT-1_Integrating_UVM_with_Formal_Verification/index | 1 | 16 | 2 | 1 | open |
+| E-PERF-1_UVM_Performance/index | 3 | 12 | 2 | 3 | open |
 | E-PSS-1_Portable_Stimulus_Standard/index | 3 | 11 | 1 | 3 | open |
 | E-PWR-1_Power_Aware_Verification/index | 0 | 12 | 2 | 0 | finished |
 | E-PYUVM-1_Python_Based_Verification/index | 0 | 15 | 2 | 1 | open |
@@ -154,7 +154,6 @@
 
 | Component | Old-look embeds | Lessons |
 | --- | ---: | ---: |
-| InteractiveCode | 7 | 7 |
 | AxiChannelHandshakeVisualizer | 4 | 3 |
 | AxiDeadlockSimulator | 3 | 3 |
 | AxiMemoryMathVisualizer | 3 | 3 |

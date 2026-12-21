@@ -332,6 +332,11 @@ function interactiveWords() {
     const strings = [],
       aria = [];
     for (const el of slot.querySelectorAll("*")) {
+      // Monaco's own editor DOM (its textarea, aria-hidden layers and live
+      // regions) exists only once Monaco has mounted, so reading it made G2
+      // depend on load timing. The component's own nodes around the editor
+      // (step indicator, buttons, a fallback textarea) are still read.
+      if (el.closest(".monaco-editor")) continue;
       if (
         el.matches("svg text,svg title,svg desc,figcaption") &&
         !el.closest("[data-fig-title]")
@@ -599,4 +604,4 @@ async function inspectBrowser(opts) {
     await browser.close();
   }
 }
-module.exports = { inspectBrowser, openDetailsForEmptyEmbeds, reconcile };
+module.exports = { inspectBrowser, interactiveWords, openDetailsForEmptyEmbeds, reconcile };

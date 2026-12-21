@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openDetailsForEmptyEmbeds } from "../../scripts/figure-gates/browser.cjs";
+import { interactiveWords, openDetailsForEmptyEmbeds } from "../../scripts/figure-gates/browser.cjs";
 import { visibleRect } from "../../scripts/figure-gates/pixels.cjs";
 import {
   addedPaints,
@@ -11,6 +11,25 @@ import {
   literalColours,
   shadeOnlyChange,
 } from "../../scripts/figure-gates/source.cjs";
+
+it("G2 reads an InteractiveCode embed the same before and after Monaco mounts, and still sees its own aria", () => {
+  const embed = (editor: string, nextLabel = "Next step") => {
+    document.body.innerHTML = `
+      <article data-lesson-article><div data-mdx-interactive="InteractiveCode">
+        <div class="code-section">${editor}</div>
+        <button aria-label="${nextLabel}">Next</button>
+        <span role="status" aria-live="polite">Step 1 of 3</span>
+      </div></article>`;
+    return JSON.stringify(interactiveWords());
+  };
+  const loading = embed(`<div>Loading editor</div>`);
+  const mounted = embed(`<section class="monaco-editor" role="code">
+    <div class="overflow-guard"><textarea aria-label="a.sv (read-only)" aria-roledescription="editor" aria-multiline="true"></textarea>
+    <div aria-hidden="true">1</div><div aria-hidden="true">2</div></div>
+    <div aria-live="assertive" role="alert">Line 3</div></section>`);
+  expect(mounted).toBe(loading);
+  expect(embed(`<div>Loading editor</div>`, "Go to the next step")).not.toBe(loading);
+});
 
 const draw = (body: string) =>
   `<figure><svg role="img" aria-label="Trace">${body}</svg><figcaption>A trace.</figcaption></figure>`;
