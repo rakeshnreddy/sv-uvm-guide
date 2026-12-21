@@ -163,5 +163,5 @@ describe("remarkHeadingIds", () => {
     }
     expect(checked).toBeGreaterThan(0);
     expect(broken).toEqual([]);
-  });
+  }, 60_000); // compiles each linked lesson whole: 3.8 s in CI before figures batch 10, 5.5 s after it
 });
