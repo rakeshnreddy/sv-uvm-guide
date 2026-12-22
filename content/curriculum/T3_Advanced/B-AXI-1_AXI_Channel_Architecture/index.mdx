@@ -385,24 +385,52 @@ RVALID |-> (ar_done > rlast_done);`}
   mistake="Assuming AW always arrives before W. W may come first: a monitor that only collects write data after an AW drops it, and a slave that answers on WLAST alone breaks AXI4."
   inTestbench="The monitor runs the five channels as independent threads, pairs W bursts with AW in AW order, and groups R beats by RID because reads with different IDs may interleave. The protocol checker carries the hold, stability, reset and dependency assertions of Make It Work."
 >
-  <svg viewBox="0 0 360 130" role="img" aria-label="AW handshake and WLAST handshake both lead to BVALID; AR handshake leads to RVALID; there is no arrow between AW and W." style={{ width: "100%", maxWidth: 405 }}>
+  <svg viewBox="0 0 324 130" role="img" data-recap-picture="wide" aria-label="AW handshake and WLAST handshake both lead to BVALID; AR handshake leads to RVALID; there is no arrow between AW and W." className="text-foreground [&_text]:[font-family:inherit] [&_text]:[font-size:inherit] [&_text]:[font-weight:inherit] [&_text]:[fill-opacity:inherit]" style={{ width: "100%", maxWidth: 365 }}>
     <defs>
       <marker id="baxi1-recap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
         <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
       </marker>
+      <linearGradient id="baxi1-recap-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="baxi1-recap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="baxi1-recap-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="344" height="130"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="baxi1-recap-glow" filterUnits="userSpaceOnUse" x="150" y="0" width="186" height="66"><feGaussianBlur stdDeviation="4" /></filter>
     </defs>
-    <rect x="8" y="8" width="128" height="24" rx="4" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="16" y="25" fontSize="11" fill="currentColor">✓ AW handshake</text>
-    <rect x="8" y="40" width="128" height="24" rx="4" fill="rgba(6,182,212,0.12)" stroke="rgb(6,182,212)" />
-    <text x="16" y="57" fontSize="11" fill="currentColor">✓ WLAST handshake</text>
-    <path d="M136 20 L176 36" stroke="currentColor" fill="none" strokeDasharray="5 3" markerEnd="url(#baxi1-recap-arrow)" />
-    <path d="M136 52 L176 36" stroke="currentColor" fill="none" strokeDasharray="5 3" markerEnd="url(#baxi1-recap-arrow)" />
-    <text x="182" y="40" fontSize="11" fill="currentColor">then BVALID may rise</text>
-    <rect x="8" y="80" width="128" height="24" rx="4" fill="rgba(139,92,246,0.12)" stroke="rgb(139,92,246)" />
-    <text x="16" y="97" fontSize="11" fill="currentColor">✓ AR handshake</text>
-    <path d="M136 92 L176 92" stroke="currentColor" fill="none" strokeDasharray="5 3" markerEnd="url(#baxi1-recap-arrow)" />
-    <text x="182" y="96" fontSize="11" fill="currentColor">then RVALID may rise</text>
-    <text x="8" y="124" fontSize="11" fill="currentColor" fillOpacity="0.85">No arrow between AW and W: either may come first.</text>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#baxi1-recap-shadow)" aria-hidden="true">
+      <rect x="6" y="8" width="140" height="24" rx="6" />
+      <rect x="6" y="40" width="140" height="24" rx="6" />
+      <rect x="171" y="24" width="146" height="24" rx="6" />
+      <rect x="6" y="80" width="140" height="24" rx="6" />
+      <rect x="171" y="80" width="146" height="24" rx="6" />
+    </g>
+    <rect x="170" y="21" width="146" height="24" rx="6" className="fig-fx fig-fx-blur fig-glow stroke-tier-current" strokeWidth="4" fill="none" filter="url(#baxi1-recap-glow)" />
+    <g fill="none" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeDasharray="5 3">
+      <path d="M145 19 L166 28" markerEnd="url(#baxi1-recap-arrow)" />
+      <path d="M145 47 L166 38" markerEnd="url(#baxi1-recap-arrow)" />
+      <path d="M145 89 L166 89" markerEnd="url(#baxi1-recap-arrow)" />
+    </g>
+    <g fill="currentColor" fontSize="13">
+      <rect x="5" y="5" width="140" height="24" rx="6" className="fill-card" />
+      <rect x="5" y="5" width="140" height="24" rx="6" fill="url(#baxi1-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="6.3" y="6.3" width="137.4" height="21.4" rx="4.8" fill="none" stroke="url(#baxi1-recap-rim)" className="fig-fx" />
+      <text x="14" y="21.6">✓ AW handshake</text>
+      <rect x="5" y="37" width="140" height="24" rx="6" className="fill-card" />
+      <rect x="5" y="37" width="140" height="24" rx="6" fill="url(#baxi1-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="6.3" y="38.3" width="137.4" height="21.4" rx="4.8" fill="none" stroke="url(#baxi1-recap-rim)" className="fig-fx" />
+      <text x="14" y="53.6">✓ WLAST handshake</text>
+      <rect x="170" y="21" width="146" height="24" rx="6" className="fill-card" />
+      <rect x="170" y="21" width="146" height="24" rx="6" fill="url(#baxi1-recap-quiet)" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="bvalid-after-both" />
+      <rect x="171.3" y="22.3" width="143.4" height="21.4" rx="4.8" fill="none" stroke="url(#baxi1-recap-rim)" className="fig-fx" />
+      <text x="243" y="37.6" textAnchor="middle" style={{ fontWeight: 600 }}>then BVALID may rise</text>
+      <rect x="5" y="77" width="140" height="24" rx="6" className="fill-card" />
+      <rect x="5" y="77" width="140" height="24" rx="6" fill="url(#baxi1-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="6.3" y="78.3" width="137.4" height="21.4" rx="4.8" fill="none" stroke="url(#baxi1-recap-rim)" className="fig-fx" />
+      <text x="14" y="93.6">✓ AR handshake</text>
+      <rect x="170" y="77" width="146" height="24" rx="6" className="fill-card" />
+      <rect x="170" y="77" width="146" height="24" rx="6" fill="url(#baxi1-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+      <rect x="171.3" y="78.3" width="143.4" height="21.4" rx="4.8" fill="none" stroke="url(#baxi1-recap-rim)" className="fig-fx" />
+      <text x="243" y="93.6" textAnchor="middle">then RVALID may rise</text>
+      <text x="5" y="124" style={{ fillOpacity: 0.85 }}>No arrow between AW and W: either may come first.</text>
+    </g>
   </svg>
 </VisualRecap>
 
@@ -1290,41 +1318,69 @@ Answer each one before you open the feedback.
 
 The whole lesson on one card. Look at it once, then close your eyes and redraw it before you start the quiz.
 
-<figure className="not-prose my-6 rounded-xl border border-border/70 p-3">
-  <svg viewBox="0 0 380 352" role="img" aria-label="AXI channels at a glance. Five one-way channels between master and slave: AW, W and AR from master to slave, B and R from slave to master. B carries one response per burst, R a response on every beat. Rules: a transfer is an edge where VALID and READY are both 1; VALID never waits for READY and holds with stable information until the transfer; READY may rise before VALID and fall again before VALID arrives, or wait for VALID; RVALID only after the AR handshake; BVALID only after the WLAST handshake and, in AXI4, the AW handshake; W may come before AW." style={{ width: "100%", maxWidth: 470 }}>
+<figure className="not-prose my-6">
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 460 }}>
+  <div className="fig-stage">
+  <svg viewBox="0 0 380 399" role="img" aria-label="AXI channels at a glance. Five one-way channels between master and slave: AW, W and AR from master to slave, B and R from slave to master. B carries one response per burst, R a response on every beat. Rules: a transfer is an edge where VALID and READY are both 1; VALID never waits for READY and holds with stable information until the transfer; READY may rise before VALID and fall again before VALID arrives, or wait for VALID; RVALID only after the AR handshake; BVALID only after the WLAST handshake and, in AXI4, the AW handshake; W may come before AW." className="block h-auto w-full [&_text]:[font-family:inherit] [&_text]:[font-size:inherit] [&_text]:[font-weight:inherit] [&_text]:[fill-opacity:inherit]">
     <defs>
-      <marker id="baxi1-glance-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
-      </marker>
+      <linearGradient id="baxi1-glance-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="baxi1-glance-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="baxi1-glance-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="400" height="419"><feGaussianBlur stdDeviation="2.2" /></filter>
     </defs>
-    <text x="8" y="18" fontSize="12" fontWeight="600" fill="currentColor">Master</text>
-    <text x="372" y="18" fontSize="12" fontWeight="600" fill="currentColor" textAnchor="end">Slave</text>
-    <text x="190" y="34" fontSize="11" fill="currentColor" fillOpacity="0.85" textAnchor="middle">Arrow: VALID and information. READY runs back.</text>
-    <text x="8" y="66" fontSize="11" fontWeight="600" fill="currentColor">AW</text>
-    <text x="40" y="56" fontSize="11" fill="currentColor">write address, one per write</text>
-    <path d="M34 62 L368 62" stroke="currentColor" fill="none" markerEnd="url(#baxi1-glance-arrow)" />
-    <text x="8" y="96" fontSize="11" fontWeight="600" fill="currentColor">W</text>
-    <text x="40" y="86" fontSize="11" fill="currentColor">write data, one per beat; WLAST on the last</text>
-    <path d="M34 92 L368 92" stroke="currentColor" fill="none" markerEnd="url(#baxi1-glance-arrow)" />
-    <text x="8" y="126" fontSize="11" fontWeight="600" fill="currentColor">B</text>
-    <text x="40" y="116" fontSize="11" fill="currentColor">one write response for the whole burst</text>
-    <path d="M368 122 L34 122" stroke="currentColor" fill="none" markerEnd="url(#baxi1-glance-arrow)" />
-    <text x="8" y="156" fontSize="11" fontWeight="600" fill="currentColor">AR</text>
-    <text x="40" y="146" fontSize="11" fill="currentColor">read address, one per read</text>
-    <path d="M34 152 L368 152" stroke="currentColor" fill="none" markerEnd="url(#baxi1-glance-arrow)" />
-    <text x="8" y="186" fontSize="11" fontWeight="600" fill="currentColor">R</text>
-    <text x="40" y="176" fontSize="11" fill="currentColor">read data and RRESP on every beat; RLAST last</text>
-    <path d="M368 182 L34 182" stroke="currentColor" fill="none" markerEnd="url(#baxi1-glance-arrow)" />
-    <path d="M8 198 L372 198" stroke="currentColor" strokeOpacity="0.3" fill="none" />
-    <text x="8" y="216" fontSize="11" fill="currentColor">Transfer: an edge where VALID and READY are both 1.</text>
-    <text x="8" y="233" fontSize="11" fill="currentColor">VALID never waits for READY. Once HIGH, VALID and</text>
-    <text x="8" y="250" fontSize="11" fill="currentColor">its information hold until the transfer edge.</text>
-    <text x="8" y="267" fontSize="11" fill="currentColor">READY may rise before VALID and fall again before</text>
-    <text x="8" y="284" fontSize="11" fill="currentColor">VALID arrives, or it may wait for VALID.</text>
-    <text x="8" y="301" fontSize="11" fill="currentColor">RVALID only after the AR handshake.</text>
-    <text x="8" y="318" fontSize="11" fill="currentColor">BVALID only after the WLAST handshake and, in AXI4,</text>
-    <text x="8" y="335" fontSize="11" fill="currentColor">after the AW handshake too. W may come before AW.</text>
+    <rect x="1" y="54" width="378" height="102" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="1" y="162" width="378" height="69" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="1" y="239" width="378" height="156" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#baxi1-glance-shadow)" aria-hidden="true"><rect x="3" y="5" width="74" height="24" rx="6" /><rect x="305" y="5" width="74" height="24" rx="6" /><rect x="7" y="71" width="34" height="18" rx="5" /><rect x="7" y="103" width="34" height="18" rx="5" /><rect x="7" y="135" width="34" height="18" rx="5" /><rect x="7" y="178" width="34" height="18" rx="5" /><rect x="7" y="210" width="34" height="18" rx="5" /></g>
+    <path d="M44 78 H372 M44 110 H372 M44 142 H372 M44 185 H372 M44 217 H372" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="6" fill="none" />
+    <rect x="2" y="2" width="74" height="24" rx="6" className="fill-card" />
+    <rect x="2" y="2" width="74" height="24" rx="6" fill="url(#baxi1-glance-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="3.3" y="3.3" width="71.4" height="21.4" rx="4.7" fill="none" stroke="url(#baxi1-glance-rim)" className="fig-fx" />
+    <rect x="304" y="2" width="74" height="24" rx="6" className="fill-card" />
+    <rect x="304" y="2" width="74" height="24" rx="6" fill="url(#baxi1-glance-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="305.3" y="3.3" width="71.4" height="21.4" rx="4.7" fill="none" stroke="url(#baxi1-glance-rim)" className="fig-fx" />
+    <rect x="6" y="69" width="34" height="18" rx="5" className="fill-card" />
+    <rect x="6" y="69" width="34" height="18" rx="5" fill="url(#baxi1-glance-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="70.3" width="31.4" height="15.4" rx="3.7" fill="none" stroke="url(#baxi1-glance-rim)" className="fig-fx" />
+    <rect x="6" y="101" width="34" height="18" rx="5" className="fill-card" />
+    <rect x="6" y="101" width="34" height="18" rx="5" fill="url(#baxi1-glance-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="102.3" width="31.4" height="15.4" rx="3.7" fill="none" stroke="url(#baxi1-glance-rim)" className="fig-fx" />
+    <rect x="6" y="133" width="34" height="18" rx="5" className="fill-card" />
+    <rect x="6" y="133" width="34" height="18" rx="5" fill="url(#baxi1-glance-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="134.3" width="31.4" height="15.4" rx="3.7" fill="none" stroke="url(#baxi1-glance-rim)" className="fig-fx" />
+    <rect x="6" y="176" width="34" height="18" rx="5" className="fill-card" />
+    <rect x="6" y="176" width="34" height="18" rx="5" fill="url(#baxi1-glance-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="177.3" width="31.4" height="15.4" rx="3.7" fill="none" stroke="url(#baxi1-glance-rim)" className="fig-fx" />
+    <rect x="6" y="208" width="34" height="18" rx="5" className="fill-card" />
+    <rect x="6" y="208" width="34" height="18" rx="5" fill="url(#baxi1-glance-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="7.3" y="209.3" width="31.4" height="15.4" rx="3.7" fill="none" stroke="url(#baxi1-glance-rim)" className="fig-fx" />
+    <path d="M44 78 H364 M44 110 H364 M372 142 H52 M44 185 H364 M372 217 H52" fill="none" className="stroke-fig-indigo" strokeWidth="1.8" />
+    <g stroke="none"><polygon points="363,73.8 372,78 363,82.2" className="fig-solid fill-fig-indigo" /><polygon points="363,105.8 372,110 363,114.2" className="fig-solid fill-fig-indigo" /><polygon points="53,137.8 44,142 53,146.2" className="fig-solid fill-fig-indigo" /><polygon points="363,180.8 372,185 363,189.2" className="fig-solid fill-fig-indigo" /><polygon points="53,212.8 44,217 53,221.2" className="fig-solid fill-fig-indigo" /></g>
+    <g fill="currentColor" fontSize="13">
+      <text x="39.0" y="18.6" style={{ fontWeight: 600 }} textAnchor="middle">Master</text>
+      <text x="341.0" y="18.6" style={{ fontWeight: 600 }} textAnchor="middle">Slave</text>
+      <text x="190.0" y="45" style={{ fillOpacity: 0.85 }} textAnchor="middle">Arrow: VALID and information. READY runs back.</text>
+      <text x="23.0" y="82.7" style={{ fontWeight: 600 }} textAnchor="middle">AW</text>
+      <text x="46" y="69">write address, one per write</text>
+      <text x="23.0" y="114.7" style={{ fontWeight: 600 }} textAnchor="middle">W</text>
+      <text x="46" y="101">write data, one per beat; WLAST on the last</text>
+      <text x="23.0" y="146.7" style={{ fontWeight: 600 }} textAnchor="middle">B</text>
+      <text x="46" y="133">one write response for the whole burst</text>
+      <text x="23.0" y="189.7" style={{ fontWeight: 600 }} textAnchor="middle">AR</text>
+      <text x="46" y="176">read address, one per read</text>
+      <text x="23.0" y="221.7" style={{ fontWeight: 600 }} textAnchor="middle">R</text>
+      <text x="46" y="208">read data and RRESP on every beat; RLAST last</text>
+      <text x="10" y="260">Transfer: an edge where VALID and READY are both 1.</text>
+      <text x="10" y="278">VALID never waits for READY. Once HIGH, VALID and</text>
+      <text x="10" y="296">its information hold until the transfer edge.</text>
+      <text x="10" y="314">READY may rise before VALID and fall again before</text>
+      <text x="10" y="332">VALID arrives, or it may wait for VALID.</text>
+      <text x="10" y="350">RVALID only after the AR handshake.</text>
+      <text x="10" y="368">BVALID only after the WLAST handshake and, in AXI4,</text>
+      <text x="10" y="386">after the AW handshake too. W may come before AW.</text>
+    </g>
   </svg>
+  </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">AXI channels at a glance: the five channels with their directions, and the handshake and dependency rules of IHI0022E §A3.2.1 and §A3.3.1. "After" means at a later edge than that handshake.</figcaption>
 </figure>
 

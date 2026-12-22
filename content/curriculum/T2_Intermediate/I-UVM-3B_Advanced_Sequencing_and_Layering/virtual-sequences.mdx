@@ -1142,40 +1142,61 @@ d.start(data_sqr, this);  // so D1 starts at 40 ns`}
   mistake="Expecting fork…join to keep the order (D1 then runs at 0 ns, during configuration), or fork…join_none to keep the test alive (the run then ends at 0 ns)."
   inTestbench="The top virtual sequence of every multi-agent test: the test copies the handles (or uses a virtual sequencer), objects around vseq.start(), and starts every child with this as its parent."
 >
-  <svg viewBox="0 0 340 160" role="img" aria-label="Four mini timelines with the running example, 2 configuration writes of 20 ns and 3 payloads of 10 ns. In order: configuration 0 to 40 ns, data 40 to 70 ns, D1 at 40, body() returns at 70. fork join: configuration 0 to 40, data 0 to 30, D1 at 0, body() returns at 40. join_any: both run from 0, body() returns and the run ends at 30 with C2 half written. join_none: the run ends at 0 ns before any item completes, so no D1 time is shown, and body() returns at 0." className="text-foreground" style={{ width: "100%", maxWidth: 380 }}>
-    <g fill="currentColor" fontSize="10">
-      <text x="4" y="10">top bar: cfg items, bottom bar: data items</text>
-      <text x="4" y="23">tick: body() returns</text>
-      <text x="258" y="23">D1 / body() ns</text>
-      <text x="4" y="45">in order</text>
-      <text x="4" y="73">fork…join</text>
-      <text x="4" y="101">join_any</text>
-      <text x="4" y="129">join_none</text>
-      <text x="258" y="45">40 / 70</text>
-      <text x="258" y="73">0 / 40</text>
-      <text x="258" y="101">0 / 30</text>
-      <text x="258" y="129">– / 0</text>
-      <text x="90" y="129">run ends at 0 ns</text>
-      <text x="160" y="101">ends at 30 ns</text>
-      <text x="82" y="156" textAnchor="middle">0</text>
-      <text x="154" y="156" textAnchor="middle">30</text>
-      <text x="178" y="156" textAnchor="middle">40</text>
-      <text x="250" y="156" textAnchor="middle">70 ns</text>
+  <svg viewBox="0 0 340 194" role="img" aria-label="Four mini timelines with the running example, 2 configuration writes of 20 ns and 3 payloads of 10 ns. In order: configuration 0 to 40 ns, data 40 to 70 ns, D1 at 40, body() returns at 70. fork join: configuration 0 to 40, data 0 to 30, D1 at 0, body() returns at 40. join_any: both run from 0, body() returns and the run ends at 30 with C2 half written. join_none: the run ends at 0 ns before any item completes, so no D1 time is shown, and body() returns at 0." data-recap-picture="wide" className="text-foreground" style={{ width: "100%", maxWidth: 380 }}>
+    <defs>
+      <linearGradient id="vsqRecapShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-shade" /></linearGradient>
+      <filter id="vsqRecapGlow" filterUnits="userSpaceOnUse" x="-10" y="20" width="360" height="170"><feGaussianBlur stdDeviation="4.5" /></filter>
+    </defs>
+    <rect x="67" y="40" width="224" height="28" rx="5" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="67" y="72" width="224" height="28" rx="5" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="67" y="104" width="224" height="28" rx="5" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <rect x="67" y="136" width="224" height="28" rx="5" className="fig-well stroke-fig-generic" strokeWidth="1" />
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#vsqRecapGlow)" aria-hidden="true">
+      <rect x="192" y="54" width="94" height="12" rx="3" className="fill-fig-indigo" stroke="none" />
     </g>
-    <g fill="currentColor">
-      <rect x="82" y="32" width="96" height="7" fillOpacity="0.3" />
-      <rect x="178" y="42" width="72" height="7" fillOpacity="0.8" />
-      <rect x="82" y="60" width="96" height="7" fillOpacity="0.3" />
-      <rect x="82" y="70" width="72" height="7" fillOpacity="0.8" />
-      <rect x="82" y="88" width="72" height="7" fillOpacity="0.3" />
-      <rect x="82" y="98" width="72" height="7" fillOpacity="0.8" />
+    <g fill="currentColor" fontSize="12">
+      <text x="4" y="13" fillOpacity="0.8">top bar: cfg items, bottom bar: data items</text>
+      <text x="4" y="30" fillOpacity="0.8">tick: body() returns</text>
+      <text x="336" y="30" textAnchor="end" fillOpacity="0.8">D1 / body() ns</text>
+      <text x="4" y="58.5">in order</text>
+      <text x="4" y="90.5">fork…join</text>
+      <text x="4" y="122.5">join_any</text>
+      <text x="4" y="154.5">join_none</text>
+      <text x="336" y="58.5" textAnchor="end">40 / 70</text>
+      <text x="336" y="90.5" textAnchor="end">0 / 40</text>
+      <text x="336" y="122.5" textAnchor="end">0 / 30</text>
+      <text x="336" y="154.5" textAnchor="end">– / 0</text>
+      <text x="82" y="154.5">run ends at 0 ns</text>
+      <text x="172" y="122.5">ends at 30 ns</text>
+      <text x="74" y="188" textAnchor="middle">0</text>
+      <text x="164" y="188" textAnchor="middle">30</text>
+      <text x="194" y="188" textAnchor="middle">40</text>
+      <text x="284" y="188" textAnchor="middle">70 ns</text>
     </g>
-    <g fill="none" stroke="currentColor" strokeWidth="1.5">
-      <line x1="250" y1="29" x2="250" y2="52" />
-      <line x1="178" y1="57" x2="178" y2="80" />
-      <line x1="154" y1="85" x2="154" y2="108" />
-      <line x1="82" y1="113" x2="82" y2="136" />
-      <line x1="82" y1="144" x2="250" y2="144" strokeWidth="1" strokeOpacity="0.5" />
+    <rect x="74" y="44" width="120" height="8" rx="2" fill="currentColor" className="fig-solid fill-fig-generic" />
+    <rect x="74" y="44" width="120" height="8" rx="2" fill="url(#vsqRecapShade)" stroke="none" className="fig-fx" />
+    <rect x="194" y="56" width="90" height="8" rx="2" fill="currentColor" className="fig-solid fill-fig-indigo stroke-fig-indigo" strokeWidth="1.5" data-fig-focus="in-order-data" />
+    <rect x="194" y="56" width="90" height="8" rx="2" fill="url(#vsqRecapShade)" stroke="none" className="fig-fx" />
+    <rect x="74" y="76" width="120" height="8" rx="2" fill="currentColor" className="fig-solid fill-fig-generic" />
+    <rect x="74" y="76" width="120" height="8" rx="2" fill="url(#vsqRecapShade)" stroke="none" className="fig-fx" />
+    <rect x="74" y="88" width="90" height="8" rx="2" fill="currentColor" className="fig-solid fill-fig-indigo" />
+    <rect x="74" y="88" width="90" height="8" rx="2" fill="url(#vsqRecapShade)" stroke="none" className="fig-fx" />
+    <rect x="74" y="108" width="90" height="8" rx="2" fill="currentColor" className="fig-solid fill-fig-generic" />
+    <rect x="74" y="108" width="90" height="8" rx="2" fill="url(#vsqRecapShade)" stroke="none" className="fig-fx" />
+    <rect x="74" y="120" width="90" height="8" rx="2" fill="currentColor" className="fig-solid fill-fig-indigo" />
+    <rect x="74" y="120" width="90" height="8" rx="2" fill="url(#vsqRecapShade)" stroke="none" className="fig-fx" />
+    <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <line x1="284" y1="42" x2="284" y2="66" />
+      <line x1="194" y1="74" x2="194" y2="98" />
+      <line x1="164" y1="106" x2="164" y2="130" />
+      <line x1="74" y1="138" x2="74" y2="162" />
+    </g>
+    <g fill="none" className="stroke-fig-generic" strokeWidth="1.25">
+      <line x1="74" y1="172" x2="284" y2="172" />
+      <line x1="74" y1="172" x2="74" y2="176" />
+      <line x1="164" y1="172" x2="164" y2="176" />
+      <line x1="194" y1="172" x2="194" y2="176" />
+      <line x1="284" y1="172" x2="284" y2="176" />
     </g>
   </svg>
 </VisualRecap>

@@ -189,36 +189,55 @@ Upper limit   = 0x1000 + 16 = 0x1010
 | 4 | 0x1010 | **0x1000** | Reached the upper limit, so it wraps to Wrap_Boundary |
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 320 154" role="img" aria-labelledby="baxi2-wrap-title baxi2-wrap-desc" style={{ width: "100%", maxWidth: 520, height: "auto" }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 500 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>The wrap window of a WRAP4 burst of 4-byte transfers from 0x1004</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 320 154" role="img" aria-labelledby="baxi2-wrap-title baxi2-wrap-desc" className="mx-auto block h-auto w-full">
   <title id="baxi2-wrap-title">The wrap window of a WRAP4 burst of 4-byte transfers from 0x1004</title>
   <desc id="baxi2-wrap-desc">Four word cells from 0x1000 to 0x100C form the 16-byte window. Transfer 1 is at 0x1004, transfer 2 at 0x1008, transfer 3 at 0x100C. The next address, 0x1010, is the upper limit, so transfer 4 wraps back to 0x1000, the wrap boundary.</desc>
   <defs>
-    <marker id="baxi2-wrap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
-    </marker>
+    <linearGradient id="baxi2-wrap-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="baxi2-wrap-amber" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="baxi2-wrap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <marker id="baxi2-wrap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fig-solid fill-tier-current" /></marker>
+    <filter id="baxi2-wrap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="194"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="baxi2-wrap-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="194"><feGaussianBlur stdDeviation="4.5" /></filter>
   </defs>
-  <g fill="currentColor" fontSize="11" textAnchor="middle">
-    <text x="53" y="30">0x1000</text>
-    <text x="123" y="30">0x1004 (start)</text>
-    <text x="193" y="30">0x1008</text>
-    <text x="263" y="30">0x100C</text>
-  </g>
-  <rect x="20" y="38" width="66" height="34" rx="4" className="fill-amber-500/15 stroke-amber-500" strokeWidth="1.5" />
-  <rect x="90" y="38" width="66" height="34" rx="4" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" strokeWidth="1.5" />
-  <rect x="160" y="38" width="66" height="34" rx="4" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" strokeWidth="1.5" />
-  <rect x="230" y="38" width="66" height="34" rx="4" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" strokeWidth="1.5" />
-  <g fill="currentColor" fontSize="12" fontWeight="600" textAnchor="middle">
-    <text x="53" y="60">N = 4</text>
-    <text x="123" y="60">N = 1</text>
-    <text x="193" y="60">N = 2</text>
-    <text x="263" y="60">N = 3</text>
-  </g>
-  <line x1="300" y1="30" x2="300" y2="80" stroke="currentColor" strokeDasharray="4 3" />
-  <text x="306" y="92" fontSize="10" fill="currentColor" textAnchor="end">0x1010</text>
-  <path d="M 263 74 C 263 128, 53 128, 53 76" fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#baxi2-wrap-arrow)" />
-  <text x="160" y="134" fontSize="10" fill="currentColor" textAnchor="middle">0x100C + 4 = 0x1010 = upper limit, so N = 4 uses 0x1000</text>
-  <text x="20" y="150" fontSize="10" fill="currentColor">Wrap_Boundary 0x1000 (amber); window = 4 x 4 = 16 bytes</text>
+  <rect x="14" y="31" width="288" height="62" rx="8" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+  <g className="fig-fx fig-fx-blur" filter="url(#baxi2-wrap-shadow)" aria-hidden="true"><rect x="21.5" y="40" width="63" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="91.5" y="40" width="63" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="161.5" y="40" width="63" height="36" rx="5" className="fig-shadow" stroke="none" /><rect x="231.5" y="40" width="63" height="36" rx="5" className="fig-shadow" stroke="none" /></g>
+  <text x="53" y="24" fontSize="11" textAnchor="middle" fill="currentColor">0x1000</text>
+  <text x="123" y="24" fontSize="11" textAnchor="middle" fill="currentColor">0x1004 (start)</text>
+  <text x="193" y="24" fontSize="11" textAnchor="middle" fill="currentColor">0x1008</text>
+  <text x="263" y="24" fontSize="11" textAnchor="middle" fill="currentColor">0x100C</text>
+  <rect x="20" y="37" width="66" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="20" y="37" width="66" height="36" rx="5" fill="url(#baxi2-wrap-amber)" stroke="none" className="fig-fx" />
+  <rect x="20" y="37" width="66" height="36" rx="5" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+  <rect x="21.3" y="38.3" width="63.4" height="33.4" rx="3.8" fill="none" stroke="url(#baxi2-wrap-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="90" y="37" width="66" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="90" y="37" width="66" height="36" rx="5" fill="url(#baxi2-wrap-quiet)" stroke="none" className="fig-fx" />
+  <rect x="90" y="37" width="66" height="36" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="91.3" y="38.3" width="63.4" height="33.4" rx="3.8" fill="none" stroke="url(#baxi2-wrap-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="160" y="37" width="66" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="160" y="37" width="66" height="36" rx="5" fill="url(#baxi2-wrap-quiet)" stroke="none" className="fig-fx" />
+  <rect x="160" y="37" width="66" height="36" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="161.3" y="38.3" width="63.4" height="33.4" rx="3.8" fill="none" stroke="url(#baxi2-wrap-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="230" y="37" width="66" height="36" rx="5" className="fill-card" stroke="none" />
+  <rect x="230" y="37" width="66" height="36" rx="5" fill="url(#baxi2-wrap-quiet)" stroke="none" className="fig-fx" />
+  <rect x="230" y="37" width="66" height="36" rx="5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="231.3" y="38.3" width="63.4" height="33.4" rx="3.8" fill="none" stroke="url(#baxi2-wrap-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="53" y="60" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">N = 4</text>
+  <text x="123" y="60" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">N = 1</text>
+  <text x="193" y="60" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">N = 2</text>
+  <text x="263" y="60" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">N = 3</text>
+  <line x1="307" y1="20" x2="307" y2="95" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <text x="318" y="109" fontSize="10.5" fill="currentColor" textAnchor="end">0x1010</text>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#baxi2-wrap-glow)" aria-hidden="true"><path d="M 263 75 C 263 122, 53 122, 53 77" fill="none" strokeWidth="5" className="stroke-tier-current" /></g>
+  <path d="M 263 75 C 263 122, 53 122, 53 77" fill="none" className="stroke-tier-current" strokeWidth="2.5" markerEnd="url(#baxi2-wrap-arrow)" data-fig-focus="wrap" />
+  <text x="160" y="134" fontSize="10.5" fontWeight="600" fill="currentColor" textAnchor="middle">0x100C + 4 = 0x1010 = upper limit, so N = 4 uses 0x1000</text>
+  <text x="14" y="150" fontSize="10.5" fill="currentColor">Wrap_Boundary 0x1000 (amber); window = 4 x 4 = 16 bytes</text>
 </svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">The burst never leaves its 16-byte window: it starts at the critical word (0x1004) and wraps to the wrap boundary when the next address would reach the upper limit (IHI0022E §A3.4.1).</figcaption>
 </figure>
 
@@ -294,51 +313,109 @@ For every later transfer, `Lower_Byte_Lane = Address_N mod Data_Bus_Bytes` and `
 The upper lane of an unaligned first transfer stops at the end of its size-aligned block. On a 64-bit (8-byte) bus, a 4-byte transfer at `0x1001` uses lanes 1 to 3, not lanes 1 to 4: lane 4 belongs to the next 4-byte block (0x1004 to 0x1007).
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 290 140" role="img" aria-labelledby="baxi2-lanes-title baxi2-lanes-desc" style={{ width: "100%", maxWidth: 480, height: "auto" }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 480 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Byte lanes of an INCR burst of 4-byte transfers from 0x1003 on a 32-bit bus</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 290 140" role="img" aria-labelledby="baxi2-lanes-title baxi2-lanes-desc" className="mx-auto block h-auto w-full">
   <title id="baxi2-lanes-title">Byte lanes of an INCR burst of 4-byte transfers from 0x1003 on a 32-bit bus</title>
   <desc id="baxi2-lanes-desc">Lanes are drawn with lane 3 on the left and lane 0 on the right. Transfer 1 at 0x1003 uses lane 3 only, carrying byte 0x1003, with WSTRB 4'b1000. Transfer 2 at 0x1004 uses lanes 3 to 0, carrying bytes 0x1007 to 0x1004, with WSTRB 4'b1111. Transfers 3 and 4 at 0x1008 and 0x100C also use all four lanes.</desc>
-  <g fill="currentColor" fontSize="10" textAnchor="middle">
-    <text x="91" y="14">lane 3</text>
-    <text x="125" y="14">lane 2</text>
-    <text x="159" y="14">lane 1</text>
-    <text x="193" y="14">lane 0</text>
-    <text x="250" y="14">WSTRB</text>
-  </g>
-  <g fill="currentColor" fontSize="10">
-    <text x="4" y="36">N=1 0x1003</text>
-    <text x="4" y="64">N=2 0x1004</text>
-    <text x="4" y="92">N=3 0x1008</text>
-    <text x="4" y="120">N=4 0x100C</text>
-  </g>
-  <g strokeWidth="1.2">
-    <rect x="76" y="22" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="110" y="22" width="30" height="22" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 2" />
-    <rect x="144" y="22" width="30" height="22" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 2" />
-    <rect x="178" y="22" width="30" height="22" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 2" />
-    <rect x="76" y="50" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="110" y="50" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="144" y="50" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="178" y="50" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="76" y="78" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="110" y="78" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="144" y="78" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="178" y="78" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="76" y="106" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="110" y="106" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="144" y="106" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="178" y="106" width="30" height="22" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-  </g>
-  <g fill="currentColor" fontSize="10" textAnchor="middle" fontFamily="monospace">
-    <text x="91" y="37">03</text><text x="125" y="37">-</text><text x="159" y="37">-</text><text x="193" y="37">-</text>
-    <text x="91" y="65">07</text><text x="125" y="65">06</text><text x="159" y="65">05</text><text x="193" y="65">04</text>
-    <text x="91" y="93">0B</text><text x="125" y="93">0A</text><text x="159" y="93">09</text><text x="193" y="93">08</text>
-    <text x="91" y="121">0F</text><text x="125" y="121">0E</text><text x="159" y="121">0D</text><text x="193" y="121">0C</text>
-    <text x="250" y="37">4'b1000</text>
-    <text x="250" y="65">4'b1111</text>
-    <text x="250" y="93">4'b1111</text>
-    <text x="250" y="121">4'b1111</text>
-  </g>
+  <defs>
+    <linearGradient id="baxi2-lanes-rest" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="baxi2-lanes-focal" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="baxi2-lanes-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="baxi2-lanes-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="330" height="180"><feGaussianBlur stdDeviation="2" /></filter>
+    <filter id="baxi2-lanes-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="330" height="180"><feGaussianBlur stdDeviation="4" /></filter>
+  </defs>
+  <rect x="70" y="18" width="144" height="116" rx="7" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+  <g className="fig-fx fig-fx-blur" filter="url(#baxi2-lanes-shadow)" aria-hidden="true"><rect x="77" y="26.5" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="77" y="52" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="111" y="52" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="145" y="52" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="179" y="52" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="77" y="80" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="111" y="80" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="145" y="80" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="179" y="80" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="77" y="108" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="111" y="108" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="145" y="108" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /><rect x="179" y="108" width="28" height="22" rx="3" className="fig-shadow" stroke="none" /></g>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#baxi2-lanes-glow)" aria-hidden="true"><rect x="76" y="22" width="30" height="22" rx="3" fill="none" strokeWidth="5" className="stroke-fig-cyan" /></g>
+  <text x="91" y="12" fontSize="10" textAnchor="middle" fill="currentColor">lane 3</text>
+  <text x="125" y="12" fontSize="10" textAnchor="middle" fill="currentColor">lane 2</text>
+  <text x="159" y="12" fontSize="10" textAnchor="middle" fill="currentColor">lane 1</text>
+  <text x="193" y="12" fontSize="10" textAnchor="middle" fill="currentColor">lane 0</text>
+  <text x="250" y="12" fontSize="10" textAnchor="middle" fill="currentColor">WSTRB</text>
+  <text x="4" y="36" fontSize="10" fontWeight="600" fill="currentColor">N=1 0x1003</text>
+  <text x="4" y="64" fontSize="10" fill="currentColor">N=2 0x1004</text>
+  <text x="4" y="92" fontSize="10" fill="currentColor">N=3 0x1008</text>
+  <text x="4" y="120" fontSize="10" fill="currentColor">N=4 0x100C</text>
+  <rect x="76" y="22" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="76" y="22" width="30" height="22" rx="3" fill="url(#baxi2-lanes-focal)" stroke="none" className="fig-fx" />
+  <rect x="76" y="22" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="2.5" data-fig-focus="lane3-first" />
+  <rect x="77.3" y="23.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="110" y="22" width="30" height="22" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2" />
+  <rect x="144" y="22" width="30" height="22" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2" />
+  <rect x="178" y="22" width="30" height="22" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2" />
+  <rect x="76" y="50" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="76" y="50" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="76" y="50" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="77.3" y="51.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="110" y="50" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="110" y="50" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="110" y="50" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="111.3" y="51.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="144" y="50" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="144" y="50" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="144" y="50" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="145.3" y="51.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="178" y="50" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="178" y="50" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="178" y="50" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="179.3" y="51.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="76" y="78" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="76" y="78" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="76" y="78" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="77.3" y="79.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="110" y="78" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="110" y="78" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="110" y="78" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="111.3" y="79.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="144" y="78" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="144" y="78" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="144" y="78" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="145.3" y="79.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="178" y="78" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="178" y="78" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="178" y="78" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="179.3" y="79.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="76" y="106" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="76" y="106" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="76" y="106" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="77.3" y="107.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="110" y="106" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="110" y="106" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="110" y="106" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="111.3" y="107.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="144" y="106" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="144" y="106" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="144" y="106" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="145.3" y="107.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="178" y="106" width="30" height="22" rx="3" className="fill-card" stroke="none" />
+  <rect x="178" y="106" width="30" height="22" rx="3" fill="url(#baxi2-lanes-rest)" stroke="none" className="fig-fx" />
+  <rect x="178" y="106" width="30" height="22" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="179.3" y="107.3" width="27.4" height="19.4" rx="2" fill="none" stroke="url(#baxi2-lanes-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="91" y="37" fontSize="10" fontWeight="700" textAnchor="middle" fontFamily="monospace" fill="currentColor">03</text>
+  <text x="125" y="37" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">-</text>
+  <text x="159" y="37" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">-</text>
+  <text x="193" y="37" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">-</text>
+  <text x="91" y="65" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">07</text>
+  <text x="125" y="65" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">06</text>
+  <text x="159" y="65" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">05</text>
+  <text x="193" y="65" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">04</text>
+  <text x="91" y="93" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">0B</text>
+  <text x="125" y="93" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">0A</text>
+  <text x="159" y="93" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">09</text>
+  <text x="193" y="93" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">08</text>
+  <text x="91" y="121" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">0F</text>
+  <text x="125" y="121" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">0E</text>
+  <text x="159" y="121" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">0D</text>
+  <text x="193" y="121" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">0C</text>
+  <text x="250" y="37" fontSize="10" fontWeight="700" textAnchor="middle" fontFamily="monospace" fill="currentColor">4'b1000</text>
+  <text x="250" y="65" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">4'b1111</text>
+  <text x="250" y="93" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">4'b1111</text>
+  <text x="250" y="121" fontSize="10" textAnchor="middle" fontFamily="monospace" fill="currentColor">4'b1111</text>
 </svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Each cell shows the low byte of the address it carries; a dashed cell carries nothing. Lane 3 is on the left, matching how WSTRB is written (bit 3 first). Compare IHI0022E Figure A3-13.</figcaption>
 </figure>
 
@@ -515,45 +592,71 @@ Using `AxADDR + total bytes` instead overshoots for unaligned starts and fails l
 - WRAP4 of words at `0x0FFC`: addresses `0x0FFC, 0x0FF0, 0x0FF4, 0x0FF8`. **Legal**: the window is 0x0FF0 to 0x0FFF.
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 340 172" role="img" aria-labelledby="baxi2-fence-title baxi2-fence-desc" style={{ width: "100%", maxWidth: 560, height: "auto" }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 500 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Three bursts near the 4KB boundary at 0x1000</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 340 172" role="img" aria-labelledby="baxi2-fence-title baxi2-fence-desc" className="mx-auto block h-auto w-full">
   <title id="baxi2-fence-title">Three bursts near the 4KB boundary at 0x1000</title>
   <desc id="baxi2-fence-desc">An address line from 0x0FE0 to 0x1010 with a fence at 0x1000. Burst 1, INCR of four words from 0x0FF0, covers 0x0FF0 to 0x0FFF and stops at the fence: legal. Burst 2, INCR of four words from 0x0FF4, covers 0x0FF4 to 0x1003 and crosses the fence: illegal. Burst 3, WRAP4 of words from 0x0FFC, covers 0x0FFC first and then wraps to 0x0FF0, 0x0FF4 and 0x0FF8, staying inside 0x0FF0 to 0x0FFF: legal.</desc>
-  <line x1="222" y1="28" x2="222" y2="48" stroke="currentColor" strokeWidth="2" strokeDasharray="6 3" />
-  <line x1="222" y1="68" x2="222" y2="88" stroke="currentColor" strokeWidth="2" strokeDasharray="6 3" />
-  <line x1="222" y1="108" x2="222" y2="154" stroke="currentColor" strokeWidth="2" strokeDasharray="6 3" />
-  <text x="226" y="14" fontSize="10" fill="currentColor">4KB boundary 0x1000</text>
-  <text x="30" y="26" fontSize="10" fill="currentColor">1. INCR 0x0FF0, 4 words: last byte 0x0FFF, legal ✓</text>
-  <rect x="126" y="30" width="96" height="16" rx="2" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-  <text x="30" y="66" fontSize="10" fill="currentColor">2. INCR 0x0FF4, 4 words: last byte 0x1003, crosses ✕</text>
-  <rect x="150" y="70" width="72" height="16" rx="2" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-  <rect x="222" y="70" width="24" height="16" rx="2" className="fill-rose-500/15 stroke-rose-500" strokeDasharray="3 2" />
-  <text x="250" y="82" fontSize="10" fill="currentColor">past the fence</text>
-  <text x="30" y="106" fontSize="10" fill="currentColor">3. WRAP4 0x0FFC: 0x0FFC, 0x0FF0, 0x0FF4, 0x0FF8, legal ✓</text>
-  <g strokeWidth="1">
-    <rect x="126" y="110" width="24" height="16" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="150" y="110" width="24" height="16" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="174" y="110" width="24" height="16" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="198" y="110" width="24" height="16" className="fill-amber-500/15 stroke-amber-500" />
-  </g>
-  <g fill="currentColor" fontSize="10" textAnchor="middle">
-    <text x="138" y="122">2</text>
-    <text x="162" y="122">3</text>
-    <text x="186" y="122">4</text>
-    <text x="210" y="122">1</text>
-  </g>
-  <line x1="30" y1="150" x2="318" y2="150" stroke="currentColor" />
-  <g stroke="currentColor">
-    <line x1="30" y1="146" x2="30" y2="154" />
-    <line x1="126" y1="146" x2="126" y2="154" />
-    <line x1="318" y1="146" x2="318" y2="154" />
-  </g>
-  <g fill="currentColor" fontSize="9" textAnchor="middle">
-    <text x="30" y="166">0x0FE0</text>
-    <text x="126" y="166">0x0FF0</text>
-    <text x="222" y="166">0x1000</text>
-    <text x="312" y="166">0x1010</text>
-  </g>
+  <defs>
+    <linearGradient id="baxi2-fence-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="baxi2-fence-amber" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="baxi2-fence-rose" x1="0" y1="0" x2="0" y2="1" className="text-fig-rose-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="baxi2-fence-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="baxi2-fence-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="212"><feGaussianBlur stdDeviation="2" /></filter>
+    <filter id="baxi2-fence-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="212"><feGaussianBlur stdDeviation="4.5" /></filter>
+  </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#baxi2-fence-shadow)" aria-hidden="true"><rect x="127" y="40" width="94" height="16" rx="2" className="fig-shadow" stroke="none" /><rect x="151" y="82" width="70" height="16" rx="2" className="fig-shadow" stroke="none" /><rect x="223" y="85" width="22" height="16" rx="2" className="fig-shadow" stroke="none" /><rect x="127" y="124" width="94" height="16" rx="2" className="fig-shadow" stroke="none" /></g>
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#baxi2-fence-glow)" aria-hidden="true"><rect x="222" y="80" width="24" height="16" rx="2" fill="none" strokeWidth="5" className="stroke-fig-rose" /></g>
+  <text x="222" y="31" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">4KB boundary 0x1000</text>
+  <text x="8" y="12" fontSize="11" fill="currentColor">1. INCR 0x0FF0, 4 words: last byte 0x0FFF, legal ✓</text>
+  <rect x="126" y="38" width="96" height="16" rx="2" className="fill-card" stroke="none" />
+  <rect x="126" y="38" width="96" height="16" rx="2" fill="url(#baxi2-fence-quiet)" stroke="none" className="fig-fx" />
+  <rect x="126" y="38" width="96" height="16" rx="2" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="127.3" y="39.3" width="93.4" height="13.4" rx="1" fill="none" stroke="url(#baxi2-fence-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="8" y="72" fontSize="11" fill="currentColor">2. INCR 0x0FF4, 4 words: last byte 0x1003, crosses ✕</text>
+  <rect x="150" y="80" width="72" height="16" rx="2" className="fill-card" stroke="none" />
+  <rect x="150" y="80" width="72" height="16" rx="2" fill="url(#baxi2-fence-quiet)" stroke="none" className="fig-fx" />
+  <rect x="150" y="80" width="72" height="16" rx="2" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="151.3" y="81.3" width="69.4" height="13.4" rx="1" fill="none" stroke="url(#baxi2-fence-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="222" y="80" width="24" height="16" rx="2" className="fill-card" stroke="none" />
+  <rect x="222" y="80" width="24" height="16" rx="2" fill="url(#baxi2-fence-rose)" stroke="none" className="fig-fx" />
+  <rect x="222" y="80" width="24" height="16" rx="2" fill="none" className="stroke-fig-rose" strokeWidth="2" strokeDasharray="3 2" data-fig-focus="past-fence" />
+  <rect x="223.3" y="81.3" width="21.4" height="13.4" rx="1" fill="none" stroke="url(#baxi2-fence-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="252" y="92" fontSize="11" fontWeight="600" fill="currentColor">past the fence</text>
+  <text x="8" y="114" fontSize="11" fill="currentColor">3. WRAP4 0x0FFC: 0x0FFC, 0x0FF0, 0x0FF4, 0x0FF8, legal ✓</text>
+  <rect x="126" y="122" width="24" height="16" rx="1.5" className="fill-card" stroke="none" />
+  <rect x="126" y="122" width="24" height="16" rx="1.5" fill="url(#baxi2-fence-quiet)" stroke="none" className="fig-fx" />
+  <rect x="126" y="122" width="24" height="16" rx="1.5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="127.3" y="123.3" width="21.4" height="13.4" rx="1" fill="none" stroke="url(#baxi2-fence-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="150" y="122" width="24" height="16" rx="1.5" className="fill-card" stroke="none" />
+  <rect x="150" y="122" width="24" height="16" rx="1.5" fill="url(#baxi2-fence-quiet)" stroke="none" className="fig-fx" />
+  <rect x="150" y="122" width="24" height="16" rx="1.5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="151.3" y="123.3" width="21.4" height="13.4" rx="1" fill="none" stroke="url(#baxi2-fence-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="174" y="122" width="24" height="16" rx="1.5" className="fill-card" stroke="none" />
+  <rect x="174" y="122" width="24" height="16" rx="1.5" fill="url(#baxi2-fence-quiet)" stroke="none" className="fig-fx" />
+  <rect x="174" y="122" width="24" height="16" rx="1.5" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="175.3" y="123.3" width="21.4" height="13.4" rx="1" fill="none" stroke="url(#baxi2-fence-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="198" y="122" width="24" height="16" rx="1.5" className="fill-card" stroke="none" />
+  <rect x="198" y="122" width="24" height="16" rx="1.5" fill="url(#baxi2-fence-amber)" stroke="none" className="fig-fx" />
+  <rect x="198" y="122" width="24" height="16" rx="1.5" fill="none" className="stroke-fig-amber" strokeWidth="1.5" />
+  <rect x="199.3" y="123.3" width="21.4" height="13.4" rx="1" fill="none" stroke="url(#baxi2-fence-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="138" y="134" fontSize="11" textAnchor="middle" fill="currentColor">2</text>
+  <text x="162" y="134" fontSize="11" textAnchor="middle" fill="currentColor">3</text>
+  <text x="186" y="134" fontSize="11" textAnchor="middle" fill="currentColor">4</text>
+  <text x="210" y="134" fontSize="11" textAnchor="middle" fill="currentColor">1</text>
+  <line x1="30" y1="154" x2="318" y2="154" className="stroke-fig-generic" strokeWidth="1.5" />
+  <line x1="222" y1="38" x2="222" y2="56" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 3" />
+  <line x1="222" y1="79" x2="222" y2="99" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 3" />
+  <line x1="222" y1="121" x2="222" y2="158" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 3" />
+  <path d="M30 150 V158 M126 150 V158 M318 150 V158" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <text x="30" y="170" fontSize="11" textAnchor="middle" fill="currentColor">0x0FE0</text>
+  <text x="126" y="170" fontSize="11" textAnchor="middle" fill="currentColor">0x0FF0</text>
+  <text x="222" y="170" fontSize="11" textAnchor="middle" fill="currentColor">0x1000</text>
+  <text x="312" y="170" fontSize="11" textAnchor="middle" fill="currentColor">0x1010</text>
 </svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Bursts 1 and 3 stay left of the fence; burst 2 carries four bytes past it. The numbers in burst 3 are transfer numbers: it starts at 0x0FFC (amber) and wraps inside its 16-byte window. In the visualizer, the "Ends at 0x0FFF" and "Crosses 4KB" presets replay bursts 1 and 2: load each one and confirm the verdict the figure shows.</figcaption>
 </figure>
 
@@ -623,42 +726,78 @@ When a master such as a **DMA engine** (a block that copies memory without the C
 | B | 0x1000 | 10 | 87 | 0x1056 | `8'b1111_1111` | `8'b0111_1111` |
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 340 132" role="img" aria-labelledby="baxi2-split-title baxi2-split-desc" style={{ width: "100%", maxWidth: 560, height: "auto" }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 500 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Splitting a 100-byte write from 0x0FF3 at the 4KB boundary</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 340 132" role="img" aria-labelledby="baxi2-split-title baxi2-split-desc" className="mx-auto block h-auto w-full">
   <title id="baxi2-split-title">Splitting a 100-byte write from 0x0FF3 at the 4KB boundary</title>
   <desc id="baxi2-split-desc">Thirteen 8-byte transfer slots. Burst A has two transfers before the boundary: the first is partly filled, carrying 0x0FF3 to 0x0FF7, and the second carries 0x0FF8 to 0x0FFF. Then the 4KB boundary at 0x1000. Burst B has eleven transfers from 0x1000; the last is partly filled, carrying 0x1050 to 0x1056.</desc>
-  <text x="4" y="14" fontSize="10" fill="currentColor">A: AWADDR 0x0FF3, AWLEN 1, 13 bytes</text>
-  <text x="4" y="28" fontSize="10" fill="currentColor">B: AWADDR 0x1000, AWLEN 10, 87 bytes</text>
-  <g fill="none" stroke="currentColor" strokeOpacity="0.5">
-    <rect x="10" y="50" width="20" height="24" />
-    <rect x="30" y="50" width="20" height="24" />
-  </g>
-  <rect x="17.5" y="50" width="12.5" height="24" className="fill-amber-500/15 stroke-amber-500" />
-  <rect x="30" y="50" width="20" height="24" className="fill-amber-500/15 stroke-amber-500" />
-  <line x1="56" y1="40" x2="56" y2="84" stroke="currentColor" strokeWidth="2" strokeDasharray="6 3" />
-  <g className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400">
-    <rect x="62" y="50" width="20" height="24" />
-    <rect x="82" y="50" width="20" height="24" />
-    <rect x="102" y="50" width="20" height="24" />
-    <rect x="122" y="50" width="20" height="24" />
-    <rect x="142" y="50" width="20" height="24" />
-    <rect x="162" y="50" width="20" height="24" />
-    <rect x="182" y="50" width="20" height="24" />
-    <rect x="202" y="50" width="20" height="24" />
-    <rect x="222" y="50" width="20" height="24" />
-    <rect x="242" y="50" width="20" height="24" />
-    <rect x="262" y="50" width="17.5" height="24" />
-  </g>
-  <rect x="262" y="50" width="20" height="24" fill="none" stroke="currentColor" strokeOpacity="0.5" />
-  <g fill="currentColor" fontSize="9" textAnchor="middle">
-    <text x="30" y="66">A</text>
-    <text x="172" y="66">B (11 transfers)</text>
-    <text x="56" y="96">0x1000</text>
-    <text x="22" y="96">0x0FF0</text>
-    <text x="272" y="96">0x1050</text>
-  </g>
-  <text x="4" y="114" fontSize="10" fill="currentColor">A transfer 1: WSTRB 8'b1111_1000 (lanes 3-7)</text>
-  <text x="4" y="128" fontSize="10" fill="currentColor">B transfer 11: WSTRB 8'b0111_1111 (lanes 0-6)</text>
+  <defs>
+    <linearGradient id="baxi2-split-amber" x1="0" y1="0" x2="0" y2="1" className="text-fig-amber-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="baxi2-split-cyan" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="baxi2-split-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <filter id="baxi2-split-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="172"><feGaussianBlur stdDeviation="2.4" /></filter>
+  </defs>
+  <text x="4" y="13" fontSize="11" fill="currentColor">A: AWADDR 0x0FF3, AWLEN 1, 13 bytes</text>
+  <text x="4" y="28" fontSize="11" fill="currentColor">B: AWADDR 0x1000, AWLEN 10, 87 bytes</text>
+  <g className="fig-fx fig-fx-blur" filter="url(#baxi2-split-shadow)" aria-hidden="true"><rect x="9" y="60" width="44" height="24" className="fig-shadow" stroke="none" /><rect x="67" y="60" width="251" height="24" className="fig-shadow" stroke="none" /></g>
+  <path d="M8 54 V51 H54 V54 M66 54 V51 H319 V54" fill="none" className="fig-fx stroke-fig-generic" strokeWidth="1" aria-hidden="true" />
+  <rect x="8" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="8" y="57" width="23" height="24" fill="none" className="stroke-fig-generic" strokeWidth="1" />
+  <rect x="16.6" y="57" width="14.4" height="24" className="fill-card" stroke="none" />
+  <rect x="16.6" y="57" width="14.4" height="24" fill="url(#baxi2-split-amber)" stroke="none" className="fig-fx" />
+  <rect x="16.6" y="57" width="14.4" height="24" fill="none" className="stroke-fig-amber" strokeWidth="1.2" />
+  <rect x="31" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="31" y="57" width="23" height="24" fill="url(#baxi2-split-amber)" stroke="none" className="fig-fx" />
+  <rect x="31" y="57" width="23" height="24" fill="none" className="stroke-fig-amber" strokeWidth="1.2" />
+  <rect x="9.2" y="58.2" width="43.6" height="21.6" fill="none" stroke="url(#baxi2-split-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="296" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="66" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="66" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="66" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="89" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="89" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="89" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="112" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="112" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="112" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="135" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="135" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="135" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="158" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="158" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="158" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="181" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="181" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="181" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="204" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="204" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="204" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="227" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="227" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="227" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="250" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="250" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="250" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="273" y="57" width="23" height="24" className="fill-card" stroke="none" />
+  <rect x="273" y="57" width="23" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="273" y="57" width="23" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="296" y="57" width="20.1" height="24" className="fill-card" stroke="none" />
+  <rect x="296" y="57" width="20.1" height="24" fill="url(#baxi2-split-cyan)" stroke="none" className="fig-fx" />
+  <rect x="296" y="57" width="20.1" height="24" fill="none" className="stroke-fig-cyan" strokeWidth="1.2" />
+  <rect x="296" y="57" width="23" height="24" fill="none" className="stroke-fig-generic" strokeWidth="1" />
+  <rect x="67.2" y="58.2" width="250.6" height="21.6" fill="none" stroke="url(#baxi2-split-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="60" y1="36" x2="60" y2="88" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 3" />
+  <text x="31" y="44" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">A</text>
+  <text x="192.5" y="44" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">B (11 transfers)</text>
+  <text x="66" y="100" fontSize="11" fill="currentColor">0x1000</text>
+  <text x="8" y="100" fontSize="11" fill="currentColor">0x0FF0</text>
+  <text x="296" y="100" fontSize="11" fill="currentColor">0x1050</text>
+  <text x="4" y="115" fontSize="11" fill="currentColor">A transfer 1: WSTRB 8'b1111_1000 (lanes 3-7)</text>
+  <text x="4" y="129" fontSize="11" fill="currentColor">B transfer 11: WSTRB 8'b0111_1111 (lanes 0-6)</text>
 </svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Each slot is one 8-byte transfer; a partly filled slot is a transfer whose strobes cover only some lanes. Burst A (amber) stops at the boundary; burst B (cyan) starts on it. Both are legal INCR bursts (IHI0022E §A3.4.1).</figcaption>
 </figure>
 
@@ -687,25 +826,84 @@ assert ((WSTRB & ~lanes) == '0);                          // subset, not equal`}
   mistake="Adding Number_Bytes to an unaligned start (0x1003, 0x1007, 0x100B). After the first transfer the addresses are aligned: 0x1004, 0x1008, 0x100C."
   inTestbench="The driver computes each Address_N and WSTRB with these equations, the monitor rebuilds each transfer's address and lanes the same way, the scoreboard applies only strobed bytes to a byte-addressed memory, and the checker tests WSTRB as a subset and the 4KB rule from the aligned start, for INCR only."
 >
-  <svg viewBox="0 0 220 120" role="img" aria-label="INCR of 4-byte transfers from 0x1003 on a 32-bit bus, lanes drawn 3 2 1 0 from left to right: transfer 1 uses lane 3 only with WSTRB 4'b1000; transfers 2 to 4 use all four lanes with WSTRB 4'b1111." style={{ width: "100%", maxWidth: 280 }}>
-    <g fill="currentColor" fontSize="9" textAnchor="middle">
-      <text x="83" y="10">3</text><text x="113" y="10">2</text><text x="143" y="10">1</text><text x="173" y="10">0</text>
-    </g>
-    <g fill="currentColor" fontSize="10">
-      <text x="4" y="29">0x1003</text><text x="4" y="55">0x1004</text><text x="4" y="81">0x1008</text><text x="4" y="107">0x100C</text>
-    </g>
-    <rect x="70" y="14" width="26" height="20" rx="3" className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400" />
-    <rect x="100" y="14" width="26" height="20" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 2" />
-    <rect x="130" y="14" width="26" height="20" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 2" />
-    <rect x="160" y="14" width="26" height="20" rx="3" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 2" />
-    <g className="fill-cyan-500/15 stroke-cyan-600 dark:stroke-cyan-400">
-      <rect x="70" y="40" width="26" height="20" rx="3" /><rect x="100" y="40" width="26" height="20" rx="3" /><rect x="130" y="40" width="26" height="20" rx="3" /><rect x="160" y="40" width="26" height="20" rx="3" />
-      <rect x="70" y="66" width="26" height="20" rx="3" /><rect x="100" y="66" width="26" height="20" rx="3" /><rect x="130" y="66" width="26" height="20" rx="3" /><rect x="160" y="66" width="26" height="20" rx="3" />
-      <rect x="70" y="92" width="26" height="20" rx="3" /><rect x="100" y="92" width="26" height="20" rx="3" /><rect x="130" y="92" width="26" height="20" rx="3" /><rect x="160" y="92" width="26" height="20" rx="3" />
-    </g>
-    <g fill="currentColor" fontSize="8" fontFamily="monospace">
-      <text x="190" y="28">1000</text><text x="190" y="54">1111</text><text x="190" y="80">1111</text><text x="190" y="106">1111</text>
-    </g>
+  <svg viewBox="0 0 198 122" role="img" aria-label="INCR of 4-byte transfers from 0x1003 on a 32-bit bus, lanes drawn 3 2 1 0 from left to right: transfer 1 uses lane 3 only with WSTRB 4'b1000; transfers 2 to 4 use all four lanes with WSTRB 4'b1111." style={{ width: "100%", maxWidth: 252 }}>
+    <defs>
+      <linearGradient id="baxi2-recap-rest" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="baxi2-recap-focal" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="baxi2-recap-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="baxi2-recap-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="260" height="160"><feGaussianBlur stdDeviation="2" /></filter>
+      <filter id="baxi2-recap-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="260" height="160"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <rect x="43" y="12" width="126" height="106" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <g className="fig-fx fig-fx-blur" filter="url(#baxi2-recap-shadow)" aria-hidden="true"><rect x="49" y="20.5" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="49" y="44" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="79" y="44" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="109" y="44" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="139" y="44" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="49" y="70" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="79" y="70" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="109" y="70" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="139" y="70" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="49" y="96" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="79" y="96" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="109" y="96" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /><rect x="139" y="96" width="24" height="20" rx="3" className="fig-shadow" stroke="none" /></g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#baxi2-recap-glow)" aria-hidden="true"><rect x="48" y="16" width="26" height="20" rx="3" fill="none" strokeWidth="5" className="stroke-fig-cyan" /></g>
+    <text x="61" y="8" fontSize="9.2" textAnchor="middle" fill="currentColor">3</text>
+    <text x="91" y="8" fontSize="9.2" textAnchor="middle" fill="currentColor">2</text>
+    <text x="121" y="8" fontSize="9.2" textAnchor="middle" fill="currentColor">1</text>
+    <text x="151" y="8" fontSize="9.2" textAnchor="middle" fill="currentColor">0</text>
+    <text x="4" y="31" fontSize="10" fontWeight="600" fill="currentColor">0x1003</text>
+    <text x="4" y="57" fontSize="10" fill="currentColor">0x1004</text>
+    <text x="4" y="83" fontSize="10" fill="currentColor">0x1008</text>
+    <text x="4" y="109" fontSize="10" fill="currentColor">0x100C</text>
+    <rect x="48" y="16" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="48" y="16" width="26" height="20" rx="3" fill="url(#baxi2-recap-focal)" stroke="none" className="fig-fx" />
+    <rect x="48" y="16" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="2.5" data-fig-focus="lane3-first" />
+    <rect x="49.3" y="17.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="78" y="16" width="26" height="20" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2" />
+    <rect x="108" y="16" width="26" height="20" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2" />
+    <rect x="138" y="16" width="26" height="20" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2" />
+    <rect x="48" y="42" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="48" y="42" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="48" y="42" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="49.3" y="43.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="78" y="42" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="78" y="42" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="78" y="42" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="79.3" y="43.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="108" y="42" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="108" y="42" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="108" y="42" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="109.3" y="43.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="138" y="42" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="138" y="42" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="138" y="42" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="139.3" y="43.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="48" y="68" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="48" y="68" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="48" y="68" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="49.3" y="69.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="78" y="68" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="78" y="68" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="78" y="68" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="79.3" y="69.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="108" y="68" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="108" y="68" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="108" y="68" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="109.3" y="69.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="138" y="68" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="138" y="68" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="138" y="68" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="139.3" y="69.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="48" y="94" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="48" y="94" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="48" y="94" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="49.3" y="95.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="78" y="94" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="78" y="94" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="78" y="94" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="79.3" y="95.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="108" y="94" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="108" y="94" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="108" y="94" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="109.3" y="95.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="138" y="94" width="26" height="20" rx="3" className="fill-card" stroke="none" />
+    <rect x="138" y="94" width="26" height="20" rx="3" fill="url(#baxi2-recap-rest)" stroke="none" className="fig-fx" />
+    <rect x="138" y="94" width="26" height="20" rx="3" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+    <rect x="139.3" y="95.3" width="23.4" height="17.4" rx="2" fill="none" stroke="url(#baxi2-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="174" y="30" fontSize="9" fontWeight="700" fontFamily="monospace" fill="currentColor">1000</text>
+    <text x="174" y="56" fontSize="9" fontFamily="monospace" fill="currentColor">1111</text>
+    <text x="174" y="82" fontSize="9" fontFamily="monospace" fill="currentColor">1111</text>
+    <text x="174" y="108" fontSize="9" fontFamily="monospace" fill="currentColor">1111</text>
   </svg>
 </VisualRecap>
 

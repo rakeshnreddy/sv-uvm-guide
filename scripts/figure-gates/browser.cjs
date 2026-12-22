@@ -102,6 +102,12 @@ function inventory() {
           ),
         ),
     }));
+    // A drawing whose every svg is aria-hidden announces no drawing: its
+    // words are the figure's HTML text, read whole for the G1 freshness check.
+    const htmlText =
+      drawing && !slot && !diagram && !compositions.length && e.matches("figure")
+        ? e.textContent
+        : null;
     const unstyled = compositions.filter(
       (svg) => !(svg.matches(tokens) || svg.querySelector(tokens)),
     ).length;
@@ -132,6 +138,7 @@ function inventory() {
       hasStage,
       hasTokens,
       drawingWords,
+      htmlText,
       unstyled,
       titleStrip,
       recap: !!recap,
@@ -157,15 +164,21 @@ function reconcile(source, dom) {
       });
       continue;
     }
-    const { paint, drawingWords, ...el } = dom[pos++];
+    const { paint, drawingWords, htmlText, ...el } = dom[pos++];
     // The source lists each text node; the page reads one textContent per
     // <text>, which joins its <tspan>s with no space ("▼" + "0" is "▼0").
     // Compare the characters without whitespace, so only the split differs.
     // G2 still compares the words and their spacing exactly.
     const sameWords = (a, b) =>
       a.join("").replace(/\s+/g, "") === b.join("").replace(/\s+/g, "");
-    const stale =
-      item.kind === "drawing" &&
+    // A figure whose svgs are all aria-hidden (no announced drawing in the
+    // source either) is fresh when the page shows no announced drawing and
+    // its text is the source's words in the same order.
+    const htmlFigure = item.kind === "drawing" && !item.words.versions.length && item.words.html;
+    const stale = htmlFigure
+      ? drawingWords.length > 0 || htmlText == null ||
+        htmlText.replace(/\s+/g, "") !== item.words.html.words.join("").replace(/\s+/g, "")
+      : item.kind === "drawing" &&
       (!drawingWords.length ||
         drawingWords.some(
           (d) =>
@@ -211,6 +224,36 @@ function reconcile(source, dom) {
       reason: "Rendered visual absent from source inventory",
     });
   return rows;
+}
+// In the page: the rendered size of every text with a letter or digit in the
+// recap pictures of the given rows that are not marked
+// data-recap-picture="wide" (a wide picture gets a 320 px cell instead).
+function recapTextSizes(items) {
+  const out = [];
+  for (const { index, domIndex } of items) {
+    const e = document.querySelector(`[data-gate-item="${domIndex}"]`);
+    if (!e) continue;
+    const svgs = e.matches("svg") ? [e] : [...e.querySelectorAll("svg")];
+    for (const svg of svgs) {
+      if (svg.closest("[data-recap-picture=wide]") || svg.parentElement?.closest("svg")) continue;
+      const box = svg.getBoundingClientRect();
+      if (!(box.width > 0)) continue;
+      for (const t of svg.querySelectorAll("text")) {
+        const label = t.textContent.trim();
+        if (!/[\p{L}\p{N}]/u.test(label) || t.closest("defs,title,desc,[hidden],.sr-only")) continue;
+        const r = t.getBoundingClientRect();
+        if (!(r.width > 0 && r.height > 0)) continue;
+        const m = t.getScreenCTM();
+        out.push({
+          index,
+          label,
+          width: Math.round(box.width * 10) / 10,
+          size: parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.c, m.d) : 1),
+        });
+      }
+    }
+  }
+  return out;
 }
 async function scrollLesson(page) {
   return page.evaluate(async () => {
@@ -529,6 +572,12 @@ async function scenario(browser, opts, width, theme) {
       })),
     );
     const active = selectRows(rows);
+    // G6 at 1280: the text of each recap picture that is not marked wide,
+    // in the cell the card gives it at this width.
+    const recapTexts = width === 1280
+      ? await page.evaluate(recapTextSizes, active.flatMap((row, index) =>
+        row.recap && row.domIndex != null && !row.controlOnly ? [{ index, domIndex: row.domIndex }] : []))
+      : [];
     for (const [index, row] of rows.entries())
       if (selected(index) && row.domIndex != null) {
         const kitPaint = await page
@@ -574,6 +623,7 @@ async function scenario(browser, opts, width, theme) {
       defaultWords,
       revealedWords,
       pixels,
+      recapTexts,
       audits,
       initialAudits,
       initialFocus,
@@ -607,4 +657,4 @@ async function inspectBrowser(opts) {
     await browser.close();
   }
 }
-module.exports = { inspectBrowser, interactiveWords, openDetailsForEmptyEmbeds, reconcile };
+module.exports = { inspectBrowser, interactiveWords, inventory, openDetailsForEmptyEmbeds, recapTextSizes, reconcile };

@@ -17,7 +17,7 @@ const {
   changedLineMap,
 } = require("./figure-gates/source.cjs");
 const { inspectBrowser } = require("./figure-gates/browser.cjs");
-const { allWidths, auditGates, auditResults, requireServer, selectVisuals } =
+const { allWidths, auditGates, auditResults, recapText, requireServer, selectVisuals } =
   require("./figure-gates/audit.cjs");
 const { git, files, repoAt, run } = require("./figure-gates/repository.cjs");
 const { knownLine, matchException, oldLooks, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline } = require("./figure-gates/released.cjs");
@@ -732,6 +732,15 @@ async function main() {
       );
     }
     Object.assign(G, samples(matrix.filter(view => [1440, 390].includes(view.width)), acknowledge, kitNotes, !!v.only));
+    // G6 also holds recap pictures not marked wide to 11 px in their cell at 1280.
+    const recap = recapText(matrix, acknowledge);
+    if (recap.measured)
+      G.G6 = result(
+        G.G6.status === "PASS" && !recap.small.length,
+        `${G.G6.summary}; recap pictures at 1280: ${recap.measured} texts (min ${recap.min.toFixed(2)} px), ${recap.small.length} under 11 px` +
+          (recap.small.length ? ` (${[...new Set(recap.small.map((e) => `${e.figure}@${e.line}`))].join(", ")})` : ""),
+        [...G.G6.details, ...recap.small],
+      );
     Object.assign(G, auditResults(matrix, designBase, fs.existsSync(reportText) ? fs.readFileSync(reportText, "utf8") : "", kitNotes,
       { released, skipPixels: f1aReference, decisions }));
     for (const view of matrix) {

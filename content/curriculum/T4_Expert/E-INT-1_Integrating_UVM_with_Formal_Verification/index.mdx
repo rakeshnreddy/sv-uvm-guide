@@ -601,34 +601,53 @@ bind fifo fifo_props #(.DEPTH(DEPTH)) u_fifo_props (.*);`}
   mistake="Trusting a quick green proof without reading the covers. With a_never_fill added, p_full_is_correct proves only vacuously and c_reach_depth is unreachable, while the late-flag bug is still in the RTL."
   inTestbench="The same bind line feeds the formal run and the simulation compile; a counterexample accepted as a design bug returns as a replay sequence such as cex_replay_seq in the regression."
 >
-  <svg viewBox="0 0 340 220" role="img" aria-label="fifo_props is bound once and read by two engines. The formal tool analyses every allowed trace: each assertion is proven, bounded to N, or gets a counterexample at edge k, and each cover is covered or unreachable. Simulation checks only the traces the test runs: assertions pass or fail, assumptions are checked and reported like assertions, and covers count hits. A counterexample returns to simulation as a replay test, and simulation checks every assumption." style={{ width: "100%", maxWidth: 360 }}>
+  <svg viewBox="0 0 340 248" role="img" aria-label="fifo_props is bound once and read by two engines. The formal tool analyses every allowed trace: each assertion is proven, bounded to N, or gets a counterexample at edge k, and each cover is covered or unreachable. Simulation checks only the traces the test runs: assertions pass or fail, assumptions are checked and reported like assertions, and covers count hits. A counterexample returns to simulation as a replay test, and simulation checks every assumption." data-recap-picture="wide" style={{ display: "block", width: "100%", maxWidth: 360, marginLeft: "clamp(0px, (100% - 440px) * 9999, (100% - 360px) / 2)" }}>
     <defs>
       <marker id="eint1-recap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 Z" fill="currentColor" />
       </marker>
+      <linearGradient id="eint1-recap-lib" x2="0" y2="1" className="text-fig-amber-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="eint1-recap-glass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="eint1-recap-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="eint1-recap-shadow" filterUnits="userSpaceOnUse" x="-10" y="-10" width="360" height="268"><feGaussianBlur stdDeviation="2.4" /></filter>
+      <filter id="eint1-recap-glow" filterUnits="userSpaceOnUse" x="56" y="-14" width="228" height="74"><feGaussianBlur stdDeviation="4" /></filter>
     </defs>
-    <rect x="85" y="6" width="170" height="28" rx="14" fill="rgba(245,158,11,0.12)" stroke="rgb(245,158,11)" />
-    <text x="170" y="24" fontSize="11" textAnchor="middle" fill="currentColor">fifo_props, bound once</text>
-    <line x1="130" y1="34" x2="86" y2="62" stroke="currentColor" strokeOpacity="0.6" />
-    <line x1="210" y1="34" x2="254" y2="62" stroke="currentColor" strokeOpacity="0.6" />
-    <rect x="6" y="62" width="160" height="96" rx="6" fill="rgba(6,182,212,0.10)" stroke="rgb(6,182,212)" />
-    <text x="14" y="79" fontSize="11" fontWeight="bold" fill="currentColor">Formal tool</text>
-    <text x="14" y="94" fontSize="10" fill="currentColor" opacity="0.85">every allowed trace</text>
-    <text x="14" y="111" fontSize="10" fill="currentColor">assert: proven, bounded</text>
-    <text x="14" y="124" fontSize="10" fill="currentColor">to N, or CEX at edge k</text>
-    <text x="14" y="140" fontSize="10" fill="currentColor">cover: covered or</text>
-    <text x="14" y="153" fontSize="10" fill="currentColor">unreachable</text>
-    <rect x="174" y="62" width="160" height="96" rx="6" fill="rgba(99,102,241,0.10)" stroke="rgb(99,102,241)" />
-    <text x="182" y="79" fontSize="11" fontWeight="bold" fill="currentColor">Simulation</text>
-    <text x="182" y="94" fontSize="10" fill="currentColor" opacity="0.85">only the traces run</text>
-    <text x="182" y="111" fontSize="10" fill="currentColor">assert: pass or fail</text>
-    <text x="182" y="124" fontSize="10" fill="currentColor">assume: checked and</text>
-    <text x="182" y="137" fontSize="10" fill="currentColor">reported like assert</text>
-    <text x="182" y="153" fontSize="10" fill="currentColor">cover: hit counts</text>
-    <path d="M86,158 L86,176 L254,176 L254,162" fill="none" stroke="currentColor" strokeOpacity="0.7" markerEnd="url(#eint1-recap-arrow)" />
-    <text x="170" y="191" fontSize="10" textAnchor="middle" fill="currentColor">CEX becomes a replay test</text>
-    <path d="M270,158 L270,200 L70,200 L70,162" fill="none" stroke="currentColor" strokeOpacity="0.7" strokeDasharray="4 3" markerEnd="url(#eint1-recap-arrow)" />
-    <text x="170" y="214" fontSize="10" textAnchor="middle" fill="currentColor">simulation checks every assumption</text>
+    <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#eint1-recap-shadow)" aria-hidden="true">
+      <rect x="5" y="65" width="160" height="114" rx="8" />
+      <rect x="175" y="65" width="160" height="114" rx="8" />
+      <rect x="82" y="13" width="176" height="30" rx="15" />
+    </g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#eint1-recap-glow)" aria-hidden="true">
+      <rect x="80" y="6" width="180" height="30" rx="15" className="fill-fig-amber" fillOpacity="0.7" />
+    </g>
+    <rect x="80" y="6" width="180" height="30" rx="15" className="fill-card" />
+    <rect data-fig-focus="fifo-props" x="80" y="6" width="180" height="30" rx="15" fill="url(#eint1-recap-lib)" className="stroke-fig-amber" strokeWidth="2.5" />
+    <rect x="82.5" y="8.5" width="175" height="25" rx="12.5" fill="none" stroke="url(#eint1-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="170" y="25.5" fontSize="12.5" fontWeight="600" textAnchor="middle" fill="currentColor">fifo_props, bound once</text>
+    <line x1="128" y1="36" x2="86" y2="62" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="212" y1="36" x2="254" y2="62" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="4" y="62" width="162" height="114" rx="8" className="fill-card" />
+    <rect x="4" y="62" width="162" height="114" rx="8" fill="url(#eint1-recap-glass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="5.3" y="63.3" width="159.4" height="111.4" rx="6.7" fill="none" stroke="url(#eint1-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="12" y="80" fontSize="12.5" fontWeight="bold" fill="currentColor">Formal tool</text>
+    <text x="12" y="96" fontSize="12" fill="currentColor" fillOpacity="0.8">every allowed trace</text>
+    <text x="12" y="115" fontSize="12" fill="currentColor">assert: proven, bounded</text>
+    <text x="12" y="130" fontSize="12" fill="currentColor">to N, or CEX at edge k</text>
+    <text x="12" y="149" fontSize="12" fill="currentColor">cover: covered or</text>
+    <text x="12" y="164" fontSize="12" fill="currentColor">unreachable</text>
+    <rect x="174" y="62" width="162" height="114" rx="8" className="fill-card" />
+    <rect x="174" y="62" width="162" height="114" rx="8" fill="url(#eint1-recap-glass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="175.3" y="63.3" width="159.4" height="111.4" rx="6.7" fill="none" stroke="url(#eint1-recap-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="182" y="80" fontSize="12.5" fontWeight="bold" fill="currentColor">Simulation</text>
+    <text x="182" y="96" fontSize="12" fill="currentColor" fillOpacity="0.8">only the traces run</text>
+    <text x="182" y="115" fontSize="12" fill="currentColor">assert: pass or fail</text>
+    <text x="182" y="133" fontSize="12" fill="currentColor">assume: checked and</text>
+    <text x="182" y="148" fontSize="12" fill="currentColor">reported like assert</text>
+    <text x="182" y="166" fontSize="12" fill="currentColor">cover: hit counts</text>
+    <path d="M86,176 L86,194 L254,194 L254,180" fill="none" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.5" markerEnd="url(#eint1-recap-arrow)" />
+    <text x="170" y="211" fontSize="12" textAnchor="middle" fill="currentColor">CEX becomes a replay test</text>
+    <path d="M270,176 L270,222 L70,222 L70,180" fill="none" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#eint1-recap-arrow)" />
+    <text x="170" y="240" fontSize="12" textAnchor="middle" fill="currentColor">simulation checks every assumption</text>
   </svg>
 </VisualRecap>
 

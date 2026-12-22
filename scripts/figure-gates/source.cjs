@@ -358,13 +358,24 @@ function pictureHiding(n) {
 // document order; and every element holding words that something hides,
 // with what hides it. div and span wrappers, layout classes and layout style
 // are not compared.
+//
+// Inside an svg that is aria-hidden (a decorative picture beside the words,
+// as in a figure whose every svg is aria-hidden) only the words and what
+// hides them are compared: its element names, gradient ids and other
+// attributes are paint that assistive technology never reads.
 function pictureWords(node) {
   const words = [];
   const attributes = [];
   const elements = [];
   const hidden = [];
+  const decorative = new Set();
   walk(node, (n) => {
-    if (n.name && !neutralElements.has(n.name)) elements.push(n.name);
+    const ariaHidden = (n.attributes || []).find((a) => a.name === "aria-hidden");
+    if (n.name === "svg" && n !== node && ariaHidden &&
+      [null, undefined, "true", "{true}"].includes(attributeValue(ariaHidden)))
+      for (const c of descendants(n, (c) => c !== n)) decorative.add(c);
+    const paint = decorative.has(n);
+    if (n.name && !neutralElements.has(n.name) && !paint) elements.push(n.name);
     // An element holds words when it has text or a named descendant (an img
     // alt, an aria-label, a title); hiding a decorative element is paint.
     const named = descendants(n, (c) =>
@@ -381,7 +392,7 @@ function pictureWords(node) {
       words.push(...n.value.split(/\s+/).filter(Boolean));
     else if (/^mdx(?:Text|Flow)Expression$/.test(n.type))
       words.push(...strings(n).flatMap((s) => s.split(/\s+/)).filter(Boolean));
-    for (const a of n.attributes || []) {
+    for (const a of paint ? [] : n.attributes || []) {
       if (!pictureAttribute(a.name)) continue;
       // A decorative element with no words of its own may be hidden from
       // assistive technology without changing what the figure says.
@@ -450,28 +461,91 @@ function handWords(node) {
   );
   const loose = [];
   const wrapperAttributes = [];
-  function outside(n) {
-    if (
-      drawings.includes(n) ||
-      n.name === "figcaption" ||
-      hasClass(n, "fig-titlebar")
-    )
+  // A strip whose words are not a <title> of the figure's drawings is a
+  // visible heading made into a strip: its words are read where it stands.
+  const titleTexts = drawings.flatMap((svg) =>
+    descendants(svg, (n) => n.name === "title").map((n) => strings(n).join("")),
+  );
+  // Every element outside the drawings and the caption that holds words, in
+  // reading order: its name, id, words, where its words start among the
+  // words read so far, how many drawings come before it, whether it or a
+  // wrapper hides it, and whether it is a strip. compareWords accepts a strip
+  // made from a heading when the base holds that heading here.
+  const holders = [];
+  const headingStrips = [];
+  const looseWithStrips = [];
+  let drawn = 0;
+  // How a holder's words are read: for the holder and each element inside it
+  // that holds words or a name (an alt, aria-label, title), its name when it
+  // gives words a role, its word-bearing attributes (aria-hidden included,
+  // even on the strip itself) and what hides it. A wordless child, such as
+  // the hand-made strip's indicator span, is paint and is not read. A heading
+  // made into a strip must be read exactly as the base heading was.
+  const named = ["alt", "aria-label", "aria-labelledby", "aria-describedby", "title"];
+  const reading = (holder) => {
+    const out = [];
+    walk(holder, (c) => {
+      if (!c.name) return;
+      if (c !== holder && !strings(c).length && !named.some((k) => attr(c, k) != null)) return;
+      out.push([
+        neutralElements.has(c.name) ? null : c.name,
+        (c.attributes || [])
+          .filter((a) => pictureAttribute(a.name) && !(c === holder && a.name === "id"))
+          .map((a) => [a.name, attributeValue(a) ?? null]),
+        pictureHiding(c),
+      ]);
+    });
+    return out;
+  };
+  function outside(n, hidden = false) {
+    if (drawings.includes(n)) {
+      drawn++;
       return;
-    if (n.type === "text" || /^mdx(?:Text|Flow)Expression$/.test(n.type))
+    }
+    if (n.name === "figcaption") return;
+    const hides = hidden || (!!n.name && pictureHiding(n).length > 0);
+    const strip = hasClass(n, "fig-titlebar");
+    if (n.name && n !== node && strings(n).length) {
+      const entry = {
+        tag: n.name,
+        id: attr(n, "id") || null,
+        words: strings(n),
+        at: looseWithStrips.length,
+        after: drawn,
+        hidden: hides,
+        strip,
+        reading: reading(n),
+      };
+      holders.push(entry);
+      if (strip && !titleTexts.includes(entry.words.join(""))) {
+        headingStrips.push(entry);
+        looseWithStrips.push(...entry.words);
+      }
+    }
+    if (strip) return;
+    if (n.type === "text" || /^mdx(?:Text|Flow)Expression$/.test(n.type)) {
       loose.push(...strings(n));
+      looseWithStrips.push(...strings(n));
+    }
     if (
       n.attributes &&
       !(n.name === "svg" && attr(n, "aria-hidden") === "true")
     ) {
       wrapperAttributes.push(...accessible({ ...n, children: [] }));
     }
-    (n.children || []).forEach(outside);
+    (n.children || []).forEach((c) => outside(c, hides));
   }
   outside(node);
   return {
     captions,
     strips,
+    holders,
+    headingStrips,
     wrapperAttributes,
+    // A figure whose every svg is aria-hidden has no announced drawing: its
+    // words are HTML text beside decorative pictures, compared as an HTML
+    // picture's are (in reading order) by compareWords.
+    html: drawings.length ? null : pictureWords(node),
     versions: drawings.map((svg, i) => {
       const titles = descendants(svg, (n) => n.name === "title").map(strings);
       const descriptions = descendants(svg, (n) => n.name === "desc").map(
@@ -500,6 +574,7 @@ function handWords(node) {
         group: group[i],
         kind: kinds[i],
         words: [...words, ...loose],
+        wordsWithStrips: [...words, ...looseWithStrips],
         titles,
         descriptions,
         aria: accessible(svg, i ? "-s" : ""),
@@ -669,27 +744,76 @@ function compareWords(base, current, accept = () => false) {
       !same(a.wrapperAttributes, b.wrapperAttributes)
     )
       failures.push(item.name + ": caption or wrapper aria changed");
+    // A title strip is the drawing's <title> shown above it, or a visible
+    // heading of the base figure that now carries fig-titlebar: the base held
+    // an element of the same name and id, not hidden (it may already be a
+    // strip made from a heading), with the same words, at the same place in
+    // reading order, read the same way (no role, name, title, aria-hidden or
+    // hiding of it or of a child holding its words added or changed). The
+    // figure's words are then compared with the strip's words read in that
+    // place, so a strip that repeats words already shown still fails.
+    const fromHeading = (s) =>
+      !s.hidden &&
+      (b.holders || []).some(
+        (h) =>
+          !h.hidden &&
+          h.tag === s.tag &&
+          h.id === s.id &&
+          h.at === s.at &&
+          h.after === s.after &&
+          same(h.words, s.words) &&
+          same(h.reading, s.reading),
+      );
+    const headings = (a.headingStrips || []).filter(
+      (s) =>
+        !b.versions.some((w) => w.titles.flat().includes(s.words.join(""))) &&
+        fromHeading(s),
+    );
+    const html = !a.versions.length && !b.versions.length && a.html && b.html;
     if (
-      !a.versions.length ||
+      (!a.versions.length && !html) ||
       a.strips.length > 1 ||
-      a.strips.some((s) => !b.versions.some((w) => w.titles.flat().includes(s)))
+      a.strips.some(
+        (s) =>
+          !b.versions.some((w) => w.titles.flat().includes(s)) &&
+          !headings.some((h) => h.words.join("") === s),
+      )
     )
       failures.push(item.name + ": missing drawing or incorrect title strip");
+    // A figure whose svgs are all aria-hidden, at base and now: its words,
+    // word-bearing attributes, role-giving elements and hidden word-holders
+    // in reading order, as for an HTML picture.
+    if (html)
+      for (const key of ["words", "attributes", "elements", "hidden"]) {
+        const x = b.html[key],
+          y = a.html[key];
+        if (same(x, y)) continue;
+        let k = 0;
+        while (k < Math.max(x.length, y.length) && same(x[k], y[k])) k++;
+        failures.push(
+          `${item.name} picture: ${key}[${k}] differs (${JSON.stringify(x[k])} → ${JSON.stringify(y[k])})`,
+        );
+      }
     a.versions.forEach((v, j) => {
       const want = counterpart(v);
-      for (const key of ["words", "titles", "descriptions", "aria"])
-        if (!same(v[key], want?.[key])) {
-          const index = v[key].findIndex(
-            (value, k) => !same(value, want?.[key]?.[k]),
+      for (const key of ["words", "titles", "descriptions", "aria"]) {
+        // Words are read with any heading strip in its place, on both sides.
+        const read = (w) => (key === "words" && w?.wordsWithStrips) || w?.[key];
+        const mine = read(v), theirs = read(want);
+        if (!same(mine, theirs)) {
+          let index = mine.findIndex(
+            (value, k) => !same(value, theirs?.[k]),
           );
+          if (index < 0) index = mine.length;
           const joined = (list) => (list || []).flat().join("");
-          if (joined(v[key]) === joined(want?.[key]) &&
-            accept(item.name, `composition ${j + 1}: ${key}[${index}]`, v[key][index]))
+          if (joined(mine) === joined(theirs) &&
+            accept(item.name, `composition ${j + 1}: ${key}[${index}]`, mine[index]))
             continue;
           failures.push(
-            `${item.name} composition ${j + 1}: ${key}[${index < 0 ? v[key].length : index}] differs (${JSON.stringify(want?.[key]?.[index])} → ${JSON.stringify(v[key][index])})`,
+            `${item.name} composition ${j + 1}: ${key}[${index}] differs (${JSON.stringify(theirs?.[index])} → ${JSON.stringify(mine[index])})`,
           );
         }
+      }
       if (v.badRefs.length)
         failures.push(
           item.name + ": dangling aria reference " + v.badRefs.join(", "),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { interactiveWords, openDetailsForEmptyEmbeds, reconcile } from "../../scripts/figure-gates/browser.cjs";
+import { interactiveWords, openDetailsForEmptyEmbeds, recapTextSizes, reconcile } from "../../scripts/figure-gates/browser.cjs";
+import { recapText } from "../../scripts/figure-gates/audit.cjs";
 import { collectRegions, markContrast, splitStrikes, struckTexts, textContrast, thinStrike, visibleRect } from "../../scripts/figure-gates/pixels.cjs";
 import {
   addedPaints,
@@ -1075,5 +1076,182 @@ describe("figure gate G2: more hiding on HTML pictures (batch 10 last items)", (
       expect(compareWords(base, await inspectSource(table.replace("<td>one</td>", cell))), cell).toEqual([]);
     for (const cell of ["<td hidden={true}>one</td>", "<td inert={true}>one</td>"])
       expect(compareWords(base, await inspectSource(table.replace("<td>one</td>", cell))), cell).not.toEqual([]);
+  });
+});
+
+describe("figure gate G2 and G1 on a figure whose svgs are all aria-hidden (batch 11 closing)", () => {
+  // The shape of F2D figure@2749: a visible heading, then tiles of words, each
+  // beside a decorative svg that is aria-hidden.
+  const tile = (svg: string, words: string) =>
+    `<div className="flex gap-3"><svg viewBox="0 0 72 44" aria-hidden="true">${svg}</svg><div><strong>${words}</strong> <span>are traps.</span></div></div>`;
+  const recall = (heading: string, tiles: string, wrap = (s: string) => s) =>
+    `Intro.\n\n<figure className="my-6" aria-labelledby="recall-title">\n${wrap(`  ${heading}\n  <div className="grid">${tiles}</div>`)}\n</figure>\n\nOutro.\n`;
+  const heading = '<div id="recall-title" className="mb-2 text-sm font-semibold">Traps at a glance</div>';
+  const tiles = tile('<text x="36" y="15">int x = 0</text><line x1="8" y1="12" x2="64" y2="12" />', "Static locals") +
+    tile('<text x="36" y="15">+VECTORS=</text>', "Plusargs");
+  const plain = recall(heading, tiles);
+  const redrawn = recall(
+    '<div id="recall-title" className="fig-titlebar">Traps at a glance</div>',
+    tiles
+      .replace(/<svg viewBox="0 0 72 44" aria-hidden="true">/g, '<svg viewBox="0 0 72 44" width="90" aria-hidden="true"><defs><linearGradient id="g1" className="fig-grad-rest"><stop offset="0" className="fig-stop-top" /></linearGradient></defs><rect x="2" y="2" width="68" height="40" fill="url(#g1)" />')
+      .replace(/className="flex gap-3"/g, 'className="flex gap-3 rounded-lg bg-card/70"'),
+    (s) => `<div className="glass-liquid fig-panel">\n${s.replace('<div className="grid">', '<div className="fig-stage"><div className="grid">').replace(/<\/div>$/, "</div></div>")}\n</div>`,
+  );
+
+  it("passes the base against itself (it failed with 'missing drawing or incorrect title strip')", async () => {
+    const base = await inspectSource(plain);
+    expect(base.visuals[0].kind).toBe("drawing");
+    expect(base.visuals[0].words.versions).toEqual([]);
+    expect(compareWords(base, base)).toEqual([]);
+  });
+
+  it("passes the redrawn figure: new paint inside the hidden svgs, the heading now a fig-titlebar strip", async () => {
+    expect(compareWords(await inspectSource(plain), await inspectSource(redrawn))).toEqual([]);
+  });
+
+  it("fails one changed word, two words swapped, a word added inside a hidden svg, and a changed heading", async () => {
+    const base = await inspectSource(plain);
+    for (const changed of [
+      redrawn.replace("Static locals", "Static local"),
+      redrawn.replace("Static locals", "locals Static"),
+      redrawn.replace(">int x = 0<", ">int x = 1<"),
+      redrawn.replace('<rect x="2" y="2"', '<text x="4" y="40">new</text><rect x="2" y="2"'),
+      redrawn.replace(">Traps at a glance<", ">Traps at a look<"),
+      redrawn.replace('aria-labelledby="recall-title"', 'aria-label="Traps"'),
+    ])
+      expect(compareWords(base, await inspectSource(changed)), changed).not.toEqual([]);
+  });
+
+  it("fails when a drawing that was announced at base is now hidden", async () => {
+    const announced = plain.replace('<svg viewBox="0 0 72 44" aria-hidden="true">', '<svg viewBox="0 0 72 44" role="img" aria-label="x">');
+    expect(compareWords(await inspectSource(announced), await inspectSource(plain))).not.toEqual([]);
+  });
+
+  const row = (htmlText: string | null, drawingWords: unknown[] = []) => [{
+    key: "drawing", name: "Recall", panel: true, hasStage: true, hasTokens: true, unstyled: 0,
+    titleStrip: true, recap: false, controlOnly: false, paint: "", drawingWords, htmlText,
+  }];
+  it("G1 reads it as the new look when the page shows the source's words in order, and as old when they differ", async () => {
+    const [source] = (await inspectSource(redrawn)).visuals;
+    const text = "Traps at a glance int x = 0 Static locals are traps. +VECTORS= Plusargs are traps.";
+    expect(reconcile([source], row(text))[0]).toMatchObject({ stale: false, look: "new look" });
+    for (const [changed, words] of [
+      [text.replace("Static locals", "Static local"), []],
+      [text.replace("Static locals", "locals Static"), []],
+      [null, []],
+      [text, [{ titles: [], descriptions: [], words: ["int x = 0"] }]],
+    ] as const)
+      expect(reconcile([source], row(changed, [...words]))[0]).toMatchObject({ stale: true, look: "old" });
+  });
+});
+
+describe("figure gate G2 on a title strip made from a visible heading (batch 11 closing)", () => {
+  // The shape of E-PERF-1 figure@59 at base: a plain <p> heading above an
+  // announced svg with an aria-label and no <title>.
+  const svg = '<svg viewBox="0 0 340 40" role="img" aria-label="Three clocks"><text x="0" y="20">wait</text><text x="70" y="20">simulate</text></svg>';
+  const fig = (inner: string) => `Intro.\n\n<figure className="my-6">\n  ${inner}\n</figure>\n\nOutro.\n`;
+  const plain = fig(`<p className="mb-2 text-sm font-semibold">Three clocks of one regression job</p>\n  ${svg}`);
+  const panel = (head: string) => fig(`<div className="glass-liquid fig-panel">\n  ${head}\n  <div className="fig-stage">${svg}</div>\n  </div>`);
+  // The hand-made strip of the batch: a <p> with a wordless indicator span.
+  const handMade = panel('<p className="m-0 flex items-center gap-2.5 border-b px-3.5 py-2 text-sm font-semibold"><span className="h-2 w-2 rounded-sm bg-tier-current" style={{ boxShadow: "0 0 10px hsl(var(--tier-current) / 0.8)" }} />Three clocks of one regression job</p>');
+  const strip = panel('<p className="fig-titlebar">Three clocks of one regression job</p>');
+
+  it("passes the heading that now carries fig-titlebar (it failed as 'incorrect title strip'), with or without the removed indicator span", async () => {
+    const base = await inspectSource(plain);
+    expect(compareWords(base, await inspectSource(handMade))).toEqual([]);
+    const current = await inspectSource(strip);
+    expect(current.visuals[0].words.strips).toEqual(["Three clocks of one regression job"]);
+    expect(compareWords(base, current)).toEqual([]);
+    expect(compareWords(await inspectSource(handMade), current)).toEqual([]);
+  });
+
+  it("passes a base that already holds the heading strip, against itself and against the strip changed back to a plain heading", async () => {
+    const released = await inspectSource(strip);
+    expect(compareWords(released, released)).toEqual([]);
+    expect(compareWords(released, await inspectSource(plain))).toEqual([]);
+    expect(compareWords(released, await inspectSource(strip.replace("one regression", "a regression")))).not.toEqual([]);
+  });
+
+  it("passes F2D's shape: a heading div with an id that keeps its tag, id and words", async () => {
+    const base = await inspectSource(fig(`<div id="t1" className="mb-2">Title words</div>\n  ${svg}`));
+    expect(compareWords(base, await inspectSource(fig(`<div className="fig-panel"><div id="t1" className="fig-titlebar">Title words</div>\n  ${svg}</div>`)))).toEqual([]);
+  });
+
+  it("still fails a strip whose words are not in the base, one that repeats words already shown, and one that changes tag, id, place, visibility or how its words are read", async () => {
+    const base = await inspectSource(plain);
+    for (const changed of [
+      strip.replace(">Three clocks of one regression job<", ">Three clocks of a regression job<"),
+      panel('<p className="fig-titlebar">Three clocks</p><p>Three clocks of one regression job</p>'),
+      panel('<p className="fig-titlebar">Three clocks of one regression job</p><p>Three clocks of one regression job</p>'),
+      panel('<div className="fig-titlebar">Three clocks of one regression job</div>'),
+      panel('<p id="t" className="fig-titlebar">Three clocks of one regression job</p>'),
+      fig(`<div className="glass-liquid fig-panel">\n  <div className="fig-stage">${svg}</div>\n  <p className="fig-titlebar">Three clocks of one regression job</p>\n  </div>`),
+      panel('<p className="fig-titlebar sr-only">Three clocks of one regression job</p>'),
+      panel('<p className="fig-titlebar">Three clocks of one regression job</p><p className="fig-titlebar">Three clocks of one regression job</p>'),
+    ])
+      expect(compareWords(base, await inspectSource(changed)), changed).not.toEqual([]);
+    // A strip read differently from the base heading: a changed name or role,
+    // a tooltip, the strip or a child holding its words hidden (closing review).
+    const W = "Three clocks of one regression job";
+    for (const changed of [
+      panel(`<p className="fig-titlebar" aria-hidden="true">${W}</p>`),
+      panel(`<p className="fig-titlebar" aria-label="Other words">${W}</p>`),
+      panel(`<p className="fig-titlebar" role="presentation">${W}</p>`),
+      panel(`<p className="fig-titlebar" title="tooltip words">${W}</p>`),
+      panel(`<p className="fig-titlebar"><span aria-hidden="true">${W}</span></p>`),
+      panel(`<p className="fig-titlebar"><span className="sr-only">${W}</span></p>`),
+      panel(`<p className="fig-titlebar"><span className="hidden">${W}</span></p>`),
+    ])
+      expect(compareWords(base, await inspectSource(changed)), changed).not.toEqual([]);
+    // A strip made from a hidden base heading is not a visible heading.
+    const hiddenBase = await inspectSource(plain.replace('className="mb-2 text-sm font-semibold"', 'className="sr-only"'));
+    expect(compareWords(hiddenBase, await inspectSource(strip))).not.toEqual([]);
+    // A strip with words of a base without that heading.
+    const noHeading = await inspectSource(fig(svg));
+    expect(compareWords(noHeading, await inspectSource(strip))).not.toEqual([]);
+  });
+
+  it("keeps the strip made from a <title>", async () => {
+    const titled = (s: string) => fig(`${s}<svg viewBox="0 0 10 10" role="img" aria-labelledby="tt"><title id="tt">Clocks</title><text>a</text></svg>`);
+    const base = await inspectSource(titled(""));
+    expect(compareWords(base, await inspectSource(titled('<div className="fig-titlebar" aria-hidden="true">Clocks</div>')))).toEqual([]);
+    expect(compareWords(base, await inspectSource(titled('<div className="fig-titlebar" aria-hidden="true">Clock</div>')))).not.toEqual([]);
+  });
+});
+
+describe("figure gate G6 on recap pictures at 1280 (batch 11 closing)", () => {
+  // B-AXI-1 svg@388: 13-unit text in a 360-unit viewBox, drawn in a 279 px cell.
+  const view = (size: number, theme = "light") => ({
+    width: 1280, theme, rows: [{ name: "AW handshake and WLAST", line: 388 }],
+    recapTexts: [{ index: 0, label: "✓ AW handshake", size, width: 279.1 }],
+  });
+  it("fails 13-unit text in a 360-unit recap picture at 1280 (10.08 px) and passes it at 11 px or more", () => {
+    const small = recapText([view((13 * 279.1) / 360)]);
+    expect(small.measured).toBe(1);
+    expect(small.small).toHaveLength(1);
+    expect(small.small[0]).toMatchObject({ width: 1280, theme: "light", line: 388, figure: "AW handshake and WLAST" });
+    expect(small.small[0].size).toBeCloseTo(10.08, 2);
+    expect(recapText([view(11.05)]).small).toEqual([]);
+  });
+  it("reads the light view, takes an exception, and measures nothing without a 1280 view", () => {
+    expect(recapText([view(12, "light"), view(9, "dark")]).small).toEqual([]);
+    expect(recapText([view(9, "dark")]).small).toHaveLength(1);
+    expect(recapText([view(10.08)], () => true).small).toEqual([]);
+    expect(recapText([{ ...view(9), width: 1440 }])).toMatchObject({ measured: 0, small: [] });
+  });
+  it("measures the text of a recap picture in the page and leaves out one marked wide", () => {
+    document.body.innerHTML = `
+      <section data-gate-item="0"><svg viewBox="0 0 360 130"><text style="font-size:13px">✓ AW handshake</text><text style="font-size:13px">→</text><title>t</title></svg></section>
+      <section data-gate-item="1"><svg viewBox="0 0 360 130" data-recap-picture="wide"><text style="font-size:13px">✓ AR handshake</text></svg></section>
+      <section data-gate-item="2"><div data-recap-picture="wide"><svg viewBox="0 0 360 130"><text style="font-size:13px">✓ B</text></svg></div></section>`;
+    const rect = { x: 0, y: 0, left: 0, top: 0, width: 279.1, height: 20, right: 279.1, bottom: 20, toJSON() { return this; } };
+    for (const e of document.querySelectorAll("svg, text")) {
+      (e as unknown as { getBoundingClientRect: () => typeof rect }).getBoundingClientRect = () => rect;
+      (e as unknown as { getScreenCTM: () => object }).getScreenCTM = () => ({ a: 279.1 / 360, b: 0, c: 0, d: 279.1 / 360 });
+    }
+    const sizes = recapTextSizes([{ index: 0, domIndex: 0 }, { index: 1, domIndex: 1 }, { index: 2, domIndex: 2 }]);
+    expect(sizes).toHaveLength(1);
+    expect(sizes[0]).toMatchObject({ index: 0, label: "✓ AW handshake" });
+    expect(sizes[0].size).toBeCloseTo(10.08, 2);
   });
 });

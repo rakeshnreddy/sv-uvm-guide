@@ -57,35 +57,60 @@ Every simulation run has three different clocks, and mixing them up is the most 
 The key rule: **a pure performance fix leaves simulated time and every result unchanged, and reduces CPU time.** If `$time` at the end or the scoreboard's counts change, you changed the test's behaviour, not just its speed. That is a bug until proven otherwise.
 
 <figure className="my-6">
-  <p className="mb-2 text-sm font-semibold">Three clocks of one regression job</p>
-  <svg viewBox="0 0 340 265" role="img" aria-label="Illustrative split of one regression job's wall-clock time into four parts, each with the kind of change that shrinks it: waiting for a licence or queue slot shrinks only with more licences or slots; compile and elaborate shrinks by compiling once and running many tests; simulate, the simulator's CPU time, shrinks with the profile-guided fixes of this lesson; waiting for disk and network shrinks with less output, and less output (waves, recording, debug messages off) also cuts the simulate CPU time spent formatting and writing it. Below, simulated time runs on a separate axis from 0 to 20035 nanoseconds and is the same before and after every fix." style={{ width: "100%", maxWidth: 480 }}>
-    <rect x="0" y="10" width="70" height="24" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeOpacity="0.7" />
-    <rect x="70" y="10" width="50" height="24" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeOpacity="0.7" />
-    <rect x="120" y="10" width="180" height="24" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.7" />
-    <rect x="300" y="10" width="40" height="24" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeOpacity="0.7" strokeDasharray="3 2" />
-    <text x="35" y="26" fontSize="10" textAnchor="middle" fill="currentColor">wait</text>
-    <text x="95" y="26" fontSize="10" textAnchor="middle" fill="currentColor">compile</text>
-    <text x="210" y="26" fontSize="10" textAnchor="middle" fill="currentColor">simulate</text>
-    <text x="320" y="26" fontSize="10" textAnchor="middle" fill="currentColor">I/O</text>
-    <text x="0" y="56" fontSize="10" fontWeight="bold" fill="currentColor">wait: for a licence or a queue slot</text>
-    <text x="0" y="69" fontSize="10" fill="currentColor">→ more licences or slots; a CPU fix does not shrink it</text>
-    <text x="0" y="89" fontSize="10" fontWeight="bold" fill="currentColor">compile: compile and elaborate</text>
-    <text x="0" y="102" fontSize="10" fill="currentColor">→ compile once, run many tests from one image</text>
-    <text x="0" y="122" fontSize="10" fontWeight="bold" fill="currentColor">simulate: the simulator's CPU time</text>
-    <text x="0" y="135" fontSize="10" fill="currentColor">→ the profile-guided fixes in this lesson</text>
-    <text x="0" y="155" fontSize="10" fontWeight="bold" fill="currentColor">I/O: waiting for the disk and the network</text>
-    <text x="0" y="168" fontSize="10" fill="currentColor">→ less output: waves, recording, debug messages off</text>
-    <text x="0" y="181" fontSize="10" fill="currentColor">→ also cuts simulate CPU: formatting, dump writes</text>
-    <line x1="0" y1="197" x2="340" y2="197" stroke="currentColor" strokeOpacity="0.3" />
-    <text x="0" y="215" fontSize="10" fontWeight="bold" fill="currentColor">Simulated time ($time), a separate axis</text>
-    <line x1="4" y1="229" x2="300" y2="229" stroke="currentColor" strokeOpacity="0.8" />
-    <line x1="4" y1="224" x2="4" y2="234" stroke="currentColor" strokeOpacity="0.8" />
-    <line x1="300" y1="224" x2="300" y2="234" stroke="currentColor" strokeOpacity="0.8" />
-    <text x="4" y="246" fontSize="10" fill="currentColor">0 ns</text>
-    <text x="300" y="246" fontSize="10" textAnchor="middle" fill="currentColor">20035 ns</text>
-    <text x="0" y="261" fontSize="10" fill="currentColor">the same before and after every fix</text>
+  <div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 440 }}>
+  <p className="m-0 fig-titlebar">Three clocks of one regression job</p>
+  <div className="fig-stage max-[479px]:!px-1">
+  <svg viewBox="0 0 340 265" role="img" aria-label="Illustrative split of one regression job's wall-clock time into four parts, each with the kind of change that shrinks it: waiting for a licence or queue slot shrinks only with more licences or slots; compile and elaborate shrinks by compiling once and running many tests; simulate, the simulator's CPU time, shrinks with the profile-guided fixes of this lesson; waiting for disk and network shrinks with less output, and less output (waves, recording, debug messages off) also cuts the simulate CPU time spent formatting and writing it. Below, simulated time runs on a separate axis from 0 to 20035 nanoseconds and is the same before and after every fix." className="mx-auto block h-auto w-full">
+    <defs>
+      <linearGradient id="eperf1-clk-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="eperf1-clk-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="eperf1-clk-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="380" height="100"><feGaussianBlur stdDeviation="2" /></filter>
+      <filter id="eperf1-clk-glow" filterUnits="userSpaceOnUse" x="90" y="-20" width="240" height="80"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g className="fig-fx fig-fx-blur" filter="url(#eperf1-clk-shadow)" aria-hidden="true"><rect x="2" y="12" width="67" height="24" rx="3" className="fig-shadow" stroke="none" /><rect x="71.5" y="12" width="47" height="24" rx="3" className="fig-shadow" stroke="none" /><rect x="122.5" y="13" width="176" height="28" rx="3" className="fig-shadow" stroke="none" /></g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#eperf1-clk-glow)" aria-hidden="true"><rect x="121.5" y="6" width="177.5" height="30" rx="3" fill="none" strokeWidth="5" className="stroke-tier-current" /></g>
+    <rect x="1" y="9" width="68.5" height="24" rx="3" className="fill-card" stroke="none" />
+    <rect x="1" y="9" width="68.5" height="24" rx="3" fill="url(#eperf1-clk-quiet)" stroke="none" className="fig-fx" />
+    <rect x="1" y="9" width="68.5" height="24" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="2.3" y="10.3" width="65.9" height="21.4" rx="2" fill="none" stroke="url(#eperf1-clk-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="70.5" y="9" width="48.5" height="24" rx="3" className="fill-card" stroke="none" />
+    <rect x="70.5" y="9" width="48.5" height="24" rx="3" fill="url(#eperf1-clk-quiet)" stroke="none" className="fig-fx" />
+    <rect x="70.5" y="9" width="48.5" height="24" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="71.8" y="10.3" width="45.9" height="21.4" rx="2" fill="none" stroke="url(#eperf1-clk-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="121.5" y="6" width="177.5" height="30" rx="3" className="fill-card" stroke="none" />
+    <rect x="121.5" y="6" width="177.5" height="30" rx="3" fill="url(#eperf1-clk-quiet)" stroke="none" className="fig-fx" />
+    <rect x="121.5" y="6" width="177.5" height="30" rx="3" fill="none" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="simulate" />
+    <rect x="123.1" y="7.6" width="174.3" height="26.8" rx="2" fill="none" stroke="url(#eperf1-clk-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="301" y="9" width="38" height="24" rx="3" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2" />
+    <text x="35" y="25" fontSize="11" textAnchor="middle" fill="currentColor">wait</text>
+    <text x="94.75" y="25" fontSize="11" textAnchor="middle" fill="currentColor">compile</text>
+    <text x="210" y="25" fontSize="12" fontWeight="700" textAnchor="middle" fill="currentColor">simulate</text>
+    <text x="320" y="25" fontSize="11" textAnchor="middle" fill="currentColor">I/O</text>
+    <rect x="1" y="46" width="3" height="28" rx="1.5" className="fig-fx fill-fig-generic" fillOpacity="0.55" stroke="none" />
+    <rect x="1" y="79" width="3" height="28" rx="1.5" className="fig-fx fill-fig-generic" fillOpacity="0.55" stroke="none" />
+    <rect x="1" y="112" width="3" height="28" rx="1.5" className="fill-tier-current" stroke="none" />
+    <rect x="1" y="145" width="3" height="41" rx="1.5" className="fig-fx fill-fig-generic" fillOpacity="0.55" stroke="none" />
+    <text x="10" y="56" fontSize="11.5" fontWeight="bold" fill="currentColor">wait: for a licence or a queue slot</text>
+    <text x="10" y="70" fontSize="11" fill="currentColor" fillOpacity="0.85">→ more licences or slots; a CPU fix does not shrink it</text>
+    <text x="10" y="89" fontSize="11.5" fontWeight="bold" fill="currentColor">compile: compile and elaborate</text>
+    <text x="10" y="103" fontSize="11" fill="currentColor" fillOpacity="0.85">→ compile once, run many tests from one image</text>
+    <text x="10" y="122" fontSize="11.5" fontWeight="bold" fill="currentColor">simulate: the simulator's CPU time</text>
+    <text x="10" y="136" fontSize="11" fill="currentColor">→ the profile-guided fixes in this lesson</text>
+    <text x="10" y="155" fontSize="11.5" fontWeight="bold" fill="currentColor">I/O: waiting for the disk and the network</text>
+    <text x="10" y="169" fontSize="11" fill="currentColor" fillOpacity="0.85">→ less output: waves, recording, debug messages off</text>
+    <text x="10" y="182" fontSize="11" fill="currentColor" fillOpacity="0.85">→ also cuts simulate CPU: formatting, dump writes</text>
+    <rect x="1" y="193" width="338" height="70" rx="6" className="fig-well stroke-fig-generic" strokeWidth="1.5" />
+    <text x="10" y="210" fontSize="11.5" fontWeight="bold" fill="currentColor">Simulated time ($time), a separate axis</text>
+    <line x1="14" y1="224" x2="300" y2="224" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="14" y1="219" x2="14" y2="229" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="300" y1="219" x2="300" y2="229" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="14" y="241" fontSize="11.5" fill="currentColor">0 ns</text>
+    <text x="300" y="241" fontSize="11.5" textAnchor="middle" fill="currentColor">20035 ns</text>
+    <text x="10" y="256" fontSize="11" fill="currentColor" fillOpacity="0.85">the same before and after every fix</text>
   </svg>
-  <figcaption className="text-sm text-muted-foreground">Illustrative proportions for one regression job. The top bar is its wall-clock time; only the "simulate" part is the simulator's CPU time, the part a performance fix reduces. The wait and compile parts move wall-clock time only. Reducing output (waves, recording, debug messages off) lowers both: the simulate CPU time spent formatting and writing it, and the I/O wait for the disk and network. Simulated time (here the Make It Work bench's 20035 ns) does not move at all.</figcaption>
+  </div>
+  </div>
+  <figcaption className="mt-2 text-sm text-muted-foreground">Illustrative proportions for one regression job. The top bar is its wall-clock time; only the "simulate" part is the simulator's CPU time, the part a performance fix reduces. The wait and compile parts move wall-clock time only. Reducing output (waves, recording, debug messages off) lowers both: the simulate CPU time spent formatting and writing it, and the I/O wait for the disk and network. Simulated time (here the Make It Work bench's 20035 ns) does not move at all.</figcaption>
 </figure>
 
 **The measurement protocol.** Use it every time you claim a speed-up:
@@ -105,31 +130,51 @@ The key rule: **a pure performance fix leaves simulated time and every result un
 **Not yet.** Sorted, the five runs are 29.6, 30.1, 30.9, 31.8 and 32.4 s: the median is 30.9 s and the spread is 29.6 to 32.4 s, almost 3 s. The single new run, 29.7 s, sits inside that spread, so it may be noise. Run the new version 3 to 5 times as well and compare the two medians; a difference smaller than the spread between repeated runs is no difference.
 
 <figure className="my-4">
-  <p className="mb-2 text-sm font-semibold">Five runs before the change, one after</p>
-  <svg viewBox="0 0 340 96" role="img" aria-label="Dot plot of CPU time in seconds on an axis from 29 to 33. Five runs before the change at 29.6, 30.1, 30.9, 31.8 and 32.4 seconds, median 30.9, spread shaded from 29.6 to 32.4. One run after the change at 29.7 seconds, inside the shaded spread." style={{ width: "100%", maxWidth: 480 }}>
-    <rect x="75" y="14" width="210" height="22" fill="currentColor" fillOpacity="0.1" />
-    <text x="0" y="29" fontSize="10" fill="currentColor">before</text>
-    <circle cx="75" cy="25" r="4" fill="currentColor" />
-    <circle cx="112.5" cy="25" r="4" fill="currentColor" />
-    <circle cx="172.5" cy="25" r="4" fill="currentColor" />
-    <circle cx="240" cy="25" r="4" fill="currentColor" />
-    <circle cx="285" cy="25" r="4" fill="currentColor" />
-    <line x1="172.5" y1="10" x2="172.5" y2="40" stroke="currentColor" strokeWidth="2" />
-    <text x="0" y="57" fontSize="10" fill="currentColor">after</text>
-    <circle cx="82.5" cy="53" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
-    <line x1="30" y1="72" x2="330" y2="72" stroke="currentColor" strokeOpacity="0.8" />
-    <line x1="30" y1="68" x2="30" y2="76" stroke="currentColor" strokeOpacity="0.8" />
-    <line x1="105" y1="68" x2="105" y2="76" stroke="currentColor" strokeOpacity="0.8" />
-    <line x1="180" y1="68" x2="180" y2="76" stroke="currentColor" strokeOpacity="0.8" />
-    <line x1="255" y1="68" x2="255" y2="76" stroke="currentColor" strokeOpacity="0.8" />
-    <line x1="330" y1="68" x2="330" y2="76" stroke="currentColor" strokeOpacity="0.8" />
-    <text x="30" y="89" fontSize="10" textAnchor="middle" fill="currentColor">29 s</text>
-    <text x="105" y="89" fontSize="10" textAnchor="middle" fill="currentColor">30 s</text>
-    <text x="180" y="89" fontSize="10" textAnchor="middle" fill="currentColor">31 s</text>
-    <text x="255" y="89" fontSize="10" textAnchor="middle" fill="currentColor">32 s</text>
-    <text x="330" y="89" fontSize="10" textAnchor="middle" fill="currentColor">33 s</text>
+  <div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 440 }}>
+  <p className="m-0 fig-titlebar">Five runs before the change, one after</p>
+  <div className="fig-stage max-[479px]:!px-1">
+  <svg viewBox="0 0 340 96" role="img" aria-label="Dot plot of CPU time in seconds on an axis from 29 to 33. Five runs before the change at 29.6, 30.1, 30.9, 31.8 and 32.4 seconds, median 30.9, spread shaded from 29.6 to 32.4. One run after the change at 29.7 seconds, inside the shaded spread." className="mx-auto block h-auto w-full">
+    <defs>
+      <linearGradient id="eperf1-dots-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-shade" /></linearGradient>
+      <linearGradient id="eperf1-dots-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <filter id="eperf1-dots-shadow" filterUnits="userSpaceOnUse" x="40" y="0" width="290" height="80"><feGaussianBlur stdDeviation="1.4" /></filter>
+      <filter id="eperf1-dots-glow" filterUnits="userSpaceOnUse" x="62" y="33" width="41" height="41"><feGaussianBlur stdDeviation="3.5" /></filter>
+    </defs>
+    <rect x="75" y="14" width="210" height="22" fill="currentColor" fillOpacity="0.12" />
+    <rect x="75" y="14" width="210" height="22" fill="url(#eperf1-dots-quiet)" stroke="none" className="fig-fx" />
+    <line x1="75" y1="37" x2="75" y2="66" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" strokeDasharray="1.5 2.5" />
+    <line x1="285" y1="37" x2="285" y2="66" className="fig-fx stroke-fig-generic" strokeWidth="1" strokeOpacity="0.55" strokeDasharray="1.5 2.5" />
+    <text x="0" y="29" fontSize="12" fill="currentColor">before</text>
+    <g className="fig-fx fig-fx-blur" filter="url(#eperf1-dots-shadow)" aria-hidden="true"><circle cx="75" cy="27" r="4.5" className="fig-shadow" stroke="none" /><circle cx="112.5" cy="27" r="4.5" className="fig-shadow" stroke="none" /><circle cx="172.5" cy="27" r="4.5" className="fig-shadow" stroke="none" /><circle cx="240" cy="27" r="4.5" className="fig-shadow" stroke="none" /><circle cx="285" cy="27" r="4.5" className="fig-shadow" stroke="none" /><circle cx="82.5" cy="58" r="6" className="fig-shadow" stroke="none" /></g>
+    <circle cx="75" cy="25" r="4.5" fill="currentColor" className="fig-solid" />
+    <circle cx="75" cy="25" r="4.5" fill="url(#eperf1-dots-shade)" stroke="none" className="fig-fx" />
+    <circle cx="112.5" cy="25" r="4.5" fill="currentColor" className="fig-solid" />
+    <circle cx="112.5" cy="25" r="4.5" fill="url(#eperf1-dots-shade)" stroke="none" className="fig-fx" />
+    <circle cx="172.5" cy="25" r="4.5" fill="currentColor" className="fig-solid" />
+    <circle cx="172.5" cy="25" r="4.5" fill="url(#eperf1-dots-shade)" stroke="none" className="fig-fx" />
+    <circle cx="240" cy="25" r="4.5" fill="currentColor" className="fig-solid" />
+    <circle cx="240" cy="25" r="4.5" fill="url(#eperf1-dots-shade)" stroke="none" className="fig-fx" />
+    <circle cx="285" cy="25" r="4.5" fill="currentColor" className="fig-solid" />
+    <circle cx="285" cy="25" r="4.5" fill="url(#eperf1-dots-shade)" stroke="none" className="fig-fx" />
+    <line x1="172.5" y1="8" x2="172.5" y2="42" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    <text x="0" y="57" fontSize="12" fontWeight="700" fill="currentColor">after</text>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#eperf1-dots-glow)" aria-hidden="true"><circle cx="82.5" cy="53" r="6" fill="none" strokeWidth="5" className="stroke-tier-current" /></g>
+    <circle cx="82.5" cy="53" r="5" className="fill-card stroke-tier-current" strokeWidth="2.5" data-fig-focus="after-run" />
+    <line x1="30" y1="72" x2="330" y2="72" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="30" y1="68" x2="30" y2="76" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="105" y1="68" x2="105" y2="76" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="180" y1="68" x2="180" y2="76" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="255" y1="68" x2="255" y2="76" className="stroke-fig-generic" strokeWidth="1.5" />
+    <line x1="330" y1="68" x2="330" y2="76" className="stroke-fig-generic" strokeWidth="1.5" />
+    <text x="30" y="90" fontSize="12" textAnchor="middle" fill="currentColor">29 s</text>
+    <text x="105" y="90" fontSize="12" textAnchor="middle" fill="currentColor">30 s</text>
+    <text x="180" y="90" fontSize="12" textAnchor="middle" fill="currentColor">31 s</text>
+    <text x="255" y="90" fontSize="12" textAnchor="middle" fill="currentColor">32 s</text>
+    <text x="337" y="90" fontSize="12" textAnchor="end" fill="currentColor">33 s</text>
   </svg>
-  <figcaption className="text-sm text-muted-foreground">Illustrative CPU times. Filled dots: the five runs before the change, with their median (30.9 s, the vertical bar) and their spread (shaded). Open dot: the one run after the change, inside the spread.</figcaption>
+  </div>
+  </div>
+  <figcaption className="mt-2 text-sm text-muted-foreground">Illustrative CPU times. Filled dots: the five runs before the change, with their median (30.9 s, the vertical bar) and their spread (shaded). Open dot: the one run after the change, inside the spread.</figcaption>
 </figure>
 
 </details>
@@ -208,22 +253,41 @@ The profile below is a **flat profile**: one row per routine, with no call tree.
 Adding up the owner column gives the attribution picture. These are the same illustrative percentages as above:
 
 <figure className="my-6">
-  <p className="mb-2 text-sm font-semibold">Who owns the CPU time: baseline attribution</p>
-  <svg viewBox="0 0 330 112" role="img" aria-label="Illustrative attribution of CPU time for the baseline run: testbench 46.5 percent, UVM library 34.5 percent, simulator kernel 16 percent, DUT 3 percent." style={{ width: "100%", maxWidth: 440 }}>
-    <text x="0" y="17" fontSize="11" fill="currentColor" data-fig="testbench">Testbench (TB)</text>
+  <div className="glass-liquid fig-panel not-prose mx-auto" style={{ maxWidth: 440 }}>
+  <p className="m-0 fig-titlebar">Who owns the CPU time: baseline attribution</p>
+  <div className="fig-stage max-[479px]:!px-1">
+  <svg viewBox="0 0 330 112" role="img" aria-label="Illustrative attribution of CPU time for the baseline run: testbench 46.5 percent, UVM library 34.5 percent, simulator kernel 16 percent, DUT 3 percent." className="mx-auto block h-auto w-full">
+    <defs>
+      <linearGradient id="eperf1-own-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-stop-none" /><stop offset="1" className="fig-stop-shade" /></linearGradient>
+      <linearGradient id="eperf1-own-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="eperf1-own-shadow" filterUnits="userSpaceOnUse" x="100" y="-10" width="210" height="130"><feGaussianBlur stdDeviation="1.8" /></filter>
+      <filter id="eperf1-own-glow" filterUnits="userSpaceOnUse" x="100" y="-12" width="205" height="50"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <line x1="116.5" y1="1" x2="116.5" y2="105" className="stroke-fig-generic" strokeWidth="1.5" />
+    <g className="fig-fx fig-fx-blur" filter="url(#eperf1-own-shadow)" aria-hidden="true"><rect x="118" y="11" width="167" height="15" rx="2" className="fig-shadow" stroke="none" /><rect x="118" y="35" width="124" height="15" rx="2" className="fig-shadow" stroke="none" /><rect x="118" y="87" width="11" height="15" rx="2" className="fig-shadow" stroke="none" /></g>
+    <g className="fig-fx fig-fx-blur fig-glow" filter="url(#eperf1-own-glow)" aria-hidden="true"><rect x="118" y="6" width="167" height="15" rx="2" fill="none" strokeWidth="5" className="stroke-fig-amber" /></g>
+    <text x="0" y="17.5" fontSize="11.5" fontWeight="700" fill="currentColor" data-fig="testbench">Testbench (TB)</text>
     <rect x="118" y="6" width="167" height="15" rx="2" fill="currentColor" fillOpacity="0.6" data-fig="testbench solid" />
-    <text x="290" y="17" fontSize="11" fill="currentColor">46.5%</text>
-    <text x="0" y="43" fontSize="11" fill="currentColor">UVM library</text>
-    <rect x="118" y="32" width="124" height="15" rx="2" fill="currentColor" fillOpacity="0.4" />
-    <text x="247" y="43" fontSize="11" fill="currentColor">34.5%</text>
-    <text x="0" y="69" fontSize="11" fill="currentColor">Kernel and I/O</text>
-    <rect x="118" y="58" width="58" height="15" rx="2" fill="none" stroke="currentColor" strokeOpacity="0.7" strokeDasharray="3 2" />
-    <text x="181" y="69" fontSize="11" fill="currentColor">16%</text>
-    <text x="0" y="95" fontSize="11" fill="currentColor" data-fig="design">DUT</text>
-    <rect x="118" y="84" width="11" height="15" rx="2" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeOpacity="0.7" data-fig="design solid" />
-    <text x="134" y="95" fontSize="11" fill="currentColor">3%</text>
+    <rect x="118" y="6" width="167" height="15" rx="2" fill="url(#eperf1-own-shade)" stroke="none" className="fig-fx" />
+    <rect x="119.3" y="7.3" width="164.4" height="12.4" rx="1" fill="none" stroke="url(#eperf1-own-rim)" strokeWidth="1" className="fig-fx" />
+    <rect x="118" y="6" width="167" height="15" rx="2" fill="none" className="stroke-fig-amber" strokeWidth="2.5" data-fig-focus="testbench" />
+    <text x="292" y="17.5" fontSize="11.5" fontWeight="700" fill="currentColor">46.5%</text>
+    <text x="0" y="43.5" fontSize="11.5" fill="currentColor">UVM library</text>
+    <rect x="118" y="32" width="124" height="15" rx="2" className="fig-solid fill-fig-generic" stroke="none" />
+    <rect x="118" y="32" width="124" height="15" rx="2" fill="url(#eperf1-own-shade)" stroke="none" className="fig-fx" />
+    <rect x="119.3" y="33.3" width="121.4" height="12.4" rx="1" fill="none" stroke="url(#eperf1-own-rim)" strokeWidth="1" className="fig-fx" />
+    <text x="248" y="43.5" fontSize="11.5" fill="currentColor">34.5%</text>
+    <text x="0" y="69.5" fontSize="11.5" fill="currentColor">Kernel and I/O</text>
+    <rect x="118.75" y="58.75" width="57.5" height="13.5" rx="2" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="3 2" />
+    <text x="182" y="69.5" fontSize="11.5" fill="currentColor">16%</text>
+    <text x="0" y="95.5" fontSize="11.5" fill="currentColor" data-fig="design">DUT</text>
+    <rect x="118" y="84" width="11" height="15" rx="2" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeOpacity="1" data-fig="design solid" />
+    <rect x="118" y="84" width="11" height="15" rx="2" fill="url(#eperf1-own-shade)" stroke="none" className="fig-fx" />
+    <text x="135" y="95.5" fontSize="11.5" fill="currentColor">3%</text>
   </svg>
-  <figcaption className="text-sm text-muted-foreground">Illustrative attribution for the baseline profile above (TB = 41.0 + 5.5; UVM library = 13.0 + 11.0 + 7.0 + 1.0 + 2.5). In this bench most "UVM library" time is caused by three lines of TB code.</figcaption>
+  </div>
+  </div>
+  <figcaption className="mt-2 text-sm text-muted-foreground">Illustrative attribution for the baseline profile above (TB = 41.0 + 5.5; UVM library = 13.0 + 11.0 + 7.0 + 1.0 + 2.5). In this bench most "UVM library" time is caused by three lines of TB code.</figcaption>
 </figure>
 
 A flat profile tells you *which* routine is hot; a **call tree** (most profilers can show one; tool-dependent) tells you *who called it*. Here is the branch behind the two hottest library rows:

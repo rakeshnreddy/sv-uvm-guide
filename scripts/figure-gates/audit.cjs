@@ -698,7 +698,29 @@ function auditResults(matrix, saved, report, kitNotes, { released = false, skipP
   }));
 }
 
+// G6 at 1280 for recap pictures. A recap picture not marked
+// data-recap-picture="wide" sits in a cell of about 280 px at 1280, where the
+// phone measurement at 390 does not see it. Reads the light view at 1280
+// (text size does not change with the theme; the dark view when there is no
+// light one) and returns the texts measured and those under 11 px that no
+// exception acknowledges, as G6 findings at width 1280.
+function recapText(matrix, acknowledge = () => false) {
+  const views = matrix.filter((v) => v.width === 1280 && Array.isArray(v.recapTexts));
+  const view = views.find((v) => v.theme === "light") || views[0];
+  if (!view) return { measured: 0, small: [], min: null };
+  const entries = view.recapTexts.map((t) => ({
+    width: 1280, theme: view.theme, figure: view.rows?.[t.index]?.name, line: view.rows?.[t.index]?.line,
+    label: t.label, size: t.size, cell: t.width,
+  }));
+  return {
+    measured: entries.length,
+    min: entries.length ? Math.min(...entries.map((e) => e.size)) : null,
+    small: entries.filter((e) => e.size < 11 && !acknowledge("G6", e, e.size)),
+  };
+}
+
 module.exports = {
+  recapText,
   allWidths, auditGates, selectVisuals, artworkDifference, focalWaiver, requireServer,
   auditResults, auditVisual, captureArtwork, markArtwork, selectArtwork, visualScreenshot,
 };

@@ -53,7 +53,7 @@ describe("flashcard registry", () => {
       if (id && !((getDeckCards(id)?.cards.length ?? 0) > 0)) unresolved.push(`${file}: ${id} (getDeckCards)`);
     }
     expect(unresolved).toEqual([]);
-  });
+  }, 60_000); // reads every lesson: 6.5 s on a loaded machine in a figure gate run (2026-12-22), past the 5 s default
 
   it("registers every deck file under content/flashcards", () => {
     const registered = new Set(Object.values(flashcardDecks));

@@ -51,45 +51,97 @@ The key fact is that the phases **overlap**. The address phase of any transfer h
 **The hook: a two-stage bridge.** Picture a bridge with a gate at the near end and an unloading bay at the far end. While truck A unloads at the bay (A's data phase), truck B stands at the gate stating its destination (B's address phase). On the next clock edge both move up one stage. A **gatekeeper** reads each destination and opens the right factory's door: this is the **decoder**, which turns the address into a select signal (HSELx) for one slave. A **return window** passes each factory's cargo back to the master: this is the **multiplexor**, which routes the selected slave's HRDATA and its transfer response (HRESP) back (§1.1, §1.1.3).
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 360 214" role="img" aria-labelledby="amba2-bridge-title amba2-bridge-desc" style={{ width: "100%", maxWidth: 520, height: "auto" }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 500 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>The two-stage bridge: one AHB pipeline cycle</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 214" role="img" aria-labelledby="amba2-bridge-title amba2-bridge-desc" className="mx-auto hidden h-auto w-full sm:block">
   <title id="amba2-bridge-title">The two-stage bridge: one AHB pipeline cycle</title>
   <desc id="amba2-bridge-desc">Two stages side by side. The gate on the left is the address phase: truck B states HADDR equals B. The bay on the right is the data phase: truck A unloads A's data. An arrow labelled next edge runs from the gate to the bay. Under the gate, the gatekeeper is the decoder, which turns HADDR into HSELx. Under the bay, the return window is the multiplexor, which sends HRDATA and HRESP back to the master.</desc>
   <defs>
-    <marker id="amba2-bridge-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
-    </marker>
+    <linearGradient id="amba2-bridge-stage" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="amba2-bridge-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="amba2-bridge-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <marker id="amba2-bridge-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fig-solid fill-fig-generic" /></marker>
+    <filter id="amba2-bridge-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="254"><feGaussianBlur stdDeviation="2.4" /></filter>
   </defs>
-  <g fill="none" stroke="currentColor" strokeWidth="1.5">
-    <rect x="10" y="40" width="140" height="74" rx="6" />
-    <rect x="210" y="40" width="140" height="74" rx="6" />
-  </g>
-  <g fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 3">
-    <rect x="10" y="144" width="140" height="62" rx="6" />
-    <rect x="210" y="144" width="140" height="62" rx="6" />
-    <line x1="80" y1="114" x2="80" y2="144" />
-    <line x1="280" y1="114" x2="280" y2="144" />
-  </g>
-  <line x1="152" y1="85" x2="206" y2="85" stroke="currentColor" strokeWidth="1.6" markerEnd="url(#amba2-bridge-arrow)" />
-  <g fill="currentColor" fontSize="11" fontWeight="600" textAnchor="middle">
-    <text x="80" y="30">GATE: address phase</text>
-    <text x="280" y="30">BAY: data phase</text>
-    <text x="80" y="70">truck B</text>
-    <text x="280" y="70">truck A</text>
-  </g>
-  <g fill="currentColor" fontSize="11" textAnchor="middle">
-    <text x="80" y="92">states HADDR = B</text>
-    <text x="280" y="92">unloads A's data</text>
-  </g>
-  <g fill="currentColor" fontSize="10" textAnchor="middle">
-    <text x="180" y="77">next edge</text>
-    <text x="80" y="162">gatekeeper</text>
-    <text x="80" y="178">= decoder</text>
-    <text x="80" y="194">HADDR to HSELx</text>
-    <text x="280" y="162">return window</text>
-    <text x="280" y="178">= multiplexor</text>
-    <text x="280" y="194">HRDATA, HRESP back</text>
-  </g>
+  <g className="fig-fx fig-fx-blur" filter="url(#amba2-bridge-shadow)" aria-hidden="true"><rect x="11.5" y="43" width="137" height="74" rx="6" className="fig-shadow" stroke="none" /><rect x="211.5" y="43" width="137" height="74" rx="6" className="fig-shadow" stroke="none" /><rect x="11.5" y="147" width="137" height="62" rx="6" className="fig-shadow" stroke="none" /><rect x="211.5" y="147" width="137" height="62" rx="6" className="fig-shadow" stroke="none" /></g>
+  <path d="M80 114 V144 M280 114 V144" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="10" y="144" width="140" height="62" rx="6" className="fill-card" stroke="none" />
+  <rect x="10" y="144" width="140" height="62" rx="6" fill="url(#amba2-bridge-quiet)" stroke="none" className="fig-fx" />
+  <rect x="10" y="144" width="140" height="62" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="11.3" y="145.3" width="137.4" height="59.4" rx="4.8" fill="none" stroke="url(#amba2-bridge-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="210" y="144" width="140" height="62" rx="6" className="fill-card" stroke="none" />
+  <rect x="210" y="144" width="140" height="62" rx="6" fill="url(#amba2-bridge-quiet)" stroke="none" className="fig-fx" />
+  <rect x="210" y="144" width="140" height="62" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="211.3" y="145.3" width="137.4" height="59.4" rx="4.8" fill="none" stroke="url(#amba2-bridge-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="10" y="40" width="140" height="74" rx="6" className="fill-card" stroke="none" />
+  <rect x="10" y="40" width="140" height="74" rx="6" fill="url(#amba2-bridge-stage)" stroke="none" className="fig-fx" />
+  <rect x="10" y="40" width="140" height="74" rx="6" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="11.3" y="41.3" width="137.4" height="71.4" rx="4.8" fill="none" stroke="url(#amba2-bridge-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="210" y="40" width="140" height="74" rx="6" className="fill-card" stroke="none" />
+  <rect x="210" y="40" width="140" height="74" rx="6" fill="url(#amba2-bridge-stage)" stroke="none" className="fig-fx" />
+  <rect x="210" y="40" width="140" height="74" rx="6" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="211.3" y="41.3" width="137.4" height="71.4" rx="4.8" fill="none" stroke="url(#amba2-bridge-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="152" y1="85" x2="206" y2="85" className="stroke-fig-generic" strokeWidth="1.6" markerEnd="url(#amba2-bridge-arrow)" />
+  <text x="80" y="30" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">GATE: address phase</text>
+  <text x="280" y="30" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">BAY: data phase</text>
+  <text x="80" y="70" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">truck B</text>
+  <text x="280" y="70" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">truck A</text>
+  <text x="80" y="92" fontSize="11" textAnchor="middle" fill="currentColor">states HADDR = B</text>
+  <text x="280" y="92" fontSize="11" textAnchor="middle" fill="currentColor">unloads A's data</text>
+  <text x="180" y="77" fontSize="10" textAnchor="middle" fill="currentColor">next edge</text>
+  <text x="80" y="162" fontSize="10" textAnchor="middle" fill="currentColor">gatekeeper</text>
+  <text x="80" y="178" fontSize="10" textAnchor="middle" fill="currentColor">= decoder</text>
+  <text x="80" y="194" fontSize="10" textAnchor="middle" fill="currentColor">HADDR to HSELx</text>
+  <text x="280" y="162" fontSize="10" textAnchor="middle" fill="currentColor">return window</text>
+  <text x="280" y="178" fontSize="10" textAnchor="middle" fill="currentColor">= multiplexor</text>
+  <text x="280" y="194" fontSize="10" textAnchor="middle" fill="currentColor">HRDATA, HRESP back</text>
 </svg>
+<svg viewBox="0 0 332 222" role="img" aria-labelledby="amba2-bridge-title-s amba2-bridge-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="amba2-bridge-title-s">The two-stage bridge: one AHB pipeline cycle</title>
+  <desc id="amba2-bridge-desc-s">Two stages side by side. The gate on the left is the address phase: truck B states HADDR equals B. The bay on the right is the data phase: truck A unloads A's data. An arrow labelled next edge runs from the gate to the bay. Under the gate, the gatekeeper is the decoder, which turns HADDR into HSELx. Under the bay, the return window is the multiplexor, which sends HRDATA and HRESP back to the master.</desc>
+  <defs>
+    <linearGradient id="amba2-bridge-s-stage" x1="0" y1="0" x2="0" y2="1" className="text-fig-cyan-body fig-grad-rest"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="amba2-bridge-s-quiet" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="amba2-bridge-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <marker id="amba2-bridge-s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fig-solid fill-fig-generic" /></marker>
+    <filter id="amba2-bridge-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="372" height="262"><feGaussianBlur stdDeviation="2.4" /></filter>
+  </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#amba2-bridge-s-shadow)" aria-hidden="true"><rect x="5.5" y="9" width="161" height="86" rx="7" className="fig-shadow" stroke="none" /><rect x="5.5" y="131" width="161" height="86" rx="7" className="fig-shadow" stroke="none" /><rect x="185.5" y="9" width="141" height="86" rx="7" className="fig-shadow" stroke="none" /><rect x="185.5" y="131" width="141" height="86" rx="7" className="fig-shadow" stroke="none" /></g>
+  <path d="M168 49 H184 M168 171 H184" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="184" y="6" width="144" height="86" rx="7" className="fill-card" stroke="none" />
+  <rect x="184" y="6" width="144" height="86" rx="7" fill="url(#amba2-bridge-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="184" y="6" width="144" height="86" rx="7" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="185.3" y="7.3" width="141.4" height="83.4" rx="5.8" fill="none" stroke="url(#amba2-bridge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="184" y="128" width="144" height="86" rx="7" className="fill-card" stroke="none" />
+  <rect x="184" y="128" width="144" height="86" rx="7" fill="url(#amba2-bridge-s-quiet)" stroke="none" className="fig-fx" />
+  <rect x="184" y="128" width="144" height="86" rx="7" fill="none" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" />
+  <rect x="185.3" y="129.3" width="141.4" height="83.4" rx="5.8" fill="none" stroke="url(#amba2-bridge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="4" y="6" width="164" height="86" rx="7" className="fill-card" stroke="none" />
+  <rect x="4" y="6" width="164" height="86" rx="7" fill="url(#amba2-bridge-s-stage)" stroke="none" className="fig-fx" />
+  <rect x="4" y="6" width="164" height="86" rx="7" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="5.3" y="7.3" width="161.4" height="83.4" rx="5.8" fill="none" stroke="url(#amba2-bridge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="4" y="128" width="164" height="86" rx="7" className="fill-card" stroke="none" />
+  <rect x="4" y="128" width="164" height="86" rx="7" fill="url(#amba2-bridge-s-stage)" stroke="none" className="fig-fx" />
+  <rect x="4" y="128" width="164" height="86" rx="7" fill="none" className="stroke-fig-cyan" strokeWidth="1.5" />
+  <rect x="5.3" y="129.3" width="161.4" height="83.4" rx="5.8" fill="none" stroke="url(#amba2-bridge-s-rim)" strokeWidth="1" className="fig-fx" />
+  <line x1="86" y1="94" x2="86" y2="125" className="stroke-fig-generic" strokeWidth="1.6" markerEnd="url(#amba2-bridge-s-arrow)" />
+  <text x="86" y="27" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">GATE: address phase</text>
+  <text x="86" y="149" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">BAY: data phase</text>
+  <text x="86" y="53" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">truck B</text>
+  <text x="86" y="175" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">truck A</text>
+  <text x="86" y="75" fontSize="11.5" textAnchor="middle" fill="currentColor">states HADDR = B</text>
+  <text x="86" y="197" fontSize="11.5" textAnchor="middle" fill="currentColor">unloads A's data</text>
+  <text x="96" y="115" fontSize="11.5" textAnchor="start" fill="currentColor">next edge</text>
+  <text x="256" y="32" fontSize="11.5" textAnchor="middle" fill="currentColor">gatekeeper</text>
+  <text x="256" y="53" fontSize="11.5" textAnchor="middle" fill="currentColor">= decoder</text>
+  <text x="256" y="74" fontSize="11.5" textAnchor="middle" fill="currentColor">HADDR to HSELx</text>
+  <text x="256" y="154" fontSize="11.5" textAnchor="middle" fill="currentColor">return window</text>
+  <text x="256" y="175" fontSize="11.5" textAnchor="middle" fill="currentColor">= multiplexor</text>
+  <text x="256" y="196" fontSize="11.5" textAnchor="middle" fill="currentColor">HRDATA, HRESP back</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">One cycle of the pipeline: B's address phase (the gate) overlaps A's data phase (the bay), and on the next edge that completes them both trucks move up one stage. The dashed boxes are the two interconnect blocks the hook names (IHI0033B.b §1.1, §1.3, §3.1).</figcaption>
 </figure>
 
@@ -231,49 +283,103 @@ The B channel carries the slave's write response back to the master. Use the hoo
 <summary>Check: the five channels drawn, and the channel table to memorize</summary>
 
 <figure className="not-prose my-6">
-<svg viewBox="0 0 360 322" role="img" aria-labelledby="amba2-drv-title amba2-drv-desc" style={{ width: "100%", maxWidth: 560, height: "auto" }}>
+<div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 500 }}>
+<div className="fig-titlebar" aria-hidden="true" data-fig-title><span>Who drives VALID and READY on the five AXI channels</span></div>
+<div className="fig-stage">
+<svg viewBox="0 0 360 322" role="img" aria-labelledby="amba2-drv-title amba2-drv-desc" className="mx-auto hidden h-auto w-full sm:block">
   <title id="amba2-drv-title">Who drives VALID and READY on the five AXI channels</title>
   <desc id="amba2-drv-desc">Master on the left, slave on the right. AW, W and AR: the master drives VALID and the payload toward the slave, and the slave drives READY back. B and R: the slave drives VALID and the payload toward the master, and the master drives READY back.</desc>
   <defs>
-    <marker id="amba2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
-    </marker>
+    <linearGradient id="amba2-drv-glass" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="amba2-drv-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <marker id="amba2-drv-valid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fig-solid fill-fig-indigo" /></marker>
+    <marker id="amba2-drv-ready" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fig-solid fill-fig-generic" /></marker>
+    <marker id="amba2-drv-focal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fig-solid fill-tier-current" /></marker>
+    <filter id="amba2-drv-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="362"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="amba2-drv-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="400" height="362"><feGaussianBlur stdDeviation="4.5" /></filter>
   </defs>
-  <g fill="none" stroke="currentColor" strokeWidth="1.5">
-    <rect x="2" y="8" width="52" height="306" rx="6" />
-    <rect x="306" y="8" width="52" height="306" rx="6" />
-  </g>
-  <g fill="currentColor" fontSize="13" fontWeight="600" textAnchor="middle">
-    <text x="28" y="165" transform="rotate(-90 28 165)">master</text>
-    <text x="332" y="165" transform="rotate(-90 332 165)">slave</text>
-  </g>
-  <g stroke="currentColor" strokeWidth="1.6" markerEnd="url(#amba2-arrow)">
-    <line x1="60" y1="43" x2="298" y2="43" />
-    <line x1="60" y1="101" x2="298" y2="101" />
-    <line x1="300" y1="159" x2="62" y2="159" />
-    <line x1="60" y1="217" x2="298" y2="217" />
-    <line x1="300" y1="275" x2="62" y2="275" />
-  </g>
-  <g stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 3" markerEnd="url(#amba2-arrow)">
-    <line x1="300" y1="55" x2="62" y2="55" />
-    <line x1="300" y1="113" x2="62" y2="113" />
-    <line x1="60" y1="171" x2="298" y2="171" />
-    <line x1="300" y1="229" x2="62" y2="229" />
-    <line x1="60" y1="287" x2="298" y2="287" />
-  </g>
-  <g fill="currentColor" fontSize="11" textAnchor="middle">
-    <text x="180" y="35">AW: AWVALID + address, control</text>
-    <text x="180" y="68">AWREADY, from the slave</text>
-    <text x="180" y="93">W: WVALID + WDATA, WSTRB, WLAST</text>
-    <text x="180" y="126">WREADY, from the slave</text>
-    <text x="180" y="151">B: BVALID + BRESP</text>
-    <text x="180" y="184">BREADY, from the master</text>
-    <text x="180" y="209">AR: ARVALID + address, control</text>
-    <text x="180" y="242">ARREADY, from the slave</text>
-    <text x="180" y="267">R: RVALID + RDATA, RRESP, RLAST</text>
-    <text x="180" y="300">RREADY, from the master</text>
-  </g>
+  <g className="fig-fx fig-fx-blur" filter="url(#amba2-drv-shadow)" aria-hidden="true"><rect x="3.5" y="11" width="49" height="306" rx="6" className="fig-shadow" stroke="none" /><rect x="307.5" y="11" width="49" height="306" rx="6" className="fig-shadow" stroke="none" /></g>
+  <rect x="2" y="8" width="52" height="306" rx="6" className="fill-card" stroke="none" />
+  <rect x="2" y="8" width="52" height="306" rx="6" fill="url(#amba2-drv-glass)" stroke="none" className="fig-fx" />
+  <rect x="2" y="8" width="52" height="306" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="3.3" y="9.3" width="49.4" height="303.4" rx="4.8" fill="none" stroke="url(#amba2-drv-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="306" y="8" width="52" height="306" rx="6" className="fill-card" stroke="none" />
+  <rect x="306" y="8" width="52" height="306" rx="6" fill="url(#amba2-drv-glass)" stroke="none" className="fig-fx" />
+  <rect x="306" y="8" width="52" height="306" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="307.3" y="9.3" width="49.4" height="303.4" rx="4.8" fill="none" stroke="url(#amba2-drv-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="28" y="165" fontSize="13" fontWeight="600" textAnchor="middle" fill="currentColor" transform="rotate(-90 28 165)">master</text>
+  <text x="332" y="165" fontSize="13" fontWeight="600" textAnchor="middle" fill="currentColor" transform="rotate(-90 332 165)">slave</text>
+  <path d="M60 43 H290 M60 101 H290 M300 159 H70 M60 217 H290 M300 275 H70" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="7" aria-hidden="true" />
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#amba2-drv-glow)" aria-hidden="true"><line x1="60" y1="171" x2="298" y2="171" strokeWidth="5" className="stroke-tier-current" /></g>
+  <line x1="60" y1="43" x2="298" y2="43" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-valid)" />
+  <line x1="60" y1="101" x2="298" y2="101" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-valid)" />
+  <line x1="300" y1="159" x2="62" y2="159" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-valid)" />
+  <line x1="60" y1="217" x2="298" y2="217" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-valid)" />
+  <line x1="300" y1="275" x2="62" y2="275" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-valid)" />
+  <line x1="300" y1="55" x2="62" y2="55" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#amba2-drv-ready)" />
+  <line x1="300" y1="113" x2="62" y2="113" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#amba2-drv-ready)" />
+  <line x1="60" y1="171" x2="298" y2="171" className="stroke-tier-current" strokeWidth="2.5" strokeDasharray="5 3" markerEnd="url(#amba2-drv-focal)" data-fig-focus="bready" />
+  <line x1="300" y1="229" x2="62" y2="229" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#amba2-drv-ready)" />
+  <line x1="60" y1="287" x2="298" y2="287" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#amba2-drv-ready)" />
+  <text x="180" y="33" fontSize="11" textAnchor="middle" fill="currentColor">AW: AWVALID + address, control</text>
+  <text x="180" y="70" fontSize="11" textAnchor="middle" fill="currentColor">AWREADY, from the slave</text>
+  <text x="180" y="91" fontSize="11" textAnchor="middle" fill="currentColor">W: WVALID + WDATA, WSTRB, WLAST</text>
+  <text x="180" y="128" fontSize="11" textAnchor="middle" fill="currentColor">WREADY, from the slave</text>
+  <text x="180" y="149" fontSize="11" textAnchor="middle" fill="currentColor">B: BVALID + BRESP</text>
+  <text x="180" y="186" fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">BREADY, from the master</text>
+  <text x="180" y="207" fontSize="11" textAnchor="middle" fill="currentColor">AR: ARVALID + address, control</text>
+  <text x="180" y="244" fontSize="11" textAnchor="middle" fill="currentColor">ARREADY, from the slave</text>
+  <text x="180" y="265" fontSize="11" textAnchor="middle" fill="currentColor">R: RVALID + RDATA, RRESP, RLAST</text>
+  <text x="180" y="302" fontSize="11" textAnchor="middle" fill="currentColor">RREADY, from the master</text>
 </svg>
+<svg viewBox="0 0 320 330" role="img" aria-labelledby="amba2-drv-title-s amba2-drv-desc-s" className="mx-auto block h-auto w-full sm:hidden">
+  <title id="amba2-drv-title-s">Who drives VALID and READY on the five AXI channels</title>
+  <desc id="amba2-drv-desc-s">Master on the left, slave on the right. AW, W and AR: the master drives VALID and the payload toward the slave, and the slave drives READY back. B and R: the slave drives VALID and the payload toward the master, and the master drives READY back.</desc>
+  <defs>
+    <linearGradient id="amba2-drv-s-glass" x1="0" y1="0" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+    <linearGradient id="amba2-drv-s-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+    <marker id="amba2-drv-s-valid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fig-solid fill-fig-indigo" /></marker>
+    <marker id="amba2-drv-s-ready" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fig-solid fill-fig-generic" /></marker>
+    <marker id="amba2-drv-s-focal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fig-solid fill-tier-current" /></marker>
+    <filter id="amba2-drv-s-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="370"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <filter id="amba2-drv-s-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="370"><feGaussianBlur stdDeviation="4.5" /></filter>
+  </defs>
+  <g className="fig-fx fig-fx-blur" filter="url(#amba2-drv-s-shadow)" aria-hidden="true"><rect x="3.5" y="9" width="29" height="318" rx="6" className="fig-shadow" stroke="none" /><rect x="287.5" y="9" width="29" height="318" rx="6" className="fig-shadow" stroke="none" /></g>
+  <rect x="2" y="6" width="32" height="318" rx="6" className="fill-card" stroke="none" />
+  <rect x="2" y="6" width="32" height="318" rx="6" fill="url(#amba2-drv-s-glass)" stroke="none" className="fig-fx" />
+  <rect x="2" y="6" width="32" height="318" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="3.3" y="7.3" width="29.4" height="315.4" rx="4.8" fill="none" stroke="url(#amba2-drv-s-rim)" strokeWidth="1" className="fig-fx" />
+  <rect x="286" y="6" width="32" height="318" rx="6" className="fill-card" stroke="none" />
+  <rect x="286" y="6" width="32" height="318" rx="6" fill="url(#amba2-drv-s-glass)" stroke="none" className="fig-fx" />
+  <rect x="286" y="6" width="32" height="318" rx="6" fill="none" className="stroke-fig-generic" strokeWidth="1.5" />
+  <rect x="287.3" y="7.3" width="29.4" height="315.4" rx="4.8" fill="none" stroke="url(#amba2-drv-s-rim)" strokeWidth="1" className="fig-fx" />
+  <text x="18" y="165" fontSize="12.5" fontWeight="600" textAnchor="middle" fill="currentColor" transform="rotate(-90 18 165)">master</text>
+  <text x="302" y="165" fontSize="12.5" fontWeight="600" textAnchor="middle" fill="currentColor" transform="rotate(-90 302 165)">slave</text>
+  <path d="M40 40 H270 M40 102 H270 M280 164 H50 M40 226 H270 M280 288 H50" className="fig-fx fig-trace stroke-fig-indigo" strokeWidth="7" aria-hidden="true" />
+  <g className="fig-fx fig-fx-blur fig-glow" filter="url(#amba2-drv-s-glow)" aria-hidden="true"><line x1="40" y1="176" x2="278" y2="176" strokeWidth="5" className="stroke-tier-current" /></g>
+  <line x1="40" y1="40" x2="278" y2="40" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-s-valid)" />
+  <line x1="40" y1="102" x2="278" y2="102" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-s-valid)" />
+  <line x1="280" y1="164" x2="42" y2="164" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-s-valid)" />
+  <line x1="40" y1="226" x2="278" y2="226" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-s-valid)" />
+  <line x1="280" y1="288" x2="42" y2="288" className="stroke-fig-indigo" strokeWidth="1.6" markerEnd="url(#amba2-drv-s-valid)" />
+  <line x1="280" y1="52" x2="42" y2="52" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#amba2-drv-s-ready)" />
+  <line x1="280" y1="114" x2="42" y2="114" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#amba2-drv-s-ready)" />
+  <line x1="40" y1="176" x2="278" y2="176" className="stroke-tier-current" strokeWidth="2.5" strokeDasharray="5 3" markerEnd="url(#amba2-drv-s-focal)" data-fig-focus="bready" />
+  <line x1="280" y1="238" x2="42" y2="238" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#amba2-drv-s-ready)" />
+  <line x1="40" y1="300" x2="278" y2="300" className="stroke-fig-generic" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#amba2-drv-s-ready)" />
+  <text x="159" y="30" fontSize="11.5" textAnchor="middle" fill="currentColor">AW: AWVALID + address, control</text>
+  <text x="159" y="68" fontSize="11.5" textAnchor="middle" fill="currentColor">AWREADY, from the slave</text>
+  <text x="159" y="92" fontSize="11.5" textAnchor="middle" fill="currentColor">W: WVALID + WDATA, WSTRB, WLAST</text>
+  <text x="159" y="130" fontSize="11.5" textAnchor="middle" fill="currentColor">WREADY, from the slave</text>
+  <text x="159" y="154" fontSize="11.5" textAnchor="middle" fill="currentColor">B: BVALID + BRESP</text>
+  <text x="159" y="192" fontSize="11.5" fontWeight="600" textAnchor="middle" fill="currentColor">BREADY, from the master</text>
+  <text x="159" y="216" fontSize="11.5" textAnchor="middle" fill="currentColor">AR: ARVALID + address, control</text>
+  <text x="159" y="254" fontSize="11.5" textAnchor="middle" fill="currentColor">ARREADY, from the slave</text>
+  <text x="159" y="278" fontSize="11.5" textAnchor="middle" fill="currentColor">R: RVALID + RDATA, RRESP, RLAST</text>
+  <text x="159" y="316" fontSize="11.5" textAnchor="middle" fill="currentColor">RREADY, from the master</text>
+</svg>
+</div>
+</div>
 <figcaption className="mt-2 text-sm text-muted-foreground">Solid arrows: VALID and the payload, from source to destination. Dashed arrows: READY, from destination back to source. On B and R the slave is the source, so the slave drives BVALID and RVALID and the master drives BREADY and RREADY (IHI0022E §A3.2.1, §A3.2.2).</figcaption>
 </figure>
 
@@ -1117,31 +1223,33 @@ Decide each case, and name the rule, before you open the answers. "Edge" means a
 **One-glance summary.** The four hooks, each with the rule it stands for and the place where the picture stops being true. Check it against your own answers above, then take it into the flashcards.
 
 <figure className="not-prose my-6">
-<div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
-<section aria-label="Hook 1: the two-stage bridge (AHB)" className="min-w-0 rounded-xl border border-border bg-card p-4 text-sm text-foreground">
-<p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">AHB</p>
+<div className="glass-liquid fig-panel">
+<div className="fig-stage grid gap-3 max-[479px]:!p-1 sm:grid-cols-2">
+<section aria-label="Hook 1: the two-stage bridge (AHB)" className="min-w-0 rounded-xl border-[1.5px] border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] p-4 max-[479px]:px-3 text-sm text-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]">
+<p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/80">AHB</p>
 <p className="mt-1 text-base font-semibold">1. Two-stage bridge</p>
 <p className="mt-2"><strong>Rule:</strong> each transfer has an address phase and a data phase, and each address phase overlaps the previous data phase. HREADY low holds the current data phase and the next address phase; take address and control only at an edge where HREADY is high (IHI0033B.b §3.1, §4.2).</p>
 <p className="mt-2"><strong>Breaks:</strong> two transfers are on the bridge at once, and the protocol has no arbiter (§2.2, §4.1).</p>
 </section>
-<section aria-label="Hook 2: lanes into an interchange (AXI)" className="min-w-0 rounded-xl border border-border bg-card p-4 text-sm text-foreground">
-<p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">AXI</p>
+<section aria-label="Hook 2: lanes into an interchange (AXI)" className="min-w-0 rounded-xl border-[1.5px] border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] p-4 max-[479px]:px-3 text-sm text-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]">
+<p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/80">AXI</p>
 <p className="mt-1 text-base font-semibold">2. Lanes into an interchange</p>
 <p className="mt-2"><strong>Rule:</strong> five independent one-way channels, each with its own handshake; a master can have multiple outstanding transactions, tagged with IDs (IHI0022E §A1.3).</p>
 <p className="mt-2"><strong>Breaks:</strong> the interconnect may share buses inside (§A1.3.2), the lanes are not fully independent (B after AW and WLAST, R after AR, §A3.3.1), and same-ID transactions in one direction return in issue order (§A5.3).</p>
 </section>
-<section aria-label="Hook 3: mail delivery (the five channels)" className="min-w-0 rounded-xl border border-border bg-card p-4 text-sm text-foreground">
-<p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">AXI channels</p>
+<section aria-label="Hook 3: mail delivery (the five channels)" className="min-w-0 rounded-xl border-[1.5px] border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] p-4 max-[479px]:px-3 text-sm text-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]">
+<p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/80">AXI channels</p>
 <p className="mt-1 text-base font-semibold">3. Mail delivery</p>
 <p className="mt-2"><strong>Rule:</strong> AW and W may complete in either order or on the same edge (§A3.3). In AXI4, BVALID only after the AW handshake and the W handshake carrying WLAST; RVALID only after the AR handshake (§A3.3.1).</p>
 <p className="mt-2"><strong>Breaks:</strong> the label travels apart from its box, and a write gets one BRESP while a read gets an RRESP on every beat (§A3.4.4).</p>
 </section>
-<section aria-label="Hook 4: the courier at the door (VALID and READY)" className="min-w-0 rounded-xl border border-border bg-card p-4 text-sm text-foreground">
-<p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Every AXI channel</p>
+<section aria-label="Hook 4: the courier at the door (VALID and READY)" className="min-w-0 rounded-xl border-[1.5px] border-fig-generic bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] p-4 max-[479px]:px-3 text-sm text-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]">
+<p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/80">Every AXI channel</p>
 <p className="mt-1 text-base font-semibold">4. Courier at the door</p>
 <p className="mt-2"><strong>Rule:</strong> a transfer happens at a rising ACLK edge where VALID and READY are both high. The source must not wait for READY before asserting VALID, and once VALID is high it stays high, with a stable payload, until the transfer. READY may come first, wait for VALID, or drop again before VALID arrives (§A3.2.1).</p>
 <p className="mt-2"><strong>Breaks:</strong> a real courier may wait for the door to open; an AXI source may not.</p>
 </section>
+</div>
 </div>
 <figcaption className="mt-2 text-sm text-muted-foreground">The four hooks of this lesson on one page: hook 1 for AHB, hooks 2 to 4 for AXI. Each card gives the real rule with its clause, then the limit of the picture.</figcaption>
 </figure>

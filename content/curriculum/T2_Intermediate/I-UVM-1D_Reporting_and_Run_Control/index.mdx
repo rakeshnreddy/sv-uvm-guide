@@ -114,37 +114,61 @@ Each report object has a **maximum verbosity**, `UVM_MEDIUM` by default. An `` `
 | `` `uvm_fatal("NO_VIF", …) `` | **printed** | **printed** | **printed** |
 
 <figure className="not-prose my-6">
-  <svg viewBox="0 0 340 244" role="img" aria-label="Verbosity ruler at the default maximum, UVM_MEDIUM (200). Levels UVM_NONE 0, UVM_LOW 100 and UVM_MEDIUM 200 are at or below the maximum and print; CFG, MISMATCH and NO_VIF sit at UVM_NONE because the warning, error and fatal macros issue them there. Below the maximum line, UVM_HIGH 300 (the CHK message), UVM_FULL 400 and UVM_DEBUG 500, a uvm-core level, are hidden." style={{ width: "100%", maxWidth: 440 }}>
-    <text x="8" y="16" fontSize="11" fontWeight="600" fill="currentColor">Default maximum: UVM_MEDIUM (200)</text>
-    <rect x="8" y="26" width="324" height="22" rx="4" className="fill-emerald-500/10 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="16" y="41" fontSize="11" fill="currentColor">UVM_NONE</text>
-    <text x="122" y="41" fontSize="11" textAnchor="end" fill="currentColor">0</text>
-    <text x="132" y="41" fontSize="10.5" fill="currentColor">✓ CFG, MISMATCH, NO_VIF</text>
-    <rect x="8" y="52" width="324" height="22" rx="4" className="fill-emerald-500/10 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="16" y="67" fontSize="11" fill="currentColor">UVM_LOW</text>
-    <text x="122" y="67" fontSize="11" textAnchor="end" fill="currentColor">100</text>
-    <text x="132" y="67" fontSize="10.5" fill="currentColor">✓ prints</text>
-    <rect x="8" y="78" width="324" height="22" rx="4" className="fill-emerald-500/10 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="16" y="93" fontSize="11" fill="currentColor">UVM_MEDIUM</text>
-    <text x="122" y="93" fontSize="11" textAnchor="end" fill="currentColor">200</text>
-    <text x="132" y="93" fontSize="10.5" fill="currentColor">✓ prints: equal is enough</text>
-    <line x1="8" y1="113" x2="176" y2="113" stroke="currentColor" strokeWidth="2" strokeDasharray="6 3" />
-    <text x="184" y="117" fontSize="10.5" fontWeight="600" fill="currentColor">maximum verbosity</text>
-    <rect x="8" y="126" width="324" height="22" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-    <text x="16" y="141" fontSize="11" fill="currentColor" opacity="0.8">UVM_HIGH</text>
-    <text x="122" y="141" fontSize="11" textAnchor="end" fill="currentColor" opacity="0.8">300</text>
-    <text x="132" y="141" fontSize="10.5" fill="currentColor" opacity="0.8">✗ hidden: CHK</text>
-    <rect x="8" y="152" width="324" height="22" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-    <text x="16" y="167" fontSize="11" fill="currentColor" opacity="0.8">UVM_FULL</text>
-    <text x="122" y="167" fontSize="11" textAnchor="end" fill="currentColor" opacity="0.8">400</text>
-    <text x="132" y="167" fontSize="10.5" fill="currentColor" opacity="0.8">✗ hidden</text>
-    <rect x="8" y="178" width="324" height="22" rx="4" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeDasharray="4 3" />
-    <text x="16" y="193" fontSize="11" fill="currentColor" opacity="0.8">UVM_DEBUG</text>
-    <text x="122" y="193" fontSize="11" textAnchor="end" fill="currentColor" opacity="0.8">500</text>
-    <text x="132" y="193" fontSize="10.5" fill="currentColor" opacity="0.8">✗ hidden (uvm-core level)</text>
-    <text x="8" y="220" fontSize="10" fill="currentColor">The warning, error and fatal macros issue their</text>
-    <text x="8" y="234" fontSize="10" fill="currentColor">reports at UVM_NONE, so they are always above the line.</text>
-  </svg>
+  <div className="glass-liquid fig-panel mx-auto" style={{ maxWidth: 500 }}>
+    <div className="fig-stage">
+    <svg viewBox="0 0 340 244" role="img" aria-label="Verbosity ruler at the default maximum, UVM_MEDIUM (200). Levels UVM_NONE 0, UVM_LOW 100 and UVM_MEDIUM 200 are at or below the maximum and print; CFG, MISMATCH and NO_VIF sit at UVM_NONE because the warning, error and fatal macros issue them there. Below the maximum line, UVM_HIGH 300 (the CHK message), UVM_FULL 400 and UVM_DEBUG 500, a uvm-core level, are hidden." className="mx-auto block h-auto w-full">
+      <defs>
+        <linearGradient id="rpt-verb-ok" x2="0" y2="1" className="fig-grad-rest text-fig-emerald-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+        <linearGradient id="rpt-verb-rim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+        <filter id="rpt-verb-shadow" filterUnits="userSpaceOnUse" x="-10" y="10" width="360" height="110"><feGaussianBlur stdDeviation="2.2" /></filter>
+        <filter id="rpt-verb-glow" filterUnits="userSpaceOnUse" x="-10" y="95" width="206" height="36"><feGaussianBlur stdDeviation="3.5" /></filter>
+      </defs>
+      <g className="fig-fx fig-fx-blur" filter="url(#rpt-verb-shadow)" aria-hidden="true">
+        <rect x="10" y="29" width="320" height="22" rx="4" className="fig-shadow" />
+        <rect x="10" y="55" width="320" height="22" rx="4" className="fig-shadow" />
+        <rect x="10" y="81" width="320" height="22" rx="4" className="fig-shadow" />
+      </g>
+      <text x="8" y="16" fontSize="11.5" fontWeight="600" fill="currentColor">Default maximum: UVM_MEDIUM (200)</text>
+      <rect x="8" y="26" width="324" height="22" rx="4" className="fill-card" />
+      <rect x="8" y="26" width="324" height="22" rx="4" fill="url(#rpt-verb-ok)" className="stroke-fig-emerald" strokeWidth="1.5" />
+      <rect x="9.25" y="27.25" width="321.5" height="19.5" rx="3" className="fig-fx" fill="none" stroke="url(#rpt-verb-rim)" />
+      <text x="16" y="41" fontSize="11.5" fill="currentColor">UVM_NONE</text>
+      <text x="122" y="41" fontSize="11.5" textAnchor="end" fill="currentColor">0</text>
+      <text x="132" y="41" fontSize="11.5" fill="currentColor">✓ CFG, MISMATCH, NO_VIF</text>
+      <rect x="8" y="52" width="324" height="22" rx="4" className="fill-card" />
+      <rect x="8" y="52" width="324" height="22" rx="4" fill="url(#rpt-verb-ok)" className="stroke-fig-emerald" strokeWidth="1.5" />
+      <rect x="9.25" y="53.25" width="321.5" height="19.5" rx="3" className="fig-fx" fill="none" stroke="url(#rpt-verb-rim)" />
+      <text x="16" y="67" fontSize="11.5" fill="currentColor">UVM_LOW</text>
+      <text x="122" y="67" fontSize="11.5" textAnchor="end" fill="currentColor">100</text>
+      <text x="132" y="67" fontSize="11.5" fill="currentColor">✓ prints</text>
+      <rect x="8" y="78" width="324" height="22" rx="4" className="fill-card" />
+      <rect x="8" y="78" width="324" height="22" rx="4" fill="url(#rpt-verb-ok)" className="stroke-fig-emerald" strokeWidth="1.5" />
+      <rect x="9.25" y="79.25" width="321.5" height="19.5" rx="3" className="fig-fx" fill="none" stroke="url(#rpt-verb-rim)" />
+      <text x="16" y="93" fontSize="11.5" fill="currentColor">UVM_MEDIUM</text>
+      <text x="122" y="93" fontSize="11.5" textAnchor="end" fill="currentColor">200</text>
+      <text x="132" y="93" fontSize="11.5" fill="currentColor">✓ prints: equal is enough</text>
+      <g className="fig-fx fig-fx-blur fig-glow" filter="url(#rpt-verb-glow)" aria-hidden="true">
+        <line x1="8" y1="113" x2="176" y2="113" className="stroke-tier-current" strokeWidth="6" />
+      </g>
+      <line data-fig-focus="maximum-verbosity" x1="8" y1="113" x2="176" y2="113" className="stroke-tier-current" strokeWidth="3" strokeDasharray="6 3" />
+      <text x="184" y="117" fontSize="11.5" fontWeight="600" fill="currentColor">maximum verbosity</text>
+      <rect x="8" y="126" width="324" height="22" rx="4" className="fig-well stroke-fig-generic" strokeWidth="1" />
+      <text x="16" y="141" fontSize="11.5" fill="currentColor" opacity="0.8">UVM_HIGH</text>
+      <text x="122" y="141" fontSize="11.5" textAnchor="end" fill="currentColor" opacity="0.8">300</text>
+      <text x="132" y="141" fontSize="11.5" fill="currentColor" opacity="0.8">✗ hidden: CHK</text>
+      <rect x="8" y="152" width="324" height="22" rx="4" className="fig-well stroke-fig-generic" strokeWidth="1" />
+      <text x="16" y="167" fontSize="11.5" fill="currentColor" opacity="0.8">UVM_FULL</text>
+      <text x="122" y="167" fontSize="11.5" textAnchor="end" fill="currentColor" opacity="0.8">400</text>
+      <text x="132" y="167" fontSize="11.5" fill="currentColor" opacity="0.8">✗ hidden</text>
+      <rect x="8" y="178" width="324" height="22" rx="4" className="fig-well stroke-fig-generic" strokeWidth="1" />
+      <text x="16" y="193" fontSize="11.5" fill="currentColor" opacity="0.8">UVM_DEBUG</text>
+      <text x="122" y="193" fontSize="11.5" textAnchor="end" fill="currentColor" opacity="0.8">500</text>
+      <text x="132" y="193" fontSize="11.5" fill="currentColor" opacity="0.8">✗ hidden (uvm-core level)</text>
+      <text x="8" y="220" fontSize="11" fill="currentColor">The warning, error and fatal macros issue their</text>
+      <text x="8" y="235" fontSize="11" fill="currentColor">reports at UVM_NONE, so they are always above the line.</text>
+    </svg>
+    </div>
+  </div>
   <figcaption className="mt-2 text-sm text-muted-foreground">The verbosity ruler at the default setting. A message prints when its level is at or above the dashed line in this picture, that is, when its number is less than or equal to the maximum (§6.3.3.2). Move the line down to UVM_HIGH and CHK prints; move it up to UVM_LOW and CFG, MISMATCH and NO_VIF still print.</figcaption>
 </figure>
 
@@ -1006,35 +1030,67 @@ Start with the quiz, which covers all five objectives. Then do the two katas: th
   mistake="Trusting UVM_ERROR : 0 on its own. It also appears when nothing was checked (a zero-activity run), when errors were removed before counting (UVM_NO_ACTION or a report catcher), and when the failures never reached UVM ($error, or an assertion with no else clause)."
   inTestbench="Every checker has a zero-activity guard in check_phase and prints checks=N in report_phase; the regression script requires the summary, reads UVM_ERROR and UVM_FATAL with anchored patterns, requires the count, and scans the whole log for simulator errors."
 >
-  <svg viewBox="0 0 340 206" role="img" aria-label="Top: one report's path, report object, then its handler, then the one report server, then the summary at the end of the run. Below: four gates in series that a run must pass. 1, the summary is present. 2, UVM_ERROR and UVM_FATAL are both 0. 3, a check count above 0. 4, no simulator-format error lines. Only then PASS." style={{ width: "100%", maxWidth: 400 }}>
+  <svg viewBox="0 0 340 206" role="img" aria-label="Top: one report's path, report object, then its handler, then the one report server, then the summary at the end of the run. Below: four gates in series that a run must pass. 1, the summary is present. 2, UVM_ERROR and UVM_FATAL are both 0. 3, a check count above 0. 4, no simulator-format error lines. Only then PASS." data-recap-picture="wide" className="mx-auto block h-auto w-full max-w-[400px]">
     <defs>
       <marker id="rptRecapArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+        <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
       </marker>
+      <linearGradient id="rptRecapGlass" x2="0" y2="1" className="fig-grad-quiet"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="rptRecapPass" x2="0" y2="1" className="fig-grad-rest text-fig-emerald-body"><stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" /></linearGradient>
+      <linearGradient id="rptRecapRim" x2="0" y2="1"><stop offset="0" className="fig-rim-top" /><stop offset="0.6" className="fig-rim-end" /></linearGradient>
+      <filter id="rptRecapShadow" filterUnits="userSpaceOnUse" x="-10" y="10" width="360" height="206"><feGaussianBlur stdDeviation="2.2" /></filter>
     </defs>
-    <text x="8" y="14" fontSize="10.5" fontWeight="600" fill="currentColor">One report's path</text>
-    <rect x="8" y="22" width="70" height="24" rx="4" fill="none" stroke="currentColor" />
-    <text x="43" y="38" fontSize="10.5" textAnchor="middle" fill="currentColor">object</text>
-    <line x1="78" y1="34" x2="91" y2="34" stroke="currentColor" markerEnd="url(#rptRecapArrow)" />
-    <rect x="92" y="22" width="70" height="24" rx="4" fill="none" stroke="currentColor" />
-    <text x="127" y="38" fontSize="10.5" textAnchor="middle" fill="currentColor">handler</text>
-    <line x1="162" y1="34" x2="175" y2="34" stroke="currentColor" markerEnd="url(#rptRecapArrow)" />
-    <rect x="176" y="22" width="70" height="24" rx="4" fill="none" stroke="currentColor" />
-    <text x="211" y="38" fontSize="10.5" textAnchor="middle" fill="currentColor">server</text>
-    <line x1="246" y1="34" x2="259" y2="34" stroke="currentColor" markerEnd="url(#rptRecapArrow)" />
-    <rect x="260" y="22" width="72" height="24" rx="4" fill="none" stroke="currentColor" />
-    <text x="296" y="38" fontSize="10.5" textAnchor="middle" fill="currentColor">summary</text>
-    <text x="8" y="70" fontSize="10.5" fontWeight="600" fill="currentColor">The pass rule: four gates in series</text>
-    <rect x="8" y="78" width="324" height="22" rx="4" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="16" y="93" fontSize="10.5" fill="currentColor">1. The UVM summary is present</text>
-    <rect x="8" y="104" width="324" height="22" rx="4" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="16" y="119" fontSize="10.5" fill="currentColor">2. UVM_ERROR = 0 and UVM_FATAL = 0</text>
-    <rect x="8" y="130" width="324" height="22" rx="4" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="16" y="145" fontSize="10.5" fill="currentColor">3. A check count above 0 (not zero activity)</text>
-    <rect x="8" y="156" width="324" height="22" rx="4" className="fill-cyan-500/10 stroke-cyan-600 dark:stroke-cyan-400" />
-    <text x="16" y="171" fontSize="10.5" fill="currentColor">4. No simulator-format error lines</text>
-    <rect x="120" y="182" width="100" height="20" rx="10" className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400" />
-    <text x="170" y="196" fontSize="10.5" fontWeight="600" textAnchor="middle" fill="currentColor">✓ PASS</text>
+    <g className="fig-fx fig-fx-blur" filter="url(#rptRecapShadow)" aria-hidden="true">
+      <rect x="10" y="25" width="66" height="24" rx="4" className="fig-shadow" />
+      <rect x="94" y="25" width="66" height="24" rx="4" className="fig-shadow" />
+      <rect x="178" y="25" width="66" height="24" rx="4" className="fig-shadow" />
+      <rect x="262" y="25" width="68" height="24" rx="4" className="fig-shadow" />
+      <rect x="10" y="81" width="320" height="22" rx="4" className="fig-shadow" />
+      <rect x="10" y="107" width="320" height="22" rx="4" className="fig-shadow" />
+      <rect x="10" y="133" width="320" height="22" rx="4" className="fig-shadow" />
+      <rect x="10" y="159" width="320" height="22" rx="4" className="fig-shadow" />
+      <rect x="122" y="185" width="96" height="20" rx="10" className="fig-shadow" />
+    </g>
+    <text x="8" y="14" fontSize="12" fontWeight="600" fill="currentColor">One report's path</text>
+    <rect x="8" y="22" width="70" height="24" rx="4" className="fill-card" />
+    <rect x="8" y="22" width="70" height="24" rx="4" fill="url(#rptRecapGlass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.25" y="23.25" width="67.5" height="21.5" rx="3" className="fig-fx" fill="none" stroke="url(#rptRecapRim)" />
+    <text x="43" y="38.5" fontSize="12" textAnchor="middle" fill="currentColor">object</text>
+    <line x1="78" y1="34" x2="91" y2="34" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#rptRecapArrow)" />
+    <rect x="92" y="22" width="70" height="24" rx="4" className="fill-card" />
+    <rect x="92" y="22" width="70" height="24" rx="4" fill="url(#rptRecapGlass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="93.25" y="23.25" width="67.5" height="21.5" rx="3" className="fig-fx" fill="none" stroke="url(#rptRecapRim)" />
+    <text x="127" y="38.5" fontSize="12" textAnchor="middle" fill="currentColor">handler</text>
+    <line x1="162" y1="34" x2="175" y2="34" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#rptRecapArrow)" />
+    <rect x="176" y="22" width="70" height="24" rx="4" className="fill-card" />
+    <rect x="176" y="22" width="70" height="24" rx="4" fill="url(#rptRecapGlass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="177.25" y="23.25" width="67.5" height="21.5" rx="3" className="fig-fx" fill="none" stroke="url(#rptRecapRim)" />
+    <text x="211" y="38.5" fontSize="12" textAnchor="middle" fill="currentColor">server</text>
+    <line x1="246" y1="34" x2="259" y2="34" className="stroke-fig-generic" strokeWidth="1.5" markerEnd="url(#rptRecapArrow)" />
+    <rect x="260" y="22" width="72" height="24" rx="4" className="fill-card" />
+    <rect x="260" y="22" width="72" height="24" rx="4" fill="url(#rptRecapGlass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="261.25" y="23.25" width="69.5" height="21.5" rx="3" className="fig-fx" fill="none" stroke="url(#rptRecapRim)" />
+    <text x="296" y="38.5" fontSize="12" textAnchor="middle" fill="currentColor">summary</text>
+    <text x="8" y="70" fontSize="12" fontWeight="600" fill="currentColor">The pass rule: four gates in series</text>
+    <rect x="8" y="78" width="324" height="22" rx="4" className="fill-card" />
+    <rect x="8" y="78" width="324" height="22" rx="4" fill="url(#rptRecapGlass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.25" y="79.25" width="321.5" height="19.5" rx="3" className="fig-fx" fill="none" stroke="url(#rptRecapRim)" />
+    <text x="16" y="93.5" fontSize="12" fill="currentColor">1. The UVM summary is present</text>
+    <rect x="8" y="104" width="324" height="22" rx="4" className="fill-card" />
+    <rect x="8" y="104" width="324" height="22" rx="4" fill="url(#rptRecapGlass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.25" y="105.25" width="321.5" height="19.5" rx="3" className="fig-fx" fill="none" stroke="url(#rptRecapRim)" />
+    <text x="16" y="119.5" fontSize="12" fill="currentColor">2. UVM_ERROR = 0 and UVM_FATAL = 0</text>
+    <rect x="8" y="130" width="324" height="22" rx="4" className="fill-card" />
+    <rect x="8" y="130" width="324" height="22" rx="4" fill="url(#rptRecapGlass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.25" y="131.25" width="321.5" height="19.5" rx="3" className="fig-fx" fill="none" stroke="url(#rptRecapRim)" />
+    <text x="16" y="145.5" fontSize="12" fill="currentColor">3. A check count above 0 (not zero activity)</text>
+    <rect x="8" y="156" width="324" height="22" rx="4" className="fill-card" />
+    <rect x="8" y="156" width="324" height="22" rx="4" fill="url(#rptRecapGlass)" className="stroke-fig-generic" strokeWidth="1.5" />
+    <rect x="9.25" y="157.25" width="321.5" height="19.5" rx="3" className="fig-fx" fill="none" stroke="url(#rptRecapRim)" />
+    <text x="16" y="171.5" fontSize="12" fill="currentColor">4. No simulator-format error lines</text>
+    <rect x="120" y="182" width="100" height="20" rx="10" className="fill-card" />
+    <rect x="120" y="182" width="100" height="20" rx="10" fill="url(#rptRecapPass)" className="stroke-fig-emerald" strokeWidth="1.5" />
+    <text x="170" y="196.5" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">✓ PASS</text>
   </svg>
 </VisualRecap>
 
