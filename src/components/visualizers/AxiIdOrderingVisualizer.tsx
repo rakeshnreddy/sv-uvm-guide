@@ -190,7 +190,7 @@ const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-q
 /** A transaction chip: neutral glass at rest. */
 const CHIP = cn("rounded-lg border border-fig-generic px-3 py-1.5 text-sm", QUIET_BODY, AT_REST);
 /** The play area: a recessed, opaque tray whose border is the parts' own hairline. */
-const TRAY = "rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-3 shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+const TRAY = "rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-3 shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
 /** The focal part: an opaque raised card (offset 7) with the foreground ring drawn inside its 1 px rim (the rim is in
  * the secondary neutral, so the figure gate can measure the outline; the ring takes no layout). */
 const FOCAL =

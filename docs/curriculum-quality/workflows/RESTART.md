@@ -3,7 +3,63 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 56 (2026-12-21, current)
+## Start here: after checkpoint 59 (2026-12-22, current)
+
+**Live.** Checkpoint 59 (the commit titled "Checkpoint 59") on top of checkpoints 57 (`822afc439`, batch 8) and 58
+(`e3d6dc738`, batch 11). The figure tracker stands at **0 old-look visuals of 1,796** (200 done, 1,084 kit-drawn,
+512 new look). Checkpoint 59 carries:
+- figures batch 12, the follow-ups to components already in the new look (shadow values in ten files, the
+  `LogicStateDiagram` ring, the narrow `UvmPhasingDiagram` timeline, `AxiDeadlockSimulator` badge spacing, the WaveDrom
+  text rule scoped to its own svg, the `FsmEdgeStepper` traffic-light diagram redrawn, `InterfaceSignalFlow` wells and
+  phone height). Opus jobs, Fable review, 4 faults fixed and closed; rulings in `cloud/batch-12.md`;
+- `TASKS.md` row 9 (the I-UVM-3C diagram), and two gate changes for row 7: a documented `--skip G2` for the Operators
+  and Expressions comparison with its original artwork, and a stale audit marker that no longer stops the browser step;
+- a CI-only Vitest setting (three workers, the `dot` reporter) against the "Timeout calling onTaskUpdate" failure.
+
+**Nothing is running and no branch holds unreleased work.** `figures/batch-11` and `figures/batch-12` are deleted on
+GitHub and kept as local tags `archive/figures/batch-11` and `archive/figures/batch-12`. Both dev servers are
+stopped. The worktrees `sv-uvm-guide-la` and `sv-uvm-guide-b8` hold nothing that is not on `main`.
+
+**Costs of the last three batches (subagent tokens).** Batch 8: drawing 3.10M, closing 1.26M. Batch 11: drawing
+3.54M, closing 2.22M. Batch 12 (closing only): 2.46M, 8 hours 45 minutes on a loaded machine. Each run had a 3M or
+3.5M ceiling and stayed under it.
+
+**Next, in order.**
+1. `TASKS.md` row 7, if it is still `in_progress`: G16 reads a different set of ramp findings on
+   `SignednessVisualizer`'s 4 px rims in every run, so the baseline recorded on 2026-12-22 did not hold. Make the ramp
+   sample find a rim by its colour (`scripts/figure-gates/audit.cjs`, the `ramp` entries), then record and verify as
+   the row says. Each full run of that lesson takes 24 minutes.
+2. `TASKS.md` row 18, the small items the reviews left open (lists in `cloud/batch-12.md` and `cloud/batch-11.md`).
+   Start with a script that lists the recap pictures under 11 px at desktop widths (about 40), then one small batch.
+3. Gate follow-ups: G14 skips the pixel-change floor where the base is already in the new look (S19); G1 reads three
+   Axi components as old because they have no panel; the recap check also measures the two-column cell near 600 px;
+   a gate that measures a very long page in parts (E-PERF-1's full gate does not finish on this machine).
+4. Row 15 at the next F1B unfreeze.
+5. For the owner: whether rows 1 and 2 of `TASKS.md` (the two umbrella programs) close now; what to do with the
+   branches on GitHub that never landed (`backup/*`, `codex/*`, `components/finish-held`, `deploy/cloudflare`,
+   `figures/hand-drawn-fills`, `gemini/*`).
+
+**Lessons from these checkpoints.**
+- The tracker counts by component. `FsmEdgeStepper` has two variants and only one was in the new look, so the
+  traffic-light embed counted as new look while it was not. A component that draws a different picture per prop
+  needs one embed of each variant looked at.
+- On 2026-12-21 at 23:10 the disk reached 0 GB free and swap 13.5 GB while an unguarded full-lesson gate of E-PERF-1
+  overlapped another batch's gates. Full-lesson gates now run under a guard that samples disk and swap every 20
+  seconds and stops the run (the tools folder, `batch-11/final/run2.sh` and `batch-12/final/run.sh`). The time limit
+  goes on the gate command, never on the wait for a browser slot.
+- Full-lesson gates belong to the lead, after the merge. A job runs `--only`: in a shared worktree a full gate's G8
+  sweeps every changed component, the other jobs' included.
+- A `<style>` inside inline svg applies to the whole page. WaveDrom's skin set every svg text on B-AHB-1, B-AHB-2 and
+  B-AXI-1 to 11pt Helvetica until batch 12 scoped the rule; figures drawn on those pages before that were measured
+  with the leak.
+- CI failed three times (checkpoints 51, 57, 58) with every test passing and "Timeout calling onTaskUpdate";
+  `gh run rerun <id> --failed` passed each time. The helper `release-after-ci.sh` (tools folder) waits for CI on a
+  full commit id, pushes `main`, and waits until no Workers build on the commit is still running before it says
+  released: the branch push leaves an earlier, completed preview build on the same commit.
+- A unit test that reads or compiles every lesson needs an explicit 60-second limit; the default 5 seconds fails on
+  a loaded machine.
+
+## Start here (older): after checkpoint 56 (2026-12-21)
 
 **Live.** Checkpoint 56 (`83974b99d`, with the follow-up `399531bc7`): figures batch 10, 46 hand-drawn figures in 11
 lessons, drawn and closed by Opus workers and reviewed by Fable (2 faults fixed; rulings, gate changes and the
@@ -212,7 +268,7 @@ pick up and close the tasks"). Start a new session with `RESUME-PROMPT.md`.
 
 **For the owner.**
 - The usage line for the week of 2026-12-20, and whether Antigravity may go below 50% of the Gemini week.
-- `TASKS.md` rows 6 to 11 are done in the repository but not marked; row 12 waits for the Antigravity task above;
+- `TASKS.md` rows 6 to 11 are done in the repository but not marked (corrected 2026-12-22: row 7 was not done then); row 12 waits for the Antigravity task above;
   row 16 (the stream-agent lab step) is a build-or-drop choice.
 - Local branches that are not on GitHub (the repository is public, so they were not pushed unreviewed). Their work
   went live through earlier checkpoints, squashed; they can be deleted or pushed under `archive/` on the owner's

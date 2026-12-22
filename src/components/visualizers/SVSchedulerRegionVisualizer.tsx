@@ -135,9 +135,9 @@ const VIOLET_BODY = "bg-[linear-gradient(180deg,hsl(var(--fig-violet-body)/var(-
 /** Neutral glass for a part with no protected meaning. */
 const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
 /** A recessed well, drawn without a border so no box changes size: a 1 px inset hairline and an inner shadow. */
-const WELL = "bg-[hsl(var(--fig-well))] shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+const WELL = "bg-[hsl(var(--fig-well))] shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_1px_4px_hsl(var(--fig-obj-shadow))]";
 /** The same well on a box that already has its border. */
-const WELL_BORDERED = "bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+const WELL_BORDERED = "bg-[hsl(var(--fig-well))] shadow-[inset_0_1px_4px_hsl(var(--fig-obj-shadow))]";
 
 const FAMILY_NAME_CLASS: Record<string, string> = {
   readOnly: "border-dashed border-fig-generic text-foreground",
@@ -705,7 +705,7 @@ export const SVSchedulerRegionVisualizer = ({ scenario: initial = "comb-after-nb
         ) : null}
 
         {revealed && run.log.length > 0 ? (
-          <div role="group" className="rounded-lg border border-fig-generic bg-code-surface p-3 font-mono text-xs text-code-foreground shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)] [font-variant-ligatures:none]" aria-label="Simulation log">
+          <div role="group" className="rounded-lg border border-fig-generic bg-code-surface p-3 font-mono text-xs text-code-foreground shadow-[inset_0_1px_4px_hsl(var(--fig-obj-shadow))] [font-variant-ligatures:none]" aria-label="Simulation log">
             {step.log.length === 0 ? <span className="text-code-muted">(no output yet)</span> : step.log.map((l, i) => <div key={i}>{l}</div>)}
           </div>
         ) : null}

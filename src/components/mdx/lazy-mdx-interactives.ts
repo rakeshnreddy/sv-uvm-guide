@@ -946,7 +946,8 @@ export const lazyMdxInteractiveMeta: Partial<Record<LazyMdxInteractiveName, Lazy
   FormalVsSimulationVisualizer: { height: 1371, midHeight: 1391, tabletHeight: 1515, mobileHeight: 1968 },
   GenerateElaborationVisualizer: { height: 859, midHeight: 859, tabletHeight: 859, mobileHeight: 1229 },
   InteractiveUvmArchitectureDiagram: { height: 2121, midHeight: 2131, tabletHeight: 2169, mobileHeight: 3147 },
-  InterfaceSignalFlow: { height: 1692, midHeight: 1692, tabletHeight: 1810, mobileHeight: 2576 },
+  // Phone re-measured on 2026-12-22 (F4B, 390 px): 2608, as on the live site at checkpoint 57; the other bands unchanged.
+  InterfaceSignalFlow: { height: 1692, midHeight: 1692, tabletHeight: 1810, mobileHeight: 2608 },
   KeywordSetExplorer: {
     height: 815,
     midHeight: 815,

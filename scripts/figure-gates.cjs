@@ -334,7 +334,7 @@ async function main() {
     !/^content\/curriculum\/.+\.mdx$/.test(lesson)
   )
     throw Error(
-      "Usage: node scripts/figure-gates.cjs <lesson.mdx> --base <ref> [--url URL] [--capture-base] [--skip G3] [--only <visual[@line]>] [--write-released-baseline]",
+      "Usage: node scripts/figure-gates.cjs <lesson.mdx> --base <ref> [--url URL] [--capture-base] [--skip G2|G3] [--only <visual[@line]>] [--write-released-baseline]",
     );
   const route = lesson.slice("content/curriculum/".length, -4);
   const slug = route
@@ -348,16 +348,21 @@ async function main() {
     "--end-of-options",
     v.base + "^{commit}",
   ).trim();
-  if (
-    v.skip &&
-    !(
-      v.skip === "G3" &&
-      route === "T1_Foundational/F1A_The_Cost_of_Bugs/index" &&
-      base === git("rev-parse", "cb80965f").trim()
-    )
-  )
+  // Two documented comparisons with a lesson's original artwork may skip one gate each:
+  // F1A has no capture of its interactives at that base (G3), and the prose of Operators and
+  // Expressions changed after its redraw (two paragraphs, checkpoint 35, 173cbc345, the owner's
+  // decision), so its words (G2) are compared in a run with a later --base.
+  const skipG3 =
+    v.skip === "G3" &&
+    route === "T1_Foundational/F1A_The_Cost_of_Bugs/index" &&
+    base === git("rev-parse", "cb80965f").trim();
+  const skipG2 =
+    v.skip === "G2" &&
+    route === "T1_Foundational/F2A_Core_Data_Types/operators-and-expressions" &&
+    base === git("rev-parse", "11cc5cc6").trim();
+  if (v.skip && !skipG3 && !skipG2)
     throw Error(
-      "--skip G3 applies only to the documented historical F1A comparison",
+      "--skip applies only to the two documented comparisons: G3 for F1A at cb80965f, G2 for Operators and Expressions at 11cc5cc6",
     );
   const capture = !!v["capture-base"],
     url = new URL(v.url).origin;
@@ -369,7 +374,7 @@ async function main() {
   const releaseFile = path.join(reports, slug + ".released-baseline.json");
   const recordRelease = !!v["write-released-baseline"];
   if (recordRelease && (!released || v.only || capture))
-    throw Error("--write-released-baseline requires a full run on one of the five frozen lessons");
+    throw Error("--write-released-baseline requires a full run on one of the frozen lessons (releasedRoutes in figure-gates/released.cjs)");
   if (recordRelease && fs.existsSync(releaseFile))
     throw Error("Released baseline already exists: " + releaseFile);
   await requireServer(url);
@@ -676,7 +681,7 @@ async function main() {
         (old.length ? " — " + old.join(", ") : ""),
       inventory,
     );
-    if (!v.skip) {
+    if (!skipG3) {
       const mismatches = [];
       if (!saved || saved.lesson !== lesson || saved.base !== base)
         mismatches.push("Missing matching --capture-base");
@@ -778,12 +783,19 @@ async function main() {
         e.stack,
       );
   }
-  if (v.skip)
+  if (skipG3)
     G.G3 = {
       status: "SKIPPED",
       summary:
         "Historical F1A interactive base capture unavailable (--skip G3)",
       details: [],
+    };
+  if (skipG2)
+    G.G2 = {
+      status: "SKIPPED",
+      summary:
+        "Prose changed after the redraw (checkpoint 35); words are compared in a run with a later base (--skip G2). Before the skip: " + G.G2.summary,
+      details: G.G2.details,
     };
   await commands;
   const required = v.only

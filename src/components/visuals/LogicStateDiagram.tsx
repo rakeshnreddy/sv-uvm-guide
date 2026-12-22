@@ -301,11 +301,18 @@ function TruthTable({ op, a, b }: { op: OperatorChoice; a: Bit4; b: Bit4 }) {
   );
 }
 
+/**
+ * The learner's case in the truth table: a 2 px ring in the foreground colour, inset so it takes no layout and clears
+ * the neighbouring cells. A plain string, not through cn(): tailwind-merge drops the bare `outline` (outline-style:
+ * solid) as a conflict with `outline-2`, which in Tailwind 3.4 sets only the width, and the ring is then not painted.
+ */
+export const TABLE_CELL_CURRENT_OUTLINE = "outline outline-2 -outline-offset-2 outline-foreground";
+
 function TableCell({ value, current }: { value: Bit4; current: boolean }) {
   return (
     <td
       aria-current={current ? "true" : undefined}
-      className={cn("border border-border/60 px-2 py-1", current && "bg-fig-cyan-fill outline outline-2 -outline-offset-2 outline-fig-cyan")}
+      className={current ? `border border-border/60 bg-fig-cyan-fill px-2 py-1 ${TABLE_CELL_CURRENT_OUTLINE}` : "border border-border/60 px-2 py-1"}
     >
       <span className={cn("inline-block min-w-6 rounded border px-1", valueStyles[classifyValue(value)].className, value === "x" && "text-fig-rose-text dark:text-fig-rose-text")}>{value}</span>
       {current ? <span className="sr-only"> (your case)</span> : null}

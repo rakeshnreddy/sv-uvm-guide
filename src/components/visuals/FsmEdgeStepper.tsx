@@ -250,7 +250,7 @@ function DetectorDiagram({
   // The four-state layout is trimmed (minimum width 316 px) so that it and the well's 8 px of padding fit the
   // narrow column at 768 px (325 px) without a sideways scroll.
   return (
-    <div data-fig-art className="fig-stage overflow-x-auto rounded-xl border border-fig-generic bg-[hsl(var(--fig-well))] !p-1 shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow)/0.35)]">
+    <div data-fig-art className="fig-stage overflow-x-auto rounded-xl border border-fig-generic bg-[hsl(var(--fig-well))] !p-1 shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow))]">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${layout.width} ${height}`}
@@ -727,15 +727,25 @@ const LIGHT_POS: Record<LightState, { x: number; y: number }> = {
   YELLOW: { x: 155, y: 178 },
 };
 
-const LIGHT_TONE: Record<LightState, string> = {
-  RED: "fill-rose-500/20 stroke-rose-500",
-  GREEN: "fill-emerald-500/20 stroke-emerald-500",
-  YELLOW: "fill-amber-400/25 stroke-amber-500",
+/** Where each "timer == 0" label sits: in its own band beside its arrow, clear of the arrow and both circles. */
+const LIGHT_LABEL: Record<LightState, { dx: number; dy: number }> = {
+  RED: { dx: 0, dy: -9 },
+  GREEN: { dx: 40, dy: 4 },
+  YELLOW: { dx: -40, dy: 4 },
 };
 
-function TrafficDiagram({ m, current, showDurations }: { m: TrafficMachine; current: LightState | null; showDurations: boolean }) {
+/** Text sizes in viewBox units: the drawing never renders narrower than about 320 px, so 11 units stay 11 px. */
+const TL_FS = 11;
+const TL_NAME_FS = 12;
+
+/**
+ * The traffic-light state diagram as neutral glass states on a recessed well. The states are named by their light,
+ * so no state is painted in a lamp colour (rose, emerald and amber keep their figure meanings). One focal part: the
+ * current state once stepping, else the reset state RED (where the run starts), with the cyan ring and a soft glow.
+ */
+function TrafficDiagram({ m, current, focal, showDurations }: { m: TrafficMachine; current: LightState | null; focal: LightState; showDurations: boolean }) {
   const id = useId().replace(/:/g, "");
-  const r = 40;
+  const r = 42;
   const edge = (from: LightState, to: LightState) => {
     const a = LIGHT_POS[from];
     const b = LIGHT_POS[to];
@@ -744,47 +754,76 @@ function TrafficDiagram({ m, current, showDurations }: { m: TrafficMachine; curr
     const len = Math.hypot(dx, dy);
     const ux = dx / len;
     const uy = dy / len;
-    return { x1: a.x + ux * r, y1: a.y + uy * r, x2: b.x - ux * (r + 3), y2: b.y - uy * (r + 3), lx: (a.x + b.x) / 2, ly: (a.y + b.y) / 2 };
+    return { x1: a.x + ux * r, y1: a.y + uy * r, x2: b.x - ux * (r + 2), y2: b.y - uy * (r + 2), lx: (a.x + b.x) / 2, ly: (a.y + b.y) / 2 };
   };
   const label = `Traffic-light state diagram: RED to GREEN to YELLOW to RED, each move when timer is 0.${current ? ` Current state ${current}.` : ""} The table below lists each state's light and timer load.`;
+  // The well's 1 px border and no padding keep the drawing's height: the states sit well inside the viewBox.
   return (
-    <svg viewBox="0 0 310 236" role="img" aria-label={label} className="block h-auto w-full max-w-[360px]">
-      <defs>
-        <marker id={`${id}-o`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10" fill="none" className="stroke-muted-foreground" strokeWidth={1.5} />
-        </marker>
-      </defs>
-      {LIGHT_STATES.map((s) => {
-        const e = edge(s, m.succ[s]);
-        return (
-          <g key={`e-${s}`}>
-            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} className="stroke-muted-foreground" strokeWidth={1.5} strokeDasharray="6 4" markerEnd={`url(#${id}-o)`} />
-            <text x={e.lx + (s === "RED" ? 0 : s === "GREEN" ? 34 : -34)} y={e.ly + (s === "RED" ? -8 : 4)} fontSize={10} textAnchor="middle" className="fill-foreground">
-              timer == 0
-            </text>
-          </g>
-        );
-      })}
-      {LIGHT_STATES.map((s) => {
-        const p = LIGHT_POS[s];
-        const now = s === current;
-        return (
-          <g key={s}>
-            <circle cx={p.x} cy={p.y} r={r} strokeWidth={now ? 4 : 1.5} className={cn("transition-all duration-200 motion-reduce:transition-none", LIGHT_TONE[s], !now && "opacity-60")} />
-            <text x={p.x} y={p.y - 8} fontSize={12} textAnchor="middle" className="fill-foreground font-semibold">
-              {now ? "▶ " : ""}
-              {s}
-            </text>
-            <text x={p.x} y={p.y + 6} fontSize={10} textAnchor="middle" className="fill-foreground font-mono">
-              light {m.light[s]}
-            </text>
-            <text x={p.x} y={p.y + 19} fontSize={9.5} textAnchor="middle" className="fill-muted-foreground font-mono">
-              {showDurations ? `${stateDuration(m, s)} edge${stateDuration(m, s) === 1 ? "" : "s"}` : `loads ${m.timerWidth}'d${m.loads[s]}`}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+    <div data-fig-art className="fig-stage w-full max-w-[362px] overflow-hidden rounded-xl border border-border bg-[hsl(var(--fig-well))] !p-0 shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow))]">
+      <svg viewBox="0 0 310 236" role="img" aria-label={label} className="block h-auto w-full text-foreground">
+        <defs>
+          <FigureDepthDefs id={id} hues={["tier", "cyan"]} width={310} height={236} />
+          <marker id={`${id}-o`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" className="fill-fig-generic" />
+          </marker>
+        </defs>
+        {/* One shadow pass: every state rests on the well; the focal state sits higher. */}
+        <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
+          {LIGHT_STATES.map((s) => (
+            <circle key={s} cx={LIGHT_POS[s].x} cy={LIGHT_POS[s].y + (s === focal ? 7 : 3)} r={r - 1} className="fig-shadow" />
+          ))}
+        </g>
+        {/* One glow pass: the focal state, soft so its outline keeps its contrast. */}
+        <g aria-hidden className="fig-fx fig-fx-blur" filter={glowFilter(id)}>
+          <circle cx={LIGHT_POS[focal].x} cy={LIGHT_POS[focal].y} r={r + 2} className="fig-glow-soft fill-fig-cyan" />
+        </g>
+        {LIGHT_STATES.map((s) => {
+          const e = edge(s, m.succ[s]);
+          const at = LIGHT_LABEL[s];
+          return (
+            <g key={`e-${s}`}>
+              <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} className="stroke-fig-generic" strokeWidth={1.5} markerEnd={`url(#${id}-o)`} />
+              <text x={e.lx + at.dx} y={e.ly + at.dy} fontSize={TL_FS} textAnchor="middle" className="fill-foreground">
+                timer == 0
+              </text>
+            </g>
+          );
+        })}
+        {LIGHT_STATES.map((s) => {
+          const p = LIGHT_POS[s];
+          const now = s === current;
+          const lit = s === focal;
+          return (
+            <g key={s}>
+              <g aria-hidden className="fig-fx">
+                <circle cx={p.x} cy={p.y} r={r} className="fill-card" stroke="none" />
+                <circle cx={p.x} cy={p.y} r={r} fill={depthFill(id, lit ? "cyan" : "tier")} stroke="none" />
+              </g>
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={r}
+                fill="none"
+                strokeWidth={lit ? 3 : 1.5}
+                className={cn("transition-all duration-200 motion-reduce:transition-none", lit ? "stroke-fig-cyan" : "stroke-fig-generic")}
+                data-fig-focus={lit ? (now ? "current-state" : "reset-state") : undefined}
+              />
+              <circle aria-hidden cx={p.x} cy={p.y} r={r - (lit ? 2.25 : 1.5)} fill="none" stroke={rimStroke(id)} strokeWidth={1} className="fig-fx pointer-events-none" />
+              <text x={p.x} y={p.y - 10} fontSize={TL_NAME_FS} textAnchor="middle" className={now ? "fill-fig-cyan-text font-bold" : "fill-foreground font-semibold"}>
+                {now ? "▶ " : ""}
+                {s}
+              </text>
+              <text x={p.x} y={p.y + 5} fontSize={TL_FS} textAnchor="middle" className="fill-foreground font-mono [font-variant-ligatures:none]">
+                light {m.light[s]}
+              </text>
+              <text x={p.x} y={p.y + 19} fontSize={TL_FS} textAnchor="middle" className="fill-muted-foreground font-mono [font-variant-ligatures:none]">
+                {showDurations ? `${stateDuration(m, s)} edge${stateDuration(m, s) === 1 ? "" : "s"}` : `loads ${m.timerWidth}'d${m.loads[s]}`}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
   );
 }
 
@@ -835,7 +874,7 @@ function TrafficStepper({ preset, className }: { preset?: string; className?: st
       summary="Predict the light at an edge and which edges print a change, then step: the state bubble, the decoder item, the timer and the bench's EXP/ACT check move together."
       fidelity="model"
       assumptions={TRAFFIC_ASSUMPTIONS}
-      className={className}
+      className={cn("fig-panel", className)}
     >
       <p role="status" aria-live="polite" className="sr-only" data-testid="fsm-live">
         {live}
@@ -856,7 +895,7 @@ function TrafficStepper({ preset, className }: { preset?: string; className?: st
 
       <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
         <div className="min-w-0 space-y-3">
-          <TrafficDiagram m={m} current={revealed ? e.state : null} showDurations={revealed} />
+          <TrafficDiagram m={m} current={revealed ? e.state : null} focal={revealed ? e.state : m.resetState} showDurations={revealed} />
           <table className="w-full text-left text-xs">
             <caption className="mb-1 text-left text-xs font-semibold text-foreground">Each state as a table</caption>
             <thead>
@@ -869,7 +908,7 @@ function TrafficStepper({ preset, className }: { preset?: string; className?: st
             </thead>
             <tbody>
               {LIGHT_STATES.map((s) => (
-                <tr key={s} aria-current={revealed && e.state === s ? "true" : undefined} className={cn("border-b border-border/40", revealed && e.state === s && "bg-cyan-500/10 font-semibold")}>
+                <tr key={s} aria-current={revealed && e.state === s ? "true" : undefined} className={cn("border-b border-border/40", revealed && e.state === s && "bg-fig-cyan-fill font-semibold")}>
                   <th scope="row" className="py-1 pr-2 font-mono font-normal">{s}</th>
                   <td className="py-1 pr-2 font-mono">{m.light[s]}</td>
                   <td className="py-1 pr-2 font-mono">{`${m.timerWidth}'d${m.loads[s]}`}{s === m.resetState ? ` (reset ${m.timerWidth}'d${m.resetTimer})` : ""}</td>
@@ -889,7 +928,7 @@ function TrafficStepper({ preset, className }: { preset?: string; className?: st
       </div>
 
       {!revealed ? (
-        <div className="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/[0.06] p-3" role="group" aria-label="Predictions for the traffic light">
+        <div className={cn("space-y-3 rounded-xl border border-fig-amber/60 bg-fig-amber-fill p-3", cardRim)} role="group" aria-label="Predictions for the traffic light">
           <p className="text-sm font-semibold text-foreground">
             <PredictChip />
             Reset is released before edge 0 with state RED and timer {m.resetTimer}. Edge k is at t = {run.edges[0].tNs} + {TRAFFIC_BENCH.periodNs}k ns.
@@ -923,7 +962,7 @@ function TrafficStepper({ preset, className }: { preset?: string; className?: st
                     key={x.edge}
                     className={cn(
                       "inline-flex h-10 min-w-10 cursor-pointer items-center justify-center gap-1 rounded-md border px-2 font-mono text-sm focus-within:ring-2 focus-within:ring-ring",
-                      on ? "border-amber-500/70 bg-amber-500/15" : "border-border/70",
+                      on ? "border-fig-amber bg-fig-amber-fill" : "border-border/70 bg-background/50",
                     )}
                   >
                     <input
@@ -966,7 +1005,7 @@ function TrafficStepper({ preset, className }: { preset?: string; className?: st
           <PlaybackControls playback={playback} stepCount={n} stepNoun="Edge" describeStep={(i) => describeTrafficEdge(run, run.edges[i])} />
           <div className="flex flex-wrap items-center gap-2">
             <ValueChip name="state" value={e.state} changed={k > 0 && run.edges[k - 1].state !== e.state} />
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs font-semibold">
               <span aria-hidden>⏱</span>
               <ValueChip name="timer" value={e.timer} changed={prevTimer !== undefined && prevTimer !== e.timer} />
             </span>

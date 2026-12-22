@@ -351,7 +351,7 @@ const STEP_CARD =
   'shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)/0.45),inset_0_1px_hsl(var(--fig-obj-highlight)),0_8px_20px_-12px_hsl(var(--fig-obj-shadow)),0_0_18px_-6px_hsl(var(--fig-cyan)/calc(var(--fig-glow)*0.6))]';
 const STEP_COUNTER =
   'rounded-full bg-[hsl(var(--fig-well))] px-3 py-1 text-sm tabular-nums text-muted-foreground ' +
-  'shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow)/0.35),inset_0_0_0_1px_hsl(var(--border))]';
+  'shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow)),inset_0_0_0_1px_hsl(var(--border))]';
 
 export const InteractiveCode: React.FC<InteractiveCodeProps> = ({
   children,

@@ -2,7 +2,7 @@ import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import LogicStateDiagram, { analyseVectorCondition, diagnoseVectorGuess } from "@/components/visuals/LogicStateDiagram";
+import LogicStateDiagram, { analyseVectorCondition, diagnoseVectorGuess, TABLE_CELL_CURRENT_OUTLINE } from "@/components/visuals/LogicStateDiagram";
 import { caseItemMatches, compare, conditionalOp, ifBranch, logicalNot, parseBits, selectCaseItem } from "@/lib/sv-four-state-model";
 
 const lockIn = () => fireEvent.click(screen.getByRole("button", { name: /lock in prediction/i }));
@@ -29,6 +29,16 @@ describe("LogicStateDiagram (four-state explorer)", () => {
     const table = screen.getByRole("table", { name: /Table 11-11/ });
     const current = table.querySelector('[aria-current="true"]');
     expect(current?.textContent).toContain("0");
+  });
+
+  it("paints the ring on the learner's case: the bare outline class survives (tailwind-merge would drop it)", () => {
+    render(<LogicStateDiagram />);
+    fireEvent.click(screen.getByLabelText(/y = 1'bx/));
+    lockIn();
+    const current = screen.getByRole("table", { name: /Table 11-11/ }).querySelector('[aria-current="true"]');
+    expect(current?.classList.contains("outline")).toBe(true);
+    expect(current?.classList.contains("outline-2")).toBe(true);
+    for (const c of TABLE_CELL_CURRENT_OUTLINE.split(" ")) expect(current?.classList.contains(c)).toBe(true);
   });
 
   it("changing an operand with the keyboard re-asks the prediction", () => {

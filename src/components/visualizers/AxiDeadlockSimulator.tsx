@@ -79,10 +79,20 @@ type Point = { x: number; y: number };
 
 /** The largest badge radius (phones); badge placement and line gaps use it at every width. */
 const BADGE_R = 10;
-/** Where a badge may sit along its line, in order of preference (0.35 is the base's place). */
-const BADGE_TS = [0.35, 0.3, 0.4, 0.25, 0.45, 0.5, 0.2, 0.55, 0.6, 0.65, 0.7];
+/** Where a badge may sit along its line, in order of preference: nearest the base's place (0.35) first. */
+const BADGE_TS = Array.from({ length: 41 }, (_, i) => 0.1 + i * 0.02).sort((a, b) => Math.abs(a - 0.35) - Math.abs(b - 0.35) || a - b);
+/** Clearances, in drawing units: a badge's disc keeps 6 from every other disc and 4 from every line not its own. */
+const BADGE_GAP = 6;
+const BADGE_LINE_GAP = 4;
+/** Half the widest line (the loop's 2.5), so the line clearance is measured from the stroke's edge. */
+const LINE_HALF = 1.25;
+/** Room to spare that a badge looks for first, beyond the clearances above. */
+const BADGE_COMFORT = 6;
 
-function edgeCurve(edge: DependencyEdge) {
+/** How far a line bows from the straight path: 18 as in the base; a crowded graph may bow a line more or less. */
+const BOWS = [18, 26, 10, 34, 2, 42, -8];
+
+function edgeCurve(edge: DependencyEdge, bow = BOWS[0]) {
   const a = nodeBox(edge.from);
   const b = nodeBox(edge.to);
   const p1 = { x: a.anchorX, y: a.cy };
@@ -90,7 +100,6 @@ function edgeCurve(edge: DependencyEdge) {
   const dx = p2.x - p1.x;
   const dy = p2.y - p1.y;
   const len = Math.hypot(dx, dy) || 1;
-  const bow = 18;
   const c = { x: (p1.x + p2.x) / 2 + (-dy / len) * bow, y: (p1.y + p2.y) / 2 + (dx / len) * bow };
   const at = (t: number): Point => ({
     x: (1 - t) * (1 - t) * p1.x + 2 * (1 - t) * t * c.x + t * t * p2.x,
@@ -107,41 +116,155 @@ function edgeCurve(edge: DependencyEdge) {
     const e = at(t1);
     return `M ${s.x} ${s.y} Q ${q.x} ${q.y} ${e.x} ${e.y}`;
   };
-  return { p1, p2, c, at, piece, samples: Array.from({ length: 61 }, (_, i) => at(i / 60)) };
+  return { p1, p2, c, at, piece };
 }
 
 const distToBox = (p: Point, box: { x: number; y: number }) =>
   Math.hypot(Math.max(box.x - p.x, 0, p.x - (box.x + NODE_W)), Math.max(box.y - p.y, 0, p.y - (box.y + NODE_H)));
 
 /**
- * Lays out the edges: each number badge takes the first place along its own line that clears every other line, every
- * node and every badge already placed (or, if none does, the place with the most room), and its own line leaves a gap
- * under the badge. View only: the edges, their order and their numbers come from the model unchanged.
+ * Lays out the edges: each number badge takes the first place along its own line (nearest the base's place) that keeps
+ * BADGE_LINE_GAP from every other line, BADGE_GAP from every other badge and 2 from every node (or, if none does, the
+ * place with the most room), and its own line leaves a gap under the badge. The badges are placed in number order, then
+ * each is placed again against all the others, so an early badge can give way to a later one. While a crowded graph
+ * still has a badge without a clear place, each line in turn may bow by another amount (BOWS), kept when the least room
+ * in the graph grows; if that is not enough, pairs of lines bow together. Each line's curve at each bow, and the room
+ * tables between two lines at two bows, are computed once per graph. View only: the edges, their order and their numbers come from the model unchanged. Layouts are kept per graph (LAYOUTS).
  */
+const LAYOUTS = new Map<string, ReturnType<typeof computeLayout>>();
 function layoutEdges(list: DependencyEdge[]) {
-  const curves = list.map(edgeCurve);
+  const key = list.map((e) => `${e.from}>${e.to}`).join("|");
+  let layout = LAYOUTS.get(key);
+  if (!layout) {
+    layout = computeLayout(list);
+    LAYOUTS.set(key, layout);
+  }
+  return layout;
+}
+
+function computeLayout(list: DependencyEdge[]) {
+  const n = list.length;
   const boxes = GRAPH_NODES.map(nodeBox);
-  const placed: Point[] = [];
+  /** One line at one bow: its curve, its sampled path, its badge places and their room from the nodes. */
+  const lines = new Map<string, { curve: ReturnType<typeof edgeCurve>; samples: Point[]; cands: Point[]; nodeRoom: number[] }>();
+  const lineAt = (i: number, bow: number) => {
+    const key = `${i}:${bow}`;
+    let line = lines.get(key);
+    if (!line) {
+      const curve = edgeCurve(list[i], bow);
+      const cands = BADGE_TS.map((t) => curve.at(t));
+      line = {
+        curve,
+        samples: Array.from({ length: 121 }, (_, k) => curve.at(k / 120)),
+        cands,
+        nodeRoom: cands.map((p) => Math.min(...boxes.map((box) => distToBox(p, box) - BADGE_R - 2))),
+      };
+      lines.set(key, line);
+    }
+    return line;
+  };
+  /** Room between badge i (at each of its places, its line at bow bi) and line j at bow bj. */
+  const rooms = new Map<string, number[]>();
+  const lineRoomAt = (i: number, bi: number, j: number, bj: number) => {
+    const key = `${i}:${bi}:${j}:${bj}`;
+    let r = rooms.get(key);
+    if (!r) {
+      const samples = lineAt(j, bj).samples;
+      r = lineAt(i, bi).cands.map((p) => {
+        let d = Infinity;
+        for (const s of samples) d = Math.min(d, Math.hypot(s.x - p.x, s.y - p.y));
+        return d - BADGE_R - LINE_HALF - BADGE_LINE_GAP;
+      });
+      rooms.set(key, r);
+    }
+    return r;
+  };
+  const bows = list.map(() => BOWS[0]);
+  const cur = bows.map((b, i) => lineAt(i, b));
+  /** lineRoom[i][j][k]: room between badge i at its k-th place and line j, at the current bows. */
+  const lineRoom: number[][][] = list.map((_, i) => list.map((__, j) => (j === i ? [] : lineRoomAt(i, bows[i], j, bows[j]))));
+  const setCurve = (i: number, bow: number) => {
+    bows[i] = bow;
+    cur[i] = lineAt(i, bow);
+    for (let j = 0; j < n; j++) if (j !== i) {
+      lineRoom[i][j] = lineRoomAt(i, bow, j, bows[j]);
+      lineRoom[j][i] = lineRoomAt(j, bows[j], i, bow);
+    }
+  };
+  let ks: (number | null)[] = list.map(() => null);
+  const room = (i: number, k: number) => {
+    let r = cur[i].nodeRoom[k];
+    const p = cur[i].cands[k];
+    for (let j = 0; j < n; j++) {
+      if (j === i) continue;
+      r = Math.min(r, lineRoom[i][j][k]);
+      const kj = ks[j];
+      if (kj !== null) r = Math.min(r, Math.hypot(cur[j].cands[kj].x - p.x, cur[j].cands[kj].y - p.y) - 2 * BADGE_R - BADGE_GAP);
+    }
+    return r;
+  };
+  /** The first place with room to spare (BADGE_COMFORT) wins, so badges stand where the lines are apart; else the
+   * first clear place; else the place with the most room. */
+  const place = (i: number) => {
+    let clear: number | null = null;
+    let best = { k: 0, room: -Infinity };
+    for (let k = 0; k < BADGE_TS.length; k++) {
+      const r = room(i, k);
+      if (r >= BADGE_COMFORT) {
+        ks[i] = k;
+        return;
+      }
+      if (r >= 0 && clear === null) clear = k;
+      if (r > best.room) best = { k, room: r };
+    }
+    ks[i] = clear ?? best.k;
+  };
+  /** Places every badge, then each again against all the others; returns the least room left (0 or more: all clear). */
+  const placeAll = () => {
+    ks = list.map(() => null);
+    for (let round = 0; round < 4; round++) for (let i = 0; i < n; i++) place(i);
+    return Math.min(...list.map((_, i) => room(i, ks[i] ?? 0)), Infinity);
+  };
+  let least = placeAll();
+  // One line at a time: each line in turn tries every other bow, the best kept.
+  for (let pass = 0; pass < 3 && least < 0; pass++) {
+    for (let i = 0; i < n && least < 0; i++) {
+      const kept = { bow: bows[i], least, ks };
+      let best = kept;
+      for (const bow of BOWS) {
+        if (bow === kept.bow) continue;
+        setCurve(i, bow);
+        const l = placeAll();
+        if (l > best.least) best = { bow, least: l, ks };
+      }
+      setCurve(i, best.bow);
+      [least, ks] = [best.least, best.ks];
+    }
+  }
+  // Two lines together, for the crowded graphs one line at a time could not clear (six or more of the eight waits):
+  // each pair of lines tries every pair of bows, the best kept (the first that clears the graph ends the search).
+  for (let pass = 0; pass < 2 && least < 0; pass++) {
+    for (let i = 0; i < n && least < 0; i++) for (let j = i + 1; j < n && least < 0; j++) {
+      const kept = { bi: bows[i], bj: bows[j], least, ks };
+      let best = kept;
+      for (const bi of BOWS) for (const bj of BOWS) {
+        if (best.least >= 0 || (bi === kept.bi && bj === kept.bj)) continue;
+        setCurve(i, bi);
+        setCurve(j, bj);
+        const l = placeAll();
+        if (l > best.least) best = { bi, bj, least: l, ks };
+      }
+      setCurve(i, best.bi);
+      setCurve(j, best.bj);
+      [least, ks] = [best.least, best.ks];
+    }
+  }
+  const curves = cur.map((line) => line.curve);
+  const ts = ks.map((k) => BADGE_TS[k ?? 0]);
   return list.map((edge, i) => {
     const curve = curves[i];
-    const room = (p: Point) =>
-      Math.min(
-        ...curves.filter((_, j) => j !== i).flatMap((o) => o.samples.map((s) => Math.hypot(s.x - p.x, s.y - p.y) - BADGE_R - 2)),
-        ...boxes.map((box) => distToBox(p, box) - BADGE_R - 2),
-        ...placed.map((b) => Math.hypot(b.x - p.x, b.y - p.y) - 2 * BADGE_R - 2),
-        Infinity,
-      );
-    let best = { t: BADGE_TS[0], room: -Infinity };
-    for (const t of BADGE_TS) {
-      const r = room(curve.at(t));
-      if (r >= 0) {
-        best = { t, room: r };
-        break;
-      }
-      if (r > best.room) best = { t, room: r };
-    }
+    const best = { t: ts[i] ?? BADGE_TS[0] };
     const badge = curve.at(best.t);
-    placed.push(badge);
     // The gap under the badge: the curve leaves the badge's disc (plus a hairline) on both sides.
     const clear = (t: number) => Math.hypot(curve.at(t).x - badge.x, curve.at(t).y - badge.y) > BADGE_R + 1;
     let t0 = best.t;

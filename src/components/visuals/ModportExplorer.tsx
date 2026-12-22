@@ -53,7 +53,7 @@ const emeraldFull = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(
 const roseFull = "bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))]";
 /** The module's view is a container: a recessed well on the card. */
 const well =
-  "bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_1px_4px_hsl(var(--fig-obj-shadow)/0.3)]";
+  "bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_1px_4px_hsl(var(--fig-obj-shadow))]";
 
 function FlowArrow({ flow, focal }: { flow: ViewSignal["flow"]; focal: boolean }) {
   // Module on the left, interface on the right: input points left, output points right.

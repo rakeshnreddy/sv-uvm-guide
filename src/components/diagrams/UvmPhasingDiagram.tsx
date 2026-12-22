@@ -229,7 +229,8 @@ function scoreboardLine(c: EndOfTestConfig, r: RunResult): { tone: "ok" | "warn"
 }
 
 const W_WIDE = 560;
-const H_WIDE = 170;
+/** As tall as the wide drawing's rows: the ◆ row (y 135) is the lowest, so no empty band sits under it. */
+const H_WIDE = 144;
 const R = 20;
 const BASE_Y = 104;
 const STEP_Y = 30;
@@ -282,6 +283,34 @@ const HALO_WELL = "fig-fx [stroke:hsl(var(--fig-well))]";
 const textWidth = (text: string, size: number) => text.length * size * 0.6;
 /** The response label's advance, measured in Chromium at about 0.48 em a character; 0.52 keeps a margin. */
 const responseWidth = (text: string, size: number) => text.length * size * 0.52;
+/** A tick label's advance (digits and "ns", measured in Chromium at about 0.51 em a character). */
+const tickWidth = (text: string, size: number) => text.length * size * 0.53;
+/** The focal line's glow is 8 wide; a label or mark keeps 4 px clear of it, so it stays this far from the line's centre. */
+const GLOW_CLEAR = 4 + 4;
+/** Ticks for the axis: the step of timeTicks, made coarser while two neighbouring labels would sit closer than 6 px. */
+function axisTicks(windowMax: number, x: (t: number) => number, size: number, coarsen: boolean) {
+  let ticks = timeTicks(windowMax);
+  const tooClose = (ts: number[]) =>
+    ts.some((t, i) => i > 0 && x(t) - x(ts[i - 1]) - (tickWidth(formatTime(t), size) + tickWidth(formatTime(ts[i - 1]), size)) / 2 < 6);
+  for (let target = 4; coarsen && target >= 2 && tooClose(ticks); target--) ticks = timeTicks(windowMax, target);
+  return ticks;
+}
+/**
+ * Places a row of glyph marks (▼ or ◆) at their wanted x, latest first, so that no mark comes within `gap` of the one
+ * after it (an earlier mark gives way to the left), and none comes within GLOW_CLEAR of the focal line.
+ */
+function spreadMarks(wanted: number[], half: number, gap: number, lineX: number) {
+  const out = new Array<number>(wanted.length);
+  const order = wanted.map((w, i) => [w, i] as const).sort((a, b) => b[0] - a[0]);
+  let next = Infinity;
+  for (const [w, i] of order) {
+    let at = Math.min(w, next - 2 * half - gap);
+    if (Math.abs(at - lineX) < GLOW_CLEAR + half) at = at <= lineX ? lineX - GLOW_CLEAR - half : Math.max(at, lineX + GLOW_CLEAR + half);
+    out[i] = at;
+    next = at;
+  }
+  return out;
+}
 
 function ObjectionTimeline({ result }: { result: RunResult }) {
   const [boxRef, boxWidth] = useBoxWidth();
@@ -290,7 +319,8 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
   const W = narrow ? Math.max(240, boxWidth) : W_WIDE;
   // At 1 unit = 1 px the drawing is as tall as its rows (150 holds every row), at every narrow width.
   const H = narrow ? 150 : H_WIDE;
-  const L = narrow ? 54 : 44;
+  // The wide axis starts at 46, so "count 1" keeps 4 px clear of the end line's glow when run_phase ends at 0 ns.
+  const L = narrow ? 54 : 46;
   const small = narrow ? 11 : 9;
   const label = narrow ? 11 : 10;
   const glyph = narrow ? 13 : 12;
@@ -331,36 +361,49 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
   // line stops either side of the dot, so the dot is never cut.
   const dotY = y(2) - 6;
   const dotOnLine = arrival !== undefined && Math.abs(x(arrival.at) - markerX) < 8;
-  const endSegments: [number, number][] = dotOnLine
-    ? [
-        [20, dotY - 9],
-        [dotY + 9, BASE_Y],
-      ]
-    : [[20, BASE_Y]];
   const endText = `■ run_phase ends ${formatTime(end)}`;
-  const endLeft = x(end) + 4 + textWidth(endText, label) > W - 2;
+  const endLeft = x(end) + GLOW_CLEAR + 1 + textWidth(endText, label) > W - 2;
   const drainLeft = (dr: { from: number; cancelled: boolean }) =>
     markerX > x(dr.from) && markerX < x(dr.from) + 2 + textWidth(dr.cancelled ? "drain cancelled" : "drain", small) + 2;
   const arrivalText = arrival ? (arrival.seen ? "✓ response" : "✕ response lost") : "";
   // Right of its dot where it fits and the end line does not cross it; else left of its dot; else left of the end line.
   const arrivalWidth = responseWidth(arrivalText, label);
-  const crosses = (from: number, to: number) => markerX > from - 3 && markerX < to + 3;
+  const crosses = (from: number, to: number) => markerX > from - GLOW_CLEAR && markerX < to + GLOW_CLEAR;
   let arrivalX = 0;
+  let arrivalY = y(2) - 2;
   let arrivalAnchor: "start" | "end" = "start";
-  let arrivalAcrossLine = false;
+  let arrivalAbove = false;
   if (arrival) {
     const dot = x(arrival.at);
     if (dot + 8 + arrivalWidth <= W - 2 && !crosses(dot + 8, dot + 8 + arrivalWidth)) arrivalX = dot + 8;
     else if (!crosses(dot - 8 - arrivalWidth, dot - 8)) [arrivalX, arrivalAnchor] = [dot - 8, "end"];
     else {
-      [arrivalX, arrivalAnchor] = [Math.min(dot, markerX) - 8, "end"];
-      arrivalAcrossLine = true;
+      // No room on the ring's side of the end line: the label stands above the ring, in a band over the line's top.
+      [arrivalX, arrivalAnchor, arrivalY] = [W - 2, "end", 12];
+      arrivalAbove = true;
     }
   }
   // Label rows: the end (or timeout) label sits above the response row with a clear band between them. When the
-  // response label has to stand left of the end line, on its ring's row, the end label moves down beside the line's
-  // middle, so the response label is not read as the end label's second line.
-  const endY = arrivalAcrossLine && endLeft ? y(1) - 12 : 27;
+  // response label stands above the ring, the end line starts below it and the end label moves down to the ring's
+  // row, so the two labels never share an edge or read as one block.
+  const endY = arrivalAbove ? y(2) + 4 : 16;
+  const lineTop = arrivalAbove ? 24 : 12;
+  const endSegments: [number, number][] = dotOnLine
+    ? [
+        [lineTop, dotY - 9],
+        [dotY + 9, BASE_Y],
+      ]
+    : [[lineTop, BASE_Y]];
+  const ticks = axisTicks(windowMax, x, small, narrow);
+  // Glyph marks keep clear of each other and of the focal line's glow.
+  const glyphHalf = glyph * 0.4;
+  const dropX = spreadMarks(drops.map((e) => x(e.t) - (narrow ? 9 : 8)), glyphHalf, 3, markerX);
+  // The ◆ row is under the axis, below the end line's foot, so only its neighbours move it.
+  const readyX = spreadMarks(ready.map((e) => x(e.t)), label * 0.4, 3, -Infinity);
+  const raiseX = raises.map((e) => {
+    const at = x(e.t);
+    return Math.abs(at - markerX) < GLOW_CLEAR + glyphHalf ? markerX - GLOW_CLEAR - glyphHalf : at;
+  });
 
   return (
     <figure className={WELL}>
@@ -371,14 +414,14 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
               <line x1="0" y1="0" x2="0" y2="6" className="stroke-fig-generic" strokeOpacity="0.8" strokeWidth="1.5" />
             </pattern>
           </defs>
-          <text x={4} y={y(1) + 4} fontSize={label} className="fill-muted-foreground">
+          <text x={narrow ? 4 : 2} y={y(1) + 4} fontSize={label} className="fill-muted-foreground">
             count 1
           </text>
-          <text x={4} y={y(0) + 4} fontSize={label} className="fill-muted-foreground">
+          <text x={narrow ? 4 : 2} y={y(0) + 4} fontSize={label} className="fill-muted-foreground">
             0
           </text>
           <line x1={L} x2={W - R} y1={BASE_Y} y2={BASE_Y} strokeWidth="1.5" className="stroke-fig-generic" />
-          {timeTicks(windowMax).map((t) => (
+          {ticks.map((t) => (
             <g key={t}>
               <line x1={x(t)} x2={x(t)} y1={BASE_Y} y2={BASE_Y + 5} strokeWidth="1.5" className="stroke-fig-generic" />
               <text x={x(t)} y={BASE_Y + (narrow ? 17 : 15)} fontSize={small} textAnchor="middle" className="fill-muted-foreground">
@@ -405,18 +448,18 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
           <path d={d} fill="none" strokeWidth="6" className="fig-fx fig-trace stroke-fig-cyan" />
           <path d={d} fill="none" strokeWidth="2.5" className="stroke-fig-cyan" />
           {raises.map((e, i) => (
-            <text key={`r${i}`} x={x(e.t)} y={y(e.count ?? 1) - 6} fontSize={glyph} textAnchor="middle" className="fill-fig-cyan-text">
+            <text key={`r${i}`} x={raiseX[i]} y={y(e.count ?? 1) - 6} fontSize={glyph} textAnchor="middle" className="fill-fig-cyan-text">
               ▲
             </text>
           ))}
           {/* A drop sits just left of the step down, so the glyph never lies on the trace or a drain. */}
           {drops.map((e, i) => (
-            <text key={`d${i}`} x={x(e.t) - (narrow ? 9 : 8)} y={y(0) - 6} fontSize={glyph} textAnchor="middle" className="fill-muted-foreground">
+            <text key={`d${i}`} x={dropX[i]} y={y(0) - 6} fontSize={glyph} textAnchor="middle" className="fill-muted-foreground">
               ▼
             </text>
           ))}
-          {ready.map((e) => (
-            <text key={`rte${e.t}`} x={x(e.t)} y={y(0) + (narrow ? 33 : 31)} fontSize={label} textAnchor="middle" className="fill-muted-foreground">
+          {ready.map((e, i) => (
+            <text key={`rte${e.t}`} x={readyX[i]} y={y(0) + (narrow ? 33 : 31)} fontSize={label} textAnchor="middle" className="fill-muted-foreground">
               ◆
             </text>
           ))}
@@ -425,7 +468,7 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
               <circle cx={x(arrival.at)} cy={y(2) - 6} r="5" className={arrival.seen ? "fill-fig-emerald stroke-fig-emerald" : "fill-card stroke-fig-rose"} strokeWidth="2" />
               <text
                 x={arrivalX}
-                y={y(2) - 2}
+                y={arrivalY}
                 fontSize={label}
                 textAnchor={arrivalAnchor === "end" ? "end" : undefined}
                 className={cn("font-medium", arrival.seen ? "fill-fig-emerald-text" : "fill-fig-rose-text")}
@@ -440,11 +483,11 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
                 <g key={y1}>
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_CARD} />
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_WELL} />
-                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="8" strokeLinecap="round" className="fig-fx fig-glow stroke-fig-rose" strokeOpacity="0.35" />
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="8" className="fig-fx fig-glow stroke-fig-rose" strokeOpacity="0.35" />
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="2.5" className="stroke-fig-rose" />
                 </g>
               ))}
-              <text x={x(windowMax) - 5} y={27} fontSize={label} textAnchor="end" className="fill-fig-rose-text font-semibold">
+              <text x={x(windowMax) - GLOW_CLEAR - 1} y={endY} fontSize={label} textAnchor="end" className="fill-fig-rose-text font-semibold">
                 {farFatal ? `⋯ ${formatTime(result.fatal.at)}: ` : ""}✕ PH_TIMEOUT
               </text>
             </g>
@@ -454,11 +497,11 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
                 <g key={y1}>
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_CARD} />
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_WELL} />
-                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="8" strokeLinecap="round" className="fig-fx fig-glow stroke-foreground" strokeOpacity="0.18" />
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="8" className="fig-fx fig-glow stroke-foreground" strokeOpacity="0.18" />
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeDasharray="5 3" strokeWidth="2.5" className="stroke-foreground" />
                 </g>
               ))}
-              <text x={endLeft ? x(end) - 5 : x(end) + 5} y={endY} fontSize={label} textAnchor={endLeft ? "end" : undefined} className="fill-foreground font-semibold">
+              <text x={endLeft ? x(end) - GLOW_CLEAR - 1 : x(end) + GLOW_CLEAR + 1} y={endY} fontSize={label} textAnchor={endLeft ? "end" : undefined} className="fill-foreground font-semibold">
                 ■ run_phase ends {formatTime(end)}
               </text>
             </g>

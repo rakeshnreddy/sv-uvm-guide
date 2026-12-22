@@ -658,8 +658,8 @@ Later, `mem_dut` will sit inside a subsystem, and another RTL block will drive i
 
 <ArchitectureDiagram
   title="The second bench: mem_agent reused passively in mem_sys_env"
-  cellWidth={140}
-  gapX={84}
+  cellWidth={128}
+  gapX={100}
   gapY={104}
   caption="mem_traffic_gen, an RTL stand-in, now drives mem_if0's valid, we, addr and wdata. mem_sys_test sets cfg.is_active to UVM_PASSIVE and hands cfg to mem_agt through uvm_config_db, so mem_agt builds mon and cov but no sqr and no drv. The same ap feeds the same scoreboard class, which checks the RTL's traffic exactly as before."
   nodes={[

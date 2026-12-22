@@ -126,10 +126,11 @@ const GLYPH_LOOK = {
   "not-reached": "text-muted-foreground",
 } as const;
 /**
- * A recessed well that keeps its box: the negative margin gives back exactly what the padding takes. A direct
- * child of the frame takes `!mt-2 !-mb-2` (its top edge keeps 8 px clear of the part above), because the frame's `space-y-4` sets both vertical margins.
+ * A recessed well. It lines up with the column (no side margin reaching past the screens above and below it, S13);
+ * its vertical margins give back what the padding takes, so the default height is unchanged. A direct child of the
+ * frame takes `!mt-2 !-mb-2` (its top edge keeps 8 px clear of the part above), because the frame's `space-y-4` sets both vertical margins.
  */
-const WELL = "-m-2 rounded-xl bg-[hsl(var(--fig-well))] p-2 shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+const WELL = "rounded-xl bg-[hsl(var(--fig-well))] p-2 shadow-[inset_0_0_0_1px_hsl(var(--border)),inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
 
 const flowLabels: Partial<Record<FlowStep["id"], string>> = {
   handle: "handle points to",
@@ -142,7 +143,7 @@ function FlowChain({ steps, revealed }: { steps: FlowStep[]; revealed: boolean }
   const errorAt = steps.findIndex((s) => s.status === "error");
   const focalAt = !revealed ? -1 : errorAt >= 0 ? errorAt : steps.every((s) => s.status === "ok") ? steps.length - 1 : -1;
   return (
-    <ol aria-label="Signal path from the class to the pins" className={cn("space-y-1", WELL)}>
+    <ol aria-label="Signal path from the class to the pins" className={cn("-mb-2 space-y-1", WELL)}>
       {steps.map((s, i) => {
         const status = revealed ? s.status : "pending";
         const focal = i === focalAt && (status === "ok" || status === "error");
@@ -347,7 +348,7 @@ const InterfaceSignalFlow = () => {
         />
       </div>
 
-      <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
+      <div className="grid items-start gap-x-4 gap-y-2 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
         <CodeTrace
           label="Generated testbench code"
           lines={lines}

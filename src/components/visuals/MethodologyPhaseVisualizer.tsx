@@ -93,7 +93,7 @@ const CUSTOM_CHIP = cn(
   "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_4px_9px_-4px_hsl(var(--fig-obj-shadow))]",
 );
 /** A schedule at rest: a recessed, opaque tray whose border is the parts' own hairline. */
-const SCHEDULE_TRAY = "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)/0.5)]";
+const SCHEDULE_TRAY = "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
 /** The schedule that received load_fw: an opaque raised card with the foreground ring drawn inside its 1 px rim (the
  * ring takes no layout; the 12 px padding keeps the chips clear of it). */
 const SCHEDULE_FOCAL =

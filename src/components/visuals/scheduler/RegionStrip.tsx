@@ -34,14 +34,14 @@ const segmentLook = {
   plain:
     "before:bg-[linear-gradient(180deg,hsl(var(--muted-foreground)/0.2),hsl(var(--muted-foreground)/0.34))] before:shadow-[inset_0_0_0_1px_hsl(var(--muted-foreground)/0.4)]",
   sampling: "before:border before:border-dashed before:border-fig-generic",
-  read: "before:bg-fig-violet before:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)/0.6)]",
-  write: "before:bg-fig-amber before:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)/0.6)]",
+  read: "before:bg-fig-violet before:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]",
+  write: "before:bg-fig-amber before:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]",
   collide:
-    "before:bg-fig-rose before:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)/0.6),0_0_10px_1px_hsl(var(--fig-rose)/var(--fig-glow))]",
+    "before:bg-fig-rose before:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_5px_0_hsl(var(--fig-rose)/var(--fig-glow))]",
 } as const;
 /** The box that holds a read and a write in one region: the rose soft fill with a rose outline, above the rail. */
 const COLLIDE_BOX =
-  "after:absolute after:-inset-x-2.5 after:top-0 after:bottom-[32px] after:-z-10 after:rounded-md after:border after:border-fig-rose after:bg-fig-rose-fill after:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)/0.5)]";
+  "after:absolute after:-inset-x-2.5 after:top-0 after:bottom-[32px] after:-z-10 after:rounded-md after:border after:border-fig-rose after:bg-fig-rose-fill after:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]";
 const markInk = { read: "text-fig-violet-text", write: "text-fig-amber-text" } as const;
 
 /**

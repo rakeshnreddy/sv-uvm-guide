@@ -323,19 +323,36 @@ async function auditRows(page, rows, theme) {
     for (const [index, row] of rows.entries()) {
       if (row.controlOnly || row.domIndex == null) continue;
       const visual = page.locator(`[data-gate-item="${row.domIndex}"]`);
-      const target = await visual.evaluate(e => {
+      // Exactly one element carries the marker. A marker left on another visual (seen on 2026-12-22: an
+      // interactive's section still marked when the next pass began) is removed first, so the strict
+      // locator below cannot resolve to two elements and stop the whole measurement.
+      const unmark = () => page.evaluate(() => {
+        for (const e of document.querySelectorAll("[data-gate-audit-root]")) e.removeAttribute("data-gate-audit-root");
+      });
+      const mark = () => visual.evaluate(e => {
+        for (const stale of document.querySelectorAll("[data-gate-audit-root]")) stale.removeAttribute("data-gate-audit-root");
         while (getComputedStyle(e).display === "contents" && e.firstElementChild)
           e = e.firstElementChild;
         if (e.getBoundingClientRect().height <= 0) return false;
         e.setAttribute("data-gate-audit-root", "");
         return true;
       });
-      if (!target) continue;
+      if (!(await mark())) continue;
       const root = page.locator("[data-gate-audit-root]");
       try {
-        audits[index] = await auditVisual(root, theme);
+        for (let attempt = 0; ; attempt++) {
+          try {
+            audits[index] = await auditVisual(root, theme);
+            break;
+          } catch (error) {
+            // A second marked copy that appears while the visual is measured: mark again and measure once more.
+            if (attempt >= 2 || !/strict mode violation/.test(String(error.message))) throw error;
+            await page.waitForTimeout(400);
+            if (!(await mark())) break;
+          }
+        }
       } finally {
-        await root.evaluate(e => e.removeAttribute("data-gate-audit-root"));
+        await unmark();
       }
     }
   } finally {

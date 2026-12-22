@@ -168,7 +168,7 @@ function Timeline({ scenario, run, showClockvar }: TimelineProps) {
   ].join(" ");
 
   return (
-    <figure className="fig-stage min-w-0 rounded-xl border border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-2 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_1px_4px_hsl(var(--fig-obj-shadow)/0.3)]">
+    <figure className="fig-stage min-w-0 rounded-xl border border-fig-generic bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-2 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_1px_4px_hsl(var(--fig-obj-shadow))]">
       <div className="overflow-x-auto">
         <svg
           viewBox={`0 0 ${width} ${height}`}

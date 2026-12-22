@@ -23,6 +23,10 @@ export default defineConfig({
     include: ['tests/**/*.{test,spec}.{ts,tsx}'],
     exclude: ['tests/e2e/**'],
     sourcemap: false,
+    // CI only: the full suite has ended with "[vitest-worker]: Timeout calling onTaskUpdate" while every test
+    // passed (checkpoints 51, 57 and 58). The worker's report to the main process timed out, so leave the main
+    // process a core and give it less to print.
+    ...(process.env.CI ? { maxWorkers: 3, minWorkers: 1, reporters: ['dot', 'github-actions'] } : {}),
 
   },
   resolve: {
