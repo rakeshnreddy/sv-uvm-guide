@@ -1255,3 +1255,36 @@ describe("figure gate G6 on recap pictures at 1280 (batch 11 closing)", () => {
     expect(sizes[0].size).toBeCloseTo(10.08, 2);
   });
 });
+
+describe("G16 ramp rims", () => {
+  // A 20 x 40 picture: a light body with two 4 px rims, rank 1 at rows 10 to 13 and rank 2 (darker) at rows 30 to 33.
+  const body = [245, 246, 248], first = [200, 220, 240], second = [120, 160, 220];
+  const width = 20, height = 40;
+  const data = Buffer.alloc(3 * width * height);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const colour = y >= 10 && y <= 13 ? first : y >= 30 && y <= 33 ? second : body;
+    data.set(colour, 3 * (y * width + x));
+  }
+  const picture = { data, info: { width, height } };
+  const entry = (rank: number, y: number, expected: number[] | null, reach?: number) => ({
+    rank, group: "0/border-t/", expected, ...(reach ? { reach } : {}), label: "step " + rank, kit: false,
+    samples: [[5, y], [10, y], [15, y]],
+  });
+
+  it("finds a rim by its colour when the card moved a few rows after the points were measured", async () => {
+    const { rampFindings } = await import("../../scripts/figure-gates/audit.cjs");
+    // Without the rim's colour the second point reads the card's body, lighter than rank 1: a false finding.
+    expect(rampFindings([entry(1, 11, null), entry(2, 27, null)], picture, "light")).toHaveLength(1);
+    // With it, the sample three rows above the rim finds the rim: the ramp is in order.
+    expect(rampFindings([entry(1, 11, first, 4), entry(2, 27, second, 4)], picture, "light")).toEqual([]);
+  });
+
+  it("drops a rim sample when the rim is out of reach, and still reports a ramp that is out of order", async () => {
+    const { rampFindings } = await import("../../scripts/figure-gates/audit.cjs");
+    expect(rampFindings([entry(1, 11, first, 4), entry(2, 20, second, 4)], picture, "light")).toEqual([]);
+    // Ranks swapped: rank 1 is the darker rim, so in light the ramp gets lighter with rank.
+    const swapped = rampFindings([entry(1, 31, second, 4), entry(2, 11, first, 4)], picture, "light");
+    expect(swapped).toHaveLength(1);
+    expect(swapped[0]).toMatchObject({ gate: "G16", label: "ramp 1 → 2" });
+  });
+});

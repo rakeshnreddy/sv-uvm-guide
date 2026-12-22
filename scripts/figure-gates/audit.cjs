@@ -447,9 +447,15 @@ function readVisual(root) {
       if (e instanceof SVGGeometryElement && !e.isPointInFill(new DOMPoint(xx, yy).matrixTransform(e.getScreenCTM().inverse()))) continue;
       samples.push([xx - bounds.x, yy - bounds.y]);
     }
+    const rimColour = paint.startsWith("border") ? rgba(style.borderTopColor) : null;
+    const rim = rimColour && rimColour[3] === 255 ? rimColour : null;
     if (samples.length) ramp.push({
       rank, group: groups.get(group) + "/" + paint + "/" + (paint === "stroke" ? style.strokeDasharray : ""),
-      expected: paint === "stroke" ? rgba(style.stroke).slice(0, 3) : null,
+      expected: paint === "stroke" ? rgba(style.stroke).slice(0, 3) : rim ? rim.slice(0, 3) : null,
+      // A rim is a few pixels tall, and the picture is taken after these points are measured: a card that
+      // moves by two pixels in between puts the point on the card's body. So a rim sample looks for the
+      // rim's own colour a few rows up and down, and is dropped when the rim is not there.
+      ...(rim ? { reach: 4 } : {}),
       label: labelOf(e), samples, kit: !!e.closest("[data-figure-kit],[data-diagram]"),
     });
   }
@@ -495,7 +501,8 @@ function rampFindings(entries, screenshot, theme) {
         if (!item.expected) return pixelLuminance(screenshot, point);
         const x = Math.round(point[0]), y = Math.round(point[1]);
         let best = Infinity, picked = null;
-        for (let yy = y - 1; yy <= y + 1; yy++) for (let xx = x - 1; xx <= x + 1; xx++) {
+        const reach = item.reach ?? 1;
+        for (let yy = y - reach; yy <= y + reach; yy++) for (let xx = x - 1; xx <= x + 1; xx++) {
           if (xx < 0 || yy < 0 || xx >= screenshot.info.width || yy >= screenshot.info.height) continue;
           const offset = 3 * (yy * screenshot.info.width + xx);
           const distance = item.expected.reduce((sum, channel, i) =>
@@ -505,7 +512,8 @@ function rampFindings(entries, screenshot, theme) {
             picked = luminance(screenshot.data, offset);
           }
         }
-        return best < 3 * 50 ** 2 ? picked : null;
+        // A rim must match its colour closely: the card's body next to it can be a near tone.
+        return best < 3 * (item.reach ? 12 : 50) ** 2 ? picked : null;
       })
       .filter(value => value != null);
     if (!valid.length) continue;
@@ -720,6 +728,7 @@ function recapText(matrix, acknowledge = () => false) {
 }
 
 module.exports = {
+  rampFindings,
   recapText,
   allWidths, auditGates, selectVisuals, artworkDifference, focalWaiver, requireServer,
   auditResults, auditVisual, captureArtwork, markArtwork, selectArtwork, visualScreenshot,

@@ -8,6 +8,7 @@ const releasedRoutes = new Set([
   "T1_Foundational/F1C_Why_SystemVerilog/index",
   "T1_Foundational/F2A_Core_Data_Types/index",
   "T1_Foundational/F2A_Core_Data_Types/structs-unions-enums",
+  "T1_Foundational/F2A_Core_Data_Types/operators-and-expressions",
 ]);
 
 const key = ({ gate, visual, label, width, theme }) => JSON.stringify([gate, visual, label, width, theme]);

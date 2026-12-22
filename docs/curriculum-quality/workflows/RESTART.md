@@ -3,18 +3,21 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 59 (2026-12-22, current)
+## Start here: after checkpoint 60 (2026-12-22, current)
 
-**Live.** Checkpoint 59 (the commit titled "Checkpoint 59") on top of checkpoints 57 (`822afc439`, batch 8) and 58
-(`e3d6dc738`, batch 11). The figure tracker stands at **0 old-look visuals of 1,796** (200 done, 1,084 kit-drawn,
-512 new look). Checkpoint 59 carries:
-- figures batch 12, the follow-ups to components already in the new look (shadow values in ten files, the
-  `LogicStateDiagram` ring, the narrow `UvmPhasingDiagram` timeline, `AxiDeadlockSimulator` badge spacing, the WaveDrom
-  text rule scoped to its own svg, the `FsmEdgeStepper` traffic-light diagram redrawn, `InterfaceSignalFlow` wells and
-  phone height). Opus jobs, Fable review, 4 faults fixed and closed; rulings in `cloud/batch-12.md`;
-- `TASKS.md` row 9 (the I-UVM-3C diagram), and two gate changes for row 7: a documented `--skip G2` for the Operators
-  and Expressions comparison with its original artwork, and a stale audit marker that no longer stops the browser step;
-- a CI-only Vitest setting (three workers, the `dot` reporter) against the "Timeout calling onTaskUpdate" failure.
+**Live.** Checkpoints 59 (`dd1904a2d`) and 60 (the commit titled "Checkpoint 60") on top of checkpoints 57
+(`822afc439`, batch 8) and 58 (`e3d6dc738`, batch 11). The figure tracker stands at **0 old-look visuals of 1,796**
+(200 done, 1,084 kit-drawn, 512 new look).
+- Checkpoint 59: figures batch 12, the follow-ups to components already in the new look (shadow values in ten files,
+  the `LogicStateDiagram` ring, the narrow `UvmPhasingDiagram` timeline, `AxiDeadlockSimulator` badge spacing, the
+  WaveDrom text rule scoped to its own svg, the `FsmEdgeStepper` traffic-light diagram redrawn, `InterfaceSignalFlow`
+  wells and phone height). Opus jobs, Fable review, 4 faults fixed and closed; rulings in `cloud/batch-12.md`. Also
+  `TASKS.md` row 9 (the I-UVM-3C diagram) and a CI-only Vitest setting (three workers, the `dot` reporter) against the
+  "Timeout calling onTaskUpdate" failure; CI passed on its first attempt with it.
+- Checkpoint 60: `TASKS.md` row 7. Operators and Expressions is the sixth frozen lesson, with a released baseline that
+  holds no finding. Three gate changes came with it: a documented `--skip G2` for that lesson's comparison with its
+  original artwork (two paragraphs of prose changed in checkpoint 35), a stale audit marker that no longer stops the
+  browser step, and a G16 ramp sample that finds a 4 px rim by its own colour.
 
 **Nothing is running and no branch holds unreleased work.** `figures/batch-11` and `figures/batch-12` are deleted on
 GitHub and kept as local tags `archive/figures/batch-11` and `archive/figures/batch-12`. Both dev servers are
@@ -25,17 +28,13 @@ stopped. The worktrees `sv-uvm-guide-la` and `sv-uvm-guide-b8` hold nothing that
 3.5M ceiling and stayed under it.
 
 **Next, in order.**
-1. `TASKS.md` row 7, if it is still `in_progress`: G16 reads a different set of ramp findings on
-   `SignednessVisualizer`'s 4 px rims in every run, so the baseline recorded on 2026-12-22 did not hold. Make the ramp
-   sample find a rim by its colour (`scripts/figure-gates/audit.cjs`, the `ramp` entries), then record and verify as
-   the row says. Each full run of that lesson takes 24 minutes.
-2. `TASKS.md` row 18, the small items the reviews left open (lists in `cloud/batch-12.md` and `cloud/batch-11.md`).
+1. `TASKS.md` row 18, the small items the reviews left open (lists in `cloud/batch-12.md` and `cloud/batch-11.md`).
    Start with a script that lists the recap pictures under 11 px at desktop widths (about 40), then one small batch.
-3. Gate follow-ups: G14 skips the pixel-change floor where the base is already in the new look (S19); G1 reads three
+2. Gate follow-ups: G14 skips the pixel-change floor where the base is already in the new look (S19); G1 reads three
    Axi components as old because they have no panel; the recap check also measures the two-column cell near 600 px;
    a gate that measures a very long page in parts (E-PERF-1's full gate does not finish on this machine).
-4. Row 15 at the next F1B unfreeze.
-5. For the owner: whether rows 1 and 2 of `TASKS.md` (the two umbrella programs) close now; what to do with the
+3. Row 15 at the next F1B unfreeze.
+4. For the owner: whether rows 1 and 2 of `TASKS.md` (the two umbrella programs) close now; what to do with the
    branches on GitHub that never landed (`backup/*`, `codex/*`, `components/finish-held`, `deploy/cloudflare`,
    `figures/hand-drawn-fills`, `gemini/*`).
 
@@ -56,6 +55,13 @@ stopped. The worktrees `sv-uvm-guide-la` and `sv-uvm-guide-b8` hold nothing that
   `gh run rerun <id> --failed` passed each time. The helper `release-after-ci.sh` (tools folder) waits for CI on a
   full commit id, pushes `main`, and waits until no Workers build on the commit is still running before it says
   released: the branch push leaves an earlier, completed preview build on the same commit.
+- The release script's CI watch (`gh run watch`) dropped out once while the run was still going and printed "failed;
+  main not updated" (checkpoint 59). Read the run's status before believing it; `release-after-ci.sh` then finishes
+  the release.
+- A gate reading that changes from run to run is a gate fault, not a finding to record. G16 sampled a 4 px rim at a
+  point measured before the picture was taken; a card that moved two pixels in between gave a false finding, a
+  different one each run. Three runs of one lesson cost over an hour before the cause was clear: run a suspect gate
+  twice with `--only` first.
 - A unit test that reads or compiles every lesson needs an explicit 60-second limit; the default 5 seconds fails on
   a loaded machine.
 
@@ -268,7 +274,7 @@ pick up and close the tasks"). Start a new session with `RESUME-PROMPT.md`.
 
 **For the owner.**
 - The usage line for the week of 2026-12-20, and whether Antigravity may go below 50% of the Gemini week.
-- `TASKS.md` rows 6 to 11 are done in the repository but not marked (corrected 2026-12-22: row 7 was not done then); row 12 waits for the Antigravity task above;
+- `TASKS.md` rows 6 to 11 are done in the repository but not marked (corrected 2026-12-22: row 7 was not done then; it was done in checkpoint 60); row 12 waits for the Antigravity task above;
   row 16 (the stream-agent lab step) is a build-or-drop choice.
 - Local branches that are not on GitHub (the repository is public, so they were not pushed unreviewed). Their work
   went live through earlier checkpoints, squashed; they can be deleted or pushed under `archive/` on the owner's
@@ -815,7 +821,7 @@ four days. Start in a new session: the old one is long, and every turn in it is 
 - Operators and Expressions is live in the new look (checkpoint 33). Its gate needs a new base: see the open
   list above.
 - The figure gate is `node scripts/figure-gates.cjs <lesson.mdx> --base <ref>` (`--only <visual>` for one
-  visual). The five frozen lessons pass when they show no finding outside their recorded baseline. The
+  visual). The frozen lessons (five then, six since checkpoint 60) pass when they show no finding outside their recorded baseline. The
   reviewer's verdict is at the top of `docs/planning/site-design-refresh-2026-11-10/REVIEW-QUEUE.md`.
 - The older block below still holds for the curriculum closure work, the tools and the release notes.
 

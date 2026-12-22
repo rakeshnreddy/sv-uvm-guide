@@ -8,11 +8,11 @@ itself; the structure stays.
 Current for the week that starts at the reset on 2026-12-20 05:00 UTC (2026-12-19 21:00 Pacific). Written at the
 handoff of 2026-12-15, when the owner asked for a clean stop.
 
-Update of 2026-12-22 (read this first; it overrides everything below where they differ): checkpoints 52 to 59 are
-live; the last is the commit titled "Checkpoint 59". The figure tracker is at 0 old-look visuals of 1,796, every figure
-batch (1 to 12) is released, and no branch or worktree holds unreleased work. `TASKS.md` rows 5, 6, 8 to 14 and 17 are
-complete, row 16 is dropped, and what is left is row 7 (the Operators baseline, in progress: read its row), row 15
-(waits for an F1B unfreeze) and row 18 (small figure follow-ups). The Codex lane is stopped (owner, 2026-12-18) and the Antigravity lane runs only on the owner's word.
+Update of 2026-12-22 (read this first; it overrides everything below where they differ): checkpoints 52 to 60 are
+live; the last is the commit titled "Checkpoint 60". The figure tracker is at 0 old-look visuals of 1,796, every figure
+batch (1 to 12) is released, and no branch or worktree holds unreleased work. `TASKS.md` rows 5 to 14 and 17 are
+complete, row 16 is dropped, and what is left is row 15 (waits for an F1B unfreeze) and row 18 (small figure
+follow-ups). The Codex lane is stopped (owner, 2026-12-18) and the Antigravity lane runs only on the owner's word.
 The order of work is the "Next, in order" list of the first Start here block of RESTART.md.
 
 Update of 2026-12-16 (it overrides the facts below where they differ): checkpoints 49 (`1e0ca233`),
