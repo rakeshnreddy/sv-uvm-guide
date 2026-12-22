@@ -3,7 +3,47 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 55 (2026-12-21, current)
+## Start here: after checkpoint 56 (2026-12-21, current)
+
+**Live.** Checkpoint 56 (`83974b99d`, with the follow-up `399531bc7`): figures batch 10, 46 hand-drawn figures in 11
+lessons, drawn and closed by Opus workers and reviewed by Fable (2 faults fixed; rulings, gate changes and the
+lead's gate runs in `cloud/batch-10.md`). The gate changed with it: G1 matches words with whitespace removed, G2
+compares element names, hidden lists and hiding classes in HTML pictures, G5 bounds a thin strike at 3 px. Cost:
+drawing 3.48M subagent tokens, closing 1.89M (ceiling 3M), last items 0.31M; setup by script, no tokens. Tracker:
+662 of 712 designed visuals done or in the new look (93%); 50 old look (31 hand-drawn in batch 11, 19 embeds in
+batch 8's six components).
+
+**Running when this was written.**
+- Batch 8 (`figures-batch.js`, run `wf_271e3ec5-cd9`): all six components drawn, in its review and fix stages;
+  worktree `sv-uvm-guide-b8`, branch `figures/batch-8`, port 3210, ceiling 3.5M. At review, the lead reruns the
+  `UvmPhasingDiagram` gates: a batch 10 job overwrote that worker's gate script in the shared scratchpad, and the
+  worker ran the wrong gates once (its runner was restored; its three stale logs were moved aside).
+- Batch 11 (`figures-lessons.js`, run `wf_d3a848de-4fd`, args `figure-workflows/batch-11-args.json` in the tools
+  folder): the last 31 hand-drawn figures in 11 lessons, worktree `sv-uvm-guide-la` (reused from batch 10), branch
+  `figures/batch-11` cut from `83974b99d`, port 3211, ceiling 3M, rules H1 to H11. The lead did the setup with
+  scripts (`batch-11/setup.sh` in the tools folder: dev server, gate bases, before-images; 40 minutes).
+
+**Next, in order.** 1. Batch 8: review, rule, close (`figures-close.js`), release; then add the scratch-folder rule
+to `figures-batch.js` (the other three workflow scripts have it). 2. Batch 11: review, rule, close
+(`figures-close-lessons.js`), release. 3. The shadow pass (14 places in 10 files, see the checkpoint 55 section).
+4. The follow-ups in `cloud/batch-9.md`, L4 of the InteractiveCode rulings and the open items at the end of
+`cloud/batch-10.md` (G2's known limits; G5 and G6 sample nothing inside HTML pictures; G1 reads
+`ConstraintSolverVisualizer` in I-SV-2A as old while the tracker counts it new). 5. `TASKS.md` rows 7, 9, 11, 15
+to 17.
+
+**Lessons from this checkpoint.**
+- CI failed once on `tests/lib/remark-heading-ids.test.ts`: the diagram-anchor test compiles each linked lesson
+  whole and had the default 5 s limit; larger lessons took it from 3.8 s to 5.5 s. It has 60 s now. A test that
+  compiles lessons needs an explicit limit.
+- Full-lesson gate runs hung from about 12:15 to 13:00 (Playwright never sent the first navigation; `--only` runs
+  were fine), then ran clean on the first try. Cause not found. A runner that kills a gate with no page request
+  after 6 minutes and retries is in the tools folder (`batch-10/last/one.sh`).
+- The session scratchpad is shared by every job of every batch: jobs write only in a folder named after their
+  batch and job.
+- The watchdog's limits are swap over 13.5 GB for three samples, memory free under 10% for two, or disk under
+  8 GB; swap near 12 GB with 45% memory free is normal here.
+
+## Start here (older): after checkpoint 55 (2026-12-21)
 
 **Live.** Checkpoint 55 (`0d2a422a7`): `InteractiveCode` in the new figure look (7 embeds in 7 lessons), re-gated
 locally by an Opus worker and reviewed by the lead (`cloud/interactivecode-2026-12-16.md`, rulings L1 to L4 at its

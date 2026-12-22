@@ -11,10 +11,10 @@
 
 | Kind | Done | Kit-drawn | New look | Old look | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| hand-drawn | 52 | 0 | 179 | 77 | 308 |
+| hand-drawn | 52 | 0 | 225 | 31 | 308 |
 | kit | 39 | 1084 | 0 | 0 | 1123 |
 | interactive | 109 | 0 | 237 | 19 | 365 |
-| All | 200 | 1084 | 416 | 96 | 1796 |
+| All | 200 | 1084 | 462 | 50 | 1796 |
 
 42 of 1123 kit figures declare a focus, including released figures.
 
@@ -34,10 +34,10 @@
 | F2D_Reusable_Code_and_Parallelism/index | 14 | 6 | 14 | 1 | open |
 | F2D_Reusable_Code_and_Parallelism/ipc | 4 | 9 | 9 | 0 | finished |
 | F2D_Reusable_Code_and_Parallelism/tasks-functions | 3 | 11 | 8 | 0 | finished |
-| F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 1 | open |
+| F2E_First_Self_Checking_Testbench/index | 4 | 8 | 11 | 0 | finished |
 | F3A_Simulation_Semantics/index | 14 | 4 | 13 | 0 | finished |
-| F3B_Scheduling_Regions/index | 9 | 6 | 12 | 1 | open |
-| F3C_Delta_Cycles_and_Race_Conditions/index | 6 | 11 | 6 | 1 | open |
+| F3B_Scheduling_Regions/index | 9 | 6 | 12 | 0 | finished |
+| F3C_Delta_Cycles_and_Race_Conditions/index | 6 | 11 | 6 | 0 | finished |
 | F4A_Modules_and_Packages/index | 0 | 15 | 1 | 0 | finished |
 | F4B_Interfaces_and_Modports/index | 5 | 17 | 4 | 0 | finished |
 | F4C_Clocking_Blocks/index | 7 | 9 | 3 | 0 | finished |
@@ -50,22 +50,22 @@
 | I-SV-1_OOP/copying-and-cloning | 2 | 9 | 1 | 0 | finished |
 | I-SV-1_OOP/index | 2 | 8 | 5 | 0 | finished |
 | I-SV-1_OOP/parameterized-classes | 3 | 10 | 0 | 0 | finished |
-| I-SV-1_OOP/polymorphism-pitfalls | 5 | 5 | 2 | 5 | open |
+| I-SV-1_OOP/polymorphism-pitfalls | 5 | 5 | 2 | 0 | finished |
 | I-SV-2A_Constrained_Randomization_Fundamentals/constraint-blocks | 4 | 4 | 3 | 0 | finished |
-| I-SV-2A_Constrained_Randomization_Fundamentals/index | 13 | 2 | 6 | 13 | open |
+| I-SV-2A_Constrained_Randomization_Fundamentals/index | 13 | 2 | 6 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/advanced-constraints | 6 | 6 | 3 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/controlling-randomization | 0 | 10 | 1 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/index | 6 | 6 | 0 | 0 | finished |
 | I-SV-2B_Advanced_Constrained_Randomization/randomization-methods | 9 | 7 | 1 | 9 | open |
 | I-SV-2B_Advanced_Constrained_Randomization/solver-debug | 5 | 6 | 3 | 0 | finished |
 | I-SV-3A_Functional_Coverage_Fundamentals/coverage-options | 1 | 5 | 2 | 0 | finished |
-| I-SV-3A_Functional_Coverage_Fundamentals/index | 12 | 4 | 2 | 12 | open |
+| I-SV-3A_Functional_Coverage_Fundamentals/index | 12 | 4 | 2 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/closure-workflow | 4 | 4 | 1 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/coverage-apis | 0 | 5 | 0 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/index | 3 | 6 | 1 | 0 | finished |
 | I-SV-3B_Advanced_Functional_Coverage/linking-coverage | 2 | 5 | 0 | 0 | finished |
 | I-SV-4A_SVA_Fundamentals/immediate-vs-concurrent | 2 | 5 | 1 | 0 | finished |
-| I-SV-4A_SVA_Fundamentals/index | 4 | 12 | 2 | 4 | open |
+| I-SV-4A_SVA_Fundamentals/index | 4 | 12 | 2 | 0 | finished |
 | I-SV-4B_Advanced_Temporal_Logic/index | 0 | 14 | 2 | 0 | finished |
 | I-SV-4B_Advanced_Temporal_Logic/local-variables | 3 | 12 | 0 | 0 | finished |
 | I-SV-4B_Advanced_Temporal_Logic/multi-clocking | 10 | 3 | 1 | 0 | finished |
@@ -77,14 +77,14 @@
 | I-SV-6_Compiler_Directives_and_Generates/index | 0 | 12 | 1 | 0 | finished |
 | I-SV-7_DPI_and_Foreign_Language_Interfaces/index | 2 | 14 | 1 | 0 | finished |
 | I-SV-8_Power_Intent_and_UPF/index | 0 | 15 | 1 | 0 | finished |
-| I-SV-9_Why_UVM/index | 4 | 12 | 3 | 4 | open |
+| I-SV-9_Why_UVM/index | 4 | 12 | 3 | 0 | finished |
 | I-UVM-1A_Components/index | 3 | 5 | 1 | 0 | finished |
 | I-UVM-1B_The_UVM_Factory/index | 2 | 7 | 2 | 0 | finished |
 | I-UVM-1C_UVM_Phasing/index | 2 | 11 | 4 | 3 | open |
 | I-UVM-1D_Reporting_and_Run_Control/index | 2 | 9 | 1 | 3 | open |
 | I-UVM-2A_Component_Roles/index | 3 | 10 | 2 | 0 | finished |
 | I-UVM-2B_TLM_Connections/index | 1 | 13 | 6 | 0 | finished |
-| I-UVM-2C_Configuration_and_Resources/index | 1 | 8 | 1 | 1 | open |
+| I-UVM-2C_Configuration_and_Resources/index | 1 | 8 | 1 | 0 | finished |
 | I-UVM-3A_Fundamentals/index | 1 | 8 | 4 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab | 1 | 5 | 2 | 0 | finished |
 | I-UVM-3B_Advanced_Sequencing_and_Layering/index | 1 | 12 | 1 | 0 | finished |
@@ -142,11 +142,11 @@
 | E-EMU-1_Emulation_Aware_Verification/index | 2 | 12 | 1 | 0 | finished |
 | E-INT-1_Integrating_UVM_with_Formal_Verification/index | 1 | 16 | 2 | 1 | open |
 | E-PERF-1_UVM_Performance/index | 3 | 12 | 2 | 3 | open |
-| E-PSS-1_Portable_Stimulus_Standard/index | 3 | 11 | 1 | 3 | open |
+| E-PSS-1_Portable_Stimulus_Standard/index | 3 | 11 | 1 | 0 | finished |
 | E-PWR-1_Power_Aware_Verification/index | 0 | 12 | 2 | 0 | finished |
 | E-PYUVM-1_Python_Based_Verification/index | 0 | 15 | 2 | 1 | open |
 | E-RISCV-1_RISC_V_Verification_Methodology/index | 1 | 14 | 1 | 0 | finished |
-| E-SOC-1_SoC-Level_Verification_Strategies/index | 1 | 15 | 1 | 1 | open |
+| E-SOC-1_SoC-Level_Verification_Strategies/index | 1 | 15 | 1 | 0 | finished |
 | E-SOC-1_SoC-Level_Verification_Strategies/pss | 0 | 12 | 0 | 0 | finished |
 | E-UVM-ML-1_Multi_Language_Verification/index | 2 | 13 | 2 | 3 | open |
 
