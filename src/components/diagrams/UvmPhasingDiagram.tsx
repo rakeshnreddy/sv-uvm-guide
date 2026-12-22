@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { CodeTrace, type CodeTraceLine } from "@/components/visual-system/CodeTrace";
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
@@ -228,13 +228,73 @@ function scoreboardLine(c: EndOfTestConfig, r: RunResult): { tone: "ok" | "warn"
     : { tone: "error", text: "UVM_ERROR [SCB] check_phase: 1 expected response never arrived." };
 }
 
-const W = 560;
-const L = 44;
+const W_WIDE = 560;
+const H_WIDE = 170;
 const R = 20;
 const BASE_Y = 104;
 const STEP_Y = 30;
+/** Below this drawing width the 9-unit labels of the wide drawing would fall under 11 px: draw at 1 unit = 1 px instead. */
+const NARROW_BELOW = Math.ceil((W_WIDE * 11) / 9);
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** The width of the scroll box the drawing sits in (null until measured, and where ResizeObserver is missing). */
+function useBoxWidth() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    const box = ref.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    setWidth(Math.round(box.clientWidth));
+    const observer = new ResizeObserver(() => setWidth(Math.round(box.clientWidth)));
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
+
+/** A recessed, opaque well (it sits on the amber prediction card, so that hue never shows through it). */
+const WELL =
+  "rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-2 shadow-[inset_0_2px_5px_-3px_hsl(var(--fig-obj-shadow))]";
+
+/**
+ * A code-line toggle changes one line on the code screen, so it is an outline chip in the code screen's own inks (not a
+ * primary action). An edited line takes the primary border as well as the brighter ink.
+ */
+const CODE_LINE_CHIP =
+  "min-h-7 rounded-md border px-2 py-0.5 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground [font-variant-ligatures:none]";
+const CODE_LINE_CHIP_REST = "border-code-muted text-code-muted hover:bg-code-foreground/10";
+const CODE_LINE_CHIP_EDITED = "border-primary bg-code-foreground/20 text-code-foreground";
+
+/** The false-pass verdict: an escape, so rose, but at rest strength with foreground words, unlike a simulator error line. */
+const VERDICT_ESCAPE =
+  "border-fig-rose bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] text-foreground";
+/** UVM_ERROR and UVM_FATAL lines keep the flat rose fill and rose text. */
+const VERDICT_ERROR = "border-fig-rose bg-[linear-gradient(hsl(var(--fig-rose-fill)),hsl(var(--fig-rose-fill)))] text-fig-rose-text";
+const VERDICT_OK = "border-fig-emerald bg-[linear-gradient(hsl(var(--fig-emerald-fill)),hsl(var(--fig-emerald-fill)))] text-fig-emerald-text";
+
+/** The focal line's halo (an effect, not a mark): the card, then the well's tint over it, so it is the well's own colour. */
+const HALO_W = 5;
+const HALO_CARD = "fig-fx stroke-card";
+const HALO_WELL = "fig-fx [stroke:hsl(var(--fig-well))]";
+
+/** Rough advance of a label, for keeping it clear of the end line (sans text, about 0.6 em a character). */
+const textWidth = (text: string, size: number) => text.length * size * 0.6;
+/** The response label's advance, measured in Chromium at about 0.48 em a character; 0.52 keeps a margin. */
+const responseWidth = (text: string, size: number) => text.length * size * 0.52;
 
 function ObjectionTimeline({ result }: { result: RunResult }) {
+  const [boxRef, boxWidth] = useBoxWidth();
+  const narrow = boxWidth !== null && boxWidth < NARROW_BELOW;
+  // At 1 unit = 1 px down to a 240 px box (a 360 px phone), so its labels stay 11 px there.
+  const W = narrow ? Math.max(240, boxWidth) : W_WIDE;
+  // At 1 unit = 1 px the drawing is as tall as its rows (150 holds every row), at every narrow width.
+  const H = narrow ? 150 : H_WIDE;
+  const L = narrow ? 54 : 44;
+  const small = narrow ? 11 : 9;
+  const label = narrow ? 11 : 10;
+  const glyph = narrow ? 13 : 12;
+
   const lane = result.lanes.run;
   const farFatal = result.fatal && result.fatal.at > 5000;
   const end = lane.end ?? 0;
@@ -265,73 +325,140 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
     .filter(Boolean)
     .join(" ");
 
+  // The end (or timeout) line is the focal part. Labels keep clear of it: each takes the side the line is not on.
+  const markerX = result.fatal ? x(windowMax) : x(end);
+  // The end line is drawn over the other marks on a halo in the well's colour; where the response dot sits on it, the
+  // line stops either side of the dot, so the dot is never cut.
+  const dotY = y(2) - 6;
+  const dotOnLine = arrival !== undefined && Math.abs(x(arrival.at) - markerX) < 8;
+  const endSegments: [number, number][] = dotOnLine
+    ? [
+        [20, dotY - 9],
+        [dotY + 9, BASE_Y],
+      ]
+    : [[20, BASE_Y]];
+  const endText = `■ run_phase ends ${formatTime(end)}`;
+  const endLeft = x(end) + 4 + textWidth(endText, label) > W - 2;
+  const drainLeft = (dr: { from: number; cancelled: boolean }) =>
+    markerX > x(dr.from) && markerX < x(dr.from) + 2 + textWidth(dr.cancelled ? "drain cancelled" : "drain", small) + 2;
+  const arrivalText = arrival ? (arrival.seen ? "✓ response" : "✕ response lost") : "";
+  // Right of its dot where it fits and the end line does not cross it; else left of its dot; else left of the end line.
+  const arrivalWidth = responseWidth(arrivalText, label);
+  const crosses = (from: number, to: number) => markerX > from - 3 && markerX < to + 3;
+  let arrivalX = 0;
+  let arrivalAnchor: "start" | "end" = "start";
+  let arrivalAcrossLine = false;
+  if (arrival) {
+    const dot = x(arrival.at);
+    if (dot + 8 + arrivalWidth <= W - 2 && !crosses(dot + 8, dot + 8 + arrivalWidth)) arrivalX = dot + 8;
+    else if (!crosses(dot - 8 - arrivalWidth, dot - 8)) [arrivalX, arrivalAnchor] = [dot - 8, "end"];
+    else {
+      [arrivalX, arrivalAnchor] = [Math.min(dot, markerX) - 8, "end"];
+      arrivalAcrossLine = true;
+    }
+  }
+  // Label rows: the end (or timeout) label sits above the response row with a clear band between them. When the
+  // response label has to stand left of the end line, on its ring's row, the end label moves down beside the line's
+  // middle, so the response label is not read as the end label's second line.
+  const endY = arrivalAcrossLine && endLeft ? y(1) - 12 : 27;
+
   return (
-    <figure className="rounded-xl border border-border bg-card p-2">
-      <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${W} 170`} role="img" aria-label={`run_phase objection count over simulation time. ${summary}`} className="block h-auto w-full min-w-[300px]">
+    <figure className={WELL}>
+      <div ref={boxRef} className="overflow-x-auto">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`run_phase objection count over simulation time. ${summary}`} className={cn("block h-auto w-full", !narrow && "min-w-[300px]")}>
           <defs>
             <pattern id="uvm-drain-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="6" className="stroke-amber-500/60" strokeWidth="2" />
+              <line x1="0" y1="0" x2="0" y2="6" className="stroke-fig-generic" strokeOpacity="0.8" strokeWidth="1.5" />
             </pattern>
           </defs>
-          <text x={4} y={y(1) + 4} fontSize="10" className="fill-muted-foreground">
+          <text x={4} y={y(1) + 4} fontSize={label} className="fill-muted-foreground">
             count 1
           </text>
-          <text x={4} y={y(0) + 4} fontSize="10" className="fill-muted-foreground">
+          <text x={4} y={y(0) + 4} fontSize={label} className="fill-muted-foreground">
             0
           </text>
-          <line x1={L} x2={W - R} y1={BASE_Y} y2={BASE_Y} className="stroke-border" />
+          <line x1={L} x2={W - R} y1={BASE_Y} y2={BASE_Y} strokeWidth="1.5" className="stroke-fig-generic" />
           {timeTicks(windowMax).map((t) => (
             <g key={t}>
-              <line x1={x(t)} x2={x(t)} y1={BASE_Y} y2={BASE_Y + 4} className="stroke-border" />
-              <text x={x(t)} y={BASE_Y + 15} fontSize="9" textAnchor="middle" className="fill-muted-foreground">
+              <line x1={x(t)} x2={x(t)} y1={BASE_Y} y2={BASE_Y + 5} strokeWidth="1.5" className="stroke-fig-generic" />
+              <text x={x(t)} y={BASE_Y + (narrow ? 17 : 15)} fontSize={small} textAnchor="middle" className="fill-muted-foreground">
                 {formatTime(t)}
               </text>
             </g>
           ))}
           {lane.drains.map((dr) => (
             <g key={`${dr.from}-${dr.cancelled}`}>
-              <rect x={x(dr.from)} y={y(1)} width={Math.max(2, x(dr.to) - x(dr.from))} height={STEP_Y} fill="url(#uvm-drain-hatch)" className="stroke-amber-500" strokeDasharray="3 2" />
-              <text x={x(dr.from) + 2} y={y(1) - 4} fontSize="9" className="fill-amber-700 dark:fill-amber-300">
+              {/* The hatch fills the span; its dashed top edge is the one outline, since the trace, the axis and the end line draw its other three sides. */}
+              <rect x={x(dr.from)} y={y(1)} width={Math.max(2, x(dr.to) - x(dr.from))} height={STEP_Y} fill="url(#uvm-drain-hatch)" />
+              <line x1={x(dr.from)} x2={x(dr.from) + Math.max(2, x(dr.to) - x(dr.from))} y1={y(1)} y2={y(1)} strokeWidth="1.5" className="stroke-fig-generic" strokeDasharray="3 2" />
+              <text
+                x={drainLeft(dr) ? x(dr.from) - 6 : x(dr.from) + 2}
+                y={drainLeft(dr) ? y(1) - 8 : y(1) - 4}
+                fontSize={small}
+                textAnchor={drainLeft(dr) ? "end" : undefined}
+                className="fill-muted-foreground"
+              >
                 {dr.cancelled ? "drain cancelled" : "drain"}
               </text>
             </g>
           ))}
-          <path d={d} fill="none" strokeWidth="2.5" className="stroke-cyan-600 dark:stroke-cyan-400" />
+          <path d={d} fill="none" strokeWidth="6" className="fig-fx fig-trace stroke-fig-cyan" />
+          <path d={d} fill="none" strokeWidth="2.5" className="stroke-fig-cyan" />
           {raises.map((e, i) => (
-            <text key={`r${i}`} x={x(e.t)} y={y(e.count ?? 1) - 6} fontSize="12" textAnchor="middle" className="fill-cyan-700 dark:fill-cyan-300">
+            <text key={`r${i}`} x={x(e.t)} y={y(e.count ?? 1) - 6} fontSize={glyph} textAnchor="middle" className="fill-fig-cyan-text">
               ▲
             </text>
           ))}
+          {/* A drop sits just left of the step down, so the glyph never lies on the trace or a drain. */}
           {drops.map((e, i) => (
-            <text key={`d${i}`} x={x(e.t)} y={y(0) - 6} fontSize="12" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300">
+            <text key={`d${i}`} x={x(e.t) - (narrow ? 9 : 8)} y={y(0) - 6} fontSize={glyph} textAnchor="middle" className="fill-muted-foreground">
               ▼
             </text>
           ))}
           {ready.map((e) => (
-            <text key={`rte${e.t}`} x={x(e.t)} y={y(0) + 28} fontSize="10" textAnchor="middle" className="fill-violet-700 dark:fill-violet-300">
+            <text key={`rte${e.t}`} x={x(e.t)} y={y(0) + (narrow ? 33 : 31)} fontSize={label} textAnchor="middle" className="fill-muted-foreground">
               ◆
             </text>
           ))}
           {arrival ? (
             <g>
-              <circle cx={x(arrival.at)} cy={y(2) - 6} r="5" className={arrival.seen ? "fill-emerald-500" : "fill-none stroke-rose-500"} strokeWidth="2" />
-              <text x={x(arrival.at) + 8} y={y(2) - 2} fontSize="10" className={arrival.seen ? "fill-emerald-700 dark:fill-emerald-300" : "fill-rose-700 dark:fill-rose-300"}>
+              <circle cx={x(arrival.at)} cy={y(2) - 6} r="5" className={arrival.seen ? "fill-fig-emerald stroke-fig-emerald" : "fill-card stroke-fig-rose"} strokeWidth="2" />
+              <text
+                x={arrivalX}
+                y={y(2) - 2}
+                fontSize={label}
+                textAnchor={arrivalAnchor === "end" ? "end" : undefined}
+                className={cn("font-medium", arrival.seen ? "fill-fig-emerald-text" : "fill-fig-rose-text")}
+              >
                 {arrival.seen ? "✓ response" : "✕ response lost"}
               </text>
             </g>
           ) : null}
           {result.fatal ? (
-            <g>
-              <line x1={x(windowMax)} x2={x(windowMax)} y1={20} y2={BASE_Y} strokeWidth="2" className="stroke-rose-500" />
-              <text x={x(windowMax) - 4} y={30} fontSize="10" textAnchor="end" className="fill-rose-700 dark:fill-rose-300">
+            <g data-fig-focus="timeout">
+              {endSegments.map(([y1, y2]) => (
+                <g key={y1}>
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_CARD} />
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_WELL} />
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="8" strokeLinecap="round" className="fig-fx fig-glow stroke-fig-rose" strokeOpacity="0.35" />
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="2.5" className="stroke-fig-rose" />
+                </g>
+              ))}
+              <text x={x(windowMax) - 5} y={27} fontSize={label} textAnchor="end" className="fill-fig-rose-text font-semibold">
                 {farFatal ? `⋯ ${formatTime(result.fatal.at)}: ` : ""}✕ PH_TIMEOUT
               </text>
             </g>
           ) : (
-            <g>
-              <line x1={x(end)} x2={x(end)} y1={20} y2={BASE_Y} strokeDasharray="4 3" strokeWidth="1.5" className="stroke-foreground" />
-              <text x={Math.min(x(end) + 4, W - 110)} y={30} fontSize="10" className="fill-foreground">
+            <g data-fig-focus="run-phase-end">
+              {endSegments.map(([y1, y2]) => (
+                <g key={y1}>
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_CARD} />
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_WELL} />
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="8" strokeLinecap="round" className="fig-fx fig-glow stroke-foreground" strokeOpacity="0.18" />
+                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeDasharray="5 3" strokeWidth="2.5" className="stroke-foreground" />
+                </g>
+              ))}
+              <text x={endLeft ? x(end) - 5 : x(end) + 5} y={endY} fontSize={label} textAnchor={endLeft ? "end" : undefined} className="fill-foreground font-semibold">
                 ■ run_phase ends {formatTime(end)}
               </text>
             </g>
@@ -365,13 +492,9 @@ export default function UvmPhasingDiagram() {
   const update = (patch: Partial<EndOfTestConfig>) => setConfig((c) => ({ ...c, ...patch }));
 
   const control = (line: CodeTraceLine) => {
-    const btn = (label: string, aria: string, onClick: () => void) => (
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={aria}
-        className="min-h-7 rounded-md border border-cyan-400/50 bg-cyan-400/10 px-2 py-0.5 font-mono text-xs text-cyan-100 hover:bg-cyan-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 [font-variant-ligatures:none]"
-      >
+    // An edited line (its value differs from the scenario's) is marked by the primary border, not by lightness alone.
+    const btn = (label: string, aria: string, onClick: () => void, changed: boolean) => (
+      <button type="button" onClick={onClick} aria-label={aria} className={cn(CODE_LINE_CHIP, changed ? CODE_LINE_CHIP_EDITED : CODE_LINE_CHIP_REST)}>
         {label}
       </button>
     );
@@ -381,18 +504,35 @@ export default function UvmPhasingDiagram() {
           config.timeout === "explicit" ? "timeout: 2 us" : "timeout: default",
           `Timeout is ${config.timeout === "explicit" ? "2 us" : "the default 9200 s"}. Switch to ${config.timeout === "explicit" ? "the default" : "2 us"}`,
           () => update({ timeout: config.timeout === "explicit" ? "default" : "explicit" }),
+          config.timeout !== preset.config.timeout,
         );
       case "drain":
-        return btn(`drain: ${config.drain} ns`, `Drain time is ${config.drain} ns. Change to ${DRAIN_NEXT[config.drain]} ns`, () => update({ drain: DRAIN_NEXT[config.drain] }));
+        return btn(
+          `drain: ${config.drain} ns`,
+          `Drain time is ${config.drain} ns. Change to ${DRAIN_NEXT[config.drain]} ns`,
+          () => update({ drain: DRAIN_NEXT[config.drain] }),
+          config.drain !== preset.config.drain,
+        );
       case "raise":
-        return btn(`raise: ${RAISE_LABEL[config.raise]}`, `Raise is ${RAISE_LABEL[config.raise]}. Change to ${RAISE_LABEL[RAISE_NEXT[config.raise]]}`, () =>
-          update({ raise: RAISE_NEXT[config.raise] }),
+        return btn(
+          `raise: ${RAISE_LABEL[config.raise]}`,
+          `Raise is ${RAISE_LABEL[config.raise]}. Change to ${RAISE_LABEL[RAISE_NEXT[config.raise]]}`,
+          () => update({ raise: RAISE_NEXT[config.raise] }),
+          config.raise !== preset.config.raise,
         );
       case "drop":
-        return btn(config.drop ? "drop: present" : "drop: removed", config.drop ? "Remove the drop_objection call" : "Restore the drop_objection call", () => update({ drop: !config.drop }));
+        return btn(
+          config.drop ? "drop: present" : "drop: removed",
+          config.drop ? "Remove the drop_objection call" : "Restore the drop_objection call",
+          () => update({ drop: !config.drop }),
+          config.drop !== preset.config.drop,
+        );
       case "hook":
-        return btn(config.hook ? "hook: on" : "hook: off", config.hook ? "Remove the scoreboard's phase_ready_to_end" : "Add phase_ready_to_end to the scoreboard", () =>
-          update({ hook: !config.hook }),
+        return btn(
+          config.hook ? "hook: on" : "hook: off",
+          config.hook ? "Remove the scoreboard's phase_ready_to_end" : "Add phase_ready_to_end to the scoreboard",
+          () => update({ hook: !config.hook }),
+          config.hook !== preset.config.hook,
         );
       default:
         return null;
@@ -401,6 +541,7 @@ export default function UvmPhasingDiagram() {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Objections and end of test explorer"
       eyebrow="Experiment · debug"
       title="When does run_phase end?"
@@ -439,16 +580,16 @@ export default function UvmPhasingDiagram() {
           </p>
           <p
             className={cn(
-              "rounded-lg border px-3 py-2 font-mono text-[12px] [font-variant-ligatures:none]",
-              verdict.tone === "ok" && "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200",
-              verdict.tone === "warn" && "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-100",
-              verdict.tone === "error" && "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200",
+              "rounded-lg border bg-card px-3 py-2 font-mono text-[12px] [font-variant-ligatures:none]",
+              verdict.tone === "ok" && VERDICT_OK,
+              verdict.tone === "warn" && VERDICT_ESCAPE,
+              verdict.tone === "error" && VERDICT_ERROR,
             )}
           >
             {verdict.tone === "ok" ? "✓ " : verdict.tone === "warn" ? "! " : "✕ "}
             {verdict.text}
           </p>
-          <details className="rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-sm">
+          <details className="rounded-lg border border-border bg-card px-3 py-2 text-sm">
             <summary className="cursor-pointer font-medium text-foreground">Objection trace (simplified +UVM_OBJECTION_TRACE / +UVM_PHASE_TRACE)</summary>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-code-surface p-3 font-mono text-xs leading-5 text-code-foreground [font-variant-ligatures:none]">
               {log.join("\n")}

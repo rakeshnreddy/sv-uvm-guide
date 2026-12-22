@@ -82,4 +82,15 @@ describe("AxiMemoryMathVisualizer", () => {
     expect(screen.getByText(/AWBURST = 2'b10; \/\/ WRAP/)).toBeInTheDocument();
     expect(screen.getAllByText(/↺ wrapped/)).toHaveLength(1);
   });
+
+  it("keeps the focal table's outline style next to its width (cn() would drop it)", () => {
+    const { container } = render(<AxiMemoryMathVisualizer />);
+    fireEvent.click(screen.getByRole("button", { name: /reveal without predicting/i }));
+    const focal = container.querySelector('[data-fig-focus="transfer-table"]');
+    expect(focal).not.toBeNull();
+    const classes = (focal as HTMLElement).className.split(/\s+/);
+    expect(classes).toContain("outline");
+    expect(classes).toContain("outline-2");
+    expect(classes).toContain("outline-foreground");
+  });
 });

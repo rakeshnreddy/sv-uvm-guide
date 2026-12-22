@@ -35,6 +35,49 @@ export const COORDINATION_MODEL_ASSUMPTIONS = [
   "Not modelled: sequencer arbitration, lock/grab, phase jumping, interrupts beyond the background responder.",
 ];
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md sections 13 and 14). Explore: the point is that the virtual sequence on v_sqr enforces the
+// order (configure first, then send); v_sqr is the focal part of the topology (the kit's focusId). Debug: the point is
+// the symptom, every item matched yet the watchdog kills the run; the failing log is the focal part, ringed on the
+// log's own edge (inset) so it lines up with the screens above and below. Verdicts are state objects at rest strength
+// (emerald ok, rose error); readouts are neutral glass; everything on the prediction card is opaque; code and logs stay
+// the dark code screen.
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass: a readout with no protected meaning, opaque. */
+const READOUT = cn(
+  "border-border bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]",
+  AT_REST,
+);
+/** A verdict in a state, body at rest strength: ok (a clean pass) or error (a run that fails). */
+const VERDICT_OK = cn(
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  AT_REST,
+);
+const VERDICT_ERROR = cn(
+  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  AT_REST,
+);
+
+/**
+ * The debug figure's focal part: an empty overlay with a 2.5 px outline and a soft glow. It is inset on the failing
+ * log's own edge, so it lines up with the screens above and below it and its glow fits the frame's padding at 390; it
+ * takes no layout and holds no text. Its outline is the secondary neutral (fig-generic, the strongest outline in the
+ * figure), but because it lies on the dark code screen it reads that neutral in the code screen's own ink: the span
+ * sets --muted-foreground to --code-muted (the page's muted-foreground is 2.8:1 on the code screen in light).
+ */
+function FocalRing({ id }: { id: string }) {
+  return (
+    <span
+      aria-hidden
+      data-fig-focus={id}
+      className="pointer-events-none absolute inset-0 rounded-xl border-[2.5px] border-fig-generic shadow-[0_0_10px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))] [--muted-foreground:var(--code-muted)]"
+    />
+  );
+}
+
 const outcomeLabels: Record<VcOutcome, string> = {
   pass: "PASS: all 6 items reach the scoreboard",
   missing: "Some items are lost in the DUT: check_phase reports MISSING",
@@ -108,6 +151,7 @@ function CoordinationTopology({ variant }: { variant: VseqVariant }) {
       width={640}
       minWidth={480}
       height={240}
+      focusId="vsqr"
       nodes={nodes}
       edges={edges}
     />
@@ -150,7 +194,7 @@ function CoordinationWave({ result }: { result: VcResult }) {
           result.outcome === "hang" ? " The run continues past the right edge until the 9200 s watchdog." : ""
         }`}
       />
-      <div className="rounded-xl border border-cyan-500/40 bg-cyan-500/[0.06] p-3 text-sm" aria-live="polite">
+      <div className={cn("rounded-xl border p-3 text-sm", READOUT)} aria-live="polite">
         {selected ? (
           <>
             <p className="text-label text-muted-foreground">
@@ -176,9 +220,9 @@ function ItemsTable({ result }: { result: VcResult }) {
     cut: "✕ never sent",
   };
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-xl bg-card shadow-[0_0_0_1px_hsl(var(--border))]">
       <table className="w-full min-w-[300px] border-collapse text-xs">
-        <caption className="mb-1 text-left text-xs text-muted-foreground">The {VC_ITEMS} planned data items</caption>
+        <caption className="mb-1 px-1.5 text-left text-xs text-muted-foreground">The {VC_ITEMS} planned data items</caption>
         <thead>
           <tr>
             {["Item", "Sent", "Fate", "Why"].map((h) => (
@@ -195,7 +239,7 @@ function ItemsTable({ result }: { result: VcResult }) {
                 {it.name}
               </th>
               <td className="border-b border-border/60 p-1.5 font-mono">{it.driven === null ? "—" : vcNs(it.driven)}</td>
-              <td className={cn("border-b border-border/60 p-1.5 whitespace-nowrap", it.fate === "matched" || it.fate === "flushed" ? "text-foreground" : "font-semibold text-rose-700 dark:text-rose-300")}>
+              <td className={cn("border-b border-border/60 p-1.5 whitespace-nowrap", it.fate === "matched" || it.fate === "flushed" ? "text-foreground" : "font-semibold text-fig-rose-text")}>
                 {fateText[it.fate]}
               </td>
               <td className="border-b border-border/60 p-1.5 text-muted-foreground">{it.why}</td>
@@ -210,7 +254,7 @@ function ItemsTable({ result }: { result: VcResult }) {
 function RunReveal({ result }: { result: VcResult }) {
   return (
     <div className="space-y-4">
-      <div aria-live="polite" className={cn("rounded-xl border p-3 text-sm", result.outcome === "pass" ? "border-emerald-500/50 bg-emerald-500/10" : "border-rose-500/50 bg-rose-500/10")}>
+      <div aria-live="polite" className={cn("rounded-xl border p-3 text-sm", result.outcome === "pass" ? VERDICT_OK : VERDICT_ERROR)}>
         <p className="font-semibold text-foreground">
           <span aria-hidden className="mr-1.5">
             {result.outcome === "pass" ? "✓" : "✕"}
@@ -242,6 +286,7 @@ function CoordinationExplorer() {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Virtual sequence coordination experiment"
       eyebrow="Experiment"
       title="Configure first, then send: who enforces the order?"
@@ -270,7 +315,7 @@ function CoordinationExplorer() {
         {advanced ? (
           <div className="mt-2 grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
             <label className="flex min-h-10 items-center gap-2 text-xs text-foreground">
-              <input type="checkbox" checked={config.reset} onChange={(e) => setConfig((c) => ({ ...c, reset: e.target.checked }))} className="size-5 shrink-0 accent-cyan-500" />
+              <input type="checkbox" checked={config.reset} onChange={(e) => setConfig((c) => ({ ...c, reset: e.target.checked }))} className="size-5 shrink-0 accent-primary" />
               Assert rst_n at 80 ns for 20 ns
             </label>
             <div>
@@ -351,6 +396,7 @@ function CoordinationDebugChallenge() {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Virtual sequence debugging challenge"
       eyebrow="Debug it"
       title="The test that never ends"
@@ -358,12 +404,15 @@ function CoordinationDebugChallenge() {
       fidelity="model"
       assumptions={COORDINATION_MODEL_ASSUMPTIONS}
     >
-      <pre className="overflow-x-auto rounded-xl bg-code-surface p-3 font-mono text-[12px] leading-5 text-code-foreground [font-variant-ligatures:none]" aria-label="Failing log">
-        {[
-          `UVM_INFO  @ ${vcNs(buggy.items[buggy.items.length - 1].out ?? 0)} [SCB] ${buggy.items.filter((i) => i.fate === "matched").length} of ${VC_ITEMS} items matched`,
-          ...buggy.log.filter((l) => l.includes("FATAL")),
-        ].join("\n")}
-      </pre>
+      <div className="relative">
+        <pre className="overflow-x-auto rounded-xl bg-code-surface p-3 font-mono text-[12px] leading-5 text-code-foreground [font-variant-ligatures:none]" aria-label="Failing log">
+          {[
+            `UVM_INFO  @ ${vcNs(buggy.items[buggy.items.length - 1].out ?? 0)} [SCB] ${buggy.items.filter((i) => i.fate === "matched").length} of ${VC_ITEMS} items matched`,
+            ...buggy.log.filter((l) => l.includes("FATAL")),
+          ].join("\n")}
+        </pre>
+        <FocalRing id="failing-log" />
+      </div>
       <div>
         <p className="mb-2 text-sm font-semibold text-foreground">Step 1: select the line that keeps body() from returning</p>
         <CodeTrace
@@ -378,8 +427,8 @@ function CoordinationDebugChallenge() {
                 aria-label={`Suspect line: ${line.text.trim()}`}
                 onClick={() => setSuspect(line.key as string)}
                 className={cn(
-                  "min-h-7 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
-                  suspect === line.key ? "border-amber-400 bg-amber-400/20 text-amber-100" : "border-slate-500 text-slate-300 hover:bg-white/10",
+                  "min-h-7 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground",
+                  suspect === line.key ? "border-primary bg-code-foreground/20 text-code-foreground" : "border-code-muted text-code-muted hover:bg-code-foreground/10",
                 )}
               >
                 {suspect === line.key ? "suspected" : "suspect"}
@@ -388,7 +437,7 @@ function CoordinationDebugChallenge() {
           }
         />
         {chosen ? (
-          <p aria-live="polite" className={cn("mt-2 text-sm", found ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+          <p aria-live="polite" className={cn("mt-2 text-sm", found ? "text-fig-emerald-text" : "text-fig-rose-text")}>
             <strong>{found ? "Found it. " : "Not this one. "}</strong>
             {chosen.feedback}
           </p>
@@ -409,14 +458,14 @@ function CoordinationDebugChallenge() {
           <legend className="mb-2 text-sm font-semibold text-foreground">Step 2: choose a fix; the model reruns the virtual sequence</legend>
           <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
             {vcFixes.map((f) => (
-              <label key={f.variant} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fix === f.variant ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
-                <input type="radio" name="vc-fix" checked={fix === f.variant} onChange={() => setFix(f.variant)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+              <label key={f.variant} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fix === f.variant ? "border-primary bg-primary/10" : "border-border bg-card")}>
+                <input type="radio" name="vc-fix" checked={fix === f.variant} onChange={() => setFix(f.variant)} className="size-5 shrink-0 mt-px accent-primary" />
                 <span>{f.label}</span>
               </label>
             ))}
           </div>
           {fixResult && fixInfo ? (
-            <div aria-live="polite" className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", fixResult.outcome === "pass" ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10")}>
+            <div aria-live="polite" className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", fixResult.outcome === "pass" ? VERDICT_OK : VERDICT_ERROR)}>
               <p className="font-semibold text-foreground">Model: {fixResult.summary}</p>
               <p className="text-foreground/90">
                 <strong>Review: </strong>

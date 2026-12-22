@@ -128,6 +128,48 @@ function buildQuestion(r: BurstResult): { question: string; options: PredictionO
   return { question: `What is the address of the last transfer (N = ${L})?`, options };
 }
 
+// ---------------------------------------------------------------------------
+// Figure look (DESIGN.md section 14)
+// The visual asks "Where does each transfer of a burst land?", and B-AXI-2 has the learner write down the last
+// transfer's address and transfer 1's byte lanes before the reveal, so the focal part is the transfer table: an
+// opaque raised card with the foreground ring inside its 1 px rim. The legality verdict and the WSTRB verdict are
+// states (ok emerald, error rose) and keep their hue; an active byte lane is cyan (1, active). Everything else rests:
+// the five equation results are neutral glass, the WSTRB panel is a recessed opaque tray on the amber prediction
+// card (S7, S12). The driver view stays the kit's dark code screen.
+// ---------------------------------------------------------------------------
+
+/** The lit rim and the soft shadow of an object at rest (offset 3). */
+const AT_REST = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** Neutral glass on an opaque card base: a part with no role. */
+const QUIET_BODY =
+  "bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** The legality verdict is a state at rest, not a second raised object beside the focal table: its body at rest
+ * strength (40%) over the card, its hue as the border, the offset-3 shadow, foreground text (as the batch's other
+ * verdicts). */
+const VERDICT_OK = cn(
+  "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  AT_REST,
+);
+const VERDICT_ERROR = cn(
+  "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))]",
+  AT_REST,
+);
+/** The WSTRB panel: a recessed, opaque tray whose border is the parts' own hairline. */
+const TRAY =
+  "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+/** The focal transfer table: opaque, raised, a 2 px foreground outline just outside its 1 px rim. An outline takes no
+ * layout; it sits in the prediction card's own padding, outside the scroller. The rim stays the parts' hairline: at 390 px
+ * the Why column runs behind the scroller's edge, and a brighter rim there is read as the background of those cells.
+ * Join it with a template string, never cn(): see the transfer table below. */
+const FOCAL =
+  "border-border bg-card outline outline-2 outline-offset-0 outline-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]";
+/** An active byte lane: cyan (1, active) at rest strength inside the focal table. */
+const LANE_ON = "border-fig-cyan bg-fig-cyan-fill text-fig-cyan-text";
+/** A lane driven high that carries no valid data: error. */
+const LANE_ERROR = "border-fig-rose bg-fig-rose-fill text-fig-rose-text";
+/** A verdict sentence: legal is ok, illegal is an error. */
+const verdictText = (legal: boolean) => (legal ? "text-fig-emerald-text" : "text-fig-rose-text");
+
 function LaneCells({ lanes, dataBusBytes, strobe }: { lanes: number[]; dataBusBytes: number; strobe?: number[] }) {
   const on = new Set(lanes);
   return (
@@ -138,8 +180,8 @@ function LaneCells({ lanes, dataBusBytes, strobe }: { lanes: number[]; dataBusBy
           aria-hidden
           className={cn(
             "inline-flex h-5 w-5 items-center justify-center rounded-sm border font-mono text-xs",
-            on.has(lane) ? "border-cyan-500/70 bg-cyan-500/20 text-cyan-900 dark:text-cyan-100" : "border-border/60 text-muted-foreground",
-            strobe && strobe.includes(lane) && !on.has(lane) && "border-rose-500 bg-rose-500/20 text-rose-800 dark:text-rose-200",
+            on.has(lane) ? LANE_ON : "border-border text-muted-foreground",
+            strobe && strobe.includes(lane) && !on.has(lane) && LANE_ERROR,
           )}
         >
           {on.has(lane) ? "■" : "·"}
@@ -206,18 +248,18 @@ export default function AxiMemoryMathVisualizer() {
           ["Wrap_Boundary", result.wrapBoundary === null ? "n/a (not WRAP)" : hex(result.wrapBoundary)],
           ["Bytes carried", result.lowestByte === null ? "undefined" : `${hex(result.lowestByte)} to ${hex(result.highestByte as number)}`],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-lg border border-border/60 bg-background/50 px-3 py-2">
+          <div key={k} className={cn("rounded-lg border border-border px-3 py-2", QUIET_BODY, AT_REST)}>
             <dt className="font-mono text-xs text-muted-foreground [font-variant-ligatures:none]">{k}</dt>
             <dd className="font-mono font-semibold text-foreground">{v}</dd>
           </div>
         ))}
       </dl>
 
-      <div aria-live="polite" className={cn("rounded-lg border px-3 py-2 text-sm", result.legal ? "border-emerald-500/50 bg-emerald-500/10" : "border-rose-500/50 bg-rose-500/10")}>
+      <div aria-live="polite" className={cn("rounded-lg border px-3 py-2 text-sm", result.legal ? VERDICT_OK : VERDICT_ERROR)}>
         {result.legal ? (
-          <p className="text-emerald-800 dark:text-emerald-200">✓ Legal burst. {result.crossedBoundary === null ? "All bytes stay inside one 4KB page." : ""}</p>
+          <p className="text-foreground">✓ Legal burst. {result.crossedBoundary === null ? "All bytes stay inside one 4KB page." : ""}</p>
         ) : (
-          <ul className="space-y-1 text-rose-800 dark:text-rose-200">
+          <ul className="space-y-1 text-foreground">
             {result.violations.map((v) => (
               <li key={v.rule}>
                 ✕ {v.message} <span className="text-xs opacity-80">({v.clause})</span>
@@ -228,7 +270,9 @@ export default function AxiMemoryMathVisualizer() {
       </div>
 
       {result.beats.length > 0 ? (
-        <div className="overflow-x-auto rounded-xl border border-border/60">
+        // Not through cn(): tailwind-merge drops the bare `outline` (outline-style: solid) as a conflict with `outline-2`,
+        // which in Tailwind 3.4 sets only the width, and the focal outline is then not painted.
+        <div className={`overflow-x-auto rounded-xl border ${FOCAL}`} data-fig-focus="transfer-table">
           <table className="w-full min-w-[300px] text-left text-sm">
             <caption className="sr-only">Address and byte lanes of each transfer</caption>
             <thead className="bg-muted/40 text-xs text-muted-foreground">
@@ -242,12 +286,12 @@ export default function AxiMemoryMathVisualizer() {
             </thead>
             <tbody>
               {rows.map((b) => (
-                <tr key={b.n} className={cn("border-t border-border/50", result.crossedBoundary !== null && b.page !== result.beats[0].page && "bg-rose-500/10")}>
+                <tr key={b.n} className={cn("border-t border-border/50", result.crossedBoundary !== null && b.page !== result.beats[0].page && "bg-fig-rose-fill")}>
                   <td className="px-2 py-1 font-mono">{b.n}</td>
                   <td className="px-2 py-1 font-mono">
                     {hex(b.address)}
-                    {b.wrapped ? <span className="ml-1 text-xs text-amber-700 dark:text-amber-300">↺ wrapped</span> : null}
-                    {result.crossedBoundary !== null && b.page !== result.beats[0].page ? <span className="ml-1 text-xs text-rose-700 dark:text-rose-300">✕ next page</span> : null}
+                    {b.wrapped ? <span className="ml-1 text-xs font-semibold text-foreground">↺ wrapped</span> : null}
+                    {result.crossedBoundary !== null && b.page !== result.beats[0].page ? <span className="ml-1 text-xs text-fig-rose-text">✕ next page</span> : null}
                   </td>
                   <td className="px-2 py-1">
                     <LaneCells lanes={b.lanes} dataBusBytes={request.dataBusBytes} />
@@ -276,9 +320,11 @@ export default function AxiMemoryMathVisualizer() {
       )}
 
       {beat ? (
-        <fieldset className="rounded-xl border border-border/60 p-3">
-          <legend className="px-1 text-sm font-semibold text-foreground">Debug a WSTRB: toggle the strobe lanes of transfer {strobeBeat}</legend>
-          <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        <fieldset className={cn("rounded-xl border p-3", TRAY)}>
+          {/* The legend floats inside the tray on its own band (a floated legend is not drawn on the border), so the
+              tray's rim and inset shadow do not run behind its words; the row after it clears the float. */}
+          <legend className="float-left mb-2 w-full text-sm font-semibold text-foreground">Debug a WSTRB: toggle the strobe lanes of transfer {strobeBeat}</legend>
+          <div className="clear-both mb-2 flex flex-wrap items-center gap-2 text-xs">
             <label htmlFor={`${fieldId}-beat`} className="text-muted-foreground">
               Transfer N
             </label>
@@ -309,7 +355,7 @@ export default function AxiMemoryMathVisualizer() {
                   onClick={() => setStrobe(on ? strobeLanes.filter((l) => l !== lane) : [...strobeLanes, lane])}
                   className={cn(
                     "h-10 min-w-10 rounded-md border px-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    on ? (active ? "border-cyan-500 bg-cyan-500/20" : "border-rose-500 bg-rose-500/20") : "border-border/70",
+                    on ? (active ? LANE_ON : LANE_ERROR) : "border-border bg-card",
                     !active && "border-dashed",
                   )}
                 >
@@ -319,7 +365,7 @@ export default function AxiMemoryMathVisualizer() {
             })}
           </div>
           {strobeCheck ? (
-            <p aria-live="polite" className={cn("mt-2 text-sm", strobeCheck.legal ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+            <p aria-live="polite" className={cn("mt-2 text-sm", verdictText(strobeCheck.legal))}>
               <span className="font-mono">{formatStrobe(strobeLanes, request.dataBusBytes)}</span>{" "}
               {strobeCheck.legal
                 ? strobeCheck.skippedLanes.length
@@ -344,6 +390,7 @@ export default function AxiMemoryMathVisualizer() {
         summary="Pick a preset or edit the address channel. Predict first; then the spec equations fill in every transfer's address, byte lanes and strobes."
         fidelity="model"
         assumptions={AXI_BURST_ASSUMPTIONS}
+        className="fig-panel"
       >
         <SegmentedControl
           label="Burst presets"

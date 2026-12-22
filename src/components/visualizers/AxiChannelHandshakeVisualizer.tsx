@@ -93,22 +93,41 @@ function markersFor(trace: ChannelTrace): CycleMarker[] {
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Figure look (batch 8). The lessons ask one thing of this explorer: at which edge does the transfer happen (or,
+// in the debug scenarios, where is the rule broken), and why. The waveform and the SVA screen are kit parts and keep
+// their own look. In this file the focal part is the edge readout ("what happens there and why"): an opaque raised
+// card with the foreground ring, shown once the answer is revealed. The debug task is a recessed opaque tray, not a
+// rose wash, so the readout stays the one lit part; a handshake is ok (emerald), a fault or violation is an error
+// (rose). The action button is the site's filled primary button.
+// ---------------------------------------------------------------------------
+
+/** The focal readout: opaque (it sits on the amber prediction card, S7), raised (offset 7), with the foreground ring
+ * drawn inside its 1 px rim, so it takes no layout. */
+const FOCAL_READOUT =
+  "rounded-lg border border-fig-generic bg-card p-3 text-sm ring-2 ring-inset ring-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))]";
+/** The debug task: a recessed, opaque tray whose border is the parts' own hairline. */
+const DEBUG_TRAY =
+  "space-y-3 rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-4 shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+const OK_TEXT = "text-fig-emerald-text";
+const ERROR_TEXT = "text-fig-rose-text";
+
 function EdgeNarration({ trace, edge }: { trace: ChannelTrace; edge: number }) {
   const events = trace.events.filter((e) => e.edge === edge);
   const bad = trace.violations.filter((v) => v.edge === edge);
   return (
-    <div aria-live="polite" className="rounded-lg border border-border/60 bg-background/50 p-3 text-sm">
+    <div aria-live="polite" className={FOCAL_READOUT} data-fig-focus="edge-readout">
       <p className="mb-1 font-semibold text-foreground">Edge {edge}</p>
       {events.length === 0 && bad.length === 0 ? <p className="text-muted-foreground">Nothing happens on any channel.</p> : null}
       <ul className="space-y-1">
         {events.map((e, i) => (
-          <li key={i} className={cn(e.kind === "handshake" ? "text-emerald-800 dark:text-emerald-200" : e.kind === "fault" ? "text-rose-800 dark:text-rose-200" : "text-foreground/90")}>
+          <li key={i} className={cn(e.kind === "handshake" ? OK_TEXT : e.kind === "fault" ? ERROR_TEXT : "text-foreground/90")}>
             <span aria-hidden>{e.kind === "handshake" ? "✓ " : e.kind === "stall" ? "⏸ " : e.kind === "dependency-wait" ? "… " : "✕ "}</span>
             <strong className="font-mono">{e.channel}</strong> {e.text} {e.clause ? <span className="text-xs text-muted-foreground">({e.clause})</span> : null}
           </li>
         ))}
         {bad.map((v, i) => (
-          <li key={`v${i}`} className="text-rose-800 dark:text-rose-200">
+          <li key={`v${i}`} className={ERROR_TEXT}>
             ✕ <strong>Violation</strong> ({v.clause}): {v.message}
           </li>
         ))}
@@ -191,6 +210,7 @@ export default function AxiChannelHandshakeVisualizer({ focus = "channels" }: Pr
         }
         fidelity="model"
         assumptions={AXI_CHANNEL_ASSUMPTIONS}
+        className="fig-panel"
       >
         <SegmentedControl label="Scenario" options={specs.map((s) => ({ value: s.id, label: s.title }))} value={spec.id} onChange={reset} />
 
@@ -216,7 +236,7 @@ export default function AxiChannelHandshakeVisualizer({ focus = "channels" }: Pr
             </div>
           </PredictionPrompt>
         ) : (
-          <div className="space-y-3 rounded-xl border border-rose-500/40 bg-rose-500/[0.05] p-4">
+          <div className={DEBUG_TRAY}>
             <p className="text-sm font-semibold text-foreground">{spec.prompt}</p>
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-sm text-muted-foreground">Selected: {cursor === undefined ? "none (use the edge numbers under the waveform)" : `edge ${cursor}`}</span>
@@ -224,7 +244,7 @@ export default function AxiChannelHandshakeVisualizer({ focus = "channels" }: Pr
                 type="button"
                 disabled={cursor === undefined}
                 onClick={() => setChecked(cursor ?? null)}
-                className="inline-flex h-10 items-center rounded-lg bg-rose-500 px-4 text-sm font-semibold text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Check this edge
               </button>
@@ -236,14 +256,14 @@ export default function AxiChannelHandshakeVisualizer({ focus = "channels" }: Pr
             </div>
             <div aria-live="polite" className="text-sm">
               {firstViolation === null ? (
-                <p className="text-emerald-700 dark:text-emerald-300">✓ With your READY changes this trace is legal: the model finds no violation.</p>
+                <p className={OK_TEXT}>✓ With your READY changes this trace is legal: the model finds no violation.</p>
               ) : found || gaveUp ? (
-                <p className={found ? "text-emerald-700 dark:text-emerald-300" : "text-foreground"}>
+                <p className={found ? OK_TEXT : "text-foreground"}>
                   <strong>{found ? "Found it. " : `The first violation is at edge ${firstViolation.edge}. `}</strong>
                   {firstViolation.message} ({firstViolation.clause})
                 </p>
               ) : checked !== null ? (
-                <p className="text-rose-700 dark:text-rose-300">
+                <p className={ERROR_TEXT}>
                   <strong>Edge {checked} is legal. </strong>
                   {trace.events
                     .filter((e) => e.edge === checked)

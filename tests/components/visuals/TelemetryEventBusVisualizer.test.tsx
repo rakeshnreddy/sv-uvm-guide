@@ -63,4 +63,21 @@ describe("TelemetryEventBusVisualizer (report pipeline explorer)", () => {
     expect(summary()).toContain("Quit count reached!");
     expect(screen.getByText(/not because of the real bug/)).toBeInTheDocument();
   });
+  it("anchors the revealed focal ring to the cells, not the row (WebKit does not position a relative <tr>)", () => {
+    const { container } = render(<TelemetryEventBusVisualizer />);
+    lockIn(/^3 UVM_ERRORs$/);
+    const focal = container.querySelectorAll("[data-fig-focus]");
+    expect(focal).toHaveLength(1);
+    const row = focal[0];
+    expect(row.tagName).toBe("TR");
+    expect(row.getAttribute("data-fig-focus")).toBe("real-bug-row");
+    expect(row.className).not.toMatch(/\brelative\b/);
+    const cells = Array.from(row.children);
+    expect(cells.map((td) => td.querySelector(":scope > [data-fig-ring-segment]")?.getAttribute("data-fig-ring-segment"))).toEqual([
+      "start",
+      "middle",
+      "end",
+    ]);
+    for (const td of cells) expect(td.className).toMatch(/\brelative\b/);
+  });
 });
