@@ -21,7 +21,8 @@ then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASK
 
 **Nothing is running and no branch holds unreleased work.** `figures/batch-11` and `figures/batch-12` are deleted on
 GitHub and kept as local tags `archive/figures/batch-11` and `archive/figures/batch-12`. Both dev servers are
-stopped. The worktrees `sv-uvm-guide-la` and `sv-uvm-guide-b8` hold nothing that is not on `main`.
+stopped. The worktrees `sv-uvm-guide-la` and `sv-uvm-guide-b8` are removed; the local tag
+`archive/lead/backlog-rows` keeps the row 9 branch.
 
 **Costs of the last three batches (subagent tokens).** Batch 8: drawing 3.10M, closing 1.26M. Batch 11: drawing
 3.54M, closing 2.22M. Batch 12 (closing only): 2.46M, 8 hours 45 minutes on a loaded machine. Each run had a 3M or
@@ -34,7 +35,8 @@ stopped. The worktrees `sv-uvm-guide-la` and `sv-uvm-guide-b8` hold nothing that
    Axi components as old because they have no panel; the recap check also measures the two-column cell near 600 px;
    a gate that measures a very long page in parts (E-PERF-1's full gate does not finish on this machine).
 3. Row 15 at the next F1B unfreeze.
-4. For the owner: whether rows 1 and 2 of `TASKS.md` (the two umbrella programs) close now; what to do with the
+4. For the owner: whether row 2 of `TASKS.md` (the T1 foundational upgrade) closes (row 1 was closed on 2026-12-24
+   at the owner's word); what to do with the
    branches on GitHub that never landed (`backup/*`, `codex/*`, `components/finish-held`, `deploy/cloudflare`,
    `figures/hand-drawn-fills`, `gemini/*`).
 
