@@ -154,7 +154,7 @@ test.describe('settings: learning data in this browser', () => {
     await expect(preview).toBeVisible();
     await expect(preview.getByRole('listitem').filter({ hasText: 'Lesson progress' })).toContainText('1 lesson marked done');
     await expect(preview.getByRole('listitem').filter({ hasText: 'Chosen route' })).toBeVisible();
-    await expect(preview.getByRole('listitem').filter({ hasText: 'Interview questions practised' })).toContainText('1 question');
+    await expect(preview.getByRole('listitem').filter({ hasText: 'Interview answers and practised marks' })).toContainText('1 question');
     await preview.getByRole('button', { name: 'Replace my data' }).click();
     await expect(data.getByTestId('learner-data-import-status')).toContainText(
       'Replaced the learning data in this browser with the backup.',

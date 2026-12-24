@@ -74,7 +74,7 @@ describe('practice sections', () => {
     for (const section of ['labs', 'exercises', 'interactiveModels'] as const) {
       expect(SECTION_TITLES_OUTSIDE_NAV[section], section).toBeUndefined();
     }
-    expect(Object.keys(SECTION_TITLES_OUTSIDE_NAV).sort()).toEqual(['charts', 'diagrams', 'interviewPrep', 'tools']);
+    expect(Object.keys(SECTION_TITLES_OUTSIDE_NAV).sort()).toEqual(['charts', 'diagrams', 'interviewPrep', 'katas', 'tools']);
     expect(practiceSectionLink('labs', [{ label: 'Hands-on labs', href: '/practice#labs' }]).label).toBe('Hands-on labs');
   });
 

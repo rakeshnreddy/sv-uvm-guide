@@ -3,7 +3,8 @@
  * "Recently visited" will list (0 to 3), so the box under "Continue the
  * course" paints at its final height on a phone instead of keeping room for
  * three rows, and whether the lesson to continue follows one marked done
- * (RESUME_DONE_ATTRIBUTE: its reason note is two lines, not one). Set on
+ * (RESUME_DONE_ATTRIBUTE: its reason note is two lines, not one), and whether it
+ * has a section to resume at (RESUME_SECTION_ATTRIBUTE: one more row). Set on
  * <html> as RECENT_COUNT_ATTRIBUTE by an inline script that
  * reads the two lesson records straight from localStorage and applies, in
  * ES5, the same rules the page applies after hydration:
@@ -27,6 +28,9 @@ export const RECENT_COUNT_ATTRIBUTE = 'data-resume-recent';
 
 /** Set on <html> when the lesson to continue is the one after a lesson marked done (its reason note runs to two lines). */
 export const RESUME_DONE_ATTRIBUTE = 'data-resume-done';
+
+/** Set on <html> when the lesson to continue has a saved section (resumeSection), so "Resume at" gets its row. */
+export const RESUME_SECTION_ATTRIBUTE = 'data-resume-section';
 
 /** At most this many recent lessons are listed (recentLessonsToList's default). */
 export const RECENT_LIMIT = 3;
@@ -67,6 +71,7 @@ export function resumeRecentScript(lessons: RecentScriptLessons): string {
     legacy: CURRICULUM_PROGRESS_KEY,
     attr: RECENT_COUNT_ATTRIBUTE,
     done: RESUME_DONE_ATTRIBUTE,
+    sec: RESUME_SECTION_ATTRIBUTE,
     max: RECENT_LIMIT,
   }).replace(/</g, '\\u003c');
   return (
@@ -80,6 +85,9 @@ export function resumeRecentScript(lessons: RecentScriptLessons): string {
     // Done: continue with the next lesson on the learning path (continueLesson).
     `var c=best&&best.k;if(c){var m=c.split("/"),e=p[m[0]],j=idx[c],n=d.n.hasOwnProperty(j)?d.n[j]:j+1;` +
     `if(e&&e.completedLessons&&e.completedLessons.indexOf(m[1])>=0&&n>=0&&n<d.k.length){c=d.k[n];document.documentElement.setAttribute(d.done,"")}}` +
+    // A saved section of the lesson to continue, unless that lesson is marked done (resumeSection).
+    `if(c){m=c.split("/");e=p[m[0]];if(!(e&&e.completedLessons&&e.completedLessons.indexOf(m[1])>=0))` +
+    `for(x in l){t=l[x]&&l[x].section;if(t&&t.id&&t.text&&x.split("/").slice(-2).join("/")===c)document.documentElement.setAttribute(d.sec,"")}}` +
     // The four newest per-module visits (recentVisits), known lessons only, without the lesson to continue, at most three.
     `var v=[];for(x in p){if(p[x]&&p[x].lastVisitedAt)v.push({k:x+"/"+(p[x].lastVisitedLesson||"index"),t:p[x].lastVisitedAt})}` +
     `v.sort(function(f,g){return g.t-f.t});var r=0;` +

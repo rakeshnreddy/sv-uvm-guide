@@ -124,9 +124,9 @@ const LearningStrategiesPage = () => {
           </p>
           <p>
             If you already know some SystemVerilog or UVM, start with{" "}
-            <GuideLink href={PLACEMENT_QUIZ_HREF}>Find your level</GuideLink>. Its fourteen questions on SystemVerilog, UVM and
-            debug habits recommend a starting lesson on the Junior, Practitioner or Expert route, so you spend your time on
-            what you don't know yet.
+            <GuideLink href={PLACEMENT_QUIZ_HREF}>Find your level</GuideLink>. Its eighteen questions on SystemVerilog, UVM,
+            debug habits and AMBA recommend a starting lesson on the Junior, Practitioner or Expert route, so you spend your
+            time on what you don't know yet.
           </p>
         </Prose>
       </Section>

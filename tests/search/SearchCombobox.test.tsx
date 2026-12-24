@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import SearchCombobox, { SHORTCUT_FIELD_PADDING, SHORTCUT_HINT_VISIBILITY } from '@/components/search/SearchCombobox';
 import * as searchIndexLoader from '@/components/search/load-search-index';
+import * as searchEngine from '@/components/search/search-engine';
 import SearchDialog from '@/components/search/SearchDialog';
 import { focusAfterNavigation } from '@/components/search/focus-target';
 import { shellStore } from '@/components/search/shell-store';
@@ -134,6 +135,36 @@ describe('SearchCombobox in the navbar (popup)', () => {
     expect(input).not.toHaveAttribute('aria-activedescendant');
   });
 
+  it('says which word it searched for when it corrects the spelling', async () => {
+    render(<SearchCombobox variant="popup" />);
+    const { input } = await typeQuery('scorebord');
+    const options = within(await screen.findByRole('listbox')).getAllByRole('option');
+    const note = 'Nothing matches “scorebord”. Showing results for “scoreboard”.';
+    expect(screen.getByRole('status')).toHaveTextContent(`${note} ${options.length} results.`);
+    const visible = document.querySelector('[data-search-note]');
+    expect(visible).toHaveTextContent(note);
+    // The status line already announces it.
+    expect(visible).toHaveAttribute('aria-hidden', 'true');
+    expect(input).toHaveAttribute('aria-activedescendant', options[0].id);
+  });
+
+  it('says when the results have only some of the words', async () => {
+    render(<SearchCombobox variant="popup" />);
+    await typeQuery('4KB boundary crossing');
+    const options = within(await screen.findByRole('listbox')).getAllByRole('option');
+    expect(options[0].getAttribute('href')).toContain('B-AXI-2_AXI_Burst_Math');
+    expect(document.querySelector('[data-search-note]')).toHaveTextContent(
+      'Nothing matches every word of “4KB boundary crossing”. Showing the closest matches.',
+    );
+  });
+
+  it('adds no note when every word matches', async () => {
+    render(<SearchCombobox variant="popup" />);
+    await typeQuery('mailbox');
+    await screen.findByRole('listbox');
+    expect(document.querySelector('[data-search-note]')).toBeNull();
+  });
+
   it('waits for two characters before searching', async () => {
     render(<SearchCombobox variant="popup" />);
     const { input } = await typeQuery('m');
@@ -157,6 +188,49 @@ describe('SearchCombobox in the navbar (popup)', () => {
     const options = within(await screen.findByRole('listbox')).getAllByRole('option');
     fireEvent.click(options[0], { ctrlKey: true });
     expect(input).toHaveValue('WSTRB');
+  });
+});
+
+describe('SearchCombobox while the learner types', () => {
+  async function openedField(ui: React.ReactElement = <SearchCombobox variant="popup" />) {
+    render(ui);
+    const { user, input } = await typeQuery('mailbox');
+    await screen.findByRole('listbox');
+    return { user, input };
+  }
+
+  it('puts the typed text on screen before it searches for it', async () => {
+    const log: string[] = [];
+    const search = vi.spyOn(searchEngine, 'searchWithFallback');
+    try {
+      const { input } = await openedField(
+        <React.Profiler id="search" onRender={() => log.push('drawn')}>
+          <SearchCombobox variant="popup" />
+        </React.Profiler>,
+      );
+      search.mockImplementation((_docs, query) => {
+        log.push(`searched ${query}`);
+        return { results: [], match: 'all' };
+      });
+      log.length = 0;
+      fireEvent.change(input, { target: { value: 'scoreboard' } });
+      expect(log.slice(0, 2)).toEqual(['drawn', 'searched scoreboard']);
+      expect(input).toHaveValue('scoreboard');
+    } finally {
+      search.mockRestore();
+    }
+  });
+
+  it('opens the result for the text in the field when Enter comes before the new list', async () => {
+    const { input } = await openedField();
+    act(() => {
+      fireEvent.change(input, { target: { value: 'wstrb' } });
+      // Inside act the deferred search has not run yet: the list is still the one for "mailbox".
+      expect(document.querySelector('[role="option"]')).toHaveAttribute('href', MAILBOXES);
+      fireEvent.keyDown(input, { key: 'Enter' });
+    });
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push.mock.calls[0][0]).toContain('B-AXI-2_AXI_Burst_Math');
   });
 });
 

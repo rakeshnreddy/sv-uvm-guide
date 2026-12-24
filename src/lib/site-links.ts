@@ -58,6 +58,7 @@ export type PrimaryNavLabel = "Curriculum" | "Practice" | "Interview prep" | "Re
  */
 export const PRACTICE_SECTION_ID = {
   labs: "labs",
+  katas: "katas",
   exercises: "exercises",
   interactiveModels: "interactive-models",
   diagrams: "diagrams",
@@ -73,6 +74,7 @@ export const PRACTICE_HREF = "/practice";
 /** "/practice#labs" and the rest, one per section of the Practice hub. */
 export const PRACTICE_SECTION_HREF: { readonly [K in PracticeSection]: `/practice#${(typeof PRACTICE_SECTION_ID)[K]}` } = {
   labs: `/practice#${PRACTICE_SECTION_ID.labs}`,
+  katas: `/practice#${PRACTICE_SECTION_ID.katas}`,
   exercises: `/practice#${PRACTICE_SECTION_ID.exercises}`,
   interactiveModels: `/practice#${PRACTICE_SECTION_ID.interactiveModels}`,
   diagrams: `/practice#${PRACTICE_SECTION_ID.diagrams}`,
@@ -124,6 +126,9 @@ export const PLACEMENT_QUIZ_HREF = "/quiz/placement";
 
 /** Every "Expert:" topic across the lessons. */
 export const EXPERT_INDEX_HREF = "/curriculum/expert-index";
+
+/** "Set up a simulator": install steps and a first run. Labs, projects and lessons that say "run it" link here. */
+export const SIMULATOR_SETUP_HREF = "/practice/setup";
 
 export const WAVEFORM_STUDIO_HREF = "/practice/waveform-studio";
 export const DASHBOARD_HREF = "/dashboard";

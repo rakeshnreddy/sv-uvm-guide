@@ -6,10 +6,12 @@ import React from "react";
 import LessonNextBlock, { lessonLab } from "@/components/curriculum/LessonNextBlock";
 import LessonOrientation from "@/components/curriculum/LessonOrientation";
 import { LessonPractice, type LessonPracticeProps } from "@/components/curriculum/LessonPractice";
+import LessonResume from "@/components/curriculum/LessonResume";
 import LessonToc from "@/components/curriculum/LessonToc";
 import LessonTrail from "@/components/curriculum/LessonTrail";
 import LessonVisitTracker from "@/components/curriculum/LessonVisitTracker";
 import { HeaderReadingProgress, LESSON_ARTICLE_ID } from "@/components/curriculum/ReadingProgress";
+import { lessonResumeScript } from "@/components/curriculum/lesson-resume-script";
 import { lessonScrollRegionComponents } from "@/components/curriculum/ScrollRegion";
 import { PageShell } from "@/components/layout/PageShell";
 import { BeforeYouStart, type BeforeYouStartProps } from "@/components/mdx/BeforeYouStart";
@@ -25,6 +27,7 @@ import {
 import { LESSON_PRACTICE_SLOT, lessonRehypePlugins, lessonRemarkPlugins } from "@/lib/curriculum/lesson-mdx";
 import { routeNextOptions } from "@/lib/curriculum/lesson-route-next";
 import { resolveCurriculumRequest } from "@/lib/curriculum/lesson-urls";
+import { lessonReadingTime } from "@/lib/curriculum/reading-time";
 import type { TocEntry } from "@/lib/curriculum/remark-heading-ids";
 import { getDeckCards } from "@/lib/flashcard-decks";
 import { getLinkableConcepts } from "@/lib/knowledge-graph-engine";
@@ -76,8 +79,7 @@ export default async function CurriculumTopicPage({ params }: CurriculumTopicPag
   const summary = typeof frontmatter.description === "string" && frontmatter.description.trim().length > 0
     ? frontmatter.description
     : topic.description;
-  const wordCount = mdxContent ? mdxContent.trim().split(/\s+/).filter(Boolean).length : 0;
-  const readingMinutes = wordCount ? Math.max(1, Math.round(wordCount / 180)) : 0;
+  const reading = lessonReadingTime(sectionSlug, topicSlug);
   const flashcardDeckId = frontmatter.flashcards ?? frontmatter.flashcardId;
   const flashcardDeck = flashcardDeckId ? getDeckCards(flashcardDeckId) : null;
   // Automatic concept links are opt-in per lesson (`conceptLinking: true`) and
@@ -131,6 +133,8 @@ export default async function CurriculumTopicPage({ params }: CurriculumTopicPag
   return (
     <PageShell width="content" innerClassName="pb-16" data-testid="lesson-page" data-tier={tierAttribute}>
       <LessonVisitTracker moduleId={sectionSlug} lessonSlug={topicSlug} lessonPath={lessonPath} />
+      {/* Before first paint: keep the "Resume at" row's space when this browser saved a section of this lesson. */}
+      <script dangerouslySetInnerHTML={{ __html: lessonResumeScript(lessonPath) }} />
       {hasToc ? <HeaderReadingProgress /> : null}
       {/*
         Below 1280 px one column: the header, the 44 px "On this page" bar
@@ -144,9 +148,11 @@ export default async function CurriculumTopicPage({ params }: CurriculumTopicPag
           className={cn(hasToc && "mb-3 xl:mb-8", "xl:col-start-1 xl:row-start-1")}
           context={context}
           trail={<LessonTrail slug={normalizedSlug} className="mb-4" />}
+          resume={<LessonResume key={lessonPath} lessonPath={lessonPath} entries={toc} />}
           title={topic.title}
           summary={summary}
-          readingMinutes={readingMinutes}
+          readingMinutes={reading.full}
+          coreMinutes={reading.core}
         />
         {hasToc ? (
           <div className="contents xl:col-start-2 xl:row-span-3 xl:row-start-1 xl:block">

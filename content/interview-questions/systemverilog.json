@@ -40,6 +40,147 @@
       ]
     },
     {
+      "id": "sv-legacy-keyword-clash",
+      "topic": "sv",
+      "level": "junior",
+      "category": "trick",
+      "prompt": "This Verilog-2001 module worked for years. In your SystemVerilog build it does not compile. Why? Give two fixes, and say what each one does to the testbench that instantiates it.",
+      "code": "```systemverilog\nmodule legacy_cnt (input clk, input rst_n, input en, output reg [3:0] do);\n  always @(posedge clk)\n    if (!rst_n)  do <= 4'd0;\n    else if (en) do <= do + 4'd1;\nendmodule\n```",
+      "rubric": "Strong: `do` became a reserved keyword in IEEE 1800-2005; gives `begin_keywords` around the file and a rename; knows that the first fix leaves the port named `do`, so SystemVerilog code must connect it as an escaped identifier or by position. Weak: says Verilog must be rewritten for SystemVerilog, or wraps the testbench in the Verilog-2001 keyword set too.",
+      "model_answer": "`do` became a reserved keyword in IEEE 1800-2005 (§22.14.6, Table 22-4), because SystemVerilog added the `do ... while` loop. A keyword cannot be used as a name, so the port list is a syntax error. The rest of the file is ordinary SystemVerilog.\n\n**Fix 1: keep the file, choose its keyword set.** Put `` `begin_keywords \"1364-2001\" `` before the module and `` `end_keywords `` after it. Both directives must stand outside the module (§22.14). Inside the pair, `do` is an ordinary name again.\n\nThe port is still called `do`, and the testbench is SystemVerilog, so `.do(q)` is a syntax error there. Use an escaped identifier, with a space to end it (§5.6.1), or connect by position:\n\n```systemverilog\nlegacy_cnt u_cnt (.clk(clk), .rst_n(rst_n), .en(en), .\\do (q));\n```\n\n**Fix 2: rename the port,** for example to `count`. No directive is needed and the testbench writes `.count(q)`. Every other file that connects to the module must change too.\n\n**Which one?** Fix 1 for a file you do not own or that will be delivered again. Fix 2 for a file your team maintains.\n\nNote what fix 1 does not do: the directive changes only which words are reserved. It does not change how the code simulates (§22.14).",
+      "follow_ups": [
+        "An internal wire in the same file is called `final`. Does the testbench need to change?",
+        "What happens if the `end_keywords` directive is missing and another file follows?",
+        "The same file compiles in one simulator with no change at all. Why can that be?"
+      ],
+      "common_mistakes": [
+        "Saying that Verilog code must be rewritten before a SystemVerilog tool accepts it.",
+        "Forgetting the space that ends an escaped identifier.",
+        "Compiling the whole project with the Verilog-2001 keyword set, which breaks the testbench."
+      ],
+      "sources": [
+        "IEEE 1800-2023 §22.14",
+        "IEEE 1800-2023 §22.14.6",
+        "IEEE 1800-2023 §5.6.1"
+      ],
+      "modules": [
+        "F1C_Why_SystemVerilog/index"
+      ]
+    },
+    {
+      "id": "sv-2009-merger-legacy-code",
+      "topic": "sv",
+      "level": "mid",
+      "category": "trick",
+      "prompt": "A manager says: \"IEEE 1800-2009 absorbed Verilog, so our old Verilog files behave exactly as before. If a file complains, wrap it in `` `begin_keywords \"1364-2001\" ``.\" What is right in that, and what is wrong? Use the code below as one example.",
+      "code": "```systemverilog\nreg ready = 1'b1;\nalways @(ready) $display(\"ready changed to %b\", ready);\n```",
+      "rubric": "Strong: agrees that IEEE 1800 has contained all of Verilog since 2009; names both exceptions, new keywords and changed semantics; explains that a static variable's declaration initializer now takes effect before any `initial` or `always` starts, so the message no longer prints at time 0; knows `begin_keywords` changes reserved words only. Weak: \"SystemVerilog is a superset, so nothing can change\", or thinks the directive restores Verilog-2001 behaviour.",
+      "model_answer": "**What is right.** IEEE 1364-2005 was the last separate Verilog standard. IEEE 1800-2009 merged it with the SystemVerilog extensions into one document, so a Verilog file is SystemVerilog code (§1.3). Most old files compile and behave as before.\n\n**What is wrong: two exceptions.**\n\n1. **New keywords.** Names such as `logic`, `bit`, `do` and `final` were legal in Verilog-2001 and are reserved now. This one is loud: the file does not compile. `` `begin_keywords `` fixes it (§22.14).\n\n2. **Changed semantics.** This one is silent. In the example, IEEE 1364-2005 ran the initializer as if it were an assignment in an `initial` procedure, after simulation had started. The change of `ready` from x to 1 at time 0 could then wake the `always` block, depending on which process ran first. In IEEE 1800 a static variable gets its initial value before any `initial` or `always` procedure starts (§6.8). The `always` block starts waiting when `ready` is already 1, sees no change, and prints nothing at time 0. Not every tool follows this: in our run, Verilator 5.052 still printed the line.\n\n**Why the wrapper does not help with the second.** The directive says only which identifiers are reserved. It does not affect the semantics of the language (§22.14). A file inside the pair is still simulated by the IEEE 1800 rules.\n\n**What I would do with a legacy block:**\n\n- compile it as SystemVerilog and fix or wrap the keyword clashes;\n\n- look for logic that relies on an event at time 0, and replace it with an explicit reset or an `initial` assignment;\n\n- run the block's old tests and compare the results with the old results. A clean compile is not evidence that the behaviour is the same.",
+      "follow_ups": [
+        "Which IEEE 1800 revision still depended on IEEE 1364 for the base language?",
+        "With no directive in the file, which keyword set applies?",
+        "How would you make the example print at time 0 on purpose, on every simulator?"
+      ],
+      "common_mistakes": [
+        "Believing that `begin_keywords` switches the simulator to Verilog-2001 behaviour.",
+        "Treating a clean compile as proof that nothing changed.",
+        "Saying the message always printed under Verilog-2005: it depended on the order of the processes at time 0."
+      ],
+      "sources": [
+        "IEEE 1800-2023 §1.3",
+        "IEEE 1800-2023 §6.8",
+        "IEEE 1800-2023 §22.14"
+      ],
+      "modules": [
+        "F1C_Why_SystemVerilog/index"
+      ]
+    },
+    {
+      "id": "sv-eco-or-respin",
+      "topic": "sv",
+      "level": "mid",
+      "category": "concept",
+      "prompt": "Choose the fix for each bug and say which mask layers change: (a) three weeks before tape-out, a FIFO's almost-full threshold is off by one; (b) in the lab, first silicon is missing one gate on an interrupt enable, and spare cells sit nearby; (c) in the lab, an arbiter needs a new pipeline stage of about 400 flip-flops. What would you ask before you commit to (b)?",
+      "rubric": "Strong: (a) pre-tape-out ECO, no masks exist; (b) metal-only respin, some metal and via masks change and the base layers are reused; (c) full respin, because the fix needs new transistors; asks whether spare cells reach, whether timing still closes, whether a firmware workaround exists and what else is waiting for the respin. Weak: \"every silicon bug needs a full respin\", or picks by how serious the bug is instead of by what the fix changes.",
+      "model_answer": "The deciding question is not how bad the bug is. It is what the fix has to change, and whether masks exist yet.\n\n| Bug | Fix | What changes |\n|---|---|---|\n| (a) Threshold off by one, before tape-out | Pre-tape-out ECO (engineering change order) | The design database only; no masks exist yet |\n| (b) One missing gate, spare cells nearby | Metal-only respin | New masks for some metal and via layers; the base (transistor) layers are reused |\n| (c) About 400 new flip-flops | Full respin | New masks for the base layers too, usually most of the set |\n\n(a) is the cheapest, but it is not free: the change must be re-verified, checked for logic equivalence against the updated RTL, and re-checked for timing.\n\n(b) works because designs carry spare cells: unused gates placed before tape-out that a metal change can wire in. The fab can often finish wafers it has held below the metal layers, so the turnaround is typically weeks, not months.\n\n(c) needs transistors that are not there. Spare cells cover a handful of gates, not a new pipeline stage.\n\nBefore committing to (b), ask:\n\n1. Do the spare cells have the right function, and are they close enough for the path to meet timing?\n\n2. Can the fix be tried first on a few samples with a focused ion beam (FIB) edit?\n\n3. Is there a workaround in firmware, or a control bit that turns the feature off, so that software and customers are not blocked meanwhile?\n\n4. What other bugs are open? One respin should carry every fix that is ready.\n\n5. Which test would have caught this, and is it now in the regression?",
+      "follow_ups": [
+        "The FIB edit works on three samples. What have you proved, and what have you not?",
+        "Why does a metal-only respin still need a full regression?",
+        "Who decides that a firmware workaround is good enough to ship?"
+      ],
+      "common_mistakes": [
+        "Choosing the fix by the severity of the bug instead of by the layers the fix changes.",
+        "Forgetting that a pre-tape-out ECO still needs re-verification and timing checks.",
+        "Assuming spare cells are always near enough to use."
+      ],
+      "sources": [
+        {
+          "doc": "ECO, metal-only respin and full respin are industry practice; no standard defines them, and turnaround times vary by fab and process",
+          "verified": false
+        }
+      ],
+      "modules": [
+        "F1A_The_Cost_of_Bugs/index"
+      ]
+    },
+    {
+      "id": "sv-first-silicon-bug",
+      "topic": "sv",
+      "level": "senior",
+      "category": "verification-plan",
+      "prompt": "First silicon is back. Every few hours, a DMA transfer on the lab board hangs. The pre-silicon regression was green. Walk me through what you do, from the first report to the decision on a respin, and what changes in verification afterwards.",
+      "rubric": "Strong: records the exact failing conditions and rules out board, power, clock and software causes; looks for a workaround early; narrows the failure and reproduces it in simulation, emulation or formal; proves the root cause by turning the failure on and off; asks why the plan missed it and searches for the same class of bug elsewhere; decides the fix from risk, workaround and layers. Weak: \"rerun the regression with more seeds\", or fixes the RTL without a reproduction or an escape analysis.",
+      "model_answer": "**1. Stabilise the report.** Record the chip revision, board, voltage, temperature, clock settings, firmware version and time to failure. Try several boards and a second chip. A hang that follows one board, or that moves with voltage or temperature, points first at an electrical or timing cause. It does not rule out a design bug: a clock-domain crossing error can also come and go with voltage and temperature.\n\n**2. Protect the schedule.** Look for a workaround at once: a retry in firmware, a smaller burst size, a control bit that disables the feature. It keeps software work moving, and it is also a clue: if halving the burst size stops the hang, you have learned something about the cause.\n\n**3. Narrow it.** Visibility in the lab is poor, so change one thing at a time and make the failure frequent. Read the status and error registers, use the on-chip trace or debug bus if there is one, and find the last transfer that completed.\n\n**4. Reproduce it before silicon.** Turn the lab conditions into a directed scenario. Use emulation if it needs millions of cycles, simulation once it is short, and formal if you can state the suspect rule as a property. A bug you can reproduce in simulation is a bug you can fix and prove fixed.\n\n**5. Prove the root cause.** You should be able to switch the failure on and off, in the model and on the chip. \"It has not happened since\" is not proof for a failure that takes hours to appear.\n\n**6. Decide the fix.** Compare a permanent workaround, a metal-only respin and a full respin by customer risk, by the layers the fix changes, by schedule and by what else is waiting. Verification supplies the evidence; the program makes the decision.\n\n**7. Close the escape.** Ask which question the plan never asked. Was the scenario not generated, generated but not covered, or covered but not checked? Then:\n\n- add the stimulus, the check and the coverage item, and show that the new test fails on the old RTL and passes on the new one;\n\n- search the rest of the chip for the same class of bug, because the pattern is rarely unique.",
+      "follow_ups": [
+        "The failure rate doubles when the board is warm. How does that change your next step?",
+        "You cannot reproduce the hang in simulation after a week. What do you do?",
+        "How would you show management that the new test would have caught the bug?"
+      ],
+      "common_mistakes": [
+        "Starting with a respin discussion before the failure is reproduced.",
+        "Running more random seeds of a bench that never generated the scenario.",
+        "Fixing the RTL without adding a check that fails on the old version."
+      ],
+      "sources": [
+        {
+          "doc": "Post-silicon debug flow: industry practice, not defined by a standard",
+          "verified": false
+        }
+      ],
+      "modules": [
+        "F1A_The_Cost_of_Bugs/index",
+        "F1B_The_Verification_Mindset/index"
+      ]
+    },
+    {
+      "id": "sv-plan-small-block",
+      "topic": "sv",
+      "level": "mid",
+      "category": "verification-plan",
+      "prompt": "Write a verification plan for this block. `timer8` has inputs `start`, `stop` and `period[7:0]` and an output `done`. A `start` pulse loads `period`; `done` then pulses for one cycle, `period` cycles later. `stop` cancels a running timer. Reset is synchronous and active low. Before the plan, list what you would ask the designer.",
+      "rubric": "Strong: finds the holes in the spec first (`period` of 0, `start` while running, `start` and `stop` together, whether `period` may change while running); gives each row a scenario, a check, a coverage item and a method; includes the negative checks (`done` never early, never twice, never after `stop`); names a mutant per row. Weak: a list of tests with no checks, or a plan that only covers one period value.",
+      "model_answer": "**Questions first.** The text leaves at least four things open, and each answer changes a check:\n\n1. What does `period` = 0 mean: `done` at once, after 256 cycles, or illegal?\n\n2. What does `start` do while the timer is running: restart, or nothing?\n\n3. Who wins when `start` and `stop` arrive in the same cycle?\n\n4. Is `period` sampled only at `start`, or may it change the running count?\n\n**The plan,** assuming a restart, `stop` wins, and `period` is sampled at `start`:\n\n| Feature | Scenario | Check | Coverage item | Mutant it catches |\n|---|---|---|---|---|\n| Delay | Random `period`, plus 1, 2, 254 and 255 | `done` exactly `period` cycles after `start` | Those four values and a middle range | Counts one cycle too many |\n| Pulse width | Any completed run | `done` high for one cycle only | A completed run followed by idle cycles | `done` stays high |\n| Stop | `stop` early, late and one cycle before `done` | No `done` until the next `start` | `stop` seen in each of the three places | `stop` ignored in the last cycle |\n| Restart | `start` while running, with a different `period` | Only the new period produces `done` | Restart seen with a longer and a shorter period | The old count continues |\n| Same cycle | `start` with `stop`, both idle and running | `stop` wins | Both cases seen | `start` wins |\n| Sampling | `period` changes while running | The delay does not move | A change seen in mid-run | `period` read every cycle |\n| Reset | Reset in mid-run | No `done` afterwards | Reset seen while running | The running flag is not reset |\n| Zero | `period` = 0 | As the designer answers | Seen | Depends on the answer |\n\n**How to check.** Write a small model from the specification that predicts the cycle of the next `done`, and compare `done` with it in every cycle. Comparing every cycle gives the negative checks for free: an early, extra or late pulse all fail. A bench that only waits for `done` and measures the delay misses the extra ones.\n\n**Method.** A few directed tests for bring-up and the boundary values, then random `start`, `stop` and `period` against the model. The block is small enough for formal too: \"no `done` after `stop` without a new `start`\" is a natural property to prove.\n\n**Done when** every row has a check that has been seen to fail on its mutant, and every coverage item is hit.",
+      "follow_ups": [
+        "The designer says \"`period` = 0 never happens\". What do you add to the bench?",
+        "Which row would you drop if you had one day, and what risk do you accept?",
+        "Code coverage is 100% but the restart row is not covered. Are you done?"
+      ],
+      "common_mistakes": [
+        "Writing tests before asking what the specification leaves open.",
+        "Checking that `done` arrives but not that it never arrives when it should not.",
+        "Taking the expected delay from the RTL instead of from the specification."
+      ],
+      "sources": [
+        {
+          "doc": "Plan structure (feature, scenario, check, coverage, method) is common industry practice, not defined by a standard",
+          "verified": false
+        }
+      ],
+      "modules": [
+        "F1B_The_Verification_Mindset/index"
+      ]
+    },
+    {
       "id": "sv-logic-wire-reg",
       "topic": "sv",
       "level": "junior",
@@ -100,6 +241,34 @@
       "modules": [
         "F2A_Core_Data_Types/structs-unions-enums",
         "F2A_Core_Data_Types/index"
+      ]
+    },
+    {
+      "id": "sv-packed-union-register-view",
+      "topic": "sv",
+      "level": "mid",
+      "category": "coding",
+      "prompt": "The spec says a command register holds `op` in bits [3:0], `addr` in [15:4] and `len` in [31:16]. A colleague wrote the type below. After `u.raw = 32'h0040_ABC1;`, what are `u.f.op`, `u.f.addr` and `u.f.len`? Fix the type. Then explain why this needs a packed union, and what happens if you add an 8-bit member.",
+      "code": "```systemverilog\ntypedef struct packed {\n  logic [3:0]  op;\n  logic [11:0] addr;\n  logic [15:0] len;\n} cmd_fields_t;\n\ntypedef union packed {\n  logic [31:0]  raw;\n  cmd_fields_t  f;\n} cmd_u;\n\ncmd_u u;\n```",
+      "rubric": "Strong: first member is most significant, so the fields read 0, 040 and abc1; reverses the order to len, addr, op and gets 1, abc and 0040; a hard packed union shares one defined layout, so a member written as one name can be read as another; an 8-bit member is an error in a hard packed union and legal in a soft packed one, right-justified. Weak: C bit-field thinking (first member at bit 0), or says the layout depends on the host's byte order.",
+      "model_answer": "**What it prints.** In a packed struct the first member is the most significant (§7.2.1). The colleague listed the fields in the order the spec counts them, from bit 0 up, so the type is upside down:\n\n| Field | Bits it really gets | Value |\n|---|---|---|\n| `op` | [31:28] | `4'h0` |\n| `addr` | [27:16] | `12'h040` |\n| `len` | [15:0] | `16'hABC1` |\n\n**The fix** is to declare the fields from the top bit down:\n\n```systemverilog\ntypedef struct packed {\n  logic [15:0] len;    // [31:16]\n  logic [11:0] addr;   // [15:4]\n  logic [3:0]  op;     // [3:0]\n} cmd_fields_t;\n\ntypedef union packed {\n  logic [31:0]      raw;\n  cmd_fields_t      f;\n  logic [3:0][7:0]  bytes;   // bytes[0] is bits [7:0]\n} cmd_u;\n```\n\nNow `op` is `4'h1`, `addr` is `12'hABC` and `len` is `16'h0040`. Writing `u.f.len = 8;` changes `u.raw` to `32'h0008_ABC1`: every member names the same 32 bits.\n\n**Why packed.** A packed untagged union lets you write one member and read another, and the result does not depend on the byte order of the machine (§7.3.1). An unpacked union has no required storage layout (§7.3), so reading back through another member is not a safe way to reinterpret bits.\n\n**An 8-bit member.** In a `union packed` every member must have the same width, so it is an error (§7.3.1). Two ways out: use `bytes[0]` above, or declare a soft packed union, `union soft`, new in IEEE 1800-2023. There the 8-bit member overlays bits [7:0], and writing it leaves the upper bits unchanged. Check that your tools support it first.\n\n**Test it.** The wrong order is legal code, so no tool has to warn about it. A one-line check catches it: write a known pattern to `raw` and compare each field.",
+      "follow_ups": [
+        "How would you catch a wrong field order without reading the type?",
+        "What does the union hold if one member is 2-state and another is 4-state?",
+        "When would you use a class with a decode function instead of a union?"
+      ],
+      "common_mistakes": [
+        "Assuming the first member sits at bit 0, as in many C bit-field layouts.",
+        "Using an unpacked union to reinterpret bits.",
+        "Checking the type with a symmetric pattern such as all ones, which hides the wrong order."
+      ],
+      "sources": [
+        "IEEE 1800-2023 §7.2.1",
+        "IEEE 1800-2023 §7.3",
+        "IEEE 1800-2023 §7.3.1"
+      ],
+      "modules": [
+        "F2A_Core_Data_Types/structs-unions-enums"
       ]
     },
     {
@@ -564,6 +733,67 @@
       "modules": [
         "F2D_Reusable_Code_and_Parallelism/index",
         "F3B_Scheduling_Regions/index"
+      ]
+    },
+    {
+      "id": "sv-prove-bench-can-fail",
+      "topic": "sv",
+      "level": "junior",
+      "category": "coding",
+      "prompt": "A new bench prints `PASS=200 FAIL=0` on its first run. The checker is below; expected results are pushed into `exp_q` when stimulus is driven. Find three kinds of DUT bug it cannot report, fix it, and say how you would prove that the fixed bench can fail.",
+      "code": "```systemverilog\nalways @(negedge clk)\n  if (out_valid && exp_q.size() > 0) begin\n    exp = exp_q.pop_front();\n    if (sum != exp) fail_cnt++;\n    else            pass_cnt++;\n  end\n```",
+      "rubric": "Strong: `!=` with an x result takes the else branch and counts a pass; a result with an empty queue is skipped; expectations left in the queue at the end are never reported; fixes with `!==`, an error on an unexpected result and an end-of-test check; proves each fix with a planted bug and checks the pass count against the number sent. Weak: only opens the waveform, runs more seeds or quotes code coverage.",
+      "model_answer": "**What it cannot report:**\n\n1. **An unknown result.** If `sum` has x bits and no known bit differs, `sum != exp` is x. An `if` treats x as false, so the else branch runs and an x result counts as a pass (§11.4.5, §12.4).\n\n2. **An extra result.** When `exp_q` is empty the whole check is skipped. A duplicated or invented output leaves no trace.\n\n3. **A missing result.** If the DUT drops an output, or never raises `out_valid`, its expectation stays in the queue. Nothing looks at the queue at the end. A dropped output in mid-stream is caught only indirectly: every later result is compared with the wrong expectation, and it fails only where the two values differ.\n\n**The fix:**\n\n```systemverilog\nalways @(negedge clk)\n  if (out_valid !== 1'b0) begin                     // an x on out_valid is not \"idle\"\n    if (out_valid !== 1'b1 || exp_q.size() == 0) begin\n      fail_cnt++;\n      $error(\"unexpected result: out_valid=%b sum=%0d\", out_valid, sum);\n    end else begin\n      exp = exp_q.pop_front();\n      if (sum !== exp) begin\n        fail_cnt++;\n        $error(\"sum=%0d, expected %0d\", sum, exp);\n      end else pass_cnt++;\n    end\n  end\n\n// call once, after the last result has had time to arrive\ntask automatic report();\n  if (exp_q.size() != 0) begin\n    fail_cnt += exp_q.size();\n    $error(\"%0d results never arrived\", exp_q.size());\n  end\n  if (pass_cnt == 0) fail_cnt++;                    // a run that checked nothing\n  $display(\"PASS=%0d FAIL=%0d\", pass_cnt, fail_cnt);\nendtask\n```\n\nBefore reset, `out_valid` may legally be x, so start checking after reset.\n\n**The proof.** Plant one bug at a time in the DUT, and expect `FAIL` above 0 each time:\n\n| Planted bug | Old checker | Fixed checker |\n|---|---|---|\n| Add 1 to `sum` | Fails | Fails |\n| Drive `sum` to x | Passes | Fails: `!==` |\n| Repeat the last output | Passes | Fails: unexpected result |\n| Drop the last output | Passes | Fails: never arrived |\n\nRun the x row on a four-state simulator. Verilator is mostly two-state, so it may not show the x at all.\n\nThen remove the bug and run again: `FAIL=0`, and `PASS` equal to the number of transactions sent. The count matters. It proves that the check ran on every transaction, not only that nothing complained.",
+      "follow_ups": [
+        "The DUT gets one extra cycle of latency and every check still passes. What would you add?",
+        "Why is 100% code coverage not an answer to this question?",
+        "A planted bug survives every test. Is the bench always at fault?"
+      ],
+      "common_mistakes": [
+        "Trusting a first-run pass because the number is large.",
+        "Fixing `!=` and stopping there, with the empty-queue and leftover cases still silent.",
+        "Leaving a planted bug in the DUT after the check."
+      ],
+      "sources": [
+        "IEEE 1800-2023 §11.4.5",
+        "IEEE 1800-2023 §12.4",
+        "IEEE 1800-2023 §20.10"
+      ],
+      "modules": [
+        "F2E_First_Self_Checking_Testbench/index",
+        "F1B_The_Verification_Mindset/index"
+      ]
+    },
+    {
+      "id": "sv-regression-log-verdict",
+      "topic": "sv",
+      "level": "mid",
+      "category": "trick",
+      "prompt": "Your regression script marks a test as passed when the simulator exits with status 0. Below are the last lines of four logs (illustrative), and all four runs exited with 0. Which runs passed? Write the rule the script should use instead.",
+      "code": "```text\n--- A ---\nError: fifo.sv:88: a_no_overflow failed\nPASS=40 FAIL=0\n\n--- B ---\nTEST smoke started\n\n--- C ---\nTEST corners started\nPASS=0 FAIL=0\n\n--- D ---\nTEST corners started\nPASS=40 FAIL=0\n```",
+      "rubric": "Strong: only D passed; A has an error the bench's counters never saw, B never reached its summary, C checked nothing; the rule needs the summary line, a non-zero pass count, FAIL=0 and no error or fatal message; knows that by the standard `$error` does not stop a run, and that the exit status is tool-dependent. Weak: adds a search for the word \"error\" only, which still accepts B and C.",
+      "model_answer": "Only **D** passed.\n\n- **A failed.** `$error` prints a message and the simulation goes on (§20.10). This one came from an assertion in the RTL, so the bench's own `FAIL` counter never saw it. The summary is honest about its own checks and wrong about the run.\n\n- **B failed.** There is no summary line. Something called `$finish` early, or the event queue ran empty, before the bench reported. No news is not good news.\n\n- **C failed.** `FAIL=0` is true, and so is `PASS=0`. Nothing was checked.\n\n**Why the exit status is not enough.** The standard says `$fatal` ends the simulation \"with an error code\", but not which status the shell sees, and it defines no code for `$error` (§20.10). What your simulator returns is tool-dependent. Verilator 5.052, for example, stops at the first `$error` by default and exits with status 1, so log A could not come from a default Verilator run.\n\n**The rule.** A run passes only if all of these hold:\n\n1. The log contains exactly one summary line, `PASS=<n> FAIL=<m>`.\n\n2. `m` is 0 and `n` is greater than 0. Better, `n` is at least the number the test expects.\n\n3. The log contains no error or fatal message, in the exact format your simulator prints.\n\n4. The run ended by itself, not by the script's time limit.\n\nAnything else is a failure, including a log the script cannot read. The safe default is fail.\n\n**On the bench side,** print the summary in one place, make zero checks count as a failure, and add a watchdog that calls `$fatal` so that a hang ends with a message.\n\n**Test the script too.** Keep one log of each kind above and run the rule on them. A verdict script that has never rejected a log has the same problem as a bench that has never failed.",
+      "follow_ups": [
+        "How do you handle an error message that a negative test produces on purpose?",
+        "Where would you print the summary so that a run ended by `$finish` elsewhere still shows one?",
+        "How does a UVM bench change this rule?"
+      ],
+      "common_mistakes": [
+        "Searching for \"error\" without requiring the summary line.",
+        "Accepting `PASS=0 FAIL=0`.",
+        "Assuming that `$error` stops the run or sets the exit status in every simulator."
+      ],
+      "sources": [
+        "IEEE 1800-2023 §20.2",
+        "IEEE 1800-2023 §20.10",
+        {
+          "doc": "The error message format and the exit status are tool-dependent",
+          "verified": false
+        }
+      ],
+      "modules": [
+        "F2D_Reusable_Code_and_Parallelism/index",
+        "F2E_First_Self_Checking_Testbench/index"
       ]
     },
     {
@@ -1245,6 +1475,35 @@
       ],
       "modules": [
         "I-SV-5_Synchronization_and_IPC/events",
+        "F2D_Reusable_Code_and_Parallelism/ipc"
+      ]
+    },
+    {
+      "id": "sv-semaphore-key-leak",
+      "topic": "sv",
+      "level": "mid",
+      "category": "coding",
+      "prompt": "Two processes share a bus through this task. The first run prints nothing and ends at 4 ns, with no error. Explain why. After you fix that, the run prints three lines and ends early, still with no error. Trace it, find the second bug and fix it.",
+      "code": "```systemverilog\n`timescale 1ns/1ns\nmodule tb;\n  semaphore bus = new();\n\n  task automatic bus_write(string who, int data);\n    bus.get(1);\n    if (data < 0) begin\n      $display(\"%0t %s: bad data\", $time, who);\n      return;\n    end\n    #10;\n    $display(\"%0t %s: wrote %0d\", $time, who, data);\n    bus.put(1);\n  endtask\n\n  initial begin\n    bus_write(\"A\", 1);\n    bus_write(\"A\", -1);\n    bus_write(\"A\", 3);\n  end\n  initial begin\n    #4 bus_write(\"B\", 2);\n    bus_write(\"B\", 4);\n  end\nendmodule\n```",
+      "rubric": "Strong: `new()` creates zero keys, so both `get` calls block forever; with `new(1)`, the early `return` leaves without `put`, so the key is lost at 20 ns and both remaining calls block; the simulation ends because no events are left; fixes with one exit path or a `put` on every path, and adds a timeout. Weak: replaces the semaphore with a delay, or adds extra `put` calls that let two writers in together.",
+      "model_answer": "**Bug 1: no keys.** `new()` has a default of 0 keys (§15.3.1). A blocks in `get` at 0 ns and B blocks at 4 ns. Nobody holds a key, so nobody can return one. With no process able to run and no future event, the simulation ends quietly. The standard does not ask a tool to report this. The fix is `new(1)`: one key, one user at a time.\n\n**Bug 2: a leaked key.** With `new(1)` the run is:\n\n| Time | What happens | Key |\n|---|---|---|\n| 0 ns | A gets the key and starts to write 1 | A |\n| 4 ns | B asks and waits | A |\n| 10 ns | A prints `wrote 1` and returns the key; B, first in the queue, gets it; A asks again and waits | B |\n| 20 ns | B prints `wrote 2` and returns the key; A gets it for data -1, prints `bad data` and returns without `put` | lost |\n| 20 ns | A asks for its third write, B for its second; both wait forever | lost |\n\nThe output is three lines, and the run ends at 20 ns with two writes missing. A semaphore has no owner and does not notice that the process that took the key has left the task (§15.3).\n\n**The fix:** check the data before taking the key, so there is only one path between `get` and `put`:\n\n```systemverilog\ntask automatic bus_write(string who, int data);\n  if (data < 0) begin\n    $error(\"%s: bad data %0d\", who, data);\n    return;                       // no key taken yet\n  end\n  bus.get(1);\n  #10;\n  $display(\"%0t %s: wrote %0d\", $time, who, data);\n  bus.put(1);\nendtask\n```\n\nIf the check has to happen while the bus is held, call `put` on that path as well. A process that is killed by `disable fork` inside the section leaks the key in the same way.\n\n**Do not repair it with a spare `put` somewhere else.** `put` can raise the number of keys above the starting value (§15.3.1). With two keys, two writers use the bus at once, and that bug is harder to see than a hang.\n\n**Make it loud.** Add a watchdog that calls `$fatal`, and count completed writes at the end of the test. Here the count would be 2 of 4.",
+      "follow_ups": [
+        "How would you use `try_get` to report who has waited too long?",
+        "B waits for one key while A asks for two. Who is served first when one key comes back?",
+        "When would a mailbox or a UVM sequencer be the better tool?"
+      ],
+      "common_mistakes": [
+        "Assuming that `new()` gives one key.",
+        "Assuming that a semaphore releases its key when the task returns.",
+        "Reading a run that ends without an error as a pass."
+      ],
+      "sources": [
+        "IEEE 1800-2023 §15.3",
+        "IEEE 1800-2023 §15.3.1",
+        "IEEE 1800-2023 §15.3.2",
+        "IEEE 1800-2023 §15.3.3"
+      ],
+      "modules": [
         "F2D_Reusable_Code_and_Parallelism/ipc"
       ]
     },

@@ -14,6 +14,7 @@ import { curriculumData, findPrevNextTopics } from '@/lib/curriculum-data';
 import { PLANNED_MODULES, buildCurriculumOverview, type LessonPosition } from '@/lib/curriculum-overview';
 import { readLessonMinutes, readManifestTiers } from '@/lib/curriculum-scan';
 import { getAllLabs } from '@/lib/lab-registry';
+import { logLessonVisit } from '@/lib/learner-store/repositories/lessons';
 import { resolveMilestones, resolveRoutes } from '@/lib/learning-paths';
 import { ROUTE_STORAGE_KEY } from '@/lib/learning-route-state';
 import { tierSectionHref, tierSectionId } from '@/lib/site-links';
@@ -72,6 +73,24 @@ afterEach(() => {
 });
 
 describe('route chooser', () => {
+  it('shows a full and a core reading time for each route, and says what they count', () => {
+    render(
+      <CurriculumOverview
+        tiers={tiers}
+        routes={routes}
+        routeReading={{ junior: { full: 1234, core: 725 } }}
+        milestones={milestones}
+        planned={PLANNED_MODULES}
+        continueLessons={continueLessons()}
+      />,
+    );
+    const times = screen.getAllByTestId('route-reading-time');
+    expect(times).toHaveLength(1);
+    expect(times[0]).toHaveTextContent('About 21 h to read in full, 12 h for the core sections');
+    expect(times[0].closest('article')).toHaveAttribute('id', 'route-junior');
+    expect(screen.getByTestId('reading-time-note')).toHaveTextContent('Code, figures, quizzes and labs take extra time.');
+  });
+
   it('offers the three routes with their calls to action', () => {
     renderOverview();
     expect(screen.getByRole('heading', { level: 2, name: 'Choose your route' })).toBeInTheDocument();
@@ -451,6 +470,9 @@ describe('pick up where you left off', () => {
 
   it('shows the next lesson on the followed route once, and marks the current step', async () => {
     localStorage.setItem(ROUTE_STORAGE_KEY, 'junior');
+    const junior = routes.find((route) => route.id === 'junior')!.sequence;
+    const ipc = junior.findIndex((lesson) => lesson.href.endsWith('/F2D_Reusable_Code_and_Parallelism/ipc'));
+    for (const lesson of junior.slice(0, ipc + 1)) logLessonVisit(lesson.href, 1_000);
     visit('F2D_Reusable_Code_and_Parallelism', 'ipc');
     renderOverview();
     const resume = await screen.findByRole('region', { name: 'Pick up where you left off' });
@@ -466,6 +488,59 @@ describe('pick up where you left off', () => {
     expect(current).toHaveTextContent('The language');
     expect(current).toHaveTextContent('You are here');
     expect(within(current!).getByRole('link', { name: /^Next lesson: F2E: / })).toBeInTheDocument();
+  });
+
+  it('keeps the route at its first unopened lesson after a peek at its last one', async () => {
+    localStorage.setItem(ROUTE_STORAGE_KEY, 'junior');
+    const lastLesson = routes.find((route) => route.id === 'junior')!.sequence.at(-1)!;
+    logLessonVisit(lastLesson.href, 1_000);
+    visit(lastLesson.moduleId, lastLesson.lessonSlug);
+    renderOverview();
+    const resume = await screen.findByRole('region', { name: 'Pick up where you left off' });
+    expect(within(resume).getByTestId('curriculum-continue')).toHaveAttribute('href', lastLesson.href);
+    expect(within(resume).getByRole('link', { name: /^Start with F1A: / })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Steps on this route (6)' }));
+    expect(screen.getByRole('link', { name: /^First lesson: F1A: / })).toBeInTheDocument();
+    expect(screen.queryByText(/You have opened every lesson on this route/)).not.toBeInTheDocument();
+  });
+});
+
+describe('a followed route after the placement quiz', () => {
+  const practitioner = routes.find((route) => route.id === 'practitioner')!.sequence;
+  const start = practitioner.find((lesson) => lesson.stepIndex === 3)!;
+
+  function place(assessmentVersion = 'placement-v5') {
+    localStorage.setItem(ROUTE_STORAGE_KEY, 'practitioner');
+    const attempt = { assessmentVersion, scoringVersion: 's', responses: [], tier: 3, routeId: 'practitioner', percent: 0.7, categories: [], completedAt: 500 };
+    localStorage.setItem('sv-uvm-guide:assessments', JSON.stringify({ v: 1, data: { placement: [attempt], quizzes: {} } }));
+  }
+  const routeRow = async () =>
+    within(await screen.findByRole('region', { name: 'Pick up where you left off' })).getByTestId('curriculum-resume-route');
+
+  it.each(['placement-v5', 'placement-v1'])('starts at the step the result names, with nothing marked done (%s)', async (version) => {
+    place(version);
+    renderOverview();
+    const row = await routeRow();
+    expect(row).toHaveTextContent('Step 4 of 6');
+    expect(within(row).getByRole('link', { name: /^Start with / })).toHaveAttribute('href', start.href);
+    fireEvent.click(screen.getByRole('button', { name: 'Steps on this route (6)' }));
+    expect(screen.getByRole('link', { name: /^First lesson: / })).toHaveAttribute('href', start.href);
+  });
+
+  it('follows the lessons marked done once there is one', async () => {
+    place();
+    localStorage.setItem(
+      'curriculumProgress',
+      JSON.stringify({ [practitioner[0].moduleId]: { completedLessons: [practitioner[0].lessonSlug] } }),
+    );
+    renderOverview();
+    expect(within(await routeRow()).getByRole('link', { name: /^Continue with / })).toHaveAttribute('href', practitioner[1].href);
+  });
+
+  it('starts at the first lesson without a result', async () => {
+    localStorage.setItem(ROUTE_STORAGE_KEY, 'practitioner');
+    renderOverview();
+    expect(within(await routeRow()).getByRole('link', { name: /^Start with / })).toHaveAttribute('href', practitioner[0].href);
   });
 });
 

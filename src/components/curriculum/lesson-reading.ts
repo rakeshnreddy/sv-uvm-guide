@@ -58,6 +58,46 @@ export function readingProgress(
   return Math.min(1, Math.max(0, scrolled / total));
 }
 
+/**
+ * How long a section stays the one being read before it is saved as the place
+ * to resume: long enough that scrolling past it, or a jump across the lesson,
+ * saves nothing.
+ */
+export const SECTION_DWELL_MS = 3000;
+
+/**
+ * Where a saved section id is in the lesson as it is now, or -1 when there is
+ * nothing to resume: the heading no longer exists, or it is the first one, and
+ * the lesson opens there anyway.
+ */
+export function resumeIndex(entries: readonly Pick<TocEntry, "id">[], savedId: string | undefined): number {
+  const index = savedId ? entries.findIndex((entry) => entry.id === savedId) : -1;
+  return index > 0 ? index : -1;
+}
+
+/**
+ * How long one section before the offered one has to be read before it takes
+ * the offered one's place.
+ */
+export const SETTLED_DWELL_MS = 30_000;
+
+/**
+ * How long the reader has to stay in the section at `activeIndex` before it
+ * replaces the saved one, or null when it never does. With no offer to resume
+ * (`offeredIndex` -1), or from the offered section on, that is the usual dwell.
+ *
+ * While an offer stands, the sections before it need a sign of real reading:
+ * the usual dwell in a second section (`dwelledIndex` is the one already
+ * dwelled in, -1 for none), or a long stay in one. The first section never
+ * counts: opening a lesson and reading its first lines keeps the saved place.
+ */
+export function dwellToReplace(activeIndex: number, offeredIndex: number, dwelledIndex: number): number | null {
+  if (activeIndex < 0) return null;
+  if (activeIndex >= offeredIndex) return SECTION_DWELL_MS;
+  if (activeIndex === 0) return null;
+  return dwelledIndex >= 0 && dwelledIndex !== activeIndex ? SECTION_DWELL_MS : SETTLED_DWELL_MS;
+}
+
 export interface TocGroup {
   entry: TocEntry;
   children: TocEntry[];

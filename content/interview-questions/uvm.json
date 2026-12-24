@@ -899,6 +899,64 @@
           "verified": false
         }
       ]
+    },
+    {
+      "id": "uvm-first-bench-bring-up-order",
+      "topic": "uvm",
+      "level": "junior",
+      "category": "verification-plan",
+      "prompt": "You have a small memory DUT, its protocol table and an empty folder. In what order do you build your first UVM testbench, and what evidence do you want before you trust its first green run?",
+      "rubric": "Strong: starts from the protocol, not the classes; interface and item before driver and monitor, then agent, scoreboard, env, test and top; brings up in small runnable steps; asks for non-zero checked transactions, an end time that fits the stimulus, zero errors and fatals, and a planted bug that fails. Weak: lists the UVM classes with no order or no evidence, or accepts `UVM_ERROR : 0` alone.",
+      "model_answer": "**The order.** Each step depends only on the ones before it:\n\n1. **The protocol table.** Which edge accepts a request, when read data is valid, what reset does. Every later choice comes from here: the clocking block, the monitor's state, how long to wait at the end.\n\n2. **The interface,** with a driver and a monitor clocking block.\n\n3. **The sequence item, the configuration object and one directed sequence.** Write each address, then read it back.\n\n4. **The driver and the monitor.** One `item_done()` per item. A new item object for every transfer the monitor sees.\n\n5. **The agent.** Build the monitor always, and the sequencer and driver only when the agent is active.\n\n6. **The scoreboard.** A small model, a comparison with `!==`, counters, and a `check_phase` that fails on leftover items and on zero traffic.\n\n7. **The env, the test and `tb_top`.** The top publishes the virtual interface with `uvm_config_db` before it calls `run_test()`. The test raises an objection, sets a drain time long enough for the last read to return, starts the sequence, and drops the objection when the sequence is done. Without the drain time, `run_phase` ends at the drop and the last read is lost.\n\n**Bring it up in steps too.** Do not wait for step 7 to run something. A driver with an empty scoreboard already shows whether the pins move, and a monitor that prints its items already shows whether sampling is right.\n\n**The evidence.** `UVM_ERROR : 0` is not enough, because a bench that ended at 0 ns prints it too. I want all of these:\n\n- the end time fits the amount of stimulus;\n\n- the scoreboard's summary shows a match for every read that was sent, and nothing pending;\n\n- the error and fatal counts are 0;\n\n- a bug planted in the DUT makes the scoreboard report mismatches, and removing it makes them go away.",
+      "follow_ups": [
+        "The run ends at 0 ns with no errors. What did you forget?",
+        "Why does the monitor create a new item for every transfer?",
+        "What do you change to reuse the agent in a bench where another block drives the bus?"
+      ],
+      "common_mistakes": [
+        "Building every class before running anything.",
+        "Treating a clean UVM report summary as proof that something was checked.",
+        "Letting the scoreboard take expected values from the driver instead of from what the monitor observed."
+      ],
+      "sources": [
+        "IEEE 1800.2-2020 §9.8.1.7",
+        "IEEE 1800.2-2020 §13.1.4.1.7"
+      ],
+      "modules": [
+        "I-UVM-3C_First_Complete_Testbench/index"
+      ]
+    },
+    {
+      "id": "uvm-scoreboard-saw-nothing",
+      "topic": "uvm",
+      "level": "junior",
+      "category": "trick",
+      "prompt": "A colleague's first bench writes and reads all 16 addresses of a memory. The end of the log is below (illustrative, in the uvm-core message format; file and line removed). Which connection do you check first? Say what in the log rules out a missing objection, a null virtual interface and a missing `item_done()`.",
+      "code": "```text\nUVM_ERROR @ 365 ns: uvm_test_top.env.sb [SCB_NO_TRAFFIC] no read was checked (0 writes seen)\nUVM_INFO  @ 365 ns: uvm_test_top.env.agt.cov [COV_SUMMARY] we x addr coverage = 100.0%\nUVM_INFO  @ 365 ns: uvm_test_top.env.sb [SCB_SUMMARY] SCB_SUMMARY matches=0 mismatches=0 pending=0\n```",
+      "rubric": "Strong: the monitor published items, because the coverage collector is full, but the scoreboard received none: `agt.ap.connect(sb.item_export)` is missing in the env's `connect_phase`, or else the agent does not connect the monitor's port to `agt.ap`; uses the end time, the presence of the check and report messages, and the absence of sequencer errors to rule out the others; explains why UVM does not complain. Weak: debugs the DUT or the scoreboard's compare code, or guesses the objection without looking at the time.",
+      "model_answer": "**The first suspect** is the line in the env that connects the agent's analysis port to the scoreboard:\n\n```systemverilog\nfunction void connect_phase(uvm_phase phase);\n  super.connect_phase(phase);\n  agt.ap.connect(sb.item_export);   // missing\nendfunction\n```\n\n**The evidence.** Coverage is at 100%, so the driver moved the pins and the monitor sampled and published every kind of transfer. The scoreboard says it saw 0 writes. The items were lost between the monitor's port and the scoreboard.\n\n**The second suspect.** The log alone cannot tell this line from one inside the agent: `mon.ap.connect(ap)`, which passes the monitor's items on to `agt.ap`. The collector sits inside the agent and has its own connection to the monitor, so coverage is full in both cases. If the env line is there, look at the agent.\n\n**What the log rules out:**\n\n- **A missing objection.** `run_phase` would have ended in the first time slot, and every message would be at 0 ns. This run ended at 365 ns.\n\n- **A null virtual interface.** A bench that checks its `get()` stops with a fatal at 0 ns. A fatal also skips `check_phase` and `report_phase` in uvm-core, so these two scoreboard lines would not be there.\n\n- **A missing `item_done()`.** The sequencer would report \"Get_next_item called twice\" over and over, the sequence would hang, and the run would end in a timeout fatal.\n\n**Why nothing complained.** An analysis port may have any number of subscribers, including none. A port with no connection is legal, and `write()` on it does nothing. Coverage has its own connection, so it kept working.\n\n**Confirm it.** Read `connect_phase`, or print the port's connections with `agt.ap.debug_connected_to()` (a uvm-core method; call it at the end of elaboration or later). Add the missing line and rerun: the summary should show 16 matches.\n\n**Keep the guard.** The only reason this run failed is that the scoreboard treats zero traffic as an error. Without that check the log would say `mismatches=0` and look like a pass. Every scoreboard should fail when it checked nothing.",
+      "follow_ups": [
+        "The scoreboard forgets its own line from the export to its FIFO instead. Why is that failure loud?",
+        "The summary shows `matches=15` and `pending=0`. Where do you look?",
+        "Would an end-of-elaboration topology print have shown this bug?"
+      ],
+      "common_mistakes": [
+        "Debugging the comparison code of a scoreboard that never received an item.",
+        "Reading 100% coverage as evidence that results were checked.",
+        "Expecting UVM to report an unconnected analysis port."
+      ],
+      "sources": [
+        "IEEE 1800.2-2020 §12.2.10.1",
+        "IEEE 1800.2-2020 §9.8.1.7",
+        {
+          "doc": "Message texts follow uvm-core 2020.3.1 and this example bench; they are not defined by the standard",
+          "verified": false
+        }
+      ],
+      "modules": [
+        "I-UVM-3C_First_Complete_Testbench/index",
+        "I-UVM-2B_TLM_Connections/index"
+      ]
     }
   ]
 }

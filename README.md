@@ -1,135 +1,82 @@
-# SystemVerilog and UVM Learning Platform
+# SV/UVM Hub
 
-**Vision:** To be the world's leading open-source, curriculum-based guide for SystemVerilog and UVM.
+A free, open-source course in SystemVerilog, UVM and AMBA verification, for engineers from their first testbench to expert topics.
 
-**Tagline:** *The definitive online resource for mastering SystemVerilog and UVM.*
+**Live site: <https://sv-uvm-guide.rakesh-n99.workers.dev>**
 
-This repository provides a structured and comprehensive curriculum for learning SystemVerilog and the Universal Verification Methodology (UVM). Our goal is to create a platform that is accessible to beginners, yet deep enough for experienced engineers to hone their skills.
+No account is needed. Progress, notes, quiz results and flashcard schedules are kept in your own browser; you can export, import or reset them on the site's Settings page.
 
-## Getting Started
+## What is on the site
 
-### Prerequisites
+- **[Curriculum](https://sv-uvm-guide.rakesh-n99.workers.dev/curriculum):** more than 100 lessons in four tiers, with figures, interactive models, quizzes and flashcards.
+- **[Practice](https://sv-uvm-guide.rakesh-n99.workers.dev/practice):** downloadable labs, exercises, interactive models and a waveform studio.
+- **[Interview prep](https://sv-uvm-guide.rakesh-n99.workers.dev/interview-prep):** question banks with answers.
+- **[Projects](https://sv-uvm-guide.rakesh-n99.workers.dev/projects):** briefs for larger verification projects.
 
-* **Node.js 18.18+** and **npm 9+** (Next.js 14 requires Node 18).
-* **Git** for cloning the repository.
-* **Playwright system packages** (Linux only). `npm install` attempts to run `npx playwright install-deps`; when that command fails because the host cannot access the necessary apt repositories, install the packages manually or rerun on a machine with desktop libraries available (see [Playwright setup](#playwright-setup--troubleshooting)).
+The site does not compile or simulate SystemVerilog. Run lab code in your own simulator.
 
-### Quick start
+| Tier | For |
+|---|---|
+| 1. Foundations | Engineers new to verification or SystemVerilog: the language, time and races, a first self-checking testbench |
+| 2. Intermediate | Class-based verification and UVM: randomization, coverage, assertions, a complete UVM environment |
+| 3. Advanced | Working verification engineers: scoreboards, verification IP, multi-agent environments, register models, AMBA protocols |
+| 4. Expert | Senior engineers: debug at scale, methodology, formal, PSS, power, system-level verification |
+
+New here? Choose a route on the [curriculum page](https://sv-uvm-guide.rakesh-n99.workers.dev/curriculum#routes), or take the [placement quiz](https://sv-uvm-guide.rakesh-n99.workers.dev/quiz/placement).
+
+## Run it locally
+
+You need Git and Node.js 20, the version CI uses. The `cf:*` scripts need Node 22.
 
 ```bash
-git clone https://github.com/<your-org>/sv-uvm-guide.git
+git clone https://github.com/rakeshnreddy/sv-uvm-guide.git
 cd sv-uvm-guide
-cp .env.example .env.local   # adjust secrets and feature flags as needed
-npm install                  # installs dependencies and Playwright browsers
-npm run dev                  # regenerates Prisma client and starts Next.js
+cp .env.example .env.local
+npm install
+npm run dev
 ```
 
-For a clean slate you can run `npm run clean-and-run`, which removes build artifacts, reinstalls dependencies, and restarts the dev server at <http://localhost:3000>.
+Open <http://localhost:3000>. The defaults in `.env.example` run the site as it is deployed: no sign-in, no database and no API keys. The file describes the optional settings.
 
-### Standard pre-commit loop
+`npm install` also downloads the Playwright browsers. Set `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` to skip that.
 
-Before pushing changes, run the checks that back our CI gate:
+## Checks
 
-```bash
-npm run lint
-npm run test
-CI=1 ANALYZE=true npm run build
-npm run bundle:check
-npm run test:e2e
-```
+| Command | What it does |
+|---|---|
+| `npm run type-check` | TypeScript |
+| `npm run lint` | ESLint |
+| `npm test` | Unit and component tests (Vitest) |
+| `npm run validate:content` | Curriculum files and the search index |
+| `npm run test:sv` | Compiles the SystemVerilog sources; needs Verilator, and `UVM_HOME` set to a uvm-core 2020.3.1 checkout |
+| `npm run build` | Regenerates the curriculum data, type-checks and builds |
+| `npm run test:e2e:release` | Playwright tests in Chromium |
 
-Husky installs a pre-commit hook (via `npm install`) that runs `lint-staged` with `next lint --file` and `vitest related --run` so source changes meet the lint/test bar before they land.
-
-If Playwright system dependencies are unavailable in your environment you can temporarily skip `npm run test:e2e`, but record the blocker (see [Playwright setup](#playwright-setup--troubleshooting)).
-
-### Environment variables
-
-The `.env.example` file in the project root documents all supported variables. Copy it to `.env.local` and update the values for your environment. Common settings include:
-
-* `SESSION_SECRET` – required for authenticated sessions.
-* Firebase credentials (`NEXT_PUBLIC_FIREBASE_*`) – optional locally; leave blank to use the mocked client.
-* `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` – required to enable Google sign-in.
-* `GEMINI_API_KEY` – enables AI-driven helpers and feedback flows.
-* Feature flag overrides (`NEXT_PUBLIC_FEATURE_FLAG_*` only: `COMMUNITY`, `TRACKING`, `PERSONALIZATION`, `FAKE_COMMENTS`, `ACCOUNT_UI`, `AI_TUTOR`, `SIMULATION`) – all off by default and inlined at build time, so rebuild after changing one. There is no global force-on switch. `TRACKING` and `PERSONALIZATION` only preview draft pages and stay off in production; `AI_TUTOR`, `SIMULATION` and `COMMUNITY` also need `ACCOUNT_UI` and their backends; see [docs/deploy/cloudflare.md](docs/deploy/cloudflare.md).
-* Build tooling flags (`ANALYZE`, `BUNDLE_ANALYZER_*`, `BUNDLE_BASELINE_PATH`) – power bundle reports and guard rails enforced by `npm run bundle:check`.
-* Commit metadata (`NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`, `NEXT_PUBLIC_COMMIT_SHA`) – shown in dashboards/downloads when populated by CI.
-
-Additional overrides for bundle analysis and Playwright automation are also included in `.env.example` with inline documentation.
+Pull requests run these in GitHub Actions ([quality-gates.yml](.github/workflows/quality-gates.yml)). The pre-commit hook lints staged files and runs the unit tests related to staged code.
 
 ### Playwright setup & troubleshooting
 
-`npm install` automatically runs [`scripts/install-playwright-browsers.cjs`](scripts/install-playwright-browsers.cjs), which:
+On Linux, Playwright's browsers need system libraries. `npm install` tries to install them and carries on with a warning if it cannot, for example without root access. In that case run `npx playwright install-deps` with root access, or install the libraries it names (`npx playwright install-deps --dry-run` lists them). If your system already has them, set `PLAYWRIGHT_SKIP_INSTALL_DEPS=true`. [CONTRIBUTING.md](CONTRIBUTING.md#running-the-playwright-suites-locally) explains the test modes.
 
-1. Attempts to install Playwright's Linux system dependencies via `npx playwright install-deps` (skipped when `PLAYWRIGHT_SKIP_INSTALL_DEPS=true` or on non-Linux platforms). This step can fail on locked-down environments where `apt` access is unavailable. If that happens, install the missing libraries manually or rerun the command on a workstation with GUI dependencies available. Known blockers include `libatk-1.0-0`, `libxkbcommon0`, audio libraries, and related X11/GTK packages.
-2. Installs the Chromium/Firefox/WebKit browser binaries with `npx playwright install` so the E2E suite is ready immediately after dependency installation.
+## Where things are
 
-You can rerun the setup at any time with `node scripts/install-playwright-browsers.cjs`. To skip the system dependency attempt (e.g., when corporate images provide them), export `PLAYWRIGHT_SKIP_INSTALL_DEPS=true` before running `npm install` or the setup script.
-
-### Fresh-clone validation & outstanding manual steps
-
-The onboarding flow was re-tested from a clean clone using Node 18.18 + npm 9. Running `npm install` triggers the Playwright browser install automation, and `npm run dev` starts the site once `.env.local` is populated. The only manual intervention still required on locked-down Linux environments is installing the GTK/X11/audio libraries that `npx playwright install-deps` cannot reach (documented above); once those packages are present, `npm run test:e2e` can run locally without skips.
-
-## Curriculum Architecture
-
-The curriculum is organized into a four-tiered structure, based on the principle of progressive disclosure. Each tier builds upon the previous one, creating a clear learning path from foundational concepts to expert-level techniques.
-
-*   **Tier 1: Foundational (T1_Foundational):** Core concepts of the SystemVerilog language.
-*   **Tier 2: Intermediate (T2_Intermediate):** Advanced SystemVerilog and core UVM concepts.
-*   **Tier 3: Advanced (T3_Advanced):** Advanced UVM techniques and patterns.
-*   **Tier 4: Expert (T4_Expert):** Expert-level topics, including performance, debug, and methodology customization.
-
-## Comprehensive Curriculum Module Map
-
-[Comprehensive Curriculum Module Map](COMPREHENSIVE_CURRICULUM_MODULE_MAP.md)
-
-## Start Here
-
-If you are new to SystemVerilog and verification, we recommend starting with the first module of Tier 1:
-
-[/T1_Foundational/F1A_The_Cost_of_Bugs/](/T1_Foundational/F1A_The_Cost_of_Bugs/)
+| Path | Contents |
+|---|---|
+| `content/curriculum/` | Lessons (MDX), labs, and the manifest that sets their order |
+| `content/flashcards/`, `content/interview-questions/` | Flashcards and interview question banks |
+| `src/` | The Next.js app (App Router), components and models |
+| `scripts/` | Generators and checks |
+| `tests/` | Vitest and Playwright tests |
+| `docs/` | Plans, audits, decisions and runbooks |
 
 ## Deployment
 
-The site uses Next.js with a standalone output so it can be hosted on most platforms.
+The site runs on Cloudflare Workers through OpenNext. Every push to `main` builds and deploys it. Setup, limits and release checks are in [docs/deploy/cloudflare.md](docs/deploy/cloudflare.md).
 
-### Local Production Build
+## Contributing
 
-```bash
-npm run build
-npm start
-```
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [pull request checklist](docs/pr-checklist.md). Open work is listed in [TASKS.md](TASKS.md).
 
-`npm run build` runs the TypeScript compiler before invoking `next build`; ESLint now executes during the build step, so any lint errors will fail the production build.
+## License
 
-### Docker
-
-```bash
-docker build -t sv-uvm-guide .
-docker run -p 3000:3000 sv-uvm-guide
-```
-
-### Vercel
-
-Deploying via Vercel works out of the box using the `next start` command. The `output: 'standalone'` setting keeps image size small.
-
-If exporting with `next export`, guard any `window` usage as it only runs client-side.
-
-### Curriculum Link Checker
-
-The `scripts/check_pages.js` script verifies that each curriculum page is reachable.
-
-1. Start the local server: `npm run dev` (serves on `http://localhost:3000`).
-2. In a separate terminal, run `node scripts/check_pages.js`.
-
-The script imports the latest curriculum structure and issues a `curl` request for every topic URL, reporting any failures.
-
-## Firebase Configuration
-
-The Firebase keys documented in `.env.example` map directly to the initialization logic in [`src/lib/firebase.ts`](src/lib/firebase.ts). Providing real project credentials enables persistence against your Firebase project. Leaving them blank uses a mocked configuration so the site can still run locally, but data will not persist across refreshes.
-
-## Phase Deliverables
-
-* [Enhancement Blueprint](enhance.md)
-* [Planned Enhancements](enhancements.md)
-
-Contributions are welcome via pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+[MIT](LICENSE)

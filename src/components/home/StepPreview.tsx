@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { splitInlineCode } from '@/app/(learning)/interview-prep/interview-banks';
 import { SignalTag } from '@/components/ui/SignalTag';
 import { tierDataAttribute, tierOfModuleCode } from '@/lib/tier-colors';
 import { cn } from '@/lib/utils';
@@ -102,7 +103,17 @@ function RehearseDrawing({ data }: { data: QuestionPreview }) {
       <span className={cn(CLIP_CLASS, 'font-medium text-tier-current')}>
         {data.levelLabel} · {data.categoryLabel}
       </span>
-      <p className="mt-1 h-12 min-w-0 overflow-hidden text-label leading-4 text-foreground">{data.prompt}</p>
+      <p className="mt-1 h-12 min-w-0 overflow-hidden text-label leading-4 text-foreground">
+        {splitInlineCode(data.prompt).map((part, index) =>
+          part.code ? (
+            <code key={index} className="font-mono">
+              {part.text}
+            </code>
+          ) : (
+            <React.Fragment key={index}>{part.text}</React.Fragment>
+          ),
+        )}
+      </p>
       <span className={cn(CLIP_CLASS, 'mt-auto text-muted-foreground')}>▸ Model answer</span>
     </div>
   );

@@ -1736,7 +1736,7 @@ Try each one before you open the options.
       { text: "The items go to the monitor, which forwards them to the scoreboard", correct: false, feedback: "A monitor only reports what it observes on the bus; it never accepts items from sequences." },
       { text: "UVM_FATAL [SEQ] at its first start_item()", correct: true, feedback: "Right: no sequencer was supplied. start(null) is legal; the failure comes at the first start_item(), when there is no sequencer to arbitrate." }
     ],
-    explanation: "A passive agent has no sequencer, so the virtual sequencer's handle to it is null. Without a parent sequence, uvm-core reports UVM_FATAL [SEQ] at the first start_item(). The first distractor is the built-but-idle misconception the visual also targets."
+    explanation: "A passive agent has no sequencer, so the virtual sequencer's handle to it is null. Without a parent sequence, uvm-core reports UVM_FATAL [SEQ] at the first start_item(). The answer in which the passive agent's driver ignores the items is the built-but-idle misconception the visual also targets."
   },
   {
     question: "A block-level AXI scoreboard is reused on the slave side of the SoC interconnect, matching responses to requests captured at the master side by ID. Every response is reported as unmatched. What is the most likely cause?",

@@ -43,12 +43,24 @@ function isLessonPathKey(key: string): boolean {
 // Lesson log
 // ---------------------------------------------------------------------------
 
+/** The section of a lesson the learner was reading: its heading's id and text, and when it was saved (epoch ms). */
+export interface LessonSection {
+  id: string;
+  text: string;
+  at: number;
+}
+
 export interface LessonVisit {
   /** Epoch ms. */
   firstVisitedAt: number;
   lastVisitedAt: number;
   visits: number;
+  /** Where the learner stopped reading. Absent in older records, and while they are still at the start of the lesson. */
+  section?: LessonSection;
 }
+
+export const LESSON_SECTION_ID_MAX_CHARS = 200;
+export const LESSON_SECTION_TEXT_MAX_CHARS = 200;
 
 export interface LessonLogData {
   lessons: Record<string, LessonVisit>;
@@ -58,15 +70,26 @@ const EMPTY_LESSON_LOG: LessonLogData = Object.freeze({
   lessons: Object.freeze({}) as Record<string, LessonVisit>,
 });
 
+/** A stored section, or undefined when it is missing or unusable (the visit itself is kept). */
+function parseLessonSection(value: unknown): LessonSection | undefined {
+  if (!isPlainObject(value)) return undefined;
+  const { id, text, at } = value;
+  if (!isNonEmptyString(id) || /\s/.test(id) || id.length > LESSON_SECTION_ID_MAX_CHARS) return undefined;
+  if (!isNonEmptyString(text) || text.length > LESSON_SECTION_TEXT_MAX_CHARS || !isTimestamp(at)) return undefined;
+  return { id, text, at };
+}
+
 function parseLessonVisit(value: unknown, key: string): LessonVisit | null {
   if (!isLessonPathKey(key) || !isPlainObject(value)) return null;
   if (!isTimestamp(value.lastVisitedAt)) return null;
   const firstVisitedAt = timestampOr(value.firstVisitedAt, value.lastVisitedAt);
-  return {
+  const visit: LessonVisit = {
     firstVisitedAt: Math.min(firstVisitedAt, value.lastVisitedAt),
     lastVisitedAt: value.lastVisitedAt,
     visits: isNonNegativeInteger(value.visits) && value.visits > 0 ? value.visits : 1,
   };
+  const section = parseLessonSection(value.section);
+  return section ? { ...visit, section } : visit;
 }
 
 export function parseLessonLog(data: unknown): LessonLogData | null {
@@ -74,17 +97,22 @@ export function parseLessonLog(data: unknown): LessonLogData | null {
   return { lessons: recordOf(data.lessons, parseLessonVisit) };
 }
 
+function mergeLessonVisit(local: LessonVisit, incoming: LessonVisit): LessonVisit {
+  const merged: LessonVisit = {
+    firstVisitedAt: Math.min(local.firstVisitedAt, incoming.firstVisitedAt),
+    lastVisitedAt: Math.max(local.lastVisitedAt, incoming.lastVisitedAt),
+    visits: Math.max(local.visits, incoming.visits),
+  };
+  const section = (incoming.section?.at ?? -1) > (local.section?.at ?? -1) ? incoming.section : local.section;
+  return section ? { ...merged, section } : merged;
+}
+
+/** Visits are combined per lesson; the section saved last wins. */
 export function mergeLessonLog(local: LessonLogData, incoming: LessonLogData): LessonLogData {
   const lessons: Record<string, LessonVisit> = { ...local.lessons };
   for (const [path, visit] of Object.entries(incoming.lessons)) {
     const existing = lessons[path];
-    lessons[path] = existing
-      ? {
-          firstVisitedAt: Math.min(existing.firstVisitedAt, visit.firstVisitedAt),
-          lastVisitedAt: Math.max(existing.lastVisitedAt, visit.lastVisitedAt),
-          visits: Math.max(existing.visits, visit.visits),
-        }
-      : visit;
+    lessons[path] = existing ? mergeLessonVisit(existing, visit) : visit;
   }
   return { lessons };
 }
@@ -103,9 +131,31 @@ export function logLessonVisit(lessonPath: string, now: number = Date.now()): Wr
   return lessonLogRecord.update((data) => {
     const existing = data.lessons[lessonPath];
     const visit: LessonVisit = existing
-      ? { firstVisitedAt: existing.firstVisitedAt, lastVisitedAt: Math.max(existing.lastVisitedAt, now), visits: existing.visits + 1 }
+      ? { ...existing, lastVisitedAt: Math.max(existing.lastVisitedAt, now), visits: existing.visits + 1 }
       : { firstVisitedAt: now, lastVisitedAt: now, visits: 1 };
     return { lessons: { ...data.lessons, [lessonPath]: visit } };
+  });
+}
+
+/**
+ * Saves the section being read in a lesson, or forgets it (null). Changes
+ * nothing for a lesson without a visit, for example after the learner cleared
+ * their data in another tab, or when that section is already the saved one.
+ */
+export function saveLessonSection(
+  lessonPath: string,
+  section: Pick<LessonSection, 'id' | 'text'> | null,
+  now: number = Date.now(),
+): WriteOutcome {
+  return lessonLogRecord.update((data) => {
+    const existing = data.lessons[lessonPath];
+    if (!existing) return data;
+    const { section: saved, ...visit } = existing;
+    const next = section
+      ? parseLessonSection({ id: section.id, text: section.text.slice(0, LESSON_SECTION_TEXT_MAX_CHARS), at: now })
+      : undefined;
+    if (saved?.id === next?.id && saved?.text === next?.text) return data;
+    return { lessons: { ...data.lessons, [lessonPath]: next ? { ...visit, section: next } : visit } };
   });
 }
 

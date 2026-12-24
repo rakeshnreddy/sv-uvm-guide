@@ -5,8 +5,15 @@
  * Pure functions, no dependencies: tokenized prefix matching with field
  * weights, ranked (lessons first for equal matches), then capped per lesson
  * so one long page cannot fill the list.
+ *
+ * searchCurriculum answers only when every word matches. searchWithFallback,
+ * which the search field uses, then tries other words, a corrected spelling
+ * and finally any of the words, and says which of these it did.
  */
 import { headingSlug, isExpertHeading } from "@/lib/heading-slug";
+
+import { SEARCH_SYNONYMS } from "./search-synonyms";
+import { TOOL_NAMES } from "./tool-names";
 
 /** `[text, depth]`, or `[text, depth, anchor]` when the anchor is not `headingSlug(text)`. */
 export type SearchIndexHeading = [text: string, depth: number, anchor?: string];
@@ -16,6 +23,10 @@ export interface SearchIndexLesson {
   title: string;
   description: string;
   headings: SearchIndexHeading[];
+  /** "get_next_item:3b,12a": identifiers, each with the headings (by position) whose sections use it and a level. */
+  terms?: string;
+  /** Names and aliases of the knowledge hub's key terms this lesson teaches. */
+  topics?: string[];
 }
 
 export interface SearchIndexModule {
@@ -109,6 +120,8 @@ export interface SearchDocument {
   compactCode: string;
   /** A template heading every lesson shares (Quick Take, Quiz, …). */
   generic: boolean;
+  /** Identifiers the text and code of this lesson or section use, with a weight for how much. */
+  terms: ReadonlyMap<string, number>;
 }
 
 export interface SearchResult {
@@ -192,6 +205,30 @@ function indexTokens(value: string): string[] {
   return tokens;
 }
 
+/** Weights of an identifier used in a section, by the index's level. All below the weight of a title, heading or description match. */
+const TERM_WEIGHTS: Readonly<Record<string, number>> = { a: 1.5, b: 2.5, c: 3.5 };
+const NO_TERMS: ReadonlyMap<string, number> = new Map();
+
+/** Splits a lesson's `terms` string into one map for the lesson (its strongest use) and one per heading position. */
+function parseTerms(terms: string | undefined): { lesson: ReadonlyMap<string, number>; sections: Map<number, Map<string, number>> } {
+  const sections = new Map<number, Map<string, number>>();
+  if (!terms) return { lesson: NO_TERMS, sections };
+  const lesson = new Map<string, number>();
+  for (const entry of terms.split(" ")) {
+    const [term, places = ""] = entry.split(":");
+    for (const place of places.split(",")) {
+      const weight = TERM_WEIGHTS[place.slice(-1)];
+      const position = Number.parseInt(place, 10);
+      if (!term || !weight || Number.isNaN(position)) continue;
+      lesson.set(term, Math.max(lesson.get(term) ?? 0, weight));
+      const section = sections.get(position) ?? new Map<string, number>();
+      section.set(term, weight);
+      sections.set(position, section);
+    }
+  }
+  return { lesson, sections };
+}
+
 function compact(value: string): string {
   return normalizeSearchText(value).replace(/[^a-z0-9]/g, "");
 }
@@ -255,6 +292,7 @@ export function prepareSearchDocuments(index: SearchIndexData): SearchDocument[]
       for (const lesson of mod.lessons) {
         const href = lessonHref(tier.id, mod.id, lesson.slug);
         const lessonTitle = displayLessonTitle(lesson.title);
+        const terms = parseTerms(lesson.terms);
 
         docs.push({
           id: href,
@@ -270,13 +308,14 @@ export function prepareSearchDocuments(index: SearchIndexData): SearchDocument[]
           description: lesson.description,
           expert: false,
           order: order++,
-          fields: [field(lessonTitle, 12), field(lesson.description, 5), field(moduleTitle, 4), codeField(code, 3)],
+          fields: [field(lessonTitle, 12), field(lesson.description, 5), field(moduleTitle, 4), codeField(code, 3), ...(lesson.topics ? [field(lesson.topics.join(" "), 4)] : [])],
           plainTitle: plain(lessonTitle),
           compactCode,
           generic: false,
+          terms: terms.lesson,
         });
 
-        for (const heading of lesson.headings) {
+        for (const [position, heading] of lesson.headings.entries()) {
           const [text, depth] = heading;
           const anchor = headingAnchor(heading);
           docs.push({
@@ -298,6 +337,7 @@ export function prepareSearchDocuments(index: SearchIndexData): SearchDocument[]
             plainTitle: plain(text),
             compactCode,
             generic: GENERIC_HEADINGS.has(normalizeSearchText(text).trim()),
+            terms: terms.sections.get(position) ?? NO_TERMS,
           });
         }
       }
@@ -330,6 +370,7 @@ export function prepareSearchDocuments(index: SearchIndexData): SearchDocument[]
       plainTitle: plain(title),
       compactCode: "",
       generic: false,
+      terms: NO_TERMS,
     });
   }
 
@@ -391,61 +432,38 @@ function matchQuality(token: string, target: SearchField): number {
   return worst * 0.9;
 }
 
-/**
- * Ranks documents for a query. Every meaningful query word must match some
- * field (title or heading, description, module title or code); stop words are
- * ignored unless the query has nothing else. A section must match at least one
- * word in its own heading, so a matching lesson does not drag in all of its
- * headings.
- */
-export function searchCurriculum(
-  docs: readonly SearchDocument[],
-  rawQuery: string,
-  limit = DEFAULT_RESULT_LIMIT,
-): SearchResult[] {
-  const query = normalizeSearchText(rawQuery).replace(/\s+/g, " ").trim();
-  if (query.length < MIN_QUERY_LENGTH) return [];
+/** Shortest beginning of an identifier that finds it, so "uvm" does not match every section. */
+const MIN_TERM_PREFIX = 4;
 
-  const allTokens = tokenizeSearchText(query);
-  const meaningful = allTokens.filter((token) => !STOP_WORDS.has(token));
-  const tokens = meaningful.length > 0 ? meaningful : allTokens;
-  if (tokens.length === 0) return [];
+/** The weight of a query word among a document's identifiers: whole, or as the beginning of one while typing. */
+function termScore(token: string, terms: ReadonlyMap<string, number>): number {
+  if (terms.size === 0) return 0;
+  // The index keeps the "$" of a system task, which a query may leave out.
+  const whole = terms.get(token) ?? terms.get(`$${token}`);
+  if (whole) return whole;
+  if (token.length < MIN_TERM_PREFIX) return 0;
+  let best = 0;
+  for (const [term, weight] of terms) if (weight > best && term.startsWith(token)) best = weight;
+  return best * 0.75;
+}
 
-  const compactQuery = compact(query);
-  const phrase = tokens.join(" ");
-  const scored: SearchResult[] = [];
+/** How well one word matches a document: its best field or identifier, and whether the document itself (not its lesson or module) has it. */
+function tokenScore(token: string, doc: SearchDocument): { score: number; own: boolean } {
+  let score = 0;
+  for (const target of doc.fields) score = Math.max(score, matchQuality(token, target) * target.weight);
+  const term = termScore(token, doc.terms);
+  return { score: Math.max(score, term), own: term > 0 || matchQuality(token, doc.fields[0]) > 0 };
+}
 
-  for (const doc of docs) {
-    let score = 0;
-    let matchedEveryToken = true;
-    let matchedOwnText = false;
-    for (const token of tokens) {
-      let best = 0;
-      for (const target of doc.fields) {
-        const value = matchQuality(token, target) * target.weight;
-        if (value > best) best = value;
-      }
-      if (best === 0) {
-        matchedEveryToken = false;
-        break;
-      }
-      if (matchQuality(token, doc.fields[0]) > 0) matchedOwnText = true;
-      score += best;
-    }
-    if (!matchedEveryToken) continue;
-    if (doc.kind === "section" && !matchedOwnText) continue;
+/** The words of a query that carry meaning, or all of them when none does. */
+function queryTokens(query: string): string[] {
+  const all = tokenizeSearchText(query);
+  const meaningful = all.filter((token) => !STOP_WORDS.has(token));
+  return meaningful.length > 0 ? meaningful : all;
+}
 
-    if (compactQuery.length >= 2 && compactQuery === doc.compactCode) score += 30;
-    if (tokens.length > 1 && doc.fields[0].text.includes(phrase)) score += 6;
-    if (doc.plainTitle.startsWith(phrase)) score += 3;
-    if (doc.plainTitle === phrase) score += 4;
-    score += KIND_BONUS[doc.kind];
-    if (doc.kind === "section" && doc.depth === 2) score += 0.5;
-    if (doc.generic) score -= 2;
-
-    scored.push({ doc, score });
-  }
-
+/** Best first, at most MAX_RESULTS_PER_LESSON per page and `limit` in all. */
+function rank(scored: SearchResult[], limit: number): SearchResult[] {
   scored.sort(
     (a, b) =>
       b.score - a.score ||
@@ -463,6 +481,267 @@ export function searchCurriculum(
     if (results.length >= limit) break;
   }
   return results;
+}
+
+/**
+ * Ranks documents for a query. Every meaningful query word must match some
+ * field (title or heading, description, module title or code, key terms) or
+ * identifier; stop words are ignored unless the query has nothing else. A
+ * section must match at least one word in its own heading or identifiers, so a
+ * matching lesson does not drag in all of its headings.
+ */
+export function searchCurriculum(
+  docs: readonly SearchDocument[],
+  rawQuery: string,
+  limit = DEFAULT_RESULT_LIMIT,
+): SearchResult[] {
+  const query = normalizeSearchText(rawQuery).replace(/\s+/g, " ").trim();
+  if (query.length < MIN_QUERY_LENGTH) return [];
+
+  const tokens = queryTokens(query);
+  if (tokens.length === 0) return [];
+
+  const compactQuery = compact(query);
+  const phrase = tokens.join(" ");
+  const scored: SearchResult[] = [];
+
+  for (const doc of docs) {
+    let score = 0;
+    let matchedEveryToken = true;
+    let matchedOwnText = false;
+    for (const token of tokens) {
+      const match = tokenScore(token, doc);
+      if (match.score === 0) {
+        matchedEveryToken = false;
+        break;
+      }
+      if (match.own) matchedOwnText = true;
+      score += match.score;
+    }
+    if (!matchedEveryToken) continue;
+    if (doc.kind === "section" && !matchedOwnText) continue;
+
+    if (compactQuery.length >= 2 && compactQuery === doc.compactCode) score += 30;
+    if (tokens.length > 1 && doc.fields[0].text.includes(phrase)) score += 6;
+    if (doc.plainTitle.startsWith(phrase)) score += 3;
+    if (doc.plainTitle === phrase) score += 4;
+    score += KIND_BONUS[doc.kind];
+    if (doc.kind === "section" && doc.depth === 2) score += 0.5;
+    if (doc.generic) score -= 2;
+
+    scored.push({ doc, score });
+  }
+
+  return rank(scored, limit);
+}
+
+/** Function words and question words that say nothing about the topic, skipped when any word may match. */
+const LOOSE_STOP_WORDS = new Set([
+  "as", "at", "be", "between", "by", "can", "did", "difference", "do", "does", "doesn", "don", "from", "get", "gets", "has", "have", "i", "if", "isn",
+  "it", "its", "my", "no", "not", "or", "s", "should", "t", "that", "this", "use", "using", "when", "where", "which", "who", "why",
+  "you",
+]);
+
+/** Words for a symptom or an action: many headings have them, and the word beside them names the topic. */
+const SYMPTOM_WORDS = new Set([
+  "bug", "error", "errors", "fail", "failed", "failing", "fails", "failure", "issue", "missing", "problem", "run", "runs", "time", "wrong", "zero",
+]);
+
+/** How much more a typed identifier, and less a symptom word, counts than another word that is as rare. */
+const IDENTIFIER_FACTOR = 2;
+const SYMPTOM_FACTOR = 0.4;
+
+function wordFactor(word: string): number {
+  if (/[_$]/.test(word)) return IDENTIFIER_FACTOR;
+  return SYMPTOM_WORDS.has(word) ? SYMPTOM_FACTOR : 1;
+}
+
+/**
+ * Ranks documents that match any of the words. A word counts by how rare it is
+ * in the index, so "4kb" outweighs "boundary" and "scoreboard" outweighs
+ * "transaction", and a document's share of the query's words scales its score.
+ */
+function searchAnyWord(docs: readonly SearchDocument[], tokens: readonly string[], limit: number): SearchResult[] {
+  const topic = tokens.filter((token) => token.length > 1 && !LOOSE_STOP_WORDS.has(token));
+  const words = [...new Set(topic.length > 0 ? topic : tokens)];
+  const matches = words.map((word) => {
+    const found = new Map<SearchDocument, number>();
+    let own = 0;
+    for (const doc of docs) {
+      const match = tokenScore(word, doc);
+      if (match.score === 0) continue;
+      if (match.own) own += 1;
+      if (match.own || doc.kind !== "section") found.set(doc, match.score);
+    }
+    return { found, rarity: own > 0 ? Math.log(1 + docs.length / own) * wordFactor(word) : 0 };
+  });
+  const total = matches.reduce((sum, { rarity }) => sum + rarity, 0);
+  if (total === 0) return [];
+
+  const scored: SearchResult[] = [];
+  for (const doc of docs) {
+    let score = 0;
+    let covered = 0;
+    for (const { found, rarity } of matches) {
+      const value = found.get(doc);
+      if (value === undefined) continue;
+      score += value * rarity;
+      covered += rarity;
+    }
+    if (score === 0) continue;
+    scored.push({ doc, score: score * (covered / total) + KIND_BONUS[doc.kind] - (doc.generic ? 2 : 0) });
+  }
+  return rank(scored, limit);
+}
+
+/** Single-character insertions, deletions, replacements and swaps of neighbours between two words; `max + 1` when there are more than `max`. */
+export function editDistance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let beforeLast: number[] = [];
+  let last = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const same = a[i - 1] === b[j - 1];
+      let cost = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (same ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cost = Math.min(cost, beforeLast[j - 2] + 1);
+      row.push(cost);
+    }
+    if (Math.min(...row) > max) return max + 1;
+    beforeLast = last;
+    last = row;
+  }
+  return last[b.length];
+}
+
+/** Every word of the index with the number of documents that have it, built on the first misspelled query. */
+const vocabularies = new WeakMap<readonly SearchDocument[], ReadonlyMap<string, number>>();
+
+function vocabularyOf(docs: readonly SearchDocument[]): ReadonlyMap<string, number> {
+  const known = vocabularies.get(docs);
+  if (known) return known;
+  const words = new Map<string, number>();
+  for (const doc of docs) {
+    const own = new Set(doc.terms.keys());
+    for (const target of doc.fields) for (const token of target.tokenSet) own.add(token);
+    for (const word of own) words.set(word, (words.get(word) ?? 0) + 1);
+  }
+  vocabularies.set(docs, words);
+  return words;
+}
+
+/** Shorter words have too many neighbours to guess from. */
+const MIN_CORRECTED_LENGTH = 5;
+
+/** Spelled right even when no page has them. */
+const KNOWN_NAMES: ReadonlySet<string> = new Set(TOOL_NAMES);
+
+/**
+ * The indexed word a misspelled one most likely stands for: one edit away, or
+ * two for eight letters and more, with the same first character. The closest
+ * wins, then the most used. The name of a tool is never corrected, and neither
+ * is a word whose only match is itself without two of its letters: that is more
+ * often another word ("modelsim" and "models") than a slip.
+ */
+function correctWord(docs: readonly SearchDocument[], word: string): string | undefined {
+  if (word.length < MIN_CORRECTED_LENGTH || KNOWN_NAMES.has(word)) return undefined;
+  const max = word.length >= 8 ? 2 : 1;
+  let best: { word: string; distance: number; uses: number } | undefined;
+  for (const [candidate, uses] of vocabularyOf(docs)) {
+    if (candidate[0] !== word[0] || word.length - candidate.length >= 2) continue;
+    const distance = editDistance(word, candidate, max);
+    if (distance > max) continue;
+    if (!best || distance < best.distance || (distance === best.distance && uses > best.uses)) best = { word: candidate, distance, uses };
+  }
+  return best?.word;
+}
+
+/** The query with each SEARCH_SYNONYMS phrase replaced, longest phrase first; undefined when it holds none. */
+function withSynonyms(tokens: readonly string[]): string[] | undefined {
+  const words: string[] = [];
+  let replaced = false;
+  for (let i = 0; i < tokens.length; ) {
+    let taken = 0;
+    for (let length = Math.min(3, tokens.length - i); length > 0 && taken === 0; length -= 1) {
+      const phrase = tokens.slice(i, i + length).join(" ");
+      if (!Object.prototype.hasOwnProperty.call(SEARCH_SYNONYMS, phrase)) continue;
+      words.push(...SEARCH_SYNONYMS[phrase].split(" "));
+      taken = length;
+    }
+    if (taken > 0) replaced = true;
+    else words.push(tokens[i]);
+    i += taken || 1;
+  }
+  return replaced ? words : undefined;
+}
+
+/**
+ * What the results stand for:
+ * - "all": every word of the query matches;
+ * - "instead": nothing matches every word, so these are the results for
+ *   `shownFor`, the query with another name or a corrected spelling;
+ * - "some": the closest matches, which have only some of the words.
+ */
+export interface SearchOutcome {
+  results: SearchResult[];
+  match: "all" | "instead" | "some";
+  /** The words searched for instead of the query's own. */
+  shownFor?: string;
+}
+
+/** `more` added after `results`, without repeats, up to `limit`. */
+function append(results: readonly SearchResult[], more: readonly SearchResult[], limit: number): SearchResult[] {
+  const shown = new Set(results.map((result) => result.doc.id));
+  return [...results, ...more.filter((result) => !shown.has(result.doc.id))].slice(0, limit);
+}
+
+/**
+ * searchCurriculum, with the sections that use an identifier typed as separate
+ * words ("get next item") added after its results. Only when that finds
+ * nothing: the names the lessons use for the same thing, then a corrected
+ * spelling, and at last any of the words.
+ */
+export function searchWithFallback(
+  docs: readonly SearchDocument[],
+  rawQuery: string,
+  limit = DEFAULT_RESULT_LIMIT,
+): SearchOutcome {
+  let exact = searchCurriculum(docs, rawQuery, limit);
+  if (rawQuery.trim().length < MIN_QUERY_LENGTH) return { results: exact, match: "all" };
+
+  const words = tokenizeSearchText(rawQuery);
+  const identifier = words.join("_");
+  if (words.length > 1 && exact.length < limit && docs.some((doc) => doc.terms.has(identifier))) {
+    exact = append(exact, searchCurriculum(docs, identifier, limit), limit);
+  }
+  if (exact.length > 0) return { results: exact, match: "all" };
+
+  const tokens = queryTokens(rawQuery);
+  if (tokens.length === 0) return { results: [], match: "all" };
+
+  const instead = (replacement: readonly string[]): SearchOutcome | undefined => {
+    // Two words can become the same one: "unmatched transaction in scoreboard".
+    const shownFor = [...new Set(replacement)].join(" ");
+    const results = searchCurriculum(docs, shownFor, limit);
+    return results.length > 0 ? { results, match: "instead", shownFor } : undefined;
+  };
+
+  const renamed = withSynonyms(tokens);
+  const renamedOutcome = renamed && instead(renamed);
+  if (renamedOutcome) return renamedOutcome;
+
+  let corrected = false;
+  const spelled = (renamed ?? tokens).map((word) => {
+    if (LOOSE_STOP_WORDS.has(word) || docs.some((doc) => tokenScore(word, doc).score > 0)) return word;
+    const correction = correctWord(docs, word);
+    if (!correction) return word;
+    corrected = true;
+    return correction;
+  });
+  const spelledOutcome = corrected ? instead(spelled) : undefined;
+  if (spelledOutcome) return spelledOutcome;
+
+  return { results: searchAnyWord(docs, spelled, limit), match: "some" };
 }
 
 /**

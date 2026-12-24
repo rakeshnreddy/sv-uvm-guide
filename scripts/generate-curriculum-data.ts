@@ -1,3 +1,4 @@
+import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import matter from 'gray-matter';
@@ -263,4 +264,6 @@ if (require.main === module) {
   const outPath = path.join(process.cwd(), 'src', 'lib', 'curriculum-data.tsx');
   fs.writeFileSync(outPath, buildCurriculumFile(data));
   console.log(`curriculum data written to ${outPath}`);
+  // The kata index needs the ESM-only MDX parser, which this CommonJS script cannot load, so it runs as its own process.
+  execFileSync(process.execPath, [path.join(__dirname, 'generate-kata-index.mjs')], { stdio: 'inherit' });
 }

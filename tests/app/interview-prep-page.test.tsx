@@ -98,6 +98,16 @@ describe('/interview-prep index', () => {
     expect(container.textContent).not.toContain(rawQuestions[0].prompt.slice(0, 40));
   });
 
+  it('says when the banks were reviewed, not that a review is running, and keeps the advice to follow the lesson', () => {
+    const { container } = render(<InterviewPrepPage />);
+    expect(container.textContent).not.toMatch(/being reviewed/i);
+    expect(container.textContent).toMatch(/The last review of the question banks was on 24 December 2026\./);
+    expect(container.textContent).toMatch(/Every question in all six banks has now had a second review against its sources\./);
+    expect(container.textContent).toMatch(/follow the lesson and the clause it cites\./);
+    expect(container.querySelector('time')).toHaveAttribute('datetime', '2026-12-24');
+    expect(banks).toHaveLength(6);
+  });
+
   it('is a top-level page, so it has no breadcrumb', () => {
     render(<InterviewPrepPage />);
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
@@ -149,7 +159,7 @@ describe('/interview-prep/<bank> pages', () => {
   it('has one h1, a breadcrumb to the index, the bank tabs and a heading per level', () => {
     const bank = banks.find((entry) => entry.slug === 'systemverilog');
     if (!bank) throw new Error('no systemverilog bank');
-    renderBank(bank.slug);
+    const { container } = renderBank(bank.slug);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('SystemVerilog interview questions');
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
     // The trail and its phone "back" link both lead to the index.
@@ -157,18 +167,21 @@ describe('/interview-prep/<bank> pages', () => {
     const tabs = screen.getByRole('navigation', { name: 'Interview banks' });
     expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(banks.map((entry) => entry.href));
     expect(within(tabs).getByRole('link', { current: 'page' })).toHaveAttribute('href', bank.href);
-    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+    expect(Array.from(container.querySelectorAll('h2'), (heading) => heading.textContent)).toEqual([
       ...bank.levels.map((group) => group.label),
       'Related lessons',
     ]);
-    expect(screen.getByRole('button', { name: 'Expand all in this bank' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Collapse all' })).toBeInTheDocument();
+    // Scoped to the two buttons' own group: role queries over the whole bank's rows are slow in jsdom.
+    const tools = within(container.querySelector<HTMLElement>('[data-interview-action]')!.parentElement!);
+    expect(tools.getByRole('button', { name: 'Expand all in this bank' })).toBeInTheDocument();
+    expect(tools.getByRole('button', { name: 'Collapse all' })).toBeInTheDocument();
   });
 
   it('gives the short bank tab its whole name for screen readers', () => {
     renderBank('sva-formal');
     const tabs = screen.getByRole('navigation', { name: 'Interview banks' });
-    expect(within(tabs).getByRole('link', { name: /^SVA & formal verification 20 questions$/ })).toBeInTheDocument();
+    const count = banks.find((entry) => entry.slug === 'sva-formal')?.questionCount;
+    expect(within(tabs).getByRole('link', { name: `SVA & formal verification ${count} questions` })).toBeInTheDocument();
   });
 
   it('marks code blocks and tables as focusable named regions', () => {

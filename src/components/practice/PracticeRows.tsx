@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 
 import { Card, cardClass } from '@/components/ui/Card';
 import { SignalTag } from '@/components/ui/SignalTag';
@@ -17,6 +18,9 @@ import { outcomeLine, practiceItemTier } from './practice-hub-data';
  * that teaches the item (a link to that lesson), the title as the link to the
  * item, and one line saying what it lets you do. Server components.
  */
+
+/** What a row shows: any practice item, or a kata, which has no practice kind. */
+export type PracticeRowItem = Omit<PracticeItem, 'kind'>;
 
 /** Text that says the item is planned and cannot be opened yet. */
 export const COMING_SOON_LABEL = 'Coming soon';
@@ -45,7 +49,7 @@ export function LessonTagLink({ lesson, className }: { lesson: LessonLink; class
 }
 
 /** The item title: a link stretched over its row or tile, or plain text when the item cannot be opened yet. */
-function ItemTitle({ item, stretchClass }: { item: PracticeItem; stretchClass: string }) {
+function ItemTitle({ item, stretchClass }: { item: PracticeRowItem; stretchClass: string }) {
   if (!item.href || item.status !== 'available') {
     return <span className="text-foreground">{item.title}</span>;
   }
@@ -64,7 +68,7 @@ function ItemTitle({ item, stretchClass }: { item: PracticeItem; stretchClass: s
 }
 
 export interface PracticeRowProps {
-  item: PracticeItem;
+  item: PracticeRowItem;
   /** The state column: a lab's progress badge and step count, a bank's question count. Never interactive. */
   state?: React.ReactNode;
   /** The one-line outcome; defaults to outcomeLine(item). */
@@ -106,7 +110,7 @@ export function PracticeRow({ item, state, outcome = outcomeLine(item) }: Practi
 }
 
 export interface PracticeRowListProps {
-  items: readonly PracticeItem[];
+  items: readonly PracticeRowItem[];
   /** The state column per item id. */
   states?: Readonly<Record<string, React.ReactNode>>;
   /** Outcome lines per item id, where the default (outcomeLine) does not fit. */
@@ -159,6 +163,40 @@ export function PracticeTierGroup({ tier, title, count, children }: PracticeTier
         <span className="shrink-0 font-mono text-label tabular-nums text-muted-foreground">{count}</span>
       </div>
       {children}
+    </Card>
+  );
+}
+
+/**
+ * A tier's panel that starts closed, for a list too long to show whole: the
+ * same heading and count as PracticeTierGroup, as the summary of a native
+ * disclosure, so it opens by keyboard and without JavaScript.
+ */
+export function PracticeTierDisclosure({ tier, title, count, children }: PracticeTierGroupProps) {
+  return (
+    <Card variant="glassQuiet" tier={tier} className="p-2" data-practice-tier-group={tier ?? ''}>
+      <details className="group/tier">
+        <summary
+          className={cn(
+            'flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2 [&::-webkit-details-marker]:hidden',
+            'transition-colors duration-150 ease-bench hover:bg-muted motion-reduce:transition-none',
+            focusRing,
+          )}
+        >
+          <h3 className="flex items-center gap-3 text-h4 text-foreground">
+            {tier ? <span className="tier-step" aria-hidden="true" data-testid="tier-step" /> : null}
+            {title}
+          </h3>
+          <span className="flex shrink-0 items-center gap-2 font-mono text-label tabular-nums text-muted-foreground">
+            {count}
+            <ChevronDown
+              className="h-4 w-4 transition-transform duration-150 ease-bench group-open/tier:rotate-180 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </span>
+        </summary>
+        <div className="pt-1">{children}</div>
+      </details>
     </Card>
   );
 }

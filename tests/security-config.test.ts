@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+// Loaded first for its side effect: see mockPrisma below.
+import '@prisma/client';
 
 const SECRET_MESSAGE = 'NEXTAUTH_SECRET or SESSION_SECRET must be set to ensure secure sessions.';
 
@@ -11,6 +13,10 @@ const SECRET_MESSAGE = 'NEXTAUTH_SECRET or SESSION_SECRET must be set to ensure 
  * rejecting (it passed only when Prisma was preloaded, e.g. with
  * NODE_OPTIONS='--require @prisma/client'). The secret check never needs a
  * database client.
+ *
+ * auth.ts also imports the Prisma error class from @prisma/client itself, which
+ * the mock does not cover. The import at the top of this file makes .env load
+ * once, before any test removes the secrets, so it cannot restore them later.
  */
 function mockPrisma() {
   vi.doMock('@/lib/prisma', () => ({ prisma: {}, getPrisma: () => ({}) }));

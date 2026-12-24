@@ -16,7 +16,7 @@ import { CURRICULUM_HREF, EXPERT_INDEX_HREF, PLACEMENT_QUIZ_HREF, START_HERE_HRE
 export const metadata: Metadata = {
   title: siteLabel(PLACEMENT_QUIZ_HREF),
   description:
-    'Fourteen questions on SystemVerilog, UVM and debug habits that recommend a starting lesson on the Junior, Practitioner or Expert route.',
+    'Eighteen questions on SystemVerilog, UVM, debug habits and AMBA that recommend a starting lesson on the Junior, Practitioner or Expert route.',
 };
 
 const quizSections = [
@@ -53,6 +53,11 @@ const quizSections = [
       'Reproducing a failure from its seed',
     ],
   },
+  {
+    title: 'AMBA protocols',
+    description: 'Wait states on APB and AHB, and the handshake and ordering rules of AXI. This area counts only for Tier 4.',
+    sample: ['APB wait states', 'The AHB pipeline when the bus waits', 'Who may wait in an AXI handshake', 'AXI read ordering by ID'],
+  },
 ];
 
 const focusRing =
@@ -76,7 +81,7 @@ export default function PlacementQuizPage() {
         title={siteLabel(PLACEMENT_QUIZ_HREF)}
         lead={
           <>
-            Answer fourteen questions to find where to start: a lesson on one of the three{' '}
+            Answer eighteen questions to find where to start: a lesson on one of the three{' '}
             <Link href={START_HERE_HREF} className={inlineLink}>
               learning routes
             </Link>
@@ -88,7 +93,7 @@ export default function PlacementQuizPage() {
       <PlacementQuiz plans={plans} />
 
       <Section id="placement-coverage" title="What the quiz covers" className="mt-12">
-        <ul className="grid gap-4 lg:grid-cols-3">
+        <ul className="grid gap-4 lg:grid-cols-2">
           {quizSections.map((section) => {
             const headingId = `placement-coverage-${section.title.replace(/\W+/g, '-').toLowerCase()}`;
             return (

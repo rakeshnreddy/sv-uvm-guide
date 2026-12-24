@@ -2,6 +2,7 @@ import React from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import PracticeHub, { PRACTICE_TILE_LIMIT, getPracticeHubData, pairSingleItemSections } from '@/components/practice/PracticeHub';
 import { getInterviewPracticeItems, loadInterviewBanks } from '@/app/(learning)/interview-prep/interview-banks';
+import { getKataItems } from '@/components/practice/kata-items';
 import { labRowMeta, outcomeLine, tierTitle } from '@/components/practice/practice-hub-data';
 import { getAllLabs, getLabById } from '@/lib/lab-registry';
 import { labProgressRecords, labRecordId } from '@/lib/learner-store/repositories/labs';
@@ -22,7 +23,7 @@ describe('PracticeHub', () => {
     const heading = screen.getByRole('heading', { level: 1, name: /practice hub/i });
     const header = heading.closest('[data-page-header]') as HTMLElement;
     expect(header).not.toBeNull();
-    expect(within(header).getByText(/^Labs, exercises, interactive models, tools and interview questions/)).toHaveAttribute(
+    expect(within(header).getByText(/^Labs, katas, exercises, interactive models, tools and interview questions/)).toHaveAttribute(
       'data-page-header-lead',
     );
     expect(within(header).getByRole('navigation', { name: 'Practice sections' })).toBeInTheDocument();
@@ -64,6 +65,7 @@ describe('PracticeHub', () => {
     const banks = loadInterviewBanks();
     const expected: Record<string, number> = {
       [PRACTICE_SECTION_ID.labs]: labs.length,
+      [PRACTICE_SECTION_ID.katas]: getKataItems().length,
       [PRACTICE_SECTION_ID.interviewPrep]: getInterviewPracticeItems(banks).length,
     };
     const kinds: [PracticeKind, keyof typeof PRACTICE_SECTION_ID][] = [
@@ -85,7 +87,7 @@ describe('PracticeHub', () => {
     }
     expect(labs.length).toBe(getAllLabs().length);
     expect(container.querySelectorAll('[data-practice-row], [data-practice-tile]')).toHaveLength(
-      labs.length + pages.length + banks.length,
+      labs.length + getKataItems().length + pages.length + banks.length,
     );
   });
 
@@ -106,6 +108,28 @@ describe('PracticeHub', () => {
       for (const item of group.items) expect(tierOfModuleCode(item.lessons[0].code)).toBe(group.tier);
       // The tier's name is the manifest's, as in the footer and on the curriculum page.
       expect(TIER_LINKS.map((link) => link.label)).toContain(group.title);
+    }
+  });
+
+  it('lists every kata under its tier, in closed disclosures, linking to its place in the lesson', () => {
+    render(<PracticeHub />);
+    const region = screen.getByRole('region', { name: 'Katas' });
+    const { katas, kataGroups } = getPracticeHubData();
+    expect(kataGroups.map((group) => group.tier)).toEqual([1, 2, 3, 4]);
+    for (const group of kataGroups) {
+      const scope = region.querySelector(`[data-practice-tier-group="${group.tier}"]`) as HTMLElement;
+      const details = scope.querySelector('details') as HTMLDetailsElement;
+      expect(details.open).toBe(false);
+      const summary = details.querySelector('summary') as HTMLElement;
+      expect(summary.querySelector('h3')).toHaveTextContent(group.title);
+      expect(summary).toHaveTextContent(`${group.items.length} katas`);
+      expect(scope.querySelectorAll('[data-practice-row]')).toHaveLength(group.items.length);
+    }
+    for (const kata of katas) {
+      const row = region.querySelector(`[data-practice-row="${kata.id}"]`) as HTMLElement;
+      expect(row.querySelector(`a[href="${kata.href}"]`), kata.id).toHaveTextContent(kata.title);
+      expect(row, kata.id).toHaveTextContent(kata.description);
+      if (kata.label) expect(row, kata.id).toHaveTextContent(kata.label);
     }
   });
 

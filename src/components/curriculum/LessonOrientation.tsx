@@ -4,6 +4,7 @@ import React from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { LevelBadge } from "@/components/ui/Badge";
 import { SignalTag } from "@/components/ui/SignalTag";
+import { formatReadingTime } from "@/lib/curriculum-overview";
 import type { LessonContext } from "@/lib/curriculum/lesson-context";
 import { tierOfTierSlug } from "@/lib/tier-colors";
 import { cn } from "@/lib/utils";
@@ -16,9 +17,14 @@ export interface LessonOrientationProps {
   /** The H1: the lesson title as authored. */
   title: string;
   summary?: string;
+  /** Minutes to read the text of the whole lesson; 0 shows no reading time. */
   readingMinutes: number;
+  /** Minutes to read its Quick Take and Build Your Mental Model sections. */
+  coreMinutes?: number;
   /** The breadcrumb trail (LessonTrail), drawn at the top of the header block. */
   trail?: React.ReactNode;
+  /** "Resume at <section>" (LessonResume), the last row of the header block. */
+  resume?: React.ReactNode;
   className?: string;
 }
 
@@ -115,16 +121,21 @@ function BeforeYouStartRow({ context }: { context: LessonContext }) {
 /**
  * The lesson header (G30-PAGE-01, G30-PAGE-V01; SPEC-phases-2-4.md, "Lesson
  * page") on PageHeader: the trail, the tier and module tags, the title, the
- * lead, one meta row (reading time, "Lesson k of n", "Builds toward" with the
+ * lead, one meta row (reading time in full and for the core sections, "Lesson k of n", "Builds toward" with the
  * module's milestones as signal tags), then "Before you start", all in one
  * liquid glass block (DESIGN.md section 12) instead of PageHeader's hairline.
  */
-export default function LessonOrientation({ context, title, summary, readingMinutes, trail, className }: LessonOrientationProps) {
+export default function LessonOrientation({ context, title, summary, readingMinutes, coreMinutes = 0, trail, resume, className }: LessonOrientationProps) {
   const { lesson, module, milestones } = context;
 
   const meta = (
     <>
-      {readingMinutes > 0 ? <span>{readingMinutes} min read</span> : null}
+      {readingMinutes > 0 ? <span data-testid="lesson-reading-time">{formatReadingTime(readingMinutes)} read</span> : null}
+      {readingMinutes > 0 && coreMinutes > 0 ? (
+        <span data-testid="lesson-core-reading-time">
+          Quick Take and Mental Model only: {formatReadingTime(coreMinutes)}
+        </span>
+      ) : null}
       <span data-testid="lesson-position">
         Lesson {lesson.position} of {lesson.count}
         <span className="sr-only"> in {module.label}</span>
@@ -156,6 +167,7 @@ export default function LessonOrientation({ context, title, summary, readingMinu
       >
         <BeforeYouStartRow context={context} />
       </PageHeader>
+      {resume}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { PLACEMENT_ASSESSMENT_VERSION, PLACEMENT_SCORING_VERSION } from '@/components/assessment/placementQuizData';
+import { recentScriptLessons, resumeRecentScript } from '@/components/curriculum/resume-recent-script';
 import { continueLessons } from '@/lib/continue-lesson-data';
 import { curriculumData } from '@/lib/curriculum-data';
 import { getAllLabs } from '@/lib/lab-registry';
@@ -56,16 +57,21 @@ export default function DashboardPage() {
 
   // Tier names as the rest of the site shows them ("Tier 1: Foundations"), from the navigation config.
   const curriculum = buildCurriculumTotals(curriculumData);
+  const lessonsInOrder = continueLessons();
 
   return (
-    <DashboardPageClient
-      curriculum={curriculum}
-      routes={routes}
-      labs={availableLabs}
-      exercises={exercises}
-      placementVersions={{ assessmentVersion: PLACEMENT_ASSESSMENT_VERSION, scoringVersion: PLACEMENT_SCORING_VERSION }}
-      continueLessons={continueLessons()}
-      interviewQuestionTotal={totalLevelCounts(loadInterviewBanks()).all}
-    />
+    <>
+      {/* Mark <html> before first paint when "Continue" will have a "Resume at" row, so the room for it is there from the start. */}
+      <script dangerouslySetInnerHTML={{ __html: resumeRecentScript(recentScriptLessons(lessonsInOrder)) }} />
+      <DashboardPageClient
+        curriculum={curriculum}
+        routes={routes}
+        labs={availableLabs}
+        exercises={exercises}
+        placementVersions={{ assessmentVersion: PLACEMENT_ASSESSMENT_VERSION, scoringVersion: PLACEMENT_SCORING_VERSION }}
+        continueLessons={lessonsInOrder}
+        interviewQuestionTotal={totalLevelCounts(loadInterviewBanks()).all}
+      />
+    </>
   );
 }

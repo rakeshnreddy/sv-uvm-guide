@@ -4,11 +4,12 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
-import { continueAccessibleName, continueLabel, type ContinueLessonEntry, type ContinuePosition } from '@/lib/continue-lesson';
+import { continueAccessibleName, continueLabel, resumeSection, type ContinueLessonEntry, type ContinuePosition, type LessonLogLike } from '@/lib/continue-lesson';
 import { labelWithCode, lessonKey, type IndexedLesson } from '@/lib/curriculum-overview';
 import type { ResolvedRoute } from '@/lib/learning-paths';
-import { nextOnRoute, recentVisits, type ProgressLike, type RouteId } from '@/lib/learning-route-state';
+import { nextOnRoute, placementStartIndex, recentVisits, type PlacementLike, type ProgressLike, type RouteId } from '@/lib/learning-route-state';
 import { cn } from '@/lib/utils';
+import { RESUME_SECTION_ROW_CLASS, ResumeSectionLink } from './ResumeSectionLink';
 import { eyebrow, inlineLink, primaryAction, secondaryAction, textLink } from './overview-ui';
 
 export interface RecommendationsProps {
@@ -16,6 +17,10 @@ export interface RecommendationsProps {
   selectedRoute: RouteId | null;
   /** Lesson visits stored in this browser. */
   progress: ProgressLike;
+  /** Every lesson opened in this browser; empty until it has loaded. */
+  lessonLog: LessonLogLike;
+  /** The newest placement result saved in this browser: where its route starts while no lesson is marked done. */
+  placement: PlacementLike | null;
   /** Every lesson by key, with the next lesson on the learning path. */
   lessons: ReadonlyMap<string, IndexedLesson>;
   /** The lesson to continue, by the one continue rule (src/lib/continue-lesson.ts); null without a position. */
@@ -98,6 +103,13 @@ const RESUME_ACTION_LABEL = 'line-clamp-2 [overflow-wrap:anywhere]';
 export const CONTINUE_COLUMN_CLASS =
   'min-w-0 min-h-[6.875rem] sm:min-h-24 [html[data-resume-done]_&]:min-h-[8.125rem] sm:[html[data-resume-done]_&]:min-h-[7.25rem]';
 
+/**
+ * The "Resume at <section>" row before hydration (literal, so Tailwind sees
+ * it): kept only when the resume-recent script found a saved section of the
+ * lesson to continue. A test keeps the attribute name equal to the script's.
+ */
+export const RESUME_SECTION_BEFORE_READY = 'hidden [html[data-resume-section]_&]:block';
+
 export const RESUME_SUBTITLE_LESSONS = 'Based on the lessons you opened in this browser.';
 export const RESUME_SUBTITLE_ROUTE = 'Based on the route you follow in this browser.';
 
@@ -135,14 +147,15 @@ export function recentLessonsToList(
  * hidden, and out of the accessibility tree, once the browser is known to hold
  * nothing).
  */
-export function Recommendations({ routes, selectedRoute, progress, lessons, position, ready }: RecommendationsProps) {
+export function Recommendations({ routes, selectedRoute, progress, lessonLog, placement, lessons, position, ready }: RecommendationsProps) {
   const route = ready ? (routes.find((r) => r.id === selectedRoute) ?? null) : null;
   const visited = ready ? recentVisits(progress, 4).filter((v) => lessons.has(lessonKey(v.moduleId, v.lessonSlug))) : [];
   const recent = recentLessonsToList(visited, lessons, position?.lesson.href ?? null);
   const hasLessonVisit = Boolean(position || visited.length > 0);
+  const section = position ? resumeSection(lessonLog, progress, position.lesson.href) : null;
   const shown = ready && Boolean(route || hasLessonVisit);
 
-  const routePosition = route ? nextOnRoute(route.sequence, progress) : null;
+  const routePosition = route ? nextOnRoute(route.sequence, progress, lessonLog, placementStartIndex(route, placement)) : null;
   const routeLesson =
     route && routePosition && routePosition.status !== 'complete' ? route.sequence[routePosition.index] : undefined;
   const routeStep = route && routeLesson ? route.steps[routeLesson.stepIndex] : undefined;
@@ -180,24 +193,31 @@ export function Recommendations({ routes, selectedRoute, progress, lessons, posi
             ready ? 'grid' : LESSON_COLUMNS_BEFORE_READY,
           )}
         >
-          <div className={CONTINUE_COLUMN_CLASS} data-testid="curriculum-resume-continue">
-            {position && (
-              <>
-                <p className={eyebrow}>Continue the course</p>
-                <p className="mt-1 line-clamp-2 min-h-5 text-ui text-muted-foreground [overflow-wrap:anywhere]">{continueReasonNote(position)}</p>
-                {/* The view's one filled action (DESIGN.md section 10: Continue comes first). */}
-                <Link
-                  href={position.lesson.href}
-                  data-testid="curriculum-continue"
-                  aria-label={continueAccessibleName(position.lesson)}
-                  className={cn(primaryAction, RESUME_ACTION_HEIGHT, 'mt-3 max-w-full')}
-                >
-                  <span className={RESUME_ACTION_LABEL}>
-                    {continueLabel(position.lesson)}: {position.lesson.title}
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </Link>
-              </>
+          <div className="min-w-0">
+            <div className={CONTINUE_COLUMN_CLASS} data-testid="curriculum-resume-continue">
+              {position && (
+                <>
+                  <p className={eyebrow}>Continue the course</p>
+                  <p className="mt-1 line-clamp-2 min-h-5 text-ui text-muted-foreground [overflow-wrap:anywhere]">{continueReasonNote(position)}</p>
+                  {/* The view's one filled action (DESIGN.md section 10: Continue comes first). */}
+                  <Link
+                    href={position.lesson.href}
+                    data-testid="curriculum-continue"
+                    aria-label={continueAccessibleName(position.lesson)}
+                    className={cn(primaryAction, RESUME_ACTION_HEIGHT, 'mt-3 max-w-full')}
+                  >
+                    <span className={RESUME_ACTION_LABEL}>
+                      {continueLabel(position.lesson)}: {position.lesson.title}
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                </>
+              )}
+            </div>
+            {position && section ? (
+              <ResumeSectionLink lessonHref={position.lesson.href} section={section} />
+            ) : ready ? null : (
+              <div aria-hidden="true" className={cn(RESUME_SECTION_ROW_CLASS, RESUME_SECTION_BEFORE_READY)} />
             )}
           </div>
 

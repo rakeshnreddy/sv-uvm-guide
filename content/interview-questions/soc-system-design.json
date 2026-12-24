@@ -913,6 +913,96 @@
         },
         "Practice: industry methodology taught in the linked lessons, not a standard (vplan traceability, regression tiers, triage and closure gates are project policy)"
       ]
+    },
+    {
+      "id": "soc-riscv-trace-compare",
+      "topic": "soc",
+      "level": "mid",
+      "category": "coding",
+      "prompt": "A RISC-V bench runs each program on the RTL and on an instruction set simulator (ISS), logs every retired instruction, and compares the two logs with this Python function. Name three RTL failures it reports as a pass, and rewrite it.",
+      "code": "```python\ndef compare(rtl, iss):\n    for i, (r, s) in enumerate(zip(rtl, iss)):\n        if r.pc != s.pc:\n            return f\"#{i}: pc\"\n        if r.rd != 0 and r.rd_wdata != s.rd_wdata:\n            return f\"#{i}: rd_wdata\"\n    return None                      # None means PASS\n```",
+      "rubric": "Strong: `zip` stops at the shorter trace, so a hang or an empty trace passes; `rd` itself is never compared, so a write to the wrong register with the right value passes; a non-zero value reported for `x0` is ignored; the rewrite compares every field, reports the first divergence, checks lengths and emptiness and prints the number matched; mentions stores and traps as missing effects. Weak: only adds a length check, or proposes to compare the final register state.",
+      "model_answer": "**What it misses:**\n\n1. **A hang.** `zip` stops at the shorter list. If the core retires 3 instructions of 5,000 and stops, the 3 match and the function reports a pass. An empty RTL trace passes too.\n\n2. **The wrong destination register.** `rd` is never compared. An `add` that writes the right value to `x4` instead of `x3` passes, unless a later instruction happens to expose it.\n\n3. **A value reported for `x0`.** The check is skipped when `rd` is 0, so a trace that shows `x0` written with 7 passes. `x0` always reads as 0, and the trace should say so.\n\nThere is a fourth in the trace format: stores and traps are not logged. A store to the wrong address passes unless a later load happens to expose it.\n\n**The rewrite:**\n\n```python\ndef compare(rtl, iss):\n    if not rtl or not iss:\n        return \"empty trace\"\n    for i, (r, s) in enumerate(zip(rtl, iss)):\n        for name in r._fields:              # every field, rd included\n            if getattr(r, name) != getattr(s, name):\n                return f\"first divergence at #{i} (pc {r.pc:#x}): {name}\"\n    if len(rtl) != len(iss):\n        return f\"length mismatch: RTL {len(rtl)}, ISS {len(iss)}\"\n    return None\n```\n\nBoth logs must write the value 0 for `x0`. Then extend the record with the instruction word, a trap flag, and the address, byte mask and data of each store.\n\n**The order matters.** Check for an empty trace first, then walk the common part, and check the lengths last. If the core went wrong and then hung, the first divergence is the useful message, and the length difference is only a consequence.\n\n**Around the function:** print the number of matched instructions, so that \"0 matched\" can never look like success. Add a cycle limit that fails the simulation, because a hang must end the run as a failure.\n\n**Its limit.** The ISS runs the program alone. It cannot know when the bench raised an interrupt, so a program that takes an asynchronous interrupt diverges at the handler even when the RTL is right. That needs a lock-step comparison in which the bench tells the ISS about the interrupt.",
+      "follow_ups": [
+        "Your core can retire two instructions in one cycle. What changes in the log?",
+        "Why is comparing only the final register values weaker?",
+        "How would you test the compare function itself?"
+      ],
+      "common_mistakes": [
+        "Adding a length check and leaving the skipped fields.",
+        "Reporting every difference instead of the first one.",
+        "Trusting a compare script that has never been shown a bad trace."
+      ],
+      "sources": [
+        "RISC-V Instruction Set Manual, Volume I: RV32I Base Integer Instruction Set (x0)",
+        {
+          "doc": "The trace format is this example's own; it is not defined by a standard",
+          "verified": false
+        }
+      ],
+      "modules": [
+        "E-RISCV-1_RISC_V_Verification_Methodology/index"
+      ]
+    },
+    {
+      "id": "soc-riscv-lockstep-mismatch",
+      "topic": "soc",
+      "level": "senior",
+      "category": "waveform-debug",
+      "prompt": "A RISC-V core runs in lock-step with an instruction set simulator (ISS): the bench steps the ISS once for every retired instruction and compares. The RTL has not changed, but two tests fail since interrupts and a cycle-count print were added to the programs. The first mismatch of each is below. Is either one an RTL bug? How do you decide, and what do you change?",
+      "code": "```text\nTest 1 (timer interrupt)\n#    RTL pc   ISS pc   result\n2    0x108    0x108    match\n3    0x800    0x10c    MISMATCH: pc\n\nTest 2 (csrr x5, mcycle)\n#    pc       RTL x5        ISS x5        result\n41   0x1a4    0x000003f2    0x00000029    MISMATCH: rd_wdata\n```",
+      "rubric": "Strong: test 1 is the first instruction of the interrupt handler, so the bench did not forward the pending interrupt before the step; test 2 reads `mcycle`, which an ISS cannot predict, so the RTL value must be passed to the ISS before the step; triages only the first mismatch; keeps the forwarded signals checked by other means; adds a timeout, because a hung core gives no mismatch. Weak: masks the failing registers, resynchronises the ISS from the RTL after each mismatch, or blames the RTL first.",
+      "model_answer": "**Probably neither.** Both are values or events that the ISS cannot derive from the program. That is a gap in the bench until proven otherwise.\n\n**Test 1: the interrupt was not forwarded.** The RTL retired the instruction at 0x800, the start of the trap handler. The ISS expected the next instruction of the program, 0x10C. The ISS has no view of the interrupt pins. The bench must pass it the pending interrupt state before the step for the first handler instruction. The ISS then takes the interrupt and arrives at 0x800 too.\n\n**Test 2: a counter.** `mcycle` counts the core's clock cycles, and an ISS that executes one instruction per step has no clock. The two values will not agree, except by luck. The bench must write the RTL's `mcycle` into the ISS before the step. Do not just skip the comparison: the value is now in `x5`, and every later instruction that uses it would mismatch.\n\n**How to triage any lock-step mismatch.** Look only at the first one. Ask, in order:\n\n1. Is it the first instruction after an interrupt, a non-maskable interrupt or a debug request? Then check the forwarding.\n\n2. Does it read a counter or another register the ISS cannot model? Then override the value.\n\n3. Does it follow a bus error or a misaligned access? Then check that the bench reported it, and how the ISS is configured.\n\n4. Three times no: now suspect the RTL.\n\n**What the fix costs.** Anything the bench copies from the RTL into the ISS is no longer checked by the comparison. If the core took an interrupt that was masked, a bench that forwards \"the core took an interrupt\" would hide the bug. So forward the pending state seen at the pins or in `mip`, and let the ISS decide whether to take it. Check the rest separately: an assertion on interrupt latency, and a directed test that `mcycle` counts.\n\n**One more gap.** Lock-step compares only what retires. A core that hangs retires nothing and gives no mismatch. Keep a cycle limit that ends in a fatal, and check at the end that a sensible number of instructions was compared.",
+      "follow_ups": [
+        "Two interrupts are pending at once and the ISS takes the other one. Whose bug is it?",
+        "Which parts of the interrupt logic does the comparison still check after your fix?",
+        "Why would you not copy the whole RTL state into the ISS after a mismatch?"
+      ],
+      "common_mistakes": [
+        "Masking the failing register in the compare.",
+        "Resynchronising the reference from the RTL, which copies RTL bugs into it.",
+        "Debugging the tenth mismatch instead of the first."
+      ],
+      "sources": [
+        "RISC-V Instruction Set Manual, Volume II: Machine-Level ISA (mip and mie; mcycle)",
+        {
+          "doc": "Ibex co-simulation documentation (doc/03_reference/cosim.rst): a public example of forwarding interrupts and mcycle to an ISS; the trace itself is illustrative",
+          "verified": false
+        }
+      ],
+      "modules": [
+        "E-RISCV-1_RISC_V_Verification_Methodology/index"
+      ]
+    },
+    {
+      "id": "soc-ml-closure-claim",
+      "topic": "soc",
+      "level": "staff",
+      "category": "verification-plan",
+      "prompt": "A vendor says its machine-learning tool reaches coverage closure 5 times faster. You have to recommend for or against it for your SoC program. What do you ask, how do you run a fair trial, what will the tool never fix, and which decisions stay with your engineers?",
+      "rubric": "Strong: asks for the coverage target, baseline, compute, designs and whether the figure is a median or a best case; shows that the target alone changes the ratio; designs a trial on frozen RTL with equal compute, several runs and a random control group, counting training cost; knows that unreachable bins need a constraint fix or a reviewed exclusion; keeps the plan, the checks, waivers and sign-off human. Weak: accepts or rejects the claim on principle, or compares one run of each.",
+      "model_answer": "**What to ask.** Five times faster than what? I want the coverage target, the baseline and how well it was tuned, the simulation time on both sides, the designs, whether 5 is a median or a best case, and whether training runs were counted.\n\n**Why the target matters.** Take 100 equally likely bins. Random stimulus repeats itself, so it needs about 519 samples on average to hit all of them. An ideal generator that never repeats needs 100. That is 5.2 times faster. But if you stop at 90 bins, random needs about 226 and the ideal needs 90: 2.5 times. The same two generators give both headlines. Most of the gain is in the last few bins.\n\n**A fair trial:**\n\n1. Freeze the RTL, the constraints and the coverage model.\n\n2. Give both flows the same simulation budget. Charge the tool for its training runs.\n\n3. Tune the baseline first. A better `dist` weight for the rare values (§18.5.3) may give much of the gain for a day's work.\n\n4. Repeat each flow several times with different seeds, and report the median and the spread.\n\n5. Measure time to your own sign-off target, and count the distinct bugs found. Coverage is a means; bugs are the point.\n\n6. Then let the RTL change, as it will in real life, and see how quickly the advantage fades. Keep a random control group so that you can see it.\n\n**What it will never fix:**\n\n- **Unreachable bins.** If the constraints give a bin a probability of zero, no selection method can hit it. It needs a constraint change or a reviewed exclusion.\n\n- **Missing bins.** The tool optimizes the model you give it. A scenario that nobody wrote down stays invisible.\n\n- **Missing checks.** Reaching a state faster is worth nothing if no checker looks at the result.\n\n**What stays with engineers:** the verification plan and the coverage model, which checks are accepted, every waiver and exclusion, and the sign-off. The tool may rank, select and suggest.\n\n**The recommendation** is then a sentence with numbers: on two of our blocks, at our target, with equal compute, the median saving was X, with this spread, at this cost per year. If X is large on the blocks where random regressions dominate the compute bill, adopt it there first.",
+      "follow_ups": [
+        "The trial shows 3 times on one block and no gain on another. What do you recommend?",
+        "Why keep a random control group after you have adopted the tool?",
+        "The vendor wants your regression data to train on. What do you check first?"
+      ],
+      "common_mistakes": [
+        "Judging the claim from a single run of each flow.",
+        "Leaving the training runs out of the cost.",
+        "Expecting a learning tool to close bins that the constraints cannot reach."
+      ],
+      "sources": [
+        {
+          "doc": "Sample counts are computed: n x H(n) for all n bins and n x (H(n) - H(n-k)) for k of n, for equally likely bins (coupon collector)",
+          "verified": false
+        },
+        "IEEE 1800-2023 §18.5.3"
+      ],
+      "modules": [
+        "E-AI-1_AI_Driven_Verification/index",
+        "I-SV-3B_Advanced_Functional_Coverage/closure-workflow"
+      ]
     }
   ]
 }

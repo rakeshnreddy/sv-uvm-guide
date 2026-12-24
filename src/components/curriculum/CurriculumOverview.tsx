@@ -5,8 +5,9 @@ import React, { useMemo, useSyncExternalStore } from 'react';
 import { useContinueLesson } from '@/hooks/useContinueLesson';
 import { useCurriculumProgress } from '@/hooks/useCurriculumProgress';
 import type { ContinueLessonEntry } from '@/lib/continue-lesson';
-import { indexOverviewLessons, type OverviewTier, type PlannedModule } from '@/lib/curriculum-overview';
+import { indexOverviewLessons, type OverviewTier, type PlannedModule, type ReadingTime } from '@/lib/curriculum-overview';
 import { useRecord } from '@/lib/learner-store/react';
+import { assessmentRecord, latestPlacementAttempt } from '@/lib/learner-store/repositories/assessments';
 import { lessonLogRecord } from '@/lib/learner-store/repositories/lessons';
 import type { ResolvedMilestone, ResolvedRoute } from '@/lib/learning-paths';
 import {
@@ -15,6 +16,7 @@ import {
   subscribeSelectedRoute,
   writeSelectedRoute,
   type ProgressLike,
+  type RouteId,
 } from '@/lib/learning-route-state';
 import { emptyTraces, progressTraces } from '@/lib/progress-trace';
 import { CurriculumBrowser } from './CurriculumBrowser';
@@ -25,6 +27,8 @@ import { cursorModule, moduleStates, staticTierOf } from './tier-trace';
 export interface CurriculumOverviewProps {
   tiers: OverviewTier[];
   routes: ResolvedRoute[];
+  /** Minutes to read the lessons of each route; a route without an entry shows no reading time. */
+  routeReading?: Partial<Record<RouteId, ReadingTime>>;
   milestones: ResolvedMilestone[];
   planned: readonly PlannedModule[];
   /** Every lesson in course order (continueLessons()), for the one continue rule. */
@@ -42,9 +46,10 @@ const serverRoute = () => null;
  * feeds the tier headings' miniature traces and the module cards' states, so
  * the two always agree.
  */
-export default function CurriculumOverview({ tiers, routes, milestones, planned, continueLessons }: CurriculumOverviewProps) {
+export default function CurriculumOverview({ tiers, routes, routeReading, milestones, planned, continueLessons }: CurriculumOverviewProps) {
   const { progress, isLoaded } = useCurriculumProgress();
   const lessonLog = useRecord(lessonLogRecord);
+  const placement = latestPlacementAttempt(useRecord(assessmentRecord));
   const position = useContinueLesson(continueLessons);
   const selectedRoute = useSyncExternalStore(subscribeSelectedRoute, readSelectedRoute, serverRoute);
 
@@ -70,16 +75,21 @@ export default function CurriculumOverview({ tiers, routes, milestones, planned,
         routes={routes}
         selectedRoute={selectedRoute}
         progress={visits}
+        lessonLog={lessonLog}
+        placement={placement}
         lessons={lessons}
         position={isLoaded ? position : null}
         ready={isLoaded}
       />
       <RouteChooser
         routes={routes}
+        routeReading={routeReading}
         milestones={milestones}
         selectedRoute={selectedRoute}
         onSelectRoute={writeSelectedRoute}
         progress={visits}
+        lessonLog={lessonLog}
+        placement={placement}
       />
       <CurriculumBrowser
         tiers={tiers}

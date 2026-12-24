@@ -53,6 +53,27 @@ export const QUESTION_LIST_CLASS = [
   '[&_[data-lesson-link]]:font-medium [&_[data-lesson-link]]:text-primary [&_[data-lesson-link]]:underline-offset-4 [&_[data-lesson-link]:hover]:underline',
   '[&_[data-lesson-link]:focus-visible]:outline-none [&_[data-lesson-link]:focus-visible]:ring-2 [&_[data-lesson-link]:focus-visible]:ring-ring',
   '[&_[data-sources]]:text-ui [&_[data-sources]]:text-muted-foreground [&_[data-sources]>h3]:font-medium [&_[data-sources]>h3+*]:mt-1.5',
+  // The learner's answer: a hint, the field (Textarea's look: DESIGN.md field tokens) and a foot with the state and the reset button.
+  '[&_[data-hint]]:text-ui [&_[data-hint]]:text-muted-foreground',
+  '[&_[data-attempt-text]]:mt-3 [&_[data-attempt-text]]:block [&_[data-attempt-text]]:max-h-[24rem] [&_[data-attempt-text]]:min-h-32 [&_[data-attempt-text]]:w-full [&_[data-attempt-text]]:resize-y [&_[data-attempt-text]]:[field-sizing:content]',
+  '[&_[data-attempt-text]]:rounded-lg [&_[data-attempt-text]]:border [&_[data-attempt-text]]:border-input [&_[data-attempt-text]]:bg-background [&_[data-attempt-text]]:px-3 [&_[data-attempt-text]]:py-2 [&_[data-attempt-text]]:text-base [&_[data-attempt-text]]:text-foreground',
+  '[&_[data-attempt-text]:focus-visible]:outline-none [&_[data-attempt-text]:focus-visible]:ring-2 [&_[data-attempt-text]:focus-visible]:ring-ring [&_[data-attempt-text]:focus-visible]:ring-offset-2 [&_[data-attempt-text]:focus-visible]:ring-offset-background',
+  // One height with or without the button, so nothing below moves when an answer is first saved.
+  '[&_[data-attempt-foot]]:mt-2 [&_[data-attempt-foot]]:flex [&_[data-attempt-foot]]:min-h-10 [&_[data-attempt-foot]]:flex-wrap [&_[data-attempt-foot]]:items-center [&_[data-attempt-foot]]:justify-between [&_[data-attempt-foot]]:gap-x-4 [&_[data-attempt-foot]]:gap-y-2',
+  '[&_[data-attempt-status]]:min-w-0 [&_[data-attempt-status]]:text-ui [&_[data-attempt-status]]:text-muted-foreground',
+  '[&_[data-attempt-reset]]:inline-flex [&_[data-attempt-reset]]:min-h-10 [&_[data-attempt-reset]]:items-center [&_[data-attempt-reset]]:rounded-lg [&_[data-attempt-reset]]:border [&_[data-attempt-reset]]:border-border [&_[data-attempt-reset]]:bg-muted [&_[data-attempt-reset]]:px-3 [&_[data-attempt-reset]]:text-ui [&_[data-attempt-reset]]:font-medium [&_[data-attempt-reset]]:text-foreground',
+  '[&_[data-attempt-reset]]:transition-colors [&_[data-attempt-reset]]:duration-150 [&_[data-attempt-reset]]:ease-bench motion-reduce:[&_[data-attempt-reset]]:transition-none [&_[data-attempt-reset]:hover]:bg-card [&_[data-attempt-reset][hidden]]:hidden',
+  '[&_[data-attempt-reset]:focus-visible]:outline-none [&_[data-attempt-reset]:focus-visible]:ring-2 [&_[data-attempt-reset]:focus-visible]:ring-ring [&_[data-attempt-reset]:focus-visible]:ring-offset-2 [&_[data-attempt-reset]:focus-visible]:ring-offset-background',
+  '[&_[data-attempt-mark]]:hidden [&_details[data-attempted]_[data-attempt-mark]]:inline',
+  // The model answer: a disclosure of its own, its row drawn as a bordered control.
+  '[&_[data-model-answer]>summary]:border [&_[data-model-answer]>summary]:border-border [&_[data-model-answer]>summary]:py-2.5 [&_[data-model-answer]>summary]:text-ui [&_[data-model-answer]>summary]:font-medium',
+  '[&_[data-model-parts]]:space-y-6 [&_[data-model-parts]]:pt-6',
+  // The rubric points: one label per row, the box beside the first line.
+  '[&_[data-part]>h4]:mt-3 [&_[data-part]>h4]:text-ui [&_[data-part]>h4]:font-medium [&_[data-part]>h4]:text-muted-foreground',
+  '[&_[data-points]]:mt-1 [&_[data-points]]:max-w-[32em] [&_[data-points]]:[overflow-wrap:anywhere] [&_[data-points]+[data-rich]]:mt-3 [&_[data-rich]+[data-rich]]:mt-3',
+  '[&_[data-points]_label]:flex [&_[data-points]_label]:cursor-pointer [&_[data-points]_label]:items-start [&_[data-points]_label]:gap-3 [&_[data-points]_label]:py-1.5 [&_[data-points]_label>span]:min-w-0',
+  '[&_[data-rubric-point]]:mt-1 [&_[data-rubric-point]]:size-4 [&_[data-rubric-point]]:shrink-0 [&_[data-rubric-point]]:cursor-pointer [&_[data-rubric-point]]:accent-primary',
+  '[&_[data-rubric-point]:focus-visible]:outline-none [&_[data-rubric-point]:focus-visible]:ring-2 [&_[data-rubric-point]:focus-visible]:ring-ring [&_[data-rubric-point]:focus-visible]:ring-offset-2 [&_[data-rubric-point]:focus-visible]:ring-offset-background',
   // The row's "Practised" state (shown by practisedCss): a check in the done colour and the word in primary text.
   '[&_[data-practised-mark]]:font-medium [&_[data-practised-mark]]:text-foreground',
   '[&_[data-practised-mark]_[data-check]]:mr-1 [&_[data-practised-mark]_[data-check]]:inline-block [&_[data-practised-mark]_[data-check]]:size-3.5 [&_[data-practised-mark]_[data-check]]:align-[-0.125em] [&_[data-practised-mark]_[data-check]]:text-success',

@@ -12,7 +12,8 @@ import path from 'node:path';
 import matter from 'gray-matter';
 
 import type { Module as CurriculumTier } from '@/lib/curriculum-data';
-import { lessonKey, readingMinutes } from '@/lib/curriculum-overview';
+import { lessonReadingTime } from '@/lib/curriculum/reading-time';
+import { lessonKey } from '@/lib/curriculum-overview';
 import { buildExpertIndex, type ExpertIndex } from '@/lib/expert-index';
 
 function defaultRoot(): string {
@@ -49,22 +50,17 @@ export function readLessonBody(
 }
 
 /**
- * Reading minutes per lesson, keyed "<ModuleFolder>/<lesson>". Counted the way
- * the lesson header counts them (words of the MDX body ÷ 180), so the overview
- * and the lesson page agree.
+ * Reading minutes per lesson, keyed "<ModuleFolder>/<lesson>": the full reading
+ * time the lesson header shows, so the overview and the lesson page agree.
  */
-export function readLessonMinutes(data: readonly CurriculumTier[], root: string = defaultRoot()): Record<string, number> {
-  const minutes: Record<string, number> = {};
-  for (const tier of data) {
-    for (const section of tier.sections) {
-      for (const topic of section.topics) {
-        const body = readLessonBody(tier.slug, section.slug, topic.slug, root);
-        if (body === null) continue;
-        minutes[lessonKey(section.slug, topic.slug)] = readingMinutes(body.trim().split(/\s+/).filter(Boolean).length);
-      }
-    }
-  }
-  return minutes;
+export function readLessonMinutes(data: readonly CurriculumTier[]): Record<string, number> {
+  return Object.fromEntries(
+    data.flatMap((tier) =>
+      tier.sections.flatMap((section) =>
+        section.topics.map((topic) => [lessonKey(section.slug, topic.slug), lessonReadingTime(section.slug, topic.slug).full]),
+      ),
+    ),
+  );
 }
 
 /** Every "Expert:" heading across the lessons, grouped by tier and module. */

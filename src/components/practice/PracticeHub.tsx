@@ -2,19 +2,20 @@ import React from 'react';
 import Link from 'next/link';
 
 import { getInterviewPracticeItems, loadInterviewBanks } from '@/app/(learning)/interview-prep/interview-banks';
-import { PageHeader, pageTabClass } from '@/components/layout/PageHeader';
+import { PAGE_HEADER_ACTION_LINK_CLASS, PageHeader, pageTabClass } from '@/components/layout/PageHeader';
 import { PageShell } from '@/components/layout/PageShell';
 import { SECTION_CLASS, Section } from '@/components/layout/Section';
 import { siteLabel } from '@/lib/nav-labels';
 import { getAllLabs, labBadgeProps } from '@/lib/lab-registry';
-import { getPracticeLabItems, getPracticePages, practiceSectionLink, type PracticeItem, type PracticeKind } from '@/lib/practice-links';
-import { INTERVIEW_PREP_HREF, PRACTICE_HREF, type PracticeSection } from '@/lib/site-links';
+import { getPracticeLabItems, getPracticePages, practiceSectionLink, requirePracticePage, type PracticeItem, type PracticeKind } from '@/lib/practice-links';
+import { INTERVIEW_PREP_HREF, PRACTICE_HREF, SIMULATOR_SETUP_HREF, type PracticeSection } from '@/lib/site-links';
 import { cn } from '@/lib/utils';
 
 import { LabProgressBadge } from './LabProgressBadge';
 import { focusRing } from './LearnInLesson';
+import { getKataItems, type KataItem } from './kata-items';
 import { countLabel, groupByTier, labRowMeta, topicsLine, type PracticeTierGroup as TierGroupData } from './practice-hub-data';
-import { PracticeRowList, PracticeRowPanel, PracticeTierGroup, PracticeTileGrid } from './PracticeRows';
+import { PracticeRowList, PracticeRowPanel, PracticeTierDisclosure, PracticeTierGroup, PracticeTileGrid } from './PracticeRows';
 
 export { practiceItemTier } from './practice-hub-data';
 
@@ -31,7 +32,7 @@ export const PRACTICE_GLASS_CARDS = 0;
 export const PRACTICE_TILE_LIMIT = 4;
 
 /**
- * The sections after Labs, in page order. Each section's id and title come
+ * The sections after Labs and Katas, in page order. Each section's id and title come
  * from src/lib/site-links.ts (PRACTICE_SECTION_ID and the nav labels), so
  * /practice#exercises and the other anchors match the navigation and the
  * redirects from the old index pages.
@@ -45,7 +46,7 @@ const PAGE_SECTIONS: readonly { kind: PracticeKind; section: PracticeSection; in
   { kind: 'interactive', section: 'interactiveModels', intro: 'Predict, then run a tested model of the language or methodology rule.' },
   { kind: 'diagram', section: 'diagrams', intro: 'Explorable pictures of how UVM testbenches are built and run.' },
   { kind: 'chart', section: 'charts', intro: 'Side-by-side comparisons to check your recall.' },
-  { kind: 'tool', section: 'tools', intro: 'Free-form workbenches for protocol timing.' },
+  { kind: 'tool', section: 'tools', intro: 'Set up a simulator to run the code in this course, and edit protocol timing diagrams.' },
 ];
 
 export interface PracticeHubSection {
@@ -61,7 +62,11 @@ export interface PracticeHubData {
   labGroups: TierGroupData<PracticeItem>[];
   /** The state column of each lab row: its progress badge (client) and step count. */
   labStates: Record<string, React.ReactNode>;
-  /** The sections between Labs and Interview prep that have items, in page order. */
+  katas: KataItem[];
+  kataGroups: TierGroupData<KataItem>[];
+  /** The state column of each kata row: its label in the lesson ("Kata 2 · debug"), when it has one. */
+  kataStates: Record<string, React.ReactNode>;
+  /** The sections between Katas and Interview prep that have items, in page order. */
   sections: PracticeHubSection[];
   interview: PracticeItem[];
   interviewStates: Record<string, React.ReactNode>;
@@ -70,7 +75,7 @@ export interface PracticeHubData {
   jumpLinks: PracticeSectionJumpLink[];
 }
 
-/** Everything the hub lists, from the registries: every lab, practice page and interview bank. */
+/** Everything the hub lists, from the registries: every lab, kata, practice page and interview bank. */
 export function getPracticeHubData(): PracticeHubData {
   const labManifests = getAllLabs();
   const labs = getPracticeLabItems(labManifests);
@@ -83,6 +88,11 @@ export function getPracticeHubData(): PracticeHubData {
         <span className="whitespace-nowrap tabular-nums">{labRowMeta(lab)}</span>
       </>,
     ]),
+  );
+
+  const katas = getKataItems();
+  const kataStates: Record<string, React.ReactNode> = Object.fromEntries(
+    katas.filter((kata) => kata.label).map((kata) => [kata.id, <span key={kata.id} className="whitespace-nowrap">{kata.label}</span>]),
   );
 
   const pages = getPracticePages();
@@ -105,14 +115,28 @@ export function getPracticeHubData(): PracticeHubData {
   const interviewOutcomes = Object.fromEntries(interview.map((item) => [item.id, topicsLine(item)]));
 
   const labsSection = practiceSectionLink('labs');
+  const katasSection = practiceSectionLink('katas');
   const interviewSection = practiceSectionLink('interviewPrep');
   const jumpLinks = [
     { href: `#${labsSection.id}`, label: labsSection.label, count: labs.length },
+    { href: `#${katasSection.id}`, label: katasSection.label, count: katas.length },
     ...sections.map((section) => ({ href: `#${section.id}`, label: section.label, count: section.items.length })),
     { href: `#${interviewSection.id}`, label: interviewSection.label, count: interview.length },
   ];
 
-  return { labs, labGroups: groupByTier(labs), labStates, sections, interview, interviewStates, interviewOutcomes, jumpLinks };
+  return {
+    labs,
+    labGroups: groupByTier(labs),
+    labStates,
+    katas,
+    kataGroups: groupByTier(katas),
+    kataStates,
+    sections,
+    interview,
+    interviewStates,
+    interviewOutcomes,
+    jumpLinks,
+  };
 }
 
 /**
@@ -163,15 +187,22 @@ function SectionItems({ items, single }: { items: readonly PracticeItem[]; singl
 }
 
 const PracticeHub = () => {
-  const { labGroups, labStates, labs, sections, interview, interviewStates, interviewOutcomes, jumpLinks } = getPracticeHubData();
+  const { labGroups, labStates, labs, katas, kataGroups, kataStates, sections, interview, interviewStates, interviewOutcomes, jumpLinks } =
+    getPracticeHubData();
   const labsSection = practiceSectionLink('labs');
+  const katasSection = practiceSectionLink('katas');
   const interviewSection = practiceSectionLink('interviewPrep');
 
   return (
     <PageShell width="content">
       <PageHeader
         title={siteLabel(PRACTICE_HREF)}
-        lead="Labs, exercises, interactive models, tools and interview questions, in curriculum order. Each one names the lesson that teaches it."
+        lead="Labs, katas, exercises, interactive models, tools and interview questions, in curriculum order. Each one names the lesson that teaches it."
+        actions={
+          <Link href={SIMULATOR_SETUP_HREF} className={PAGE_HEADER_ACTION_LINK_CLASS}>
+            New here? {requirePracticePage(SIMULATOR_SETUP_HREF).title}
+          </Link>
+        }
         tabs={<PracticeSectionNav links={jumpLinks} />}
       />
 
@@ -191,6 +222,26 @@ const PracticeHub = () => {
             >
               <PracticeRowList items={group.items} states={labStates} />
             </PracticeTierGroup>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        id={katasSection.id}
+        anchor="heading"
+        title={katasSection.label}
+        description="Hands-on tasks inside the lessons, grouped by tier. Open a tier to see its katas; each one opens at its place in the lesson."
+      >
+        <div className="space-y-4" data-kata-count={katas.length}>
+          {kataGroups.map((group) => (
+            <PracticeTierDisclosure
+              key={group.tier ?? 'none'}
+              tier={group.tier}
+              title={group.title}
+              count={countLabel(group.items.length, 'kata')}
+            >
+              <PracticeRowList items={group.items} states={kataStates} />
+            </PracticeTierDisclosure>
           ))}
         </div>
       </Section>

@@ -12,6 +12,7 @@ import {
 import { curriculumData } from '@/lib/curriculum-data';
 import { getAllLabs } from '@/lib/lab-registry';
 import { __resetRecordsForTests } from '@/lib/learner-store/record';
+import { assessmentRecord, latestPlacementAttempt } from '@/lib/learner-store/repositories/assessments';
 import { __resetStorageForTests } from '@/lib/learner-store/storage';
 import { resolvePlacementPlan, resolveRoutes, type PlacementPlan } from '@/lib/learning-paths';
 import { ROUTE_STORAGE_KEY } from '@/lib/learning-route-state';
@@ -126,7 +127,7 @@ describe('PlacementQuiz', () => {
       '/curriculum/T1_Foundational/F1A_The_Cost_of_Bugs/index',
     );
     const areas = screen.getByRole('region', { name: 'Your score by area' });
-    expect(within(areas).getAllByText('Review this area first (under 75%).')).toHaveLength(3);
+    expect(within(areas).getAllByText('Review this area first (under 75%).')).toHaveLength(4);
     for (const link of within(areas).getAllByRole('link')) {
       expect(link.getAttribute('href')).toMatch(/^\/(curriculum\/T\d_|practice\/|exercises\/)/);
     }
@@ -166,6 +167,7 @@ describe('PlacementQuiz', () => {
         { id: 'foundations', percent: 1 },
         { id: 'methodology', percent: 1 },
         { id: 'debug', percent: 1 },
+        { id: 'amba', percent: 1 },
       ],
       completedAt: 1_760_000_000_000,
     });
@@ -236,6 +238,36 @@ describe('PlacementQuiz', () => {
     render(<PlacementQuiz plans={plans} />);
     expect(screen.getByTestId('placement-last-result')).toHaveTextContent('The quiz changed since your last attempt. Retake it.');
     expect(screen.queryByRole('button', { name: 'See your plan' })).not.toBeInTheDocument();
+  });
+
+  it('still loads an attempt saved by the fourteen-question quiz and labels it as an earlier version', () => {
+    // The record exactly as placement-v4 wrote it: fourteen responses and three areas.
+    const v4Questions = placementQuestions.filter((question) => question.category !== 'amba');
+    expect(v4Questions).toHaveLength(14);
+    const attempt: StoredAttempt = {
+      assessmentVersion: 'placement-v4',
+      scoringVersion: 'placement-scoring-v3',
+      responses: v4Questions.map((q) => ({ questionId: q.id, optionId: correct(q.options) })),
+      tier: 4,
+      routeId: 'expert',
+      percent: 1,
+      categories: [
+        { id: 'foundations', percent: 1 },
+        { id: 'methodology', percent: 1 },
+        { id: 'debug', percent: 1 },
+      ],
+      completedAt: new Date(2026, 9, 17, 10).getTime(),
+    };
+    const saved = JSON.stringify({ v: 1, data: { placement: [attempt], quizzes: {} } });
+    localStorage.setItem('sv-uvm-guide:assessments', saved);
+    expect(latestPlacementAttempt(assessmentRecord.read())).toEqual(attempt);
+
+    render(<PlacementQuiz plans={plans} />);
+    const last = screen.getByTestId('placement-last-result');
+    expect(last).toHaveTextContent(/^From an earlier version of the quiz: Tier 4 on the Expert route, 100% · .*2026/);
+    expect(last).toHaveTextContent('The quiz changed since your last attempt. Retake it.');
+    expect(within(last).queryByRole('button', { name: 'See your plan' })).not.toBeInTheDocument();
+    expect(localStorage.getItem('sv-uvm-guide:assessments')).toBe(saved);
   });
 
   const seedCurrentAttempt = (attempt: Partial<StoredAttempt>) =>

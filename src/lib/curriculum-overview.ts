@@ -58,9 +58,26 @@ export function lessonKey(moduleId: string, lessonSlug: string): string {
   return `${moduleId}/${lessonSlug}`;
 }
 
-/** Reading time in minutes, the same estimate the lesson header shows (words ÷ 180). */
+/** Reading speed behind every reading time on the site. */
+export const READING_WORDS_PER_MINUTE = 180;
+
+/** Reading time in minutes for a count of prose words. */
 export function readingMinutes(wordCount: number): number {
-  return wordCount > 0 ? Math.max(1, Math.round(wordCount / 180)) : 0;
+  return wordCount > 0 ? Math.max(1, Math.round(wordCount / READING_WORDS_PER_MINUTE)) : 0;
+}
+
+/** Reading time in minutes: the whole text, and its Quick Take and Build Your Mental Model sections. */
+export interface ReadingTime {
+  full: number;
+  core: number;
+}
+
+/** 45 -> "45 min", 145 -> "2 h 25 min", 1234 -> "21 h" (whole hours from ten hours up). */
+export function formatReadingTime(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes >= 600) return `${Math.round(minutes / 60)} h`;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)} h${rest > 0 ? ` ${rest} min` : ''}`;
 }
 
 /**

@@ -16,6 +16,7 @@ import { continueLessons } from '@/lib/continue-lesson-data';
 import { curriculumData, findPrevNextTopics } from '@/lib/curriculum-data';
 import { buildCurriculumOverview, PLANNED_MODULES, type LessonPosition, type OverviewTier } from '@/lib/curriculum-overview';
 import { readLessonMinutes, readManifestTiers } from '@/lib/curriculum-scan';
+import { totalReadingTime } from '@/lib/curriculum/reading-time';
 import { getAllLabs } from '@/lib/lab-registry';
 import { resolveMilestones, resolveRoutes } from '@/lib/learning-paths';
 import { siteLabel } from '@/lib/nav-labels';
@@ -68,6 +69,7 @@ export default function CurriculumPage() {
     nextOf: nextLesson,
   });
   const routes = resolveRoutes(curriculumData, { labs });
+  const routeReading = Object.fromEntries(routes.map((route) => [route.id, totalReadingTime(route.sequence)]));
   const milestones = resolveMilestones(labs);
   const stackLessons = verificationStackLinks.filter((link) => link.href !== '#');
   const lessonsInOrder = continueLessons();
@@ -90,7 +92,14 @@ export default function CurriculumPage() {
         <TierJumpLinks tiers={tiers} />
       </PageHeader>
 
-      <CurriculumOverview tiers={tiers} routes={routes} milestones={milestones} planned={PLANNED_MODULES} continueLessons={lessonsInOrder} />
+      <CurriculumOverview
+        tiers={tiers}
+        routes={routes}
+        routeReading={routeReading}
+        milestones={milestones}
+        planned={PLANNED_MODULES}
+        continueLessons={lessonsInOrder}
+      />
 
       <Section
         id="verification-stack"

@@ -54,6 +54,7 @@ import {
   ROUTE_STORAGE_KEY,
   curriculumProgressRecord,
   estimateBytes,
+  interviewPractisedRecord,
   isLearnerKey,
   isLegacyKey,
   isNonNegativeInteger,
@@ -73,6 +74,7 @@ import {
   totalLabRecordChars,
   LEGACY_EXERCISE_MAX_EVENTS,
   type CurriculumProgressData,
+  type InterviewPractisedData,
   type KeyedLearnerRecord,
   type LearnerArea,
   type LearnerRecord,
@@ -140,7 +142,7 @@ export const BACKUP_AREA_LABELS: Readonly<Record<BackupArea, string>> = Object.f
   notebook: 'Notebook',
   assessments: 'Quiz and placement results',
   exercises: 'Exercise scores',
-  interview: 'Interview questions practised',
+  interview: 'Interview answers and practised marks',
   activity: 'Activity log',
   recovered: 'Copies of unreadable data',
   meta: 'Backup details',
@@ -181,7 +183,10 @@ export type LearnerDataPreviewResult = LearnerDataPreview | LearnerDataError;
 
 export interface AreaImportCounts {
   imported: number;
-  /** Valid entries not written: newer than this site, over a limit, or blocked by what is stored. */
+  /**
+   * Valid entries not written: newer than this site, over a limit, or blocked by what is stored. A merge also
+   * counts here each interview answer it left out because the saved answers had no room for it.
+   */
   skipped: number;
   /** Valid entries a merge left out because this browser already has its own (its chosen route, a recovered copy). */
   keptLocal: number;
@@ -675,7 +680,10 @@ function countItems(entry: PlannedEntry): number {
         case 'activity':
           return isPlainObject(value.days) ? Object.keys(value.days).length : 0;
         case 'interview':
-          return isPlainObject(value.questions) ? Object.keys(value.questions).length : 0;
+          // Questions with a practised mark, a typed answer or both, each counted once.
+          return new Set(
+            [value.questions, value.attempts].flatMap((group) => (isPlainObject(group) ? Object.keys(group) : [])),
+          ).size;
         case 'assessments':
           return (
             (Array.isArray(value.placement) ? value.placement.length : 0) +
@@ -872,6 +880,17 @@ function applyEntry(entry: PlannedEntry, mode: ImportMode, localRoute: RouteId |
   }
 }
 
+/**
+ * How many interview answers of a merged backup are not in this browser now. A
+ * merge keeps the later answer to each question, so an incoming answer that is
+ * later than the stored one, or has none beside it, was left out for lack of
+ * room (mergeInterviewPractised).
+ */
+function interviewAnswersLeftOut(incoming: InterviewPractisedData): number {
+  const stored = interviewPractisedRecord.read().attempts ?? {};
+  return Object.entries(incoming.attempts ?? {}).filter(([id, attempt]) => !stored[id] || stored[id].savedAt < attempt.savedAt).length;
+}
+
 /** Areas written first, so the data learners care about most gets in if storage fills up. */
 const APPLY_ORDER: readonly BackupArea[] = [
   'curriculum',
@@ -975,6 +994,13 @@ export function importLearnerData(bundle: unknown, mode: ImportMode, options: Im
         if (outcome === 'skipped') areas[entry.area].skipped += 1;
         else areas[entry.area].keptLocal += 1;
         continue;
+      }
+      if (entry.area === 'interview' && mode === 'merge') {
+        const incoming = entry.value as InterviewPractisedData;
+        const leftOut = interviewAnswersLeftOut(incoming);
+        areas.interview.skipped += leftOut;
+        // Nothing of the backup's interview record got in.
+        if (leftOut > 0 && leftOut === Object.keys(incoming.attempts ?? {}).length && Object.keys(incoming.questions).length === 0) continue;
       }
       areas[entry.area].imported += 1;
       if (outcome === 'memory-only') memoryOnly += 1;

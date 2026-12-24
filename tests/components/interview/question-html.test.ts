@@ -63,10 +63,14 @@ describe('question rows', () => {
     const mark = kind.querySelector('[data-practised-mark]');
     expect(mark?.textContent).toBe(' · , Practised');
     mark?.remove();
+    const saved = kind.querySelector('[data-attempt-mark]');
+    expect(saved?.textContent).toBe(' · , Answer saved');
+    saved?.remove();
     expect(kind.textContent).toBe('Mid-level · , Coding');
     const headings = Array.from(details.querySelectorAll('[data-answer] h3')).map((heading) => heading.textContent);
     expect(headings).toEqual([
       'Read this code first',
+      'Your answer',
       'Model answer',
       'What a strong answer covers',
       'Common mistakes',

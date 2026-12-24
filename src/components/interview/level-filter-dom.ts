@@ -4,6 +4,7 @@
  * over a Document, so tests run them in jsdom; the client controller wires
  * them to events.
  */
+import { MODEL_ANSWER_ATTRIBUTE } from './attempt-marks';
 import {
   ALL_LEVELS,
   LEVEL_ATTRIBUTE,
@@ -52,11 +53,18 @@ function questionRows(doc: Document): HTMLDetailsElement[] {
   return Array.from(doc.querySelectorAll<HTMLDetailsElement>(`details[${QUESTION_LEVEL_ATTRIBUTE}]`));
 }
 
-/** Opens every question the filter shows; returns how many are open. */
+/** Opens or closes the model answer inside a question. */
+export function setModelAnswerOpen(row: Element, open: boolean): void {
+  const model = row.querySelector<HTMLDetailsElement>(`details[${MODEL_ANSWER_ATTRIBUTE}]`);
+  if (model) model.open = open;
+}
+
+/** Opens every question the filter shows, model answers included; returns how many are open. */
 export function expandAll(doc: Document): number {
   const rows = questionRows(doc).filter((row) => questionMatchesLevel(doc, row));
   rows.forEach((row) => {
     row.open = true;
+    setModelAnswerOpen(row, true);
   });
   return rows.length;
 }
@@ -65,6 +73,7 @@ export function expandAll(doc: Document): number {
 export function collapseAll(doc: Document): void {
   questionRows(doc).forEach((row) => {
     row.open = false;
+    setModelAnswerOpen(row, false);
   });
 }
 

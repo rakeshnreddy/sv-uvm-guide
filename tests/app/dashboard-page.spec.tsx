@@ -4,12 +4,16 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PLACEMENT_ASSESSMENT_VERSION, PLACEMENT_SCORING_VERSION } from '@/components/assessment/placementQuizData';
+import { RESUME_SECTION_ATTRIBUTE } from '@/components/curriculum/resume-recent-script';
 import { continueLessons } from '@/lib/continue-lesson-data';
 import { curriculumData } from '@/lib/curriculum-data';
 import { getLabById } from '@/lib/lab-registry';
+import { recordLessonVisit } from '@/hooks/useCurriculumProgress';
 import { __resetRecordsForTests } from '@/lib/learner-store/record';
 import { __resetStorageForTests } from '@/lib/learner-store/storage';
+import { logLessonVisit } from '@/lib/learner-store/repositories/lessons';
 import { DAY_MS, localDayKey } from '@/lib/learner-store/time';
+import { resolveRoutes } from '@/lib/learning-paths';
 
 // Page modules use the automatic JSX runtime; the test transform expects a global React.
 (globalThis as typeof globalThis & { React?: typeof React }).React = React;
@@ -189,7 +193,12 @@ describe('/dashboard', () => {
     // The server render shows none of the stored data, so hydration always matches.
     expect(html).not.toContain('Nothing recorded in this browser yet');
     // The traces render on the server, every module not started, under a top slot of reserved height.
-    expect(html).toContain(`<div data-testid="dashboard-top" class="flex flex-col ${DASHBOARD_TOP_MIN_HEIGHT_CLASS}">`);
+    expect(html).toContain(`<div data-testid="dashboard-top" class="flex flex-col ${DASHBOARD_TOP_MIN_HEIGHT_CLASS.replaceAll('&', '&amp;')}">`);
+    // The row for "Resume at" is reserved only behind the mark a script sets before first paint, ahead of the slot.
+    expect(DASHBOARD_TOP_MIN_HEIGHT_CLASS).toContain(`[html[${RESUME_SECTION_ATTRIBUTE}]_&]:min-h-`);
+    const script = html.indexOf(`"sec":"${RESUME_SECTION_ATTRIBUTE}"`);
+    expect(script).toBeGreaterThan(-1);
+    expect(script).toBeLessThan(html.indexOf('data-testid="dashboard-top"'));
     expect(html.match(/data-testid="progress-trace"/g)).toHaveLength(curriculumData.length);
     expect(html).not.toContain('data-state="done"');
     expect(html).not.toContain('data-state="opened"');
@@ -235,6 +244,38 @@ describe('/dashboard', () => {
     expect(continuePrimary(false, true)).toBe('next');
     expect(continuePrimary(true, false)).toBe('continue');
     expect(continuePrimary(false, false)).toBeNull();
+  });
+
+  it('keeps the route at its first unopened lesson after a peek at its last one', () => {
+    const lastLesson = resolveRoutes(curriculumData).find((route) => route.id === 'junior')!.sequence.at(-1)!;
+    localStorage.setItem('svuvm.learningRoute', 'junior');
+    recordLessonVisit(lastLesson.moduleId, lastLesson.lessonSlug, NOW);
+    logLessonVisit(lastLesson.href, NOW);
+    render(<DashboardPage />);
+    const continueCard = screen.getByRole('region', { name: 'Continue' });
+    expect(within(continueCard).getByTestId('dashboard-continue')).toHaveAttribute('href', lastLesson.href);
+    expect(within(continueCard).getByRole('link', { name: /^Start with F1A: / })).toHaveAttribute('href', F1A_PATH);
+    expect(continueCard).not.toHaveTextContent('You have opened every lesson on this route');
+  });
+
+  it('starts a followed route where the placement result says while nothing is marked done, an older result included', () => {
+    const route = resolveRoutes(curriculumData).find((candidate) => candidate.id === 'practitioner')!;
+    const start = route.sequence.find((lesson) => lesson.stepIndex === 3)!;
+    seedStore();
+    localStorage.removeItem('curriculumProgress');
+    localStorage.removeItem('sv-uvm-guide:lessons');
+    localStorage.setItem('svuvm.learningRoute', 'practitioner');
+    const { unmount } = render(<DashboardPage />);
+    const startLink = () => within(screen.getByRole('region', { name: 'Continue' })).getByRole('link', { name: /^Start with / });
+    expect(startLink()).toHaveAttribute('href', start.href);
+    unmount();
+
+    const assessments = JSON.parse(localStorage.getItem('sv-uvm-guide:assessments')!);
+    assessments.data.placement[0].assessmentVersion = 'placement-v1';
+    localStorage.setItem('sv-uvm-guide:assessments', JSON.stringify(assessments));
+    __resetRecordsForTests();
+    render(<DashboardPage />);
+    expect(startLink()).toHaveAttribute('href', start.href);
   });
 
   it('shows the real counts from a seeded store and links each area', () => {

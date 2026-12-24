@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Check, ChevronDown, Clock, Eye, MapPin } from 'lucide-react';
 
 import { SignalTag } from '@/components/ui/SignalTag';
-import { labelWithCode, moduleDisplayTitle, type OverviewModule } from '@/lib/curriculum-overview';
+import { formatReadingTime, labelWithCode, moduleDisplayTitle, type OverviewModule } from '@/lib/curriculum-overview';
 import { TRACE_STATE_LABEL, type TraceState } from '@/lib/progress-trace';
 import { tierDataAttribute, tierOfModuleCode } from '@/lib/tier-colors';
 import { cn } from '@/lib/utils';
@@ -110,7 +110,7 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
           <dd className="inline-flex items-center gap-1 text-muted-foreground">
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             {lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}
-            {module.minutes > 0 && <> · about {module.minutes} min</>}
+            {module.minutes > 0 && <> · about {formatReadingTime(module.minutes)} read</>}
           </dd>
         </div>
         {prerequisites.length > 0 && (

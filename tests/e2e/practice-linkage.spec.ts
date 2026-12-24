@@ -147,6 +147,24 @@ test.describe('Practice linkage', () => {
     await expect(page.locator('[data-bank-row="uvm"]')).toContainText('1 of 30 practised');
   });
 
+  test('interview prep: "Reset answer" keeps the keyboard focus, so the same key undoes it', async ({ page }) => {
+    await page.goto('/interview-prep/systemverilog');
+    await page.locator('html[data-shortcuts-ready]').waitFor({ state: 'attached', timeout: 60000 });
+    const first = page.locator('details[data-question-level]').first();
+    await first.locator('> summary').click();
+    const answer = first.locator('textarea');
+    await answer.fill('Mine');
+    await expect(first.locator('[data-attempt-status]')).toContainText('Saved');
+    const reset = first.locator('[data-attempt-reset]');
+    await reset.focus();
+    await page.keyboard.press('Enter');
+    await expect(reset).toHaveText('Undo reset');
+    await expect(reset).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(answer).toHaveValue('Mine');
+    await expect(reset).toBeFocused();
+  });
+
   test('the hub and interview prep fit a 390 px phone without horizontal scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const route of ['/practice', '/interview-prep', '/interview-prep/systemverilog']) {

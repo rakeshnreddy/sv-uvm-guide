@@ -1827,7 +1827,7 @@ Try each one before you open the options.
       { text: "A null-handle crash inside start(), because start(null) is illegal", correct: false, feedback: "start(null) is legal (virtual sequences use it). The sequence's body() runs until it tries to send an item." },
       { text: "It runs on the virtual sequencer instead, because UVM falls back to the caller's sequencer", correct: false, feedback: "That fallback needs a parent sequence (start(handle, this)); with no parent there is nothing to fall back to." }
     ],
-    explanation: "A passive agent has no sequencer, so its handle in v_sqr is null. Without a parent, uvm-core reports UVM_FATAL [SEQ] at the first start_item(). The second option is the misconception that a passive agent's sequencer can run sequences."
+    explanation: "A passive agent has no sequencer, so its handle in v_sqr is null. Without a parent, uvm-core reports UVM_FATAL [SEQ] at the first start_item(). The answer that runs irq_wait_seq on irq_agt's sequencer is the misconception that a passive agent has a sequencer to run sequences on."
   },
   {
     question: "Same passive irq_agt, but now soc_vseq runs on v_sqr and calls irq_wait_seq.start(p_sequencer.irq_sqr, this). irq_wait_seq does not declare p_sequencer. What happens in uvm-core 2020.3.1?",
@@ -1926,7 +1926,7 @@ Try each one before you open the options.
       { text: "penable rises only after a setup cycle", correct: true, feedback: "Right: it is an APB protocol rule that needs only the APB signals, so it ships with the APB agent (as an assertion in its interface) and checks every bench that reuses it." },
       { text: "None: all checks belong in one shared scoreboard so that failures are reported in one place", correct: false, feedback: "A protocol check placed in a system scoreboard is lost when the agent is reused elsewhere. Put each check at the lowest level that has the information it needs." }
     ],
-    explanation: "Per-agent checks cover one interface's protocol and travel with the agent; a shared scoreboard is for rules that need several interfaces. The last distractor is the common habit of putting every check in one big scoreboard."
+    explanation: "Per-agent checks cover one interface's protocol and travel with the agent; a shared scoreboard is for rules that need several interfaces. Putting every check in one shared scoreboard is a common habit, but it loses the protocol checks when the agent is reused elsewhere."
   },
   {
     question: "In one test, the APB monitor reports a MODE write and the data monitor reports an input item at the same clock edge. Which mode does the scoreboard apply to that item?",

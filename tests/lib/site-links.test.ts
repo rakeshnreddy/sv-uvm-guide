@@ -249,6 +249,7 @@ describe('every href resolves', () => {
     const hub = fs.readFileSync(path.resolve(__dirname, '../../src/components/practice/PracticeHub.tsx'), 'utf8');
     const titles: Record<keyof typeof PRACTICE_SECTION_ID, string> = {
       labs: 'Labs',
+      katas: 'Katas',
       exercises: 'Exercises',
       interactiveModels: 'Interactive models',
       diagrams: 'Diagrams',
@@ -259,13 +260,14 @@ describe('every href resolves', () => {
     // The hub renders each section heading with id={section.id} from practiceSectionLink, which reads
     // PRACTICE_SECTION_ID; the ids are also the shared heading slugs of the section titles.
     expect(hub).toContain("practiceSectionLink('labs')");
+    expect(hub).toContain("practiceSectionLink('katas')");
     expect(hub).toContain("practiceSectionLink('interviewPrep')");
     expect(hub).toContain('practiceSectionLink(section.section)');
     for (const [key, title] of Object.entries(titles) as [keyof typeof PRACTICE_SECTION_ID, string][]) {
       expect(PRACTICE_SECTION_ID[key]).toBe(headingSlug(title));
       expect(PRACTICE_SECTION_HREF[key]).toBe(`/practice#${headingSlug(title)}`);
       expect(practiceSectionLink(key)).toEqual({ section: key, id: PRACTICE_SECTION_ID[key], label: title, href: PRACTICE_SECTION_HREF[key] });
-      if (key !== 'labs' && key !== 'interviewPrep') expect(hub).toContain(`section: '${key}'`);
+      if (!['labs', 'katas', 'interviewPrep'].includes(key)) expect(hub).toContain(`section: '${key}'`);
     }
     // Sections with no items are not rendered: each page section exported here has items today.
     const kinds = new Set(getPracticePages().map((page) => page.kind));

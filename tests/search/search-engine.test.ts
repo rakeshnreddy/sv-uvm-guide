@@ -121,11 +121,23 @@ describe('generated search index', () => {
     }
   });
 
-  it('holds no lesson body text', () => {
+  // `terms` (identifiers) and `topics` (key terms) joined in index version 4, so that search finds
+  // get_next_item or timescale; sentences of a lesson still stay out.
+  it('holds no lesson body text beyond identifiers and key terms', () => {
     const fieldsPerLesson = new Set(
       data.tiers.flatMap((tier) => tier.modules.flatMap((mod) => mod.lessons.flatMap((lesson) => Object.keys(lesson)))),
     );
-    expect([...fieldsPerLesson].sort()).toEqual(['description', 'headings', 'slug', 'title']);
+    expect([...fieldsPerLesson].sort()).toEqual(['description', 'headings', 'slug', 'terms', 'title', 'topics']);
+    for (const tier of data.tiers) {
+      for (const mod of tier.modules) {
+        for (const lesson of mod.lessons) {
+          for (const entry of lesson.terms?.split(' ') ?? []) {
+            expect(entry, `${mod.id}/${lesson.slug}`).toMatch(/^[a-z0-9_$]+:\d+[abc](,\d+[abc])?$/);
+            for (const place of entry.split(':')[1].split(',')) expect(Number.parseInt(place, 10)).toBeLessThan(lesson.headings.length);
+          }
+        }
+      }
+    }
   });
 });
 

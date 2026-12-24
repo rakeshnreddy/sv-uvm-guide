@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { writeOutcomeMessage, type WriteOutcome } from '@/lib/learner-store/record';
@@ -8,6 +8,7 @@ import { recordActivity } from '@/lib/learner-store/repositories/activity';
 import { quizIdFromQuestions, recordQuizResult } from '@/lib/learner-store/repositories/assessments';
 import { canonicalLessonPath } from '@/lib/learner-store/repositories/lessons';
 import { Button } from './Button';
+import { shuffleOptionOrder, type OptionOrder } from './quiz-option-order';
 
 // This is the structure of the data coming from the MDX file
 interface MdxQuestion {
@@ -144,6 +145,20 @@ const Quiz: React.FC<QuizProps> = ({ questions }) => {
   const lessonPath = canonicalLessonPath(usePathname());
   const quizId = useMemo(() => quizIdFromQuestions(parsedQuestions.map((q) => q.question)), [parsedQuestions]);
 
+  // The options are drawn in a random order, so the right answer has no usual place. The server and
+  // the first client render use the authored order (they must match); the effect shuffles after mount.
+  // It depends on the texts, not on the `questions` array, because a parent render that passes an equal
+  // new array must not move the options under a learner who is part way through.
+  const optionsKey = useMemo(
+    () => JSON.stringify(parsedQuestions.map((q) => [q.question, q.options])),
+    [parsedQuestions],
+  );
+  const [optionOrders, setOptionOrders] = useState<OptionOrder[]>([]);
+  useEffect(() => {
+    const questionTexts = JSON.parse(optionsKey) as [string, string[]][];
+    setOptionOrders(questionTexts.map(([, options]) => shuffleOptionOrder(options.length)));
+  }, [optionsKey]);
+
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
@@ -179,6 +194,7 @@ const Quiz: React.FC<QuizProps> = ({ questions }) => {
     setShowExplanation(false);
     setScore(0);
     setSaveOutcome(null);
+    setOptionOrders(parsedQuestions.map((q, index) => shuffleOptionOrder(q.options.length, optionOrders[index])));
     setCurrentQuestionIndex(0);
   };
 
@@ -212,6 +228,8 @@ const Quiz: React.FC<QuizProps> = ({ questions }) => {
   }
 
   const { question, options, explanation, correctAnswer, feedback, objective } = parsedQuestions[currentQuestionIndex];
+  const order = optionOrders[currentQuestionIndex];
+  const orderedOptions = order?.length === options.length ? order.map((index) => options[index]) : options;
   const selectedFeedback = selectedAnswer ? feedback?.[selectedAnswer] : undefined;
 
   return (
@@ -231,7 +249,7 @@ const Quiz: React.FC<QuizProps> = ({ questions }) => {
       </div>
       <h3 className="mb-4 text-h3 text-foreground">{question}</h3>
       <div className="space-y-2">
-        {options.map((option) => (
+        {orderedOptions.map((option) => (
           <Button
             key={option}
             onClick={() => handleAnswerSelection(option)}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 import { CodedLabel, withoutCode } from '@/components/curriculum/CodedLabel';
+import { ResumeSectionLink } from '@/components/curriculum/ResumeSectionLink';
 import { focusRing, inlineLink, primaryAction, secondaryAction, tagInLink, textLink } from '@/components/curriculum/overview-ui';
 import { InterviewPractisedTile } from '@/components/learner/InterviewPractisedTile';
 import { LearnerPageHeader } from '@/components/learner/LearnerSectionNav';
@@ -19,6 +20,7 @@ import {
   continueLabel,
   continueLesson,
   lastOpenedAt,
+  resumeSection,
   type ContinueLessonEntry,
   type ContinuePosition,
 } from '@/lib/continue-lesson';
@@ -60,6 +62,7 @@ import { notebookEntries, type NotebookEntry } from '@/lib/learner-store/reposit
 import type { ResolvedLesson } from '@/lib/learning-paths';
 import {
   nextOnRoute,
+  placementStartIndex,
   readSelectedRoute,
   routeAnchor,
   subscribeSelectedRoute,
@@ -127,9 +130,17 @@ export const DASHBOARD_BODY_MIN_HEIGHT_CLASS =
  * empty state or the account notice, all read after hydration. The progress
  * traces below it render on the server, so the slot keeps the height of its
  * usual contents from the first paint and the traces do not move when the
- * browser's records arrive. Measured at 390, 700, 1024 and 1440 px.
+ * browser's records arrive. Measured at 360, 390, 640, 700, 768, 1024 and 1440 px.
+ * The 2.75rem "Resume at <section>" row is added only when the resume-recent
+ * script (page.tsx) found a saved section of the lesson to continue and marked
+ * <html> before first paint (RESUME_SECTION_ATTRIBUTE). Literal, so Tailwind
+ * sees it.
  */
-export const DASHBOARD_TOP_MIN_HEIGHT_CLASS = 'min-h-[30rem] sm:min-h-[25.5rem] md:min-h-[18rem]';
+export const DASHBOARD_TOP_MIN_HEIGHT_CLASS = [
+  'min-h-[33.5rem] sm:min-h-[31.5rem] md:min-h-[23.5rem] lg:min-h-[18.75rem]',
+  '[html[data-resume-section]_&]:min-h-[36.25rem] sm:[html[data-resume-section]_&]:min-h-[34.25rem]',
+  'md:[html[data-resume-section]_&]:min-h-[26.25rem] lg:[html[data-resume-section]_&]:min-h-[21.5rem]',
+].join(' ');
 
 /*
  * Colour and glass (DESIGN.md section 11): "Continue", at the top of the page
@@ -245,17 +256,23 @@ function ContinueBlock({
   lastAt,
   route,
   progress,
+  lessonLog,
+  placement,
 }: {
   position: ContinuePosition<ContinueLessonEntry> | null;
   /** When this browser last opened position.lastOpened, epoch ms. */
   lastAt: number | null;
   route: DashboardRoute | null;
   progress: Parameters<typeof nextOnRoute>[1];
+  lessonLog: Parameters<typeof nextOnRoute>[2];
+  /** The newest placement result saved in this browser. */
+  placement: PlacementAttempt | null;
 }) {
-  const routePosition = route ? nextOnRoute(route.sequence, progress) : null;
+  const routePosition = route ? nextOnRoute(route.sequence, progress, lessonLog, placementStartIndex(route, placement)) : null;
   const next = route && routePosition && routePosition.status !== 'complete' ? route.sequence[routePosition.index] : undefined;
   // The route's next lesson is the lesson to continue: one link, on the left.
   const nextIsContinue = Boolean(position && next && next.href === position.lesson.href);
+  const section = position ? resumeSection(lessonLog, progress, position.lesson.href) : null;
   const primary = continuePrimary(Boolean(position), Boolean(next) && !nextIsContinue);
 
   return (
@@ -281,6 +298,7 @@ function ContinueBlock({
               </span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
+            {section && <ResumeSectionLink lessonHref={position.lesson.href} section={section} />}
             {lastAt !== null && (
               <p className="mt-2 text-label text-muted-foreground">
                 {position.reason === 'next-after-done' ? `${position.lastOpened.code} opened` : 'Opened'} {formatDate(lastAt)}
@@ -902,7 +920,7 @@ export default function DashboardPageClient({
     );
     top = (
       <>
-        <ContinueBlock position={position} lastAt={lastAt} route={route} progress={progress} />
+        <ContinueBlock position={position} lastAt={lastAt} route={route} progress={progress} lessonLog={lessonLog} placement={attempt} />
         <ReviewsDue due={countDueCards(flashcards, now)} tracked={trackedCardCount(flashcards)} />
       </>
     );

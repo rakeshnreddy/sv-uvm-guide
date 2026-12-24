@@ -33,10 +33,11 @@ const sections = [
       <ul>
         <li>This site has no accounts yet. You don&apos;t sign up, and we don&apos;t ask for your name, email address or any other personal details.</li>
         <li>
-          Your learning data stays in your browser. Lesson progress, the lessons you opened and the days you studied,
-          flashcard reviews, Teach-it-back notes and other notebook entries, lab code, quiz and placement results,
-          exercise scores and your chosen learning route are kept in this browser&apos;s local storage. They are never
-          sent to the site.
+          Your learning data stays in your browser. Lesson progress, the lessons you opened and the section
+          you stopped at in each, the days you studied, flashcard reviews, Teach-it-back notes and other notebook
+          entries, lab code, quiz and placement results, exercise scores, the interview answers you typed and the
+          questions you marked as practised, and your chosen learning route are kept in this browser&apos;s local
+          storage. They are never sent to the site.
         </li>
         <li>Your theme preference is stored locally in this browser too.</li>
         <li>

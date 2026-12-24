@@ -113,6 +113,17 @@ describe('step previews (the drawings)', () => {
     expect(body.textContent).not.toContain('always @');
   });
 
+  it('draws code in the question as code, never with its backticks', () => {
+    const rehearse = { ...previews.rehearse!, prompt: 'What does `a <= b` do in `always_ff`?' };
+    const body = new DOMParser().parseFromString(
+      renderToStaticMarkup(createElement(StepPreview, { kind: 'rehearse', previews: { ...previews, rehearse } })),
+      'text/html',
+    ).body;
+    expect(body.querySelector('p')?.textContent).toBe('What does a <= b do in always_ff?');
+    expect(Array.from(body.querySelectorAll('p code')).map((code) => code.textContent)).toEqual(['a <= b', 'always_ff']);
+    expect(draw('rehearse').textContent).not.toContain('`');
+  });
+
   it('draws nothing when the data is missing', () => {
     const empty = { ...previews, read: null, build: null, rehearse: null };
     for (const kind of ['read', 'build', 'rehearse'] as const) {

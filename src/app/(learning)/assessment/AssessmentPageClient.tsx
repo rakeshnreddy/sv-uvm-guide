@@ -193,7 +193,14 @@ function PlacementSection({
             </p>
           )}
           {attempt.categories.length > 0 && (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Score by area">
+            <ul
+              className={cn(
+                'grid grid-cols-1 gap-3',
+                // Attempts saved before the AMBA area was added have three areas.
+                attempt.categories.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 xl:grid-cols-4',
+              )}
+              aria-label="Score by area"
+            >
               {attempt.categories.map((category) => {
                 const title = areaTitles[category.id as PlacementAreaId] ?? category.id;
                 return (
@@ -225,8 +232,8 @@ function PlacementSection({
       ) : (
         <div className="mt-3">
           <p className={muted}>
-            You haven&apos;t taken the placement quiz in this browser. Its fourteen questions cover SystemVerilog, UVM
-            and debug and coverage habits; AMBA and the expert topics are not part of it.
+            You haven&apos;t taken the placement quiz in this browser. Its eighteen questions cover SystemVerilog,
+            UVM, debug and coverage habits, and AMBA; the expert topics are not part of it.
           </p>
           <Link href="/quiz/placement" className={cn(textLink, tapTarget, 'mt-1 text-sm')}>
             Find your level
@@ -273,9 +280,12 @@ function RecommendationList({ items, trackName }: { items: readonly Recommendati
 
 function TrackSection({
   track,
+  hasAttempt,
   areaTitles,
 }: {
   track: TrackSummary;
+  /** True when a placement attempt is saved, whether or not it scored this track's area. */
+  hasAttempt: boolean;
   areaTitles: Readonly<Record<PlacementAreaId, string>>;
 }) {
   const headingId = `track-${track.id}-heading`;
@@ -323,16 +333,20 @@ function TrackSection({
           value={
             placement
               ? `${percentText(placement.percent)} correct`
-              : track.id === 'amba' || track.id === 'expert'
+              : track.id === 'expert'
                 ? 'Not tested'
-                : 'Not taken'
+                : hasAttempt
+                  ? 'No score'
+                  : 'Not taken'
           }
           detail={
             placement
               ? [areaTitles[placement.area], placement.note].filter(Boolean).join('. ')
-              : track.id === 'amba' || track.id === 'expert'
+              : track.id === 'expert'
                 ? 'The placement quiz does not cover this track.'
-                : undefined
+                : hasAttempt
+                  ? 'Your saved attempt did not test this area. Retake the placement quiz to score it.'
+                  : undefined
           }
         />
       </dl>
@@ -505,7 +519,7 @@ export default function AssessmentPageClient({
           areaTitles={placementAreaTitles}
         />
         {summary.tracks.map((track) => (
-          <TrackSection key={track.id} track={track} areaTitles={placementAreaTitles} />
+          <TrackSection key={track.id} track={track} hasAttempt={attempt !== null} areaTitles={placementAreaTitles} />
         ))}
         <p className={muted}>
           These numbers come only from this browser. Download a backup in{' '}

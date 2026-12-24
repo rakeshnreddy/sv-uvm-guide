@@ -686,6 +686,36 @@
         "E-INT-1_Integrating_UVM_with_Formal_Verification/index",
         "I-SV-4C_Checkers/index"
       ]
+    },
+    {
+      "id": "sva-review-generated-assertions",
+      "topic": "sva",
+      "level": "mid",
+      "category": "coding",
+      "prompt": "The rule: when a request is accepted (`req && gnt` at a clock edge), `done` must be high at one of the next 1 to 4 edges. Reset `rst_n` is active low. A language model drafted these three assertions, and all of them compile. Find the bug in each, write the correct assertion, and say what evidence you want before it goes into the regression.",
+      "code": "```systemverilog\na1: assert property (@(posedge clk) disable iff (rst_n)\n      req && gnt |-> ##[0:4] done);\n\na2: assert property (@(posedge clk) disable iff (!rst_n)\n      req ##1 gnt);\n\na3: assert property (@(posedge clk) disable iff (!rst_n)\n      done |-> $past(req && gnt));\n```",
+      "rubric": "Strong: a1 is disabled whenever the design is out of reset, and `##[0:4]` also accepts `done` in the accept cycle; a2 has no implication, so it fails in every idle cycle and checks the wrong rule; a3 is over-specified, because it allows only a latency of 1; writes `req && gnt |-> ##[1:4] done` with `disable iff (!rst_n)`; asks for a cover on the antecedent and a mutant that makes it fire. Weak: finds only the syntax-level issues, or accepts the set because the regression is green.",
+      "model_answer": "**a1: silent, twice wrong.** `disable iff (rst_n)` has the polarity reversed. The assertion is disabled whenever `rst_n` is 1, which is all of normal operation, so it can never fail there (§16.12). Also, `##[0:4]` accepts a `done` in the same cycle as the accept, and the rule starts one edge later.\n\n**a2: loud, and the wrong rule.** It is a bare sequence with no implication. A sequence used as a property must match from every clock edge, so every idle cycle is a failure. It also says that `gnt` follows `req` by one cycle, which the rule never said.\n\n**a3: fails on correct designs.** It reads backwards from `done` and demands an accept exactly one edge earlier. The rule allows 1 to 4. A legal latency of 2 fails. It is also a different rule: it says that no `done` comes without a request, not that every request gets a `done`.\n\n**The correct check:**\n\n```systemverilog\na_done: assert property (@(posedge clk) disable iff (!rst_n)\n  req && gnt |-> ##[1:4] done);\n\nc_accept: cover property (@(posedge clk) disable iff (!rst_n) req && gnt);\n```\n\nWith `|->`, the window starts at the accept edge, so `##[1:4]` means the next 1 to 4 edges (§16.12.7).\n\n**Know its limit.** If requests can overlap, one `done` can satisfy two accepts. Then you need a count of outstanding requests, or an ID, in a model beside the assertion.\n\n**The evidence I want:**\n\n1. The intent in one sentence, compared with the specification and not with the RTL.\n\n2. `c_accept` hit. If the antecedent never matches, every attempt succeeds vacuously and nothing was checked (§16.14.8).\n\n3. A mutant. Delay `done` to 5 edges and see `a_done` fail. Then try the legal extremes, 1 and 4, and see it pass.\n\n4. A run through reset, because polarity and history bugs show there.\n\nThe review is the same for a colleague's code. The difference is volume: a model can draft 200 assertions in a minute, and each one still needs this evidence.",
+      "follow_ups": [
+        "Which of the three would leave a regression green, and why is that the dangerous one?",
+        "How would you check the rule when two requests can be outstanding?",
+        "The model was given the RTL instead of the specification. What kind of error do you expect?"
+      ],
+      "common_mistakes": [
+        "Accepting an assertion because it compiles and never fails.",
+        "Missing the reset polarity in a1.",
+        "Comparing the assertion with the RTL instead of with the specification."
+      ],
+      "sources": [
+        "IEEE 1800-2023 §16.12",
+        "IEEE 1800-2023 §16.12.2",
+        "IEEE 1800-2023 §16.12.7",
+        "IEEE 1800-2023 §16.14.8"
+      ],
+      "modules": [
+        "E-AI-1_AI_Driven_Verification/index",
+        "I-SV-4A_SVA_Fundamentals/index"
+      ]
     }
   ]
 }

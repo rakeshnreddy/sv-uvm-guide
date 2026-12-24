@@ -280,6 +280,15 @@ export const PRACTICE_PAGES: readonly PracticePageDefinition[] = [
     lessons: ['F2A_Core_Data_Types/index'],
   },
   {
+    href: '/practice/setup',
+    kind: 'tool',
+    title: 'Set up a simulator',
+    description:
+      'Install Verilator, uvm-core and the Z3 solver on macOS, Linux or Windows (WSL), or use EDA Playground in a browser, then run a first testbench.',
+    outcome: 'Install Verilator, uvm-core and Z3, or use EDA Playground, and run a first testbench.',
+    lessons: ['F2E_First_Self_Checking_Testbench/index', 'F1C_Why_SystemVerilog/index'],
+  },
+  {
     href: '/practice/waveform-studio',
     kind: 'tool',
     title: 'Waveform studio',
@@ -882,6 +891,7 @@ export const PRACTICE_KIND_SECTION: Readonly<Record<PracticeKind, PracticeSectio
  * src/lib/site-links.ts, so they are not repeated here.
  */
 export const SECTION_TITLES_OUTSIDE_NAV: Readonly<Partial<Record<PracticeSection, string>>> = {
+  katas: 'Katas',
   diagrams: 'Diagrams',
   charts: 'Charts',
   tools: 'Tools',

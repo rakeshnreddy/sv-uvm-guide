@@ -1261,7 +1261,7 @@ Answer each one yourself before you open the options' feedback.
       { text: "txn c; c = new t; exp_q.push_back(c);", correct: true, feedback: "Right. The scoreboard stores a copy it owns, so later writes to t cannot reach it (§8.12)." },
       { text: "Bound exp_q to three entries", correct: false, feedback: "The size of the queue is not the problem; what it stores is." }
     ],
-    explanation: "Every entry was an arrow to the same box. Store a copy (a shallow copy is enough while txn holds only values), or have the monitor construct a new object per sample. The first two distractors only move arrows."
+    explanation: "Every entry was an arrow to the same box. Store a copy (a shallow copy is enough while txn holds only values), or have the monitor construct a new object per sample. Assigning c = t, or setting t to null after the push, only moves arrows."
   },
   {
     question: "function automatic void make_txn(txn t); t = new; t.data = 5; endfunction. The caller runs txn h; make_txn(h); $display(h.data); What happens?",

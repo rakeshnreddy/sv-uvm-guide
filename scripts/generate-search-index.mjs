@@ -8,7 +8,10 @@
  * The index is deliberately small and holds no lesson body text:
  * - per tier: its folder and title;
  * - per module: its folder, title and track (core or elective);
- * - per lesson: its slug, title, description and every H2/H3 heading.
+ * - per lesson: its slug, title, description and every H2/H3 heading;
+ * - per lesson, `terms`: the identifiers its sections use (see collectTerms),
+ *   and `topics`: the names of the knowledge hub's key terms it teaches
+ *   (CONCEPT_TERMS in src/lib/concept-terms.ts).
  * Search results link to `/curriculum/<tier>/<module>/<lesson>` and, for
  * headings, `#<anchor>`.
  *
@@ -21,7 +24,8 @@
  * - the interview question banks in content/interview-questions/*.json,
  *   linking to their section of /interview-prep;
  * - the reference pages from REFERENCE_LINKS in src/lib/site-links.ts, with the
- *   description from each page's metadata.
+ *   description from each page's metadata; Resources also carries the names of
+ *   the tools and documents it lists, from src/lib/resources.ts.
  * The TypeScript sources are transpiled on the fly with their runtime imports
  * replaced by small stubs, so the script needs no TypeScript loader.
  *
@@ -35,11 +39,23 @@
  * page gives it. A heading entry is `[text, depth]` when its anchor is
  * `headingSlug(text)`, and `[text, depth, anchor]` otherwise, which keeps the
  * file small: the search code rebuilds the common case with headingSlug.
+ *
+ * Names of tools (TOOL_NAMES in src/components/search/tool-names.ts) are
+ * indexed the same way, so "verilator" finds the lessons that use it.
+ *
+ * `terms` is one string, "get_next_item:3b,12a item_done:3c": each identifier in
+ * lowercase, then the sections that use it most, as the position in `headings`
+ * and a level (a: once or twice, b: often, c: very often). It is a string
+ * because the same data as JSON arrays is about a third larger.
+ *
+ * The browser downloads the whole file on the first search, so its size has a
+ * budget (SEARCH_INDEX_BUDGET); the script fails when the index outgrows it.
  */
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
 import matter from "gray-matter";
 import remarkGfm from "remark-gfm";
 import remarkMdx from "remark-mdx";
@@ -51,7 +67,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const curriculumRoot = path.join(root, "content", "curriculum");
 const outputPath = path.join(root, "src", "generated", "search-index.json");
 const INDEXED_DEPTHS = new Set([2, 3]);
-export const SEARCH_INDEX_VERSION = 3;
+export const SEARCH_INDEX_VERSION = 4;
+/** The most the index may weigh, in bytes: the file, and the file compressed as a server sends it (gzip). */
+export const SEARCH_INDEX_BUDGET = { raw: 340 * 1024, gzip: 100 * 1024 };
 /** Descriptions of the non-lesson items keep their first sentence, cut to at most this many characters. */
 export const ITEM_DESCRIPTION_MAX = 120;
 /** The order kinds are listed in the index. */
@@ -109,6 +127,9 @@ function tsModuleUrl(relativePath, seen = new Set()) {
 export function importTsModule(relativePath) {
   return import(tsModuleUrl(relativePath));
 }
+
+const { EDA_PLAYGROUND_TERM, TOOL_NAMES } = await importTsModule("src/components/search/tool-names.ts");
+const TOOLS = new Set(TOOL_NAMES);
 
 /**
  * The first sentence: up to the first ".", "!" or "?" that is followed by a
@@ -223,6 +244,156 @@ function lessonTitleOf(lessonTitles, ref) {
   return moduleId ? lessonTitles.titles.get(`${moduleId}/${lessonSlug}`) : undefined;
 }
 
+/** Sections kept per identifier and lesson: the ones that use it most. */
+const TERM_SECTIONS_PER_LESSON = 2;
+
+/** An identifier used in more lessons than this is listed only for the lessons that use it more than in passing. */
+const COMMON_TERM_LESSONS = 10;
+
+/**
+ * SystemVerilog words with no underscore or "$" that name a language feature
+ * and are not everyday English, plus "case", for "unique case". Words such as
+ * "class" or "wait" are left out: nearly every section uses them, so they would
+ * point nowhere.
+ */
+const LANGUAGE_WORDS = new Set([
+  "case", "casex", "casez", "covergroup", "coverpoint", "defparam", "foreach", "genvar", "iff", "localparam", "modport", "negedge", "posedge",
+  "randc", "randcase", "randomize", "randsequence", "timeprecision", "timescale", "timeunit", "typedef", "unique", "unique0",
+]);
+
+// The lookbehind skips the digits of a based literal such as 32'hffff_ffff.
+const IDENTIFIER = /(?<![A-Za-z0-9_$'])([`$]?)([A-Za-z_][A-Za-z0-9_$]*)/g;
+
+/**
+ * The identifiers in a piece of lesson text that are worth finding: system
+ * tasks ($cast), compiler directives (`timescale), names with an underscore
+ * (get_next_item), names in capitals (HRESP, a UVM message id), names of tools
+ * (Verilator) and the LANGUAGE_WORDS. In prose (`code` false) a LANGUAGE_WORD is just a word.
+ */
+export function identifiersIn(text, code = true) {
+  const found = [];
+  for (const [, mark, name] of String(text ?? "").matchAll(IDENTIFIER)) {
+    if (mark === "$") found.push({ term: `$${name.toLowerCase()}`, shape: "system" });
+    else if (mark === "`" && code) found.push({ term: name.toLowerCase(), shape: "directive" });
+    else if (TOOLS.has(name.toLowerCase())) found.push({ term: name.toLowerCase(), shape: "tool" });
+    else if (/[A-Za-z0-9]_+[A-Za-z0-9]/.test(name)) found.push({ term: name.toLowerCase(), shape: "name" });
+    else if (/^[A-Z][A-Z0-9]{3,}$/.test(name)) found.push({ term: name.toLowerCase(), shape: "capitals" });
+    else if (code && LANGUAGE_WORDS.has(name)) found.push({ term: name, shape: "word" });
+  }
+  for (const _ of String(text ?? "").matchAll(/\bEDA\s+Playground\b/gi)) found.push({ term: EDA_PLAYGROUND_TERM, shape: "tool" });
+  return found;
+}
+
+/**
+ * Counts the identifiers of a lesson per indexed section. Code blocks, code
+ * spans and prose count; component props (quiz data, figure code) do not.
+ * `indexed` maps a heading's position in the document to its position in the
+ * lesson's `headings`; text above the first indexed heading is skipped.
+ *
+ * @returns {{ uses: Map<string, { shape: string, spanned: boolean, sections: Map<number, number> }>, words: Set<string> }}
+ */
+export function collectTerms(tree, indexed) {
+  const uses = new Map();
+  const words = new Set();
+  let headingCount = -1;
+  let section = -1;
+  const add = (text, where) => {
+    if (where === "prose") for (const [word] of text.matchAll(/\b[a-z]{4,}\b/g)) words.add(word);
+    if (section < 0) return;
+    for (const { term, shape } of identifiersIn(text, where !== "prose")) {
+      const use = uses.get(term) ?? { shape, spanned: false, sections: new Map() };
+      if (where !== "block") use.spanned = true;
+      // A name in a sentence says more about the section than one more line of code.
+      use.sections.set(section, (use.sections.get(section) ?? 0) + (where === "block" ? 1 : 2));
+      uses.set(term, use);
+    }
+  };
+  const walk = (node) => {
+    if (node.type === "heading") {
+      headingCount += 1;
+      section = indexed.get(headingCount) ?? section;
+    }
+    if (node.type === "code") add(node.value, "block");
+    else if (node.type === "inlineCode") add(node.value, "span");
+    else if (node.type === "text") add(node.value, "prose");
+    for (const child of node.children ?? []) walk(child);
+  };
+  walk(tree);
+  return { uses, words };
+}
+
+/** "a" for one or two uses, "b" for up to nine, "c" for more. */
+function termLevel(count) {
+  if (count <= 2) return "a";
+  return count <= 9 ? "b" : "c";
+}
+
+/**
+ * Writes each lesson's `terms` string. Dropped, because nobody searches for
+ * them: a testbench's own names (seen_q, crc_txn), told apart from library
+ * names by being in fewer than three lessons or never named in the text; and
+ * words in capitals that are plain English elsewhere (PASS, ORDER).
+ */
+function writeTerms(collected) {
+  const lessonsUsing = new Map();
+  const lessonsNaming = new Map();
+  const lessonsWithWord = new Map();
+  const count = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
+  for (const { uses, words } of collected) {
+    for (const [term, use] of uses) {
+      count(lessonsUsing, term);
+      if (use.spanned) count(lessonsNaming, term);
+    }
+    for (const word of words) count(lessonsWithWord, word);
+  }
+  const keepName = (term, shape) => {
+    const named = lessonsNaming.get(term) ?? 0;
+    if (shape === "system" || shape === "directive" || shape === "word" || shape === "tool") return true;
+    if (shape === "capitals") return named >= 1 && (lessonsWithWord.get(term) ?? 0) < 3;
+    return term.startsWith("uvm_") ? named >= 1 : named >= 2 && lessonsUsing.get(term) >= 3;
+  };
+  for (const { lesson, uses } of collected) {
+    const entries = [];
+    for (const [term, { shape, sections }] of uses) {
+      if (!keepName(term, shape)) continue;
+      const best = [...sections].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, TERM_SECTIONS_PER_LESSON);
+      if (lessonsUsing.get(term) > COMMON_TERM_LESSONS && termLevel(best[0][1]) === "a") continue;
+      entries.push(`${term}:${best.map(([position, uses]) => `${position}${termLevel(uses)}`).join(",")}`);
+    }
+    if (entries.length > 0) lesson.terms = entries.sort((a, b) => (a < b ? -1 : 1)).join(" ");
+  }
+}
+
+/** Lesson key → the names and aliases of the knowledge hub's key terms it teaches. */
+async function loadLessonTopics() {
+  const { CONCEPT_TERMS } = await importTsModule("src/lib/concept-terms.ts");
+  const topics = new Map();
+  for (const { name, aliases = [], taughtIn } of CONCEPT_TERMS) {
+    for (const key of taughtIn) topics.set(key, [...(topics.get(key) ?? []), name, ...aliases]);
+  }
+  return topics;
+}
+
+/** What a practice page is also searched for, beyond its title, description, outcome and lessons. */
+const PRACTICE_PAGE_KEYWORDS = {
+  "/practice/setup": ["install", "installation", "getting started", "verilator", "eda playground", "uvm-core", "macos", "linux", "wsl", "windows"],
+};
+
+/** The page.tsx that renders a static route, or undefined. */
+function pageFile(route) {
+  return ["(learning)", "(public)"]
+    .map((group) => path.join(root, "src", "app", group, ...route.split("/").filter(Boolean), "page.tsx"))
+    .find((candidate) => fs.existsSync(candidate));
+}
+
+/** What the reference pages are also called, or hold, beyond their label and description. */
+async function referenceKeywords(href) {
+  if (href === "/knowledge-hub") return ["glossary", "key terms", "definitions", "concept map"];
+  if (href !== "/resources") return [];
+  const { RESOURCES } = await importTsModule("src/lib/resources.ts");
+  return RESOURCES.map((resource) => resource.name);
+}
+
 /** One index item; `code` only when there is one. */
 function item(kind, title, description, href, words, code) {
   const entry = { kind, title: title.replace(/\s+/g, " ").trim(), description: oneLine(description), href, keywords: words };
@@ -242,11 +413,7 @@ const PRACTICE_KIND_WORDS = {
 
 /** The `description` in a page's `export const metadata`, read from its source. */
 function pageMetadataDescription(route) {
-  const candidates = [
-    path.join(root, "src", "app", "(learning)", ...route.split("/").filter(Boolean), "page.tsx"),
-    path.join(root, "src", "app", "(public)", ...route.split("/").filter(Boolean), "page.tsx"),
-  ];
-  const file = candidates.find((candidate) => fs.existsSync(candidate));
+  const file = pageFile(route);
   if (!file) throw new Error(`No page.tsx for reference page ${route}`);
   const source = fs.readFileSync(file, "utf8");
   const metadata = source.slice(source.indexOf("export const metadata"));
@@ -281,7 +448,7 @@ export async function buildSearchItems(lessonTitles = { titles: new Map(), modul
     const kind = PRACTICE_KIND_TO_SEARCH_KIND[page.kind];
     if (!kind) throw new Error(`Practice page ${page.href} has kind ${page.kind}, which search does not map`);
     const codes = page.lessons.map(codeOfLessonRef);
-    const base = keywords(PRACTICE_KIND_WORDS[page.kind], codes);
+    const base = keywords(PRACTICE_KIND_WORDS[page.kind], codes, PRACTICE_PAGE_KEYWORDS[page.href] ?? []);
     const topics = topicKeywords({ ...page, lessonTitles: [lessonTitleOf(lessonTitles, page.lessons[0])].filter(Boolean) }, base);
     items.push(item(kind, page.title, page.description, page.href, [...base, ...topics], codes[0]));
   }
@@ -298,7 +465,7 @@ export async function buildSearchItems(lessonTitles = { titles: new Map(), modul
   }
 
   for (const link of siteLinks.REFERENCE_LINKS) {
-    items.push(item("reference", link.label, pageMetadataDescription(link.href), link.href, keywords("reference")));
+    items.push(item("reference", link.label, pageMetadataDescription(link.href), link.href, keywords("reference", await referenceKeywords(link.href))));
   }
 
   return items.sort((a, b) => ITEM_KINDS.indexOf(a.kind) - ITEM_KINDS.indexOf(b.kind));
@@ -380,6 +547,8 @@ export async function buildSearchIndex() {
   const tiers = [];
   /** Lab id → titles of the lessons that place its <LabLink>, in manifest order. */
   const labLinks = new Map();
+  const lessonTopics = await loadLessonTopics();
+  const collected = [];
 
   for (const tier of manifest.tiers) {
     const modules = [];
@@ -400,8 +569,10 @@ export async function buildSearchIndex() {
         if (lessonSlug === "index" || !moduleTitle) moduleTitle = title;
 
         let headings;
+        let tree;
         try {
-          headings = collectHeadings(parser.parse(body));
+          tree = parser.parse(body);
+          headings = collectHeadings(tree);
         } catch (error) {
           warnings.push(`${path.relative(root, file)}: MDX parse failed (${error.reason || error.message}); scanned headings by line`);
           headings = scanHeadings(body);
@@ -409,10 +580,12 @@ export async function buildSearchIndex() {
 
         const slugger = createSlugger();
         const entries = [];
-        for (const heading of headings) {
+        const indexed = new Map();
+        for (const [position, heading] of headings.entries()) {
           const anchor = slugger(heading.text);
           const text = heading.text.replace(/\s+/g, " ").trim();
           if (!INDEXED_DEPTHS.has(heading.depth) || !text) continue;
+          indexed.set(position, entries.length);
           entries.push(anchor === headingSlug(text) ? [text, heading.depth] : [text, heading.depth, anchor]);
         }
 
@@ -422,7 +595,11 @@ export async function buildSearchIndex() {
           labLinks.set(labId, titles);
         }
 
-        lessons.push({ slug: lessonSlug, title, description, headings: entries });
+        const lesson = { slug: lessonSlug, title, description, headings: entries };
+        const topics = lessonTopics.get(`${mod.id}/${lessonSlug}`);
+        if (topics) lesson.topics = [...new Set(topics)];
+        if (tree) collected.push({ lesson, ...collectTerms(tree, indexed) });
+        lessons.push(lesson);
       }
 
       if (skipModule || lessons.length === 0) continue;
@@ -430,6 +607,8 @@ export async function buildSearchIndex() {
     }
     tiers.push({ id: tier.id, title: tier.title, modules });
   }
+
+  writeTerms(collected);
 
   const lessonTitles = { titles: new Map(), moduleIds: new Map(), labLinks };
   for (const tier of tiers) {
@@ -454,6 +633,20 @@ export function serializeSearchIndex(index) {
   });
   const itemLines = (index.items ?? []).map((entry) => JSON.stringify(entry));
   return `{"version":${index.version},"tiers":[\n${tierBlocks.join(",\n")}\n],"items":[\n${itemLines.join(",\n")}\n]}\n`;
+}
+
+/** The index's size in bytes, and what is wrong with it: a message, or null when it is within budget. */
+export function checkIndexSize(serialized, budget = SEARCH_INDEX_BUDGET) {
+  const raw = Buffer.byteLength(serialized);
+  const gzip = gzipSync(serialized, { level: 9 }).length;
+  const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+  const over = raw > budget.raw || gzip > budget.gzip;
+  return {
+    raw,
+    gzip,
+    summary: `${kb(raw)}, ${kb(gzip)} gzipped`,
+    problem: over ? `The search index is ${kb(raw)} (${kb(gzip)} gzipped); its budget is ${kb(budget.raw)} (${kb(budget.gzip)} gzipped).` : null,
+  };
 }
 
 function summarize(index) {
@@ -481,6 +674,11 @@ if (isMain) {
   for (const warning of warnings) console.warn(`warn  ${warning}`);
   const serialized = serializeSearchIndex(index);
   const { lessons, headings, items } = summarize(index);
+  const size = checkIndexSize(serialized);
+  if (size.problem) {
+    console.error(size.problem);
+    process.exit(1);
+  }
 
   if (process.argv.includes("--check")) {
     const current = fs.existsSync(outputPath) ? fs.readFileSync(outputPath, "utf8") : "";
@@ -488,12 +686,12 @@ if (isMain) {
       console.error("src/generated/search-index.json is stale. Run: node scripts/generate-search-index.mjs");
       process.exit(1);
     }
-    console.log(`Search index is up to date (${lessons} lessons, ${headings} headings; ${describeItems(items)}).`);
+    console.log(`Search index is up to date (${lessons} lessons, ${headings} headings; ${describeItems(items)}; ${size.summary}).`);
   } else {
     fs.mkdirSync(path.dirname(outputPath), { recursive: true });
     fs.writeFileSync(outputPath, serialized);
     console.log(
-      `Wrote ${path.relative(root, outputPath)}: ${lessons} lessons, ${headings} headings; ${describeItems(items)}; ${(serialized.length / 1024).toFixed(1)} KB.`,
+      `Wrote ${path.relative(root, outputPath)}: ${lessons} lessons, ${headings} headings; ${describeItems(items)}; ${size.summary}.`,
     );
   }
 }

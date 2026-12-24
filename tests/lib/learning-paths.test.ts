@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { placementTierRecommendations } from '@/components/assessment/placementQuizData';
+import type { LessonLogLike } from '@/lib/continue-lesson';
 import { curriculumData } from '@/lib/curriculum-data';
 import { getAllLabs } from '@/lib/lab-registry';
 import {
@@ -20,9 +21,11 @@ import {
   type ManifestLike,
 } from '@/lib/learning-paths';
 import {
+  PLACEMENT_START_STEPS,
   isRouteId,
   lastVisit,
   nextOnRoute,
+  placementStartIndex,
   recentVisits,
   routeIdFromHash,
   type RouteLessonRef,
@@ -308,6 +311,16 @@ describe('placement plans', () => {
     expect(codes).toEqual(expect.arrayContaining(['I-SV-4B', 'I-UVM-3B', 'I-UVM-4']));
   });
 
+  it('match the starting steps the route position uses, tier by tier', () => {
+    expect(Object.keys(PLACEMENT_START_STEPS).map(Number)).toEqual(placementTierRecommendations.map((t) => t.tier).sort());
+    for (const { tier, route: target } of placementTierRecommendations) {
+      const route = routes.find((r) => r.id === target.routeId)!;
+      const start = route.sequence[placementStartIndex(route, { tier, routeId: target.routeId })];
+      expect(start.href, `tier ${tier}`).toBe(resolvePlacementPlan(target, routes).startHref);
+      expect(start.stepIndex, `tier ${tier}`).toBe(PLACEMENT_START_STEPS[tier]!.stepIndex);
+    }
+  });
+
   it('refuse a skim step that does not come before the start', () => {
     expect(() =>
       resolvePlacementPlan({ tier: 1, routeId: 'junior', startStepId: 'why-verify', skimStepIds: ['language'] }, routes),
@@ -323,23 +336,89 @@ describe('route state helpers', () => {
     { moduleId: 'C', lessonSlug: 'index', stepIndex: 2 },
   ];
 
+  /** A lesson log holding these lessons ("A/two"). */
+  const log = (...opened: string[]): LessonLogLike => ({
+    lessons: Object.fromEntries(
+      opened.map((key) => [`/curriculum/T1_Foundational/${key}`, { firstVisitedAt: 1, lastVisitedAt: 1, visits: 1 }]),
+    ),
+  });
+  const last = (lastVisitedLesson: string, lastVisitedAt = 1) => ({ lastVisitedAt, lastVisitedLesson });
+
   it('start at the first lesson when nothing on the route was opened', () => {
-    expect(nextOnRoute(sequence, {})).toEqual({ status: 'not-started', index: 0 });
-    expect(nextOnRoute(sequence, { Z: { lastVisitedAt: 5, lastVisitedLesson: 'index' } })).toEqual({
-      status: 'not-started',
-      index: 0,
-    });
+    expect(nextOnRoute(sequence, {}, log())).toEqual({ status: 'not-started', index: 0 });
+    expect(nextOnRoute(sequence, { Z: last('index', 5) }, log('Z/index'))).toEqual({ status: 'not-started', index: 0 });
   });
 
-  it('continue after the furthest lesson opened, even after going back to review', () => {
-    expect(nextOnRoute(sequence, { A: { lastVisitedAt: 1, lastVisitedLesson: 'two' } })).toEqual({ status: 'next', index: 2 });
-    expect(
-      nextOnRoute(sequence, {
-        B: { lastVisitedAt: 2, lastVisitedLesson: 'index' },
-        A: { lastVisitedAt: 3, lastVisitedLesson: 'index' },
-      }),
-    ).toEqual({ status: 'next', index: 3 });
-    expect(nextOnRoute(sequence, { C: { lastVisitedAt: 9, lastVisitedLesson: 'index' } })).toEqual({ status: 'complete' });
+  // Until 2026-12-24 opening the last lesson once made the route complete, and opening any later
+  // lesson skipped everything before it. A look ahead is not progress, so the first unopened lesson is next.
+  it('do not move on after a peek ahead', () => {
+    expect(nextOnRoute(sequence, { C: last('index', 9) }, log('C/index'))).toEqual({ status: 'not-started', index: 0 });
+    expect(nextOnRoute(sequence, { A: last('index'), C: last('index', 9) }, log('A/index', 'C/index'))).toEqual({
+      status: 'next',
+      index: 1,
+    });
+    // The same after a lesson marked done: the lesson after it is next, not the end of the route.
+    const done = { A: { ...last('index'), completedLessons: ['index'] }, C: last('index', 9) };
+    expect(nextOnRoute(sequence, done, log('A/index', 'C/index'))).toEqual({ status: 'next', index: 1 });
+  });
+
+  it('do not move back after reviewing an earlier lesson', () => {
+    const progress = { A: last('index', 3), B: last('index', 2) };
+    expect(nextOnRoute(sequence, progress, log('A/index', 'A/two', 'B/index'))).toEqual({ status: 'next', index: 3 });
+    // Nor when the learner marks the reviewed lesson done.
+    const marked = { ...progress, A: { ...last('index', 3), completedLessons: ['index'] } };
+    expect(nextOnRoute(sequence, marked, log('A/index', 'A/two', 'B/index'))).toEqual({ status: 'next', index: 3 });
+  });
+
+  it('continue after the furthest lesson marked done, then offer the lessons left before it', () => {
+    const joinedAtB = { B: { ...last('index'), completedLessons: ['index'] } };
+    expect(nextOnRoute(sequence, joinedAtB, log('B/index'))).toEqual({ status: 'next', index: 3 });
+    const finished = { ...joinedAtB, C: { ...last('index'), completedLessons: ['index'] } };
+    expect(nextOnRoute(sequence, finished, log('B/index', 'C/index'))).toEqual({ status: 'next', index: 0 });
+  });
+
+  it('start at the lesson the placement result names while no lesson is marked done', () => {
+    const start = 2;
+    expect(nextOnRoute(sequence, {}, log(), start)).toEqual({ status: 'not-started', index: 2 });
+    // Opening the starting lesson moves on from it, and a lesson opened before it changes nothing.
+    expect(nextOnRoute(sequence, {}, log('B/index'), start)).toEqual({ status: 'next', index: 3 });
+    expect(nextOnRoute(sequence, {}, log('A/index'), start)).toEqual({ status: 'not-started', index: 2 });
+    // Everything from the start on is opened: the lessons before it are left.
+    expect(nextOnRoute(sequence, {}, log('B/index', 'C/index'), start)).toEqual({ status: 'next', index: 0 });
+    // One lesson marked done, before the start: the furthest lesson done decides, as without a placement.
+    const done = { A: { ...last('index'), completedLessons: ['index'] } };
+    expect(nextOnRoute(sequence, done, log('A/index'), start)).toEqual({ status: 'next', index: 1 });
+  });
+
+  it('take a placement start only from a result for the same route', () => {
+    const practitioner = {
+      id: 'practitioner' as const,
+      sequence: [0, 0, 1, 2, 3, 4, 4, 5].map((stepIndex, i) => ({ moduleId: `M${i}`, lessonSlug: 'index', stepIndex })),
+    };
+    expect(placementStartIndex(practitioner, null)).toBe(0);
+    expect(placementStartIndex(practitioner, { tier: 3, routeId: 'practitioner' })).toBe(4);
+    expect(placementStartIndex({ ...practitioner, id: 'junior' }, { tier: 3, routeId: 'practitioner' })).toBe(0);
+    // A tier that no longer maps to the saved route, or a tier the site does not know.
+    expect(placementStartIndex(practitioner, { tier: 4, routeId: 'practitioner' })).toBe(0);
+    expect(placementStartIndex(practitioner, { tier: 9, routeId: 'practitioner' })).toBe(0);
+  });
+
+  it('are complete only when every lesson is done or opened', () => {
+    const allDone = {
+      A: { completedLessons: ['index', 'two'] },
+      B: { completedLessons: ['index'] },
+      C: { completedLessons: ['index'] },
+    };
+    expect(nextOnRoute(sequence, allDone, log())).toEqual({ status: 'complete' });
+    expect(nextOnRoute(sequence, {}, log('A/index', 'A/two', 'B/index', 'C/index'))).toEqual({ status: 'complete' });
+    expect(nextOnRoute([], {}, log())).toEqual({ status: 'complete' });
+  });
+
+  it('read visits saved before the lesson log: the last lesson of a module counts the ones before it in that module', () => {
+    expect(nextOnRoute(sequence, { A: last('two') }, log())).toEqual({ status: 'next', index: 2 });
+    expect(nextOnRoute(sequence, { A: { lastVisitedAt: 1 } }, log())).toEqual({ status: 'next', index: 1 });
+    // With a log for the module, only the lessons it names count.
+    expect(nextOnRoute(sequence, { A: last('two') }, log('A/two'))).toEqual({ status: 'not-started', index: 0 });
   });
 
   it('order recent visits newest first, one per module', () => {

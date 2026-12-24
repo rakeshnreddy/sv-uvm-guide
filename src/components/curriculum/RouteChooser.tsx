@@ -6,13 +6,16 @@ import { Check, ChevronDown, MapPin } from 'lucide-react';
 
 import { SignalTag } from '@/components/ui/SignalTag';
 import { useHydrated } from '@/lib/learner-store/react';
-import { labelWithCode } from '@/lib/curriculum-overview';
+import type { LessonLogLike } from '@/lib/continue-lesson';
+import { formatReadingTime, labelWithCode, READING_WORDS_PER_MINUTE, type ReadingTime } from '@/lib/curriculum-overview';
 import type { ResolvedMilestone, ResolvedRoute, ResolvedStep } from '@/lib/learning-paths';
 import {
   nextOnRoute,
+  placementStartIndex,
   recentVisits,
   routeAnchor,
   routeIdFromHash,
+  type PlacementLike,
   type ProgressLike,
   type RouteId,
 } from '@/lib/learning-route-state';
@@ -23,11 +26,17 @@ import { chip, focusRing, inlineLink, primaryAction, secondaryAction, tagInLink,
 
 export interface RouteChooserProps {
   routes: ResolvedRoute[];
+  /** Minutes to read the lessons of each route; a route without an entry shows no reading time. */
+  routeReading?: Partial<Record<RouteId, ReadingTime>>;
   milestones: ResolvedMilestone[];
   selectedRoute: RouteId | null;
   onSelectRoute: (id: RouteId | null) => void;
   /** Lesson visits stored in this browser; empty until they have loaded. */
   progress: ProgressLike;
+  /** Every lesson opened in this browser; empty until it has loaded. */
+  lessonLog: LessonLogLike;
+  /** The newest placement result saved in this browser: where its route starts while no lesson is marked done. */
+  placement: PlacementLike | null;
 }
 
 export const ROUTE_STEPS_ID = 'route-steps';
@@ -131,6 +140,7 @@ function ModuleLink({ href, code, title }: { href: string; code: string; title: 
  */
 function RouteStripItem({
   route,
+  reading,
   selected,
   onToggle,
   filled,
@@ -139,6 +149,8 @@ function RouteStripItem({
   prePaint,
 }: {
   route: ResolvedRoute;
+  /** Minutes to read every lesson on the route. */
+  reading?: ReadingTime;
   selected: boolean;
   /** Before hydration: draw the card as followed when the route-followed script names this route. */
   prePaint: boolean;
@@ -178,6 +190,11 @@ function RouteStripItem({
         {lessons} {lessons === 1 ? 'lesson' : 'lessons'} · {route.steps.length} steps
         {route.milestones.length > 0 && <> · builds {milestoneSpan(route.milestones.map((m) => m.id))}</>}
       </p>
+      {reading && reading.full > 0 && (
+        <p className="mt-1 text-xs text-muted-foreground" data-testid="route-reading-time">
+          About {formatReadingTime(reading.full)} to read in full, {formatReadingTime(reading.core)} for the core sections
+        </p>
+      )}
       {opening.length > 0 && (
         <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground" data-testid="route-opening-modules">
           Starts with
@@ -320,8 +337,20 @@ function StepDetails({ step }: { step: ResolvedStep }) {
   );
 }
 
-function RouteSteps({ route, progress, open }: { route: ResolvedRoute; progress: ProgressLike; open: boolean }) {
-  const position = nextOnRoute(route.sequence, progress);
+function RouteSteps({
+  route,
+  progress,
+  lessonLog,
+  placement,
+  open,
+}: {
+  route: ResolvedRoute;
+  progress: ProgressLike;
+  lessonLog: LessonLogLike;
+  placement: PlacementLike | null;
+  open: boolean;
+}) {
+  const position = nextOnRoute(route.sequence, progress, lessonLog, placementStartIndex(route, placement));
   const nextLesson = position.status === 'complete' ? undefined : route.sequence[position.index];
   const currentStep = nextLesson?.stepIndex;
 
@@ -339,7 +368,7 @@ function RouteSteps({ route, progress, open }: { route: ResolvedRoute; progress:
       <p className="mt-1 max-w-3xl text-sm text-foreground">{route.layers}</p>
       {route.assumesSummary && <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{route.assumesSummary}</p>}
       {position.status === 'complete' && (
-        <p className="mt-2 text-sm text-foreground">You have opened the last lesson on this route.</p>
+        <p className="mt-2 text-sm text-foreground">You have opened every lesson on this route.</p>
       )}
 
       {/* Hairline-divided rows, not boxes: no cards inside the section. */}
@@ -527,7 +556,16 @@ export function MilestoneLadder({ milestones, routes }: { milestones: ResolvedMi
  * its steps, with the learner's position, open on request under the strip.
  * "/curriculum#route-<id>" follows that route with its steps open.
  */
-export function RouteChooser({ routes, milestones, selectedRoute, onSelectRoute, progress }: RouteChooserProps) {
+export function RouteChooser({
+  routes,
+  routeReading,
+  milestones,
+  selectedRoute,
+  onSelectRoute,
+  progress,
+  lessonLog,
+  placement,
+}: RouteChooserProps) {
   const [stepsOpen, setStepsOpen] = useState(false);
   // False in the server render and the hydrating render, when the followed route is not yet known to React;
   // it turns true in the same render that reads the stored route, so the stand-ins and the real card swap at once.
@@ -576,12 +614,19 @@ export function RouteChooser({ routes, milestones, selectedRoute, onSelectRoute,
         Three ordered paths through the same lessons. Follow one to see its steps and your next lesson; every module
         stays one click away below.
       </p>
+      {routeReading && (
+        <p className="mt-1 max-w-[40em] text-ui text-muted-foreground" data-testid="reading-time-note">
+          Reading times count the text of the lessons at {READING_WORDS_PER_MINUTE} words a minute. Code, figures,
+          quizzes and labs take extra time. The core sections are Quick Take and Build Your Mental Model.
+        </p>
+      )}
       {/* One compact strip, the landing page's pattern: one quiet-glass panel split by hairlines. */}
       <ul className="glass-quiet mt-5 grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl text-card-foreground md:grid-cols-3 md:divide-x md:divide-y-0">
         {routes.map((route) => (
           <li key={route.id} className="min-w-0">
             <RouteStripItem
               route={route}
+              reading={routeReading?.[route.id]}
               selected={route.id === selectedRoute}
               onToggle={() => {
                 setStepsOpen(false);
@@ -595,7 +640,7 @@ export function RouteChooser({ routes, milestones, selectedRoute, onSelectRoute,
           </li>
         ))}
       </ul>
-      {selected && <RouteSteps route={selected} progress={progress} open={stepsOpen} />}
+      {selected && <RouteSteps route={selected} progress={progress} lessonLog={lessonLog} placement={placement} open={stepsOpen} />}
       <MilestoneLadder milestones={milestones} routes={routes} />
     </section>
   );

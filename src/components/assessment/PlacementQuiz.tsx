@@ -301,11 +301,11 @@ export const PlacementQuiz: React.FC<PlacementQuizProps> = ({ plans }) => {
     return (
       <section aria-labelledby="placement-start-heading" className={panel}>
         <h2 id="placement-start-heading" className="text-h2 text-foreground">
-          Fourteen questions, about ten minutes
+          Eighteen questions, about fifteen minutes
         </h2>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          The questions span SystemVerilog foundations, UVM methodology and debug habits. Each answer shows why it is
-          right or wrong. Harder questions weigh more, and the result names the lesson to start at. Your result is
+          The questions span SystemVerilog foundations, UVM methodology, debug habits and the AMBA protocols. Each answer
+          shows why it is right or wrong. Harder questions weigh more, and the result names the lesson to start at. Your result is
           saved in this browser and shows on your{" "}
           <Link href="/dashboard" className={cn(textLink, "underline")}>
             dashboard
@@ -334,7 +334,14 @@ export const PlacementQuiz: React.FC<PlacementQuizProps> = ({ plans }) => {
                 )}
               </div>
             ) : (
-              <p className="text-foreground">The quiz changed since your last attempt. Retake it.</p>
+              <>
+                <p className="text-foreground">
+                  From an earlier version of the quiz: Tier {lastAttempt.tier} on the{" "}
+                  {routeNameFor(plans, lastAttempt.routeId)} route, {formatPercent(lastAttempt.percent)} ·{" "}
+                  {dateFormat.format(lastAttempt.completedAt)}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">The quiz changed since your last attempt. Retake it.</p>
+              </>
             )}
           </div>
         )}
@@ -441,7 +448,7 @@ export const PlacementQuiz: React.FC<PlacementQuizProps> = ({ plans }) => {
           <h2 id="placement-areas-heading" className="text-h3 text-foreground">
             Your score by area
           </h2>
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
             {categories.map((category) => {
               const needsReview = category.percent < 0.75;
               return (

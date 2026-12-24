@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { AttemptController } from '@/components/interview/AttemptController';
 import { BankTabs, bankCounts, bankSummaryLine } from '@/components/interview/BankNav';
 import { codeTokenCss } from '@/components/interview/code-highlight-html';
 import { InterviewPageController } from '@/components/interview/InterviewPageController';
@@ -121,6 +122,7 @@ export default function InterviewBankPage({ params }: { params: { bank: string }
       ) : null}
 
       <PractisedController scope={bank.slug} />
+      <AttemptController />
       <InterviewPageController counts={counts} labels={labels} />
     </PageShell>
   );

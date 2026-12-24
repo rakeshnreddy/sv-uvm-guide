@@ -32,7 +32,7 @@ import type { CurriculumProgressData, LessonLogData } from '@/lib/learner-store/
 export type TrackId = 'systemverilog' | 'uvm' | 'assertions-coverage' | 'amba' | 'expert';
 
 /** The placement quiz's areas, as PlacementQuiz stores them in PlacementAttempt.categories. */
-export type PlacementAreaId = 'foundations' | 'methodology' | 'debug';
+export type PlacementAreaId = 'foundations' | 'methodology' | 'debug' | 'amba';
 
 export interface TrackDefinition {
   id: TrackId;
@@ -69,7 +69,8 @@ export const TRACKS: readonly TrackDefinition[] = Object.freeze([
     id: 'amba',
     name: 'AMBA',
     scope: 'The Tier 3 protocol modules: APB, AHB, AXI and the AMBA family modules.',
-    placementArea: null,
+    placementArea: 'amba',
+    placementNote: 'That area has one question on APB, one on AHB and two on AXI.',
   },
   {
     id: 'expert',

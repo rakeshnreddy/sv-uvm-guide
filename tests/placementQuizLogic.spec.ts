@@ -99,26 +99,55 @@ describe('placementQuestions', () => {
     expect(placementCategoryFocus[category].resources.map((resource) => resource.href)).toContain(reviewHref);
   });
 
-  it('has fourteen questions: six on foundations and four each on methodology and debug, as the pages say', () => {
+  it('has eighteen questions: six on foundations and four each on methodology, debug and AMBA, as the pages say', () => {
     const perArea = (category: PlacementCategory) =>
       placementQuestions.filter((question) => question.category === category).length;
-    expect(placementQuestions).toHaveLength(14);
-    expect({ foundations: perArea('foundations'), methodology: perArea('methodology'), debug: perArea('debug') }).toEqual({
+    expect(placementQuestions).toHaveLength(18);
+    expect({
+      foundations: perArea('foundations'),
+      methodology: perArea('methodology'),
+      debug: perArea('debug'),
+      amba: perArea('amba'),
+    }).toEqual({
       foundations: 6,
       methodology: 4,
       debug: 4,
+      amba: 4,
     });
     // These pages state the count in words; change them with the question set.
     for (const file of [
       'src/components/assessment/PlacementQuiz.tsx',
       'src/app/(learning)/quiz/placement/page.tsx',
-      'src/app/(learning)/learning-strategies/page.tsx',
       'src/app/(learning)/assessment/AssessmentPageClient.tsx',
+      'src/app/(learning)/learning-strategies/page.tsx',
     ]) {
       const source = fs.readFileSync(path.join(process.cwd(), file), 'utf8');
-      expect(source, file).toMatch(/fourteen questions/i);
-      expect(source, file).not.toMatch(/\bten questions/i);
+      expect(source, file).toMatch(/eighteen questions/i);
+      expect(source, file).not.toMatch(/\b(?:ten|fourteen) questions/i);
     }
+  });
+});
+
+describe('the position of the right answer', () => {
+  const positions = placementQuestions.map((question) => question.options.findIndex((option) => option.isCorrect));
+  const allPositions = [0, 1, 2, 3];
+
+  it('holds no more than 40% of the answers at any one position', () => {
+    for (const position of allPositions) {
+      const share = positions.filter((candidate) => candidate === position).length / positions.length;
+      expect(share, `option ${position + 1}`).toBeGreaterThan(0);
+      expect(share, `option ${position + 1}`).toBeLessThanOrEqual(0.4);
+    }
+  });
+
+  it.each(allPositions)('never reaches Tier 3 when every answer is the option at index %i', (position) => {
+    const answers = placementQuestions.map((question) => ({
+      questionId: question.id,
+      optionId: question.options[position].id,
+    }));
+    const result = calculatePlacementResults(placementQuestions, answers);
+    expect(result.isComplete).toBe(true);
+    expect(result.recommendedTier.tier).toBeLessThan(3);
   });
 });
 
@@ -185,11 +214,45 @@ describe('calculatePlacementResults', () => {
     { area: 'foundations', missed: ['foundations-race', 'foundations-clocking'] },
     { area: 'methodology', missed: ['methodology-virtual-sequence', 'methodology-passive'] },
     { area: 'debug', missed: ['debug-assertion-vacuity', 'debug-waveform'] },
+    { area: 'amba', missed: ['amba-apb-wait', 'amba-ahb-pipeline'] },
   ] as const)('drops to Tier 3 when $area misses two questions, a new one among them', ({ area, missed }) => {
     const result = calculatePlacementResults(placementQuestions, answersMissing(...missed));
 
     expect(result.categoryScores[area].correct / result.categoryScores[area].total).toBeLessThan(0.75);
     expect(result.recommendedTier.tier).toBe(3);
+  });
+
+  const ambaIds = placementQuestions.filter((question) => question.category === 'amba').map((question) => question.id);
+
+  it('scores the AMBA area on its own, and still gives Tier 4 with one AMBA miss', () => {
+    const result = calculatePlacementResults(placementQuestions, answersMissing('amba-axi-ordering'));
+    expect(result.categoryScores.amba).toEqual({ correct: 3, total: 4 });
+    expect(result.categoryScores.foundations).toEqual({ correct: 6, total: 6 });
+    expect(result.recommendedTier.tier).toBe(4);
+  });
+
+  it('gives Tier 3, where AMBA is taught, to a learner who misses only the AMBA questions', () => {
+    const result = calculatePlacementResults(placementQuestions, answersMissing(...ambaIds));
+    expect(result.categoryScores.amba.correct).toBe(0);
+    expect(result.recommendedTier.tier).toBe(3);
+  });
+
+  it.each([
+    { name: 'half of each other area', missed: ['foundations-race', 'foundations-clocking', 'foundations-constraint', 'methodology-driver', 'methodology-config', 'debug-coverage', 'debug-objections'] },
+    { name: 'a weak methodology area', missed: ['methodology-driver', 'methodology-config', 'methodology-virtual-sequence'] },
+    { name: 'strong other areas', missed: ['foundations-race', 'methodology-driver', 'debug-coverage'] },
+  ])('picks the same tier with or without AMBA knowledge below Tier 4: $name', ({ missed }) => {
+    const withAmba = calculatePlacementResults(placementQuestions, answersMissing(...missed));
+    const withoutAmba = calculatePlacementResults(placementQuestions, answersMissing(...missed, ...ambaIds));
+    expect(withoutAmba.overallPercent).toBeLessThan(withAmba.overallPercent);
+    expect(withoutAmba.recommendedTier.tier).toBe(Math.min(3, withAmba.recommendedTier.tier));
+  });
+
+  it('keeps a learner who knows only AMBA in Tier 1', () => {
+    const others = placementQuestions.filter((question) => question.category !== 'amba').map((question) => question.id);
+    const result = calculatePlacementResults(placementQuestions, answersMissing(...others));
+    expect(result.categoryScores.amba).toEqual({ correct: 4, total: 4 });
+    expect(result.recommendedTier.tier).toBe(1);
   });
 
   it('does not count duplicate, unknown, or malformed responses', () => {

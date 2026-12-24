@@ -25,6 +25,7 @@ simulation and community need PostgreSQL and secrets; they stay off until
 |---|---|
 | `wrangler.jsonc` | Worker name, entry (`.open-next/worker.js`), static assets, `nodejs_compat`, runtime vars `APP_URL` and `NEXTAUTH_URL` |
 | `open-next.config.ts` | Static-assets incremental cache + cache interception (no R2/KV/queue to provision) |
+| `public/_headers` | One-year browser cache for `/_next/static/*` (see *Browser caching of hashed files*) |
 | `package.json` | `cf:build`, `cf:preview`, `cf:deploy`, `cf:upload` scripts; dev dependencies `@opennextjs/cloudflare@1.15.1` and `wrangler` |
 | `package-lock.json` | +364 packages for the two dev dependencies (nothing removed) |
 | `.gitignore` | `.open-next/`, `.wrangler/`, `.dev.vars*` |
@@ -48,6 +49,36 @@ There is no ISR revalidation; **every push redeploys**, which is how content upd
 go live. `src/middleware.ts` still runs in the Worker and sends the 308 for
 non-canonical lesson URLs. Search is client-side (`src/generated/search-index.json`
 chunk), so it needs no server.
+
+### Browser caching of hashed files
+
+Workers static assets answer `Cache-Control: public, max-age=0, must-revalidate` by
+default, so a returning browser asks again for every script, stylesheet and font.
+`public/_headers` sets `public, max-age=31536000, immutable` for `/_next/static/*`
+only. Those file names change with their content, so an old copy is never wrong.
+
+- OpenNext copies `public/` into `.open-next/assets`, the `assets.directory` in
+  `wrangler.jsonc`. Cloudflare reads `_headers` from the root of that folder and does
+  not serve it as a file
+  ([Cloudflare](https://developers.cloudflare.com/workers/static-assets/headers/),
+  [OpenNext](https://opennext.js.org/cloudflare/caching)).
+- The rules apply only to files served without running the Worker. Pages come from
+  the Worker, so their headers do not change. Setting `assets.run_worker_first` could
+  put the Worker in front of these files; `tests/unit/static-asset-headers.spec.ts`
+  fails if it is added.
+- `headers()` in `next.config.mjs` does not reach these files on Cloudflare.
+- Do not add a long cache for other files in `public/`: their names stay the same
+  when their content changes.
+
+Check after a deploy, with `B` set to the site's origin:
+
+```bash
+curl -s $B/ | grep -oE '/_next/static/[^"\\ ]+\.(js|css|woff2)' | sort -u \
+  | awk -F. '!seen[$NF]++' | while read -r f; do
+      echo "$f"; curl -sI "$B$f" | grep -i '^cache-control'
+    done                              # one script, stylesheet and font: max-age=31536000, immutable
+curl -sI $B/ | grep -i '^cache-control'   # the page: no "immutable"
+```
 
 ### Home page cache interception patch
 
@@ -105,7 +136,7 @@ with `rm -rf` between builds, because `rm -rf` does not follow symlinks.
   `force-dynamic`, or it reads the session cookie first), so nothing is prerendered
   through the database. Verified by a clean build with no `DATABASE_URL`.
 - **Lessons and labs are static.** Lessons, `/curriculum`, `/`, `/practice`, the
-  visualizers and all **23** `/practice/lab/<id>` pages are prerendered by
+  visualizers and every available lab's `/practice/lab/<id>` page are prerendered by
   `next build` and served from Worker static assets. The lab page uses
   `generateStaticParams` with `dynamicParams = false` and `dynamic = 'error'`; its
   files and solutions are read at build time and travel as props. Nothing
@@ -142,17 +173,18 @@ with `rm -rf` between builds, because `rm -rf` does not follow symlinks.
   throws `AuthenticationError` before any Prisma call, so they answer **401** (405
   for a GET on POST-only routes). No page calls them while accounts are off; they
   are the backends for when accounts return.
-- **Hidden pages.** `/notifications`, `/community/**`, `/assessment`, `/resources`,
-  `/projects` and `/history` answer 404 and are neither linked nor in the sitemap
-  while their switches are off (see the flags below).
+- **Hidden pages.** `/notifications` and `/community/**` answer 404 and are neither
+  linked nor in the sitemap while their switches are off (see the flags below).
+  `/assessment`, `/resources`, `/projects` and `/history` are public pages and answer
+  200; `/assessment` shows data kept in the browser, so it stays out of the sitemap
+  and `robots.txt` disallows it. (Checked on the live site on 2026-12-24.)
 - **Feature flags:** `community`, `tracking`, `personalization`, `fakeComments`,
   `accountUI`, `aiTutor` and `simulation` default to **off** in
   `src/tools/featureFlags.ts`. They are read only from `NEXT_PUBLIC_FEATURE_FLAG_*`
   build variables, which Next inlines into the server render and the browser alike,
   so the two always agree. Leave every `NEXT_PUBLIC_FEATURE_FLAG_*` variable
-  **unset** on this deploy. `tracking` and `personalization` now only preview draft
-  pages (the assessment center; resources, projects and history) and must stay off
-  in production.
+  **unset** on this deploy. `tracking` and `personalization` gate no page at the
+  moment (`src/lib/site-features.ts`) and stay off in production.
 - **Unknown lesson URLs** (`/curriculum/<no such lesson>`) render a 404 on demand.
   The Worker log then shows `StaticAssetsIncrementalCache: Failed to set to
   read-only cache`, which is expected: the read-only cache refuses to store the 404.
@@ -182,7 +214,7 @@ plans); the gzip figure is informational. The dynamic-route row was measured on
 `/api/auth/session` and the old lab redirect; the no-login build serves neither on
 a normal page view (labs are static and there is no session fetch), so those
 figures now apply only to the `/api/*` routes and on-demand 404s. Re-measure the
-Worker size and static asset count after the next deploy, since the 23 lab pages
+Worker size and static asset count after the next deploy, since the lab pages
 and four learner pages are now prerendered.
 
 **Verdict: the bundle fits the Free plan, but serving needs Workers Paid
@@ -334,7 +366,8 @@ deploying:
    `npm run validate:flashcards` and `node scripts/check-mdx.mjs content/curriculum`.
 2. Check `df -h` (a build needs about 1.5 GB), then
    `ANALYZE=true npm run build && npm run bundle:check && npm run check:prerender`.
-   `check:prerender` expects 23 `/practice/lab/<id>` routes plus `/dashboard`,
+   `check:prerender` expects a `/practice/lab/<id>` route for every available lab
+   (it reads the `lab.json` files) plus `/dashboard`,
    `/dashboard/review`, `/dashboard/notebook` and `/settings`.
 3. `npm run test:e2e:release` (anonymous mode), then `npm run test:e2e:accounts`
    against a disposable database (see *Running the Playwright suites locally* in
@@ -372,7 +405,7 @@ The AI tutor, simulation and community switches are ANDed with accounts in
 the notification feed and the account preferences panel also appear only for a
 **signed-in** learner (`useServerFeature` and `useAccountSession` in
 `src/lib/persistence/target.ts`); signed-out visitors keep the local, anonymous
-UI. Leave `TRACKING` and `PERSONALIZATION` off: they only preview draft pages.
+UI. Leave `TRACKING` and `PERSONALIZATION` off: they gate no page at the moment.
 
 What changes when accounts are on and fully configured:
 

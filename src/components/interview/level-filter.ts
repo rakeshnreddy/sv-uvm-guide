@@ -151,4 +151,4 @@ export function levelRadioSyncScript(levels: readonly string[]): string {
 }
 
 /** Hides the script-only controls when scripts are off (inside a noscript element). */
-export const NOSCRIPT_CSS = `[${REQUIRES_SCRIPT_ATTRIBUTE}]{display:none!important}`;
+export const NOSCRIPT_CSS = `[${REQUIRES_SCRIPT_ATTRIBUTE}],[data-rubric-point]{display:none!important}`;

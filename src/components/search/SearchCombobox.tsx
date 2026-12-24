@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, {
   useCallback,
+  useDeferredValue,
   useEffect,
   useId,
   useMemo,
@@ -28,8 +29,9 @@ import {
   resultContext,
   resultKindLabel,
   resultTitle,
-  searchCurriculum,
+  searchWithFallback,
   type SearchDocument,
+  type SearchOutcome,
   type SearchResult,
 } from "./search-engine";
 
@@ -70,12 +72,23 @@ export const SHORTCUT_FIELD_PADDING = "pr-3 sm:pr-16 lg:pr-3 xl:pr-16";
 /** What the index covers, for the empty and no-result states. */
 export const SEARCH_SCOPE = "lessons and their sections, labs, exercises, interactive models, tools, interview questions and reference pages";
 
+const NO_OUTCOME: SearchOutcome = { results: [], match: "all" };
+
+/** Says so when the results are not for the query as typed; empty when they are, or when there are none. */
+export function searchNote(query: string, outcome: SearchOutcome): string {
+  if (outcome.results.length === 0) return "";
+  if (outcome.match === "instead") return `Nothing matches “${query}”. Showing results for “${outcome.shownFor}”.`;
+  if (outcome.match === "some") return `Nothing matches every word of “${query}”. Showing the closest matches.`;
+  return "";
+}
+
 /** The status line under the field for a query of at least MIN_QUERY_LENGTH characters. */
-export function searchStatus(query: string, loadState: LoadState, resultCount: number | null): string {
+export function searchStatus(query: string, loadState: LoadState, resultCount: number | null, note = ""): string {
   if (loadState === "error") return "Search is unavailable right now.";
   if (resultCount === null) return "Loading the search index…";
   if (resultCount === 0) return `Nothing matches “${query}”. Search covers ${SEARCH_SCOPE}.`;
-  return `${resultCount} ${resultCount === 1 ? "result" : "results"}.`;
+  const count = `${resultCount} ${resultCount === 1 ? "result" : "results"}.`;
+  return note ? `${note} ${count}` : count;
 }
 
 function isModifiedClick(event: MouseEvent): boolean {
@@ -137,11 +150,16 @@ export default function SearchCombobox({
   }, [loadOnMount, ensureLoaded]);
 
   const trimmed = query.trim();
-  const queryReady = trimmed.length >= MIN_QUERY_LENGTH;
-  const results = useMemo<SearchResult[]>(
-    () => (docs && queryReady ? searchCurriculum(docs, trimmed) : []),
-    [docs, queryReady, trimmed],
+  // A search can take tens of milliseconds, so it runs after the typed letter is on screen, and only for the
+  // latest text. Until it is done, the list and its messages stay those of `searched`, the text before.
+  const searched = useDeferredValue(trimmed);
+  const queryReady = trimmed.length >= MIN_QUERY_LENGTH && searched.length >= MIN_QUERY_LENGTH;
+  const outcome = useMemo<SearchOutcome>(
+    () => (docs && searched.length >= MIN_QUERY_LENGTH ? searchWithFallback(docs, searched) : NO_OUTCOME),
+    [docs, searched],
   );
+  const results = outcome.results;
+  const note = searchNote(searched, outcome);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -189,7 +207,12 @@ export default function SearchCombobox({
         return;
       }
       case "Enter":
-        if (activeResult) {
+        if (searched !== trimmed) {
+          // The list is still the one for the text before: open the first result for what the field says now.
+          event.preventDefault();
+          const first = docs && searchWithFallback(docs, trimmed).results[0];
+          if (first) choose(first);
+        } else if (activeResult) {
           event.preventDefault();
           choose(activeResult);
         }
@@ -220,7 +243,7 @@ export default function SearchCombobox({
     focusAfterNavigation(result.doc.href);
   };
 
-  const status = queryReady ? searchStatus(trimmed, loadState, docs ? results.length : null) : "";
+  const status = queryReady ? searchStatus(searched, loadState, docs ? results.length : null, note) : "";
   const shortcut = commandTarget ? (apple ? "⌘K" : "Ctrl K") : null;
 
   return (
@@ -313,6 +336,11 @@ export default function SearchCombobox({
                 {status}
               </p>
             )
+          )}
+          {listVisible && note && (
+            <p aria-hidden="true" data-search-note="" className="break-words px-4 pb-1 pt-3 text-sm text-muted-foreground">
+              {note}
+            </p>
           )}
           <ul
             id={listboxId}

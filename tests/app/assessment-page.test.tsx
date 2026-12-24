@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PLACEMENT_ASSESSMENT_VERSION, PLACEMENT_SCORING_VERSION } from '@/components/assessment/placementQuizData';
+import { PLACEMENT_ASSESSMENT_VERSION, PLACEMENT_SCORING_VERSION, placementQuestions } from '@/components/assessment/placementQuizData';
 import { curriculumData } from '@/lib/curriculum-data';
 import { getLabById } from '@/lib/lab-registry';
 import { buildCurriculumTotals, indexStaticLessons } from '@/lib/learner-stats';
@@ -147,6 +147,7 @@ function seedStore() {
             { id: 'foundations', percent: 0.75 },
             { id: 'methodology', percent: 0.5 },
             { id: 'debug', percent: 0 },
+            { id: 'amba', percent: 0.25 },
           ],
           completedAt: NOW - DAY_MS,
         },
@@ -242,7 +243,7 @@ describe('buildAssessmentSummary', () => {
     }
   });
 
-  it('never gives AMBA or the expert topics a placement result', () => {
+  it('never gives the expert topics a placement result, nor AMBA one from an attempt without that area', () => {
     const summary = buildAssessmentSummary({
       ...empty,
       assessments: {
@@ -275,6 +276,36 @@ describe('buildAssessmentSummary', () => {
     });
     expect(byId.get('amba')?.placement).toBeNull();
     expect(byId.get('expert')?.placement).toBeNull();
+  });
+
+  it('gives the AMBA track the result of the AMBA area', () => {
+    const summary = buildAssessmentSummary({
+      ...empty,
+      assessments: {
+        quizzes: {},
+        placement: [
+          {
+            assessmentVersion: 'v',
+            scoringVersion: 's',
+            responses: [],
+            tier: 3,
+            routeId: 'practitioner',
+            percent: 0.8,
+            categories: [{ id: 'amba', percent: 0.5 }],
+            completedAt: NOW,
+          },
+        ],
+      },
+    });
+    const amba = summary.tracks.find((track) => track.id === 'amba');
+    expect(amba?.placement).toEqual({
+      area: 'amba',
+      percent: 0.5,
+      note: 'That area has one question on APB, one on AHB and two on AXI.',
+    });
+    // The note states the make-up of the area; change it with the question set.
+    const ambaIds = placementQuestions.filter((q) => q.category === 'amba').map((q) => q.id.split('-')[1]);
+    expect(ambaIds).toEqual(['apb', 'ahb', 'axi', 'axi']);
   });
 });
 
@@ -359,7 +390,7 @@ describe('/assessment', () => {
     const placement = screen.getByRole('region', { name: 'Placement result' });
     expect(placement).toHaveTextContent('50% weighted score (harder questions count more), which places you in Tier 2 on the Junior route');
     const areas = within(placement).getByRole('list', { name: 'Score by area' });
-    expect(within(areas).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(areas).getAllByRole('listitem')).toHaveLength(4);
     expect(areas).toHaveTextContent('Debug and coverage habits0% correct, under 75%');
     expect(within(placement).getByRole('link', { name: /^Placement start: / }).getAttribute('href')).toMatch(/^\/curriculum\//);
     expect(placement).not.toHaveTextContent('The placement quiz has changed');
@@ -392,7 +423,9 @@ describe('/assessment', () => {
 
     const amba = screen.getByRole('region', { name: 'AMBA' });
     expect(amba).toHaveTextContent('Nothing recorded in this track yet.');
-    expect(amba).toHaveTextContent('The placement quiz does not cover this track.');
+    expect(amba).toHaveTextContent('25% correct');
+    expect(amba).toHaveTextContent('That area has one question on APB, one on AHB and two on AXI.');
+    expect(screen.getByRole('region', { name: 'Expert topics' })).toHaveTextContent('The placement quiz does not cover this track.');
     expect(within(amba).getByRole('list', { name: 'Next steps in AMBA' })).toHaveTextContent(/^Start with B-/);
 
     // The quiz on a lesson that no longer exists is not linked anywhere.
@@ -404,10 +437,13 @@ describe('/assessment', () => {
   it('marks an attempt from an earlier placement quiz', async () => {
     seedStore();
     const raw = JSON.parse(localStorage.getItem('sv-uvm-guide:assessments') as string);
-    raw.data.placement[0].assessmentVersion = 'placement-v1';
+    Object.assign(raw.data.placement[0], { assessmentVersion: 'placement-v4', scoringVersion: 'placement-scoring-v3' });
+    raw.data.placement[0].categories.pop();
     localStorage.setItem('sv-uvm-guide:assessments', JSON.stringify(raw));
     const AssessmentPage = await loadPage();
     render(<AssessmentPage />);
     expect(screen.getByRole('region', { name: 'Placement result' })).toHaveTextContent('The placement quiz has changed');
+    expect(within(screen.getByRole('list', { name: 'Score by area' })).getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByRole('region', { name: 'AMBA' })).toHaveTextContent('Your saved attempt did not test this area.');
   });
 });

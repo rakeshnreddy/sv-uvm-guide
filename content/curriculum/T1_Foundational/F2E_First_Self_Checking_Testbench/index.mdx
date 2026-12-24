@@ -1190,6 +1190,8 @@ vsim -c tb_top +TEST=corners -do "run -all; quit"
 xrun tb_top.sv +TEST=corners
 ```
 
+No simulator yet? [Set up a simulator](/practice/setup) shows how to install a free one and check it with a short run.
+
 Without a local simulator, EDA Playground runs the bench in a browser: put `adder_reg` in the design pane and `tb_top` in the testbench pane, and pass the plusargs in the simulator's run options. Open-source simulators support different subsets of SystemVerilog, and none was verified for this page. Verilator in particular is a 2-state simulator, so the bench's X checks can never fire there (tool-dependent).
 
 ### Prove it can fail

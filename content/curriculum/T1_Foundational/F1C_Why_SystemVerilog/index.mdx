@@ -853,6 +853,187 @@ Check any word yourself. The checker opens on line 1, `logic` under `"1800-2023"
 
 <KeywordSetExplorer mode="checker" />
 
+### Kata: bring a legacy event counter into a SystemVerilog build
+
+This one goes further than the worked example: two names clash, and only one of them is a port. A vendor sends you this Verilog-2001 file:
+
+```systemverilog
+// snippet: legal IEEE 1364-2001 Verilog; it does not compile as SystemVerilog, on purpose
+`timescale 1ns/1ps
+module evt_cnt (clk, rst_n, en, do, tc);
+  input        clk, rst_n, en;
+  output [3:0] do;              // data out: the count
+  output       tc;              // terminal count
+  reg    [3:0] do;
+  wire         final;
+
+  assign final = (do == 4'd15);
+  assign tc    = final & en;
+
+  always @(posedge clk)
+    if (!rst_n)  do <= 4'd0;
+    else if (en) do <= do + 4'd1;
+endmodule
+```
+
+**Your tasks:**
+1. Before you compile, name the identifiers a SystemVerilog keyword set rejects, and the table of §22.14 that reserves them.
+2. **Fix 1:** make the file compile without changing a line inside the module. The vendor may send an update, so the module must stay as delivered.
+3. **Fix 2:** make it compile with no directive at all.
+4. For each fix, write the line of the testbench that connects the count output.
+5. Start from the worked example's `tb_top`. Show the count going 0, 1, 2, 3 after reset, `tc` at 15, the wrap to 0, and a hold with `en` low.
+
+**Acceptance:** the same testbench checks pass with both versions, and only the count's port connection differs between the two runs.
+
+<details>
+<summary>Hint: which clash does the testbench see?</summary>
+
+A testbench names a module's ports, never its internal signals. One of the two clashing names is a port. The other is private to the module.
+
+</details>
+
+<details>
+<summary>Worked solution</summary>
+
+**1. The prediction.** `do` and `final` both became keywords in IEEE 1800-2005 (Table 22-4). Verilator 5.052, which reads the file as SystemVerilog by default, rejects both. These are its first and fourth errors, from a real run (the advice line and the manual link are left out):
+
+```text
+%Error: evt_cnt.v:3:33: Unexpected 'do': 'do' is a SystemVerilog keyword misused as an identifier.
+%Error: evt_cnt.v:8:16: Unexpected 'final': 'final' is a SystemVerilog keyword misused as an identifier.
+```
+
+The run ends with seven errors, and all of them come from the two names. Renaming only the first `do` and the first `final` still leaves five, at the later uses. The errors are gone when both names are legal everywhere in the file: through a directive around the module, or through a full rename.
+
+**2. Fix 1: select the keyword set.** The module is unchanged; the directives stand outside it, because `` `begin_keywords `` is not allowed inside a design element (§22.14).
+
+```systemverilog
+// compile: evt_cnt.v
+`timescale 1ns/1ps
+`begin_keywords "1364-2001"
+module evt_cnt (clk, rst_n, en, do, tc);
+  input        clk, rst_n, en;
+  output [3:0] do;              // data out: the count
+  output       tc;              // terminal count
+  reg    [3:0] do;
+  wire         final;
+
+  assign final = (do == 4'd15);
+  assign tc    = final & en;
+
+  always @(posedge clk)
+    if (!rst_n)  do <= 4'd0;
+    else if (en) do <= do + 4'd1;
+endmodule
+`end_keywords
+```
+
+The testbench is SystemVerilog, where `do` is still a keyword, so it names the port with an escaped identifier. `final` needs nothing: the testbench never mentions it.
+
+```systemverilog
+// compile: tb_top.sv
+`timescale 1ns/1ps
+module tb_top;
+  logic       clk = 1'b0, rst_n = 1'b0, en = 1'b0;
+  logic [3:0] q;
+  logic       tc;
+  int         errors = 0;
+
+  // Fix 1 connects .\do (q). For fix 2, change only this connection to .count(q).
+  evt_cnt dut (.clk(clk), .rst_n(rst_n), .en(en), .\do (q), .tc(tc));
+
+  always #5 clk = ~clk;
+
+  task automatic check(input logic [3:0] exp_q, input logic exp_tc);
+    if (q !== exp_q || tc !== exp_tc) begin
+      errors++;
+      $error("q=%0d tc=%b, expected q=%0d tc=%b", q, tc, exp_q, exp_tc);
+    end else
+      $display("%0d ns: q=%0d tc=%b", $time, q, tc);
+  endtask
+
+  initial begin
+    @(negedge clk) check(4'd0, 1'b0);   // one rising edge in reset
+    rst_n = 1'b1;
+    en    = 1'b1;                       // driven at the falling edge: no race
+    @(negedge clk) check(4'd1, 1'b0);
+    @(negedge clk) check(4'd2, 1'b0);
+    @(negedge clk) check(4'd3, 1'b0);
+    repeat (12) @(negedge clk);
+    check(4'd15, 1'b1);                 // terminal count
+    @(negedge clk) check(4'd0, 1'b0);   // wraps
+    en = 1'b0;
+    @(negedge clk) check(4'd0, 1'b0);   // holds
+    if (errors == 0) $display("PASS");
+    else             $display("FAIL: %0d errors", errors);
+    $finish;
+  end
+endmodule
+```
+
+**3. Fix 2: rename.** With the names gone, no directive is needed, and the module can also use SystemVerilog's own types and `always_ff`.
+
+```systemverilog
+// compile
+// evt_cnt.sv
+`timescale 1ns/1ps
+module evt_cnt (
+  input  logic       clk, rst_n, en,
+  output logic [3:0] count,       // was: do
+  output logic       tc
+);
+  logic at_max;                   // was: final
+
+  assign at_max = (count == 4'd15);
+  assign tc     = at_max & en;
+
+  always_ff @(posedge clk)
+    if (!rst_n)  count <= 4'd0;
+    else if (en) count <= count + 4'd1;
+endmodule
+```
+
+**The run.** Both versions print the same lines. This output is from Verilator 5.052:
+
+```bash
+verilator --binary --timing --top-module tb_top evt_cnt.v tb_top.sv
+./obj_dir/Vtb_top
+```
+
+```text
+10 ns: q=0 tc=0
+20 ns: q=1 tc=0
+30 ns: q=2 tc=0
+40 ns: q=3 tc=0
+160 ns: q=15 tc=1
+170 ns: q=0 tc=0
+180 ns: q=0 tc=0
+PASS
+```
+
+Verilator then adds its own `$finish` line and a run report. For fix 2, pass `evt_cnt.sv` instead of `evt_cnt.v`.
+
+**If a check fails.** Verilator stops the run at the first `$error` by default, so a failing run never reaches the `FAIL` line. This one had a planted bug, `tc` decoded at 14 instead of 15, and it exits with status 1:
+
+```text
+10 ns: q=0 tc=0
+20 ns: q=1 tc=0
+30 ns: q=2 tc=0
+40 ns: q=3 tc=0
+[160000] %Error: tb_top.sv:17: Assertion failed in tb_top.check: q=15 tc=0, expected q=15 tc=1
+%Error: tb_top.sv:17: Verilog $stop
+Aborting...
+```
+
+To see every check and the error count, raise the limit when you run it: `./obj_dir/Vtb_top +verilator+error+limit+100`. The same bug then ends with `FAIL: 1 errors`. That run exits with status 0, so a script must look for the `FAIL` line.
+
+</details>
+
+**What to reflect on:**
+- Which fix would you choose for a vendor file that is updated every quarter, and which for a file your team now owns?
+- Fix 2 renames a port. What else in the project must change with it? What must change when only `final` is renamed?
+
+To compile and run it yourself, follow [Set up a simulator](/practice/setup).
+
 The flashcards below cover the standards, the four features with their clauses, the keyword fixes and the 2023 additions.
 
 ## References & Next Topics

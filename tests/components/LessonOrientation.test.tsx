@@ -37,6 +37,17 @@ describe("<LessonOrientation />", () => {
     expect(position.closest("[data-page-header-meta]")).toHaveTextContent("7 min read");
   });
 
+  it("shows the time for the core sections apart from the full reading time", () => {
+    const context = getLessonContext(["T2_Intermediate", IUVM3B, "sequencer-driver-handshake"])!;
+    const { rerender } = render(<LessonOrientation context={context} title="Lesson title" readingMinutes={74} coreMinutes={46} />);
+    expect(screen.getByTestId("lesson-reading-time")).toHaveTextContent("1 h 14 min read");
+    expect(screen.getByTestId("lesson-core-reading-time")).toHaveTextContent("Quick Take and Mental Model only: 46 min");
+
+    rerender(<LessonOrientation context={context} title="Lesson title" readingMinutes={0} coreMinutes={0} />);
+    expect(screen.queryByTestId("lesson-reading-time")).toBeNull();
+    expect(screen.queryByTestId("lesson-core-reading-time")).toBeNull();
+  });
+
   it("sits in one liquid glass block with the trail, instead of PageHeader's hairline (DESIGN.md section 12)", () => {
     const context = getLessonContext(["T2_Intermediate", IUVM3B, "sequencer-driver-handshake"])!;
     render(

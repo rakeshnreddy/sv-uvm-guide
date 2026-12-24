@@ -1,8 +1,10 @@
 /**
  * One interview question as a native disclosure (details and summary), as an
  * HTML string (rich-text-html.ts says why a string). The summary row shows the
- * question, its level and its kind; opening it shows the code to read, the
- * model answer and everything else the bank holds. It works with scripts off.
+ * question, its level and its kind; opening it shows the code to read and a
+ * box for the learner's own answer. The model answer, the rubric and the rest
+ * are one more disclosure inside, so an answer can be tried before it is read.
+ * Reading works with scripts off; the box and the ticks need them.
  * The row's id is stable (q-<question id>) so a question can be linked to.
  */
 import { questionAnchor, type InterviewQuestion } from '@/app/(learning)/interview-prep/interview-banks';
@@ -10,6 +12,18 @@ import { signalTagClass, signalTagTier } from '@/components/ui/SignalTag';
 import type { LessonLink } from '@/lib/practice-links';
 import { tierDataAttribute } from '@/lib/tier-colors';
 
+import {
+  ATTEMPT_ATTRIBUTE,
+  ATTEMPT_MARK_ATTRIBUTE,
+  ATTEMPT_RESET_ATTRIBUTE,
+  ATTEMPT_STATUS_ATTRIBUTE,
+  ATTEMPT_TEXT_ATTRIBUTE,
+  INTERVIEW_ANSWER_MAX_CHARS,
+  MODEL_ANSWER_ATTRIBUTE,
+  RESET_LABEL,
+  RUBRIC_COUNT_ATTRIBUTE,
+  RUBRIC_POINT_ATTRIBUTE,
+} from './attempt-marks';
 import { QUESTION_LEVEL_ATTRIBUTE, REQUIRES_SCRIPT_ATTRIBUTE } from './level-filter';
 import {
   CHECK_SYMBOL_ID,
@@ -19,6 +33,7 @@ import {
   PRACTISED_TOGGLE_ATTRIBUTE,
 } from './practised-marks';
 import { escapeHtml, inlineTextHtml, richTextHtml, textListHtml } from './rich-text-html';
+import { splitRubric } from './rubric-points';
 
 /** Wraps unfenced bank code in a fence, so it renders as one code block. */
 export function codeAsRichText(code: string): string {
@@ -71,16 +86,64 @@ export function practisedToggleHtml(): string {
 /** The row's "Practised" state: a check and the word, shown by the CSS once the question is marked. */
 export const PRACTISED_MARK_HTML = `<span ${PRACTISED_MARK_ATTRIBUTE}=""><span aria-hidden="true"> · </span><span class="sr-only">, </span>${CHECK}Practised</span>`;
 
-/** The answer panel: code, model answer, rubric, mistakes, follow-ups, lessons and sources, as the bank holds them, then the practised toggle. */
+/** The row's "Answer saved" state, shown by the CSS while an answer to the question is saved. */
+export const ATTEMPT_MARK_HTML = `<span ${ATTEMPT_MARK_ATTRIBUTE}=""><span aria-hidden="true"> · </span><span class="sr-only">, </span>Answer saved</span>`;
+
+/** The learner's answer: a text box, its saved state and the reset button (AttemptController wires them). */
+export function attemptHtml(id: string): string {
+  const field = escapeHtml(`answer-${id}`);
+  return [
+    `<div data-part="" ${ATTEMPT_ATTRIBUTE}="" ${REQUIRES_SCRIPT_ATTRIBUTE}="">`,
+    `<h3><label for="${field}">Your answer</label></h3>`,
+    `<p id="${field}-hint" data-hint="">Type it before you open the model answer. It is saved in this browser only.</p>`,
+    // autocomplete off: a browser that restores form fields on reload would put back older text than the saved answer.
+    `<textarea id="${field}" ${ATTEMPT_TEXT_ATTRIBUTE}="" rows="5" maxlength="${INTERVIEW_ANSWER_MAX_CHARS}" autocomplete="off" aria-describedby="${field}-hint"></textarea>`,
+    `<div data-attempt-foot=""><p ${ATTEMPT_STATUS_ATTRIBUTE}=""></p><button type="button" ${ATTEMPT_RESET_ATTRIBUTE}="" hidden>${RESET_LABEL}</button></div>`,
+    '</div>',
+  ].join('');
+}
+
+/** The rubric as points to tick, with its notes on weak answers under them; as plain text when it cannot be split. */
+export function rubricHtml(rubric: string): string {
+  const split = splitRubric(rubric);
+  if (!split) return partHtml('What a strong answer covers', richTextHtml(rubric));
+  const groups = split.groups
+    .map((group) => {
+      const items = group.points
+        .map((point) => `<li><label><input type="checkbox" ${RUBRIC_POINT_ATTRIBUTE}="${point.key}" autocomplete="off"><span>${inlineTextHtml(point.text)}</span></label></li>`)
+        .join('');
+      return `${group.label ? `<h4>${escapeHtml(group.label)}</h4>` : ''}<ul role="list" data-points="">${items}</ul>`;
+    })
+    .join('');
+  return partHtml(
+    'What a strong answer covers',
+    [
+      `<p data-hint="" ${REQUIRES_SCRIPT_ATTRIBUTE}="">Tick the points your answer covered. <span ${RUBRIC_COUNT_ATTRIBUTE}=""></span></p>`,
+      groups,
+      ...split.notes.map((note) => richTextHtml(note)),
+    ].join(''),
+  );
+}
+
+/** The model answer, rubric, mistakes, follow-ups and sources, as the bank holds them, closed until the learner opens it. */
+function modelAnswerHtml(question: InterviewQuestion): string {
+  const parts = [
+    partHtml('Model answer', richTextHtml(question.modelAnswer)),
+    question.rubric ? rubricHtml(question.rubric) : '',
+    question.commonMistakes.length > 0 ? partHtml('Common mistakes', textListHtml(question.commonMistakes)) : '',
+    question.followUps.length > 0 ? partHtml('Follow-up questions', textListHtml(question.followUps)) : '',
+    question.sources.length > 0 ? `<div data-sources=""><h3>Sources the bank cites</h3>${textListHtml(question.sources)}</div>` : '',
+  ].join('');
+  return `<details ${MODEL_ANSWER_ATTRIBUTE}=""><summary>${CHEVRON}<span>Compare with the model answer</span></summary><div data-model-parts="">${parts}</div></details>`;
+}
+
+/** The opened question: the code, the learner's answer, the model answer in its own disclosure, the lessons, then the practised toggle. */
 export function answerHtml(question: InterviewQuestion): string {
   return [
     question.code ? partHtml('Read this code first', richTextHtml(codeAsRichText(question.code))) : '',
-    partHtml('Model answer', richTextHtml(question.modelAnswer)),
-    question.rubric ? partHtml('What a strong answer covers', richTextHtml(question.rubric)) : '',
-    question.commonMistakes.length > 0 ? partHtml('Common mistakes', textListHtml(question.commonMistakes)) : '',
-    question.followUps.length > 0 ? partHtml('Follow-up questions', textListHtml(question.followUps)) : '',
+    attemptHtml(question.id),
+    modelAnswerHtml(question),
     questionLessonsHtml(question.lessons),
-    question.sources.length > 0 ? `<div data-sources=""><h3>Sources the bank cites</h3>${textListHtml(question.sources)}</div>` : '',
     practisedToggleHtml(),
   ].join('');
 }
@@ -90,7 +153,7 @@ export function questionRowHtml(question: InterviewQuestion): string {
   const kind = `${escapeHtml(question.levelLabel)}<span aria-hidden="true"> · </span><span class="sr-only">, </span>${escapeHtml(question.categoryLabel)}`;
   return [
     `<details id="${escapeHtml(questionAnchor(question.id))}" ${QUESTION_LEVEL_ATTRIBUTE}="${escapeHtml(question.level)}" class="scroll-mt-24">`,
-    `<summary>${CHEVRON}<span class="min-w-0 flex-1"><span data-prompt="">${inlineTextHtml(question.prompt)}</span><span data-kind="">${kind}${PRACTISED_MARK_HTML}</span></span></summary>`,
+    `<summary>${CHEVRON}<span class="min-w-0 flex-1"><span data-prompt="">${inlineTextHtml(question.prompt)}</span><span data-kind="">${kind}${ATTEMPT_MARK_HTML}${PRACTISED_MARK_HTML}</span></span></summary>`,
     `<div data-answer="">${answerHtml(question)}</div>`,
     '</details>',
   ].join('');

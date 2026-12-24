@@ -5,12 +5,12 @@ import { ChevronDown, ChevronRight, X } from "lucide-react";
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { CHROME_GLASS_CLASS, DIALOG_BACKDROP_CLASS } from "@/components/layout/nav-styles";
-import { focusElement } from "@/components/search/focus-target";
 import { MODAL_LAYER, useShellState } from "@/components/search/shell-store";
 import { useModalDialog } from "@/components/search/useModalDialog";
 import type { TocEntry } from "@/lib/curriculum/remark-heading-ids";
 import { cn } from "@/lib/utils";
 
+import { jumpToHeading } from "./jump-to-heading";
 import { groupHolding, groupTocEntries, isGroupOpen, scrollTopToReveal, type TocGroup } from "./lesson-reading";
 import { ReadingProgressLine } from "./ReadingProgress";
 import { useActiveHeading } from "./useLessonReading";
@@ -344,11 +344,7 @@ export default function LessonToc({ entries, className }: LessonTocProps) {
     event.preventDefault();
     setOpen(false);
     window.requestAnimationFrame(() => {
-      const target = document.getElementById(entry.id);
-      if (!target) return;
-      window.history.pushState(null, "", `#${entry.id}`);
-      target.scrollIntoView({ block: "start" });
-      focusElement(target);
+      jumpToHeading(entry.id);
     });
   }, []);
 

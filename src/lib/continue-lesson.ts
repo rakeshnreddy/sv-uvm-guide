@@ -15,7 +15,7 @@
  * builder, continueLessons() in src/lib/continue-lesson-data.ts, so every
  * surface also names the lesson the same way.
  */
-import type { CurriculumProgressData, LessonLogData } from '@/lib/learner-store/repositories/lessons';
+import type { CurriculumProgressData, LessonLogData, LessonSection } from '@/lib/learner-store/repositories/lessons';
 
 /** One lesson as the rule needs it: plain data, small enough to send to the browser. */
 export interface ContinueLessonEntry {
@@ -31,6 +31,8 @@ export interface ContinueLessonEntry {
 /** The two records the rule reads, as the learner store holds them. */
 export type LessonLogLike = Pick<LessonLogData, 'lessons'>;
 export type ProgressRecordLike = Readonly<CurriculumProgressData>;
+/** Only what the "marked done" test needs, so the route code's looser progress type fits too. */
+export type CompletedLessonsLike = Readonly<Record<string, { completedLessons?: readonly string[] } | undefined>>;
 
 /** Why a lesson is the one to continue. */
 export type ContinueReason = 'last-opened' | 'next-after-done';
@@ -106,9 +108,9 @@ export function resumeLesson<L extends ContinueLessonEntry>(
 }
 
 /** True when the lesson at `href` ('/curriculum/<Tier>/<Module>/<lesson>') is marked done in this browser. */
-export function isLessonDone(progress: ProgressRecordLike, href: string): boolean {
+export function isLessonDone(progress: CompletedLessonsLike, href: string): boolean {
   const [moduleId, slug] = href.split('/').slice(-2);
-  return Boolean(moduleId && slug && progress[moduleId]?.completedLessons.includes(slug));
+  return Boolean(moduleId && slug && progress[moduleId]?.completedLessons?.includes(slug));
 }
 
 /**
@@ -129,6 +131,20 @@ export function continueLesson<L extends ContinueLessonEntry>(
     if (next) return { lesson: next, lastOpened, reason: 'next-after-done' };
   }
   return { lesson: lastOpened, lastOpened, reason: 'last-opened' };
+}
+
+/**
+ * The section to resume at in the lesson at `href`: the one this browser saved
+ * last, or null when none is saved or the lesson is marked done.
+ */
+export function resumeSection(lessonLog: LessonLogLike, progress: CompletedLessonsLike, href: string): LessonSection | null {
+  if (isLessonDone(progress, href)) return null;
+  return lessonLog.lessons[href]?.section ?? null;
+}
+
+/** "Resume at Common mistakes": the same words in the lesson and beside every Continue. */
+export function resumeSectionLabel(sectionTitle: string): string {
+  return `Resume at ${sectionTitle}`;
 }
 
 /** When this browser last opened the lesson at `href`, from either record (epoch ms), or null. */

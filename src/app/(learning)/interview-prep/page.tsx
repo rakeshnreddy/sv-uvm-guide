@@ -22,6 +22,14 @@ export const metadata: Metadata = {
 };
 
 /**
+ * The day of the last accuracy review. The six banks passed theirs in October
+ * 2026 (docs/curriculum-quality/reviews/G29-B-*.accuracy.*.md); the 15 questions
+ * added in December passed theirs on this day. Change it only when every
+ * question in the banks has had a second review.
+ */
+const BANKS_REVIEWED_ON = { iso: '2026-12-24', label: '24 December 2026' };
+
+/**
  * The interview prep index: the level filter and one row per bank. The
  * questions themselves are on one static page per bank
  * (/interview-prep/<bank>), so this page stays small.
@@ -38,7 +46,7 @@ export default function InterviewPrepPage() {
       <PractisedSetup levels={levels} scope={ALL_BANKS} />
       <PageHeader
         title={siteLabel(INTERVIEW_PREP_HREF)}
-        lead="Questions from junior to senior staff, with model answers and the lessons that teach each topic. Answer each one out loud or on paper first, then open the model answer."
+        lead="Questions from junior to senior staff, with model answers and the lessons that teach each topic. Answer each one first, typed or out loud, then open the model answer and tick the points you covered. What you type stays in this browser."
         meta={
           <>
             <span>
@@ -49,8 +57,10 @@ export default function InterviewPrepPage() {
         }
       >
         <p className="mt-4 max-w-[30em] text-ui text-muted-foreground">
-          The banks are being reviewed against the standards. Where a model answer disagrees with a lesson, follow the lesson
-          and the clause it cites.
+          The last review of the question banks was on{' '}
+          <time dateTime={BANKS_REVIEWED_ON.iso}>{BANKS_REVIEWED_ON.label}</time>. Every question in all six banks has now had a
+          second review against its sources. Where a model answer disagrees with a lesson, follow the lesson and the clause
+          it cites.
         </p>
         <LevelFilter levels={levels} className="mt-6" />
       </PageHeader>

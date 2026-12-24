@@ -128,7 +128,8 @@ describe('Privacy policy content', () => {
     const main = screen.getByRole('main');
     for (const item of [
       /lesson progress/i,
-      /the lessons you opened and the days you studied/i,
+      /the lessons you opened and the section you stopped at in each, the days you studied/i,
+      /the interview answers you typed and the questions you marked as practised/i,
       /flashcard reviews/i,
       /teach-it-back/i,
       /lab code/i,

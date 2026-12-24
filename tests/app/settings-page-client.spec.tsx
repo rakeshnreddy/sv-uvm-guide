@@ -131,7 +131,8 @@ describe('SettingsPageClient', () => {
       expect(data).toHaveAttribute('id', 'data');
       expect(data).toHaveTextContent(/stored only in this browser, in its local storage/i);
       // Every area a backup carries is named, the lesson-visit and activity logs included.
-      expect(data).toHaveTextContent(/the lessons you opened and the days you studied/i);
+      expect(data).toHaveTextContent(/the lessons you opened and the section you stopped at in each, the days you studied/i);
+      expect(data).toHaveTextContent(/the interview answers you typed and the questions you marked as practised/i);
       expect(within(data).getByText('Stored only in this browser')).toBeInTheDocument();
       expect(data).toHaveTextContent(/Some browsers clear data for sites you haven.t visited recently/);
       expect(await within(data).findByText('No learning data is saved in this browser yet.')).toBeInTheDocument();

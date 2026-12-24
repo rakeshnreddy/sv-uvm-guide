@@ -100,9 +100,10 @@ export default function SettingsPageClient() {
         <Section id="data" title="Your learning data">
           <div className="max-w-[30em] space-y-3">
             <p className="text-sm text-foreground">
-              Your lesson progress, the lessons you opened and the days you studied, flashcard reviews, notebook
-              (including Teach-it-back answers), lab code, quiz and placement results, exercise scores and chosen route
-              are stored only in this browser, in its local storage. They are never sent to this site, and they
+              Your lesson progress, the lessons you opened and the section you stopped at in each, the days you
+              studied, flashcard reviews, notebook (including Teach-it-back answers), lab code, quiz and placement
+              results, exercise scores, the interview answers you typed and the questions you marked as practised, and
+              your chosen route are stored only in this browser, in its local storage. They are never sent to this site, and they
               don&apos;t follow you to another browser or device.
             </p>
             <StorageStatusNote savedLabel="Stored only in this browser" />
