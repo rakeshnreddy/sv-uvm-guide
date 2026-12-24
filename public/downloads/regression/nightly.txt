@@ -1,0 +1,10 @@
+# test             seeds  extra plusargs
+smoke_test           1
+add_rand_test        4
+add_rand_test        2    +NUM_ITEMS=60
+add_boundary_test    1
+idle_test            1
+assert_test          1
+crash_test           1
+empty_test           1
+hang_test            1

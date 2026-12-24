@@ -1,7 +1,8 @@
 /**
  * The self-assessment model: pure helpers that turn the learner records kept
  * in this browser into one summary per track (SystemVerilog, UVM, assertions
- * and coverage, AMBA, expert topics) and a short list of next steps for each.
+ * and coverage, AMBA, expert topics), with its modules and the lesson objectives
+ * to go back to, and a short list of next steps for each.
  *
  * Every number comes from a record the learner made here: lessons marked done
  * or opened, lesson quiz results, lab progress, flashcard review state and the
@@ -13,11 +14,13 @@ import { labelWithCode, moduleCode } from '@/lib/curriculum-overview';
 import {
   indexStaticLessons,
   tierAndModuleProgress,
+  weakObjectives,
   weakQuizLessons,
   WEAK_QUIZ_THRESHOLD,
   type IndexedStaticLesson,
   type ModuleProgressSummary,
   type StaticTier,
+  type WeakObjective,
   type WeakQuizLesson,
 } from '@/lib/learner-stats';
 import type { AssessmentData, PlacementAttempt, QuizResult } from '@/lib/learner-store/repositories/assessments';
@@ -169,6 +172,19 @@ export interface WeakQuizEntry extends WeakQuizLesson {
   lessonName: string;
 }
 
+export interface WeakObjectiveEntry extends WeakObjective {
+  /** 'I-SV-4A: SVA Fundamentals'-style lesson name. */
+  lessonName: string;
+}
+
+export interface ModuleMastery extends ModuleProgressSummary {
+  /** Quizzes taken on the module's lessons, and those whose best score is at or over 75%. */
+  quizzesTaken: number;
+  quizzesPassed: number;
+  /** Lesson objectives under 75% in the latest quiz attempt, lowest first. */
+  weakObjectives: WeakObjectiveEntry[];
+}
+
 export interface TrackLabItem {
   id: string;
   title: string;
@@ -223,7 +239,7 @@ export interface TrackSummary {
   name: string;
   scope: string;
   lessons: TrackLessonCounts;
-  modules: ModuleProgressSummary[];
+  modules: ModuleMastery[];
   quizzes: TrackQuizCounts;
   labs: TrackLabCounts;
   flashcards: TrackFlashcardCounts;
@@ -249,7 +265,7 @@ export interface AssessmentSummary {
   tracks: TrackSummary[];
   /** The newest placement attempt, or null. */
   placement: PlacementAttempt | null;
-  /** True when anything at all is recorded: lessons, quizzes, labs, flashcards or a placement attempt. */
+  /** True when anything at all is recorded: lessons, quizzes, checkpoints, labs, flashcards or a placement attempt. */
   hasData: boolean;
 }
 
@@ -359,8 +375,8 @@ export function buildAssessmentSummary(input: AssessmentInput): AssessmentSummar
     const trackLessons = allLessons.filter((lesson) => trackForModule(lesson.moduleId) === track.id);
     const trackLessonPaths = new Set(trackLessons.map((lesson) => lesson.href));
     const lessons = emptyLessons();
-    const modules = moduleSummary.tiers.flatMap((tier) => tier.modules).filter((mod) => trackForModule(mod.id) === track.id);
-    for (const mod of modules) {
+    const trackModules = moduleSummary.tiers.flatMap((tier) => tier.modules).filter((mod) => trackForModule(mod.id) === track.id);
+    for (const mod of trackModules) {
       lessons.total += mod.total;
       lessons.opened += mod.opened;
       lessons.done += mod.done;
@@ -372,15 +388,30 @@ export function buildAssessmentSummary(input: AssessmentInput): AssessmentSummar
       if (trackLessonPaths.has(result.lessonPath) && result.total > 0) trackQuizzes[key] = result;
     }
     const quizList = Object.values(trackQuizzes);
+    const passed = (quiz: QuizResult) => quiz.best / quiz.total >= WEAK_QUIZ_THRESHOLD;
     const quizzes: TrackQuizCounts = {
       taken: quizList.length,
-      passed: quizList.filter((quiz) => quiz.best / quiz.total >= WEAK_QUIZ_THRESHOLD).length,
+      passed: quizList.filter(passed).length,
       averageBest: quizList.length > 0 ? quizList.reduce((sum, quiz) => sum + quiz.best / quiz.total, 0) / quizList.length : null,
       weak: weakQuizLessons(trackQuizzes).flatMap((weak) => {
         const lesson = lessonIndex.get(weak.lessonPath);
         return lesson ? [{ ...weak, lessonName: labelWithCode(lesson.moduleCode, lesson.title) }] : [];
       }),
     };
+
+    const weakInTrack = weakObjectives(trackQuizzes);
+    const modules = trackModules.map((mod): ModuleMastery => {
+      const moduleQuizzes = quizList.filter((quiz) => moduleFolderOf(quiz.lessonPath) === mod.id);
+      return {
+        ...mod,
+        quizzesTaken: moduleQuizzes.length,
+        quizzesPassed: moduleQuizzes.filter(passed).length,
+        weakObjectives: weakInTrack.flatMap((weak) => {
+          const lesson = lessonIndex.get(weak.lessonPath);
+          return lesson?.moduleId === mod.id ? [{ ...weak, lessonName: labelWithCode(lesson.moduleCode, lesson.title) }] : [];
+        }),
+      };
+    });
 
     // Labs owned by this track's modules, in curriculum order.
     const trackLabs = labs
@@ -526,6 +557,7 @@ export function buildAssessmentSummary(input: AssessmentInput): AssessmentSummar
   const hasData =
     placement !== null ||
     Object.keys(assessments.quizzes).length > 0 ||
+    assessments.checkpoints !== undefined ||
     tracks.some((track) => track.hasActivity) ||
     labRecords.length > 0 ||
     Object.keys(flashcards.cards).length > 0 ||

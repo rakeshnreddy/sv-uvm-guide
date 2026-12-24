@@ -2,6 +2,7 @@ import React from 'react';
 import UvmPhaseSorterExercise from '@/components/exercises/UvmPhaseSorterExercise';
 import { PracticeInfoPage } from '@/components/practice/PracticeInfoPage';
 import LearnInLesson from '@/components/practice/LearnInLesson';
+import { pageMetadata } from '@/lib/page-metadata';
 import { requirePracticePage } from '@/lib/practice-links';
 
 // The back link and lesson list come from the practice map (src/lib/practice-links.ts).
@@ -51,8 +52,9 @@ const UvmPhaseSorterPage: React.FC = () => {
 export default UvmPhaseSorterPage;
 
 export async function generateMetadata() {
-  return {
+  return pageMetadata({
     title: practice.title,
     description: practice.description,
-  };
+    path: HREF,
+  });
 }

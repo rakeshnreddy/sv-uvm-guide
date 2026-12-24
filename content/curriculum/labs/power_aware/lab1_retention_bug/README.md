@@ -36,7 +36,17 @@ Each file is self-contained and compiles on its own: the PD_CPU model, the check
 
 ## How to run
 
-Compile the single file with any SystemVerilog simulator that supports concurrent assertions, with `tb_top` as the top module, and run it. No UVM library and no power-aware option are needed. The `$error` lines carry each simulator's own prefix (and often a file and line), and when several assertions fail at the same time their order is tool-dependent (a testbench message at the same time prints before them, because assertion action blocks run later in the time slot); the `[time ns]` and the text after it are what to compare.
+Compile the single file with any SystemVerilog simulator that supports concurrent assertions, with `tb_top` as the top module, and run it. No UVM library and no power-aware option are needed. Use a **four-state** simulator to see the X failures below. Verilator 5.052 builds and runs the lab, but its signals have two states, so `a_no_x_into_top` never fails and the starter ends with `PASS=5 FAIL=4`. The `$error` lines carry each simulator's own prefix (and often a file and line), and when several assertions fail at the same time their order is tool-dependent (a testbench message at the same time prints before them, because assertion action blocks run later in the time slot); the `[time ns]` and the text after it are what to compare.
+
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052. [Set up a simulator](/practice/setup) has the install steps.
+
+```bash
+verilator --binary -j 4 -Wno-fatal \
+  buggy_tb.sv --top-module tb_top
+./obj_dir/Vtb_top +verilator+error+limit+1000
+```
+
+Verilator shows only part of this lab. It has two-state signals, so the X of an unpowered domain never appears: a_no_x_into_top cannot fail and SCRATCH reads 0x00. The guide’s starter result, PASS=4 FAIL=15, and its other X failures need a four-state simulator.
 
 ## Steps
 

@@ -55,24 +55,34 @@ export function downloadLabWorkspace(archive: LabWorkspaceArchive): boolean {
   }
 }
 
-/** The guide's section on running the lab ("Running the lab", "Run it", "How to run it"), or null. */
+/**
+ * The guide's section on running the lab, or null. A heading that starts with
+ * "Run", "Running" or "How to run" wins over one that only mentions a run
+ * ("Expected log, clean run").
+ */
 export function findRunSectionHeading(markdown: string): string | null {
+  let mention: string | null = null;
   for (const line of markdown.split(/\r?\n/)) {
     const match = /^#{2,3}\s+(.+?)\s*#*\s*$/.exec(line);
     if (!match) continue;
     const heading = match[1].replace(/[*_`]/g, "").trim();
     if (/^step\b/i.test(heading)) continue;
-    if (/\b(run|running)\b/i.test(heading)) return heading;
+    if (/^(how to )?run(ning)?\b/i.test(heading)) return heading;
+    if (mention === null && /\b(run|running)\b/i.test(heading)) mention = heading;
   }
-  return null;
+  return mention;
 }
 
 export interface LabRunLocallyProps {
   archive: LabWorkspaceArchive;
   /** The lab guide (README), for pointing at its run section. */
   guide?: Pick<LabFileDto, "path" | "content"> | null;
-  /** Shows the guide in the editor. */
+  /** Shows the guide in the workspace. */
   onOpenGuide?: () => void;
+  /** Tested free-tool commands, or why there are none (LabRunCommands, rendered by the page). */
+  commands?: React.ReactNode;
+  /** False for a lab with no SystemVerilog file to edit: a PSS model or a written review. */
+  simulatable?: boolean;
   className?: string;
 }
 
@@ -81,7 +91,7 @@ export interface LabRunLocallyProps {
  * available (always on the anonymous deploy): the learner downloads the
  * workspace and runs it with their own simulator, using the guide's commands.
  */
-export function LabRunLocally({ archive, guide, onOpenGuide, className }: LabRunLocallyProps) {
+export function LabRunLocally({ archive, guide, onOpenGuide, commands, simulatable = true, className }: LabRunLocallyProps) {
   const headingId = useId();
   const [status, setStatus] = useState<string | null>(null);
   const runSection = guide ? findRunSectionHeading(guide.content) : null;
@@ -101,18 +111,21 @@ export function LabRunLocally({ archive, guide, onOpenGuide, className }: LabRun
       aria-labelledby={headingId}
       className={cn("mt-4 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-card", className)}
     >
-      <h2 id={headingId} className="text-h4 text-foreground">Run it on your simulator</h2>
+      <h2 id={headingId} className="text-h4 text-foreground">
+        {simulatable ? "Run it on your simulator" : "Work on it outside this page"}
+      </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        This site does not compile or simulate your code. Download the workspace, unzip it, and run it with your
-        own SystemVerilog simulator.
+        {simulatable
+          ? "This site does not compile or simulate your code. Download the workspace, unzip it, and run it with your own SystemVerilog simulator."
+          : "This site does not run or check these files. Download the workspace to work on them with your own tools."}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">
-        {runSection ? (
+        {runSection && simulatable ? (
           <>
             The lab guide ({guideName}) lists the commands in <span className="font-semibold text-foreground">“{runSection}”</span>.
           </>
         ) : (
-          <>The lab guide ({guideName}) explains how to run it.</>
+          <>The lab guide ({guideName}) {simulatable ? "explains how to run it" : "explains each step"}.</>
         )}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -130,6 +143,7 @@ export function LabRunLocally({ archive, guide, onOpenGuide, className }: LabRun
       <p role="status" aria-live="polite" className="mt-2 text-xs text-muted-foreground">
         {status}
       </p>
+      {commands ? <div className="mt-3 border-t border-border pt-3">{commands}</div> : null}
     </section>
   );
 }

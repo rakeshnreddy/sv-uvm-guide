@@ -29,6 +29,17 @@ Use any simulator with IEEE 1800-2023 support and the Accellera uvm-core 2020.3.
 
 The logs below are illustrative: they were traced by hand against the uvm-core 2020.3.1 source and the code in this lab, not captured from a simulator. Real lines also carry a file name and a line number, and UVM prints a release-notes banner at time 0. `tb_top` sets `$timeformat` so that UVM prints times in ns.
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI --trace \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  testbench.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+On Verilator: --trace lets $dumpvars write the .vcd file. The fatal is the planted stall: a correct solution still ends with it. For step 4, add +DUMP_START=2825 to the run command.
+
 ## Step 1: Run the starter and read the log
 
 Run `testbench.sv` as given. The run ends with a fatal:

@@ -228,6 +228,7 @@ describe('resolved routes', () => {
     expect(ral.milestones).toEqual(['M7']);
     expect(ral.practice.map((p) => (p.kind === 'lab' ? p.labId : p.kind === 'lesson' ? p.module : p.href))).toEqual([
       'ral-mirror-bug',
+      'ral-build-1',
       '/projects#project-m7',
     ]);
   });
@@ -287,6 +288,8 @@ describe('milestone ladder', () => {
     expect(MILESTONES.filter((m) => !m.lab).map((m) => m.id)).toEqual([]);
     expect(MILESTONES.find((m) => m.id === 'M1')!.lab).toBe('constructs-1');
     expect(MILESTONES.find((m) => m.id === 'M5')!.lab).toBe('multi-agent-vseq');
+    expect(MILESTONES.find((m) => m.id === 'M7')!.lab).toBe('ral-build-1');
+    expect(MILESTONES.find((m) => m.id === 'M8')!.lab).toBe('dma-capstone-1');
   });
 });
 

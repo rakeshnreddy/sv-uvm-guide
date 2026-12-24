@@ -327,6 +327,11 @@ export const LAB_LESSON_OVERRIDES: Readonly<Record<string, readonly LessonRef[]>
     'A-UVM-8_Multi_Agent_Topologies/index',
     'I-UVM-3B_Advanced_Sequencing_and_Layering/coordinated-attack-lab',
   ],
+  'ral-build-1': [
+    'A-UVM-4B_Advanced_RAL_Techniques/index',
+    'A-UVM-4A_RAL_Fundamentals/index',
+    'B-APB-1_APB_Protocol_and_Verification/index',
+  ],
 };
 
 /** Related lessons for each interview bank, keyed by the bank's `topic`. The first one is the bank's home lesson. */
@@ -440,7 +445,10 @@ export const INTERVIEW_QUESTION_LESSONS: Readonly<Record<string, readonly Lesson
   'debug-waveform-protocol-hang': ['E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab'],
   'debug-x-propagation': ['F2A_Core_Data_Types/index', 'F2C_Procedural_Code_and_Flow_Control/flow-control'],
   'debug-coverage-hole-triage': ['I-SV-3B_Advanced_Functional_Coverage/closure-workflow'],
-  'debug-staff-regression-triage': ['E-DBG-1_Advanced_UVM_Debug_Methodologies/index'],
+  'debug-staff-regression-triage': [
+    'E-DBG-1_Advanced_UVM_Debug_Methodologies/index',
+    'E-DBG-1_Advanced_UVM_Debug_Methodologies/build-a-regression',
+  ],
   'debug-senior-staff-signoff': [
     'E-SOC-1_SoC-Level_Verification_Strategies/index',
     'I-SV-3B_Advanced_Functional_Coverage/linking-coverage',

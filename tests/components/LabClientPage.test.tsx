@@ -399,7 +399,24 @@ describe("LabClientPage (local mode)", () => {
     expect(screen.queryByTestId("simulation-panel")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Open the guide" }));
-    expect(await editor("README.md (read-only)")).toBeInTheDocument();
+    const guide = screen.getByRole("region", { name: "README.md (read-only)" });
+    expect(within(guide).getByRole("heading", { name: "Running the lab" })).toBeInTheDocument();
+    await waitFor(() => expect(guide).toHaveFocus());
+    expect(screen.queryByRole("textbox", { name: /README\.md/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /work\/dut_counter\.sv/ }));
+    expect(await editor("work/dut_counter.sv (editable)")).toBeInTheDocument();
+    expect(guide).not.toBeInTheDocument();
+  });
+
+  it("opens the guide with its answers closed", async () => {
+    await renderLab("dma-capstone-1");
+    expect(screen.queryByText(/Mutant key/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open the guide" }));
+    const guide = screen.getByRole("region", { name: "README.md (read-only)" });
+    const key = within(guide).getByText(/^Mutant key/).closest("details") as HTMLDetailsElement;
+    expect(key.open).toBe(false);
+    expect(within(key).getAllByRole("table", { hidden: true }).length).toBeGreaterThan(0);
   });
 
   it("shows the simulation panel only when useServerFeature('simulation') is true", async () => {
@@ -549,10 +566,10 @@ describe("LabClientPage (local mode)", () => {
     expect(storedRecord("basics-1", "2")?.fileBuffers).toMatchObject({ "work/dut_counter.sv": "// edited in the plain editor\n" });
 
     fireEvent.click(screen.getByRole("button", { name: "Open the guide" }));
-    expect((await editor("README.md (read-only)")).readOnly).toBe(true);
+    expect(screen.getByRole("region", { name: "README.md (read-only)" })).toBeInTheDocument();
 
     await click(screen.getByRole("button", { name: "Mark step complete & continue" }));
-    expect(await screen.findByRole("heading", { name: /^Step 2:/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: /^Step 2:/ })).toBeInTheDocument();
     expect(screen.getByText("Step completed. Continue when ready.")).toBeInTheDocument();
   });
 
@@ -605,6 +622,42 @@ describe("LabClientPage (local mode)", () => {
   });
 });
 
+describe("free-tool commands in the run card", () => {
+  const card = (name: string) => within(screen.getByRole("region", { name }));
+
+  it("prints the tested command, what it printed and a link to the setup page", async () => {
+    await renderLab("basics-1");
+    const region = card("Run it on your simulator");
+    expect(region.getByRole("heading", { name: "Free tool: Verilator" })).toBeInTheDocument();
+    const text = screen.getByRole("region", { name: "Run it on your simulator" }).textContent ?? "";
+    expect(text).toContain("work/dut_counter.sv work/tb_counter_unrefactored.sv --top-module tb_counter_unrefactored");
+    expect(text).toContain("./obj_dir/Vtb_counter_unrefactored");
+    expect(text).toContain("[Scenario 3] count=159");
+    expect(region.getByRole("link", { name: "Set up a simulator" })).toHaveAttribute("href", "/practice/setup");
+    expect(region.getByText("Run the reference solution")).toBeInTheDocument();
+  });
+
+  it("points a UVM lab at the UVM part of the setup page", async () => {
+    await renderLab("config-debug");
+    expect(card("Run it on your simulator").getByRole("link", { name: "Set up Verilator and UVM" })).toHaveAttribute("href", "/practice/setup#uvm");
+  });
+
+  it("gives the reason instead of a command when Verilator cannot build the lab", async () => {
+    await renderLab("ahb-checker-lab");
+    const region = screen.getByRole("region", { name: "Run it on your simulator" });
+    expect(within(region).getByRole("heading", { name: "No tested free-tool command" })).toBeInTheDocument();
+    expect(region.textContent).toContain("Verilator 5.052 stops the build");
+    expect(region.textContent).not.toContain("verilator --binary");
+  });
+
+  it("does not ask for a simulator where the lab has none to run", async () => {
+    await renderLab("soc-strategy-capstone");
+    const region = screen.getByRole("region", { name: "Work on it outside this page" });
+    expect(region.textContent).toContain("There is nothing to run.");
+    expect(region.textContent).not.toContain("SystemVerilog simulator");
+  });
+});
+
 describe("LabRunLocally helpers", () => {
   it("puts editable buffers over read-only files, adds solutions only when given, in one folder", () => {
     const entries = labWorkspaceEntries({
@@ -628,6 +681,8 @@ describe("LabRunLocally helpers", () => {
 
   it("finds the guide's run section and skips step headings", () => {
     expect(findRunSectionHeading("# Lab\n## Step 1: Run the starter\n## Running the lab\n")).toBe("Running the lab");
+    // multi_agent: a captured log comes before the section with the commands.
+    expect(findRunSectionHeading("### Expected log, clean run\n## Running the lab\n")).toBe("Running the lab");
     expect(findRunSectionHeading("## Files and how to run\n")).toBe("Files and how to run");
     expect(findRunSectionHeading("## Overview\n")).toBeNull();
   });

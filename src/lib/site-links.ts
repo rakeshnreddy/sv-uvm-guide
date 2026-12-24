@@ -124,6 +124,14 @@ export function interviewBankHref(slug: string): string {
 /** The placement quiz, "Find your level". */
 export const PLACEMENT_QUIZ_HREF = "/quiz/placement";
 
+/** The checkpoint pages, one per tier. Use checkpointHref. */
+const CHECKPOINT_BASE_HREF = "/quiz/checkpoint";
+
+/** A tier's checkpoint, the mixed quiz over all its modules: "T3_Advanced" -> "/quiz/checkpoint/t3". */
+export function checkpointHref(tierId: string): string {
+  return `${CHECKPOINT_BASE_HREF}/${tierSectionId(tierId)}`;
+}
+
 /** Every "Expert:" topic across the lessons. */
 export const EXPERT_INDEX_HREF = "/curriculum/expert-index";
 
@@ -238,7 +246,7 @@ function under(path: string, base: string): boolean {
 }
 
 const ACTIVE_RULES: readonly { label: PrimaryNavLabel; bases: readonly string[] }[] = [
-  { label: "Curriculum", bases: [CURRICULUM_HREF, PLACEMENT_QUIZ_HREF] },
+  { label: "Curriculum", bases: [CURRICULUM_HREF, PLACEMENT_QUIZ_HREF, CHECKPOINT_BASE_HREF] },
   { label: "Practice", bases: [PRACTICE_HREF, "/exercises", "/visualizations"] },
   { label: "Interview prep", bases: [INTERVIEW_PREP_HREF] },
   { label: "Reference", bases: REFERENCE_LINKS.map((link) => link.href) },

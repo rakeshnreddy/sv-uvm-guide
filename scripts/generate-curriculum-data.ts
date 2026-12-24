@@ -264,6 +264,7 @@ if (require.main === module) {
   const outPath = path.join(process.cwd(), 'src', 'lib', 'curriculum-data.tsx');
   fs.writeFileSync(outPath, buildCurriculumFile(data));
   console.log(`curriculum data written to ${outPath}`);
-  // The kata index needs the ESM-only MDX parser, which this CommonJS script cannot load, so it runs as its own process.
+  // The kata index and the quiz bank need the ESM-only MDX parser, which this CommonJS script cannot load, so each runs as its own process.
   execFileSync(process.execPath, [path.join(__dirname, 'generate-kata-index.mjs')], { stdio: 'inherit' });
+  execFileSync(process.execPath, [path.join(__dirname, 'generate-quiz-bank.mjs')], { stdio: 'inherit' });
 }

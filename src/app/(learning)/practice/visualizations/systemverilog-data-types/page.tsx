@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 
 import LearnInLesson from '@/components/practice/LearnInLesson';
 import { PracticeInfoPage } from '@/components/practice/PracticeInfoPage';
+import { pageMetadata } from '@/lib/page-metadata';
 import { requirePracticePage } from '@/lib/practice-links';
 
 const SystemVerilogDataTypesAnimation = dynamic(
@@ -16,7 +17,7 @@ const SystemVerilogDataTypesAnimation = dynamic(
 const HREF = '/practice/visualizations/systemverilog-data-types';
 const practice = requirePracticePage(HREF);
 
-export const metadata: Metadata = { title: practice.title, description: practice.description };
+export const metadata: Metadata = pageMetadata({ title: practice.title, description: practice.description, path: HREF });
 
 const SystemVerilogDataTypesPage = () => {
   return (

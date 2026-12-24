@@ -791,9 +791,9 @@ A test bench whose AXI slave ties `AWREADY` high never shows this bug. Give the 
   ]}
 />
 
-**Verifying CDC.** Simulation does not model metastability, so random clock ratios alone cannot prove a crossing safe. Use structural CDC analysis and, where the tool offers it, metastability injection (both **tool-dependent**), plus multi-clock simulation with several ratios and random phases, and reset tests per domain. CDC sign-off at SoC level is covered in [E-SOC-1](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index).
+**Verifying CDC.** Simulation does not model metastability, so random clock ratios alone cannot prove a crossing safe. Use structural CDC analysis and, where the tool offers it, metastability injection (both **tool-dependent**), plus multi-clock simulation with several ratios and random phases, and reset tests per domain. [Clock and Reset Domain Crossing](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/clock-reset-crossing#what-each-method-can-show) says what each of these methods can show, and [E-SOC-1](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index) covers sign-off for a whole chip.
 
-**What a CDC bug looks like in a bridge log.** The scoreboard reports a duplicated, lost or corrupted transfer, or the bench hangs, but only at some clock ratios or phases, and the failing seed does not fail again after an unrelated change. That pattern points at the crossing, not at the translation logic; the bug table below has the row. This lesson does not build an asynchronous FIFO as a worked example: its design (pointer width, full and empty generation) belongs with CDC sign-off in E-SOC-1, and a simulation of it cannot show metastability, so it would prove little here.
+**What a CDC bug looks like in a bridge log.** The scoreboard reports a duplicated, lost or corrupted transfer, or the bench hangs, but only at some clock ratios or phases, and the failing seed does not fail again after an unrelated change. That pattern points at the crossing, not at the translation logic; the bug table below has the row. This lesson does not build an asynchronous FIFO. [Clock and Reset Domain Crossing](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/clock-reset-crossing) does: it has the code, a planted pointer bug to find, and a worked reset crossing.
 
 ### Verifying a bridge: environment, checks and coverage
 
@@ -1444,7 +1444,7 @@ Interconnects append bits to `AWID` and `ARID` to identify the master port, and 
 ### Expert: reset domain crossing in a bridge
 
 An asynchronous bridge has two reset domains, and resets that are asserted asynchronously but released synchronously to each side's clock (A3.1.2, §7.1.2). Three policies need explicit design and tests:
-- **Release order:** each side's FIFO pointers must be reset together, or one side may see a stale pointer as data.
+- **Release order:** each side's FIFO pointers must be reset together, or one side may see a stale pointer as data ([run that failure](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/clock-reset-crossing#a-worked-reset-crossing)).
 - **One side resets with transfers in flight:** the live AXI side must still complete any burst already announced (A3.4.1), with strobes low or read data dropped, and the bridge must decide what the reset AHB side sees when it comes back (usually nothing).
 - **Responses owed across the reset:** a posted write whose `BRESP` arrives after the AHB side reset can only be logged.
 
@@ -1869,6 +1869,7 @@ The lab gives you a buggy AHB-to-AXI bridge that sends a 300-transfer AHB INCR a
 - [A-UVM-6: Scoreboards and Reference Models](/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index): predictors and scoreboards.
 - [E-INT-1: Integrating UVM with Formal Verification](/curriculum/T4_Expert/E-INT-1_Integrating_UVM_with_Formal_Verification/index): assume-guarantee and convergence.
 - [E-SOC-1: SoC-Level Verification Strategies](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index): CDC and RDC sign-off.
+- [Clock and Reset Domain Crossing](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/clock-reset-crossing): an async FIFO with Gray pointers, handshakes, reset crossings, and what simulation cannot show.
 - [B-AMBA-F3: Interview & Debug Clinic](/curriculum/T3_Advanced/B-AMBA-F3_Interview_Debug_Clinic/index): bridge whiteboard and debug practice.
 
 <NextLesson />

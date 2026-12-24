@@ -100,7 +100,7 @@ export function landingDescription(facts: LandingFacts): string {
   return `A free SystemVerilog, UVM and AMBA verification course, ${COURSE_SPAN}: ${facts.lessonCount} lessons in ${facts.tierCount} tiers, ${facts.interactiveModelCount} interactive models, ${facts.labCount} guided labs and ${facts.interviewQuestionCount} interview questions with model answers. No sign-up; your progress stays in your browser.`;
 }
 
-/** "1 lesson", "112 lessons". */
+/** "1 lesson", "114 lessons". */
 export function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }

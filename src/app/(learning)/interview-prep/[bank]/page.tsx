@@ -17,6 +17,7 @@ import { PageShell } from '@/components/layout/PageShell';
 import { Section } from '@/components/layout/Section';
 import { LessonChipLink } from '@/components/practice/LearnInLesson';
 import { siteLink } from '@/lib/nav-labels';
+import { pageMetadata } from '@/lib/page-metadata';
 import { cn } from '@/lib/utils';
 import { INTERVIEW_PREP_HREF } from '@/lib/site-links';
 
@@ -37,7 +38,7 @@ function bankPageTitle(name: string): string {
 export function generateMetadata({ params }: { params: { bank: string } }): Metadata {
   const bank = getInterviewBank(params.bank);
   if (!bank) return {};
-  return { title: bankPageTitle(bank.name), description: bank.description };
+  return pageMetadata({ title: bankPageTitle(bank.name), description: bank.description, path: bank.href });
 }
 
 /**

@@ -417,7 +417,7 @@ A passing rerun of the old seed on the fixed build counts as evidence only if th
 
 ### In a real regression flow
 
-Nightly regressions run thousands of tests. A triage script records, for every failing run, the first-failure line, the normalized signature, the test, seed, build and full command line. It groups runs into buckets and marks each bucket **new** or **known** against the last good regression. Engineers then take one bucket each, reproduce one run on the archived build, and work the loop. The fix lands together with its directed test, and the bucket stays open until a full regression on the fixed build no longer shows the signature. Teams that skip this end up debugging the same root cause several times under different test names.
+Nightly regressions run thousands of tests. A triage script records, for every failing run, the first-failure line, the normalized signature, the test, seed, build and full command line. It groups runs into buckets and marks each bucket **new** or **known** against the last good regression. Engineers then take one bucket each, reproduce one run on the archived build, and work the loop. The fix lands together with its directed test, and the bucket stays open until a full regression on the fixed build no longer shows the signature. Teams that skip this end up debugging the same root cause several times under different test names. [Build a Regression](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/build-a-regression) gives you a small runner that does the first half: runs, verdicts, buckets and rerun commands.
 
 <SequenceDiagram
   title="Who does what between a red run and a closed bucket"
@@ -1234,5 +1234,6 @@ The deck for this lesson covers the debug loop, the first failure and how runs e
 - [I-UVM-3B: Sequencer-Driver Handshake](/curriculum/T2_Intermediate/I-UVM-3B_Advanced_Sequencing_and_Layering/sequencer-driver-handshake): the protocol behind the "Get_next_item called twice" error.
 - [A-UVM-9: Reset Handling and Error Injection](/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index): error-injection tests whose expected errors must not be bucketed as failures.
 - [Hang Triage: Objections, Timeouts and Heartbeats](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab): triage for the runs that end in `PH_TIMEOUT`.
+- [Build a Regression: Tests, Seeds, Verdicts and an Exit Code](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/build-a-regression): the script that finds the failures this page debugs.
 
 <NextLesson />

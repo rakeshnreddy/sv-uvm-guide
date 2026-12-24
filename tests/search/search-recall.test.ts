@@ -45,7 +45,7 @@ const FOUND_NOTHING_BEFORE: [query: string, expected: string][] = [
   ['4KB boundary', 'B-AXI-2/index'],
   ['4KB boundary crossing', 'B-AXI-2/index'],
   ['unique case', 'F2C/flow-control'],
-  ['metastability', 'E-SOC-1/index'],
+  ['metastability', 'E-SOC-1/clock-reset-crossing'],
   ['logic vs reg', 'F2A/index'],
   ['null pointer', 'I-SV-1/index'],
   ['null object access', 'I-SV-1/index'],
@@ -80,7 +80,8 @@ const WORKED_BEFORE: [query: string, first: string][] = [
   ['race condition', 'F3C/index'],
   ['coverage hole', 'I-SV-2B/solver-debug'],
   ['randomize fails', 'I-SV-2A/index'],
-  ['clock domain crossing', 'I-SV-4B/multi-clocking'],
+  // The lesson about crossings, added after index version 4, is now first; multi-clocking was.
+  ['clock domain crossing', 'E-SOC-1/clock-reset-crossing'],
   ['WSTRB', 'B-AXI-2/index'],
   ['set_drain_time', 'I-UVM-1C/index'],
   ['p_sequencer', 'I-UVM-3B/uvm-virtual-sequencer'],

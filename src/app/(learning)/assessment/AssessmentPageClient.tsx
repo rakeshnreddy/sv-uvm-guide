@@ -8,18 +8,20 @@ import { eyebrow, inlineLink, primaryAction, secondaryAction, textLink } from '@
 import { LEARNER_BODY_MIN_HEIGHT_CLASS, LearnerPageHeader } from '@/components/learner/LearnerSectionNav';
 import { PageShell } from '@/components/layout/PageShell';
 import { siteLabel } from '@/lib/nav-labels';
-import { SELF_ASSESSMENT_HREF } from '@/lib/site-links';
+import { SELF_ASSESSMENT_HREF, checkpointHref } from '@/lib/site-links';
 import { StorageStatusNote } from '@/components/learner/StorageStatusNote';
 import { labelWithCode } from '@/lib/curriculum-overview';
 import type { StaticTier } from '@/lib/learner-stats';
 import { LEARNER_DATA_CHANGED_EVENT } from '@/lib/learner-store/keys';
 import { useHydrated, useKeyedRecordList, useRecord } from '@/lib/learner-store/react';
 import { subscribeLearnerStore } from '@/lib/learner-store/record';
-import { assessmentRecord, type PlacementAttempt } from '@/lib/learner-store/repositories/assessments';
+import { assessmentRecord, type CheckpointResult, type PlacementAttempt } from '@/lib/learner-store/repositories/assessments';
 import { flashcardRecord } from '@/lib/learner-store/repositories/flashcards';
 import { labProgressRecords } from '@/lib/learner-store/repositories/labs';
 import { curriculumProgressRecord, lessonLogRecord } from '@/lib/learner-store/repositories/lessons';
 import { usePersistenceTarget } from '@/lib/persistence/target';
+import type { LessonObjectives } from '@/lib/quiz-bank';
+import { checkpointModuleScores } from '@/lib/tier-checkpoint';
 import { cn } from '@/lib/utils';
 
 import {
@@ -34,6 +36,7 @@ import {
   type Recommendation,
   type TrackSummary,
 } from './assessment-model';
+import { ModuleRows, useLessonObjectives } from './ModuleRows';
 
 export interface AssessmentPageClientProps {
   /** Every tier, module and lesson, built on the server from the curriculum data. */
@@ -245,6 +248,47 @@ function PlacementSection({
 }
 
 // ---------------------------------------------------------------------------
+// Tier checkpoints
+// ---------------------------------------------------------------------------
+
+function CheckpointSection({
+  curriculum,
+  results,
+}: {
+  curriculum: readonly StaticTier[];
+  results: Readonly<Record<string, CheckpointResult>>;
+}) {
+  return (
+    <section aria-labelledby="assessment-checkpoints-heading" className={card}>
+      <h2 id="assessment-checkpoints-heading" className="text-h3 text-foreground">
+        Tier checkpoints
+      </h2>
+      <p className={cn(muted, 'mt-1 max-w-[65ch]')}>
+        A checkpoint mixes lesson quiz questions from every module of a tier and shows which lessons to reread.
+      </p>
+      <ul className="mt-3 divide-y divide-border text-sm" aria-label="Checkpoint of each tier">
+        {curriculum.map((tier) => {
+          const result = results[tier.number];
+          const missed = result ? checkpointModuleScores(result.lessons, tier).filter((mod) => mod.correct < mod.total).length : 0;
+          return (
+            <li key={tier.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 py-1">
+              <Link href={checkpointHref(tier.id)} className={cn(textLink, tapTarget, '[overflow-wrap:anywhere]')}>
+                {tier.label} checkpoint
+              </Link>
+              <span className="text-muted-foreground">
+                {result
+                  ? `${result.last} of ${result.total} correct on ${formatDate(result.lastAt)}${missed > 0 ? `, misses in ${plural(missed, 'module', 'modules')}` : ''}`
+                  : 'Not taken'}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Tracks
 // ---------------------------------------------------------------------------
 
@@ -282,15 +326,18 @@ function TrackSection({
   track,
   hasAttempt,
   areaTitles,
+  objectives,
 }: {
   track: TrackSummary;
   /** True when a placement attempt is saved, whether or not it scored this track's area. */
   hasAttempt: boolean;
   areaTitles: Readonly<Record<PlacementAreaId, string>>;
+  /** The objectives of every lesson, once loaded. */
+  objectives: LessonObjectives | null;
 }) {
   const headingId = `track-${track.id}-heading`;
   const { lessons, quizzes, labs, flashcards, placement } = track;
-  const startedModules = track.modules.filter((mod) => mod.opened > 0);
+  const startedModules = track.modules.filter((mod) => mod.opened > 0 || mod.quizzesTaken > 0);
   const startedLabs = labs.items.filter((item) => item.status !== 'not_started');
 
   return (
@@ -358,24 +405,11 @@ function TrackSection({
         </div>
       </div>
 
-      {(startedModules.length > 0 || startedLabs.length > 0 || quizzes.weak.length > 0) && (
+      {startedModules.length > 0 && <ModuleRows modules={startedModules} trackName={track.name} objectives={objectives} />}
+
+      {(startedLabs.length > 0 || quizzes.weak.length > 0) && (
         <details className="mt-5 rounded-lg border border-border bg-background p-4 text-sm">
           <summary className="cursor-pointer font-medium text-foreground">Details for {track.name}</summary>
-          {startedModules.length > 0 && (
-            <div className="mt-3">
-              <h3 className={eyebrow}>Modules you have started</h3>
-              <ul className="mt-2 space-y-1">
-                {startedModules.map((mod) => (
-                  <li key={mod.id} className="flex min-w-0 flex-wrap justify-between gap-x-3">
-                    <span className="[overflow-wrap:anywhere]">{labelWithCode(mod.code, mod.title)}</span>
-                    <span className="text-muted-foreground">
-                      {mod.done} of {mod.total} done
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
           {startedLabs.length > 0 && (
             <div className="mt-3">
               <h3 className={eyebrow}>Labs you have started</h3>
@@ -470,8 +504,8 @@ function AccountNotice() {
 /**
  * The self-assessment, read from the learner records in this browser. The
  * server render and the hydrating render show only the heading and a neutral
- * line; the summaries appear right after hydration. It never writes and makes
- * no request.
+ * line; the summaries appear right after hydration. It never writes, and sends
+ * nothing: its one download is the lesson objectives, when a quiz shows a weak one.
  */
 export default function AssessmentPageClient({
   curriculum,
@@ -498,6 +532,9 @@ export default function AssessmentPageClient({
     [curriculum, labs, progress, lessonLog, labRecords, flashcards, assessments, now],
   );
 
+  const hasWeakObjective = summary?.tracks.some((track) => track.modules.some((mod) => mod.weakObjectives.length > 0)) ?? false;
+  const objectives = useLessonObjectives(hasWeakObjective);
+
   const loaded = hydrated && targetReady && summary !== null;
 
   let body: React.ReactNode;
@@ -518,8 +555,15 @@ export default function AssessmentPageClient({
           stale={attempt ? isStalePlacement(attempt, placementVersions) : false}
           areaTitles={placementAreaTitles}
         />
+        <CheckpointSection curriculum={curriculum} results={assessments.checkpoints ?? {}} />
         {summary.tracks.map((track) => (
-          <TrackSection key={track.id} track={track} hasAttempt={attempt !== null} areaTitles={placementAreaTitles} />
+          <TrackSection
+            key={track.id}
+            track={track}
+            hasAttempt={attempt !== null}
+            areaTitles={placementAreaTitles}
+            objectives={objectives}
+          />
         ))}
         <p className={muted}>
           These numbers come only from this browser. Download a backup in{' '}
@@ -541,7 +585,7 @@ export default function AssessmentPageClient({
       <LearnerPageHeader
         current="assessment"
         title={siteLabel(SELF_ASSESSMENT_HREF)}
-        lead="Where you stand in each track, from what you have done here: lessons, lesson quizzes, labs, flashcards and the placement quiz. It is a self-check, not a grade or a certificate."
+        lead="Where you stand in each track, from what you have done here: lessons, lesson quizzes, tier checkpoints, labs, flashcards and the placement quiz. It is a self-check, not a grade or a certificate."
         meta={<StorageStatusNote savedLabel="Stored only in this browser" />}
       />
       <div data-testid="assessment-body" aria-busy={!loaded} className={LEARNER_BODY_MIN_HEIGHT_CLASS}>

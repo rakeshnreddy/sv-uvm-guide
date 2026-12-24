@@ -140,7 +140,7 @@ export const BACKUP_AREA_LABELS: Readonly<Record<BackupArea, string>> = Object.f
   labs: 'Labs',
   flashcards: 'Flashcard reviews',
   notebook: 'Notebook',
-  assessments: 'Quiz and placement results',
+  assessments: 'Quiz results and missed questions',
   exercises: 'Exercise scores',
   interview: 'Interview answers and practised marks',
   activity: 'Activity log',
@@ -655,6 +655,13 @@ function planImport(bundle: LearnerDataBundle, now: number): ImportPlan {
   return plan;
 }
 
+function countOpenMissedQuestions(missed: unknown): number {
+  if (!isPlainObject(missed)) return 0;
+  return Object.values(missed)
+    .flatMap((questions) => (isPlainObject(questions) ? Object.values(questions) : []))
+    .filter((question) => isPlainObject(question) && question.clearedAt === undefined).length;
+}
+
 function countItems(entry: PlannedEntry): number {
   switch (entry.kind) {
     case 'curriculum':
@@ -685,9 +692,12 @@ function countItems(entry: PlannedEntry): number {
             [value.questions, value.attempts].flatMap((group) => (isPlainObject(group) ? Object.keys(group) : [])),
           ).size;
         case 'assessments':
+          // Placement attempts, lesson quizzes, tier checkpoints and the missed questions still on the review list.
           return (
             (Array.isArray(value.placement) ? value.placement.length : 0) +
-            (isPlainObject(value.quizzes) ? Object.keys(value.quizzes).length : 0)
+            (isPlainObject(value.quizzes) ? Object.keys(value.quizzes).length : 0) +
+            (isPlainObject(value.checkpoints) ? Object.keys(value.checkpoints).length : 0) +
+            countOpenMissedQuestions(value.missed)
           );
         default:
           return 0;

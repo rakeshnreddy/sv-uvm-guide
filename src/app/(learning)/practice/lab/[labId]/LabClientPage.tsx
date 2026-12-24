@@ -11,6 +11,7 @@ import { SignalTag } from "@/components/ui/SignalTag";
 import { CodeEditor } from "@/components/ui/CodeEditor";
 import type { GraderDiagnostic } from "@/lib/lab-graders";
 import { graderRegistry } from "@/lib/lab-graders";
+import type { LabLogResult } from "@/lib/lab-log-check";
 import { canRevealSolutions, graderNeedsSandbox, isStepUnlocked } from "@/lib/lab-progress-policy";
 import { labErrorMessage, labSaveOutcomeMessage, type LabOlderVersion } from "@/lib/lab-progress-store";
 import { SITE_MONACO_THEME, defineSiteMonacoThemes } from '@/lib/monaco-themes';
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 import type { LabFileDto, LabPolicyInput, LearnerLabDto } from "@/types/lab";
 
 import { InlineCodeText, LabCheckResult } from "./LabCheckResult";
+import { LabLogCheck } from "./LabLogCheck";
 import { LabBackLink, LabLessonContext } from "./LabNavigation";
 import { LabRunLocally, downloadLabWorkspace, labActionButtonClass, labWorkspaceZipName } from "./LabRunLocally";
 import { useLabWorkspace } from "./useLabWorkspace";
@@ -45,6 +47,10 @@ type LabClientPageProps = {
   prerequisites: Pick<LabPrerequisites, "items" | "doAfter">;
   /** The trail Practice › Labs › <lab>, shown above the title. */
   breadcrumbs?: readonly BreadcrumbItem[];
+  /** The lab guide as a rendered page (LabGuide, on the server); without it the guide opens as text in the editor. */
+  guide?: React.ReactNode;
+  /** The free-tool commands for the run card, rendered on the server (LabRunCommands). */
+  runCommands?: React.ReactNode;
 };
 
 /**
@@ -220,6 +226,8 @@ export default function LabClientPage({
   lessons,
   prerequisites,
   breadcrumbs,
+  guide,
+  runCommands,
 }: LabClientPageProps) {
   const starterBuffers = useMemo(
     () => Object.fromEntries(files.filter((file) => file.editable).map((file) => [file.path, file.content])),
@@ -245,6 +253,7 @@ export default function LabClientPage({
   const [toolbarStatus, setToolbarStatus] = useState<string | null>(null);
   const [olderStatus, setOlderStatus] = useState<string | null>(null);
   const resetButtonRef = useRef<HTMLButtonElement>(null);
+  const guideRef = useRef<HTMLDivElement>(null);
   const stepsHeadingId = useId();
 
   const solutionsRevealed = canRevealSolutions(progress) && solutions.length > 0;
@@ -267,6 +276,7 @@ export default function LabClientPage({
   const currentStepIndex = Math.max(0, lab.steps.findIndex((step) => step.id === progress.currentStepId));
   const currentStep = lab.steps[currentStepIndex];
   const selectedFile = visibleFiles.find((file) => file.path === selectedPath) ?? null;
+  const showGuide = Boolean(guide) && selectedFile !== null && selectedFile.path === guideFile?.path;
   const hasAutomatedGrader = currentStep?.completion === "graded" && Boolean(lab.graderId);
   const needsSandbox = hasAutomatedGrader && graderNeedsSandbox(policy, graderRegistry);
   const selectedContent = selectedFile
@@ -367,6 +377,41 @@ export default function LabClientPage({
     } finally {
       setIsCompleting(false);
     }
+  };
+
+  /** Shows a log check's result; a pass is recorded, and completes the step once every run has one. */
+  const handleLogResult = async (runId: string, result: LabLogResult): Promise<boolean> => {
+    setDiagnostics(result.details.map((message) => ({ code: result.status, message })));
+    if (result.status !== "pass") {
+      setIsSuccess(false);
+      setResultLabel("Log check failed");
+      setConsoleOutput(result.message);
+      return false;
+    }
+    const response = await storeActions.recordLogRun(currentStep.id, runId).catch(() => null);
+    if (!response?.ok) {
+      setIsSuccess(false);
+      setResultLabel("Not saved");
+      setConsoleOutput(
+        response && !response.outcome ? labErrorMessage(response.code) : "The log passed the check, but the result could not be saved.",
+      );
+      return false;
+    }
+    setIsSuccess(true);
+    setResultLabel("Log check passed");
+    const next = !response.stepCompleted ? "" : isLastStep ? "\nLab completed." : "\nStep completed. Continue when ready.";
+    setConsoleOutput(`${result.message}${next}`);
+    return true;
+  };
+
+  /** From the run card below the workspace: focus and the page move up to the start of the guide. */
+  const openGuide = (path: string) => {
+    setSelectedPath(path);
+    requestAnimationFrame(() => {
+      guideRef.current?.focus({ preventScroll: true });
+      // Clear of the sticky header (scroll-mt-24); plain focus() would leave the first lines under it.
+      guideRef.current?.scrollIntoView?.({ block: "start" });
+    });
   };
 
   const downloadFiles = () => {
@@ -480,23 +525,47 @@ export default function LabClientPage({
             <p data-testid="lab-step-instructions" className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]"><InlineCodeText text={currentStep.instructions} /></p>
           </div>
           {/* Below lg the page is one column with no fixed height, so the editor needs its own height or 100% resolves to 0. */}
-          <div data-testid="lab-editor-frame" className="h-[60vh] min-h-[420px] lg:h-auto lg:min-h-[520px] lg:flex-1">
-            {/* Monaco, or a plain text editor when Monaco cannot load (CodeEditor). */}
-            <CodeEditor
-              height="100%"
-              className="min-h-[420px] lg:min-h-[520px]"
-              language={selectedFile?.language ?? "systemverilog"}
-              value={selectedContent}
-              onChange={updateCode}
-              ariaLabel={selectedFile ? `${selectedFile.path} (${selectedFile.editable ? "editable" : "read-only"})` : `${currentStep.title} code`}
-              readOnly={!loaded || (selectedFile ? !selectedFile.editable : false)}
-              beforeMount={defineSiteMonacoThemes}
-              theme={SITE_MONACO_THEME.dark}
-              options={{ minimap: { enabled: false }, wordWrap: "on" }}
-            />
+          <div data-testid="lab-editor-frame" className="relative h-[60vh] min-h-[420px] lg:h-auto lg:min-h-[520px] lg:flex-1">
+            {/* The guide is a page to read; every other file is code or text in Monaco, or in a plain text editor when Monaco cannot load (CodeEditor). */}
+            {showGuide ? (
+              <div
+                ref={guideRef}
+                role="region"
+                aria-label={`${selectedFile?.path} (read-only)`}
+                tabIndex={0}
+                className={cn("absolute inset-0 scroll-mt-24 overflow-y-auto bg-card px-4 py-4 text-card-foreground sm:px-6", focusRing, "focus-visible:ring-inset focus-visible:ring-offset-0")}
+              >
+                {guide}
+              </div>
+            ) : (
+              <CodeEditor
+                height="100%"
+                className="min-h-[420px] lg:min-h-[520px]"
+                language={selectedFile?.language ?? "systemverilog"}
+                value={selectedContent}
+                onChange={updateCode}
+                ariaLabel={selectedFile ? `${selectedFile.path} (${selectedFile.editable ? "editable" : "read-only"})` : `${currentStep.title} code`}
+                readOnly={!loaded || (selectedFile ? !selectedFile.editable : false)}
+                beforeMount={defineSiteMonacoThemes}
+                theme={SITE_MONACO_THEME.dark}
+                options={{ minimap: { enabled: false }, wordWrap: "on" }}
+              />
+            )}
           </div>
           {/* bg-card, not bg-muted: the "Run it on your simulator" card inside must never sit darker than its parent. */}
           <div data-testid="lab-editor-footer" className="border-t border-border bg-card p-4">
+            {currentStep.logCheck ? (
+              <LabLogCheck
+                key={currentStep.id}
+                check={currentStep.logCheck}
+                marks={lab.logMarks}
+                passedRuns={progress.logChecks?.[currentStep.id] ?? []}
+                stepDone={currentStepDone}
+                disabled={!loaded}
+                buttonClassName={cn(primaryButtonClass, "mb-2 mt-3")}
+                onResult={handleLogResult}
+              />
+            ) : null}
             {hasAutomatedGrader ? (
               <div className="mb-4">
                 <button type="button" onClick={checkSolution} disabled={!loaded || isChecking} className={cn(primaryButtonClass, "mb-2")}>
@@ -508,7 +577,7 @@ export default function LabClientPage({
                 {needsSandbox ? <p className="mt-1 text-xs font-medium text-foreground">{SANDBOX_NOTE}.</p> : null}
               </div>
             ) : currentStep.completion === "self_attested" && !currentStepDone ? (
-              <button type="button" onClick={completeSelfAttestedStep} disabled={!loaded || isCompleting} className={primaryButtonClass}>
+              <button type="button" onClick={completeSelfAttestedStep} disabled={!loaded || isCompleting} className={currentStep.logCheck ? cn(labActionButtonClass, "mb-4") : primaryButtonClass}>
                 {isCompleting ? "Recording…" : isLastStep ? "Mark lab complete" : "Mark step complete & continue"}
               </button>
             ) : (
@@ -524,7 +593,7 @@ export default function LabClientPage({
               message={consoleOutput}
             >
               {diagnostics.length > 0 ? (
-                <ul aria-label="Check details" className="mt-2 list-disc space-y-1 pl-5 text-ui text-foreground">
+                <ul aria-label={resultLabel === "Log check passed" ? "Lines found in your log" : "Check details"} className="mt-2 list-disc space-y-1 pl-5 text-ui text-foreground">
                   {diagnostics.map((diagnostic, index) => (
                     <li key={`${diagnostic.code}-${index}`} className="[overflow-wrap:anywhere]">
                       {diagnostic.file ? `${diagnostic.file}${diagnostic.line ? `:${diagnostic.line}` : ""}: ` : ""}
@@ -573,8 +642,8 @@ export default function LabClientPage({
             ) : null}
             <p role="status" aria-live="polite" className="mt-1 text-xs text-muted-foreground">{toolbarStatus}</p>
 
-            {simulatableFiles.length > 0 ? (
-              simulationEnabled ? (
+            {simulationEnabled ? (
+              simulatableFiles.length > 0 ? (
                 <CodeExecutionEnvironment prepareFiles={async () => {
                   await storeActions.flush();
                   return simulatableFiles.map((file) => ({
@@ -582,14 +651,16 @@ export default function LabClientPage({
                     content: buffers[file.path] ?? file.content,
                   }));
                 }} />
-              ) : (
-                <LabRunLocally
-                  archive={archive}
-                  guide={guideFile}
-                  onOpenGuide={guideFile ? () => setSelectedPath(guideFile.path) : undefined}
-                />
-              )
-            ) : null}
+              ) : null
+            ) : (
+              <LabRunLocally
+                archive={archive}
+                guide={guideFile}
+                onOpenGuide={guideFile ? () => openGuide(guideFile.path) : undefined}
+                commands={runCommands}
+                simulatable={simulatableFiles.length > 0}
+              />
+            )}
           </div>
         </section>
       </div>

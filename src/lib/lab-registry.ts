@@ -76,6 +76,7 @@ export function toLearnerLabDto(lab: LabManifest): LearnerLabDto {
     routeSlug: lab.routeSlug,
     moduleHref: lab.moduleHref,
     status: lab.status,
+    ...(lab.logMarks ? { logMarks: lab.logMarks } : {}),
     steps: lab.steps,
     graderId: lab.graderId,
   };

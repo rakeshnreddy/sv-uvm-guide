@@ -15,6 +15,17 @@
     "F2D",
     "F4B"
   ],
+  "logMarks": {
+    "lab": {
+      "pattern": "\\bTEST \\w+: \\d+ cycles of stimulus|^CORNERS writes=\\d+",
+      "text": "line such as `TEST all: 102 cycles of stimulus`"
+    },
+    "end": {
+      "pattern": "^PASS=\\d+ FAIL=\\d+$",
+      "text": "summary line (`PASS=<n> FAIL=<m>`)",
+      "hint": "Paste it through to the last line. On Verilator, a run stops at its first `$error` unless you pass `+verilator+error+limit+1000`."
+    }
+  },
   "steps": [
     {
       "id": "run-starter",
@@ -22,7 +33,29 @@
       "completion": "self_attested",
       "title": "Step 1: Read the specification and run the starter",
       "instructions": "Read the sync_fifo specification in the README (rules F1 to F5). Compile work/sync_fifo.sv, work/fifo_if.sv, work/fifo_tb_pkg.sv and work/tb_top.sv in that order and run without +TEST= (on Verilator, keep +verilator+error+limit+1000). The run ends PASS=0 FAIL=2. Before you open the README's answer, name the two checks in report() that failed and explain why a bench that prints PASS=0 FAIL=0 here would have been worse.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "starter",
+            "label": "the starter, as downloaded",
+            "setup": "No `+TEST=`.",
+            "must": [
+              {
+                "pattern": "TEST all: 0 cycles of stimulus",
+                "text": "TEST all: 0 cycles of stimulus",
+                "near": "\\bTEST \\w+: \\d+ cycles",
+                "hint": "Run the files as downloaded, without `+TEST=`."
+              },
+              {
+                "pattern": "^PASS=0 FAIL=2$",
+                "text": "PASS=0 FAIL=2",
+                "near": "^PASS=\\d+ FAIL=\\d+$"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "transactions",
@@ -70,7 +103,35 @@
       "completion": "self_attested",
       "title": "Step 7: Run every test and compare with the expected log",
       "instructions": "Run without +TEST= (on Verilator, keep +verilator+error+limit+1000), then with +TEST=smoke, +TEST=fill_drain, +TEST=simultaneous and +TEST=mixed. Compare the CORNERS and PASS lines with the README's table: without +TEST= the run ends PASS=155 FAIL=0 and every corner counter is above 0. If a count differs, find the first cycle where your bench and the reference solution disagree.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "all",
+            "label": "every test, back to back",
+            "setup": "No `+TEST=`, with `.BUG(0)`.",
+            "must": [
+              {
+                "pattern": "TEST all: 102 cycles of stimulus",
+                "text": "TEST all: 102 cycles of stimulus",
+                "near": "\\bTEST \\w+: \\d+ cycles",
+                "hint": "Run without `+TEST=`."
+              },
+              {
+                "pattern": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                "text": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                "near": "^CORNERS "
+              },
+              {
+                "pattern": "^PASS=155 FAIL=0$",
+                "text": "PASS=155 FAIL=0",
+                "near": "^PASS=\\d+ FAIL=\\d+$",
+                "hint": "Compare the CORNERS line with the table in the README first: a difference there is a stimulus or model difference."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "prove-it-fails",
@@ -78,7 +139,127 @@
       "completion": "self_attested",
       "title": "Step 8: Break the DUT, then break the bench",
       "instructions": "Set .BUG(1) in work/tb_top.sv (a write while full is stored) and predict which tests fail; run each one. Repeat with .BUG(2) (a write and a read on one edge add 1 to the count). Then set .BUG(0) and plant two bench bugs one at a time: in the monitor create one fifo_obs before the forever loop instead of one per edge; in the generator push the blueprint instead of its clone. Compare every summary line with the README's table, explain each with handles, then undo the bugs and rerun: PASS=155 FAIL=0.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "bug-1",
+            "label": "DUT bug 1, a write while full is stored",
+            "setup": "`.BUG(1)`, no `+TEST=`.",
+            "must": [
+              {
+                "pattern": "TEST all: 102 cycles of stimulus",
+                "text": "TEST all: 102 cycles of stimulus",
+                "near": "\\bTEST \\w+: \\d+ cycles",
+                "hint": "Run without `+TEST=`."
+              },
+              {
+                "pattern": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                "text": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                "near": "^CORNERS "
+              },
+              {
+                "pattern": "^PASS=100 FAIL=55$",
+                "text": "PASS=100 FAIL=55",
+                "near": "^PASS=\\d+ FAIL=\\d+$"
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "^PASS=\\d+ FAIL=0$",
+                "message": "The run ends with `FAIL=0`, so the bench did not catch this bug. Check that you planted it, saved the file and rebuilt."
+              }
+            ]
+          },
+          {
+            "id": "bug-2",
+            "label": "DUT bug 2, a write and a read on one edge add 1 to the count",
+            "setup": "`.BUG(2)`, no `+TEST=`.",
+            "must": [
+              {
+                "pattern": "TEST all: 102 cycles of stimulus",
+                "text": "TEST all: 102 cycles of stimulus",
+                "near": "\\bTEST \\w+: \\d+ cycles",
+                "hint": "Run without `+TEST=`."
+              },
+              {
+                "pattern": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                "text": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                "near": "^CORNERS "
+              },
+              {
+                "pattern": "^PASS=106 FAIL=49$",
+                "text": "PASS=106 FAIL=49",
+                "near": "^PASS=\\d+ FAIL=\\d+$"
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "^PASS=\\d+ FAIL=0$",
+                "message": "The run ends with `FAIL=0`, so the bench did not catch this bug. Check that you planted it, saved the file and rebuilt."
+              }
+            ]
+          },
+          {
+            "id": "one-object",
+            "label": "bench bug, the monitor reuses one object",
+            "setup": "`.BUG(0)`, no `+TEST=`.",
+            "must": [
+              {
+                "pattern": "TEST all: 102 cycles of stimulus",
+                "text": "TEST all: 102 cycles of stimulus",
+                "near": "\\bTEST \\w+: \\d+ cycles",
+                "hint": "Run without `+TEST=`."
+              },
+              {
+                "pattern": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                "text": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                "near": "^CORNERS "
+              },
+              {
+                "pattern": "^PASS=105 FAIL=50$",
+                "text": "PASS=105 FAIL=50",
+                "near": "^PASS=\\d+ FAIL=\\d+$"
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "^PASS=\\d+ FAIL=0$",
+                "message": "The run ends with `FAIL=0`, so the bench did not catch this bug. Check that you planted it, saved the file and rebuilt."
+              }
+            ]
+          },
+          {
+            "id": "blueprint",
+            "label": "bench bug, the generator stores the blueprint",
+            "setup": "`.BUG(0)`, no `+TEST=`.",
+            "must": [
+              {
+                "pattern": "TEST all: 102 cycles of stimulus",
+                "text": "TEST all: 102 cycles of stimulus",
+                "near": "\\bTEST \\w+: \\d+ cycles",
+                "hint": "Run without `+TEST=`."
+              },
+              {
+                "pattern": "CORNERS writes=0 reads=0 full=0 wr_full=0 rd_empty=0 rw_empty=0 rw_mid=0 rw_full=0",
+                "text": "CORNERS writes=0 reads=0 full=0 wr_full=0 rd_empty=0 rw_empty=0 rw_mid=0 rw_full=0",
+                "near": "^CORNERS "
+              },
+              {
+                "pattern": "^PASS=105 FAIL=2$",
+                "text": "PASS=105 FAIL=2",
+                "near": "^PASS=\\d+ FAIL=\\d+$"
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "^PASS=\\d+ FAIL=0$",
+                "message": "The run ends with `FAIL=0`, so the bench did not catch this bug. Check that you planted it, saved the file and rebuilt."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "assets": [

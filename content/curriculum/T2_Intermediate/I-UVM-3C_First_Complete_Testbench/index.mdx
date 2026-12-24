@@ -1847,7 +1847,7 @@ seq_item_port.item_done();
       objective: 4
     },
     {
-      question: "Two runs fail. Run A: 'uvm_test_top.env.sb.item_export [Connection Error] connection count of 0 does not meet required minimum of 1', then BUILDERR at 0 ns. Run B: completes normally, COV_SUMMARY shows 100.0%, then SCB_NO_TRAFFIC. Which missing line caused which?",
+      question: "Two runs fail. Run A: 'uvm_test_top.env.sb.item_export [Connection Error] connection count of 0 does not meet required minimum of 1', then BUILDERR at 0 ns. Run B: completes normally, SCB_NO_TRAFFIC, then COV_SUMMARY shows 100.0%. Which missing line caused which?",
       answers: [
         { text: "A: item_export.connect(item_fifo.analysis_export) in mem_sb. B: agt.ap.connect(sb.item_export) in mem_env.", correct: true, feedback: "Right. An analysis export needs at least one connection below it, so A is caught at the end of elaboration. An analysis port needs none, so B is legal and silent; the coverage subscriber, connected inside the agent, still sees traffic." },
         { text: "A: agt.ap.connect(sb.item_export) in mem_env. B: item_export.connect(item_fifo.analysis_export) in mem_sb.", correct: false, feedback: "Swapped. The error names sb.item_export, the export that lost its connection to the FIFO; a missing connection from agt.ap would not be reported at all." },
@@ -1940,7 +1940,7 @@ Each excerpt below comes from this bench with one line changed. Name the failure
 
 1. `UVM_FATAL @ 0 ns: uvm_test_top [NOVIF] virtual mem_if 'vif' not found: set it in tb_top before run_test()`, then the report summary.
 2. `UVM_INFO @ 0 ns: uvm_test_top [TEST] starting mem_wr_rd_seq`, then at 0 ns: `[SCB_NO_TRAFFIC]`, `COV_SUMMARY ... 0.0%`, `SCB_SUMMARY matches=0 mismatches=0 pending=0`.
-3. A run that ends at 365 ns with `COV_SUMMARY ... 100.0%`, then `[SCB_NO_TRAFFIC] no read was checked (0 writes seen)`.
+3. A run that ends at 365 ns with `[SCB_NO_TRAFFIC] no read was checked (0 writes seen)`, then `COV_SUMMARY ... 100.0%`.
 4. `UVM_ERROR @ 35 ns: uvm_test_top.env.agt.sqr [uvm_test_top.env.agt.sqr] Get_next_item called twice without item_done or get in between`, repeated every 10 ns, then `UVM_FATAL @ 1000000 ns: reporter [PH_TIMEOUT] Explicit timeout of 1000000 ns hit, indicating a probable testbench issue`.
 
 <details>

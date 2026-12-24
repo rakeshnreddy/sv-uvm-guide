@@ -1,0 +1,1010 @@
+{
+  "$comment": "What scripts/run-lab-references.mjs runs besides the solution run in run-commands.json. pageRuns says which page runs it repeats, and whether each is clean or shows a bug (solution, clean, when left out). A run uses the compile unit solution, and the top, flags and args of run-commands.json, unless it says otherwise; its args come before those. edits change the text once in a copy of the workspace. The signature is output (lines in order), absent, or logCheck (<step id>.<run id> in lab.json). Lines were copied from Verilator 5.052 runs. leftOut says why something is not run; a lab whose entry in run-commands.json has a reason instead of runs needs no line here.",
+  "labs": {
+    "ahb-axi-bridge-debug": {
+      "runs": [
+        {
+          "name": "fixed-bridge",
+          "kind": "clean",
+          "edits": [
+            {
+              "file": "testbench.sv",
+              "find": "    return remaining;\n",
+              "replace": "    return (remaining > 256) ? 256 : remaining;\n"
+            }
+          ],
+          "output": [
+            "LAB PASS: 6 AXI bursts carried AWLEN+1 transfers and no request lost a transfer"
+          ]
+        },
+        {
+          "name": "fixed-bridge-axi-slave-waits-for-w",
+          "kind": "clean",
+          "unit": "solution_axi_slave_waits_for_w",
+          "edits": [
+            {
+              "file": "testbench.sv",
+              "find": "    return remaining;\n",
+              "replace": "    return (remaining > 256) ? 256 : remaining;\n"
+            }
+          ],
+          "output": [
+            "LAB PASS: 6 AXI bursts carried AWLEN+1 transfers and no request lost a transfer"
+          ]
+        },
+        {
+          "name": "illegal-ahb-input",
+          "kind": "mutant",
+          "unit": "solution_illegal_ahb_input",
+          "edits": [
+            {
+              "file": "testbench.sv",
+              "find": "    return remaining;\n",
+              "replace": "    return (remaining > 256) ? 256 : remaining;\n"
+            }
+          ],
+          "output": [
+            "a_ahb_input_no_1kb_cross: ILLEGAL AHB STIMULUS: INCR at 0x000003f0 with 8 x 4 bytes crosses a 1KB boundary",
+            "LAB FAIL: 1 checker failure(s)"
+          ]
+        }
+      ],
+      "pageRuns": {
+        "solution": "mutant"
+      }
+    },
+    "arbiter-1": {
+      "leftOut": [
+        {
+          "name": "search from the last winner (README step 6)",
+          "reason": "An edit that the learner makes and undoes. It would take one more UVM build, and the bugs that ship with the lab already make the same checks fail."
+        },
+        {
+          "name": "arb_random_test",
+          "reason": "It calls constrained randomize(), which Verilator passes to the Z3 solver, and its results depend on the random stream."
+        }
+      ],
+      "runs": [
+        {
+          "name": "regress",
+          "kind": "clean",
+          "logCheck": "clean-run.regress"
+        },
+        {
+          "name": "smoke",
+          "kind": "clean",
+          "args": [
+            "+UVM_TESTNAME=arb_smoke_test"
+          ],
+          "output": [
+            "ARB_SUMMARY cycles=11 grants=8 mismatches=0 protocol=0 starved=0",
+            "UVM_ERROR : 0"
+          ]
+        },
+        {
+          "name": "bug-1",
+          "kind": "mutant",
+          "unit": "solution_bug1",
+          "logCheck": "prove-it-fails.bug-1"
+        },
+        {
+          "name": "bug-1-bound",
+          "kind": "mutant",
+          "unit": "solution_bug1",
+          "args": [
+            "+ARB_FAIRNESS_ONLY"
+          ],
+          "logCheck": "prove-it-fails.bug-1-bound"
+        },
+        {
+          "name": "bug-2",
+          "kind": "mutant",
+          "unit": "solution_bug2",
+          "logCheck": "prove-it-fails.bug-2"
+        }
+      ]
+    },
+    "assertions-1": {
+      "runs": [
+        {
+          "name": "payload-bug",
+          "kind": "mutant",
+          "unit": "solution-checker-on-buggy-design",
+          "output": [
+            "[75 ns] [SVA] a_out_data_stable: out_data changed from a2 to a3",
+            "[135 ns] [TB] FAIL: 6 words received, 1 scoreboard mismatch(es), 1 assertion failure(s)"
+          ]
+        },
+        {
+          "name": "valid-drop-bug",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/hs_slice.sv",
+              "find": "      if (in_ready)             out_valid <= in_valid;",
+              "replace": "      out_valid <= in_valid && in_ready;"
+            }
+          ],
+          "output": [
+            "[75 ns] [SVA] a_out_valid_hold: out_valid dropped before the sink took the word",
+            "[1015 ns] [TB] TIMEOUT: 5 of 6 words received",
+            "[1035 ns] [TB] FAIL: 5 words received, 3 scoreboard mismatch(es), 1 assertion failure(s)"
+          ]
+        },
+        {
+          "name": "broken-assumption",
+          "kind": "mutant",
+          "args": [
+            "+PAUSE=6"
+          ],
+          "output": [
+            "[105 ns] [SVA] m_sink_ready_bounded: out_ready stayed low for 4 edges after a stalled edge",
+            "[175 ns] [TB] FAIL: 6 words received, 0 scoreboard mismatch(es), 2 assertion failure(s)"
+          ]
+        }
+      ]
+    },
+    "axi-deadlock-hunt-lab": {
+      "runs": [
+        {
+          "name": "fixed-master",
+          "kind": "clean",
+          "args": [
+            "+FIX_MASTER"
+          ],
+          "output": [
+            "# 215 ns: DONE: write and read completed"
+          ],
+          "absent": [
+            "[Integration contract]",
+            "TIMEOUT"
+          ]
+        }
+      ],
+      "pageRuns": {
+        "solution": "mutant"
+      }
+    },
+    "axi-scoreboard-lab": {
+      "runs": [
+        {
+          "name": "write-path",
+          "kind": "clean",
+          "unit": "write_pairing_solution",
+          "top": "tb_wr_pairing",
+          "uvm": false,
+          "logCheck": "write-path.pairing"
+        }
+      ]
+    },
+    "basics-1": {
+      "runs": [
+        {
+          "name": "counter-adds-one",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "work/dut_counter.sv",
+              "find": "count + data;",
+              "replace": "count + data + 1;"
+            }
+          ],
+          "args": [
+            "+verilator+error+limit+1000"
+          ],
+          "output": [
+            "start=1: count=9, expected 6",
+            "PASS=0 FAIL=3"
+          ]
+        }
+      ]
+    },
+    "common-1": {
+      "runs": [
+        {
+          "name": "dut-bug-1",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/tb_top.sv",
+              "find": "localparam int DUT_BUG = 0;",
+              "replace": "localparam int DUT_BUG = 1;"
+            }
+          ],
+          "output": [
+            "PASS=15 FAIL=2"
+          ]
+        },
+        {
+          "name": "dut-bug-2",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/tb_top.sv",
+              "find": "localparam int DUT_BUG = 0;",
+              "replace": "localparam int DUT_BUG = 2;"
+            }
+          ],
+          "output": [
+            "PASS=16 FAIL=1"
+          ]
+        },
+        {
+          "name": "dut-bug-3",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/tb_top.sv",
+              "find": "localparam int DUT_BUG = 0;",
+              "replace": "localparam int DUT_BUG = 3;"
+            }
+          ],
+          "output": [
+            "PASS=9 FAIL=12"
+          ]
+        },
+        {
+          "name": "idle-accepted",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "work/pkt_decoder.sv",
+              "find": "accept = (err == 2'd0) && (kind != 3'd0);",
+              "replace": "accept = (err == 2'd0);"
+            }
+          ],
+          "output": [
+            "PASS=16 FAIL=2"
+          ]
+        },
+        {
+          "name": "list-wiped",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/tb_top.sv",
+              "find": "new[stim.size() + 4](stim)",
+              "replace": "new[stim.size() + 4]"
+            }
+          ],
+          "output": [
+            "PLAN no packet in the list produces E_LEN",
+            "PASS=14 FAIL=1"
+          ]
+        }
+      ]
+    },
+    "constructs-1": {
+      "leftOut": [
+        {
+          "name": "racy-reference",
+          "reason": "tb_racy.sv holds a race on purpose, so its result is the simulator's choice and not a signature."
+        }
+      ],
+      "runs": [
+        {
+          "name": "bug-1",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/tb_top.sv",
+              "find": "#(.BUG(0)) dut",
+              "replace": "#(.BUG(1)) dut"
+            }
+          ],
+          "output": [
+            "PASS=2 FAIL=3"
+          ]
+        },
+        {
+          "name": "bug-2",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/tb_top.sv",
+              "find": "#(.BUG(0)) dut",
+              "replace": "#(.BUG(2)) dut"
+            }
+          ],
+          "output": [
+            "PASS=0 FAIL=5"
+          ]
+        },
+        {
+          "name": "rotate-right",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "work/rot_pipe.sv",
+              "find": "{in_data[6:0], in_data[7]}",
+              "replace": "{in_data[0], in_data[7:1]}"
+            }
+          ],
+          "output": [
+            "PASS=1 FAIL=4"
+          ]
+        }
+      ]
+    },
+    "debug-waveform-trigger": {
+      "leftOut": [
+        {
+          "name": "mutants",
+          "reason": "The bug is the planted stall in the bench. The solution run requires its fatal, so there is no run without it to compare with."
+        }
+      ],
+      "runs": [
+        {
+          "name": "windowed-dump",
+          "kind": "clean",
+          "args": [
+            "+DUMP_START=2825"
+          ],
+          "output": [
+            "[DUMP] window.vcd opened at 2825 ns",
+            "[WDG] bus stalled: stopping the run",
+            "UVM_FATAL : 1"
+          ]
+        }
+      ]
+    },
+    "dma-1": {
+      "runs": [
+        {
+          "name": "smoke",
+          "kind": "clean",
+          "logCheck": "scoreboard.smoke"
+        },
+        {
+          "name": "busy",
+          "kind": "clean",
+          "args": [
+            "+UVM_TESTNAME=dma_busy_test"
+          ],
+          "logCheck": "busy-vseq.busy"
+        },
+        {
+          "name": "bug-1-smoke",
+          "kind": "mutant",
+          "args": [
+            "+DMA_BUG=1"
+          ],
+          "logCheck": "prove-it-fails.bug-1-smoke"
+        },
+        {
+          "name": "bug-1-busy",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=dma_busy_test",
+            "+DMA_BUG=1"
+          ],
+          "logCheck": "prove-it-fails.bug-1-busy"
+        },
+        {
+          "name": "bug-2-busy",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=dma_busy_test",
+            "+DMA_BUG=2"
+          ],
+          "logCheck": "prove-it-fails.bug-2-busy"
+        },
+        {
+          "name": "no-responder",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/dma_tb_pkg.sv",
+              "find": "rsp_seq.start(p_sequencer.mem_sqr, this);",
+              "replace": "// rsp_seq.start(p_sequencer.mem_sqr, this);"
+            }
+          ],
+          "logCheck": "prove-it-fails.no-responder"
+        }
+      ]
+    },
+    "fifo-1": {
+      "runs": [
+        {
+          "name": "all",
+          "kind": "clean",
+          "logCheck": "regression.all"
+        },
+        {
+          "name": "fill-drain",
+          "kind": "clean",
+          "args": [
+            "+TEST=fill_drain"
+          ],
+          "output": [
+            "PASS=20 FAIL=0"
+          ]
+        },
+        {
+          "name": "bug-1",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "work/tb_top.sv",
+              "find": ".BUG(0)) dut",
+              "replace": ".BUG(1)) dut"
+            }
+          ],
+          "logCheck": "prove-it-fails.bug-1"
+        },
+        {
+          "name": "bug-2",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "work/tb_top.sv",
+              "find": ".BUG(0)) dut",
+              "replace": ".BUG(2)) dut"
+            }
+          ],
+          "logCheck": "prove-it-fails.bug-2"
+        },
+        {
+          "name": "one-object",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/fifo_tb_pkg.sv",
+              "find": "      forever begin\n        fifo_obs o;\n",
+              "replace": "      fifo_obs o = new();\n      forever begin\n"
+            },
+            {
+              "file": "solution/fifo_tb_pkg.sv",
+              "find": "        o         = new();            // a new object on every edge\n",
+              "replace": ""
+            }
+          ],
+          "logCheck": "prove-it-fails.one-object"
+        },
+        {
+          "name": "blueprint",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/fifo_tb_pkg.sv",
+              "find": "items.push_back(blueprint.clone());",
+              "replace": "items.push_back(blueprint);"
+            }
+          ],
+          "logCheck": "prove-it-fails.blueprint"
+        }
+      ]
+    },
+    "ipc-deadlock": {
+      "pageRuns": {
+        "solution": "clean",
+        "starter": "mutant"
+      }
+    },
+    "multi-agent-vseq": {
+      "leftOut": [
+        {
+          "name": "CTRL write also sets MODE (README step 7)",
+          "reason": "An edit that the learner makes and undoes. It would take one more UVM build, and the bugs that ship with the lab already make the same checks fail."
+        }
+      ],
+      "runs": [
+        {
+          "name": "clean",
+          "kind": "clean",
+          "logCheck": "scoreboard.clean"
+        },
+        {
+          "name": "data-first",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=mx_data_first_test"
+          ],
+          "logCheck": "mutants.data-first"
+        },
+        {
+          "name": "no-quiesce",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=mx_no_quiesce_test"
+          ],
+          "logCheck": "mutants.no-quiesce"
+        },
+        {
+          "name": "passive-cfg",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=mx_passive_cfg_test"
+          ],
+          "logCheck": "mutants.passive-cfg"
+        },
+        {
+          "name": "bug-1",
+          "kind": "mutant",
+          "args": [
+            "+BUG=1"
+          ],
+          "logCheck": "prove-it-fails.bug-1"
+        },
+        {
+          "name": "bug-2",
+          "kind": "mutant",
+          "args": [
+            "+BUG=2"
+          ],
+          "logCheck": "prove-it-fails.bug-2"
+        }
+      ]
+    },
+    "power-aware-retention": {
+      "runs": [
+        {
+          "name": "restore-before-reset",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution_tb.sv",
+              "find": "    pmu(RST);\n    pmu(RESTORE);\n",
+              "replace": "    pmu(RESTORE);\n    pmu(RST);\n"
+            }
+          ],
+          "output": [
+            "[465 ns] a_release_after_wake: released before power, reset, restore",
+            "[485 ns] READ CTX: expected 0xa5 observed 0x00",
+            "PASS=4 FAIL=2"
+          ]
+        },
+        {
+          "name": "power-off-before-isolation",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution_tb.sv",
+              "find": "    pmu(CLK_OFF);\n    pmu(ISO_ON);\n    pmu(SAVE);\n    pmu(PWR_OFF);\n",
+              "replace": "    pmu(CLK_OFF);\n    pmu(SAVE);\n    pmu(PWR_OFF);\n    pmu(ISO_ON);\n"
+            }
+          ],
+          "output": [
+            "[485 ns] READ CTX = 0xa5 ok",
+            "a_iso_before_off failed 1 time(s)",
+            "a_iso_unless_on failed 5 time(s)",
+            "PASS=5 FAIL=6"
+          ]
+        },
+        {
+          "name": "save-after-power-off",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution_tb.sv",
+              "find": "    pmu(CLK_OFF);\n    pmu(ISO_ON);\n    pmu(SAVE);\n    pmu(PWR_OFF);\n",
+              "replace": "    pmu(CLK_OFF);\n    pmu(ISO_ON);\n    pmu(PWR_OFF);\n    pmu(SAVE);\n"
+            }
+          ],
+          "output": [
+            "[235 ns] a_save_while_on: save while PD_CPU is not powered",
+            "a_save_while_on failed 1 time(s)",
+            "PASS=4 FAIL=2"
+          ]
+        }
+      ]
+    },
+    "ral-build-1": {
+      "leftOut": [
+        {
+          "name": "write 1 clears both INT_STATUS bits (README step 5)",
+          "reason": "An edit that the learner makes and undoes. It would take one more UVM build, and the bugs that ship with the lab already make the same checks fail."
+        }
+      ],
+      "runs": [
+        {
+          "name": "decode-error",
+          "kind": "clean",
+          "args": [
+            "+UVM_TESTNAME=m7_decode_test"
+          ],
+          "output": [
+            "[DECODE] HOLE.write returned UVM_NOT_OK, as expected",
+            "[DECODE] HOLE.read returned UVM_NOT_OK, as expected",
+            "[RESULT] TEST PASSED",
+            "UVM_ERROR : 0",
+            "UVM_FATAL : 0"
+          ]
+        },
+        {
+          "name": "mut-1",
+          "kind": "mutant",
+          "args": [
+            "+MUT=1"
+          ],
+          "output": [
+            "Register \"regs.CTRL\" value read from DUT (0x0000000000000000) does not match mirrored value (0x0000000000000050)",
+            "[RESULT] TEST FAILED: 1 errors"
+          ]
+        },
+        {
+          "name": "mut-2",
+          "kind": "mutant",
+          "args": [
+            "+MUT=2"
+          ],
+          "output": [
+            "Register \"regs.INT_STATUS\" value read from DUT (0x0000000000000000) does not match mirrored value (0x0000000000000003)",
+            "[RESULT] TEST FAILED: 2 errors"
+          ]
+        },
+        {
+          "name": "no-predict",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=m7_no_predict_test"
+          ],
+          "output": [
+            "Register \"regs.CTRL\" value read from DUT (0x00000000000000a3) does not match mirrored value (0x0000000000000050)",
+            "[RESULT] TEST FAILED: 4 errors"
+          ]
+        }
+      ]
+    },
+    "ral-mirror-bug": {
+      "pageRuns": {
+        "solution": "clean",
+        "buggy": "mutant"
+      }
+    },
+    "reset-error-1": {
+      "runs": [
+        {
+          "name": "mut-1",
+          "kind": "mutant",
+          "args": [
+            "+MUT=1"
+          ],
+          "output": [
+            "@ 345000: uvm_test_top.env.sb [SCB_MISMATCH] READ addr=2 rdata=a5, expected rdata=00",
+            "[RESULT] TEST FAILED: 2 errors"
+          ]
+        },
+        {
+          "name": "mut-2",
+          "kind": "mutant",
+          "args": [
+            "+MUT=2"
+          ],
+          "output": [
+            "[SCB_MISMATCH] READ addr=8 rdata=87, expected rdata=00",
+            "[RESULT] TEST FAILED: 8 errors"
+          ]
+        },
+        {
+          "name": "no-err-for-reads",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "work/mem_dut.sv",
+              "find": "err <= valid && !par_ok;",
+              "replace": "err <= valid && we && !par_ok;"
+            }
+          ],
+          "output": [
+            "[SCB_ERR_RSP] READ addr=3 rdata=00 par=1: err=0, expected err=1",
+            "[ERR_ACCOUNT] injected=2 demoted=2 predicted=2 flagged=1",
+            "[RESULT] TEST FAILED: 2 errors"
+          ]
+        },
+        {
+          "name": "idle-reset",
+          "kind": "mutant",
+          "args": [
+            "+RST_EDGE=40"
+          ],
+          "output": [
+            "[NOT_EXERCISED]",
+            "UVM_ERROR : 1"
+          ]
+        },
+        {
+          "name": "broad-catcher",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=mem_broad_test",
+            "+MUT=1"
+          ],
+          "output": [
+            "[ERR_ACCOUNT] injected=2 demoted=4 predicted=2 flagged=2",
+            "[RESULT] TEST PASSED",
+            "Number of demoted UVM_ERROR reports : 5"
+          ]
+        }
+      ]
+    },
+    "scoreboard-decoupling": {
+      "runs": [
+        {
+          "name": "corrupt-4",
+          "kind": "mutant",
+          "args": [
+            "+CORRUPT=4"
+          ],
+          "output": [
+            "[SCB/MISMATCH] expected seq=4",
+            "SCB_SUMMARY matches=9 mismatches=1 pending=0",
+            "UVM_ERROR : 1"
+          ]
+        }
+      ]
+    },
+    "scoreboard-reference-model": {
+      "runs": [
+        {
+          "name": "no-stimulus",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=alu_zero_test"
+          ],
+          "output": [
+            "[SCB/NO_TRAFFIC]",
+            "SCB_SUMMARY matches=0 mismatches=0 pending=0"
+          ]
+        },
+        {
+          "name": "mut-drop",
+          "kind": "mutant",
+          "unit": "solution-mut_drop",
+          "output": [
+            "[SCB/MISSING]",
+            "SCB_SUMMARY matches=19 mismatches=0 pending=1"
+          ]
+        },
+        {
+          "name": "mut-sub",
+          "kind": "mutant",
+          "unit": "solution-mut_sub",
+          "args": [
+            "+verilator+seed+3"
+          ],
+          "output": [
+            "[SCB/MISMATCH] expected tag=9 ALU_SUB"
+          ]
+        },
+        {
+          "name": "mut-extra",
+          "kind": "mutant",
+          "unit": "solution-mut_extra",
+          "output": [
+            "[SCB/UNEXPECTED]",
+            "SCB_SUMMARY matches=20 mismatches=0 pending=1"
+          ]
+        }
+      ]
+    },
+    "simple-dut-1": {
+      "runs": [
+        {
+          "name": "corners",
+          "kind": "clean",
+          "args": [
+            "+TEST=corners"
+          ],
+          "output": [
+            "PASS=7 FAIL=0"
+          ]
+        },
+        {
+          "name": "bug-1",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/tb_top.sv",
+              "find": ".BUG(0)) dut",
+              "replace": ".BUG(1)) dut"
+            }
+          ],
+          "output": [
+            "PASS=11 FAIL=3"
+          ]
+        },
+        {
+          "name": "bug-2-smoke",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "solution/tb_top.sv",
+              "find": ".BUG(0)) dut",
+              "replace": ".BUG(2)) dut"
+            }
+          ],
+          "args": [
+            "+TEST=smoke"
+          ],
+          "output": [
+            "PASS=0 FAIL=5"
+          ]
+        },
+        {
+          "name": "bit-7-stuck",
+          "kind": "mutant",
+          "edits": [
+            {
+              "file": "work/sat_adder_reg.sv",
+              "find": "mutant 1: evaluated at W bits, so it wraps\n",
+              "replace": "mutant 1: evaluated at W bits, so it wraps\n    next_sum[W-1] = 1'b0;\n"
+            }
+          ],
+          "output": [
+            "PASS=8 FAIL=6"
+          ]
+        }
+      ]
+    },
+    "uvm-mini-capstone": {
+      "runs": [
+        {
+          "name": "passive",
+          "kind": "clean",
+          "unit": "passive-solution",
+          "top": "tb_passive_top",
+          "output": [
+            "SCB_SUMMARY matches=4 mismatches=0 pending=0",
+            "UVM_ERROR : 0"
+          ]
+        },
+        {
+          "name": "fifo-bug",
+          "kind": "mutant",
+          "unit": "solution-inject-bug",
+          "output": [
+            "[SCB_MISMATCH] expected 0xa5 observed 0x5a",
+            "SCB_SUMMARY matches=6 mismatches=1 pending=0"
+          ]
+        }
+      ]
+    },
+    "dma-capstone-1": {
+      "leftOut": [
+        {
+          "name": "mut-1 with dma_all_test",
+          "reason": "The mutant leaves this test waiting until the 20 ms UVM timeout: 200 errors, then a PH_TIMEOUT fatal and no RESULT line, after about 200 seconds. dma_rand_test catches the same mutant."
+        }
+      ],
+      "runs": [
+        {
+          "name": "all",
+          "kind": "clean",
+          "args": [
+            "+UVM_TESTNAME=dma_all_test",
+            "+verilator+seed+1"
+          ],
+          "output": [
+            "[RESULT] TEST PASSED",
+            "UVM_ERROR : 0",
+            "UVM_FATAL : 0"
+          ]
+        },
+        {
+          "name": "all-seed-2",
+          "kind": "clean",
+          "args": [
+            "+UVM_TESTNAME=dma_all_test",
+            "+verilator+seed+2"
+          ],
+          "output": [
+            "[RESULT] TEST PASSED",
+            "UVM_ERROR : 0",
+            "UVM_FATAL : 0"
+          ]
+        },
+        {
+          "name": "all-seed-3",
+          "kind": "clean",
+          "args": [
+            "+UVM_TESTNAME=dma_all_test",
+            "+verilator+seed+3"
+          ],
+          "output": [
+            "[RESULT] TEST PASSED",
+            "UVM_ERROR : 0",
+            "UVM_FATAL : 0"
+          ]
+        },
+        {
+          "name": "mut-1",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=dma_rand_test",
+            "+verilator+seed+1",
+            "+MUT=1"
+          ],
+          "output": [
+            "[SCB_STATUS] STATUS: got 'h00000002, expected 'h00000001",
+            "[RESULT] TEST FAILED"
+          ]
+        },
+        {
+          "name": "mut-2",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=dma_all_test",
+            "+verilator+seed+1",
+            "+MUT=2"
+          ],
+          "output": [
+            "[SCB_INT] INT_STATUS: got 'h00000000, expected 'h00000002",
+            "[RESULT] TEST FAILED"
+          ]
+        },
+        {
+          "name": "mut-3",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=dma_all_test",
+            "+verilator+seed+1",
+            "+MUT=3"
+          ],
+          "output": [
+            "[SCB_IRQ] irq=1, expected 0",
+            "[RESULT] TEST FAILED"
+          ]
+        },
+        {
+          "name": "mut-4",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=dma_all_test",
+            "+verilator+seed+1",
+            "+MUT=4"
+          ],
+          "output": [
+            "[SCB_ADDR] read address: got",
+            "[RESULT] TEST FAILED"
+          ]
+        },
+        {
+          "name": "mut-5",
+          "kind": "mutant",
+          "args": [
+            "+UVM_TESTNAME=dma_all_test",
+            "+verilator+seed+1",
+            "+MUT=5"
+          ],
+          "output": [
+            "[SCB_ADDR] write address: got",
+            "[RESULT] TEST FAILED"
+          ]
+        }
+      ]
+    },
+    "config-debug": {
+      "pageRuns": {
+        "solution": "clean",
+        "starter": "mutant"
+      }
+    },
+    "methodology-custom-phase": {
+      "pageRuns": {
+        "solution": "clean",
+        "starter": "mutant"
+      }
+    },
+    "soc-vip-reuse": {
+      "pageRuns": {
+        "solution": "clean",
+        "starter": "mutant"
+      }
+    },
+    "uvm-performance-1": {
+      "pageRuns": {
+        "solution": "clean",
+        "starter": "mutant"
+      }
+    },
+    "callbacks-driver-behavior": {
+      "leftOut": [
+        {
+          "name": "mutants",
+          "reason": "The lab plants no bug. Its goal is the three PARITY_ERR errors, and the solution run already requires them."
+        }
+      ]
+    }
+  }
+}

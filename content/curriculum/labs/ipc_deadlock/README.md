@@ -23,9 +23,19 @@ Two lines are marked `BUG 1` and `BUG 2`. Read the report before you look at the
 
 Use any simulator that supports IEEE 1800-2023 semaphores and `fork`-`join`; no UVM library is needed. Compile `src/testbench.sv` with `tb_top` as the top module and run it to completion. The `Makefile` shows the commands for one simulator (`make vcs`); other simulators need their own equivalent commands.
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052. [Set up a simulator](/practice/setup) has the install steps.
+
+```bash
+verilator --binary -j 4 -Wno-fatal \
+  src/testbench.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+The starter ends with $fatal on purpose, so Verilator also prints an error and “Aborting...”.
+
 ## Step 1: Run the starter and read the report
 
-The starter prints this log, followed by your simulator's own `$fatal` message. The log is illustrative: it was traced by hand against the standard, not captured from a simulator.
+The starter prints this log, followed by your simulator's own `$fatal` message. Captured from Verilator 5.052.
 
 ```text
 [30] sender: item 0 sent

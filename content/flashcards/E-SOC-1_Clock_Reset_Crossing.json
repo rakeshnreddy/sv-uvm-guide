@@ -1,0 +1,82 @@
+[
+  {
+    "id": "e-soc-1-cdc-1",
+    "question": "What is a clock domain crossing, and what is a reset domain crossing?",
+    "answer": "CDC: a signal launched by a flop on one clock and captured by a flop on an unrelated clock. RDC: a path from a flop with one asynchronous reset to a flop with a different one, or none. An RDC can exist on a single clock."
+  },
+  {
+    "id": "e-soc-1-cdc-2",
+    "question": "What does a two-flop synchronizer do about metastability?",
+    "answer": "It gives the first flop almost a whole clock period to settle before anything uses its value. A metastable value then very rarely reaches the logic. The first flop can still go metastable."
+  },
+  {
+    "id": "e-soc-1-cdc-3",
+    "question": "After a correct synchronizer, what is still uncertain?",
+    "answer": "The edge on which a change comes out. The first flop may settle to the old or the new value, so the change can appear one receiving cycle later."
+  },
+  {
+    "id": "e-soc-1-cdc-4",
+    "question": "What is reconvergence, and why do more flops not fix it?",
+    "answer": "Signals that were synchronized separately meet again in receiving logic. Each first flop settles for itself, so related bits can arrive one cycle apart whatever the number of flops."
+  },
+  {
+    "id": "e-soc-1-cdc-5",
+    "question": "Which structure carries an arbitrary word that changes now and then?",
+    "answer": "A handshake: hold the word still, synchronize only req and ack, and change the word only after ack has come back and both have returned to 0."
+  },
+  {
+    "id": "e-soc-1-cdc-6",
+    "question": "How long must a level last to be caught by a two-flop synchronizer?",
+    "answer": "Accellera CDC/RDC 1.0, clause 8.2: more than two receiving periods as the safe figure, or at least 1.5 periods plus setup and hold as the relaxed one."
+  },
+  {
+    "id": "e-soc-1-cdc-7",
+    "question": "Why do FIFO pointers cross in Gray code?",
+    "answer": "One bit changes per step, so a sample taken during the change is the old pointer or the new one. A binary step such as 011 to 100 can be sampled as a value that was never sent."
+  },
+  {
+    "id": "e-soc-1-cdc-8",
+    "question": "A synchronized FIFO pointer is always a little old. Why is that safe?",
+    "answer": "An old write pointer makes the reader see fewer words; an old read pointer makes the writer see less room. Both only wait longer. Late is safe; never-sent is not."
+  },
+  {
+    "id": "e-soc-1-cdc-9",
+    "question": "When does Gray code stop protecting a FIFO pointer?",
+    "answer": "When the pointer moves by more than one, wraps with more than one changed bit (with b ^ (b >> 1) counted from 0, any count that is not a power of two), is reset while the other side runs, or has more skew between its bits than one period of the launching clock."
+  },
+  {
+    "id": "e-soc-1-cdc-10",
+    "question": "Why does a binary-pointer FIFO pass a plain RTL simulation?",
+    "answer": "All pointer bits change at the same simulated instant, so no sample ever mixes old and new bits. Model a different delay per bit, or assert the one-bit rule."
+  },
+  {
+    "id": "e-soc-1-cdc-11",
+    "question": "Write the assertion that finds a binary pointer without any skew model.",
+    "answer": "On the launching clock: assert property (@(posedge wclk) disable iff (!wrst_n) $countones(wptr_x ^ $past(wptr_x)) <= 1);"
+  },
+  {
+    "id": "e-soc-1-cdc-12",
+    "question": "What does a reset synchronizer do, and how many do you need?",
+    "answer": "It asserts the reset at once and releases it in step with the clock, so the recovery time is met. One per clock domain."
+  },
+  {
+    "id": "e-soc-1-cdc-13",
+    "question": "Name three remedies for a reset domain crossing.",
+    "answer": "Order the resets, so that the receiver is in reset first. Isolate the path with a signal on the receiver's clock, not reset by the sender's reset. Or synchronize at the receiver."
+  },
+  {
+    "id": "e-soc-1-cdc-14",
+    "question": "What happens when only the write side of an async FIFO is reset?",
+    "answer": "The write pointer returns to 0 and the read pointer does not, so the word count means nothing and the reader returns old memory. Reset both sides from one request."
+  },
+  {
+    "id": "e-soc-1-cdc-15",
+    "question": "What can plain RTL simulation not show about a crossing?",
+    "answer": "Metastability, a missing synchronizer, the one-cycle uncertainty, or how often a failure happens. Structure comes from static analysis, and the failure rate from an MTBF calculation."
+  },
+  {
+    "id": "e-soc-1-cdc-16",
+    "question": "What does metastability injection prove?",
+    "answer": "That the logic behind the synchronizers accepts a change that moves by a cycle, for the stimulus that was run. Many models only make it late; a complete one also makes it early. It does not find missing synchronizers and gives no failure rate."
+  }
+]

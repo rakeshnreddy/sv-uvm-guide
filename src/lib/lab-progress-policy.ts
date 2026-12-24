@@ -56,7 +56,9 @@ export const GRADED_SUBMISSION_STATUS: Readonly<Record<GradedSubmissionCode, num
 /** What completed a step. `origin` says where a graded check ran; the server re-grades 'browser' evidence on import. */
 export type LabEvidenceInput =
   | { kind: "graded"; graderId: string; graderVersion: string; origin: "browser" | "server" }
-  | { kind: "self_attested" };
+  | { kind: "self_attested" }
+  /** The learner pasted a log for each run of the step and the browser found the expected lines in it. */
+  | { kind: "log_checked"; runs: string[] };
 
 export type StepCompletionResult =
   | { ok: true; progress: LabProgressState }
@@ -85,7 +87,12 @@ export function toLabPolicyInput(
   const policy: LabPolicyInput = {
     id: lab.id,
     version: lab.version,
-    steps: lab.steps.map((step) => ({ id: step.id, version: step.version, completion: step.completion })),
+    steps: lab.steps.map((step) => ({
+      id: step.id,
+      version: step.version,
+      completion: step.completion,
+      ...(step.logCheck ? { logRuns: step.logCheck.runs.map((run) => run.id) } : {}),
+    })),
     editablePaths: lab.assets.filter((asset) => asset.editable).map((asset) => asset.path),
   };
   if (lab.graderId) policy.graderId = lab.graderId;
@@ -140,7 +147,9 @@ export function validateStepCompletion(
 ): StepCompletionCode | null {
   const step = policy.steps.find((candidate) => candidate.id === stepId);
   if (!step) return "LAB_STEP_NOT_FOUND";
-  if (step.completion !== kind) return "LAB_COMPLETION_POLICY_MISMATCH";
+  // A log check is a stronger way to complete a self-attested step, never the only way.
+  const allowed = kind === "log_checked" ? step.completion === "self_attested" && Boolean(step.logRuns?.length) : step.completion === kind;
+  if (!allowed) return "LAB_COMPLETION_POLICY_MISMATCH";
   return null;
 }
 
@@ -179,7 +188,9 @@ export function applyStepCompletion(
         recordedAt: now,
         origin: evidence.origin,
       }
-    : { kind: "self_attested", stepVersion: step.version, recordedAt: now };
+    : evidence.kind === "log_checked"
+      ? { kind: "log_checked", runs: evidence.runs, stepVersion: step.version, recordedAt: now }
+      : { kind: "self_attested", stepVersion: step.version, recordedAt: now };
 
   const next: LabProgressState = {
     currentStepId: policy.steps[stepIndex + 1]?.id ?? stepId,
@@ -188,6 +199,7 @@ export function applyStepCompletion(
     fileBuffers: progress.fileBuffers,
     status: complete ? "completed" : "in_progress",
   };
+  if (progress.logChecks) next.logChecks = progress.logChecks;
   if (complete) {
     next.completedAt = progress.status === "completed" && progress.completedAt !== undefined ? progress.completedAt : now;
   }

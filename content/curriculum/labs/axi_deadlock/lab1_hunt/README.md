@@ -19,7 +19,17 @@ Together those edges form a closed loop. The slave also accepts reads only in it
 | `axi_deadlock_checker.sv` | Your starter checker (editable) |
 | `solution.sv` | Reference checker; same module name, so compile it **instead of** the starter |
 
-You need a local SystemVerilog simulator with concurrent-assertion support: the in-browser workspace only stores your edits. Compile `testbench.sv` together with `axi_deadlock_checker.sv` (top module `top`). Run once with no plusarg (buggy master) and, in Step 4, once with `+FIX_MASTER`.
+You need a local SystemVerilog simulator with concurrent-assertion support: the lab page stores your edits but does not run them. Compile `testbench.sv` together with `axi_deadlock_checker.sv` (top module `top`). Run once with no plusarg (buggy master) and, in Step 4, once with `+FIX_MASTER`.
+
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052. [Set up a simulator](/practice/setup) has the install steps.
+
+```bash
+verilator --binary -j 4 -Wno-fatal \
+  testbench.sv axi_deadlock_checker.sv --top-module top
+./obj_dir/Vtop +verilator+error+limit+1000
+```
+
+On Verilator: Add +FIX_MASTER to the run command for step 4.
 
 ## Step 1: Run and observe
 
@@ -86,4 +96,4 @@ The slave did not change. It waits for WVALID before AWREADY and for AWVALID bef
 
 Compare your completed checker with `solution.sv` only after all four steps have been recorded.
 
-*These expected logs were worked out by hand from the code; no simulator run is recorded with the lab.*
+*These expected logs were worked out by hand from the code. Runs of both masters on Verilator 5.052 printed the same lines at the same times.*

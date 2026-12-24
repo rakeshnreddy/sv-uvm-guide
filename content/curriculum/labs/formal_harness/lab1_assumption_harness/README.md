@@ -4,7 +4,7 @@
 
 This lab belongs to [E-INT-1: Integrating UVM with Formal Verification](/curriculum/T4_Expert/E-INT-1_Integrating_UVM_with_Formal_Verification/index). You inherit a formal harness for the control block of a 4-entry FIFO. Its proofs all came back green, and the FIFO still has a bug. You will find out why the proofs lie, triage a real and a spurious counterexample, replay the real one in UVM, and fix the RTL.
 
-No formal tool or simulator runs on this site. Every step therefore states the result to expect, and you can check each formal result in the lesson's **Formal vs simulation explorer** (`FormalVsSimulationVisualizer`), which runs an exhaustive search over the same design. If you have a formal tool, run the files; your results should match the tables below.
+No formal tool or simulator runs on this site. Every step therefore states the result to expect, and you can check each formal result in the lesson's **Formal vs simulation explorer** (`FormalVsSimulationVisualizer`), which runs an exhaustive search over the same design. If you have a formal tool, run the files; your results should match the tables below. We know of no free tool that runs them as given: SymbiYosys documents `bind`, which this harness uses, only for its Verific front end.
 
 ## Learning objectives
 

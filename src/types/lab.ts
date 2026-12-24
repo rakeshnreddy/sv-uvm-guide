@@ -33,7 +33,7 @@ export type LabMetadata = LabManifest;
 
 export type LearnerLabDto = Pick<
   LabManifest,
-  "id" | "version" | "title" | "description" | "owningModule" | "routeSlug" | "moduleHref" | "status" | "steps"
+  "id" | "version" | "title" | "description" | "owningModule" | "routeSlug" | "moduleHref" | "status" | "logMarks" | "steps"
 > & { graderId?: string };
 
 export interface LabProgressDto {
@@ -49,6 +49,8 @@ export interface LabPolicyStep {
   id: string;
   version: string;
   completion: LabStep["completion"];
+  /** The runs of the step's log check; a step without one has no entry. */
+  logRuns?: string[];
 }
 
 /**
@@ -72,6 +74,8 @@ export interface LabProgressState {
   /** Completed step ids, in the manifest's order. */
   completedSteps: string[];
   stepEvidence: Record<string, LabStepEvidence>;
+  /** Step id to the runs whose pasted log passed the check. */
+  logChecks?: Record<string, string[]>;
   /** Editable file path to the learner's content. */
   fileBuffers: Record<string, string>;
   status: LabRecordStatus;

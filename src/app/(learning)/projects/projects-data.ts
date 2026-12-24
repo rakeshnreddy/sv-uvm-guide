@@ -18,6 +18,8 @@ export interface ProjectBrief {
   goal: string;
   /** The design under test the learner writes (or reuses) for the project. */
   dut: { name: string; description: string };
+  /** Optional pack: a lab that supplies the DUT and the mutants, so the learner need not write them first. */
+  starterPack?: { labId: string; description: string };
   requiredFeatures: string[];
   /** Pass/fail checks the learner runs against their own testbench. */
   acceptance: string[];
@@ -335,6 +337,11 @@ export const PROJECT_BRIEFS: readonly ProjectBrief[] = [
       description:
         'Four registers behind an APB slave: CTRL (read-write), STATUS (read-only), INT_STATUS (write 1 to clear, bits set by a hardware event input) and EVT_COUNT (read-only counter that hardware increments). An access to an unmapped address returns PSLVERR.',
     },
+    starterPack: {
+      labId: 'ral-build-1',
+      description:
+        'You do not have to write the block and its bugs yourself. This lab supplies the block, an APB agent and the three mutants below, and guides you through the model, the adapter and the predictor. Use its files as they are, or write your own.',
+    },
     requiredFeatures: [
       'uvm_reg classes with the access policies "RW", "RO" and "W1C", and the counter field configured as volatile.',
       'A uvm_reg_block with an address map, and an adapter with reg2bus and bus2reg for the APB agent.',
@@ -358,7 +365,7 @@ export const PROJECT_BRIEFS: readonly ProjectBrief[] = [
       'A-UVM-4B_Advanced_RAL_Techniques/frontdoor-vs-backdoor',
       'B-APB-1_APB_Protocol_and_Verification/index',
     ],
-    labs: ['ral-mirror-bug'],
+    labs: ['ral-build-1', 'ral-mirror-bug'],
     stretch: [
       'Add backdoor access with HDL paths and compare frontdoor and backdoor reads.',
       'Run uvm_reg_bit_bash_seq, excluding the registers it cannot test, and say why each is excluded.',
@@ -380,6 +387,11 @@ export const PROJECT_BRIEFS: readonly ProjectBrief[] = [
       description:
         'APB configuration registers (SRC, DST, LEN, CTRL with a start bit, STATUS with done and error bits, and a W1C interrupt status), an AXI memory port that reads from SRC and writes to DST, and an irq output raised on done or error.',
     },
+    starterPack: {
+      labId: 'dma-capstone-1',
+      description:
+        'You do not have to write the DMA and its bugs yourself. This lab supplies a specification, the DMA, its interfaces and five planted mutants that you have not seen. It supplies no bench: that part stays yours. Use its files as they are, or write your own.',
+    },
     requiredFeatures: [
       'A written strategy before any code: what is verified at this level, with which agents, checks, coverage and exit criteria.',
       'At least two agents: the APB configuration agent and a responder agent on the memory port.',
@@ -391,7 +403,7 @@ export const PROJECT_BRIEFS: readonly ProjectBrief[] = [
     acceptance: [
       'Zero mismatches over K seeds, with K chosen in the strategy before the first run.',
       'Coverage at or above the target in your plan.',
-      'Five mutants planted by someone else (or written before you build the checks) are all detected, for example: LEN off by one, irq not raised on error, W1C write ignored, STATUS.done or the transfer state not cleared by reset, a write to the wrong address.',
+      'Five mutants planted by someone else (or written before you build the checks) are all detected. If you write your own, for example: START accepted while a transfer runs, STATUS.done not cleared by the next START, an interrupt bit not cleared by reset.',
       'No false failure on three clean seeds.',
     ],
     lessons: [
@@ -401,8 +413,9 @@ export const PROJECT_BRIEFS: readonly ProjectBrief[] = [
       'A-UVM-7_VIP_Construction/index',
       'B-AMBA-F1_Bridges_and_System_Integration/index',
       'E-DBG-1_Advanced_UVM_Debug_Methodologies/index',
+      'E-DBG-1_Advanced_UVM_Debug_Methodologies/build-a-regression',
     ],
-    labs: ['soc-strategy-capstone', 'soc-vip-reuse', 'debug-waveform-trigger'],
+    labs: ['soc-strategy-capstone', 'dma-capstone-1', 'reset-error-1', 'soc-vip-reuse', 'debug-waveform-trigger'],
     stretch: [
       'Add a second channel and verify arbitration between the two.',
       'Prove one interrupt property with a formal tool (E-INT-1), and keep the same property as an assertion in simulation.',

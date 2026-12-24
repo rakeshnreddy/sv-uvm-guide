@@ -35,6 +35,8 @@ import {
   metaRecord,
   notebookEntries,
   recordActivity,
+  recordCheckpointResult,
+  recordQuizAnswer,
   recordQuizResult,
   recoveredKeyFor,
   setQuestionPractised,
@@ -344,6 +346,26 @@ describe('previewLearnerData and importLearnerData: the file is untrusted', () =
     const file = new Blob([serializeLearnerData(exported)], { type: 'application/json' });
     const preview = expectPreview(await previewLearnerDataFile(file));
     expect(preview.areas.curriculum).toEqual({ entries: 1, items: 1, invalid: 0, newer: 0 });
+  });
+
+  it('counts tier checkpoints in a backup that holds no other quiz result', () => {
+    expect(recordCheckpointResult(1, [{ lessonPath: LESSON_A, correct: true }, { lessonPath: LESSON_B, correct: false }], NOW)).toBe('saved');
+    expect(recordCheckpointResult(2, [{ lessonPath: LESSON_A, correct: true }], NOW)).toBe('saved');
+    const preview = expectPreview(previewLearnerData(serializeLearnerData(exportLearnerData({ now: NOW }))));
+    expect(preview.areas.assessments).toEqual({ entries: 1, items: 2, invalid: 0, newer: 0 });
+  });
+
+  it('counts the missed questions still on the review list, and not the cleared ones', () => {
+    const day = 86_400_000;
+    expect(recordQuizAnswer(LESSON_A, 'aaaaaaaa', false, NOW - 2 * day)).toBe('saved');
+    expect(recordQuizAnswer(LESSON_A, 'bbbbbbbb', false, NOW - 2 * day)).toBe('saved');
+    expect(recordQuizAnswer(LESSON_B, 'cccccccc', false, NOW - 2 * day)).toBe('saved');
+    // Right on two different days: cleared. Right once: still on the list.
+    expect(recordQuizAnswer(LESSON_A, 'aaaaaaaa', true, NOW - day)).toBe('saved');
+    expect(recordQuizAnswer(LESSON_A, 'aaaaaaaa', true, NOW)).toBe('saved');
+    expect(recordQuizAnswer(LESSON_A, 'bbbbbbbb', true, NOW)).toBe('saved');
+    const preview = expectPreview(previewLearnerData(serializeLearnerData(exportLearnerData({ now: NOW }))));
+    expect(preview.areas.assessments).toEqual({ entries: 1, items: 2, invalid: 0, newer: 0 });
   });
 
   it('changes nothing when importLearnerData gets a wrong format or a newer schemaVersion', () => {

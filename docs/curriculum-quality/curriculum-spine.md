@@ -1340,6 +1340,7 @@ Cards follow today's **nav order** (#1–#69). Neighbours in *Tier / position* a
 - **Prerequisites:** A-UVM-4A.
 - **Feeds milestone:** M7 (gate).
 - **Hands-on that should exist:**
+  - **LAB-M7**, Build-a-RAL, is `ral-build-1` (owned, added 2026-12-24).
   - Lab `ral-mirror-bug` (owned). The bug and its fix are printed in comments; remove them. Its only prerequisite is module A-UVM-4A (no lab prerequisite).
   - a kata: an explicit predictor plus a W1C test.
 - **Assessment focus:** misconceptions:
@@ -1868,9 +1869,10 @@ Cards follow today's **nav order** (#1–#69). Neighbours in *Tier / position* a
   3. the same seed reproduces a failure after a rebuild with changed code.
 - **Sub-lessons:**
   - `effective-debug.mdx`, "Systematic Debug: Reproduce, Isolate, Hypothesize, Confirm": first failure, signatures and bucketing, exact reproduction, isolation, shrink and lock-in;
-  - `hang-lab.mdx`, "Hang Triage: Objections, Timeouts and Heartbeats": hang families, timeouts and `uvm_heartbeat`.
+  - `hang-lab.mdx`, "Hang Triage: Objections, Timeouts and Heartbeats": hang families, timeouts and `uvm_heartbeat`;
+  - `build-a-regression.mdx`, "Build a Regression: Tests, Seeds, Verdicts and an Exit Code" (added 2026-12-24, item 12 of the learning audit): a runnable Python runner with a test list, seeds, parallel jobs, a wall-clock limit, a verdict per log, buckets, rerun commands and an exit code. Its files, with a fake simulator, are in `public/downloads/regression/`; `tests/curriculum/build-a-regression.test.ts` runs them and compares the output printed in the lesson.
 
-  Both now use YAML frontmatter, the six template H2s, their own decks (`E-DBG-1_Effective_Debug`, `E-DBG-1_Hang_Lab`) and a quiz.
+  All three use YAML frontmatter, the six template H2s, their own decks (`E-DBG-1_Effective_Debug`, `E-DBG-1_Hang_Lab`, `E-DBG-1_Build_Regression`) and a quiz.
 
 ### E-EMU-1_Emulation_Aware_Verification — E-EMU-1: Emulation-Aware Verification
 - **Tier / position:** T4 · after E-SOC-1 · before E-PYUVM-1 · manifest #70 (elective; the first of the five T4 electives, after the core path). Its prerequisite E-PERF-1 (#65) is on the core path before it.
@@ -2035,19 +2037,20 @@ Cards follow today's **nav order** (#1–#69). Neighbours in *Tier / position* a
 - **Must cover:**
   - env of envs;
   - interconnect monitors and liveness properties;
-  - CDC/RDC awareness (P2);
+  - CDC/RDC awareness (P2), with the depth in `clock-reset-crossing.mdx`;
   - the M8 capstone link.
 - **Out of scope here (covered in):** PSS language (E-PSS-1); emulation (E-EMU-1); power details (E-PWR-1); reset and error mechanics (A-UVM-9).
 - **Prerequisites:** A-UVM-8, A-UVM-4B, E-DBG-1. A-UVM-9 is recommended reading (the page leans on it for the reset and error rows of its scenario matrix), not a manifest prerequisite.
 - **Feeds milestone:** M8 (gate).
 - **Hands-on that should exist:**
   - Labs `soc-vip-reuse` and `soc-strategy-capstone` (owned; `soc-vip-reuse` lists lab prerequisite `uvm-mini-capstone`);
-  - **LAB-M8**, the code capstone, still needs a lab: `dma-1` was built in phase 6a as I-UVM-3B's lab towards M5.
+  - **LAB-M8**, the code capstone, is `dma-capstone-1` (owned, added 2026-12-24); `soc-strategy-capstone` is its planning step. `dma-1` is I-UVM-3B's lab towards M5.
 - **Assessment focus:** misconceptions:
   1. auto-predict keeps the mirror right when firmware writes;
   2. block scoreboards transfer to SoC unchanged;
   3. SoC closure is the union of block coverage.
 - **Sub-lessons:** `pss.mdx`, "Portable Stimulus in an SoC Strategy": a short bridge on placing PSS in an SoC plan; it assumes E-PSS-1 and corrects the IEEE-number myth. The index has a 12-question quiz.
+  - `clock-reset-crossing.mdx`, "Clock and Reset Domain Crossing: Synchronizers, Async FIFOs and What Simulation Can Show" (added 2026-12-24, item 21 of the learning audit): synchronizers, reconvergence, a handshake, a Gray-pointer FIFO with a planted binary-pointer bug and a per-bit skew model, reset crossings, and what each verification method can show. Its files are in `public/downloads/cdc/`; `tests/curriculum/clock-reset-crossing.test.ts` runs them and compares the output printed in the lesson. Its deck is `E-SOC-1_Clock_Reset_Crossing`.
 
 ### E-UVM-ML-1_Multi_Language_Verification — E-UVM-ML-1: Multi-Language Verification
 - **Tier / position:** T4 · after E-PYUVM-1 · before E-RISCV-1 · manifest #72 (elective)
@@ -2250,7 +2253,7 @@ Priority definitions:
 | G10 | APB protocol (setup/access phases, PREADY waits, PSLVERR, APB4/5 signals) | **New B-APB-1** (T3, AMBA order 3) | P1 | The most common register bus; used in A-UVM-7/8 and I-UVM-2A examples; the simplest first protocol agent |
 | G11 | Responder (slave) agents and reactive sequences; AXI/AHB stimulus agents with random READY and error injection | A-UVM-7 (pattern) + B-AXI-6 / B-AHB-3 (application) | P1 | M6 needs a reordering slave and backpressure (audit appendix E, X10) |
 | G12 | Routing SVA failures into UVM reporting; `$assertoff` control from tests | A-UVM-7 (VIP interfaces); pointer from I-UVM-1D | P1 | False passes (audit F-VIP-01) |
-| G13 | Regression management, seed-based reproduction, failure bucketing, CI gates | E-DBG-1 (workflow) + I-SV-2B/randomization-methods (random stability) | P1 | Coverage-matrix row "seeds, regression, triage, CI" is explain-only |
+| G13 | Regression management, seed-based reproduction, failure bucketing, CI gates | E-DBG-1 (workflow) + I-SV-2B/randomization-methods (random stability) | P1 | Coverage-matrix row "seeds, regression, triage, CI" was explain-only until `E-DBG-1/build-a-regression` (2026-12-24) |
 | G14 | Verification planning (features → scenarios → checks → coverage, traceability) | F1B (intro) + I-SV-3B/linking-coverage + E-SOC-1 | P1 | Practitioners plan before coding; today it is scattered |
 | G15 | Compile and run recipes and tool portability (SV and UVM; open-source options and their limits) | F2E (SV) and I-UVM-1D (UVM) + the "Run it" standard (§5.2) | P1 | Audit: "no compile/run instructions"; tool portability is never taught |
 | G16 | UVM object API basics (`copy/clone/compare/print/convert2string`, `do_*`, field macros) before sequences | I-UVM-1A | P1 | Used from I-UVM-3A; policy depth arrives only in I-UVM-4 |
@@ -2264,7 +2267,7 @@ Priority definitions:
 | G24 | Constraint features: `unique` (§18.5.4), functions in constraints (§18.5.11), `randomize(null)`/inline control (§18.11), static constraints | I-SV-2B | P2 | `unique` and `randomize(null)` occur in no lesson |
 | G25 | Parameterized interfaces and virtual-interface typedefs for VIP (§25.8) | A-UVM-7 (+ F4B awareness) | P2 | 0 occurrences |
 | G26 | AXI4-Lite rules, AXI4-Stream, AXI5 atomics | B-AMBA-1 (Lite, Stream) + B-AXI-4 (atomics awareness) | P2 | Mentioned only in passing |
-| G27 | CDC/RDC verification awareness | E-SOC-1 (B-AMBA-F1 has bridge CDC) | P2 | SoC sign-off topic |
+| G27 | CDC/RDC verification awareness | E-SOC-1 (B-AMBA-F1 has bridge CDC) | P2 | SoC sign-off topic; awareness only until `E-SOC-1/clock-reset-crossing` (2026-12-24) |
 | G28 | IEEE 1800-2023 additions (triple-quoted strings §5.9, weak references §8.30, `:initial/:extends/:final` §8.20, array `map()` §7.12.5) | F1C overview + owning modules | P2 | Currency with the 2023 revision |
 | G29 | Gate-level simulation and X-propagation in GLS | F2A Push Further + E-PWR-1 | P2 | Practitioner awareness |
 
@@ -2368,7 +2371,7 @@ These five modules began as proposals and are now in the manifest. The cards kee
 - **Out of scope here (covered in):** callback mechanics (A-UVM-5); power sequencing (E-PWR-1); SoC reset strategy (E-SOC-1).
 - **Prerequisites:** A-UVM-5, A-UVM-6, A-UVM-8, I-UVM-1D.
 - **Feeds milestone:** M8.
-- **Hands-on that should exist:** a lab: reset mid-transfer plus error injection on the T2 env, with hidden mutants (scoreboard not flushed; catcher too broad).
+- **Hands-on:** lab `reset-error-1` (owned, added 2026-12-24): a mid-traffic reset plus injected errors on a memory bench. The scoreboard that is not flushed is part of the starter, the over-broad catcher is step 7, and two DUT bugs are planted.
 - **Assessment focus:** misconceptions:
   1. pending expectations survive reset;
   2. demoting all errors during injection is fine;
@@ -2761,11 +2764,13 @@ The 2026-10-18 additions are the clauses that the wave-6 author logs (`reviews/L
 | `config-debug` | available | I-UVM-2C | I-UVM-2C | Bug labelled in the starter |
 | `arbiter-1` | available | I-UVM-3C | I-UVM-3C (independent variant) | Round-robin arbiter from a spec and skeleton, fairness bound, planted starvation bug; lab prerequisite `uvm-mini-capstone` |
 | `uvm-mini-capstone` | available | I-UVM-3C | I-UVM-3C (LAB-T2-ENV) | LAB-T2-ENV: monitor sampling fixed (LAB-C1/C2); lab prerequisite `scoreboard-decoupling` only, no T3 prerequisites; four steps |
-| `dma-1` | available | I-UVM-3B | I-UVM-3B | Built in phase 6a as a three-to-four-hour step towards M5 (lab.json v2): `dma_copy` with a translation sequence and a virtual sequence; lab prerequisite `uvm-mini-capstone`, module prerequisite I-UVM-3A. LAB-M8 needs a separate lab |
+| `dma-1` | available | I-UVM-3B | I-UVM-3B | Built in phase 6a as a three-to-four-hour step towards M5 (lab.json v2): `dma_copy` with a translation sequence and a virtual sequence; lab prerequisite `uvm-mini-capstone`, module prerequisite I-UVM-3A. LAB-M8 is `dma-capstone-1` |
 | `multi-agent-vseq` | available | A-UVM-8 | A-UVM-8 (LAB-M5) | LAB-M5, built in phase 6a: `key_stream` with a configuration agent, a data agent, a virtual sequence, a passive output agent, two cross-interface assertions, three mutant tests and two planted DUT bugs; lab prerequisite `uvm-mini-capstone` |
+| `reset-error-1` | available | A-UVM-9 | A-UVM-9 | Added 2026-12-24: reset in the middle of traffic and expected-error accounting. The learner edits the driver, monitor, scoreboard, catcher and one sequence; a supplied pin watcher checks each part; two DUT mutants and a broad-catcher run that passes on purpose |
 | `scoreboard-reference-model` | available | A-UVM-6 | A-UVM-6 (M3) | Accounting fix (LAB-S1) |
 | `callbacks-driver-behavior` | available | A-UVM-5 | A-UVM-5 | Null-handle registration in the solution |
 | `ral-mirror-bug` | available | A-UVM-4B | A-UVM-4B | Fix printed in comments |
+| `ral-build-1` | available | A-UVM-4B | A-UVM-4B (LAB-M7) | LAB-M7 (Build-a-RAL), added 2026-12-24: the learner writes the register model, the adapter, the predictor connection and two sequences for an APB register block; two planted DUT bugs and a predictor that predicts nothing; also linked from A-UVM-4A and B-APB-1 |
 | `ahb-checker-lab` | available | B-AHB-3 | B-AHB-3 | `lab.json` v1 (refreshed 2026-10-18): four steps (monitor, checker, triage, pipelined); editable `ahb_monitor.sv`, `ahb_checker.sv`, `testbench.sv`; `modulePrerequisites` B-AHB-1, B-AHB-2, I-SV-4A; no lab prerequisites. The README gives the expected result of every mode, `BROKEN_MODE` included (audit X5 reworked); not yet run in a simulator, and the backend for its concurrent SVA is unconfirmed (L34 request 2) |
 | `axi-deadlock-hunt-lab` | available | B-AXI-5 | B-AXI-5 | `lab.json` v1 (refreshed 2026-10-18): four steps (observe, analyse the dependency, protocol checks and labelled service watchdogs, fix and prove progress); editable `axi_deadlock_checker.sv`; `moduleHref` set; no lab or module prerequisites (the lab-id entry is gone; B-AXI-1 and B-AXI-2 proposed in L38a request 2, undecided) |
 | `axi-scoreboard-lab` | available | B-AXI-6 | B-AXI-6 (M6) | `lab.json` v2 (refreshed 2026-10-18): five steps (monitor, scoreboard, simulate, mutants, write-path stretch); editable `axi_monitor.sv`, `axi_scoreboard.sv`, `write_pairing.sv`; `labPrerequisites` `scoreboard-reference-model`; `modulePrerequisites` B-AXI-1, B-AXI-3, A-UVM-6, A-UVM-7. Starter rewritten in wave 5; compiling it in a UVM simulator is still open (L38b request 3) |
@@ -2777,6 +2782,7 @@ The 2026-10-18 additions are the clauses that the wave-6 author logs (`reviews/L
 | `pss-portable-intent` | available | E-PSS-1 | E-PSS-1 | Release-tested flow |
 | `power-aware-retention` | available | E-PWR-1 | E-PWR-1 | Release-tested LabLink |
 | `soc-vip-reuse` | available | E-SOC-1 | E-SOC-1 | Lab prerequisite `uvm-mini-capstone` (no longer `simple-dut-1`) |
-| `soc-strategy-capstone` | available | E-SOC-1 | E-SOC-1 | Document capstone; M8 code capstone is `dma-1` |
+| `soc-strategy-capstone` | available | E-SOC-1 | E-SOC-1 | Document capstone, the planning step for LAB-M8; the M8 code capstone is `dma-capstone-1` |
+| `dma-capstone-1` | available | E-SOC-1 | E-SOC-1 (LAB-M8) | LAB-M8, added 2026-12-24: a nine-rule specification, the DMA, its interfaces and five planted mutants (`+MUT=1` to `+MUT=5`), and no bench; the reference has a bench, a strategy and a regression list |
 
-Milestone labs that do not exist yet: LAB-M3 mutants, LAB-M6 extension, LAB-M7 (Build-a-RAL), LAB-M8. LAB-M1 is `constructs-1` and LAB-M5 is `multi-agent-vseq`, both built in phase 6a. LAB-M2 is step 5 of `uvm-mini-capstone`, the graded passive reuse of the learner's FIFO agent. See [`improvement-plan.md`](../audit/2026-10-03-learning-outcomes/improvement-plan.md).
+Milestone labs that do not exist yet: LAB-M3 mutants, LAB-M6 extension. LAB-M1 is `constructs-1` and LAB-M5 is `multi-agent-vseq`, both built in phase 6a. LAB-M7 is `ral-build-1` and LAB-M8 is `dma-capstone-1`, both added 2026-12-24. LAB-M2 is step 5 of `uvm-mini-capstone`, the graded passive reuse of the learner's FIFO agent. See [`improvement-plan.md`](../audit/2026-10-03-learning-outcomes/improvement-plan.md).

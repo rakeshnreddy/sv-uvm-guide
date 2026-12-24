@@ -84,8 +84,10 @@ describe("static lab page", () => {
     expect(Array.isArray(lessons)).toBe(true);
     expect(prerequisites).toHaveProperty("items");
 
-    // Everything travels as props, so it must survive serialization unchanged.
-    expect(JSON.parse(JSON.stringify(element.props))).toEqual(element.props);
+    // Everything travels as props, so it must survive serialization unchanged (guide and runCommands are elements rendered on the server).
+    const { runCommands: _commands, guide, ...data } = element.props;
+    expect(React.isValidElement(guide)).toBe(true);
+    expect(JSON.parse(JSON.stringify(data))).toEqual(data);
   });
 
   it("404s an unknown or coming-soon lab through the notFound guard", async () => {

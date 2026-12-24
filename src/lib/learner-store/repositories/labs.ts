@@ -40,6 +40,13 @@ export type LabStepEvidence =
       kind: 'self_attested';
       stepVersion: string;
       recordedAt: number;
+    }
+  | {
+      /** The pasted log of every run listed had the expected lines. */
+      kind: 'log_checked';
+      runs: string[];
+      stepVersion: string;
+      recordedAt: number;
     };
 
 export type LabRecordStatus = 'in_progress' | 'completed';
@@ -50,6 +57,8 @@ export interface LabProgressRecord {
   currentStepId: string | null;
   completedSteps: string[];
   stepEvidence: Record<string, LabStepEvidence>;
+  /** Step id to the runs whose pasted log passed the check. Absent in records saved before log checks. */
+  logChecks?: Record<string, string[]>;
   /** Editable file path to the learner's content. */
   fileBuffers: Record<string, string>;
   status: LabRecordStatus;
@@ -77,6 +86,7 @@ function parseEvidence(value: unknown): LabStepEvidence | null {
   const recordedAt = isTimestamp(value.recordedAt) ? value.recordedAt : null;
   if (stepVersion === null || recordedAt === null) return null;
   if (value.kind === 'self_attested') return { kind: 'self_attested', stepVersion, recordedAt };
+  if (value.kind === 'log_checked') return { kind: 'log_checked', runs: stringArray(value.runs), stepVersion, recordedAt };
   if (value.kind === 'graded') {
     if (!isNonEmptyString(value.graderId) || !isNonEmptyString(value.graderVersion)) return null;
     if (value.origin !== 'browser' && value.origin !== 'server') return null;
@@ -122,6 +132,11 @@ export function parseLabProgressRecord(data: unknown, id?: string): LabProgressR
     startedAt,
     updatedAt,
   };
+  const logChecks = recordOf(data.logChecks, (runs) => {
+    const ids = stringArray(runs);
+    return ids.length > 0 ? ids : null;
+  });
+  if (Object.keys(logChecks).length > 0) record.logChecks = logChecks;
   if (completedAt !== undefined) record.completedAt = completedAt;
   return record;
 }
@@ -129,8 +144,9 @@ export function parseLabProgressRecord(data: unknown, id?: string): LabProgressR
 function newerEvidence(a: LabStepEvidence | undefined, b: LabStepEvidence | undefined): LabStepEvidence | undefined {
   if (!a) return b;
   if (!b) return a;
-  // Server-graded evidence outranks browser checks and self-attestation for the same step.
-  const rank = (evidence: LabStepEvidence) => (evidence.kind === 'graded' && evidence.origin === 'server' ? 1 : 0);
+  // Server-graded evidence outranks browser checks, and a checked log outranks self-attestation, for the same step.
+  const rank = (evidence: LabStepEvidence) =>
+    evidence.kind === 'graded' && evidence.origin === 'server' ? 2 : evidence.kind === 'log_checked' ? 1 : 0;
   if (rank(a) !== rank(b)) return rank(a) > rank(b) ? a : b;
   return b.recordedAt > a.recordedAt ? b : a;
 }
@@ -163,6 +179,11 @@ export function mergeLabProgress(local: LabProgressRecord, incoming: LabProgress
     startedAt: startedTimes.length > 0 ? Math.min(...startedTimes) : 0,
     updatedAt: Math.max(local.updatedAt, incoming.updatedAt),
   };
+  const logChecks: Record<string, string[]> = { ...local.logChecks };
+  for (const [stepId, runs] of Object.entries(incoming.logChecks ?? {})) {
+    logChecks[stepId] = [...new Set([...(logChecks[stepId] ?? []), ...runs])];
+  }
+  if (Object.keys(logChecks).length > 0) merged.logChecks = logChecks;
   if (completedTimes.length > 0) merged.completedAt = Math.min(...completedTimes);
   return merged;
 }

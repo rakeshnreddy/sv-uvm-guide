@@ -182,6 +182,27 @@ describe('/projects page', () => {
     expect(html).toContain('href="/practice#labs"');
   });
 
+  it('offers the M7 starter pack: a lab that holds the DUT and the mutants', async () => {
+    const m7 = resolveProjects().find((project) => project.milestone === 'M7');
+    expect(m7?.packItem?.href).toBe('/practice/lab/ral-build-1');
+    const files = getLabById('ral-build-1')?.assets.map((asset) => asset.path) ?? [];
+    expect(files).toEqual(expect.arrayContaining(['work/apb_reg_block.sv', 'work/apb_agent.sv', 'work/m7_tests.svh']));
+    const html = await renderPage();
+    expect(html.match(/Optional starter pack\./g) ?? []).toHaveLength(
+      PROJECT_BRIEFS.filter((brief) => brief.starterPack).length,
+    );
+    expect(textOf(html)).toContain(`Open the lab: ${m7?.packItem?.title}`);
+  });
+
+  it('offers the M8 pack: a DMA with planted mutants, and no bench', () => {
+    const m8 = resolveProjects().find((project) => project.milestone === 'M8');
+    expect(m8?.packItem?.href).toBe('/practice/lab/dma-capstone-1');
+    expect(m8?.starterPack?.description).toContain('It supplies no bench');
+    // The pack says its mutants are unseen, so the brief must not describe them.
+    expect(m8?.starterPack?.description).toContain('five planted mutants that you have not seen');
+    expect(m8?.acceptance.join(' ')).not.toMatch(/off by one|not raised|W1C write ignored|transfer state|wrong address/i);
+  });
+
   it('says plainly that projects are self-checked and keep no progress claims', async () => {
     const text = textOf(await renderPage());
     expect(text).toContain('Nothing on this site runs or grades a project.');

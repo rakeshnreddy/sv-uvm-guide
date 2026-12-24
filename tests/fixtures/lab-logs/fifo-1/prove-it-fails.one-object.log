@@ -1,0 +1,58 @@
+0 TEST all: 102 cycles of stimulus
+[75000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 6: rd_data=0x10, expected 0x00
+-Info: solution/mo.sv:214: Verilog $stop, ignored due to +verilator+error+limit
+[85000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 7: rd_data=0x11, expected 0x00
+[95000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 8: rd_data=0x12, expected 0x00
+[175000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 16: rd_data=0x13, expected 0x00
+[185000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 17: rd_data=0x14, expected 0x00
+[195000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 18: rd_data=0x15, expected 0x00
+[205000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 19: rd_data=0x16, expected 0x00
+[265000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 25: rd_data=0x19, expected 0x1c
+[275000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 26: rd_data=0x1a, expected 0x1d
+[305000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 29: rd_data=0x1b, expected 0x20
+[315000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 30: rd_data=0x1c, expected 0x00
+[325000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 31: rd_data=0x1d, expected 0x00
+[335000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 32: rd_data=0x1e, expected 0x00
+[345000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 33: rd_data=0x20, expected 0x00
+[385000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 37: rd_data=0x21, expected 0x23
+[395000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 38: rd_data=0x22, expected 0x24
+[405000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 39: rd_data=0x23, expected 0x00
+[415000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 40: rd_data=0x24, expected 0x25
+[445000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 43: rd_data=0x25, expected 0x00
+[485000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 47: rd_data=0x26, expected 0x2a
+[505000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 49: rd_data=0x27, expected 0x2c
+[525000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 51: rd_data=0x28, expected 0x2e
+[545000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 53: rd_data=0x29, expected 0x30
+[555000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 54: rd_data=0x2a, expected 0x31
+[565000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 55: rd_data=0x2c, expected 0x32
+[585000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 57: rd_data=0x2e, expected 0x34
+[595000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 58: rd_data=0x30, expected 0x35
+[605000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 59: rd_data=0x31, expected 0x36
+[625000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 61: rd_data=0x32, expected 0x00
+[665000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 65: rd_data=0x34, expected 0x3a
+[685000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 67: rd_data=0x35, expected 0x3c
+[695000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 68: rd_data=0x36, expected 0x3d
+[705000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 69: rd_data=0x37, expected 0x3e
+[715000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 70: rd_data=0x3a, expected 0x3f
+[725000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 71: rd_data=0x3c, expected 0x00
+[735000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 72: rd_data=0x3d, expected 0x00
+[775000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 76: rd_data=0x3e, expected 0x00
+[785000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 77: rd_data=0x3f, expected 0x00
+[835000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 82: rd_data=0x40, expected 0x46
+[855000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 84: rd_data=0x41, expected 0x00
+[865000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 85: rd_data=0x43, expected 0x00
+[905000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 89: rd_data=0x44, expected 0x4b
+[925000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 91: rd_data=0x46, expected 0x00
+[935000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 92: rd_data=0x48, expected 0x00
+[985000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 97: rd_data=0x49, expected 0x50
+[995000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 98: rd_data=0x4b, expected 0x51
+[1005000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 99: rd_data=0x4d, expected 0x00
+[1015000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 100: rd_data=0x4e, expected 0x00
+[1025000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 101: rd_data=0x50, expected 0x00
+[1035000] %Error: mo.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 102: rd_data=0x51, expected 0x00
+CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13
+PASS=105 FAIL=50
+- work/tb_top.sv:50: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 1us; walltime 0.001 s; speed 2.038 ms/s
+- Verilator: cpu 0.001 s on 1 threads; allocated 2 MB

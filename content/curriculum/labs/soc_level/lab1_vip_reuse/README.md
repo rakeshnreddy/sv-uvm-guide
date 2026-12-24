@@ -27,7 +27,18 @@ Compile uvm-core 2020.3.1 (or your simulator's IEEE 1800.2 UVM library) together
 <simulate> tb_top +UVM_TESTNAME=soc_test
 ```
 
-The file sets `` `timescale 1ns/1ps ``. Open-source Verilator's support for UVM and for clocking blocks is still limited; check its release notes before relying on it for this lab.
+The file sets `` `timescale 1ns/1ps ``.
+
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  testbench.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+Step 1 looks different on Verilator. It has two-state signals, so two masters on one bus never give X: there is no APB_X and no TRAFFIC_COUNT error. The first transfer is overwritten instead, BOOT_DONE never arrives, and FW_TIMEOUT is the only error.
 
 ## Steps
 

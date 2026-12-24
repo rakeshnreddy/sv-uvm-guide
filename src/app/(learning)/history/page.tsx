@@ -6,6 +6,7 @@ import { Section } from "@/components/layout/Section";
 import { InfoPage } from "@/components/templates/InfoPage";
 import { Prose } from "@/components/ui/Prose";
 import { siteLabel } from "@/lib/nav-labels";
+import { pageMetadata } from "@/lib/page-metadata";
 
 import { HistoryLineage, HistoryTimeline } from "./HistoryTimeline";
 import { HISTORY_SOURCES, KEYWORD_EDITIONS } from "./history-timeline";
@@ -16,11 +17,12 @@ import { HISTORY_SOURCES, KEYWORD_EDITIONS } from "./history-timeline";
  * sources listed in the References section below.
  */
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: siteLabel("/history"),
   description:
     "A sourced timeline of hardware verification languages and methodologies: Verilog (IEEE 1364), the Accellera SystemVerilog releases, IEEE 1800 from 2005 to 2023, e, and the path from VMM, AVM and OVM to UVM and IEEE 1800.2, with why each step happened.",
-};
+  path: "/history",
+});
 
 const linkClass =
   "rounded-sm font-medium text-primary underline underline-offset-2 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";

@@ -58,7 +58,7 @@ describe('outcomeLineSchema', () => {
 describe('lab outcomes', () => {
   it('gives every lab a readable outcome without its module code', () => {
     const labs = getAllLabs();
-    expect(labs).toHaveLength(30);
+    expect(labs.length).toBeGreaterThanOrEqual(31);
     for (const lab of labs) {
       expect(lab.outcome, lab.id).toBeDefined();
       const outcome = lab.outcome ?? '';

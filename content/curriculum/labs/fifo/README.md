@@ -275,7 +275,7 @@ Notes on the open-source route:
 
 ## How the steps are checked
 
-The site does not grade this lab's code; every step is self-attested. The real check is yours: the summary lines and corner counts in step 7 and every row of the step 8 table.
+The site does not read or run this lab's code. On the lab page, steps 1, 7 and 8 take a **log check**: paste the log of a run, and the page looks for the lines that run should print. It is feedback on a text, not proof. You mark the other steps done yourself, and you can do the same for these three. The real check is yours: the summary lines and corner counts in step 7 and every row of the step 8 table.
 
 ## Completion checklist
 

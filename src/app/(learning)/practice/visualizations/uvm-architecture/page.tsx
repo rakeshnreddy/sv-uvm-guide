@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 
 import LearnInLesson from '@/components/practice/LearnInLesson';
 import { PracticeInfoPage } from '@/components/practice/PracticeInfoPage';
+import { pageMetadata } from '@/lib/page-metadata';
 import { requirePracticePage } from '@/lib/practice-links';
 
 const InteractiveUvmArchitectureDiagram = dynamic(
@@ -16,7 +17,7 @@ const InteractiveUvmArchitectureDiagram = dynamic(
 const HREF = '/practice/visualizations/uvm-architecture';
 const practice = requirePracticePage(HREF);
 
-export const metadata: Metadata = { title: practice.title, description: practice.description };
+export const metadata: Metadata = pageMetadata({ title: practice.title, description: practice.description, path: HREF });
 
 const UvmArchitecturePage = () => {
   return (

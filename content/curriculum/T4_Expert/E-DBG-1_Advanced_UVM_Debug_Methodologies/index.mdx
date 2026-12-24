@@ -27,7 +27,7 @@ sources:
 
 <BeforeYouStart />
 
-This module also assumes [I-UVM-1D: Reporting, Run Control and Pass/Fail](/curriculum/T2_Intermediate/I-UVM-1D_Reporting_and_Run_Control/index): the four message macros, verbosity, actions, the report summary and the basic plusargs. This page is the module's hub. Two sub-lessons go deeper: [systematic debug](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug) (first failure, signatures and buckets, exact reproduction, isolating and confirming a cause) and [hang triage](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab) (objections, timeouts, heartbeats).
+This module also assumes [I-UVM-1D: Reporting, Run Control and Pass/Fail](/curriculum/T2_Intermediate/I-UVM-1D_Reporting_and_Run_Control/index): the four message macros, verbosity, actions, the report summary and the basic plusargs. This page is the module's hub. Three sub-lessons go deeper: [systematic debug](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug) (first failure, signatures and buckets, exact reproduction, isolating and confirming a cause), [hang triage](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab) (objections, timeouts, heartbeats) and [build a regression](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/build-a-regression) (a small runner: tests, seeds, verdicts, buckets and an exit code).
 
 **The method on one page.** Each of the five parts answers one question. Use this map to jump to the section that teaches it.
 
@@ -550,7 +550,7 @@ A regression is only useful if every red result can be turned into a fix quickly
 />
 
 Each box has its own technique:
-- **Gate:** the honest-verdict rules above, run by the regression script on every log.
+- **Regression and gate:** [build a regression](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/build-a-regression) gives you a runnable script that starts every test over several seeds and applies most of the honest-verdict rules above to every log.
 - **Triage, reproduce, debug, fix:** the [systematic debug lesson](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug) teaches each step: finding the *first* `UVM_ERROR` or `UVM_FATAL`, normalizing it into a signature and grouping runs into buckets (with a kata), the exact-reproduction contract, isolating the failure with command-line visibility, and confirming a hypothesis before fixing.
 - **Hangs:** a `PH_TIMEOUT` fatal, or a heartbeat failure, goes to [hang triage](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab).
 - **The tools on this page** serve those steps: traces and plusargs add visibility to a reproduced run, the event bus names the moment of failure, and a dump window shows its cause.
@@ -1111,6 +1111,7 @@ The deck for this page covers the four ways a verdict lies, what `UVM_COUNT` doe
 
 - [Systematic debug](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug): first failure, signatures and buckets, exact reproduction, UVM random stability, isolating and confirming a cause.
 - [Hang triage](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab): objections, timeouts and `uvm_heartbeat`.
+- [Build a regression](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/build-a-regression): a runner with seeds, parallel jobs, a time limit, buckets and an exit code for CI.
 - [I-UVM-2C: Configuration and Resources](/curriculum/T2_Intermediate/I-UVM-2C_Configuration_and_Resources/index): reading `+UVM_CONFIG_DB_TRACE` in depth.
 - [I-UVM-1B: The UVM Factory](/curriculum/T2_Intermediate/I-UVM-1B_The_UVM_Factory/index): overrides and the factory print.
 - [I-UVM-2B: TLM Connections and Analysis Fabric](/curriculum/T2_Intermediate/I-UVM-2B_TLM_Connections/index): analysis ports and subscribers.

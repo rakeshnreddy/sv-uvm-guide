@@ -105,6 +105,16 @@ Compile the checker and the testbench together, with `tb_top` as the top module:
 
 To run the reference checker, compile `solution.sv` in place of `bridge_split_checker.sv`. The files need a simulator that supports concurrent SystemVerilog assertions with ranged cycle delays, queues and `final` blocks. Support in open-source simulators varies by tool and version, so check yours first (tool-dependent).
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052. [Set up a simulator](/practice/setup) has the install steps.
+
+```bash
+verilator --binary -j 4 -Wno-fatal \
+  bridge_split_checker.sv testbench.sv --top-module tb_top
+./obj_dir/Vtb_top +verilator+error+limit+1000
+```
+
+The reference solution is the checker only. It still ends in LAB FAIL, because the split bug in testbench.sv is yours to fix. Verilator prints times in picoseconds.
+
 ## Instructions
 
 ### Step 1: Reproduce the Split Bug

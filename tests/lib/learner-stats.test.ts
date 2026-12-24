@@ -14,6 +14,7 @@ import {
   quizzesOnKnownLessons,
   tierAndModuleProgress,
   trackedCardCount,
+  weakObjectives,
   weakQuizLessons,
   type LabMeta,
   type LearnerDataSnapshot,
@@ -298,6 +299,43 @@ describe('exerciseSummaries', () => {
       ['uvm-phase-sorter', 'UVM phase sorter', 88, 3, '/exercises/uvm-phase-sorter'],
       ['mystery', 'mystery', 40, 2, undefined],
     ]);
+  });
+});
+
+describe('weakObjectives', () => {
+  const result = (lessonPath: string, lastAt: number, objectives?: QuizResult['objectives']): QuizResult => ({
+    lessonPath,
+    best: 4,
+    last: 2,
+    total: 4,
+    attempts: 1,
+    lastAt,
+    ...(objectives ? { objectives } : {}),
+  });
+
+  it('lists objectives under 75%, lowest first, then the one with more questions', () => {
+    expect(
+      weakObjectives({
+        'a#1': result('a', 1, { 1: [3, 4], 2: [1, 2], 3: [0, 1] }),
+        'b#1': result('b', 1, { 1: [2, 2], 4: [0, 3] }),
+      }),
+    ).toEqual([
+      { lessonPath: 'b', objective: 4, correct: 0, total: 3 },
+      { lessonPath: 'a', objective: 3, correct: 0, total: 1 },
+      { lessonPath: 'a', objective: 2, correct: 1, total: 2 },
+    ]);
+  });
+
+  it('uses the newest scored result of a lesson, so an edited quiz leaves nothing behind', () => {
+    const edited = {
+      'a#new': result('a', 9, { 1: [1, 1] }),
+      'a#old': result('a', 1, { 1: [0, 1], 5: [0, 2] }),
+      // A second quiz without objective numbers does not hide the scored one.
+      'b#plain': result('b', 9),
+      'b#scored': result('b', 1, { 2: [0, 1] }),
+    };
+    expect(weakObjectives(edited)).toEqual([{ lessonPath: 'b', objective: 2, correct: 0, total: 1 }]);
+    expect(weakObjectives({ 'c#1': result('c', 1) })).toEqual([]);
   });
 });
 

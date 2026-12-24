@@ -131,8 +131,8 @@ export const MILESTONES: readonly Milestone[] = [
   { id: 'M4', name: 'Coverage-driven environment with a closure loop', lab: 'coverage-advanced-1' },
   { id: 'M5', name: 'Multi-agent environment with virtual sequences', lab: 'multi-agent-vseq' },
   { id: 'M6', name: 'Out-of-order, ID-aware protocol verification', lab: 'axi-scoreboard-lab' },
-  { id: 'M7', name: 'RAL-integrated environment with a predictor', lab: 'ral-mirror-bug' },
-  { id: 'M8', name: 'Subsystem or SoC capstone: reset, errors, concurrency, closure', lab: 'soc-strategy-capstone' },
+  { id: 'M7', name: 'RAL-integrated environment with a predictor', lab: 'ral-build-1' },
+  { id: 'M8', name: 'Subsystem or SoC capstone: reset, errors, concurrency, closure', lab: 'dma-capstone-1' },
 ];
 
 const milestoneById = new Map(MILESTONES.map((m) => [m.id, m]));
@@ -389,6 +389,7 @@ export const LEARNING_ROUTES: readonly LearningRoute[] = [
           lab('uvm-mini-capstone'),
           lab('callbacks-driver-behavior'),
           lab('multi-agent-vseq'),
+          lab('reset-error-1'),
           practicePage('/exercises/scoreboard-connector'),
         ],
         milestones: ['M2', 'M3', 'M5'],
@@ -401,6 +402,7 @@ export const LEARNING_ROUTES: readonly LearningRoute[] = [
         modules: [{ id: 'A-UVM-4A_RAL_Fundamentals' }, { id: 'A-UVM-4B_Advanced_RAL_Techniques' }],
         practice: [
           lab('ral-mirror-bug'),
+          lab('ral-build-1'),
           { kind: 'project', href: '/projects#project-m7', label: 'M7 project: APB register block with an explicit predictor' },
         ],
         milestones: ['M7'],
@@ -481,6 +483,7 @@ export const LEARNING_ROUTES: readonly LearningRoute[] = [
         practice: [
           lab('soc-vip-reuse'),
           lab('soc-strategy-capstone'),
+          lab('dma-capstone-1'),
           { kind: 'project', href: '/projects#project-m8', label: 'M8 project: single-channel DMA bench' },
         ],
         milestones: ['M8'],

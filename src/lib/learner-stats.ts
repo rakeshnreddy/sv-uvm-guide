@@ -327,6 +327,51 @@ export function weakQuizLessons(
     .sort((a, b) => a.lowestFraction - b.lowestFraction || b.lastAt - a.lastAt || (a.lessonPath < b.lessonPath ? -1 : 1));
 }
 
+/** A lesson objective scored under the threshold in the latest attempt at the lesson's quiz. */
+export interface WeakObjective {
+  lessonPath: string;
+  /** Its number in the lesson's "You will be able to" list, from 1. */
+  objective: number;
+  /** Questions on it answered correctly, and questions on it asked. */
+  correct: number;
+  total: number;
+}
+
+/**
+ * The lesson objectives under `threshold` in the latest attempt, lowest first.
+ * Each lesson counts once, by its newest result that has objective scores: an
+ * edited quiz leaves its old result behind, whose scores no longer apply.
+ * Results saved before objectives were scored are left out. Pass the output of
+ * quizzesOnKnownLessons before linking a lesson.
+ */
+export function weakObjectives(
+  quizzes: Readonly<Record<string, QuizResult>>,
+  threshold: number = WEAK_QUIZ_THRESHOLD,
+): WeakObjective[] {
+  const newest = new Map<string, QuizResult>();
+  for (const result of Object.values(quizzes)) {
+    if (!result.objectives) continue;
+    const current = newest.get(result.lessonPath);
+    if (!current || result.lastAt > current.lastAt) newest.set(result.lessonPath, result);
+  }
+  return [...newest.values()]
+    .flatMap(({ lessonPath, objectives }) =>
+      Object.entries(objectives ?? {}).map(([objective, [correct, total]]) => ({
+        lessonPath,
+        objective: Number(objective),
+        correct,
+        total,
+      })),
+    )
+    .filter(({ correct, total }) => correct / total < threshold)
+    .sort(
+      (a, b) =>
+        a.correct / a.total - b.correct / b.total ||
+        b.total - a.total ||
+        (a.lessonPath < b.lessonPath ? -1 : a.lessonPath > b.lessonPath ? 1 : a.objective - b.objective),
+    );
+}
+
 // ---------------------------------------------------------------------------
 // Labs
 // ---------------------------------------------------------------------------

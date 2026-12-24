@@ -1,0 +1,52 @@
+%Warning: System has stack size 8176 kb which may be too small; failed to request more using 'ulimit -s 242161632'
+UVM_INFO $UVM_HOME/src/base/uvm_root.svh(476) @ 0: reporter [UVM/RELNOTES]
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2:UVM:2020.3.1
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_WARNING $UVM_HOME/src/base/uvm_root.svh(549) @ 0: reporter [NO_DPI_USED] We are thinking of removing support for UVM_NO_DPI.  Please try this test without it and evaluate the impact
+UVM_INFO $UVM_HOME/src/base/uvm_root.svh(552) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test mx_no_quiesce_test...
+UVM_INFO $UVM_HOME/src/base/uvm_traversal.svh(345) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_WARNING $UVM_HOME/src/base/uvm_traversal.svh(314) @ 0: reporter [NO_VISIT_CHECK] Because UVM_REGEX_NO_DPI is defined, no uvm component name constraints will be checked
+UVM_INFO solution/mx_tb.sv(793) @ 0: uvm_test_top [TEST] Running mx_no_quiesce_vseq
+UVM_ERROR solution/mx_tb.sv(862) @ 145000: reporter [LOCK_SVA] KEY written while EN = 1: the DUT ignores it
+UVM_ERROR solution/mx_tb.sv(590) @ 155000: uvm_test_top.env.scb [ORDER] KEY write 0xa5 at 145000 while EN = 1: the DUT ignores it (R4)
+UVM_INFO solution/mx_tb.sv(652) @ 235000: uvm_test_top.env.scb [SCB_SUMMARY] SCB_SUMMARY matches=12 mismatches=0 pending=0 order=1
+UVM_INFO solution/mx_tb.sv(806) @ 235000: uvm_test_top [RESULT] TEST FAILED: 2 errors
+UVM_INFO $UVM_HOME/src/base/uvm_report_server.svh(1009) @ 235000: reporter [UVM/REPORT/SERVER]
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :    7
+UVM_WARNING :    2
+UVM_ERROR :    2
+UVM_FATAL :    0
+** Report counts by id
+[LOCK_SVA]     1
+[NO_DPI_TSTNAME]     1
+[NO_DPI_USED]     1
+[NO_VISIT_CHECK]     1
+[ORDER]     1
+[RESULT]     1
+[RNTST]     1
+[SCB_SUMMARY]     1
+[TEST]     1
+[UVM/COMP/NAMECHECK]     1
+[UVM/RELNOTES]     1
+
+- $UVM_HOME/src/base/uvm_root.svh:633: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 235ns; walltime 0.015 s; speed 15.196 us/s
+- Verilator: cpu 0.011 s on 1 threads; allocated 17 MB

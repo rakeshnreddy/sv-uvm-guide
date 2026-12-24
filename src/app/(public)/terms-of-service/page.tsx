@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import { Section } from '@/components/layout/Section';
 import InfoPage, { infoSectionId } from '@/components/templates/InfoPage';
 import { Prose } from '@/components/ui/Prose';
+import { pageMetadata } from '@/lib/page-metadata';
 import { LEGAL_LINKS, SITE_NAME, TERMS_OF_SERVICE_HREF } from '@/lib/site-links';
 
 /** The page's one label, from the shared navigation config. */
@@ -112,10 +113,11 @@ const commitments: { heading: string; points: { id: string; content: React.React
   },
 ];
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: PAGE_LABEL,
   description: `Guidelines for using ${SITE_NAME}.`,
-};
+  path: TERMS_OF_SERVICE_HREF,
+});
 
 export default function TermsOfServicePage() {
   return (

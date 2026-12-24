@@ -6,7 +6,7 @@ import robots from "@/app/robots";
 import { curriculumRedirects } from "@/generated/curriculum-redirects.mjs";
 import { canonicalLessonRedirect } from "@/lib/curriculum/canonical-redirect";
 import { PRACTICE_INDEX_REDIRECTS, sectionRedirect } from "@/middleware";
-import sitemap, { PUBLIC_PAGES, labPaths, lessonPaths, practicePaths } from "@/app/sitemap";
+import sitemap, { PUBLIC_PAGES, checkpointPaths, labPaths, lessonPaths, practicePaths } from "@/app/sitemap";
 import { normalizeSlug } from "@/lib/curriculum-data";
 import { getAllLabs } from "@/lib/lab-registry";
 import { PRACTICE_PAGES } from "@/lib/practice-links";
@@ -115,6 +115,12 @@ describe("sitemap", () => {
     for (const lab of labPaths()) expect(urls.filter((url) => url.endsWith(lab))).toHaveLength(1);
     // The lab route exists, so every listed URL resolves to its prerendered page.
     expect(pageFileFor("/practice/lab/[labId]")).toBeDefined();
+  });
+
+  it("lists the checkpoint of every tier", () => {
+    expect(checkpointPaths()).toEqual(["t1", "t2", "t3", "t4"].map((tier) => `/quiz/checkpoint/${tier}`));
+    for (const route of checkpointPaths()) expect(urls.filter((url) => url.endsWith(route))).toHaveLength(1);
+    expect(pageFileFor("/quiz/checkpoint/[tier]")).toBeDefined();
   });
 
   it("leaves out learner pages and hidden pages", () => {

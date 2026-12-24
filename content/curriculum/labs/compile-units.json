@@ -272,6 +272,20 @@
         "uvm": true
       }
     ],
+    "ral_advanced/lab2_build_ral": [
+      {
+        "name": "solution",
+        "files": ["work/apb_reg_block.sv", "work/apb_agent.sv", "solution/reg_model_pkg.sv", "solution/reg_env_pkg.sv", "work/tb_top.sv"],
+        "includeDirs": ["work"],
+        "uvm": true
+      },
+      {
+        "name": "starter",
+        "files": ["work/apb_reg_block.sv", "work/apb_agent.sv", "work/reg_model_pkg.sv", "work/reg_env_pkg.sv", "work/tb_top.sv"],
+        "includeDirs": ["work"],
+        "uvm": true
+      }
+    ],
     "randomization_advanced/lab1_dependent_fields": [
       {
         "name": "solution",
@@ -284,6 +298,18 @@
       {
         "name": "buggy",
         "files": ["packet_buggy.sv"]
+      }
+    ],
+    "reset_error/lab1_survive_reset": [
+      {
+        "name": "solution",
+        "files": ["work/mem_dut.sv", "work/mem_if.sv", "work/mem_base_pkg.sv", "solution/mem_bench_pkg.sv", "work/mem_test_pkg.sv", "work/tb_top.sv"],
+        "uvm": true
+      },
+      {
+        "name": "starter",
+        "files": ["work/mem_dut.sv", "work/mem_if.sv", "work/mem_base_pkg.sv", "work/mem_bench_pkg.sv", "work/mem_test_pkg.sv", "work/tb_top.sv"],
+        "uvm": true
       }
     ],
     "scoreboard/lab1_reference_model": [
@@ -355,6 +381,18 @@
       {
         "name": "starter",
         "files": ["testbench.sv"],
+        "uvm": true
+      }
+    ],
+    "soc_level/lab3_dma_capstone": [
+      {
+        "name": "solution",
+        "files": ["work/dma_dut.sv", "work/dma_ifs.sv", "solution/dma_agents_pkg.sv", "solution/dma_reg_pkg.sv", "solution/dma_bench_pkg.sv", "work/tb_top.sv"],
+        "uvm": true
+      },
+      {
+        "name": "starter",
+        "files": ["work/dma_dut.sv", "work/dma_ifs.sv", "work/dma_bench_pkg.sv", "work/tb_top.sv"],
         "uvm": true
       }
     ],

@@ -13,7 +13,7 @@ The pass signature is `SCB_SUMMARY matches=40 mismatches=0 pending=0` with `UVM_
 
 - [The B-AXI-6 lesson](/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index), especially "The read monitor" and "The per-ID read scoreboard". This lab is its Make It Work environment without coverage and performance.
 - The AXI ordering rules: same-ARID data returns in issue order; different ARIDs may complete in any order and their beats may interleave (Arm IHI0022E §A5.3, §A5.3.1).
-- A local simulator with IEEE 1800.2 UVM (uvm-core 2020.3.1 or your vendor's library), concurrent assertions and clocking blocks. The in-browser runner cannot run UVM, so this lab is self-attested.
+- A local simulator with IEEE 1800.2 UVM (uvm-core 2020.3.1 or your vendor's library), concurrent assertions and clocking blocks. The site does not compile or run this lab: you run it. In steps 3 to 5 you can paste a log on the lab page, and a log check looks for the lines the run should print; that is feedback, not proof. You mark steps 1 and 2 done yourself. Verilator 5.052 builds the bench, but no complete run of it was seen there: `randomize()` needs the Z3 solver ([setup](/practice/setup#solver)), which was not available, and a copy that draws the requests with `$urandom_range()` instead never finished, because this Verilator version drove some address handshakes one clock late. Use a commercial simulator for steps 1 to 4. Step 5 runs with Verilator.
 
 ## Files
 

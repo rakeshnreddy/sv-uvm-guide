@@ -8,6 +8,7 @@ import {
   createBrowserLabProgressStore,
   type LabActionResult,
   type LabCheckResult,
+  type LabLogRunResult,
   type LabOlderVersion,
   type LabProgressSnapshot,
   type LabProgressStore,
@@ -25,6 +26,8 @@ export interface LabWorkspaceActions {
   /** Opens an unlocked step and schedules saving it as the current step. */
   selectStep(stepId: string): void;
   completeSelfAttestedStep(stepId: string): Promise<LabActionResult>;
+  /** Records one run whose pasted log passed its check. */
+  recordLogRun(stepId: string, runId: string): Promise<LabLogRunResult>;
   /** Checks the step against the current editable buffers. */
   checkGradedStep(stepId: string): Promise<LabCheckResult>;
   /** Clears this lab version's progress and puts the starter files back. */
@@ -248,6 +251,20 @@ export function useLabWorkspace({ policy, starterBuffers }: UseLabWorkspaceOptio
     return result;
   }, [applyActionProgress]);
 
+  const recordLogRun = useCallback(async (stepId: string, runId: string): Promise<LabLogRunResult> => {
+    await flushRef.current();
+    const result = await storeRef.current.recordLogRun(stepId, runId);
+    if (result.ok) {
+      const { logChecks } = progressRef.current;
+      applyActionProgress(result.progress ?? {
+        ...progressRef.current,
+        logChecks: { ...logChecks, [stepId]: [...(logChecks?.[stepId] ?? []), runId] },
+      });
+    }
+    if (result.outcome && result.outcome !== "saved") setOutcome(result.outcome);
+    return result;
+  }, [applyActionProgress]);
+
   const checkGradedStep = useCallback(async (stepId: string): Promise<LabCheckResult> => {
     await flushRef.current();
     const current = buffersRef.current;
@@ -286,11 +303,12 @@ export function useLabWorkspace({ policy, starterBuffers }: UseLabWorkspaceOptio
     editBuffer,
     selectStep,
     completeSelfAttestedStep,
+    recordLogRun,
     checkGradedStep,
     reset,
     removeOlderVersion,
     flush,
-  }), [checkGradedStep, completeSelfAttestedStep, editBuffer, flush, removeOlderVersion, reset, selectStep]);
+  }), [checkGradedStep, completeSelfAttestedStep, editBuffer, flush, recordLogRun, removeOlderVersion, reset, selectStep]);
 
   return { loaded, mode, progress, buffers, outcome, loadError, olderVersions, dirty, storeActions };
 }

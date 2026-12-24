@@ -11,13 +11,15 @@ import { curriculumData } from '@/lib/curriculum-data';
 import { getAllLabs } from '@/lib/lab-registry';
 import { resolvePlacementPlan, resolveRoutes, type PlacementPlan } from '@/lib/learning-paths';
 import { siteLabel, siteLink } from '@/lib/nav-labels';
+import { pageMetadata } from '@/lib/page-metadata';
 import { CURRICULUM_HREF, EXPERT_INDEX_HREF, PLACEMENT_QUIZ_HREF, START_HERE_HREF } from '@/lib/site-links';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: siteLabel(PLACEMENT_QUIZ_HREF),
   description:
     'Eighteen questions on SystemVerilog, UVM, debug habits and AMBA that recommend a starting lesson on the Junior, Practitioner or Expert route.',
-};
+  path: PLACEMENT_QUIZ_HREF,
+});
 
 const quizSections = [
   {

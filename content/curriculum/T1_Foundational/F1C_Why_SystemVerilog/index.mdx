@@ -607,7 +607,7 @@ Run both rules on the model. Predict whether the line prints at t = 0, then swit
 
 <ProceduralBlocksSimulator scenario="decl-init-ready" scenarios={["decl-init-ready"]} />
 
-What the model shows: under the Verilog-2005 rule, the change from X to 1 at time 0 could wake the `always` block, depending on which process ran first. Under SystemVerilog, `ready` is already 1 before the `always` block starts waiting, so it never sees a change at time 0. Legacy code that relied on that time-0 event behaves differently.
+What the model shows: under the Verilog-2005 rule, the change from X to 1 at time 0 could wake the `always` block, depending on which process ran first. Under SystemVerilog, `ready` is already 1 before the `always` block starts waiting, so it never sees a change at time 0. Legacy code that relied on that time-0 event behaves differently. Not every tool follows this rule: in our run, Verilator 5.052 still printed the `ready changed` line at time 0.
 
 ### Expert: What IEEE 1800-2023 added
 

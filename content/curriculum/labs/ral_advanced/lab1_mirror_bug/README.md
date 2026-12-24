@@ -34,6 +34,15 @@ Compile `testbench_buggy.sv` with the Accellera uvm-core 2020.3.1 library on a s
 
 The clock period is 10 ns, reset is released at 20 ns, and each register access takes two clock edges: the transfer edge, then one idle edge before the driver calls `item_done()`. So the times in the log are predictable. The accesses in the test transfer at 35, 55, 75, 95, 115, 135, 155, 175, 195 and 215 ns, in the order listed above.
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  testbench_buggy.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
 ## What the register model prints
 
 When `mirror(UVM_CHECK)` finds a difference, uvm-core 2020.3.1 prints one error for the register and one line per field that differs. For example (illustrative values; the formats are from `uvm_reg.svh`, and the file, line and component fields are shortened to `…`):

@@ -1,6 +1,6 @@
 # Lab: Memory Read/Write Portable Intent
 
-This lab belongs to E-PSS-1: Portable Stimulus Standard. It uses Accellera PSS 3.0 syntax.
+This lab belongs to E-PSS-1: Portable Stimulus Standard. It uses Accellera PSS 3.0 syntax. Running the model needs a PSS tool, such as Cadence Perspec System Verifier. No free tool was tested with it, and the model was not run here; you can do every step by reading and comparing.
 
 ## Scenario
 

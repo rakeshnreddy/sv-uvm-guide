@@ -282,6 +282,7 @@ describe('activeNavLabel', () => {
     ['/curriculum/expert-index', 'Curriculum'],
     ['/quiz/placement', 'Curriculum'],
     ['/quiz/placement/', 'Curriculum'],
+    ['/quiz/checkpoint/t2', 'Curriculum'],
     ['/practice', 'Practice'],
     ['/practice/lab/lab-1', 'Practice'],
     ['/practice/waveform-studio', 'Practice'],
@@ -322,6 +323,7 @@ const COVERAGE_ALLOWLIST: Record<string, string> = {
   '/exercises':
     'Exercises are reached from the Practice hub (/practice#exercises); /exercises redirects there in phase 2 and its item pages keep their URLs.',
   '/visualizations': 'The 3D data-type model is a practice item listed on the Practice hub; activeNavLabel marks it Practice.',
+  '/quiz/checkpoint': 'One checkpoint per tier, listed on Self-assessment; activeNavLabel marks them Curriculum.',
   '/community': 'Hidden behind SITE_FEATURES.community (answers 404 in this deploy); /community/test-page was deleted in phase 2.',
   '/notifications': 'Hidden behind SITE_FEATURES.accounts (answers 404 in this deploy).',
 };

@@ -10,7 +10,7 @@ This is the milestone M4 lab of module I-SV-3B, Advanced Functional Coverage. Yo
 | `alu.sv` | The design under test (DUT): a combinational 8-bit ALU | No |
 | `tb_top.sv` | Stimulus loop, the ALU-5 and ALU-6 checks, and the report | Only in the optional step 6 |
 
-Compile in this order: `alu_pkg.sv`, `alu.sv`, `tb_top.sv`. The top level is `tb_top`. Run each seed with the plusarg `+SEED=<n>`; the testbench seeds its own random generator from it, so the same seed always replays the same stimulus with the same code. You need a simulator that supports IEEE 1800-2023 functional coverage (covergroups, crosses and `illegal_bins`). Open-source support for covergroups is partial or absent, so check your tool before you trust the numbers.
+Compile in this order: `alu_pkg.sv`, `alu.sv`, `tb_top.sv`. The top level is `tb_top`. Run each seed with the plusarg `+SEED=<n>`; the testbench seeds its own random generator from it, so the same seed always replays the same stimulus with the same code. You need a simulator that supports IEEE 1800-2023 functional coverage (covergroups, crosses and `illegal_bins`). Verilator 5.052, the free simulator the course uses, cannot build this lab: it does not support the cross bins or the per-coverpoint `get_inst_coverage()` calls that print the report. Use a commercial simulator.
 
 ## The plan
 
@@ -73,4 +73,4 @@ These numbers are averages over seeds, recomputed for this coverage model. One s
 
 ## Note on grading
 
-The steps are self-checked for now: the lab page cannot run a covergroup-capable simulator yet. The report format above is the grading contract a future automatic grader will parse.
+The steps are self-checked: the site does not run your code. Compare your report with the format above.

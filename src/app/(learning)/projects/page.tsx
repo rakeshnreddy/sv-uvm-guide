@@ -7,6 +7,7 @@ import { InfoPage } from '@/components/templates/InfoPage';
 import { Prose } from '@/components/ui/Prose';
 import { SignalTag } from '@/components/ui/SignalTag';
 import { siteLabel } from '@/lib/nav-labels';
+import { pageMetadata } from '@/lib/page-metadata';
 import { LABS_HREF } from '@/lib/site-links';
 
 import { resolveProjects, type ResolvedProject } from './resolve-projects';
@@ -19,11 +20,12 @@ import { resolveProjects, type ResolvedProject } from './resolve-projects';
  * it keeps no progress.
  */
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: siteLabel('/projects'),
   description:
     'Nine testbench projects, one for each milestone from a self-checking directed testbench to a subsystem capstone: the design under test, required features, acceptance criteria, preparing lessons and labs, and an honest effort estimate.',
-};
+  path: '/projects',
+});
 
 const linkClass =
   'rounded-sm font-medium text-primary underline underline-offset-2 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background';
@@ -54,6 +56,14 @@ function ProjectSection({ project }: { project: ResolvedProject }) {
 
         <h3 className={subHeading}>Design under test: {project.dut.name}</h3>
         <p>{project.dut.description}</p>
+        {project.starterPack && project.packItem?.href ? (
+          <p>
+            <strong>Optional starter pack.</strong> {project.starterPack.description}{' '}
+            <Link href={project.packItem.href} className={linkClass}>
+              Open the lab: {project.packItem.title}
+            </Link>
+          </p>
+        ) : null}
 
         <h3 className={subHeading}>Required features</h3>
         <ul>
@@ -133,7 +143,8 @@ export default function ProjectsPage() {
         <p>
           Lessons and labs teach one idea at a time. A project asks you to put several together with no starter code:
           you write the design under test (DUT), the testbench (TB) and the checks, then prove the TB works by breaking
-          the DUT on purpose and watching it fail.
+          the DUT on purpose and watching it fail. Where a brief offers an optional starter pack, a lab supplies the DUT
+          and its mutants.
         </p>
       </Prose>
 

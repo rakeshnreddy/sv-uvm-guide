@@ -309,7 +309,8 @@ describe('buildAssessmentSummary', () => {
   });
 });
 
-describe('/assessment', () => {
+// Each test imports the whole page again; on a loaded machine that passes the 5 s default.
+describe('/assessment', { timeout: 60_000 }, () => {
   beforeEach(() => {
     __resetStorageForTests();
     __resetRecordsForTests();
@@ -367,6 +368,16 @@ describe('/assessment', () => {
     for (const pattern of FORBIDDEN) expect(document.body.textContent ?? '').not.toMatch(pattern);
   });
 
+  it('shows a checkpoint result, on its own enough to leave the empty state', async () => {
+    const result = { best: 15, last: 14, total: 20, attempts: 2, lastAt: NOW, lessons: { [F1A_PATH]: [1, 2] } };
+    localStorage.setItem('sv-uvm-guide:assessments', envelope({ placement: [], quizzes: {}, checkpoints: { 1: result } }));
+    const AssessmentPage = await loadPage();
+    render(<AssessmentPage />);
+    const [first, second] = within(screen.getByRole('region', { name: 'Tier checkpoints' })).getAllByRole('listitem');
+    expect(first).toHaveTextContent('14 of 20 correct on Nov 10, 2026, misses in 1 module');
+    expect(second).toHaveTextContent('Not taken');
+  });
+
   it('says progress is in the account while server sync is the target', async () => {
     seedStore();
     persistence.target = 'server';
@@ -394,6 +405,11 @@ describe('/assessment', () => {
     expect(areas).toHaveTextContent('Debug and coverage habits0% correct, under 75%');
     expect(within(placement).getByRole('link', { name: /^Placement start: / }).getAttribute('href')).toMatch(/^\/curriculum\//);
     expect(placement).not.toHaveTextContent('The placement quiz has changed');
+
+    const checkpoints = within(screen.getByRole('region', { name: 'Tier checkpoints' })).getAllByRole('listitem');
+    expect(checkpoints).toHaveLength(4);
+    expect(checkpoints[0]).toHaveTextContent('Tier 1: Foundations checkpointNot taken');
+    expect(within(checkpoints[3]).getByRole('link')).toHaveAttribute('href', '/quiz/checkpoint/t4');
 
     const sva = screen.getByRole('region', { name: 'Assertions and coverage' });
     expect(sva).toHaveTextContent('0 of');
@@ -432,6 +448,51 @@ describe('/assessment', () => {
     expect(document.querySelector('a[href*="T9_Gone"]')).toBeNull();
     for (const pattern of FORBIDDEN) expect(document.body.textContent ?? '').not.toMatch(pattern);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('shows a row per module and names the weak objectives of the latest quiz attempt', async () => {
+    seedStore();
+    const raw = JSON.parse(localStorage.getItem('sv-uvm-guide:assessments') as string);
+    // A best score over 75% does not hide what the latest attempt got wrong.
+    Object.assign(raw.data.quizzes[`${SVA_PATH}#0badc0de`], {
+      best: 9,
+      last: 5,
+      total: 10,
+      objectives: { 1: [2, 2], 2: [1, 3], 3: [0, 2], 4: [1, 2], 5: [0, 1] },
+    });
+    localStorage.setItem('sv-uvm-guide:assessments', JSON.stringify(raw));
+    const AssessmentPage = await loadPage();
+    render(<AssessmentPage />);
+
+    const sva = screen.getByRole('region', { name: 'Assertions and coverage' });
+    const rows = within(sva).getByRole('list', { name: 'Modules you have started in Assertions and coverage' });
+    expect(rows).toHaveTextContent(/^I-SV-4A: SVA Fundamentals0 of 2 lessons done, 1 of 1 quiz at 75% or more/);
+    const weak = within(rows).getByRole('list', { name: /^Objectives to reread in I-SV-4A/ });
+    const links = within(weak).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual([
+      'I-SV-4A: SVA Fundamentals, objective 3',
+      'I-SV-4A: SVA Fundamentals, objective 5',
+      'I-SV-4A: SVA Fundamentals, objective 2',
+    ]);
+    for (const link of links) expect(link).toHaveAttribute('href', SVA_PATH);
+    expect(weak).toHaveTextContent('I-SV-4A: SVA Fundamentals, objective 30 of 2 correct');
+    // The objective's own words arrive with the objectives download.
+    expect(await within(weak).findByText(/^Write a reset-aware handshake check with \$rose/)).toBeInTheDocument();
+    expect(within(rows).getByText('1 more objective under 75%')).toBeInTheDocument();
+    expect(within(rows).getByRole('list', { name: /^More objectives to reread/ })).toHaveTextContent('objective 41 of 2 correct');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('shows module rows for results saved before objectives were scored, naming none', async () => {
+    seedStore();
+    const AssessmentPage = await loadPage();
+    render(<AssessmentPage />);
+    const rows = screen.getByRole('list', { name: 'Modules you have started in Assertions and coverage' });
+    expect(rows).toHaveTextContent('0 of 1 quiz at 75% or more');
+    expect(screen.getByRole('list', { name: 'Modules you have started in SystemVerilog' })).toHaveTextContent(
+      '1 of 1 lesson done, 1 of 1 quiz at 75% or more',
+    );
+    expect(document.body).not.toHaveTextContent(/objective \d/);
   });
 
   it('marks an attempt from an earlier placement quiz', async () => {

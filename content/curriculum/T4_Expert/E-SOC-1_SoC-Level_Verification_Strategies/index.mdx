@@ -680,6 +680,8 @@ What the SoC strategy needs from you is awareness, not the tool flow:
 - IP from other teams can come with abstract CDC/RDC models so the SoC run does not re-analyse every block; Accellera approved a standard for such abstractions in 2026 (see References).
 - [B-AMBA-F1](/curriculum/T3_Advanced/B-AMBA-F1_Bridges_and_System_Integration/index) shows a bridge that crosses clock domains, which is where many SoC crossings live.
 
+The lesson [Clock and Reset Domain Crossing](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/clock-reset-crossing) builds and breaks these structures in a bench you can run.
+
 ### SoC coverage and closure
 
 **Coverage closure** means every planned coverage goal is hit, or **waived** (excluded on purpose) with a written reason, and every hole has been analysed ([I-SV-3B closure workflow](/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/closure-workflow)). At SoC level the goals are system goals:
@@ -854,7 +856,7 @@ A SoC simulation can take hours, so not every test can run on every change. The 
 | Weekly stress | every week | heavy backpressure, long random runs, concurrency | no deadlock, no unexplained timeout |
 | Sign-off | at the milestone | the whole vplan, formal proofs, power and reset scenarios | all closure gates below met |
 
-**Triage by first divergence.** When a test fails, the first question is *where did reality first differ from expectation*, not "which block is broken". A scoreboard mismatch is a symptom; its cause can be the RTL, the reference model, the test's intent, the firmware, the UVM infrastructure or the tool. Each failure therefore carries an **evidence package**: random seed, RTL version hash, firmware image hash, testbench version hash, plusargs, the failing transaction and a window of bus traffic around it, and a waveform trigger. From that package a script or a person sorts the failure into an **owner bucket**. [E-DBG-1](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index) teaches the regression loop and honest pass/fail verdicts in depth.
+**Triage by first divergence.** When a test fails, the first question is *where did reality first differ from expectation*, not "which block is broken". A scoreboard mismatch is a symptom; its cause can be the RTL, the reference model, the test's intent, the firmware, the UVM infrastructure or the tool. Each failure therefore carries an **evidence package**: random seed, RTL version hash, firmware image hash, testbench version hash, plusargs, the failing transaction and a window of bus traffic around it, and a waveform trigger. From that package a script or a person sorts the failure into an **owner bucket**. [E-DBG-1](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index) teaches the regression loop and honest pass/fail verdicts in depth, and [Build a Regression](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/build-a-regression) writes the runner behind it: tests, seeds, verdicts, failure buckets and an exit code.
 
 <ArchitectureDiagram
   title="From a commit to an owner: tiers, evidence and triage buckets"
@@ -1627,7 +1629,7 @@ The `uvm_event` wait methods, as IEEE 1800.2-2020 defines them:
 
 ### Expert: CDC and RDC sign-off (tool-dependent)
 
-Structural CDC tools classify crossings (single-bit control, multi-bit data, handshakes, FIFOs), check synchronizer structures and **reconvergence** (two separately synchronized signals that recombine and can arrive one cycle apart), and report glitch-prone combinational logic before a synchronizer. RDC analysis finds asynchronous resets that can corrupt a capture in another reset domain. Formal tools can then prove protocol rules on handshakes. Metastability-injection simulation, where the tool randomly delays a synchronizer's output by a cycle, is a vendor feature; its name, switches and coverage differ per tool. For integration, Accellera's Standard for IP Abstraction for Clock and Reset Domain Crossing Integration 1.0 (approved in 2026) defines how an IP provider describes its crossings so the SoC analysis need not re-read the IP's RTL. The strategy's job is to name the owner of the CDC/RDC report, the waiver reviewer, and the gate.
+Structural CDC tools classify crossings (single-bit control, multi-bit data, handshakes, FIFOs), check synchronizer structures and **reconvergence** (two separately synchronized signals that recombine and can arrive one cycle apart), and report glitch-prone combinational logic before a synchronizer. RDC analysis finds asynchronous resets that can corrupt a capture in another reset domain. Formal tools can then prove protocol rules on handshakes. Metastability-injection simulation, where the tool randomly delays a synchronizer's output by a cycle, is a vendor feature; its name, switches and coverage differ per tool. For integration, Accellera's Standard for IP Abstraction for Clock and Reset Domain Crossing Integration 1.0 (approved in 2026) defines how an IP provider describes its crossings so the SoC analysis need not re-read the IP's RTL. The strategy's job is to name the owner of the CDC/RDC report, the waiver reviewer, and the gate. The lesson [Clock and Reset Domain Crossing](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/clock-reset-crossing) builds and breaks these structures in a bench you can run.
 
 ### Expert: the cost of one SoC simulation (tool-dependent)
 
@@ -1896,7 +1898,9 @@ In **Block to SoC: VIP Modes** you start from this lesson's bench with the agent
 
 In the **Staff-Level SoC Verification Strategy Review** you write and review a full strategy for an application SoC, against a rubric and a model answer.
 
-**The M8 code capstone.** There is no guided lab with starter code for it yet. Build it now as the self-directed [M8 project](/projects#project-m8): a bench for a single-channel DMA with resets in the middle of transfers, error injection, concurrent traffic and measured closure. The brief lists the required features, the acceptance criteria and the mutants your checks must catch. The strategy capstone above practises the planning method on a full SoC; apply the same method to write the M8 strategy before any code.
+<LabLink labId="dma-capstone-1" />
+
+In the **DMA Capstone**, the code capstone of milestone M8, you get a specification, a single-channel DMA and five planted mutants, and no bench. You plan and build the bench: resets in the middle of copies, error injection, register traffic during a copy, and measured closure. The strategy review above practises the planning method on a full SoC; apply the same method to write the capstone's strategy before any code. The [M8 project](/projects#project-m8) is the same work with a DMA of your own.
 
 ## References & Next Topics
 
@@ -1916,6 +1920,7 @@ In the **Staff-Level SoC Verification Strategy Review** you write and review a f
 - [Explicit vs Implicit Prediction](/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/explicit-vs-implicit): the predictor wiring this lesson scales to several buses.
 - [B-AXI-3 Ordering and IDs](/curriculum/T3_Advanced/B-AXI-3_AXI_Ordering_and_IDs/index) and [B-AXI-5 Interconnect Deadlocks](/curriculum/T3_Advanced/B-AXI-5_AXI_Pitfalls_Interconnect_Deadlocks/index): the interconnect behaviour SoC checks rely on.
 - [B-AMBA-F1 Bridges and System Integration](/curriculum/T3_Advanced/B-AMBA-F1_Bridges_and_System_Integration/index): bridges, address translation and clock-domain crossings.
+- [Clock and Reset Domain Crossing](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/clock-reset-crossing): synchronizers, handshakes, async FIFOs and reset crossings, and what simulation can show of them.
 - [E-INT-1 Formal Integration](/curriculum/T4_Expert/E-INT-1_Integrating_UVM_with_Formal_Verification/index): proving the liveness properties.
 - [E-PWR-1 Power-Aware Verification](/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index): the power rows of the scenario matrix.
 - [E-EMU-1 Emulation-Aware Verification](/curriculum/T4_Expert/E-EMU-1_Emulation_Aware_Verification/index) and [E-PSS-1 Portable Stimulus](/curriculum/T4_Expert/E-PSS-1_Portable_Stimulus_Standard/index): scaling SoC tests beyond simulation.

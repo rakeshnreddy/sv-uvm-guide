@@ -26,7 +26,7 @@ This guide consolidates the strategic, instructional, and visual references used
 ## 3. Curriculum Outline
 The order, tracks, prerequisites and milestones of every module come from `content/curriculum/curriculum.manifest.json`. `npm run generate:curriculum` reads it, rejects a folder or lesson the manifest does not list, and writes `src/lib/curriculum-data.tsx`, then the search index (`src/generated/search-index.json`). Old module paths redirect to their new homes through `content/curriculum/redirects.json`.
 
-Today the curriculum has 4 tiers, 74 modules and 112 lessons. Each module is a folder of lessons (`index.mdx` plus any extra lessons). Modules are **core** unless marked *elective*.
+Today the curriculum has 4 tiers, 74 modules and 114 lessons. Each module is a folder of lessons (`index.mdx` plus any extra lessons). Modules are **core** unless marked *elective*.
 
 | Tier | Module | Focus |
 | ---- | ------ | ----- |
@@ -82,7 +82,7 @@ Today the curriculum has 4 tiers, 74 modules and 112 lessons. Each module is a f
 |  | B-AHB-1 to B-AHB-3 AHB | Design and timing, pitfalls, verification methodology. |
 |  | B-AXI-1 to B-AXI-6 AXI | Channels and handshake, burst math, ordering and IDs, expert features, interconnect deadlocks, verification and performance. |
 |  | B-AMBA-F1 to B-AMBA-F3 AMBA Finishers | AHB↔AXI bridges, ACE/CHI coherency, an interview and debug clinic. |
-| **Tier 4 – Expert** (12 modules, 15 lessons) | E-DBG-1 Advanced Debug | Transaction tracing, waveform strategy, failure triage, hang triage. |
+| **Tier 4 – Expert** (12 modules, 17 lessons) | E-DBG-1 Advanced Debug | Transaction tracing, waveform strategy, failure triage, hang triage. |
 |  | E-CUST-1 Methodology Customization | Scaling teams, guidelines, custom phases. |
 |  | E-PERF-1 Performance | Optimization tactics, parallel regressions. |
 |  | E-INT-1 UVM + Formal | Hybrid flows, assumptions/assertions alignment. |

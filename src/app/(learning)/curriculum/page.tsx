@@ -20,14 +20,16 @@ import { totalReadingTime } from '@/lib/curriculum/reading-time';
 import { getAllLabs } from '@/lib/lab-registry';
 import { resolveMilestones, resolveRoutes } from '@/lib/learning-paths';
 import { siteLabel } from '@/lib/nav-labels';
+import { pageMetadata } from '@/lib/page-metadata';
 import { CURRICULUM_HREF, tierSectionId } from '@/lib/site-links';
 import { tierDataAttribute, tierOfTierSlug } from '@/lib/tier-colors';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Curriculum',
   description:
     'The SystemVerilog and UVM curriculum in learning order: choose a Junior, Practitioner or Expert route, or browse every module by tier.',
-};
+  path: CURRICULUM_HREF,
+});
 
 /** The next lesson on the learning path, from the generated navigation (the core path skips electives). */
 function nextLesson(lesson: LessonPosition): LessonPosition | undefined {

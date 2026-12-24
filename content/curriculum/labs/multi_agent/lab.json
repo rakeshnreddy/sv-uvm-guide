@@ -15,6 +15,17 @@
     "A-UVM-7",
     "I-SV-5"
   ],
+  "logMarks": {
+    "lab": {
+      "pattern": "\\bRunning test mx_\\w+|\\bSCB_SUMMARY matches=\\d+ mismatches=\\d+ pending=\\d+ order=",
+      "text": "line that names one of its tests, such as `Running test mx_reconfig_test`"
+    },
+    "end": {
+      "pattern": "^UVM_FATAL : \\d+$",
+      "text": "UVM report summary (`UVM_FATAL : <n>`)",
+      "hint": "Paste it through to the last line. If your run ended without the summary, it crashed or was stopped: look at its last message."
+    }
+  },
   "steps": [
     {
       "id": "run-starter",
@@ -22,7 +33,34 @@
       "completion": "self_attested",
       "title": "Step 1: Read the specification and run the starter",
       "instructions": "Read the key_stream specification in the README (rules R1 to R4) and the complete parts of work/mx_tb.sv: the three interfaces, the agents, the agent sequences and mx_reconfig_test. Build work/key_stream.sv with work/mx_tb.sv and run it. It stops at 0 ns with UVM_FATAL [NO_CFG] from uvm_test_top.env.cfg_agt. Before you open the README's answer, say which component failed to do its job.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "starter",
+            "label": "mx_reconfig_test with the starter, as downloaded",
+            "is": [
+              {
+                "pattern": "\\bRunning test mx_reconfig_test\\b",
+                "text": "Running test mx_reconfig_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "^UVM_FATAL .*uvm_test_top\\.env\\.cfg_agt \\[NO_CFG\\]",
+                "text": "UVM_FATAL ... uvm_test_top.env.cfg_agt [NO_CFG]",
+                "near": "^UVM_FATAL .*@"
+              },
+              {
+                "pattern": "^UVM_FATAL : 1$",
+                "text": "UVM_FATAL : 1",
+                "near": "^UVM_FATAL : \\d+$"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "env-topology",
@@ -46,7 +84,45 @@
       "completion": "self_attested",
       "title": "Step 4: The end-to-end scoreboard follows the configuration bus",
       "instructions": "Fill in mx_scoreboard from the specification: apply (R1 and R4 on the shadow registers, ORDER for a KEY write while en is 1), commit_before (apply every pending write stamped earlier than t), predict (R3), write_cfg, write_in (ORDER for a byte sent while en is 0, otherwise push the prediction), write_out (compare with !==) and check_phase (SCB_PENDING, SCB_NO_TRAFFIC). Run mx_reconfig_test and expect SCB_SUMMARY matches=12 mismatches=0 pending=0 order=0.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "clean",
+            "label": "mx_reconfig_test on the correct DUT",
+            "setup": "No `+BUG`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test mx_reconfig_test\\b",
+                "text": "Running test mx_reconfig_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "SCB_SUMMARY matches=12 mismatches=0 pending=0 order=0",
+                "text": "SCB_SUMMARY matches=12 mismatches=0 pending=0 order=0",
+                "near": "SCB_SUMMARY matches="
+              },
+              {
+                "pattern": "\\[RESULT\\] TEST PASSED",
+                "text": "[RESULT] TEST PASSED",
+                "near": "\\[RESULT\\] "
+              },
+              {
+                "pattern": "^UVM_ERROR : 0$",
+                "text": "UVM_ERROR : 0",
+                "near": "^UVM_ERROR : \\d+$"
+              },
+              {
+                "pattern": "^UVM_FATAL : 0$",
+                "text": "UVM_FATAL : 0",
+                "near": "^UVM_FATAL : \\d+$"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "assertions",
@@ -62,7 +138,112 @@
       "completion": "self_attested",
       "title": "Step 6: Run the mutant tests",
       "instructions": "Without editing work/mx_mutants.svh, run +UVM_TESTNAME=mx_data_first_test, mx_no_quiesce_test and mx_passive_cfg_test. Predict each signature before you run it, then compare with the README's table: 3 ORDER and 3 ORDER_SVA with matches=9; 1 ORDER and 1 LOCK_SVA with matches=12; UVM_FATAL [NO_SQR] at 0 ns. Every mutant must end with RESULT TEST FAILED or a fatal.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "data-first",
+            "label": "the burst does not wait for EN",
+            "setup": "`+UVM_TESTNAME=mx_data_first_test`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test mx_data_first_test\\b",
+                "text": "Running test mx_data_first_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "SCB_SUMMARY matches=9 mismatches=0 pending=0 order=3",
+                "text": "SCB_SUMMARY matches=9 mismatches=0 pending=0 order=3",
+                "near": "SCB_SUMMARY matches="
+              },
+              {
+                "pattern": "^UVM_ERROR .*\\[ORDER_SVA\\]",
+                "text": "UVM_ERROR ... [ORDER_SVA]",
+                "hint": "This is the assertion of step 5."
+              },
+              {
+                "pattern": "\\[RESULT\\] TEST FAILED: \\d+ errors",
+                "text": "[RESULT] TEST FAILED: <n> errors",
+                "near": "\\[RESULT\\] "
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "\\[RESULT\\] TEST PASSED",
+                "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+              }
+            ]
+          },
+          {
+            "id": "no-quiesce",
+            "label": "KEY is written while EN is 1",
+            "setup": "`+UVM_TESTNAME=mx_no_quiesce_test`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test mx_no_quiesce_test\\b",
+                "text": "Running test mx_no_quiesce_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "SCB_SUMMARY matches=12 mismatches=0 pending=0 order=1",
+                "text": "SCB_SUMMARY matches=12 mismatches=0 pending=0 order=1",
+                "near": "SCB_SUMMARY matches="
+              },
+              {
+                "pattern": "^UVM_ERROR .*\\[LOCK_SVA\\]",
+                "text": "UVM_ERROR ... [LOCK_SVA]",
+                "hint": "This is the assertion of step 5."
+              },
+              {
+                "pattern": "\\[RESULT\\] TEST FAILED: \\d+ errors",
+                "text": "[RESULT] TEST FAILED: <n> errors",
+                "near": "\\[RESULT\\] "
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "\\[RESULT\\] TEST PASSED",
+                "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+              }
+            ]
+          },
+          {
+            "id": "passive-cfg",
+            "label": "the configuration agent is passive",
+            "setup": "`+UVM_TESTNAME=mx_passive_cfg_test`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test mx_passive_cfg_test\\b",
+                "text": "Running test mx_passive_cfg_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "^UVM_FATAL .*\\[NO_SQR\\]",
+                "text": "UVM_FATAL ... [NO_SQR]",
+                "near": "^UVM_FATAL .*@",
+                "hint": "`check_handles` of step 3 should name the null handle."
+              },
+              {
+                "pattern": "^UVM_FATAL : 1$",
+                "text": "UVM_FATAL : 1",
+                "near": "^UVM_FATAL : \\d+$"
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "\\[RESULT\\] TEST PASSED",
+                "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "prove-it-fails",
@@ -70,7 +251,71 @@
       "completion": "self_attested",
       "title": "Step 7: Break the DUT and watch the bench catch it",
       "instructions": "Run mx_reconfig_test with +BUG=1 (MODE ignored) and with +BUG=2 (EN takes effect one edge late), and compare each summary with the README's table. Then plant your own bug in work/key_stream.sv: make a CTRL write while EN is 1 also update MODE. Predict which test catches it, run all four tests, then remove it and rerun mx_reconfig_test: RESULT TEST PASSED.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "bug-1",
+            "label": "DUT bug 1, MODE is ignored",
+            "setup": "mx_reconfig_test with `+BUG=1`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test mx_reconfig_test\\b",
+                "text": "Running test mx_reconfig_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "SCB_SUMMARY matches=7 mismatches=5 pending=0 order=0",
+                "text": "SCB_SUMMARY matches=7 mismatches=5 pending=0 order=0",
+                "near": "SCB_SUMMARY matches="
+              },
+              {
+                "pattern": "\\[RESULT\\] TEST FAILED: \\d+ errors",
+                "text": "[RESULT] TEST FAILED: <n> errors",
+                "near": "\\[RESULT\\] "
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "\\[RESULT\\] TEST PASSED",
+                "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+              }
+            ]
+          },
+          {
+            "id": "bug-2",
+            "label": "DUT bug 2, EN takes effect one edge late",
+            "setup": "mx_reconfig_test with `+BUG=2`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test mx_reconfig_test\\b",
+                "text": "Running test mx_reconfig_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "SCB_SUMMARY matches=0 mismatches=10 pending=2 order=0",
+                "text": "SCB_SUMMARY matches=0 mismatches=10 pending=2 order=0",
+                "near": "SCB_SUMMARY matches="
+              },
+              {
+                "pattern": "\\[RESULT\\] TEST FAILED: \\d+ errors",
+                "text": "[RESULT] TEST FAILED: <n> errors",
+                "near": "\\[RESULT\\] "
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "\\[RESULT\\] TEST PASSED",
+                "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "assets": [

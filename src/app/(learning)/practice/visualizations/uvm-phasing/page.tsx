@@ -4,12 +4,13 @@ import LearnInLesson from '@/components/practice/LearnInLesson';
 import UvmPhasingDiagram from '@/components/diagrams/UvmPhasingDiagram';
 import { UvmPhaseTimelineVisualizer } from '@/components/visualizers/UvmPhaseTimelineVisualizer';
 import { PracticeInfoPage } from '@/components/practice/PracticeInfoPage';
+import { pageMetadata } from '@/lib/page-metadata';
 import { requirePracticePage } from '@/lib/practice-links';
 
 const HREF = '/practice/visualizations/uvm-phasing';
 const practice = requirePracticePage(HREF);
 
-export const metadata: Metadata = { title: practice.title, description: practice.description };
+export const metadata: Metadata = pageMetadata({ title: practice.title, description: practice.description, path: HREF });
 
 const UvmPhasingDiagramPage = () => {
   return (

@@ -114,6 +114,16 @@ vsim -c tb_counter_unrefactored -do "run -all; quit"
 xrun work/dut_counter.sv work/tb_counter_unrefactored.sv
 ```
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052. [Set up a simulator](/practice/setup) has the install steps.
+
+```bash
+verilator --binary -j 4 -Wno-fatal \
+  work/dut_counter.sv work/tb_counter_unrefactored.sv --top-module tb_counter_unrefactored
+./obj_dir/Vtb_counter_unrefactored
+```
+
+On Verilator: The starter has a race, so another simulator may print 6, 106 and 190. Step 1 explains why.
+
 ## Completion checklist
 
 - [ ] The `initial` block calls `drive_sequence` three times and repeats no stimulus code.

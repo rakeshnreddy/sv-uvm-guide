@@ -8,8 +8,26 @@
   "routeSlug": "axi-scoreboard-lab",
   "moduleHref": "/curriculum/T3_Advanced/B-AXI-6_AXI_Verification_Performance/index",
   "status": "available",
-  "labPrerequisites": ["scoreboard-reference-model"],
-  "modulePrerequisites": ["B-AXI-1", "B-AXI-3", "A-UVM-6", "A-UVM-7"],
+  "labPrerequisites": [
+    "scoreboard-reference-model"
+  ],
+  "modulePrerequisites": [
+    "B-AXI-1",
+    "B-AXI-3",
+    "A-UVM-6",
+    "A-UVM-7"
+  ],
+  "logMarks": {
+    "lab": {
+      "pattern": "\\bRunning test axi_rd_test\\b|\\[CFG\\] mutant=\\w+ reads=\\d+",
+      "text": "line such as `[CFG] mutant=NONE reads=40`"
+    },
+    "end": {
+      "pattern": "^UVM_FATAL : \\d+$",
+      "text": "UVM report summary (`UVM_FATAL : <n>`)",
+      "hint": "Paste it through to the last line. If your run ended without the summary, it crashed or was stopped: look at its last message."
+    }
+  },
   "steps": [
     {
       "id": "monitor",
@@ -33,7 +51,41 @@
       "completion": "self_attested",
       "title": "Run clean across seeds",
       "instructions": "Compile `testbench.sv` with top `tb_top` and run with no plusargs on several seeds. Each run must end with `SCB_SUMMARY matches=40 mismatches=0 pending=0` and `UVM_ERROR :    0`, although the responder reorders, interleaves, stalls and returns SLVERR.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "clean",
+            "label": "the clean run, any seed",
+            "setup": "No plusargs.",
+            "is": [
+              {
+                "pattern": "\\[CFG\\] mutant=NONE reads=40",
+                "text": "[CFG] mutant=NONE reads=40",
+                "near": "\\[CFG\\] mutant=",
+                "hint": "Run without `+MUTANT`."
+              }
+            ],
+            "must": [
+              {
+                "pattern": "\\[SCB_SUMMARY\\] matches=40 mismatches=0 pending=0",
+                "text": "[SCB_SUMMARY] matches=40 mismatches=0 pending=0",
+                "near": "\\[SCB_SUMMARY\\]"
+              },
+              {
+                "pattern": "^UVM_ERROR : 0$",
+                "text": "UVM_ERROR : 0",
+                "near": "^UVM_ERROR : \\d+$"
+              },
+              {
+                "pattern": "^UVM_FATAL : 0$",
+                "text": "UVM_FATAL : 0",
+                "near": "^UVM_FATAL : \\d+$"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mutants",
@@ -41,7 +93,121 @@
       "completion": "self_attested",
       "title": "Prove the checks with four mutants",
       "instructions": "Run with `+MUTANT=SAME_ID_SWAP`, `+MUTANT=DROP_RLAST`, `+MUTANT=EXTRA_BEAT` and `+MUTANT=WRONG_RID`. Each run must end with at least one UVM_ERROR from the component the README's mutant table names.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "same-id-swap",
+            "label": "the younger of two same-ID reads answers first",
+            "setup": "`+MUTANT=SAME_ID_SWAP`.",
+            "is": [
+              {
+                "pattern": "\\[CFG\\] mutant=SAME_ID_SWAP reads=40",
+                "text": "[CFG] mutant=SAME_ID_SWAP reads=40",
+                "near": "\\[CFG\\] mutant=",
+                "hint": "Pass `+MUTANT=SAME_ID_SWAP` at run time."
+              }
+            ],
+            "must": [
+              {
+                "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.scb \\[SCB_MISMATCH\\]",
+                "text": "UVM_ERROR ... uvm_test_top.env.scb [SCB_MISMATCH]",
+                "hint": "Your scoreboard should compare with the oldest expected read of the ID."
+              },
+              {
+                "pattern": "^UVM_ERROR : [1-9]\\d*$",
+                "text": "UVM_ERROR : <1 or more>",
+                "near": "^UVM_ERROR : \\d+$"
+              }
+            ]
+          },
+          {
+            "id": "drop-rlast",
+            "label": "the last beat comes without RLAST",
+            "setup": "`+MUTANT=DROP_RLAST`.",
+            "is": [
+              {
+                "pattern": "\\[CFG\\] mutant=DROP_RLAST reads=40",
+                "text": "[CFG] mutant=DROP_RLAST reads=40",
+                "near": "\\[CFG\\] mutant=",
+                "hint": "Pass `+MUTANT=DROP_RLAST` at run time."
+              }
+            ],
+            "must": [
+              {
+                "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.mon \\[RLAST\\]",
+                "text": "UVM_ERROR ... uvm_test_top.env.mon [RLAST]",
+                "hint": "Your monitor should check RLAST on beat ARLEN + 1."
+              },
+              {
+                "pattern": "^UVM_ERROR : [1-9]\\d*$",
+                "text": "UVM_ERROR : <1 or more>",
+                "near": "^UVM_ERROR : \\d+$"
+              }
+            ]
+          },
+          {
+            "id": "extra-beat",
+            "label": "one beat too many",
+            "setup": "`+MUTANT=EXTRA_BEAT`.",
+            "is": [
+              {
+                "pattern": "\\[CFG\\] mutant=EXTRA_BEAT reads=40",
+                "text": "[CFG] mutant=EXTRA_BEAT reads=40",
+                "near": "\\[CFG\\] mutant=",
+                "hint": "Pass `+MUTANT=EXTRA_BEAT` at run time."
+              }
+            ],
+            "must": [
+              {
+                "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.(?:mon \\[(?:UNEXPECTED_R|RLAST)\\]|scb \\[SCB_MISMATCH\\])",
+                "text": "UVM_ERROR ... uvm_test_top.env.mon [UNEXPECTED_R]",
+                "hint": "The `AXI_CHK` errors come from the given checker. Your monitor should report the beat too."
+              },
+              {
+                "pattern": "^UVM_ERROR : [1-9]\\d*$",
+                "text": "UVM_ERROR : <1 or more>",
+                "near": "^UVM_ERROR : \\d+$"
+              }
+            ]
+          },
+          {
+            "id": "wrong-rid",
+            "label": "a read answered with an ID never issued",
+            "setup": "`+MUTANT=WRONG_RID`.",
+            "is": [
+              {
+                "pattern": "\\[CFG\\] mutant=WRONG_RID reads=40",
+                "text": "[CFG] mutant=WRONG_RID reads=40",
+                "near": "\\[CFG\\] mutant=",
+                "hint": "Pass `+MUTANT=WRONG_RID` at run time."
+              }
+            ],
+            "must": [
+              {
+                "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.mon \\[UNEXPECTED_R\\]",
+                "text": "UVM_ERROR ... uvm_test_top.env.mon [UNEXPECTED_R]",
+                "hint": "Your monitor should report a beat whose RID has no open read."
+              },
+              {
+                "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.scb \\[SCB_PENDING\\]",
+                "text": "UVM_ERROR ... uvm_test_top.env.scb [SCB_PENDING]",
+                "hint": "Your scoreboard should report the read that never completed."
+              },
+              {
+                "pattern": "39 of 40 reads compared",
+                "text": "39 of 40 reads compared",
+                "near": "reads compared"
+              },
+              {
+                "pattern": "^UVM_ERROR : [1-9]\\d*$",
+                "text": "UVM_ERROR : <1 or more>",
+                "near": "^UVM_ERROR : \\d+$"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "write-path",
@@ -49,17 +215,87 @@
       "completion": "self_attested",
       "title": "Stretch: pair AXI4 write data with its addresses",
       "instructions": "Complete `axi_wr_pairer` in `write_pairing.sv` (W bursts pair with AWs in order, W may arrive first, WLAST is checked at pairing, B pops the oldest write per AWID), then run `write_pairing_tb.sv` with top `tb_wr_pairing` and expect `PASS=4 FAIL=0`.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "marks": {
+          "lab": {
+            "pattern": "\\bBID \\d+ (?:completes|should complete) \\w+ \\(\\d+ beats\\)",
+            "text": "line such as `PASS: BID 0 completes P (2 beats)`"
+          },
+          "end": {
+            "pattern": "^PASS=\\d+ FAIL=\\d+$",
+            "text": "summary line (`PASS=<n> FAIL=<m>`)"
+          }
+        },
+        "runs": [
+          {
+            "id": "pairing",
+            "label": "write_pairing_tb.sv, top tb_wr_pairing",
+            "must": [
+              {
+                "pattern": "PASS: exactly one WLAST error \\(Q\\)",
+                "text": "PASS: exactly one WLAST error (Q)",
+                "near": "WLAST error|expected 1 error"
+              },
+              {
+                "pattern": "^PASS=4 FAIL=0$",
+                "text": "PASS=4 FAIL=0",
+                "near": "^PASS=\\d+ FAIL=\\d+$"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "assets": [
-    { "path": "README.md", "role": "guide", "language": "markdown", "editable": false },
-    { "path": "axi_monitor.sv", "role": "starter", "language": "systemverilog", "editable": true },
-    { "path": "axi_scoreboard.sv", "role": "starter", "language": "systemverilog", "editable": true },
-    { "path": "write_pairing.sv", "role": "starter", "language": "systemverilog", "editable": true },
-    { "path": "testbench.sv", "role": "reference", "language": "systemverilog", "editable": false },
-    { "path": "write_pairing_tb.sv", "role": "reference", "language": "systemverilog", "editable": false },
-    { "path": "solution.sv", "role": "solution", "language": "systemverilog", "editable": false },
-    { "path": "write_pairing_solution.sv", "role": "solution", "language": "systemverilog", "editable": false }
+    {
+      "path": "README.md",
+      "role": "guide",
+      "language": "markdown",
+      "editable": false
+    },
+    {
+      "path": "axi_monitor.sv",
+      "role": "starter",
+      "language": "systemverilog",
+      "editable": true
+    },
+    {
+      "path": "axi_scoreboard.sv",
+      "role": "starter",
+      "language": "systemverilog",
+      "editable": true
+    },
+    {
+      "path": "write_pairing.sv",
+      "role": "starter",
+      "language": "systemverilog",
+      "editable": true
+    },
+    {
+      "path": "testbench.sv",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "write_pairing_tb.sv",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "solution.sv",
+      "role": "solution",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "write_pairing_solution.sv",
+      "role": "solution",
+      "language": "systemverilog",
+      "editable": false
+    }
   ]
 }

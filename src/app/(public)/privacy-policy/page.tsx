@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import { Section } from '@/components/layout/Section';
 import InfoPage, { infoSectionId } from '@/components/templates/InfoPage';
 import { Prose } from '@/components/ui/Prose';
+import { pageMetadata } from '@/lib/page-metadata';
 import { LEGAL_LINKS, SITE_NAME, PRIVACY_POLICY_HREF } from '@/lib/site-links';
 
 /** The page's one label, from the shared navigation config. */
@@ -108,10 +109,11 @@ const sections = [
   },
 ];
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: PAGE_LABEL,
   description: `${SITE_NAME} has no accounts: your learning data stays in your browser.`,
-};
+  path: PRIVACY_POLICY_HREF,
+});
 
 export default function PrivacyPolicyPage() {
   return (

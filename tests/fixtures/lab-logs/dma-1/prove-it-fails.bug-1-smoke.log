@@ -1,0 +1,71 @@
+%Warning: System has stack size 8176 kb which may be too small; failed to request more using 'ulimit -s 274245684'
+dma_copy: planted bug 1 is active
+UVM_INFO $UVM_HOME/src/base/uvm_root.svh(476) @ 0 ns: reporter [UVM/RELNOTES]
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2:UVM:2020.3.1
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_WARNING $UVM_HOME/src/base/uvm_root.svh(549) @ 0 ns: reporter [NO_DPI_USED] We are thinking of removing support for UVM_NO_DPI.  Please try this test without it and evaluate the impact
+UVM_INFO @ 0 ns: reporter [RNTST] Running test dma_smoke_test...
+UVM_INFO $UVM_HOME/src/base/uvm_traversal.svh(345) @ 0 ns: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_WARNING $UVM_HOME/src/base/uvm_traversal.svh(314) @ 0 ns: reporter [NO_VISIT_CHECK] Because UVM_REGEX_NO_DPI is defined, no uvm component name constraints will be checked
+UVM_INFO solution/dma_tb_pkg.sv(616) @ 0 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 0 words 0x000012b0 -> 0x00008204
+UVM_INFO solution/dma_tb_pkg.sv(409) @ 75 ns: uvm_test_top.env.sb [SB] transfer 1 started: 0 words 0x000012b0 -> 0x00008204
+UVM_INFO solution/dma_tb_pkg.sv(616) @ 95 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 1 words 0x0000111c -> 0x00008a54
+UVM_INFO solution/dma_tb_pkg.sv(409) @ 135 ns: uvm_test_top.env.sb [SB] transfer 2 started: 1 words 0x0000111c -> 0x00008a54
+UVM_INFO solution/dma_tb_pkg.sv(616) @ 215 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 16 words 0x00001010 -> 0x00008a90
+UVM_INFO solution/dma_tb_pkg.sv(409) @ 255 ns: uvm_test_top.env.sb [SB] transfer 3 started: 16 words 0x00001010 -> 0x00008a90
+UVM_ERROR solution/dma_tb_pkg.sv(420) @ 1605 ns: uvm_test_top.env.sb [SB] transfer 3 ended with 1 of its words not written; first missing: 0x00008acc
+UVM_INFO solution/dma_tb_pkg.sv(616) @ 1605 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 10 words 0x00001318 -> 0x00008910
+UVM_INFO solution/dma_tb_pkg.sv(409) @ 1645 ns: uvm_test_top.env.sb [SB] transfer 4 started: 10 words 0x00001318 -> 0x00008910
+UVM_ERROR solution/dma_tb_pkg.sv(420) @ 2465 ns: uvm_test_top.env.sb [SB] transfer 4 ended with 1 of its words not written; first missing: 0x00008934
+UVM_INFO solution/dma_tb_pkg.sv(616) @ 2465 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 8 words 0x000011e0 -> 0x00008a98
+UVM_INFO solution/dma_tb_pkg.sv(409) @ 2505 ns: uvm_test_top.env.sb [SB] transfer 5 started: 8 words 0x000011e0 -> 0x00008a98
+UVM_ERROR solution/dma_tb_pkg.sv(420) @ 3115 ns: uvm_test_top.env.sb [SB] transfer 5 ended with 1 of its words not written; first missing: 0x00008ab4
+UVM_INFO solution/dma_tb_pkg.sv(616) @ 3115 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 16 words 0x0000100c -> 0x00008b48
+UVM_INFO solution/dma_tb_pkg.sv(409) @ 3155 ns: uvm_test_top.env.sb [SB] transfer 6 started: 16 words 0x0000100c -> 0x00008b48
+UVM_ERROR solution/dma_tb_pkg.sv(420) @ 4525 ns: uvm_test_top.env.sb [SB] transfer 6 ended with 1 of its words not written; first missing: 0x00008b84
+UVM_INFO solution/dma_tb_pkg.sv(616) @ 4525 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 3 words 0x00001030 -> 0x00008790
+UVM_INFO solution/dma_tb_pkg.sv(409) @ 4565 ns: uvm_test_top.env.sb [SB] transfer 7 started: 3 words 0x00001030 -> 0x00008790
+UVM_ERROR solution/dma_tb_pkg.sv(420) @ 4775 ns: uvm_test_top.env.sb [SB] transfer 7 ended with 1 of its words not written; first missing: 0x00008798
+UVM_INFO solution/dma_tb_pkg.sv(616) @ 4775 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 16 words 0x0000103c -> 0x00008610
+UVM_INFO solution/dma_tb_pkg.sv(409) @ 4815 ns: uvm_test_top.env.sb [SB] transfer 8 started: 16 words 0x0000103c -> 0x00008610
+UVM_ERROR solution/dma_tb_pkg.sv(420) @ 6165 ns: uvm_test_top.env.sb [SB] transfer 8 ended with 1 of its words not written; first missing: 0x0000864c
+UVM_INFO solution/dma_tb_pkg.sv(616) @ 6165 ns: uvm_test_top.env.cfg_agt.sqr@@vseq.translate [LAYER] copy 4 words 0x00001334 -> 0x00008b6c
+UVM_INFO solution/dma_tb_pkg.sv(409) @ 6205 ns: uvm_test_top.env.sb [SB] transfer 9 started: 4 words 0x00001334 -> 0x00008b6c
+UVM_ERROR solution/dma_tb_pkg.sv(420) @ 6515 ns: uvm_test_top.env.sb [SB] transfer 9 ended with 1 of its words not written; first missing: 0x00008b78
+UVM_INFO solution/dma_tb_pkg.sv(472) @ 6565 ns: uvm_test_top.env.sb [SB] transfers started 9, checked 2; words matched 67; register reads checked 612
+UVM_INFO solution/dma_tb_pkg.sv(799) @ 6565 ns: uvm_test_top [RESULT] FAIL: 7 errors
+UVM_INFO $UVM_HOME/src/base/uvm_report_server.svh(1009) @ 6565 ns: reporter [UVM/REPORT/SERVER]
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :   23
+UVM_WARNING :    2
+UVM_ERROR :    7
+UVM_FATAL :    0
+** Report counts by id
+[LAYER]     9
+[NO_DPI_USED]     1
+[NO_VISIT_CHECK]     1
+[RESULT]     1
+[RNTST]     1
+[SB]    17
+[UVM/COMP/NAMECHECK]     1
+[UVM/RELNOTES]     1
+
+- $UVM_HOME/src/base/uvm_root.svh:633: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 7us; walltime 0.032 s; speed 207.163 us/s
+- Verilator: cpu 0.031 s on 1 threads; allocated 17 MB

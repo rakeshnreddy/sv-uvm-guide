@@ -1646,7 +1646,7 @@ endmodule
 <sim> ... +UVM_TESTNAME=mem_smoke_test
 ```
 
-This version of `mem_pkg` no longer suits I-UVM-3C's passive bench unchanged: `mem_traffic_gen` drives no `par`, so the monitor would report `MON_X` on its first request. Whether an open-source simulator runs this bench is tool-dependent, and this page does not claim it.
+This version of `mem_pkg` no longer suits I-UVM-3C's passive bench unchanged: `mem_traffic_gen` drives no `par`, so the monitor would report `MON_X` on its first request. Whether an open-source simulator runs this page's files is tool-dependent, and this page does not claim it. The [lab](/practice/lab/reset-error-1) has a version of the bench that was run on Verilator 5.052. Its `rst_if` keeps the power-on reset and the test's reset in two variables, because in that version a drive through `rst_if0.cb` does not reach a variable that `tb_top` also assigns.
 
 ### Expected output
 
@@ -2112,7 +2112,13 @@ uvm_report_cb::add(env.agt.mon, catcher);   // the monitor only, not null
 
 </details>
 
-Runnable lab for this module: planned. The flashcards below drill the reset reactions, the virtual-sequence order, the injection mechanisms and the catcher rules.
+### Lab: survive a reset, account for an error
+
+The lab gives you this lesson's `mem` bench as it was before the lesson: it fails 12 checks when a reset cuts its traffic and two requests carry bad parity. You repair the driver, the monitor and the scoreboard, write the catcher, and then prove the bench on two DUT mutants. The second mutant gets past every check this page has shown you.
+
+<LabLink labId="reset-error-1" />
+
+The flashcards below drill the reset reactions, the virtual-sequence order, the injection mechanisms and the catcher rules.
 
 ## References & Next Topics
 
@@ -2134,5 +2140,6 @@ Runnable lab for this module: planned. The flashcards below drill the reset reac
 - [E-DBG-1: Advanced UVM Debug Methodologies](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index): report catchers for debug and triage.
 - [E-PWR-1: Power-Aware UVM Verification Strategy](/curriculum/T4_Expert/E-PWR-1_Power_Aware_Verification/index): resets caused by power events.
 - [E-SOC-1: SoC-Level Verification Strategies](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index): reset domains and system-level reset strategy.
+- [Clock and Reset Domain Crossing](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/clock-reset-crossing#a-worked-reset-crossing): what goes wrong when only one side of a crossing is reset.
 
 <NextLesson />

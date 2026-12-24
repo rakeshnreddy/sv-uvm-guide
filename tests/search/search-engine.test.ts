@@ -44,9 +44,9 @@ function topLessons(query: string, count = 3): string[] {
 }
 
 describe('generated search index', () => {
-  it('has one lesson entry per manifest lesson, in manifest order (112 lessons today)', () => {
+  it('has one lesson entry per manifest lesson, in manifest order (114 lessons today)', () => {
     expect(lessonDocs.map((doc) => doc.href)).toEqual(manifestLessonHrefs);
-    expect(lessonDocs).toHaveLength(112);
+    expect(lessonDocs).toHaveLength(114);
     expect(data.tiers.map((tier) => tier.title)).toEqual(manifest.tiers.map((tier) => tier.title));
   });
 

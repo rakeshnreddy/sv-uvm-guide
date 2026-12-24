@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { logCheckProblems, logCheckSchema, logMarksSchema } from "@/lib/lab-log-schema.mjs";
+
 export const labAssetRoleSchema = z.enum(["guide", "starter", "reference", "solution"]);
 
 export const labAssetManifestSchema = z.object({
@@ -23,6 +25,8 @@ export const labStepSchema = z.object({
   title: z.string().min(1),
   instructions: z.string().min(1),
   starterCode: z.string().default(""),
+  /** What the log of the step's runs must hold; the learner pastes it on the lab page (src/lib/lab-log-check.ts). */
+  logCheck: logCheckSchema.optional(),
 }).strict();
 
 /**
@@ -60,9 +64,13 @@ export const labManifestSchema = z.object({
   graderId: z.string().regex(/^[a-z0-9-]+$/).optional(),
   labPrerequisites: z.array(z.string().regex(/^[a-z0-9-]+$/)).default([]),
   modulePrerequisites: z.array(z.string().min(1)).default([]),
+  /** Which lines identify and end a run of this lab, for the steps with a logCheck. */
+  logMarks: logMarksSchema.optional(),
   steps: z.array(labStepSchema),
   assets: z.array(labAssetManifestSchema),
-}).strict();
+}).strict().superRefine((lab, context) => {
+  for (const message of logCheckProblems(lab)) context.addIssue({ code: "custom", message });
+});
 
 export type LabAssetManifest = z.infer<typeof labAssetManifestSchema>;
 export type LabAssetRole = z.infer<typeof labAssetRoleSchema>;

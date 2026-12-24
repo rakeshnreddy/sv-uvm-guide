@@ -11,14 +11,16 @@ import { loadExpertIndex } from '@/lib/curriculum-scan';
 import type { ExpertIndexModule, ExpertIndexTier } from '@/lib/expert-index';
 import { routeAnchor } from '@/lib/learning-route-state';
 import { siteLabel } from '@/lib/nav-labels';
+import { pageMetadata } from '@/lib/page-metadata';
 import { CURRICULUM_HREF, EXPERT_INDEX_HREF, INTERVIEW_PREP_HREF } from '@/lib/site-links';
 import { tierDataAttribute, tierOfModuleCode, tierOfTierSlug } from '@/lib/tier-colors';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Expert index',
   description:
     'Every expert-layer topic in the SystemVerilog and UVM curriculum, as deep links grouped by tier and module.',
-};
+  path: EXPERT_INDEX_HREF,
+});
 
 const focusRing =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';

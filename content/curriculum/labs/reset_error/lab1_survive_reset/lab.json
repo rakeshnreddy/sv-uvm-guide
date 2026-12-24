@@ -1,0 +1,123 @@
+{
+  "id": "reset-error-1",
+  "version": "1",
+  "title": "Survive a Reset, Account for an Error",
+  "description": "Repair a UVM bench that fails when a reset cuts its traffic and two requests carry the wrong parity: a reset-aware driver and monitor, a scoreboard that forgets what reset destroyed and predicts error responses, and a report catcher that demotes the two planned errors and nothing else. Then prove it on two DUT mutants.",
+  "outcome": "Make a UVM bench survive a mid-transfer reset and account for injected errors without hiding a real one.",
+  "owningModule": "A-UVM-9",
+  "routeSlug": "reset-error-1",
+  "status": "available",
+  "labPrerequisites": [],
+  "modulePrerequisites": [
+    "I-UVM-1D",
+    "I-UVM-3C"
+  ],
+  "steps": [
+    {
+      "id": "run-starter",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 1: Run the starter",
+      "instructions": "Read the reset rule and the bench table in the README, then build and run the starter. It ends with TEST FAILED: 12 errors. Sort the error IDs by the component that causes each one: the driver, the monitor, the scoreboard or the missing catcher.",
+      "starterCode": ""
+    },
+    {
+      "id": "driver",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 2: The driver",
+      "instructions": "In work/mem_bench_pkg.sv, make mem_drv check the sampled rst_n after the accept edge: when reset won, call release_item() (count, log, item_done()) and wait for the release. Hold an item that arrives while reset is on. Rerun: BUS_IN_RESET and DRV_COUNT are gone.",
+      "starterCode": ""
+    },
+    {
+      "id": "monitor",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 3: The monitor",
+      "instructions": "Make mem_mon publish MEM_RST_ASSERTED at the first edge of a reset and MEM_RST_RELEASED at the first edge after it, and discard the request that still waits for its response. Nothing is captured or published while reset is on. Rerun: MON_COUNT is gone.",
+      "starterCode": ""
+    },
+    {
+      "id": "scoreboard",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 4: The scoreboard",
+      "instructions": "In write_rst(), check the completed transfers that still wait in item_fifo, then set the model to the specification's reset values and count the reset. In check_item(), predict err from the request alone, count expected and seen errors, and leave the model unchanged for a rejected request. Rerun: only the two MEM_PARITY errors and ERR_ACCOUNT are left.",
+      "starterCode": ""
+    },
+    {
+      "id": "catcher",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 5: The catcher",
+      "instructions": "Write mem_err_catcher::catch(): demote a report only when it is a UVM_ERROR with the ID MEM_PARITY and fewer than `expected` reports were demoted before it. Count it and keep it in the log. The run must end with TEST PASSED, and ERR_ACCOUNT must show four equal counts. Then move the reset with +RST_EDGE.",
+      "starterCode": ""
+    },
+    {
+      "id": "mutants",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 6: Two DUT mutants",
+      "instructions": "Predict, then run +MUT=1 (a rejected write is written anyway) and +MUT=2 (reset clears half of the memory). The first fails; the second passes, so your bench has a gap. Write after_reset_seq to close it. Both mutants must now end with TEST FAILED, and the correct DUT with TEST PASSED.",
+      "starterCode": ""
+    },
+    {
+      "id": "broad-catcher",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 7: See a broad catcher hide a bug",
+      "instructions": "Run +UVM_TESTNAME=mem_broad_test +MUT=1: the DUT is broken and the run says TEST PASSED. Find the hidden errors in the log, explain why ERR_ACCOUNT did not save the run, and name the line of the log a regression script could check instead.",
+      "starterCode": ""
+    }
+  ],
+  "assets": [
+    {
+      "path": "README.md",
+      "role": "guide",
+      "language": "markdown",
+      "editable": false
+    },
+    {
+      "path": "solution/mem_bench_pkg.sv",
+      "role": "solution",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "work/mem_bench_pkg.sv",
+      "role": "starter",
+      "language": "systemverilog",
+      "editable": true
+    },
+    {
+      "path": "work/mem_dut.sv",
+      "role": "starter",
+      "language": "systemverilog",
+      "editable": true
+    },
+    {
+      "path": "work/mem_if.sv",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "work/mem_base_pkg.sv",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "work/mem_test_pkg.sv",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "work/tb_top.sv",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    }
+  ]
+}

@@ -25,6 +25,17 @@ Use any simulator with IEEE 1800-2023 support and the Accellera uvm-core 2020.3.
 
 The logs below are illustrative: they were traced by hand against the uvm-core source, not captured from a simulator. Real lines also carry a file name, a line number and a time, and the `(type …)` text is formatted by your simulator.
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  src/dv/testbench.sv --top-module tb_top
+./obj_dir/Vtb_top +UVM_CONFIG_DB_TRACE
+```
+
+Two parts of this lab do not show on Verilator 5.052. It treats virtual my_if and virtual my_if.driver_mp as one type, so the driver bug of step 1 stays hidden and the first fatal comes from the monitor. The command also builds UVM without its C code, so +UVM_CONFIG_DB_TRACE prints no CFGDB lines. Find those two by reading the code, or use a commercial simulator.
+
 ## Step 1: Run the starter and read the first fatal
 
 The run stops in `build_phase`:

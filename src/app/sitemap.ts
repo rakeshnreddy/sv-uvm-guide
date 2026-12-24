@@ -5,6 +5,7 @@ import { curriculumData } from "@/lib/curriculum-data";
 import { env } from "@/lib/env";
 import { getAllLabs } from "@/lib/lab-registry";
 import { getPracticePages } from "@/lib/practice-links";
+import { checkpointHref } from "@/lib/site-links";
 
 /**
  * Public pages that render without sign-in or a database. Lessons, available
@@ -66,9 +67,14 @@ export function interviewBankPaths(): string[] {
   return loadInterviewBanks().map((bank) => bank.href);
 }
 
+/** The checkpoint of every tier, as the checkpoint route's generateStaticParams prerenders them. */
+export function checkpointPaths(): string[] {
+  return curriculumData.map((tier) => checkpointHref(tier.slug));
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = env.APP_URL.replace(/\/+$/, "");
-  return [...PUBLIC_PAGES, ...practicePaths(), ...interviewBankPaths(), ...lessonPaths(), ...labPaths()].map((path) => ({
+  return [...PUBLIC_PAGES, ...practicePaths(), ...interviewBankPaths(), ...checkpointPaths(), ...lessonPaths(), ...labPaths()].map((path) => ({
     url: `${base}${path === "/" ? "" : path}`,
     changeFrequency: path.startsWith("/curriculum/") || path.startsWith("/practice/lab/") ? "monthly" : "weekly",
   }));

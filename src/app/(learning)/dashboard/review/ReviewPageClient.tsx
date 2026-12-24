@@ -75,7 +75,7 @@ function formatReviewDay(dueAt: number, now: number): string {
  * learner rates exactly the card shown.
  */
 /**
- * The review body's least height: the "Nothing to review yet" panel and the
+ * The review body's least height: the "No flashcards to review yet" panel and the
  * storage note (about 234 px on phones, 194 px from 640 px), so the footer does
  * not jump when the loading line is replaced after hydration.
  */
@@ -258,7 +258,7 @@ export default function ReviewPageClient() {
         {next !== null ? (
           <>
             <h2 ref={summaryRef} tabIndex={-1} className="text-h3 text-foreground focus-visible:outline-none">
-              All caught up — next review {formatReviewDay(next, now)}
+              Flashcards all caught up — next review {formatReviewDay(next, now)}
             </h2>
             {moreNewTomorrow ? (
               <p className="mt-2 text-sm text-muted-foreground">
@@ -276,7 +276,7 @@ export default function ReviewPageClient() {
         ) : (
           <>
             <h2 ref={summaryRef} tabIndex={-1} className="text-h3 text-foreground focus-visible:outline-none">
-              Nothing to review yet
+              No flashcards to review yet
             </h2>
             <p className="mt-2 text-base text-muted-foreground">{FIRST_VISIT_MESSAGE}</p>
             <p className="mt-3">

@@ -2,6 +2,7 @@ import React from 'react';
 import ScoreboardConnectorExercise from '@/components/exercises/ScoreboardConnectorExercise';
 import { PracticeInfoPage } from '@/components/practice/PracticeInfoPage';
 import LearnInLesson from '@/components/practice/LearnInLesson';
+import { pageMetadata } from '@/lib/page-metadata';
 import { requirePracticePage } from '@/lib/practice-links';
 
 // The back link and lesson list come from the practice map (src/lib/practice-links.ts).
@@ -52,8 +53,9 @@ const ScoreboardConnectorPage: React.FC = () => {
 export default ScoreboardConnectorPage;
 
 export async function generateMetadata() {
-  return {
+  return pageMetadata({
     title: practice.title,
     description: "Wire a monitor, predictor, scoreboard FIFOs and coverage in a UVM env's connect_phase, graded by a model of uvm-core's connection rules.",
-  };
+    path: HREF,
+  });
 }

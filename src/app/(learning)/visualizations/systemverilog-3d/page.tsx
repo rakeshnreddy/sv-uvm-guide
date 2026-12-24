@@ -6,16 +6,18 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { PageShell } from "@/components/layout/PageShell";
 import LearnInLesson from "@/components/practice/LearnInLesson";
 import { PracticePager } from "@/components/practice/PracticePager";
+import { pageMetadata } from "@/lib/page-metadata";
 import { practiceBreadcrumbs, requirePracticePage, requirePracticePager } from "@/lib/practice-links";
 
 const HREF = "/visualizations/systemverilog-3d";
 const practice = requirePracticePage(HREF);
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: practice.title,
   description:
     "Model-driven sandbox for SystemVerilog dynamic arrays, queues, associative arrays and packed/unpacked index order, in 3D with an equivalent 2D view.",
-};
+  path: HREF,
+});
 
 export default function SystemVerilog3DVisualizationPage() {
   return (

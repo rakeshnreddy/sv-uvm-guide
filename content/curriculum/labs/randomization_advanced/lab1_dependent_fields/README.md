@@ -25,7 +25,7 @@ The test asked for IPv6 and got an empty IPv4 packet. `randomize()` returned 0, 
 
 ## Run it
 
-The steps are self-checked: the lab page records your progress, but it does not run the code. Run the files on your own simulator, one that supports constrained randomization (`randomize() with`, `constraint_mode()` and size constraints on dynamic arrays). Open-source simulators support these to different degrees (tool-dependent).
+The steps are self-checked: the lab page records your progress, but it does not run the code. Run the files on your own simulator, one that supports constrained randomization (`randomize() with`, `constraint_mode()` and size constraints on dynamic arrays). Verilator 5.052 builds the files, but it passes constraints to the Z3 solver when the program runs, so install Z3 first. Without Z3 every `randomize()` fails, IPV4 and RAW included. The lab was not run with Z3 here.
 
 1. Compile `packet.sv` and then `test.sv` in one compilation, in your simulator's SystemVerilog mode.
 2. Run the top module `tb_top`.

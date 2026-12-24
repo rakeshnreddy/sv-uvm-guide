@@ -27,12 +27,23 @@ UVM builds top-down: `my_test::build_phase` runs before `my_env::build_phase` cr
 
 ## Run Instructions
 
-Use a simulator with UVM support (uvm-core 2020.3.1, or the UVM your simulator ships). The in-browser runner offers Icarus and Verilator, which cannot run this UVM lab, so run it with your own simulator.
+Use a simulator with UVM support (uvm-core 2020.3.1, or the UVM your simulator ships). The site does not compile or run this lab: download the workspace and run it with your own simulator.
 
 ```bash
 # Example generic simulator command (replace with your specific tool's invocation)
 <simulator_run_cmd> testbench.sv
 ```
+
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  testbench.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+The three PARITY_ERR errors are the goal of the lab: a correct solution ends with UVM_ERROR : 3. When a PARITY_ERR and a DRV line have the same time, Verilator prints PARITY_ERR first; the guide lists them the other way round.
 
 ## Expected Output
 

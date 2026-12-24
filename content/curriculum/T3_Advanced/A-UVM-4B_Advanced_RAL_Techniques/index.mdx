@@ -1640,7 +1640,13 @@ The lab gives you a complete environment that runs and fails. Using only the log
 
 <LabLink labId="ral-mirror-bug" />
 
-**The M7 milestone build.** The lab checks that you can debug prediction on a bench that is already built. To build one yourself, take the self-directed [M7 project](/projects#project-m7): a register model, an adapter and an explicit predictor for a four-register APB block, a run of `uvm_reg_hw_reset_seq`, and the mutants your checks must catch. The model-and-adapter groundwork is the UART kata in [A-UVM-4A](/curriculum/T3_Advanced/A-UVM-4A_RAL_Fundamentals/index).
+### Lab: build a register model (M7)
+
+The mirror bug lab checks that you can debug prediction on a bench that is already built. Here you build one: the register classes, the adapter, the explicit predictor and a W1C test for a four-register APB block. The block, the APB agent and three mutants are supplied, and your bench is finished when it runs clean and catches all three.
+
+<LabLink labId="ral-build-1" />
+
+The [M7 project](/projects#project-m7) is the same milestone without the guidance. The model-and-adapter groundwork is the UART kata in [A-UVM-4A](/curriculum/T3_Advanced/A-UVM-4A_RAL_Fundamentals/index).
 
 ## References & Next Topics
 

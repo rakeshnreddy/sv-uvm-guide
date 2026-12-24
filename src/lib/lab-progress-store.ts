@@ -61,6 +61,17 @@ export type LabActionResult =
   | { ok: true; progress: LabProgressState; outcome: LabSaveOutcome }
   | { ok: false; code: string; outcome?: LabSaveOutcome };
 
+/** A recorded log run; stepCompleted is true once every run of the step has a checked log. */
+export type LabLogRunResult =
+  | {
+      ok: true;
+      /** Null when the account keeps no trace of the run (some runs of the step are still missing). */
+      progress: LabProgressState | null;
+      outcome: LabSaveOutcome;
+      stepCompleted: boolean;
+    }
+  | { ok: false; code: string; outcome?: LabSaveOutcome };
+
 export type LabCheckResult =
   | { ok: true; result: GraderResult; progress: LabProgressState | null; outcome: LabSaveOutcome | null }
   | { ok: false; code: string; outcome?: LabSaveOutcome };
@@ -75,6 +86,8 @@ export interface LabProgressStore {
    */
   saveWorkspace(buffers: Readonly<Record<string, string>>, currentStepId: string | null): Promise<LabSaveOutcome>;
   completeSelfAttestedStep(stepId: string): Promise<LabActionResult>;
+  /** Records that the pasted log of one run passed its check, and completes the step once every run has. */
+  recordLogRun(stepId: string, runId: string): Promise<LabLogRunResult>;
   /** Runs the step's structural check and, when it passes, records the step as graded. */
   checkGradedStep(stepId: string, files: readonly LabSubmissionFile[]): Promise<LabCheckResult>;
   /** Clears this lab version's progress and workspace. */
@@ -177,9 +190,19 @@ export interface LabProgressSource {
   currentStepId: string | null;
   completedSteps: readonly string[];
   stepEvidence: LabProgressRecord["stepEvidence"];
+  logChecks?: LabProgressRecord["logChecks"];
   fileBuffers: Readonly<Record<string, unknown>>;
   completedAt?: number;
   updatedAt?: number;
+}
+
+/** The checked runs this version of the lab still has, in its order; undefined when there are none. */
+function knownLogChecks(policy: LabPolicyInput, logChecks: LabProgressSource["logChecks"]): Record<string, string[]> | undefined {
+  const known = policy.steps.flatMap((step): Array<[string, string[]]> => {
+    const runs = (step.logRuns ?? []).filter((runId) => logChecks?.[step.id]?.includes(runId));
+    return runs.length > 0 ? [[step.id, runs]] : [];
+  });
+  return known.length > 0 ? Object.fromEntries(known) : undefined;
 }
 
 /**
@@ -212,6 +235,8 @@ export function normalizeLabProgress(policy: LabPolicyInput, source: LabProgress
     fileBuffers: sanitizeWorkspace(policy, source.fileBuffers).fileBuffers,
     status: complete ? "completed" : "in_progress",
   };
+  const logChecks = knownLogChecks(policy, source.logChecks);
+  if (logChecks) progress.logChecks = logChecks;
   if (complete) progress.completedAt = source.completedAt ?? source.updatedAt ?? 0;
   return progress;
 }
@@ -313,6 +338,46 @@ export function createBrowserLabProgressStore(
     };
   };
 
+  const recordLogRun = (stepId: string, runId: string): LabLogRunResult => {
+    const logRuns = policy.steps.find((step) => step.id === stepId)?.logRuns ?? [];
+    if (!logRuns.includes(runId)) return { ok: false, code: "LAB_COMPLETION_POLICY_MISMATCH" };
+    let refused = "";
+    let reached: LabProgressState | null = null;
+    let wasDone = false;
+    const outcome = labProgressRecords.update(recordId, (current) => {
+      const timestamp = now();
+      const base = normalizeLabProgress(policy, current);
+      if (!isStepUnlocked(policy, base.completedSteps, stepId)) {
+        refused = "LAB_PREVIOUS_STEP_INCOMPLETE";
+        return null;
+      }
+      wasDone = base.completedSteps.includes(stepId);
+      const passed = new Set([...(base.logChecks?.[stepId] ?? []), runId]);
+      const runs = logRuns.filter((id) => passed.has(id));
+      let progress: LabProgressState = { ...base, logChecks: { ...base.logChecks, [stepId]: runs } };
+      if (runs.length === logRuns.length) {
+        const applied = applyStepCompletion(policy, progress, stepId, { kind: "log_checked", runs }, timestamp);
+        if (!applied.ok) {
+          refused = applied.code;
+          return null;
+        }
+        // A step that was already complete gains evidence; the learner stays where they are.
+        progress = wasDone ? { ...applied.progress, currentStepId: base.currentStepId } : applied.progress;
+      }
+      reached = progress;
+      // The stored workspace stays as it is, like in completeStep.
+      const start = current ?? newRecord(timestamp);
+      return { ...start, ...progress, fileBuffers: start.fileBuffers, updatedAt: timestamp };
+    });
+
+    const progress = reached as LabProgressState | null;
+    if (refused) return { ok: false, code: refused };
+    if (!progress || (outcome !== "saved" && outcome !== "memory-only")) return { ok: false, code: outcome, outcome };
+    const stepCompleted = progress.completedSteps.includes(stepId) && !wasDone;
+    if (stepCompleted) recordActivity(progress.status === "completed" ? "lab-complete" : "lab-step", now());
+    return { ok: true, progress, outcome, stepCompleted };
+  };
+
   return {
     kind: "browser",
 
@@ -351,6 +416,10 @@ export function createBrowserLabProgressStore(
 
     async completeSelfAttestedStep(stepId) {
       return completeStep(stepId, { kind: "self_attested" });
+    },
+
+    async recordLogRun(stepId, runId) {
+      return recordLogRun(stepId, runId);
     },
 
     async checkGradedStep(stepId, files) {
@@ -471,7 +540,10 @@ export function createAccountLabProgressStore(
     }
   };
 
-  return {
+  /** The account API has no log runs: they are kept for this visit, and a fully checked step is stored as self-attested. */
+  let checkedRuns: Record<string, string[]> = {};
+
+  const store: LabProgressStore = {
     kind: "account",
 
     async load() {
@@ -510,6 +582,17 @@ export function createAccountLabProgressStore(
       }
     },
 
+    async recordLogRun(stepId, runId) {
+      const logRuns = policy.steps.find((step) => step.id === stepId)?.logRuns ?? [];
+      if (!logRuns.includes(runId)) return { ok: false, code: "LAB_COMPLETION_POLICY_MISMATCH" };
+      checkedRuns[stepId] = [...new Set([...(checkedRuns[stepId] ?? []), runId])];
+      if (checkedRuns[stepId].length < logRuns.length) {
+        return { ok: true, progress: null, outcome: "saved", stepCompleted: false };
+      }
+      const completion = await store.completeSelfAttestedStep(stepId);
+      return completion.ok ? { ...completion, stepCompleted: true } : completion;
+    },
+
     async checkGradedStep(stepId, files) {
       const step = policy.steps.find((candidate) => candidate.id === stepId);
       if (!step) return { ok: false, code: "LAB_STEP_VERSION_MISMATCH" };
@@ -544,6 +627,7 @@ export function createAccountLabProgressStore(
     },
 
     async reset() {
+      checkedRuns = {};
       return patchWorkspace({}, policy.steps[0]?.id ?? null);
     },
 
@@ -559,4 +643,5 @@ export function createAccountLabProgressStore(
       return () => undefined;
     },
   };
+  return store;
 }

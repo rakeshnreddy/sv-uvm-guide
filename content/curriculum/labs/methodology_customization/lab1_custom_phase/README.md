@@ -30,7 +30,16 @@ The steps are tool-neutral; the switches that do each step are simulator-specifi
 2. Compile `testbench.sv` after it, elaborate the top module `tb_top`, and run. The test is fixed by `run_test("base_test")`, so no `+UVM_TESTNAME` is needed.
 3. To see the schedule, add the plusarg `+UVM_PHASE_TRACE` (uvm-core implementation): it prints a `PH/TRC/STRT` line when each phase node starts and a `PH/TRC/DONE` or `PH/TRC/SKIP` line when it ends.
 
-UVM support in open-source simulators is still limited; use a simulator whose UVM support you have confirmed.
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  testbench.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+On Verilator: Times print in picoseconds. The command builds UVM without its C code, so +UVM_PHASE_TRACE has no effect.
 
 ## Before you fix it
 

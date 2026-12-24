@@ -112,7 +112,7 @@ describe('/dashboard/review page shell', () => {
     expect(metadata.title).toBe('Review');
     const html = renderToString(<FlashcardReviewPage />);
     // The h1 starts with the destination's nav label (site-links.ts).
-    expect(html).toMatch(/<h1[^>]*>Review<!-- --> flashcards<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>Review<!-- --> flashcards and missed questions<\/h1>/);
     // Dashboard › Review, the last crumb the current page.
     expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).toMatch(/<a[^>]*href="\/dashboard"[^>]*>.*Dashboard/);
@@ -195,7 +195,7 @@ describe('ReviewPageClient', () => {
     rate('Again');
     rate('Good');
     rate('Good');
-    expect(screen.getByRole('heading', { name: 'All caught up — next review tomorrow' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Flashcards all caught up — next review tomorrow' })).toHaveFocus();
     expect(flashcardRecord.read().cards['a-2']).toMatchObject({ lapses: 1, repetitions: 0 });
   });
 

@@ -11,6 +11,7 @@ import { curriculumData } from '@/lib/curriculum-data';
 import { getAllLabs } from '@/lib/lab-registry';
 import { buildCurriculumTotals } from '@/lib/learner-stats';
 import { resolvePlacementPlan, resolveRoutes } from '@/lib/learning-paths';
+import { pageMetadata } from '@/lib/page-metadata';
 import { SITE_FEATURES } from '@/lib/site-features';
 
 import { siteLabel } from '@/lib/nav-labels';
@@ -19,11 +20,12 @@ import { SELF_ASSESSMENT_HREF } from '@/lib/site-links';
 import AssessmentPageClient from './AssessmentPageClient';
 import type { AssessmentLab, AssessmentPlacementPlan, PlacementAreaId } from './assessment-model';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: siteLabel(SELF_ASSESSMENT_HREF),
   description:
-    'Lessons done, quiz results, labs, flashcard reviews and your placement result per track, read from this browser, with the lessons and labs to do next.',
-};
+    'Lessons done, quiz and tier checkpoint results, labs, flashcard reviews and your placement result per track, and the lesson objectives your quizzes show as weak in each module, read from this browser, with the lessons and labs to do next.',
+  path: SELF_ASSESSMENT_HREF,
+});
 
 // A static shell: everything learner-specific is read in the browser after hydration.
 export const dynamic = 'error';

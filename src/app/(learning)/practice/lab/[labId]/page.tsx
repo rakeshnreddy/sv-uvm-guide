@@ -7,7 +7,8 @@ import { PracticePager } from "@/components/practice/PracticePager";
 import { readLabFilesForBuild } from "@/lib/lab-assets";
 import { toLabPolicyInput } from "@/lib/lab-progress-policy";
 import { getAllLabs, getLabById, toLearnerLabDto } from "@/lib/lab-registry";
-import { SOCIAL_IMAGE } from "@/lib/social-image";
+import { getLabRunInfo } from "@/lib/lab-run-commands";
+import { pageMetadata } from "@/lib/page-metadata";
 import {
   getLabBackLink,
   getLabLessons,
@@ -17,6 +18,8 @@ import {
 } from "@/lib/practice-links";
 
 import LabClientPage from "./LabClientPage";
+import { renderLabGuide } from "./LabGuide";
+import { LabRunCommands } from "./LabRunCommands";
 
 type LabPageProps = { params: { labId: string } };
 
@@ -40,14 +43,11 @@ export function generateStaticParams(): Array<LabPageProps["params"]> {
 export function generateMetadata({ params }: LabPageProps): Metadata {
   const lab = getLabById(params.labId);
   if (!lab) return {};
-  const canonical = `/practice/lab/${encodeURIComponent(lab.id)}`;
-  return {
+  return pageMetadata({
     title: lab.title,
     description: lab.description,
-    alternates: { canonical },
-    // A page's openGraph replaces the root one, image included, so the site card is named again.
-    openGraph: { title: lab.title, description: lab.description, url: canonical, images: [SOCIAL_IMAGE] },
-  };
+    path: `/practice/lab/${encodeURIComponent(lab.id)}`,
+  });
 }
 
 export default async function LabPage({ params }: LabPageProps) {
@@ -60,6 +60,12 @@ export default async function LabPage({ params }: LabPageProps) {
   // Orientation comes from the practice map and the manifest order (src/lib/practice-links.ts):
   // the launching lesson for "Back to module", prerequisites, and "do this lab after" for forward ones.
   const { items, doAfter } = getLabPrerequisites(lab);
+
+  // The guide as a page, rendered here so the Markdown compiler stays out of the browser bundle.
+  const guideFile = files.find((file) => file.role === "guide");
+  const guide = guideFile ? await renderLabGuide(guideFile.content) : null;
+
+  const runInfo = getLabRunInfo(lab);
 
   const href = `/practice/lab/${lab.id}`;
 
@@ -76,6 +82,8 @@ export default async function LabPage({ params }: LabPageProps) {
         backLink={getLabBackLink(lab)}
         lessons={getLabLessons(lab)}
         prerequisites={{ items, doAfter }}
+        guide={guide}
+        runCommands={runInfo ? <LabRunCommands info={runInfo} /> : null}
       />
       <PracticePager pager={requirePracticePager(href)} className="mt-12" />
     </PageShell>

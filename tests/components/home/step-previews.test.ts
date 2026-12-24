@@ -2,10 +2,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { loadInterviewBanks } from '@/app/(learning)/interview-prep/interview-banks';
+import { interviewLevelOptions, loadInterviewBanks } from '@/app/(learning)/interview-prep/interview-banks';
 import { buildSchedulerFrame } from '@/components/home/scheduler-frame';
 import StepPreview, { type StepPreviewKind } from '@/components/home/StepPreview';
 import {
+  PREVIEW_PROMPT_CHARS,
   THUMBNAIL_ROWS,
   THUMBNAIL_TITLE_CHARS,
   buildStepPreviews,
@@ -78,13 +79,25 @@ describe('step previews (drawn from the product data)', () => {
     expect(stepTitle('The reference model')).toBe('The reference model');
   });
 
-  it('shows the shortest question at the lowest level, and counts the levels across the banks', () => {
+  it('shows a question whose whole prompt fits, at the lowest level that has one', () => {
     const preview = questionPreview(banks)!;
-    const lowest = banks[0].levels[0];
-    const prompts = banks.flatMap((bank) => bank.levels.filter((group) => group.level === lowest.level).flatMap((group) => group.questions.map((q) => q.prompt)));
-    expect(preview.levelLabel).toBe(lowest.label);
-    expect(preview.prompt).toBe([...prompts].sort((a, b) => a.length - b.length)[0]);
+    expect(preview.prompt.length).toBeLessThanOrEqual(PREVIEW_PROMPT_CHARS);
+    const fitting = banks.flatMap((bank) => bank.levels.filter((group) => group.questions.some((q) => q.prompt.length <= PREVIEW_PROMPT_CHARS)));
+    const levels = interviewLevelOptions(banks).filter(({ value }) => fitting.some((group) => group.level === value));
+    expect(preview.levelLabel).toBe(levels[0].label);
+  });
+
+  it('falls back to the shortest question when none fits, and to nothing without questions', () => {
+    const long = banks.map((bank) => ({
+      ...bank,
+      levels: bank.levels.map((group) => ({ ...group, questions: group.questions.filter((q) => q.prompt.length > PREVIEW_PROMPT_CHARS) })),
+    }));
+    const lengths = long.flatMap((bank) => bank.levels.flatMap((group) => group.questions.map((q) => q.prompt.length)));
+    expect(questionPreview(long)!.prompt).toHaveLength(Math.min(...lengths));
     expect(questionPreview([])).toBeNull();
+  });
+
+  it('counts the levels across the banks', () => {
     expect(interviewLevelCount(banks)).toBe(new Set(banks.flatMap((bank) => bank.levels.map((level) => level.level))).size);
   });
 });

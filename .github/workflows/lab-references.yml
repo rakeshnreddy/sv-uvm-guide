@@ -1,0 +1,90 @@
+name: Lab reference runs
+
+# Runs on a simulator what the required quality gates only compile: every lab's
+# reference solution and mutants, and the benches of the lesson on clock crossings.
+# A separate workflow, so that it does not lengthen the required 'validate' job.
+on:
+  push:
+    branches: [curriculum-quality-program]
+    paths: &lab-paths
+      - 'content/curriculum/labs/**'
+      - 'scripts/run-lab-*.mjs'
+      - 'scripts/verilator-docker-shell.sh'
+      - 'src/lib/lab-run-command.mjs'
+      - 'src/lib/lab-log-lines.mjs'
+      - 'tests/scripts/run-lab-references.test.ts'
+      - 'content/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/clock-reset-crossing.mdx'
+      - 'public/downloads/cdc/**'
+      - 'tests/curriculum/clock-reset-crossing.test.ts'
+      - '.github/workflows/lab-references.yml'
+  pull_request:
+    branches: [main]
+    paths: *lab-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-references-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lab-references:
+    # The same Ubuntu release as the Verilator image: the lesson benches are built in
+    # the container and run on the runner, so both need the same C++ libraries.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install the IEEE 1800.2 UVM reference library
+        run: git clone --depth 1 --branch 2020.3.1 https://github.com/accellera-official/uvm-core.git "$RUNNER_TEMP/uvm-core"
+
+      - name: Pull the pinned Verilator image
+        run: docker pull verilator/verilator:v5.052
+
+      - name: Check that a broken solution and a neutralised mutant fail
+        env:
+          SV_RUN_SHELL: ${{ github.workspace }}/scripts/verilator-docker-shell.sh
+          TMPDIR: ${{ runner.temp }}
+        run: npx vitest run tests/scripts/run-lab-references.test.ts
+
+      - name: Run every lab solution and mutant
+        env:
+          SV_RUN_SHELL: ${{ github.workspace }}/scripts/verilator-docker-shell.sh
+          UVM_HOME: ${{ runner.temp }}/uvm-core
+          TMPDIR: ${{ runner.temp }}
+        run: node scripts/run-lab-references.mjs --logs "$RUNNER_TEMP/lab-logs"
+
+      # Also after a failed lab run: the two do not depend on each other. The test
+      # calls 'verilator', so this step puts a wrapper for the container on the PATH.
+      - name: Run the lesson benches
+        if: ${{ !cancelled() }}
+        env:
+          LESSON_BENCH: '1'
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/verilator" <<'EOF'
+          #!/usr/bin/env bash
+          exec "$GITHUB_WORKSPACE/scripts/verilator-docker-shell.sh" "$(printf '%q ' verilator "$@")"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/verilator"
+          PATH="$RUNNER_TEMP/bin:$PATH" npx vitest run tests/curriculum/clock-reset-crossing.test.ts
+
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-reference-logs
+          path: ${{ runner.temp }}/lab-logs
+          if-no-files-found: ignore

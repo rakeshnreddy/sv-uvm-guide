@@ -1,0 +1,1038 @@
+---
+title: "Build a Regression: Tests, Seeds, Verdicts and an Exit Code"
+description: "Build a small Python runner that runs every test over several seeds with one command, judges each log, kills hung runs, groups the failures, prints a rerun command and gives CI an exit code."
+flashcards: "E-DBG-1_Build_Regression"
+sources:
+  - title: "IEEE Standard for Universal Verification Methodology Language Reference Manual"
+    type: "standard"
+    identifier: "IEEE 1800.2-2020"
+  - title: "IEEE Standard for SystemVerilog"
+    type: "standard"
+    identifier: "IEEE 1800-2023"
+---
+
+## Quick Take
+
+- **What it is:** a **regression runner**: a script that reads a list of tests, runs each one with several random **seeds**, decides from each log whether the run passed, groups the failures, and ends with one number, its **exit code**, that says whether everything passed. On this page you run and read a complete one, about 160 lines of Python with no packages to install.
+- **Why it matters:** a constrained-random test run once, by hand, proves little. The same test over many seeds, started by one command and judged by rules that never get tired, is what makes "it passes" a claim someone else can check. The runner is also a place where a regression can lie: a run that crashed, hung or compared nothing has no error line, and a careless script calls it a pass.
+- **The Analogy:** an exam office. It has a list of candidates and papers, several rooms working in parallel, a fixed finishing time, and a marking scheme. A paper that is blank, or was never handed in, gets a fail, not a pass "because no mistakes were found". *Where it breaks:* no candidate can sit exactly the same exam twice, but a simulation can. With the same build, seed and command line, a failing run fails again, so the office can hand you the exact failure to study.
+
+**You will be able to:**
+1. **Write** a test list and a seed plan, and **predict** which runs a runner will start from them.
+2. **Judge** a run from its log, and **explain** why an empty, hung, unfinished or idle run is a failure.
+3. **Choose** the number of parallel jobs and the time limit, and **explain** how a runner stops a hung simulation and everything it started.
+4. **Group** a regression's failures into buckets, and **rerun** one of them from the command the runner printed.
+5. **Connect** the runner to a real simulator and to CI, so that one failed run, or a regression that never started, blocks the change.
+
+<BeforeYouStart />
+
+This page also uses the signatures and buckets of [Systematic Debug](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug) and the hangs of [Hang Triage](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab). You need to read simple Python. You do not need a simulator: a small **fake simulator** stands in for one, and prints good, failing, empty and unfinished logs, or hangs.
+
+## Build Your Mental Model
+
+**How to read this lesson.** The core path is the first three sections: what one command does, seeds, and the verdict. Practitioner depth follows: hung runs, parallel jobs, buckets and reruns, and the exit code. Make It Work runs the whole thing. Push Further covers seed plans, shared files and the size of a smoke set.
+
+Words this page uses, each in one line:
+
+- A **run** is one simulation: one test with one seed. A **regression** is a set of runs started together.
+- The **build** is the compiled testbench and design. A regression compiles once and runs many times ([E-PERF-1](/curriculum/T4_Expert/E-PERF-1_UVM_Performance/index#regression-throughput)).
+- A **plusarg** is a run-time option that starts with `+`. `+UVM_TESTNAME=<test>` picks the test (IEEE 1800.2-2020 Annex G.2.1), so one build can run every test.
+- The **verdict** is the pass or fail result of one run. The **report summary** is the block of counts that UVM prints at the end of a run ([I-UVM-1D](/curriculum/T2_Intermediate/I-UVM-1D_Reporting_and_Run_Control/index)).
+- A **signature** is a run's first failure with the values and times removed. A **bucket** holds the failed runs that share a signature.
+- An **exit code** is the number a program returns when it ends. By convention 0 means success and anything else means failure.
+- **CI** (continuous integration) runs your checks on every change, and blocks the change when a check returns a non-zero exit code.
+
+### What one command does
+
+No standard defines regression management, so every team has its own runner, bought or written. They all do the same seven things, and each of them answers a question that you would otherwise answer by hand.
+
+<ArchitectureDiagram
+  title="From one command to one exit code"
+  focus="judge"
+  caption="Follow the arrows: left to right, then back along the second row. The test list and the seeds become runs, each with its own command line; a few simulations run at a time; each writes its own log file. The judge reads one log at a time and is the only part that decides pass or fail. Failed runs go into buckets by signature, and the exit code sums it all up for CI."
+  cellWidth={156}
+  gapX={90}
+  nodes={[
+    { id: "list", label: "test list", sublabel: "test, number of seeds", kind: "generic", col: 0, row: 0 },
+    { id: "runs", label: "runs", sublabel: "one command line each", kind: "generic", col: 1, row: 0 },
+    { id: "sims", label: "simulations", sublabel: "a few at a time", kind: "generic", col: 2, row: 0 },
+    { id: "logs", label: "log files", sublabel: "one per run", kind: "generic", col: 2, row: 1 },
+    { id: "judge", label: "judge", sublabel: "pass, or why not", kind: "generic", col: 1, row: 1 },
+    { id: "buckets", label: "buckets", sublabel: "failures by signature", kind: "generic", col: 0, row: 1 },
+    { id: "exit", label: "exit code", sublabel: "0 only if all passed", kind: "generic", col: 0, row: 2 }
+  ]}
+  edges={[
+    { from: "list", to: "runs", style: "data", label: "x seeds" },
+    { from: "runs", to: "sims", style: "data", label: "start" },
+    { from: "sims", to: "logs", style: "data", label: "write" },
+    { from: "logs", to: "judge", style: "data", label: "read" },
+    { from: "judge", to: "buckets", style: "data", label: "failures" },
+    { from: "buckets", to: "exit", style: "data", label: "any?" }
+  ]}
+/>
+
+| Part | The question it answers | If it is missing |
+|---|---|---|
+| Test list | What do we run? | Each engineer runs the tests they remember |
+| Seeds | Which stimulus, and how do we get it again? | One lucky seed passes for months |
+| Parallel jobs | How long will it take? | The nightly regression ends at noon |
+| Time limit | What if a run never ends? | One hang blocks the whole regression |
+| Judge | Did this run pass? | A crash with no error line counts as a pass |
+| Buckets and rerun command | How many bugs, and how do I see one again? | Forty failures are read as forty bugs |
+| Exit code | May this change be merged? | CI stays green while the report is red |
+
+### Seeds: chosen by the runner, never by the clock
+
+A seed starts the simulator's random number generators. IEEE 1800-2023 leaves the default seed to the implementation (§18.14.1), so a runner must choose every seed, pass it with the simulator's own option, and write it down. The rule on this page is the simplest one that works: a **base seed**, and a test with *n* seeds gets base, base + 1, and so on.
+
+```text
+# test             seeds  extra plusargs
+smoke_test           1
+add_rand_test        4
+add_rand_test        2    +NUM_ITEMS=60
+```
+
+**Predict:** how many runs does this list start with base seed 10, and which seeds does `add_rand_test` get?
+
+<details className="my-4 rounded-xl border border-border/70 p-3">
+<summary className="cursor-pointer font-semibold">Show the answer</summary>
+
+Seven runs: 1 + 4 + 2. `smoke_test` gets seed 10. The second line gets seeds 10, 11, 12 and 13; the third gets seeds 10 and 11, with a shorter run. The third line does not repeat the second: the same seed with a different plusarg is a different run.
+
+</details>
+
+Neighbouring seeds are fine. Seed 11 is not "close to" seed 10: a different seed gives an unrelated stream of random values.
+
+**Pitfalls.**
+- *A seed the runner did not choose.* If the testbench seeds itself from the time of day, no log can bring the failure back.
+- *A seed with a special meaning.* On Verilator, `+verilator+seed+0` does not mean "seed zero": it asks for a new random seed in every run. Start the base seed at 1.
+- *A seed kept without its build.* The same seed on a changed testbench can give different stimulus ([Systematic Debug](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug#step-2-reproduce-exactly) explains why), so every log also records the build.
+
+### The verdict: a pass must be earned
+
+The obvious rule is "search the log for a `UVM_ERROR` message; if there is none, the run passed". Look at what it does with four runs that all went wrong:
+
+| What happened | What the log holds | The obvious rule says |
+|---|---|---|
+| The job died before the simulator printed anything | nothing | pass |
+| The simulator crashed halfway | a few `UVM_INFO` lines, no report summary | pass |
+| The run hung, and someone killed it | a few `UVM_INFO` lines or nothing, no report summary | pass |
+| The monitor was never connected | a clean summary, and a scoreboard that compared 0 items | pass |
+
+So the rule must be turned round. A run is a **failure until its log proves that it finished, checked something and found no error**. The function `judge` on this page asks eight questions in order and stops at the first bad answer. A run that gets past all eight has earned its pass.
+
+<ArchitectureDiagram
+  title="Eight questions before a pass"
+  focus="pass"
+  caption="Read down the left column. Each question whose answer is yes ends the check, and the box to its right is the signature the run gets. The order matters: a real error line is the most useful thing to report, so it is asked for first, even when the run was also killed. Only a run that answers no eight times reaches the box at the bottom."
+  cellWidth={170}
+  gapX={56}
+  gapY={44}
+  nodes={[
+    { id: "q1", label: "an error line?", sublabel: "from UVM or the simulator", kind: "generic", col: 0, row: 0 },
+    { id: "q2", label: "killed at the limit?", sublabel: "wall-clock time", kind: "generic", col: 0, row: 1 },
+    { id: "q3", label: "log empty?", kind: "generic", col: 0, row: 2 },
+    { id: "q4", label: "summary missing?", sublabel: "the UVM report summary", kind: "generic", col: 0, row: 3 },
+    { id: "q5", label: "errors counted?", sublabel: "in the summary", kind: "generic", col: 0, row: 4 },
+    { id: "q6", label: "mismatches counted?", sublabel: "by any scoreboard", kind: "generic", col: 0, row: 5 },
+    { id: "q7", label: "zero compares?", sublabel: "or no scoreboard line", kind: "generic", col: 0, row: 6 },
+    { id: "q8", label: "exit code not 0?", sublabel: "from the simulator", kind: "generic", col: 0, row: 7 },
+    { id: "pass", label: "pass", sublabel: "finished, checked, clean", kind: "generic", col: 0, row: 8 },
+    { id: "f1", label: "first failure", sublabel: "its signature", kind: "generic", col: 1, row: 0, state: "error" },
+    { id: "f2", label: "HUNG", kind: "generic", col: 1, row: 1, state: "error" },
+    { id: "f3", label: "EMPTY LOG", kind: "generic", col: 1, row: 2, state: "error" },
+    { id: "f4", label: "NO SUMMARY", kind: "generic", col: 1, row: 3, state: "error" },
+    { id: "f5", label: "COUNTED ERRORS", kind: "generic", col: 1, row: 4, state: "error" },
+    { id: "f6", label: "COUNTED MISMATCHES", kind: "generic", col: 1, row: 5, state: "error" },
+    { id: "f7", label: "NO CHECKS", kind: "generic", col: 1, row: 6, state: "error" },
+    { id: "f8", label: "EXIT CODE n", kind: "generic", col: 1, row: 7, state: "error" }
+  ]}
+  edges={[
+    { from: "q1", to: "f1", style: "causal", label: "yes" },
+    { from: "q2", to: "f2", style: "causal", label: "yes" },
+    { from: "q3", to: "f3", style: "causal", label: "yes" },
+    { from: "q4", to: "f4", style: "causal", label: "yes" },
+    { from: "q5", to: "f5", style: "causal", label: "yes" },
+    { from: "q6", to: "f6", style: "causal", label: "yes" },
+    { from: "q7", to: "f7", style: "causal", label: "yes" },
+    { from: "q8", to: "f8", style: "causal", label: "yes" },
+    { from: "q1", to: "q2", style: "causal", label: "no" },
+    { from: "q2", to: "q3", style: "causal", label: "no" },
+    { from: "q3", to: "q4", style: "causal", label: "no" },
+    { from: "q4", to: "q5", style: "causal", label: "no" },
+    { from: "q5", to: "q6", style: "causal", label: "no" },
+    { from: "q6", to: "q7", style: "causal", label: "no" },
+    { from: "q7", to: "q8", style: "causal", label: "no" },
+    { from: "q8", to: "pass", style: "causal", label: "no" }
+  ]}
+/>
+
+Some of the questions deserve a word:
+
+- **Error lines from the simulator.** An assertion that fails with `$error` never reaches UVM's counts, so the summary still says `UVM_ERROR :    0`. The simulator prints its own line, in its own format. The runner knows a few formats; check the ones your simulator prints, and add what is missing.
+- **The scoreboards' own counts.** The runner reads every line that a scoreboard prints in `report_phase`, such as `[SCB_SUMMARY] matches=198 mismatches=2`. That run fails even when the summary says `UVM_ERROR :    0`: the scoreboard found two mismatches, and something switched off or demoted the errors that should have reported them. A scoreboard that compared nothing fails the run too, even when another one was busy. Each of your scoreboards must print such a line, and the pattern in the runner must match it:
+
+```systemverilog
+// snippet: in the scoreboard
+function void report_phase(uvm_phase phase);
+  `uvm_info("SCB_SUMMARY",
+            $sformatf("matches=%0d mismatches=%0d", n_match, n_mismatch), UVM_LOW)
+endfunction
+```
+
+The runner cannot know how many scoreboards there should be, so one that prints no line at all goes unnoticed as long as another one prints. If a scoreboard is idle on purpose in some test, do not print its line in that test. At least one other scoreboard must still print, because a run with no such line fails with `NO CHECKS`.
+
+- **The simulator's exit code.** It comes last because it is weak evidence. Whether a simulator returns a non-zero code after a `UVM_ERROR` depends on the tool, so a 0 proves nothing. A non-zero code after a clean log is still a reason to look.
+
+The [module overview](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index#honest-verdicts-what-uvm_error--0-does-and-does-not-prove) lists two more rules, for report catchers and for plusargs that never took effect. This runner leaves both out; you add the second one in the first kata.
+
+### Hung runs: a limit outside the simulation
+
+A UVM timeout, set with `uvm_root::set_timeout` (IEEE 1800.2-2020 Annex F.7.3.3), is measured in simulation time. If the design and testbench loop without advancing time, that moment never comes. The runner therefore needs its own limit, in wall-clock seconds, outside the simulation.
+
+<SequenceDiagram
+  title="How the runner ends a hung simulation"
+  caption="Read top to bottom. The runner writes the seed, build and command to the log before it starts the simulation, so even an empty log can be rerun. The simulation writes to the file itself. After the kill, the runner judges the text that reached the file; lines that the simulator still held in memory are lost. The signal goes to the whole process group: the simulator and any program that it, or a wrapper script, started."
+  columnWidth={130}
+  participants={[
+    { id: "run", label: "runner", kind: "generic" },
+    { id: "sim", label: "simulation", kind: "generic" },
+    { id: "log", label: "log file", kind: "generic" }
+  ]}
+  messages={[
+    { from: "run", to: "log", label: "header line" },
+    { from: "run", to: "sim", label: "start, own group" },
+    { from: "sim", to: "log", label: "RNTST line" },
+    { kind: "divider", label: "no more output; the time limit passes" },
+    { from: "run", to: "sim", label: "SIGKILL to the group" },
+    { kind: "return", from: "sim", to: "run", label: "ended" },
+    { kind: "return", from: "log", to: "run", label: "text in the file" },
+    { kind: "note", from: "run", label: "no error line: verdict HUNG", tone: "active" }
+  ]}
+/>
+
+- **Set the limit well above the slowest honest run**, for example three to five times. A limit that is too tight turns a busy machine into false failures.
+- **Keep the UVM timeout too.** It ends an ordinary hang early with `UVM_FATAL [PH_TIMEOUT]`, prints a summary and leaves better evidence. The wall-clock limit is the last resort.
+- **Kill the group, not one process.** If the command is a wrapper script, killing only the script can leave the simulator running, holding a licence and a processor core all night.
+- **Make the simulator write its lines at once.** Many programs collect output in memory when it goes to a file, and SIGKILL destroys what they have not written yet. In our run with Verilator 5.052, a test printed a `UVM_ERROR` line and then hung; after the kill its log was empty, and the verdict was `HUNG`. Built with `--autoflush`, the same test kept both of its lines, and the verdict was the error. Look for the same setting in your simulator's manual, or call `$fflush` in the testbench.
+- **Stop the simulations when the runner is stopped.** Each run has its own group, so Ctrl-C reaches only the runner. It catches that signal, and the SIGTERM that a cancelled job may get, kills every run in flight and then ends. Nothing can catch SIGKILL: after a `kill -9` of the runner, look for simulators that are still running.
+
+A HUNG verdict goes to [Hang Triage](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab). If the log has an error line before the hang, the run goes into that error's bucket instead, because the first failure is the better lead. Expect the rerun of a hung run to hang too: press Ctrl-C to stop it, or add the objection trace first.
+
+### Parallel jobs
+
+Runs do not depend on each other, so a runner can keep several in flight. With runs of similar length, the total is about ⌈runs ÷ jobs⌉ × time per run: 13 runs of one minute with 4 jobs take about 4 minutes.
+
+The number of jobs is limited by whatever runs out first: simulator licences, processor cores, or memory divided by the memory of one run. Asking for more jobs than that makes the regression slower, not faster, and can push healthy runs over the time limit. [E-PERF-1](/curriculum/T4_Expert/E-PERF-1_UVM_Performance/index#regression-throughput) works through the arithmetic.
+
+Two habits keep parallel runs honest:
+
+- **Every run writes only its own files.** The runner gives each log a number, a test name and a seed. Waveforms and coverage files need the same care.
+- **The report keeps the order of the list**, whichever run ends first, so two reports can be compared line by line.
+
+### Buckets and the rerun command
+
+After the last run, the runner groups the failed runs by signature, the same normalized first failure that [Systematic Debug](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug#step-1b-failure-signatures-and-buckets) builds by hand. A run with no error line gets the name of the question that failed it, such as `NO SUMMARY`. The largest bucket is printed first.
+
+For each bucket the runner prints one command: the run whose first failure comes **earliest in simulation time**, because it is the cheapest one to rerun. Only UVM lines give the runner a time, so in the other buckets it takes the first run in list order. The command is the exact command line the runner used, not one built again from a template, so nothing can be lost in a retype.
+
+### The exit code
+
+CI does not read the report. It looks at one number:
+
+| Exit code | Meaning | When |
+|---|---|---|
+| 0 | every run passed | at least one run was started, and each earned its pass |
+| 1 | at least one run failed | any bucket is not empty |
+| 2 | the regression did not start | bad option, unreadable or empty test list, simulator not found |
+| 130 or 143 | the regression was stopped | Ctrl-C, or SIGTERM; the runs in flight are killed and no totals are printed |
+
+The third row matters as much as the second. A script that loops over an empty list and then returns 0 reports a perfect regression of nothing. It happens when a file is renamed, or when a filter matches no test.
+
+**Pitfall.** A pipe can hide the exit code. In `python3 regress.py ... | tee report.txt` the shell returns the exit code of `tee`, which is 0. In bash, put `set -o pipefail` before it.
+
+### When the runner misbehaves
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Every run fails with `NO CHECKS` | The scoreboard's summary line does not match the runner's pattern, or `UVM_NONE` verbosity hides it | Compare one log with `CHECKS` in the runner; run at `UVM_LOW` |
+| Every run fails with `NO SUMMARY` | The build is broken, or an option is wrong | Read the first log: the simulator's message is in it |
+| Every run is `HUNG`, but each passes alone | Too many jobs for the machine | Lower `--jobs`, or raise `--time-limit` |
+| `HUNG`, and the log is empty or stops too early | The simulator held its last lines in memory when it was killed | Build Verilator with `--autoflush`; see [Hung runs](#hung-runs-a-limit-outside-the-simulation) |
+| All seeds of a random test fail at the same time with the same values | The seed is not reaching the simulator | Check the seed option in the header line of two logs |
+| The rerun command passes | The build changed, or the run is not deterministic | Rerun on the archived build; then look for a race |
+| CI is green and the report is red | A pipe, or `\|\| true`, replaced the exit code | Use `set -o pipefail`; let the runner be the last command |
+
+### Recap
+
+- A runner turns a test list and a base seed into runs, and keeps the test, seed, build and command line of each one.
+- A run fails until its log shows that it finished, compared something and found no error.
+- A wall-clock limit outside the simulation catches the hangs that a UVM timeout cannot, and kills the whole process group.
+- Failures are grouped by first-failure signature, and each bucket comes with a command that reruns its cheapest run.
+- The exit code is 0 only when at least one run was started and every run passed.
+
+## Make It Work
+
+### Worked example: thirteen runs, nine of them bad
+
+Put these files in an empty folder:
+
+- <a href="/downloads/regression/regress.py" download>regress.py</a>: the runner. Its full text is below.
+- <a href="/downloads/regression/fake_sim.py" download>fake_sim.py</a>: the fake simulator. It takes `+UVM_TESTNAME` and `+seed` and prints the log that the saturating adder bench of [Systematic Debug](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug#worked-example-a-saturating-adder-that-fails-on-half-the-seeds) would print, planted bug included.
+- <a href="/downloads/regression/nightly.txt" download>nightly.txt</a> and <a href="/downloads/regression/smoke.txt" download>smoke.txt</a>: two test lists.
+
+You need Python 3.8 or later on macOS, Linux or [WSL on Windows](/practice/setup). The runner kills a process group, which Windows itself does not have.
+
+**The nightly list.** Before you run it, predict the verdict of each line.
+
+```text
+# test             seeds  extra plusargs
+smoke_test           1
+add_rand_test        4
+add_rand_test        2    +NUM_ITEMS=60
+add_boundary_test    1
+idle_test            1
+assert_test          1
+crash_test           1
+empty_test           1
+hang_test            1
+```
+
+| Test | What the fake simulator does |
+|---|---|
+| `smoke_test` | three fixed items, all correct |
+| `add_rand_test` | 200 random items (or `+NUM_ITEMS`); a sum of exactly 256 hits the planted bug |
+| `add_boundary_test` | five directed items, three of which sum to 256 |
+| `idle_test` | finishes cleanly, with nothing compared |
+| `assert_test` | an assertion fails with `$error`; UVM's own counts stay at 0 |
+| `crash_test` | prints one line, then dies |
+| `empty_test` | dies before it prints anything |
+| `hang_test` | prints one line, then waits for an hour |
+
+**The runner:**
+
+```python
+#!/usr/bin/env python3
+"""Run every test in a list over several seeds, judge each log and group the failures.
+
+Exit code: 0 = every run passed, 1 = at least one run is red, 2 = the regression did not start,
+128 + n = signal n stopped it (130 for Ctrl-C).
+"""
+import argparse
+import os
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
+from pathlib import Path
+
+# severity, optional file(line), time, reporter path, [ID], message
+UVM_FAIL = re.compile(r"^(UVM_ERROR|UVM_FATAL) (?:\S+\(\d+\) )?@ ?(\d+)[^:]*: (\S+) \[(.+?)\] (.*)$")
+# Errors the simulator prints itself. Tool-dependent: add the patterns of your simulator.
+SIM_FAIL = re.compile(r"^(?:\[\d+\] )?(%(?:Error|Fatal)|\*\* (?:Error|Fatal)|(?:Error|Fatal)[-:]|\w+: \*[EF],)")
+SUMMARY = "--- UVM Report Summary ---"
+COUNT = re.compile(r"^UVM_(?:ERROR|FATAL) :\s+(\d+)", re.M)
+CHECKS = re.compile(r"\[SCB_SUMMARY\] matches=(\d+) mismatches=(\d+)")
+NO_TIME = float("inf")  # sorts after every failure that has a simulation time
+RUNNING = set()  # the simulations in flight
+START = threading.Lock()  # held while one starts, so that stop() cannot miss it
+
+
+def normalize(text):
+    text = re.sub(r"\b0x[0-9a-fA-F_]+|'h[0-9a-fA-F_]+", "{H}", text)
+    return re.sub(r"\b\d+\b", "{N}", text)
+
+
+def judge(text, hung, exit_code):
+    """Return None for a pass, else (signature, simulation time of the first failure)."""
+    text = re.sub(r"^# ", "", text, flags=re.M)  # some simulators start every line with "# "
+    for line in text.splitlines():
+        m = UVM_FAIL.match(line)
+        if m:
+            severity, time, path, ident, message = m.groups()
+            ident = "{PATH}" if ident == path else ident
+            path = re.sub(r"\[\d+\]", "[N]", path)  # agt[3] and agt[0] are the same bug
+            return f"{severity} [{ident}] {path}: {normalize(message)}", int(time)
+        if SIM_FAIL.match(line):
+            return normalize(re.sub(r"^\[\d+\] ", "", line)), NO_TIME
+    if hung:
+        return "HUNG: killed at the time limit, no error before it", NO_TIME
+    if not text.strip():
+        return "EMPTY LOG: the simulator printed nothing", NO_TIME
+    if SUMMARY not in text:
+        return "NO SUMMARY: the run stopped before the UVM report summary", NO_TIME
+    if any(int(n) for n in COUNT.findall(text)):
+        return "COUNTED ERRORS: the summary counts errors that no log line shows", NO_TIME
+    checks = [(int(good), int(bad)) for good, bad in CHECKS.findall(text)]  # one per scoreboard
+    if any(bad for _, bad in checks):
+        return "COUNTED MISMATCHES: a scoreboard counts mismatches that no error line shows", NO_TIME
+    if not checks or any(good == 0 for good, _ in checks):
+        return "NO CHECKS: a scoreboard compared nothing, or none reported", NO_TIME
+    if exit_code != 0:
+        return f"EXIT CODE {exit_code}: the log looks clean, the simulator does not", NO_TIME
+    return None
+
+
+def kill_group(process):
+    with suppress(OSError):  # it may end just before the kill
+        os.killpg(process.pid, signal.SIGKILL)
+
+
+def stop(signum, _frame):
+    """Ctrl-C or a cancelled job: end the simulations too, then leave."""
+    START.acquire()  # never released: no new run may start
+    for process in list(RUNNING):
+        kill_group(process)
+    os._exit(128 + signum)
+
+
+def run_one(run, build, time_limit):
+    """Run one simulation into its log file, then judge that log."""
+    command = run["command"]
+    with open(run["log"], "w") as log:
+        log.write(f"regress: build={build} command={shlex.join(command)}\n")
+        log.flush()
+        # Its own process group, so a wrapper script's children can be killed with it.
+        with START:
+            process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log,
+                                       stderr=subprocess.STDOUT, start_new_session=True)
+            RUNNING.add(process)
+        try:
+            exit_code, hung = process.wait(timeout=time_limit), False
+        except subprocess.TimeoutExpired:
+            kill_group(process)
+            exit_code, hung = process.wait(), True
+        RUNNING.discard(process)
+    text = Path(run["log"]).read_text(errors="replace").split("\n", 1)[1]  # skip our header line
+    return judge(text, hung, exit_code)
+
+
+def read_tests(path):
+    """One test per line: name, number of seeds, extra plusargs. '#' starts a comment."""
+    for line in Path(path).read_text().splitlines():
+        fields = line.split("#")[0].split()
+        if fields:
+            yield fields[0], int(fields[1]), fields[2:]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tests", help="the test list")
+    parser.add_argument("--sim", required=True, help="command for one run, with {test} and {seed}")
+    parser.add_argument("--base-seed", type=int, default=1, help="a test with n seeds gets base .. base+n-1")
+    parser.add_argument("--jobs", type=int, default=2, help="simulations in flight at once")
+    parser.add_argument("--time-limit", type=float, default=600, help="wall-clock seconds for one run")
+    parser.add_argument("--build", default="unknown", help="revision, compile options, simulator version")
+    parser.add_argument("--logs", default="logs", help="folder for the log files")
+    args = parser.parse_args()
+
+    runs = []
+    try:
+        for test, seeds, extra in read_tests(args.tests):
+            for seed in range(args.base_seed, args.base_seed + seeds):
+                command = [word.format(test=test, seed=seed) for word in shlex.split(args.sim)] + extra
+                log = Path(args.logs, f"{len(runs) + 1:03}_{test}_{seed}.log")
+                runs.append({"test": test, "seed": seed, "command": command, "log": log})
+    except (OSError, ValueError, IndexError, KeyError) as error:
+        parser.error(f"cannot read the test list or --sim: {error!r}")
+    if not runs:
+        parser.error(f"{args.tests} asks for no runs")  # an empty regression must never be green
+    if not shutil.which(runs[0]["command"][0]):
+        parser.error(f"cannot start {runs[0]['command'][0]}")
+    Path(args.logs).mkdir(parents=True, exist_ok=True)
+
+    print(f"{len(runs)} runs, {args.jobs} at a time, base seed {args.base_seed}, build {args.build}", flush=True)
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+    buckets = defaultdict(list)
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        verdicts = pool.map(lambda run: run_one(run, args.build, args.time_limit), runs)
+        for run, verdict in zip(runs, verdicts):  # in list order, whichever run ends first
+            print(f"{'FAIL' if verdict else 'pass'}  {run['test']}  seed {run['seed']}", flush=True)
+            if verdict:
+                signature, time = verdict
+                buckets[signature].append((time, run))
+
+    for signature, failed in sorted(buckets.items(), key=lambda item: (-len(item[1]), item[0])):
+        _, first = min(failed, key=lambda item: item[0])  # fails earliest: cheapest to rerun
+        print(f"\n{len(failed)} x {signature}")
+        print(f"    log:   {first['log']}")
+        print(f"    rerun: {shlex.join(first['command'])}")
+
+    red = sum(len(failed) for failed in buckets.values())
+    print(f"\n{len(runs) - red} passed, {red} failed, {len(buckets)} buckets")
+    return 1 if red else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+**How it works, function by function:**
+
+1. `main` reads the options, then the test list, and builds one dictionary per run: test, seed, command and log path. It refuses to start with no runs or with a simulator that it cannot find.
+2. `pool.map` starts `run_one` for each run, `--jobs` at a time. Threads are enough, because the work happens in the simulations, which are separate processes.
+3. `run_one` writes the header line and starts the simulation with its output going straight to the log file. Input comes from `/dev/null`, so a simulator that stops at a prompt gets end-of-file instead of waiting for a person. At the time limit, `kill_group` kills the group; `stop` does the same for every run in flight when the runner itself is stopped.
+4. `judge` asks the eight questions. It returns `None` for a pass, or the signature and the time of the first failure.
+5. Back in `main`, each failure goes into its bucket. The buckets, their rerun commands and the totals are printed, and `main` returns the exit code.
+
+**Run it:**
+
+```bash
+python3 regress.py nightly.txt --jobs 4 --time-limit 10 \
+  --sim "python3 fake_sim.py +UVM_TESTNAME={test} +seed={seed}"
+echo "exit code $?"
+```
+
+**Expected output** (captured from this command; it takes a little over ten seconds, the time limit of `hang_test`):
+
+```text
+13 runs, 4 at a time, base seed 1, build unknown
+pass  smoke_test  seed 1
+FAIL  add_rand_test  seed 1
+FAIL  add_rand_test  seed 2
+pass  add_rand_test  seed 3
+FAIL  add_rand_test  seed 4
+pass  add_rand_test  seed 1
+pass  add_rand_test  seed 2
+FAIL  add_boundary_test  seed 1
+FAIL  idle_test  seed 1
+FAIL  assert_test  seed 1
+FAIL  crash_test  seed 1
+FAIL  empty_test  seed 1
+FAIL  hang_test  seed 1
+
+4 x UVM_ERROR [MISMATCH] uvm_test_top.env.scb: sat_add result wrong: exp={H} act={H} a={H} b={H}
+    log:   logs/008_add_boundary_test_1.log
+    rerun: python3 fake_sim.py +UVM_TESTNAME=add_boundary_test +seed=1
+
+1 x %Error: add_if.sv:{N}: Assertion failed in tb_top.aif: valid is unknown
+    log:   logs/010_assert_test_1.log
+    rerun: python3 fake_sim.py +UVM_TESTNAME=assert_test +seed=1
+
+1 x EMPTY LOG: the simulator printed nothing
+    log:   logs/012_empty_test_1.log
+    rerun: python3 fake_sim.py +UVM_TESTNAME=empty_test +seed=1
+
+1 x HUNG: killed at the time limit, no error before it
+    log:   logs/013_hang_test_1.log
+    rerun: python3 fake_sim.py +UVM_TESTNAME=hang_test +seed=1
+
+1 x NO CHECKS: a scoreboard compared nothing, or none reported
+    log:   logs/009_idle_test_1.log
+    rerun: python3 fake_sim.py +UVM_TESTNAME=idle_test +seed=1
+
+1 x NO SUMMARY: the run stopped before the UVM report summary
+    log:   logs/011_crash_test_1.log
+    rerun: python3 fake_sim.py +UVM_TESTNAME=crash_test +seed=1
+
+4 passed, 9 failed, 6 buckets
+exit code 1
+```
+
+**Read it from the bottom up.**
+
+- **Nine failures, six buckets.** The `MISMATCH` bucket holds four runs from two different tests: three seeds of `add_rand_test` and `add_boundary_test`. They are one bug. The runner offers `add_boundary_test` for the rerun, because it fails at 45 ns.
+- **Five buckets have no `UVM_ERROR` line at all.** The obvious rule from the start of this lesson would have called all five a pass.
+- **The same seeds, two results.** Seeds 1 and 2 of `add_rand_test` fail with 200 items and pass with `+NUM_ITEMS=60`. In seed 1 the first failure is at 1285 ns, item 63, so a run of 60 items stops before it. A short run is cheap, but it is not the same test.
+
+**Rerun one bucket.** Copy its command:
+
+```bash
+python3 fake_sim.py +UVM_TESTNAME=add_boundary_test +seed=1
+```
+
+```text
+UVM_INFO @ 0: reporter [RNTST] Running test add_boundary_test...
+UVM_ERROR @ 45: uvm_test_top.env.scb [MISMATCH] sat_add result wrong: exp=0xff act=0x00 a=0x80 b=0x80
+UVM_ERROR @ 85: uvm_test_top.env.scb [MISMATCH] sat_add result wrong: exp=0xff act=0x00 a=0xff b=0x01
+UVM_ERROR @ 105: uvm_test_top.env.scb [MISMATCH] sat_add result wrong: exp=0xff act=0x00 a=0x01 b=0xff
+UVM_INFO @ 115: uvm_test_top.env.scb [SCB_SUMMARY] matches=2 mismatches=3
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :    2
+UVM_WARNING :    0
+UVM_ERROR :    3
+UVM_FATAL :    0
+```
+
+The three errors are the same as in `logs/008_add_boundary_test_1.log`. That is the whole point of the printed command: the failure is now on your screen, and [the debug loop](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug#the-debug-loop) can start.
+
+**The green case.** The smoke list is short enough for every commit:
+
+```bash
+python3 regress.py smoke.txt \
+  --sim "python3 fake_sim.py +UVM_TESTNAME={test} +seed={seed}"
+echo "exit code $?"
+```
+
+```text
+2 runs, 2 at a time, base seed 1, build unknown
+pass  smoke_test  seed 1
+pass  smoke_test  seed 2
+
+2 passed, 0 failed, 0 buckets
+exit code 0
+```
+
+### Connect it to your simulator
+
+Only `--sim` changes. Build once, then give the runner the command for one run, with `{test}` and `{seed}` where they belong:
+
+| Simulator | A command for `--sim` |
+|---|---|
+| Verilator | `./obj_dir/Vtb_top +UVM_TESTNAME={test} +verilator+seed+{seed}` |
+| Synopsys VCS | `./simv +UVM_TESTNAME={test} +ntb_random_seed={seed}` |
+| Siemens Questa | `vsim -c -do "run -all; quit -f" tb_top +UVM_TESTNAME={test} -sv_seed {seed}` |
+| Cadence Xcelium | `xrun -R +UVM_TESTNAME={test} -svseed {seed}` |
+
+The Verilator form was tried with Verilator 5.052 and a small module without UVM: the runner passed the seeds on and recognised the simulator's `%Error` lines. The other three use each tool's documented seed option and were not run for this page, so check them against your tool's manual. If the command itself contains double quotes, as Questa's does, put single quotes around the whole `--sim` value. Verilator also stops at the first `$error` by default; `+verilator+error+limit+<n>` lets a run continue. Add `--autoflush` when you build with Verilator, so that a killed run keeps its last lines.
+
+Then make five checks before you trust a green report:
+
+1. **Break the design on purpose**, and see the regression go red with exit code 1.
+2. **Disconnect the monitor**, and see `NO CHECKS`.
+3. **Print one failing assertion**, and see that the simulator's error line is recognised.
+4. **Compare the header lines of two seeds** of one test, then their first random items. They must differ.
+5. **Hang a test just after it prints an error**, and see the error, not `HUNG`, as its signature.
+
+### Put it in CI
+
+CI needs one step that ends with the runner. This is a sketch for GitHub Actions with the fake simulator; it was not run for this page:
+
+```yaml
+name: regression
+on: [push]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke regression
+        run: >
+          python3 regress.py smoke.txt --build "$GITHUB_SHA"
+          --sim "python3 fake_sim.py +UVM_TESTNAME={test} +seed={seed}"
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: logs
+```
+
+The step fails when `regress.py` returns 1 or 2, and that fails the job. `if: always()` keeps the logs of a failed regression, which is exactly when you need them.
+
+### How to add a test to the regression
+
+1. Run the test alone, and see it pass and compare something.
+2. See it fail once, against a planted bug. A test that has never failed has not shown that it can.
+3. Choose its seeds: one for a directed test, more for a random one.
+4. Add its line to the nightly list, and to the smoke list only if it is short.
+5. Run the list with the runner, not by hand, so that the time limit and the verdict rules apply.
+
+**Checklist before moving on:**
+- [ ] I can say which runs a test list and a base seed produce.
+- [ ] I can name four bad runs that have no `UVM_ERROR` line, and the question that catches each.
+- [ ] I can explain why the time limit is outside the simulation, and why the whole process group is killed.
+- [ ] I can say what limits the number of parallel jobs.
+- [ ] I can rerun a bucket from its printed command.
+- [ ] I can say when the runner returns 0, 1 and 2, and how a pipe can hide that.
+
+## Push Further
+
+### Expert: a seed plan is a trade between finding and repeating
+
+*Methodology; no standard covers it.*
+
+| Regression | Base seed | What it is good at |
+|---|---|---|
+| Smoke, on every commit | fixed, such as 1 | A failure points at the change, because an unchanged testbench gave the same stimulus yesterday |
+| Nightly | new every night, and logged | New stimulus: each night explores more |
+| Before a release | many seeds on one frozen build | A pass rate that means something |
+
+- **Why smoke uses fixed seeds.** With new seeds on every commit, a change can be blocked by an old bug that a new seed happened to find. The bug is real, but the author of the change is the wrong person to stop.
+- **Why nightly does not.** Fixed seeds on a stable testbench repeat the same stimulus every night. After the first night they find only what a change breaks.
+- **A date works as a nightly base**, because the runner records it: `--base-seed $(date +%Y%m%d)00` leaves room for 100 seeds a night before two nights overlap. Check the range your simulator accepts. Verilator 5.052 refuses a seed of 2147483648 or more, and a date in this form stays below that through the year 2147.
+- **How many seeds?** For a bug that one seed hits with probability *p*, *n* independent seeds all miss it with probability (1 − *p*)ⁿ. The adder's bug fails about 54% of 200-item seeds, so four seeds all miss it about 4% of the time. For a bug that one seed in a thousand hits, 100 seeds still miss it about 90% of the time. More seeds help rare bugs slowly; [functional coverage](/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/closure-workflow) tells you what the seeds never reached.
+
+### Expert: files that parallel runs share
+
+*Tool-dependent.* A runner gives each run its own log, but a simulator writes other files too, often with a fixed name in the current folder. Two runs that write the same file at once corrupt it, and the symptom appears later, in a merge or a waveform viewer.
+
+- **Put `{test}` and `{seed}` in every output path.** For a Verilator build with `--coverage`, the default file is `coverage.dat` for every run; add `+verilator+coverage+file+cov/{test}_{seed}.dat` to `--sim`, and create the folder `cov` first.
+- **Or give each run its own folder.** This is safer when you do not know every file a tool writes. The runner then starts each process with its own working directory, and the paths in the command must be absolute.
+- **Start each regression with a new log folder**, for example `--logs logs/$BUILD_ID`. The runner judges only the logs it wrote in this regression, but a person who browses the folder will also find last week's.
+- **Merge only what passed.** Coverage from a failing run counts stimulus whose result was wrong.
+
+### Expert: what this runner does not do
+
+A page-long script is enough for one bench and one machine. Know what you are missing before a team depends on it:
+
+| Missing | Why teams add it |
+|---|---|
+| The rest of the gate | Report catchers that hid errors, and per-test lists of expected checkers ([module overview](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index#expert-gating-a-regression-honestly-at-scale)) |
+| History | "New since yesterday" is the first question at triage; the second kata starts on it |
+| A compute farm | A batch system queues jobs across many machines, and has its own time and memory limits |
+| Automatic rerun of new failures | It separates a nondeterministic run from a repeatable one, but it must never turn a red run green |
+| Test selection | Picking the tests that a change can affect, or that add coverage |
+
+The rerun row hides a common mistake. "Retry a failed run up to three times and pass if any passes" makes a report greener and a chip worse. If a run fails and then passes with the same build, seed and command line, either it is nondeterministic, which is a bug of its own, or something outside it failed, such as a full disk or a lost licence. Find out which one it was.
+
+### Interview angles
+
+<InterviewQuestionPlayground
+  title="Interview angle: the regression that was green for a week"
+  question="A nightly regression of 400 runs was green for a week. Then someone noticed that it finished in four minutes instead of three hours. Every run's log is empty. What was wrong with the regression, and what do you change first?"
+  options={[
+    { text: "The simulator licence had expired, so renew it and add a monthly reminder for the next renewal.", isCorrect: false, feedback: "That may be what broke the runs, but the regression reported a pass for runs that never happened. The next cause will be a different one." },
+    { text: "The verdict was 'no error found'. Make a pass need positive evidence: a report summary, zero error counts and at least one compare.", isCorrect: true, feedback: "Right. An empty log has no errors in it. Whatever stopped the simulator, the gate must fail a run that cannot show that it finished and checked something." },
+    { text: "Add an alarm that fires when the whole regression is faster than usual, and leave the verdicts alone.", isCorrect: false, feedback: "A useful extra signal, but it is indirect: one empty run among 400 would not change the total much, and would still count as a pass." },
+    { text: "Run every test twice and compare the two logs, because a broken run would differ from a good one.", isCorrect: false, feedback: "Two empty logs are identical. Comparing runs does not show that either of them did any work." }
+  ]}
+/>
+
+<InterviewQuestionPlayground
+  title="Interview angle: a red run blocks an unrelated change"
+  question="Your smoke regression picks new random seeds on every commit. A one-line change to a comment is blocked by a scoreboard mismatch. The author asks you to add 'retry twice on failure'. What do you do?"
+  options={[
+    { text: "Add the retry: a comment cannot cause a mismatch, so the failure is noise and the next seeds will pass.", isCorrect: false, feedback: "The next seeds may well pass, and the bug stays. The mismatch is real: a new seed found it." },
+    { text: "Remove the random tests from the smoke list, so that only directed tests can block a change.", isCorrect: false, feedback: "That loses useful checks on every commit. The problem is the changing seeds, not the random stimulus." },
+    { text: "Tell the author to debug it, because whoever triggers a failure owns it.", isCorrect: false, feedback: "The change did not cause the bug. This teaches people to press the rerun button until the result is green." },
+    { text: "File the failure with its seed and build as a real bug, let the change through, and give the smoke list fixed seeds; keep new seeds for the nightly run.", isCorrect: true, feedback: "Right. With fixed seeds, a smoke failure points at the change. Exploring belongs in the nightly regression, where a new failure goes to triage and not to a random author." }
+  ]}
+/>
+
+## Practice & Reinforce
+
+Start with the quiz, which covers all five objectives. Then do the two katas on the runner itself; both have a worked solution whose output was captured from a real run. The flashcards at the end of this section cover the whole page.
+
+<VisualRecap
+  title="One command, honest verdicts, one exit code"
+  rule="A run fails until its log shows that it finished, compared something and found no error; the regression returns 0 only when at least one run was started and every run passed."
+  code={`python3 regress.py nightly.txt \\
+  --jobs 4 --time-limit 600 \\
+  --build "$(git rev-parse HEAD)" \\
+  --sim "./obj_dir/Vtb_top \\
+    +UVM_TESTNAME={test} +verilator+seed+{seed}"`}
+  mistake="Calling a run a pass because the log has no UVM_ERROR line: an empty, hung, crashed or idle run has none either."
+  inTestbench="The scoreboard prints its match count in report_phase, so the runner can see that something was compared; the test list and the runner are kept in the repository with the testbench."
+>
+  <ol style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem", lineHeight: 1.6 }}>
+    <li><strong>List:</strong> tests, seeds, extra plusargs.</li>
+    <li><strong>Run:</strong> a few at a time, each with a time limit.</li>
+    <li><strong>Judge:</strong> finished, compared, no error.</li>
+    <li><strong>Bucket:</strong> by first-failure signature.</li>
+    <li><strong>Rerun:</strong> the exact command of the earliest failure.</li>
+    <li><strong>Exit:</strong> 0 only if every run passed.</li>
+  </ol>
+</VisualRecap>
+
+### Retrieval quiz
+
+<Quiz questions={[
+  {
+    question: "A test list has three lines: smoke_test 1, rand_test 3, and rand_test 2 +NUM_ITEMS=60. The base seed is 20. Which runs of rand_test does the runner on this page start?",
+    objective: 1,
+    answers: [
+      { text: "Seeds 20, 21 and 22 only, because the third line names a test that the list already has", correct: false, feedback: "Each line adds its own runs. The same test and seed with another plusarg is a different run." },
+      { text: "Seeds 21 to 25, because smoke_test has already used seed 20 and no seed is used twice", correct: false, feedback: "Every line starts again at the base seed. Two runs may share a seed when the test or its plusargs differ." },
+      { text: "Seeds 20, 21 and 22 at full length, then seeds 20 and 21 with +NUM_ITEMS=60", correct: true, feedback: "Right. A line with n seeds gets base to base + n - 1, and the extra plusargs belong to that line only." },
+      { text: "Five seeds picked at random from 20 upwards, and written in the header of each log", correct: false, feedback: "The runner picks nothing at random. Predictable seeds are what make the regression repeatable." }
+    ],
+    explanation: "A runner chooses every seed by a rule you can state, so anyone can say which runs a list produces, and rerun them."
+  },
+  {
+    question: "A colleague's testbench calls $urandom seeded from the time of day, 'so that every nightly run explores something new'. The runner passes a seed and logs it. What goes wrong?",
+    objective: 1,
+    answers: [
+      { text: "The logged seed no longer decides the stimulus, so a failing run cannot be brought back from its log.", correct: true, feedback: "Right. New stimulus every night is a good aim, but the new seed must come from the runner, which records it." },
+      { text: "Nothing: the seed is in the header of the log, so the run can be repeated from it.", correct: false, feedback: "The logged seed is not the one that decided the random values. The time of day was, and nobody recorded it." },
+      { text: "The simulator rejects the run, because IEEE 1800-2023 forbids changing the seed.", correct: false, feedback: "SystemVerilog allows code to reseed a process with srandom (IEEE 1800-2023 §18.13.3). The problem is that the run cannot be repeated." },
+      { text: "All the runs get the same stimulus, because they start in the same second.", correct: false, feedback: "Some might, but the lasting damage is to every failing run: its log does not hold what you need to replay it." }
+    ],
+    explanation: "To get new stimulus and keep repeatability, change the base seed in the runner and log it. Never let the testbench choose its own seed from the clock."
+  },
+  {
+    question: "Which of these logs should a runner report as a pass?",
+    objective: 2,
+    answers: [
+      { text: "It is empty: no UVM_ERROR, no UVM_FATAL and no simulator error anywhere in the file", correct: false, feedback: "An empty log shows that nothing was printed, not that nothing went wrong. The verdict is EMPTY LOG." },
+      { text: "It has a report summary with zero errors and fatals, and SCB_SUMMARY matches=0 mismatches=0", correct: false, feedback: "The run finished but compared nothing. The verdict is NO CHECKS." },
+      { text: "It has a report summary with zero errors and fatals, SCB_SUMMARY matches=198 mismatches=2, and exit code 0", correct: false, feedback: "The scoreboard found two mismatches, and their errors were demoted or never reported. The verdict is COUNTED MISMATCHES." },
+      { text: "It has a report summary with zero errors and fatals, SCB_SUMMARY matches=40 mismatches=0, and exit code 0", correct: true, feedback: "Right. It finished, it compared 40 items with no mismatch, and nothing reported an error." }
+    ],
+    explanation: "A pass needs positive evidence: the run finished, it checked something, and no error was found. The absence of an error line alone is not enough."
+  },
+  {
+    question: "A log contains '[415] %Error: add_if.sv:31: Assertion failed ...', and its report summary says UVM_ERROR :    0. Why do the two disagree?",
+    objective: 2,
+    answers: [
+      { text: "The summary is printed before the assertion fails, so it cannot include the failure", correct: false, feedback: "The assertion failed at time 415, during the run. The summary comes at the end." },
+      { text: "The assertion reported with $error, which the simulator prints itself; UVM never counted it", correct: true, feedback: "Right. UVM counts only what goes through its report server. That is why the runner also looks for the simulator's own error lines." },
+      { text: "A report catcher demoted the assertion's error to UVM_INFO before the server counted it", correct: false, feedback: "Catchers see only UVM reports. This line never went through UVM." },
+      { text: "The simulator printed a warning; '%Error' is only the name of its message category", correct: false, feedback: "It is a failed assertion. The runner must treat the line as a failure." }
+    ],
+    explanation: "Two systems report errors: UVM's report server and the simulator. A verdict has to read both. The simulator's format depends on the tool."
+  },
+  {
+    question: "A run's log holds one UVM_ERROR line; after it the run hung, and the runner killed it at the time limit. Which signature should it get, and why?",
+    objective: 2,
+    answers: [
+      { text: "HUNG, because the kill is the last thing that happened to the run", correct: false, feedback: "The last event is rarely the cause. The error came first and is the better lead." },
+      { text: "NO SUMMARY, because the run was killed before UVM could print its counts", correct: false, feedback: "True of the log, but it says nothing about the cause, and it would mix this run with crashes." },
+      { text: "The signature of the UVM_ERROR, because the first failure is the best lead and groups the run with others that hit it", correct: true, feedback: "Right. The hang may well be a consequence. Runs that hit the same error and did not hang land in the same bucket." },
+      { text: "Two signatures, one for the error and one for the hang, so that both buckets count it", correct: false, feedback: "Counting one run twice makes the totals wrong, and the second bucket points at a consequence." }
+    ],
+    explanation: "The questions are ordered by how useful their answer is. An error line names a place and a message, so it is asked for before the kill, the missing summary and the rest."
+  },
+  {
+    question: "The UVM test calls set_timeout(1ms), and yet a run is still going after two hours, with no new log lines. How can that be, and what ends it?",
+    objective: 3,
+    answers: [
+      { text: "The timeout counts simulation time, which has stopped advancing; only a wall-clock limit outside the simulation ends the run", correct: true, feedback: "Right. A zero-time loop never reaches 1 ms of simulation time. The runner's limit is in real seconds, so it still works." },
+      { text: "set_timeout applies only to build_phase; run_phase needs an objection timeout of its own", correct: false, feedback: "set_timeout bounds the run phase (IEEE 1800.2-2020 Annex F.7.3.3). Simulation time is just not reaching it." },
+      { text: "1 ms is too short for UVM to notice; a longer timeout would end the run", correct: false, feedback: "Simulation time is stuck, so a longer timeout is even further away." },
+      { text: "The log is buffered; the run ended long ago and will be flushed when the runner exits", correct: false, feedback: "If the process had ended, the runner's wait would have returned. The process is still running." }
+    ],
+    explanation: "Keep both limits. The UVM timeout ends ordinary hangs early and with better evidence; the wall-clock limit also catches runs whose simulation time has stopped."
+  },
+  {
+    question: "The simulator is started by a wrapper script. After a regression with three hung runs, three simulator processes are still running the next morning. What was missing from the runner?",
+    objective: 3,
+    answers: [
+      { text: "A longer time limit, so that the simulators could finish and exit on their own", correct: false, feedback: "A hung simulation does not finish. A longer limit only delays the kill." },
+      { text: "Fewer parallel jobs, so that the machine had time to clean up after each run", correct: false, feedback: "The number of jobs does not decide who receives the kill signal." },
+      { text: "A second kill of the wrapper script, in case the first signal was lost", correct: false, feedback: "The wrapper did die. Its child, the simulator, never received the signal." },
+      { text: "Starting each run in its own process group, and killing the group instead of the wrapper alone", correct: true, feedback: "Right. A signal to one process does not reach the programs that it started. A signal to the group reaches all of them." }
+    ],
+    explanation: "start_new_session=True gives the run its own group, and os.killpg sends the signal to every process in it."
+  },
+  {
+    question: "You have 8 licences, 32 cores and 64 GB of memory; one run needs 1 core and 16 GB. How many jobs should you ask for?",
+    objective: 3,
+    answers: [
+      { text: "32, one for each core, because processor time decides how fast a simulation runs", correct: false, feedback: "32 runs would need 512 GB of memory and 32 licences." },
+      { text: "4, because memory runs out first", correct: true, feedback: "Right. 64 GB ÷ 16 GB = 4, which is fewer than the licences and the cores allow." },
+      { text: "8, one for each licence, because licences are always the limit", correct: false, feedback: "Licences are often the limit, but here eight runs need 128 GB, twice what the machine has." },
+      { text: "12, the sum of the licence limit and the memory limit", correct: false, feedback: "Limits do not add up. The smallest one decides." }
+    ],
+    explanation: "Jobs = the smallest of licences, cores ÷ cores per run, and memory ÷ memory per run. More jobs than that slow everything down, and can push good runs over the time limit."
+  },
+  {
+    question: "A regression ends with '4 x UVM_ERROR [MISMATCH] ...scb: sat_add result wrong: ...' from two different tests, and prints one rerun command. Which run does the command belong to, and why that one?",
+    objective: 4,
+    answers: [
+      { text: "The run whose first failure comes earliest in simulation time, because it is the cheapest to rerun", correct: true, feedback: "Right. All four share a signature, so one is enough to start with, and the earliest failure is the quickest to reach." },
+      { text: "The run with the most error lines, because it holds the most evidence about the bug", correct: false, feedback: "Later errors are mostly consequences of the first. A long list of them does not help." },
+      { text: "The run that ended last, because its log is the most recent", correct: false, feedback: "The order in which parallel runs end depends on the machine, not on the bug." },
+      { text: "The first run in the list; the other three need a command of their own", correct: false, feedback: "The list order says nothing about cost. The other runs' commands are in the header lines of their logs." }
+    ],
+    explanation: "A bucket is a strong hint that the runs share a cause. Debug one run per bucket, and pick the one that fails earliest."
+  },
+  {
+    question: "Two adjacent buckets read '1 x ... exp=0xff act=0x00 a=0xc1 b=0x3f' and '1 x ... exp=0xff act=0x00 a=0x80 b=0x80'. What does this say about the runner?",
+    objective: 4,
+    answers: [
+      { text: "It found two separate bugs, because the failing values are different", correct: false, feedback: "Same checker, same message, different data. That is what one bug looks like under two seeds." },
+      { text: "It compared the whole log instead of the first failure line", correct: false, feedback: "The text shown is a single line. The problem is what was left in it." },
+      { text: "Its signatures still hold run-specific values; replace them, and the two become one bucket", correct: true, feedback: "Right. The hex values must become a placeholder such as {H}. Otherwise nearly every run gets a bucket of its own." },
+      { text: "It should put runs in buckets by test name, which would keep the list short", correct: false, feedback: "One test can hit several bugs, and one bug can fail several tests. The test name does not name a cause." }
+    ],
+    explanation: "A signature keeps the severity, ID, reporter and message text, and removes times, values and indices."
+  },
+  {
+    question: "Someone renames nightly.txt, and the CI job now runs a home-made script on a list that contains no tests. The job is green. Which rule was broken?",
+    objective: 5,
+    answers: [
+      { text: "The time limit was missing, so the job could not tell that it had finished too early", correct: false, feedback: "A time limit bounds runs that take too long. Here there were no runs." },
+      { text: "The buckets were empty, and an empty bucket list should print a warning in the report", correct: false, feedback: "CI does not read the report. It needs a non-zero exit code." },
+      { text: "The base seed was not logged, so CI could not see that it had changed", correct: false, feedback: "Logging the seed matters for reruns, but no run was started here." },
+      { text: "A regression with no runs must return a non-zero exit code, because nothing was checked", correct: true, feedback: "Right. The runner on this page returns 2 when the list is empty, unreadable or cannot be started." }
+    ],
+    explanation: "Exit code 0 is a claim that the tests ran and passed. With no runs there is nothing to claim."
+  },
+  {
+    question: "A CI step is: python3 regress.py nightly.txt --sim '...' | tee report.txt. The report shows nine failures, and the step is green. Why?",
+    objective: 5,
+    answers: [
+      { text: "CI counts a regression as failed only when more than half of its runs fail", correct: false, feedback: "There is no such rule. CI looks at the exit code of the step." },
+      { text: "Without pipefail, the shell returns the exit code of the last command in the pipe, tee", correct: true, feedback: "Right. tee copied the text without trouble and returned 0. Use set -o pipefail, or write the report without a pipe." },
+      { text: "The runner returns 1 for a failure, and CI treats only codes of 2 and above as errors", correct: false, feedback: "Any non-zero exit code fails a step. The runner's 1 never reached CI." },
+      { text: "tee writes the report after the step has ended, so CI could not read the failures in time", correct: false, feedback: "CI does not read the report at all. It needs the exit code." }
+    ],
+    explanation: "Test the gate itself: plant a failure once, and see the CI job go red."
+  }
+]} />
+
+### Kata 1 (guided): close a hole in the gate
+
+`typo_test` in the fake simulator runs with a plusarg that names a component that does not exist. UVM ignores the setting and prints a warning with the ID `INVLCMDARGS`. If the setting was meant to switch a check on, the run tested less than its owner believes.
+
+1. Write a file `typo.txt` with the lines `typo_test  1` and `smoke_test  1`. Predict the verdicts, then run it.
+2. Add a question to `judge` that fails such a run. Where in the order does it belong?
+3. Run the list again.
+
+<details className="my-4 rounded-xl border border-border/70 p-3">
+<summary className="cursor-pointer font-semibold">Show the worked solution</summary>
+
+**Before the change** both runs pass, and the exit code is 0:
+
+```bash
+python3 regress.py typo.txt \
+  --sim "python3 fake_sim.py +UVM_TESTNAME={test} +seed={seed}"
+echo "exit code $?"
+```
+
+```text
+2 runs, 2 at a time, base seed 1, build unknown
+pass  typo_test  seed 1
+pass  smoke_test  seed 1
+
+2 passed, 0 failed, 0 buckets
+exit code 0
+```
+
+**The change.** The new question goes after the error lines and the counts, which are more serious, and before the questions about the scoreboards. It searches the text for the ID, so it does not depend on the rest of the message.
+
+```diff
+--- regress.py
++++ regress.py
+@@ -55,6 +55,8 @@
+         return "NO SUMMARY: the run stopped before the UVM report summary", NO_TIME
+     if any(int(n) for n in COUNT.findall(text)):
+         return "COUNTED ERRORS: the summary counts errors that no log line shows", NO_TIME
++    if "[INVLCMDARGS]" in text:
++        return "INVLCMDARGS: a UVM plusarg never took effect", NO_TIME
+     checks = [(int(good), int(bad)) for good, bad in CHECKS.findall(text)]  # one per scoreboard
+     if any(bad for _, bad in checks):
+         return "COUNTED MISMATCHES: a scoreboard counts mismatches that no error line shows", NO_TIME
+```
+
+**After the change:**
+
+```text
+2 runs, 2 at a time, base seed 1, build unknown
+FAIL  typo_test  seed 1
+pass  smoke_test  seed 1
+
+1 x INVLCMDARGS: a UVM plusarg never took effect
+    log:   logs/001_typo_test_1.log
+    rerun: python3 fake_sim.py +UVM_TESTNAME=typo_test +seed=1
+
+1 passed, 1 failed, 1 buckets
+exit code 1
+```
+
+A warning now fails a run, which is a decision about policy, not a law of UVM. It is a good one here, because this warning always means that the command line did not do what someone wrote.
+
+</details>
+
+### Kata 2 (independent): new or known?
+
+At triage, the first question is which failures are new. Give the runner an option `--known FILE`. Each line of the file holds a signature, a tab and a bug ID. Print the bug ID in front of a bucket that is in the file, and `NEW` in front of one that is not.
+
+1. Which exact text goes in the file for the adder's mismatch?
+2. Make the change. Three short edits are enough.
+3. A colleague says that known failures should not count, so a regression with only known buckets should return 0. What do you answer?
+
+<details className="my-4 rounded-xl border border-border/70 p-3">
+<summary className="cursor-pointer font-semibold">Show the worked solution</summary>
+
+1. The signature exactly as the runner prints it, placeholders included, without the count in front. The space before `BUG-17` is a tab:
+
+```text
+UVM_ERROR [MISMATCH] uvm_test_top.env.scb: sat_add result wrong: exp={H} act={H} a={H} b={H}	BUG-17
+```
+
+2. The change:
+
+```diff
+--- regress.py
++++ regress.py
+@@ -116,7 +116,11 @@
+     parser.add_argument("--time-limit", type=float, default=600, help="wall-clock seconds for one run")
+     parser.add_argument("--build", default="unknown", help="revision, compile options, simulator version")
+     parser.add_argument("--logs", default="logs", help="folder for the log files")
++    parser.add_argument("--known", help="file of 'signature <tab> bug ID' lines")
+     args = parser.parse_args()
++    known = {}
++    if args.known:
++        known = dict(line.split("\t") for line in Path(args.known).read_text().splitlines())
+ 
+     runs = []
+     try:
+@@ -147,7 +151,7 @@
+ 
+     for signature, failed in sorted(buckets.items(), key=lambda item: (-len(item[1]), item[0])):
+         _, first = min(failed, key=lambda item: item[0])  # fails earliest: cheapest to rerun
+-        print(f"\n{len(failed)} x {signature}")
++        print(f"\n{known.get(signature, 'NEW')}: {len(failed)} x {signature}")
+         print(f"    log:   {first['log']}")
+         print(f"    rerun: {shlex.join(first['command'])}")
+ 
+```
+
+With a list `two.txt` that holds `add_rand_test  4` and `assert_test  1`:
+
+```bash
+python3 regress.py two.txt --known known.txt \
+  --sim "python3 fake_sim.py +UVM_TESTNAME={test} +seed={seed}"
+echo "exit code $?"
+```
+
+```text
+5 runs, 2 at a time, base seed 1, build unknown
+FAIL  add_rand_test  seed 1
+FAIL  add_rand_test  seed 2
+pass  add_rand_test  seed 3
+FAIL  add_rand_test  seed 4
+FAIL  assert_test  seed 1
+
+BUG-17: 3 x UVM_ERROR [MISMATCH] uvm_test_top.env.scb: sat_add result wrong: exp={H} act={H} a={H} b={H}
+    log:   logs/004_add_rand_test_4.log
+    rerun: python3 fake_sim.py +UVM_TESTNAME=add_rand_test +seed=4
+
+NEW: 1 x %Error: add_if.sv:{N}: Assertion failed in tb_top.aif: valid is unknown
+    log:   logs/005_assert_test_1.log
+    rerun: python3 fake_sim.py +UVM_TESTNAME=assert_test +seed=1
+
+1 passed, 4 failed, 2 buckets
+exit code 1
+```
+
+3. No. A known bug is still a bug, and exit code 0 would claim that every run passed. Returning 0 would also hide a second bug that happens to share the signature. If a known failure must not block the team, **waive** that one signature openly: with a bug ID, an owner and an end date, a count in the report, and an alarm when the count jumps.
+
+</details>
+
+### Flashcards
+
+The deck for this lesson covers the parts of a runner, seeds, the eight questions and their order, hung runs and process groups, the limit on parallel jobs, buckets and reruns, the exit codes, and seed plans.
+
+## References & Next Topics
+
+**Primary sources**
+
+- IEEE 1800.2-2020: Annex G.2.1 (`+UVM_TESTNAME`), Annex F.7.3.3 (`set_timeout`), §6.5.1.2.6 (`get_severity_count`, the source of the summary's counts).
+- IEEE 1800-2023: §18.14.1 (random stability, and the implementation-dependent default seed), §18.13.3 (`srandom`), §20.10 (`$error` and the other severity tasks), §21.6 (`$value$plusargs`).
+- uvm-core 2020.3.1 (implementation): `src/base/uvm_report_server.svh` (the layout of a report line and of the report summary), `src/base/uvm_cmdline_report.svh` (the `INVLCMDARGS` warnings).
+- Verilator documentation, "Simulation Runtime Arguments": `+verilator+seed+<value>`, `+verilator+error+limit+<value>` and `+verilator+coverage+file+<filename>`; "verilator Arguments": `--autoflush`.
+- Python standard library documentation: `subprocess` (`Popen`, `start_new_session`), `os.killpg`, `concurrent.futures`.
+
+**Prerequisites:** [Systematic Debug](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/effective-debug) (signatures, buckets, exact reproduction), [Hang Triage](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/hang-lab), the [module overview](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/index) (verdict honesty) and [I-UVM-1D: Reporting, Run Control and Pass/Fail](/curriculum/T2_Intermediate/I-UVM-1D_Reporting_and_Run_Control/index).
+
+**Related**
+
+- [E-PERF-1: UVM Performance](/curriculum/T4_Expert/E-PERF-1_UVM_Performance/index#regression-throughput): compile once and run many, and the arithmetic of parallel jobs.
+- [I-SV-2B: Procedural Randomization, Seeds and Random Stability](/curriculum/T2_Intermediate/I-SV-2B_Advanced_Constrained_Randomization/randomization-methods): what a seed controls, and each simulator's seed option.
+- [I-SV-3B: The Coverage Closure Loop](/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/closure-workflow): merging the coverage of a regression.
+- [E-SOC-1: SoC-Level Verification Strategies](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index#regression-triage-and-sign-off-gates): regression tiers and sign-off gates for a whole chip.
+- [Project milestone M8](/projects): the capstone that asks for a regression over several seeds with one command.
+
+<NextLesson />

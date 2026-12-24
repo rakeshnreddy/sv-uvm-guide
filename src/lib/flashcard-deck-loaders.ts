@@ -78,6 +78,8 @@ const DECK_LOADERS: Readonly<Record<string, () => Promise<DeckModule>>> = Object
   'A-UVM-9_Reset_and_Error_Injection': () => import('../../content/flashcards/A-UVM-9_Reset_and_Error_Injection.json'),
   'E-DBG-1_Effective_Debug': () => import('../../content/flashcards/E-DBG-1_Effective_Debug.json'),
   'E-DBG-1_Hang_Lab': () => import('../../content/flashcards/E-DBG-1_Hang_Lab.json'),
+  'E-DBG-1_Build_Regression': () => import('../../content/flashcards/E-DBG-1_Build_Regression.json'),
+  'E-SOC-1_Clock_Reset_Crossing': () => import('../../content/flashcards/E-SOC-1_Clock_Reset_Crossing.json'),
   'E-SOC-1_PSS_Bridge': () => import('../../content/flashcards/E-SOC-1_PSS_Bridge.json'),
   'I-SV-8_Power_Intent_and_UPF': () => import('../../content/flashcards/I-SV-8_Power_Intent_and_UPF.json'),
   'I-UVM-1D_Reporting_and_Run_Control': () => import('../../content/flashcards/I-UVM-1D_Reporting_and_Run_Control.json'),

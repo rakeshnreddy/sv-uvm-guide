@@ -97,7 +97,8 @@ function describeItems(area: BackupArea, items: number, entries: number): string
     case "notebook":
       return plural(entries, "entry", "entries");
     case "assessments":
-      return plural(items, "result", "results");
+      // Results and missed questions together, so neither word alone fits.
+      return plural(items, "item", "items");
     case "exercises":
       return plural(items, "exercise", "exercises");
     case "interview":

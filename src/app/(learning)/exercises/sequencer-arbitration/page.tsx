@@ -1,6 +1,7 @@
 import React from 'react';
 import { PracticeInfoPage } from '@/components/practice/PracticeInfoPage';
 import LearnInLesson from '@/components/practice/LearnInLesson';
+import { pageMetadata } from '@/lib/page-metadata';
 import { requirePracticePage } from '@/lib/practice-links';
 import SequencerArbitrationSandbox from '@/components/exercises/SequencerArbitrationSandbox';
 
@@ -8,11 +9,12 @@ import SequencerArbitrationSandbox from '@/components/exercises/SequencerArbitra
 const HREF = '/exercises/sequencer-arbitration';
 const practice = requirePracticePage(HREF);
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: practice.title,
   description:
     'Predict UVM sequencer grants: the five arbitration modes, priorities, lock() and grab(), checked against a model of uvm-core 2020.3.1.',
-};
+  path: HREF,
+});
 
 const SequencerArbitrationPage: React.FC = () => {
   return (

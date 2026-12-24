@@ -44,9 +44,20 @@ The steps are tool-neutral; switches differ between simulators.
 2. Compile `testbench.sv` (or `solution.sv`) and elaborate `tb_top` as the top module. Add `+define+MUT_DROP`, `+define+MUT_SUB` or `+define+MUT_EXTRA` to build a buggy DUT.
 3. Run with `+UVM_TESTNAME=alu_test` (the default) or `+UVM_TESTNAME=alu_zero_test`.
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  testbench.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+On Verilator: The starter ends with no errors because it checks nothing yet: there is no SCB_SUMMARY line. That is the state you fix. For MUT_SUB, add +verilator+seed+3 to the run command: with the default seed, Verilator 5.052 draws no SUB request, so that mutant passes.
+
 ## Success criteria
 
-The expected lines below are a hand trace of `solution.sv` (no simulator run is behind them). Times follow from a 10 ns clock with rising edges at 5, 15, 25 ns and reset released for the edge at 25 ns; operand values depend on the seed.
+The expected lines below were first traced by hand from `solution.sv`. Runs of the clean test and the four mutants on Verilator 5.052 then printed the same IDs, times and summary lines. Times follow from a 10 ns clock with rising edges at 5, 15, 25 ns and reset released for the edge at 25 ns; operand values depend on the seed.
 
 **Clean run** (`alu_test`, correct DUT):
 

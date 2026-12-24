@@ -44,7 +44,7 @@ Only R3 differs from F2E's `adder_reg`. The parameter `BUG` plants a known bug f
 
 ## Step 1: Run the starter
 
-Compile `work/sat_adder_reg.sv` with `work/tb_top.sv` (commands under [Running the lab](#running-the-lab)) and run with no plusargs. Worked out from the code, not captured from a run, the starter prints:
+Compile `work/sat_adder_reg.sv` with `work/tb_top.sv` (commands under [Running the lab](#running-the-lab)) and run with no plusargs. Captured from Verilator 5.052, without its `$finish` lines, the starter prints:
 
 ```text
 0 ns TEST smoke
@@ -68,7 +68,7 @@ No. Nothing ran: there is no clock, the tasks are empty, and the whole run takes
 2. Fill in `reset_dut`: drive `rst_n`, `in_valid`, `a` and `b` low with `<=`, wait `repeat (cycles) @(posedge clk);`, then release with `rst_n <= 1'b1;`.
 
 <details>
-<summary>Why release reset with <= ?</summary>
+<summary>Why release reset with &lt;= ?</summary>
 
 The DUT's `always_ff` reads `rst_n` on the same edge that resumes `reset_dut`. A blocking `rst_n = 1'b1;` changes the variable at once, so the DUT leaves reset on that edge or on the next one, depending on which process the simulator runs first (§4.7). A nonblocking assignment schedules its update as an NBA event (§4.9.4), after the processes woken by the edge have read the old value, so the DUT always sees the release on the next edge.
 
@@ -125,7 +125,7 @@ Without `$finish` this bench would never end: the free-running clock is activity
 
 ## Expected log
 
-Run with no plusargs. Worked out from the code with a cycle model, not captured from a simulator run:
+Run with no plusargs. Captured from Verilator 5.052 with the reference solution, without its `$finish` lines:
 
 ```text
 15 ns TEST smoke
@@ -208,7 +208,7 @@ verilator --binary --timing -Wno-fatal --top-module tb_top work/sat_adder_reg.sv
 
 Leave out `+TEST=...` to run every test, and add `+DUMP` to write `tb_top.vcd` for a waveform viewer. For the reference solution, replace `work/tb_top.sv` with `solution/tb_top.sv`.
 
-Notes on the open-source route. This lab was not run on any simulator.
+Notes on the open-source route. On Verilator 5.052, the starter was run with no test plusarg. The reference solution was run on the correct DUT (all tests, then `corners` alone), on `BUG=1` and the stuck bit 7 (all tests), and on `BUG=2` (`smoke`). Each run printed the summary line shown above. The other cells of the step 7 table come from the cycle model, and the commercial invocations were not run. When you plant a bug, add `+verilator+error+limit+1000` to the run command: without it Verilator stops at the first `$error`, before the summary line.
 
 - **Verilator** needs version 5 with timing support (`--timing`) for the `#` delays, the clock-edge waits inside tasks, `fork ... join_any` and `disable fork`. `--binary` builds an executable in `obj_dir/`. Verilator stops on warnings unless you pass `-Wno-fatal`. It is a 2-state simulator: x becomes a known value, so the `$isunknown` and `!==`-on-x checks can never fire there, and the starter's `return 'x;` returns a known value. Use a 4-state simulator to see X failures.
 - **Icarus Verilog** is not listed, because its support for every construct this bench uses was not confirmed: an unpacked struct (`exp_t`), a queue of that struct, the assignment pattern `exp_t'{a: ..., b: ..., sum: ...}` and a `realtime` parameter with a time literal (`10us`). Check your version before you try `iverilog -g2012`.

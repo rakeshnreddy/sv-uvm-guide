@@ -14,6 +14,8 @@ export interface ResolvedProject extends ProjectBrief {
   anchor: string;
   lessonLinks: LessonLink[];
   labItems: PracticeItem[];
+  /** The lab of the optional starter pack, when the brief names one. */
+  packItem?: PracticeItem;
 }
 
 function milestoneAnchor(id: MilestoneId): string {
@@ -30,11 +32,13 @@ export function resolveProjects(): ResolvedProject[] {
       if (!lesson) throw new Error(`projects: ${milestone.id} names lesson ${ref}, which does not exist`);
       return lesson;
     });
-    const labItems = brief.labs.map((id) => {
+    const labItem = (id: string) => {
       const lab = getLabById(id);
       if (!lab || lab.status === 'archived') throw new Error(`projects: ${milestone.id} names lab ${id}, which is not listed`);
       return toLabPracticeItem(lab);
-    });
-    return { ...brief, name: milestone.name, anchor: milestoneAnchor(milestone.id), lessonLinks, labItems };
+    };
+    const labItems = brief.labs.map(labItem);
+    const packItem = brief.starterPack ? labItem(brief.starterPack.labId) : undefined;
+    return { ...brief, name: milestone.name, anchor: milestoneAnchor(milestone.id), lessonLinks, labItems, packItem };
   });
 }

@@ -41,6 +41,8 @@ import B_APB_1_APB_Protocol_and_Verification from '../../content/flashcards/B-AP
 import A_UVM_9_Reset_and_Error_Injection from '../../content/flashcards/A-UVM-9_Reset_and_Error_Injection.json';
 import E_DBG_1_Effective_Debug from '../../content/flashcards/E-DBG-1_Effective_Debug.json';
 import E_DBG_1_Hang_Lab from '../../content/flashcards/E-DBG-1_Hang_Lab.json';
+import E_DBG_1_Build_Regression from '../../content/flashcards/E-DBG-1_Build_Regression.json';
+import E_SOC_1_Clock_Reset_Crossing from '../../content/flashcards/E-SOC-1_Clock_Reset_Crossing.json';
 import E_SOC_1_PSS_Bridge from '../../content/flashcards/E-SOC-1_PSS_Bridge.json';
 import I_SV_8_Power_Intent_and_UPF from '../../content/flashcards/I-SV-8_Power_Intent_and_UPF.json';
 import I_UVM_1D_Reporting_and_Run_Control from '../../content/flashcards/I-UVM-1D_Reporting_and_Run_Control.json';
@@ -163,6 +165,8 @@ export const flashcardDecks: Record<string, RawFlashcard[]> = {
   'A-UVM-9_Reset_and_Error_Injection': A_UVM_9_Reset_and_Error_Injection,
   'E-DBG-1_Effective_Debug': E_DBG_1_Effective_Debug,
   'E-DBG-1_Hang_Lab': E_DBG_1_Hang_Lab,
+  'E-DBG-1_Build_Regression': E_DBG_1_Build_Regression,
+  'E-SOC-1_Clock_Reset_Crossing': E_SOC_1_Clock_Reset_Crossing,
   'E-SOC-1_PSS_Bridge': E_SOC_1_PSS_Bridge,
   'I-SV-8_Power_Intent_and_UPF': I_SV_8_Power_Intent_and_UPF,
   'I-UVM-1D_Reporting_and_Run_Control': I_UVM_1D_Reporting_and_Run_Control,

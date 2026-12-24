@@ -2,6 +2,7 @@ import React from 'react';
 import UvmAgentBuilderExercise from '@/components/exercises/UvmAgentBuilderExercise';
 import { PracticeInfoPage } from '@/components/practice/PracticeInfoPage';
 import LearnInLesson from '@/components/practice/LearnInLesson';
+import { pageMetadata } from '@/lib/page-metadata';
 import { requirePracticePage } from '@/lib/practice-links';
 
 // The back link and lesson list come from the practice map (src/lib/practice-links.ts).
@@ -50,8 +51,9 @@ const UvmAgentBuilderPage: React.FC = () => {
 export default UvmAgentBuilderPage;
 
 export async function generateMetadata() {
-  return {
+  return pageMetadata({
     title: practice.title,
     description: "Interactive exercise: choose an active or passive UVM agent and build it from its components, sequencer, driver and monitor, with feedback on the get_is_active() rule.",
-  };
+    path: HREF,
+  });
 }

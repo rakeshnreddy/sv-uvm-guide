@@ -17,7 +17,7 @@ UVM_ERROR @ 130 ns: uvm_test_top.env.scb [SCB/NO_TRAFFIC] no response was compar
 UVM_INFO @ 130 ns: uvm_test_top.env.scb [SCB_SUMMARY] SCB_SUMMARY matches=0 mismatches=0 pending=0
 ```
 
-(A hand trace, not a simulator log; data values depend on the seed.)
+(A hand trace; a run on Verilator 5.052 printed the same errors at the same times. Data values depend on the seed.)
 
 ## Your task
 
@@ -37,9 +37,20 @@ The steps are tool-neutral; switches differ between simulators.
 2. Compile only `src/dv/testbench.sv`, with `src/dv` on the include path; it includes the other files. To run the reference answer, put `solution/` on the include path **before** `src/dv`, so `solution/scoreboard.sv` replaces the starter.
 3. Elaborate `tb_top` and run. Add `+CORRUPT=4` to plant the bug.
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI -Isrc/dv \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  src/dv/testbench.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+On Verilator: Add +CORRUPT=4 to the run command for step 5.
+
 ## Success criteria
 
-Hand-traced expected lines (not a simulator log):
+Expected lines, traced by hand. Both runs on Verilator 5.052 printed the same lines, with data values that depend on the seed:
 
 ```text
 # clean run

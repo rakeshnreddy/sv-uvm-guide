@@ -3,12 +3,13 @@ import type { Metadata } from 'next';
 import LearnInLesson from '@/components/practice/LearnInLesson';
 import ForkJoinVisualizer from '@/components/visuals/ForkJoinVisualizer';
 import { PracticeInfoPage } from '@/components/practice/PracticeInfoPage';
+import { pageMetadata } from '@/lib/page-metadata';
 import { requirePracticePage } from '@/lib/practice-links';
 
 const HREF = '/practice/visualizations/concurrency';
 const practice = requirePracticePage(HREF);
 
-export const metadata: Metadata = { title: practice.title, description: practice.description };
+export const metadata: Metadata = pageMetadata({ title: practice.title, description: practice.description, path: HREF });
 
 // Process-model visual: fork-join variants, disable fork, wait fork, fork-in-loop capture and event races.
 // ConcurrencyVisualizer is no longer routed: it modelled process priorities, which SystemVerilog does not have.

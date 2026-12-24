@@ -27,15 +27,17 @@ import {
 } from '@/components/practice/simulator-setup';
 import { CodeBlock } from '@/components/ui/CodeBlock';
 import { Prose } from '@/components/ui/Prose';
+import { pageMetadata } from '@/lib/page-metadata';
 import { requirePracticePage } from '@/lib/practice-links';
 
 const HREF = '/practice/setup';
 const practice = requirePracticePage(HREF);
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: practice.title,
   description: practice.description,
-};
+  path: HREF,
+});
 
 const linkClass =
   'rounded-sm font-medium text-primary underline underline-offset-2 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background';

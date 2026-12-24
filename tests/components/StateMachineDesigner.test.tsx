@@ -45,4 +45,21 @@ describe("StateMachineDesigner", () => {
       expect(screen.getByLabelText(label)).toHaveClass("border-input", "bg-background");
     }
   });
+
+  it("keeps the remove button outside the state control, and removes only that state", () => {
+    render(<StateMachineDesigner />);
+    for (const control of screen.getAllByRole("button")) {
+      expect(control.querySelector('button, a[href], input, select, [tabindex], [role="button"]')).toBeNull();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Remove STATE_A" }));
+    expect(screen.queryByLabelText(/^State STATE_A encoded as/)).not.toBeInTheDocument();
+    expect(stateBox("IDLE")).toBeInTheDocument();
+    // Removing a state does not also start a transition.
+    expect(screen.queryByText(/select the target state/)).not.toBeInTheDocument();
+  });
+
+  it("describes what the keys do on a state", () => {
+    render(<StateMachineDesigner />);
+    expect(stateBox("IDLE")).toHaveAccessibleDescription(/^Press Enter or Space to start a transition from this state/);
+  });
 });

@@ -15,6 +15,17 @@ This lab belongs to [E-PERF-1: UVM Performance](/curriculum/T4_Expert/E-PERF-1_U
 | `perf_lab_tb.sv` | **Starter.** The whole bench in one file: interface `stream_if`, DUT `pkt_src`, package `perf_lab_pkg` (item, monitor, scoreboard, coverage subscriber, env, test) and `tb_top`. You edit this file. |
 | `solution/perf_lab_tb.sv` | **Solution.** The same bench with the five costs removed, each marked `FIX 1` to `FIX 5`. Open it only in Step 5. |
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  lab1_bottleneck/perf_lab_tb.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+get_coverage() returned 0 on Verilator 5.052, so cov reads 0.0 where the guide says 100.0. The other counters match the guide. The guide’s CPU times and profile steps were not measured here.
+
 ## The bench
 
 - **DUT** `pkt_src` sends 1000 packets, one every 4 clocks (10 ns clock), with `id` counting up from 0 and `data = 8'(id * 7 + 3)`, then goes idle.

@@ -1,0 +1,57 @@
+0 TEST all: 102 cycles of stimulus
+[275000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 26: full=1 empty=0, expected full=0 empty=0 (2 held)
+-Info: solution/fifo_tb_pkg.sv:222: Verilog $stop, ignored due to +verilator+error+limit
+[285000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 27: full=1 empty=0, expected full=0 empty=0 (3 held)
+[315000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 30: full=1 empty=0, expected full=0 empty=0 (3 held)
+[325000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 31: rd_data=0x20, expected 0x1d
+[335000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 32: rd_data=0x1a, expected 0x1e
+[345000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 33: rd_data=0x1b, expected 0x20
+[345000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 33: full=0 empty=0, expected full=0 empty=1 (0 held)
+[385000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 37: rd_data=0x20, expected 0x21
+[395000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 38: rd_data=0x21, expected 0x22
+[405000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 39: rd_data=0x22, expected 0x23
+[405000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 39: full=1 empty=0, expected full=0 empty=0 (1 held)
+[415000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 40: rd_data=0x23, expected 0x24
+[415000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 40: full=0 empty=0, expected full=0 empty=1 (0 held)
+[425000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 41: full=1 empty=0, expected full=0 empty=0 (1 held)
+[435000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 42: full=1 empty=0, expected full=0 empty=0 (2 held)
+[445000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 43: rd_data=0x24, expected 0x25
+[465000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 45: full=1 empty=0, expected full=0 empty=0 (2 held)
+[475000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 46: full=1 empty=0, expected full=0 empty=0 (3 held)
+[485000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 47: rd_data=0x25, expected 0x26
+[525000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 51: rd_data=0x2a, expected 0x28
+[545000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 53: rd_data=0x2c, expected 0x29
+[555000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 54: rd_data=0x2e, expected 0x2a
+[555000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 54: full=1 empty=0, expected full=0 empty=0 (3 held)
+[565000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 55: rd_data=0x30, expected 0x2c
+[585000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 57: rd_data=0x32, expected 0x2e
+[595000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 58: rd_data=0x2c, expected 0x30
+[595000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 58: full=1 empty=0, expected full=0 empty=0 (3 held)
+[605000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 59: rd_data=0x2e, expected 0x31
+[625000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 61: rd_data=0x30, expected 0x32
+[665000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 65: rd_data=0x32, expected 0x34
+[685000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 67: rd_data=0x34, expected 0x35
+[695000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 68: full=1 empty=0, expected full=0 empty=0 (3 held)
+[715000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 70: full=1 empty=0, expected full=0 empty=0 (3 held)
+[735000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 72: rd_data=0x3e, expected 0x3d
+[775000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 76: rd_data=0x40, expected 0x3e
+[785000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 77: rd_data=0x41, expected 0x3f
+[835000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 82: rd_data=0x43, expected 0x40
+[855000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 84: rd_data=0x44, expected 0x41
+[865000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 85: rd_data=0x46, expected 0x43
+[905000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 89: rd_data=0x48, expected 0x44
+[925000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 91: rd_data=0x49, expected 0x46
+[935000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 92: rd_data=0x4b, expected 0x48
+[985000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 97: rd_data=0x4d, expected 0x49
+[995000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 98: rd_data=0x4e, expected 0x4b
+[995000] %Error: fifo_tb_pkg.sv:222: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 98: full=1 empty=0, expected full=0 empty=0 (3 held)
+[1005000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 99: rd_data=0x50, expected 0x4d
+[1015000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 100: rd_data=0x4b, expected 0x4e
+[1025000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 101: rd_data=0x4d, expected 0x50
+[1035000] %Error: fifo_tb_pkg.sv:214: Assertion failed in fifo_tb_pkg.fifo_sb.write: CHK cycle 102: rd_data=0x4e, expected 0x51
+CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13
+PASS=106 FAIL=49
+- work/tb_2.sv:50: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 1us; walltime 0.001 s; speed 2.027 ms/s
+- Verilator: cpu 0.001 s on 1 threads; allocated 2 MB

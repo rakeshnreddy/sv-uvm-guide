@@ -1,0 +1,134 @@
+{
+  "id": "ral-build-1",
+  "version": "1",
+  "title": "Build a Register Model",
+  "description": "Milestone M7: write the register classes, the bus adapter and the explicit predictor for a four-register APB block, run the built-in reset sequence and your own write-1-to-clear test, and prove that three mutants all fail.",
+  "outcome": "Build a register model, adapter and explicit predictor that catch three planted bugs.",
+  "owningModule": "A-UVM-4B",
+  "routeSlug": "ral-build-1",
+  "status": "available",
+  "labPrerequisites": [],
+  "modulePrerequisites": [
+    "A-UVM-4A"
+  ],
+  "steps": [
+    {
+      "id": "run-starter",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 1: Run the starter",
+      "instructions": "Read the register table in the README and the complete files in work/. Build the starter and run it. It stops at 0 ns with NO_MODEL errors, one for each register that m7_reg_block does not have yet.",
+      "starterCode": ""
+    },
+    {
+      "id": "register-model",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 2: The register classes and the block",
+      "instructions": "In work/reg_model_pkg.sv, create and configure every field of CTRL, STATUS, INT_STATUS and EVT_COUNT with the access policy, reset value and volatile setting from the README's table, then build the block: four registers, default_map, lock_model(). Decide which fields are volatile, and why, before you open the README's answer. Rerun: the run now stops with UVM_FATAL [NO_SEQUENCER].",
+      "starterCode": ""
+    },
+    {
+      "id": "adapter",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 3: The adapter, and the reset sequence",
+      "instructions": "In work/reg_env_pkg.sv, write apb_reg_adapter (reg2bus, bus2reg with PSLVERR as UVM_NOT_OK, and the two settings that match apb_driver), create it in m7_env, and give default_map the sequencer and the adapter with auto prediction off. Rerun: uvm_reg_hw_reset_seq verifies three registers with no register error, and six NOT_EXERCISED errors remain. Explain why it skips EVT_COUNT, and why it passes without a predictor.",
+      "starterCode": ""
+    },
+    {
+      "id": "predictor",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 4: See a stale mirror, then connect the predictor",
+      "instructions": "Write ctrl_seq (write CTRL with 'hA3, mirror with UVM_CHECK, then set() and update()), and run it before you add the predictor: CTRL reads 'hA3 and the mirror still holds 'h50. Then create the predictor with the factory, set its map and adapter, and connect agt.ap to its bus_in. The CTRL errors go away. Explain desired value and mirrored value with the VALUES lines of your own log.",
+      "starterCode": ""
+    },
+    {
+      "id": "w1c-test",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 5: The W1C test",
+      "instructions": "Write w1c_seq: raise both events, read INT_STATUS and expect 'h3, write 0 and check that nothing changed, write 1 and check that only EVT0 cleared, then compare EVT_COUNT and STATUS with the values the specification gives. m7_test must end with TEST PASSED, UVM_ERROR : 0 and UVM_FATAL : 0.",
+      "starterCode": ""
+    },
+    {
+      "id": "mutants",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 6: Prove that the bench can fail",
+      "instructions": "Predict, then run: +MUT=1 (wrong CTRL reset value), +MUT=2 (INT_STATUS is read-write) and +UVM_TESTNAME=m7_no_predict_test (the predictor predicts nothing). Each run must end with TEST FAILED and at least one RegModel error. Then plant the README's fourth bug in the DUT yourself, see it fail, and undo it.",
+      "starterCode": ""
+    },
+    {
+      "id": "decode-error",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 7: An address the DUT does not decode",
+      "instructions": "Add HOLE to the model at 'h10 and see uvm_reg_hw_reset_seq fail on it. Exclude HOLE from the built-in sequences with the NO_REG_TESTS resource, so that m7_test is clean again, then run +UVM_TESTNAME=m7_decode_test: both accesses to HOLE must return UVM_NOT_OK.",
+      "starterCode": ""
+    }
+  ],
+  "assets": [
+    {
+      "path": "README.md",
+      "role": "guide",
+      "language": "markdown",
+      "editable": false
+    },
+    {
+      "path": "solution/reg_model_pkg.sv",
+      "role": "solution",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "solution/reg_env_pkg.sv",
+      "role": "solution",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "work/reg_model_pkg.sv",
+      "role": "starter",
+      "language": "systemverilog",
+      "editable": true
+    },
+    {
+      "path": "work/reg_env_pkg.sv",
+      "role": "starter",
+      "language": "systemverilog",
+      "editable": true
+    },
+    {
+      "path": "work/apb_reg_block.sv",
+      "role": "starter",
+      "language": "systemverilog",
+      "editable": true
+    },
+    {
+      "path": "work/apb_agent.sv",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "work/m7_support.svh",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "work/m7_tests.svh",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    },
+    {
+      "path": "work/tb_top.sv",
+      "role": "reference",
+      "language": "systemverilog",
+      "editable": false
+    }
+  ]
+}

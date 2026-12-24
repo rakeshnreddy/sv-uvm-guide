@@ -22,8 +22,9 @@ import { readLessonBody, readManifestTiers } from '@/lib/curriculum-scan';
 import { getAllLabs } from '@/lib/lab-registry';
 import { buildCurriculumTotals } from '@/lib/learner-stats';
 import { resolveRoutes, summarizeRoutes } from '@/lib/learning-paths';
+import { pageMetadata } from '@/lib/page-metadata';
 import { getPracticeLabItems, getPracticePages } from '@/lib/practice-links';
-import { TIER_LINKS } from '@/lib/site-links';
+import { SITE_TITLE_DEFAULT, TIER_LINKS } from '@/lib/site-links';
 
 /**
  * Every count on the page, from the data the rest of the site uses. Read at
@@ -80,7 +81,11 @@ function lessonBody(href: string): string | null {
 }
 
 export function generateMetadata(): Metadata {
-  return { description: landingDescription(landingData().facts) };
+  return pageMetadata({
+    title: { absolute: SITE_TITLE_DEFAULT },
+    description: landingDescription(landingData().facts),
+    path: '/',
+  });
 }
 
 export default function HomePage() {

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "e-dbg-1-regress-1",
+    "question": "What are the seven parts of a regression runner?",
+    "answer": "A test list, a rule for seeds, parallel jobs, a time limit, a judge that reads each log, buckets with a rerun command, and an exit code. No standard defines them; every team's runner has some form of each."
+  },
+  {
+    "id": "e-dbg-1-regress-2",
+    "question": "Who must choose the seed of a regression run, and why?",
+    "answer": "The runner. IEEE 1800-2023 leaves the default seed to the implementation (§18.14.1), so the runner picks the seed, passes it with the simulator's own option and logs it. A testbench that seeds itself from the clock cannot be replayed."
+  },
+  {
+    "id": "e-dbg-1-regress-3",
+    "question": "What does +verilator+seed+0 do?",
+    "answer": "It asks Verilator for a new random seed in each run, so two runs differ. Use 1 or more for a run you want to repeat."
+  },
+  {
+    "id": "e-dbg-1-regress-4",
+    "question": "What must a log show before a run counts as a pass?",
+    "answer": "That the run finished (a report summary), that every scoreboard that reported checked something (a match count above 0), and that no error was found: none from UVM, none from the simulator, and no mismatch in a scoreboard's own count. No UVM_ERROR line alone proves nothing."
+  },
+  {
+    "id": "e-dbg-1-regress-5",
+    "question": "Name four bad runs whose logs contain no UVM_ERROR line.",
+    "answer": "A run that died before printing (empty log), a run that crashed (no summary), a run that hung, and a run whose scoreboard compared nothing. A failed $error assertion is a fifth: only the simulator reports it."
+  },
+  {
+    "id": "e-dbg-1-regress-6",
+    "question": "In what order does the runner's judge ask its questions?",
+    "answer": "Error line, killed at the limit, empty log, missing summary, errors counted in the summary, mismatches counted by a scoreboard, zero compares, non-zero exit code. The most useful answer comes first; a run that gets past all eight passes."
+  },
+  {
+    "id": "e-dbg-1-regress-7",
+    "question": "A log holds a UVM_ERROR line, and after it the run hung. Which bucket does the run join?",
+    "answer": "The bucket of the UVM_ERROR. The first failure is the best lead, and the hang may be a consequence of it."
+  },
+  {
+    "id": "e-dbg-1-regress-8",
+    "question": "Why does a runner need a wall-clock limit when the test already calls set_timeout?",
+    "answer": "set_timeout counts simulation time (IEEE 1800.2-2020 F.7.3.3). A zero-time loop stops simulation time, so only a limit outside the simulation can end the run."
+  },
+  {
+    "id": "e-dbg-1-regress-9",
+    "question": "Why does the runner kill the process group and not just the process it started?",
+    "answer": "The command may be a wrapper script. Killing only the script can leave the simulator running, still holding a licence and a core. A signal to the group reaches every process in it."
+  },
+  {
+    "id": "e-dbg-1-regress-10",
+    "question": "How many parallel jobs should a regression use?",
+    "answer": "The smallest of: licences, cores divided by cores per run, and memory divided by memory per run. More jobs slow everything down and can push good runs over the time limit."
+  },
+  {
+    "id": "e-dbg-1-regress-11",
+    "question": "Which run of a bucket should you rerun first?",
+    "answer": "The one whose first failure comes earliest in simulation time, because it is the cheapest to reach. Use the exact command line that the runner used, on the same build."
+  },
+  {
+    "id": "e-dbg-1-regress-12",
+    "question": "What do exit codes 0, 1 and 2 of this lesson's runner mean?",
+    "answer": "0: at least one run was started and every run passed. 1: at least one run failed. 2: the regression did not start, for example because the test list was empty or the simulator was not found."
+  },
+  {
+    "id": "e-dbg-1-regress-13",
+    "question": "The report is red, but the CI step 'regress.py ... | tee report.txt' is green. Why?",
+    "answer": "Without pipefail the shell returns the exit code of the last command in the pipe, tee, which is 0. Use 'set -o pipefail', or write the report without a pipe."
+  },
+  {
+    "id": "e-dbg-1-regress-14",
+    "question": "Fixed or new seeds: which for the smoke regression, and which for the nightly one?",
+    "answer": "Fixed for smoke, so that a failure points at the change. New but logged for nightly, so that each night explores new stimulus."
+  },
+  {
+    "id": "e-dbg-1-regress-15",
+    "question": "Why is 'retry a failed run and pass if it passes' a bad rule?",
+    "answer": "With the same build, seed and command line, a run that fails and then passes is nondeterministic, which is a bug of its own, or something outside it failed. The retry hides both and turns a red run green."
+  }
+]

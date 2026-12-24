@@ -1,4 +1,4 @@
-import type { InterviewBank } from '@/app/(learning)/interview-prep/interview-banks';
+import { groupQuestionsByLevel, type InterviewBank } from '@/app/(learning)/interview-prep/interview-banks';
 import type { LabManifest } from '@/lib/lab-manifest';
 import type { PracticeItem } from '@/lib/practice-links';
 
@@ -146,14 +146,20 @@ export function labPreview(labItems: readonly PracticeItem[], labs: readonly Lab
   return null;
 }
 
+/** The longest prompt that the preview's three lines hold in the narrowest card. */
+export const PREVIEW_PROMPT_CHARS = 64;
+
 /**
- * The shortest question at the lowest level any bank holds (the banks list
- * their levels junior first), so the preview shows one whole question.
+ * A question whose whole prompt fits the preview, so the text never stops in
+ * the middle of a sentence: the shortest one at the lowest level that has any.
+ * If none fits, the shortest of all.
  */
 export function questionPreview(banks: readonly InterviewBank[]): QuestionPreview | null {
-  const lowest = banks.flatMap((bank) => bank.levels.filter((group) => group.questions.length > 0).slice(0, 1))[0]?.level;
-  const candidates = banks.flatMap((bank) => bank.levels.filter((group) => group.level === lowest).flatMap((group) => group.questions.map((question) => ({ group, question }))));
-  const pick = [...candidates].sort((a, b) => a.question.prompt.length - b.question.prompt.length)[0];
+  const byLength = banks
+    .flatMap((bank) => bank.levels.flatMap((group) => group.questions.map((question) => ({ level: group.level, group, question }))))
+    .sort((a, b) => a.question.prompt.length - b.question.prompt.length);
+  const fitting = byLength.filter(({ question }) => question.prompt.length <= PREVIEW_PROMPT_CHARS);
+  const pick = groupQuestionsByLevel(fitting)[0]?.questions[0] ?? byLength[0];
   if (!pick) return null;
   const { group, question } = pick;
   return { levelLabel: group.label, categoryLabel: question.categoryLabel, prompt: question.prompt, code: question.lessons[0]?.code ?? null };

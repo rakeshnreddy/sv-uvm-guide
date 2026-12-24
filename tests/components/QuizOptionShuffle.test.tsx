@@ -187,6 +187,6 @@ describe('lesson quiz wording', () => {
     }
     expect(quizzes).toBeGreaterThan(80);
     expect(found).toEqual([]);
-    // Reads every lesson file: slow when the machine is busy.
+    // Every lesson file is read; on a loaded machine that passes the 5 s default.
   }, 60_000);
 });

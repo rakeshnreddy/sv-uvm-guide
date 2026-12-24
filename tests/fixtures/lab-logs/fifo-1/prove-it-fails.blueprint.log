@@ -1,0 +1,10 @@
+0 TEST all: 102 cycles of stimulus
+CORNERS writes=0 reads=0 full=0 wr_full=0 rd_empty=0 rw_empty=0 rw_mid=0 rw_full=0
+[1070000] %Error: bp.sv:261: Assertion failed in fifo_tb_pkg.fifo_sb.report: CORNER a full/empty corner case was never exercised
+-Info: solution/bp.sv:261: Verilog $stop, ignored due to +verilator+error+limit
+[1070000] %Error: bp.sv:265: Assertion failed in fifo_tb_pkg.fifo_sb.report: CHK no data was read back, so no data was checked
+PASS=105 FAIL=2
+- work/tb_top.sv:50: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 1us; walltime 0.000 s; speed 2.772 ms/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 2 MB

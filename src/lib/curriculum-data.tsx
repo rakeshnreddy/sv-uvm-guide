@@ -1438,6 +1438,11 @@ export const curriculumData: Module[] = [
             "title": "Hang Triage: Objections, Timeouts and Heartbeats",
             "slug": "hang-lab",
             "description": "Diagnose a hung UVM run from its evidence, classify it as an objection never dropped, a blocked get or a deadlocked handshake, fix it in the component that owns it, and catch the next one early with a timeout and a heartbeat."
+          },
+          {
+            "title": "Build a Regression: Tests, Seeds, Verdicts and an Exit Code",
+            "slug": "build-a-regression",
+            "description": "Build a small Python runner that runs every test over several seeds with one command, judges each log, kills hung runs, groups the failures, prints a rerun command and gives CI an exit code."
           }
         ],
         "track": "core",
@@ -1564,6 +1569,11 @@ export const curriculumData: Module[] = [
             "title": "Portable Stimulus in an SoC Strategy",
             "slug": "pss",
             "description": "Place portable stimulus in an SoC verification plan: decide which use cases to write once in Accellera PSS, plan how each one runs from subsystem simulation to silicon, and state what stays hand-written and how it is checked on every platform."
+          },
+          {
+            "title": "Clock and Reset Domain Crossing: Synchronizers, Async FIFOs and What Simulation Can Show",
+            "slug": "clock-reset-crossing",
+            "description": "Choose a safe structure for each clock or reset crossing, read and run a Gray-pointer async FIFO, find a planted pointer bug by modelling wire skew, and state what simulation can and cannot show about metastability."
           }
         ],
         "track": "core",

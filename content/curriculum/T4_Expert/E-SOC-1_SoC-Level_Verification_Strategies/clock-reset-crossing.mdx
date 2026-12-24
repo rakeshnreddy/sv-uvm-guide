@@ -1,0 +1,1122 @@
+---
+title: "Clock and Reset Domain Crossing: Synchronizers, Async FIFOs and What Simulation Can Show"
+description: "Choose a safe structure for each clock or reset crossing, read and run a Gray-pointer async FIFO, find a planted pointer bug by modelling wire skew, and state what simulation can and cannot show about metastability."
+flashcards: "E-SOC-1_Clock_Reset_Crossing"
+sources:
+  - title: "IEEE Standard for SystemVerilog"
+    type: "standard"
+    identifier: "IEEE 1800-2023"
+  - title: "Accellera Standard for IP Abstraction for Clock and Reset Domain Crossing Integration 1.0"
+    type: "standard"
+    identifier: "Accellera CDC/RDC 1.0 (March 2026)"
+  - title: "A Comprehensive Approach to Modeling, Characterizing and Optimizing for Metastability in FPGAs (Chen et al., FPGA 2010)"
+    type: "vendor"
+  - title: "Asynchronous and Synchronous Reset Design Techniques, Part Deux (Cummings, Mills, Golson, SNUG Boston 2003)"
+    type: "vendor"
+---
+
+## Quick Take
+
+- **What it is:** a **clock domain crossing (CDC)** is a signal launched by a flop on one clock and captured by a flop on an unrelated clock. A **reset domain crossing (RDC)** is a path from a flop with one asynchronous reset to a flop that has a different one, or none, even when both flops share a clock. This page builds the usual safe structures, runs them, and breaks one on purpose.
+- **Why it matters:** these bugs pass RTL simulation, then appear in the lab as a failure that comes and goes with temperature, voltage or the build. You must know what a green regression does *not* say about a crossing, and which other evidence to ask for.
+- **The Analogy:** a photograph of a scoreboard while someone changes the digits. Photograph it going from 199 to 200 and the picture may show 299 or 190, numbers that were never the score. If only one digit ever changes at a time, every picture shows either the old score or the new one. *Where it breaks:* a blurred digit stays blurred in a photograph, but a flop that caught a changing signal does settle to 0 or 1. You cannot know when, or to which.
+
+**You will be able to:**
+1. **Explain** metastability, what a two-flop synchronizer does about it, and what it does not do.
+2. **Choose** a structure for a single bit, a word, a stream and a group of related bits, and **spot** reconvergence.
+3. **Read and run** a Gray-pointer async FIFO, and **find** a planted binary-pointer bug by modelling skew and by asserting the one-bit rule.
+4. **Review** a reset crossing: order the resets, isolate the crossing or synchronize it, and release each side in its own clock domain.
+5. **State** what simulation, assertions, static analysis and formal each can and cannot show about a crossing.
+
+<BeforeYouStart />
+
+Two earlier pages are used here and not repeated: [Multiclock Assertions](/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking) builds a pulse synchronizer and checks it across two clocks, and [B-AMBA-F1](/curriculum/T3_Advanced/B-AMBA-F1_Bridges_and_System_Integration/index#clocks-and-resets) shows where async FIFOs sit in a bus bridge. The [E-SOC-1 overview](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index) places CDC and RDC in a sign-off plan.
+
+## Build Your Mental Model
+
+**How to read this lesson.** The core path is metastability, the choice of structure, and the async FIFO. Practitioner depth follows: reset crossings, and the table of what each method can show. Make It Work runs the FIFO with a good and a bad pointer. Push Further covers clock ratios, the skew limit and the failure-rate formula.
+
+Words this page uses, each in one line:
+
+- **Setup and hold time:** the window around a clock edge in which a flop's input must not change.
+- **Metastable:** the output of a flop hovers between the two logic levels because its input changed inside that window. It then settles to 0 or 1 after a time nobody can predict.
+- **Launching** and **receiving** side: the flop that sends the signal, and the flop that captures it.
+- **Skew:** the difference in delay between the bits of one bus on their way across.
+- **Reconvergence:** signals that crossed separately meet again in logic on the receiving side.
+- **Gray code:** a way to count in which exactly one bit changes at each step.
+
+### Metastability, and what two flops do about it
+
+When an input changes inside the setup and hold window, three things are uncertain: how long the output hovers, which value it settles to, and whether two gates that read it meanwhile agree on what they see. No circuit can prevent this for an unrelated input. A **two-flop synchronizer** keeps it away from your logic: the first flop may go metastable, nothing else reads it, and it has almost a whole clock period to settle before the second flop looks. A failure is then very rare, but never impossible.
+
+One uncertainty stays. The settled value may be the old one or the new one, so the change comes out **on one edge or on the next**.
+
+<TimingDiagram
+  title="One change, two correct results"
+  caption="Values are the ones sampled at each rising edge of clk_b. The input d changes too close to edge 2 (marked X). Compare the two pairs of rows. In case A the first flop settles to the new value, and q rises at edge 4. In case B it settles to the old value, captures the 1 at edge 3 instead, and q rises at edge 5. Both are correct behaviour, so the receiving logic must work with either."
+  edges={8}
+  signals={[
+    { name: "clk_b", kind: "clock" },
+    { name: "d", kind: "bit", values: [0, 0, "X", 1, 1, 1, 1, 1] },
+    { name: "first (A)", kind: "bit", values: [0, 0, 0, 1, 1, 1, 1, 1] },
+    { name: "q (A)", kind: "bit", values: [0, 0, 0, 0, 1, 1, 1, 1] },
+    { name: "first (B)", kind: "bit", values: [0, 0, 0, 0, 1, 1, 1, 1] },
+    { name: "q (B)", kind: "bit", values: [0, 0, 0, 0, 0, 1, 1, 1] }
+  ]}
+  markers={[
+    { edge: 2, tone: "info", short: "late", label: "edge 2: d changes inside the setup and hold window" },
+    { edge: 4, tone: "pass", short: "A", label: "edge 4: q is 1 in case A" },
+    { edge: 5, tone: "pass", short: "B", label: "edge 5: q is 1 in case B" }
+  ]}
+/>
+
+Three rules follow, and most CDC bugs break one of them:
+
+- **The input must come straight from a flop.** Combinational logic can glitch, and the receiving clock can capture a glitch that the launching clock never would.
+- **The input must stay long enough.** A pulse that falls between two receiving edges is lost. For two flops, the Accellera standard asks for more than two receiving periods as the safe figure, or at least 1.5 periods plus setup and hold as the relaxed one (clause 8.2).
+- **One bit per synchronizer decision.** Two bits that change together may come out one cycle apart.
+
+### Pick the structure by what must cross
+
+| What crosses | Structure | What makes it safe | What to check |
+|---|---|---|---|
+| One level that changes slowly | Two-flop synchronizer | Only one bit, held long enough | The level lasts long enough |
+| One short pulse | Toggle, synchronize, detect the edge ([built here](/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking)) | A level crosses, not the pulse | Pulses are far enough apart |
+| A word, now and then | Request and acknowledge **handshake** | The word is still while it is read | The word is stable while the request is up |
+| A stream of words | **Async FIFO** | Data waits in a memory; only Gray pointers cross | At most one pointer bit changes per step |
+| Several related control bits | Combine them first, or use the handshake | One thing crosses, so nothing can disagree | No separately synchronized bits meet again |
+
+The last row is the easy one to miss. Each bit has a perfect synchronizer, and the design is still wrong.
+
+<ArchitectureDiagram
+  title="Reconvergence: two good synchronizers, one bad decision"
+  focus="dec"
+  caption="Follow both rows to the decoder on the right. mode changes from 01 to 10, so both bits change on the same clk_a edge. Each bit has its own correct synchronizer, but one may come out a clk_b cycle before the other. For that cycle the decoder sees 00 or 11, a mode that was never sent."
+  cellWidth={156}
+  gapX={90}
+  nodes={[
+    { id: "m1", label: "mode[1]", sublabel: "flop on clk_a", kind: "dut", col: 0, row: 0 },
+    { id: "m0", label: "mode[0]", sublabel: "flop on clk_a", kind: "dut", col: 0, row: 1 },
+    { id: "s1", label: "two flops", sublabel: "on clk_b", kind: "dut", col: 1, row: 0 },
+    { id: "s0", label: "two flops", sublabel: "on clk_b", kind: "dut", col: 1, row: 1 },
+    { id: "dec", label: "decoder", sublabel: "on clk_b", kind: "dut", col: 2, row: 0 }
+  ]}
+  edges={[
+    { from: "m1", to: "s1", style: "data", label: "0 to 1" },
+    { from: "m0", to: "s0", style: "data", label: "1 to 0" },
+    { from: "s1", to: "dec", style: "data", label: "edge n" },
+    { from: "s0", to: "dec", style: "data", label: "n or n+1" }
+  ]}
+/>
+
+More flops do not help: the two bits still take their separate decisions at the first one. Gray code helps only when the value moves one step at a time. A mode that can jump from any value to any other needs the handshake.
+
+### The handshake: hold the word still
+
+In a four-phase handshake only two single bits are synchronized, `req` and `ack`. The word itself has no synchronizer. It is safe because it is not changing when it is read.
+
+<SequenceDiagram
+  title="A four-phase handshake carries one word"
+  caption="Read from top to bottom. The word is placed before req rises and does not change until ack has come back. Both levels then return to 0 before the next word may start. Each arrow between the two sides costs about two edges of the receiving clock, which is why a handshake is safe but slow."
+  participants={[
+    { id: "s", label: "source, src_clk", kind: "dut" },
+    { id: "d", label: "dest, dst_clk", kind: "dut" }
+  ]}
+  messages={[
+    { kind: "self", from: "s", label: "hold = word" },
+    { kind: "async", from: "s", to: "d", label: "req rises" },
+    { kind: "self", from: "d", label: "synchronize req, read hold" },
+    { kind: "async", from: "d", to: "s", label: "ack rises" },
+    { kind: "self", from: "s", label: "synchronize ack" },
+    { kind: "async", from: "s", to: "d", label: "req falls" },
+    { kind: "async", from: "d", to: "s", label: "ack falls" },
+    { kind: "note", from: "s", to: "d", label: "Only now may hold change and req rise again" }
+  ]}
+/>
+
+### The async FIFO: only the pointers cross
+
+A FIFO moves a word every cycle because the words never race a synchronizer. The writer puts them in a memory. The reader reads a word only after the write pointer that covers it has arrived, long after the word itself was written. So the whole design rests on two pointers, each crossing one way:
+
+- The **reader** compares its own pointer with a synchronized copy of the write pointer, and works out **empty**.
+- The **writer** compares its own pointer with a synchronized copy of the read pointer, and works out **full**.
+
+**Late is safe.** A synchronized pointer is always a little old. An old write pointer makes the reader think there are fewer words than there are; an old read pointer makes the writer think there is less room. Both sides wait a little longer than they need to. Neither reads an empty slot or overwrites a full one.
+
+**One extra bit.** With 8 slots the pointers count from 0 to 15. When all 8 slots are full, the two pointers have the same address but a different top bit; when the FIFO is empty, they are equal in every bit.
+
+**Never-sent is not safe.** This is why the pointers cross in Gray code. Take the step from 3 to 4. In binary, `011` becomes `100` and all three bits change. If the wires have different delays, the receiving clock can sample a mixture.
+
+<TimingDiagram
+  title="The step from 3 to 4, seen through wires with skew"
+  caption="Rows b2, b1 and b0 are the binary pointer's bits as they arrive at the reader, whose clock is faster than the skew. Bit 2 is quick and the other two are late. Look at the binary row: at edges 2 and 3 the reader sees 7, and at edge 4 it sees 6. Neither was ever sent. In the Gray row only one bit changes (010 to 110), so a late bit can only make the reader see 3 for longer."
+  edges={8}
+  signals={[
+    { name: "rclk", kind: "clock" },
+    { name: "b2", kind: "bit", values: [0, 0, 1, 1, 1, 1, 1, 1] },
+    { name: "b1", kind: "bit", values: [1, 1, 1, 1, 1, 0, 0, 0] },
+    { name: "b0", kind: "bit", values: [1, 1, 1, 1, 0, 0, 0, 0] },
+    { name: "binary", kind: "bus", values: ["3", "3", "7", "7", "6", "4", "4", "4"] },
+    { name: "Gray", kind: "bus", values: ["3", "3", "3", "3", "4", "4", "4", "4"] }
+  ]}
+  markers={[
+    { edge: 2, tone: "fail", short: "7", label: "edge 2: the binary copy reads 7, which was never sent" },
+    { edge: 5, tone: "info", short: "4", label: "edge 5: every binary bit has arrived" }
+  ]}
+/>
+
+**Predict:** the reader's own pointer is 3. How many words does it think the FIFO holds at edge 2, how many are really there, and what goes wrong?
+
+<details className="my-4 rounded-xl border border-border/70 p-3">
+<summary className="cursor-pointer font-semibold">Show the answer</summary>
+
+It sees 7 - 3 = 4 words. Only one was written, the word in slot 3. The first read is harmless, because that word really is there. The damage comes at the next edge: the reader still sees 7, still thinks there are words, and reads slot 4, which was never written.
+
+Keep that detail in mind. One wrong sample does not break this FIFO; two in a row can. It decides which benches can find the bug.
+
+</details>
+
+Gray code has its own condition. Its promise is "one bit changes per **step**", so it needs a counter that steps by one, a code that also changes one bit when it wraps, and wires whose skew is shorter than one period of the launching clock. The encoding used on this page, `b ^ (b >> 1)` counted from 0, wraps that way only at a power of two. With more skew than one launching period, bits of two different steps can be in flight together.
+
+### Reset crossings: the clock may be the same
+
+An asynchronous reset changes a flop's output the moment it is asserted, not on a clock edge. If the flop that reads that output is **not** being reset, it can capture the change inside its setup and hold window. The clock can be the same on both sides, so a CDC check does not look for it.
+
+Assertion and release are two different problems:
+
+- **Assertion** is safe for the flop being reset. The danger is at a *receiving* flop that is still running.
+- **Release** is dangerous for the flop itself. If the reset goes away too close to a clock edge, the flop's **recovery time** is violated and it can go metastable. Two flops can also leave reset on different edges. The remedy is a **reset synchronizer** in each clock domain: assert at once, release in step with the clock.
+
+<ArchitectureDiagram
+  title="One request, one release per clock domain"
+  focus="req"
+  caption="Start at the reset request on the left. It reaches both sides at once, so neither side is still running while the other is cleared. Each side then has its own reset synchronizer, and leaves reset on an edge of its own clock. The two sides may be released at different times, and the FIFO must accept that."
+  cellWidth={156}
+  gapX={90}
+  nodes={[
+    { id: "req", label: "reset request", sublabel: "asynchronous", kind: "generic", col: 0, row: 0 },
+    { id: "ws", label: "reset_sync", sublabel: "on wclk", kind: "dut", col: 1, row: 0 },
+    { id: "rs", label: "reset_sync", sublabel: "on rclk", kind: "dut", col: 1, row: 1 },
+    { id: "w", label: "write side", sublabel: "pointer and full", kind: "dut", col: 2, row: 0 },
+    { id: "r", label: "read side", sublabel: "pointer and empty", kind: "dut", col: 2, row: 1 }
+  ]}
+  edges={[
+    { from: "req", to: "ws", style: "causal", label: "assert" },
+    { from: "req", to: "rs", style: "causal", label: "assert" },
+    { from: "ws", to: "w", style: "causal", label: "wrst_n" },
+    { from: "rs", to: "r", style: "causal", label: "rrst_n" }
+  ]}
+/>
+
+When one side must be able to reset alone, there are three remedies. The Accellera standard has attributes for all three (clause 5):
+
+| Remedy | What it means | What to verify |
+|---|---|---|
+| **Order** the resets | The receiving side is put in reset first, so it cannot capture anything | The order holds for every way to start a reset |
+| **Isolate** the crossing | A control signal on the receiving side blocks the path before the sender's reset asserts | It is synchronous to the receiving clock, it is not reset by the sender's reset, and it blocks in time |
+| **Synchronize** at the receiver | Two flops, as for a clock crossing | The value that results is acceptable, and lasts long enough to be seen |
+
+**A pitfall that joins both halves of this page.** Reset only the write side of the FIFO while the reader runs. The write pointer jumps from its value to 0. A reset is not a step of the counter, so several Gray bits can change at once and the one-bit promise is gone. Even if every bit arrives cleanly, the read pointer kept its old value, and the difference between the two is now meaningless. The synchronizers work, and the FIFO returns words that nobody wrote. You will run this case below.
+
+### What each method can show
+
+| Question | Plain RTL simulation | Structural CDC/RDC analysis | Formal | What else |
+|---|---|---|---|---|
+| Is a synchronizer missing? | **No.** The flop samples a clean 0 or 1 | **Yes** | Not its main job | Review of every waived crossing |
+| Does the logic accept a change one cycle later? | Not unless something models the uncertainty | No, it does not run the design | Yes, with a model of the uncertainty | Metastability **injection** in simulation (tool-dependent) |
+| Does the pointer change one bit at a time? | Yes, with an assertion, for the stimulus you ran | Recognizes known structures | Yes, for every reachable state | |
+| Is the word stable during the handshake? | Yes, with an assertion, for the stimulus you ran | Usually assumed, and passed on as a check | Yes | |
+| Is a flop's recovery time met? | **No** | Checks that a reset synchronizer is there | No | Static timing analysis; timing checks in gate-level simulation |
+| How often will it fail? | **No** | **No** | **No** | The MTBF calculation, below |
+
+Two cells need a word.
+
+- **Gate-level simulation** with delays can report a violation of `$setuphold` or `$recrem` (IEEE 1800-2023 §31.3), and the cell model can use the check's **notifier** to drive X (§31.6). That is a pessimistic warning about one moment in one run. It is not a model of a flop settling, and the edges must happen to fall close enough.
+- **Injection** makes the first flop pick the old or the new value at random when its input changes near the clock edge. It tests the logic *behind* the synchronizer. It does not tell you that the synchronizer is there, or how often it fails.
+
+**Say it exactly in a review.** "The regression passes at several clock ratios" is evidence about the function. "Every crossing has a known structure" comes from static analysis. "The assumptions of those structures hold" comes from assertions and formal. Ask for all three.
+
+### When a crossing misbehaves
+
+| Symptom | Likely cause | First thing to look at |
+|---|---|---|
+| Fails in the lab, never in simulation | A missing synchronizer, or an unconstrained path | The static CDC report, and its waivers |
+| An impossible state for one cycle | Reconvergence of separately synchronized bits | Every place where synchronized bits meet |
+| A FIFO returns old or never-written words at some clock ratios | A pointer that changes several bits, or too much skew | The one-bit assertion, then the skew constraint |
+| Garbage from a FIFO right after a block reset | Only one side was reset | Which resets fan out from the request |
+| Pulses go missing when a clock slows down | A pulse shorter than the receiving period needs | The width rule for the slowest receiving clock |
+
+### Recap
+
+- Two flops make it very rare that a metastable value reaches your logic. They do not decide which edge the change arrives on.
+- Cross **one** thing: one bit, one held word, or a pointer that changes one bit per step.
+- A late pointer is safe. A pointer that was never sent is not.
+- Reset both sides of a FIFO together, and release each one in its own clock domain.
+- Plain RTL simulation shows clean 0s and 1s. It cannot find a missing synchronizer.
+
+## Make It Work
+
+### Worked example: an async FIFO with a planted pointer bug
+
+You will run one bench four ways: a good FIFO and one whose pointers cross in binary, each with and without skew on the wires. It needs Verilator 5; [set up your simulator](/practice/setup) if you have none.
+
+Download the files into an empty folder: <a href="/downloads/cdc/cdc_cells.sv" download>cdc_cells.sv</a>, <a href="/downloads/cdc/async_fifo.sv" download>async_fifo.sv</a>, <a href="/downloads/cdc/tb_fifo.sv" download>tb_fifo.sv</a> and <a href="/downloads/cdc/fifo_checks.sv" download>fifo_checks.sv</a>.
+
+**The cells.** `cdc_wire` is the important one for this lesson. In synthesis it is just a wire. In simulation the bench can give it a largest skew, and each bit then keeps its own delay below that limit. Without it, all bits of a bus change at the same instant, which no chip does.
+
+```systemverilog
+// compile: cdc_cells.sv
+`timescale 1ns/1ps
+// The wires between two clock domains: only routing. A bench can set max_skew_ps;
+// each bit then keeps its own delay between 0 and that value, as real routes do.
+module cdc_wire #(parameter int W = 1) (input logic [W-1:0] a, output logic [W-1:0] y);
+`ifdef SYNTHESIS
+  assign y = a;
+`else
+  int max_skew_ps = 0;
+  for (genvar i = 0; i < W; i++) begin : g_bit
+    int share = $urandom_range(100);           // percent of the largest skew
+    always @(a[i]) y[i] <= #(max_skew_ps * share / 100 * 1ps) a[i];
+  end
+`endif
+endmodule
+
+// Two flops on the receiving clock. For a Gray-coded value or a single bit only.
+module sync2 #(parameter int W = 1) (
+  input  logic clk, rst_n,
+  input  logic [W-1:0] d,
+  output logic [W-1:0] q
+);
+  logic [W-1:0] d_routed, meta;
+  cdc_wire #(W) u_wire (.a(d), .y(d_routed));
+  always_ff @(posedge clk or negedge rst_n)
+    if (!rst_n) {q, meta} <= '0;
+    else        {q, meta} <= {meta, d_routed};
+endmodule
+
+// Reset asserts at once, and is released two clock edges later, in step with clk.
+module reset_sync (input logic clk, arst_n, output logic rst_n);
+  logic meta;
+  always_ff @(posedge clk or negedge arst_n)
+    if (!arst_n) {rst_n, meta} <= '0;
+    else         {rst_n, meta} <= {meta, 1'b1};
+endmodule
+```
+
+**The FIFO.** Find the three places where the design keeps the rules of this page: the crossing copies `wptr_x` and `rptr_x` come straight from flops, `encode` turns them into Gray code, and only `sync2` cells sit between the two domains.
+
+```systemverilog
+// compile: async_fifo.sv
+`timescale 1ns/1ps
+module async_fifo #(parameter int W = 8, parameter int A = 3) (  // 2**A words
+  input  logic         wclk, wrst_n, w_en,
+  input  logic [W-1:0] wdata,
+  output logic         full,
+  input  logic         rclk, rrst_n, r_en,
+  output logic [W-1:0] rdata,
+  output logic         empty
+);
+  typedef logic [A:0] ptr_t;                   // one bit more than the address
+  logic [W-1:0] mem [2**A];
+  ptr_t wptr, wptr_x, wptr_r;                  // own copy, crossing copy, copy seen by the reader
+  ptr_t rptr, rptr_x, rptr_w;
+  ptr_t wptr_next, rptr_next, level_w, level_r;
+
+  function automatic ptr_t encode(ptr_t bin);
+`ifdef BUG_BINARY_PTR
+    return bin;                                // planted bug: several bits change at once
+`else
+    return bin ^ (bin >> 1);                   // Gray code: one bit changes per step
+`endif
+  endfunction
+
+  function automatic ptr_t decode(ptr_t code);
+`ifdef BUG_BINARY_PTR
+    return code;
+`else
+    for (int i = 0; i <= A; i++) decode[i] = ^(code >> i);
+`endif
+  endfunction
+
+  // Write domain
+  assign level_w   = wptr - decode(rptr_w);
+  assign full      = level_w == ptr_t'(2**A);
+  assign wptr_next = wptr + ptr_t'(w_en && !full);
+  always_ff @(posedge wclk or negedge wrst_n)
+    if (!wrst_n) {wptr, wptr_x} <= '0;
+    else         {wptr, wptr_x} <= {wptr_next, encode(wptr_next)};  // the crossing copy is a flop output
+  always_ff @(posedge wclk) if (w_en && !full) mem[wptr[A-1:0]] <= wdata;
+
+  // Read domain
+  assign level_r   = decode(wptr_r) - rptr;
+  assign empty     = level_r == '0;
+  assign rptr_next = rptr + ptr_t'(r_en && !empty);
+  assign rdata     = mem[rptr[A-1:0]];
+  always_ff @(posedge rclk or negedge rrst_n)
+    if (!rrst_n) {rptr, rptr_x} <= '0;
+    else         {rptr, rptr_x} <= {rptr_next, encode(rptr_next)};
+
+  // Only the pointers cross
+  sync2 #(A+1) u_w2r (.clk(rclk), .rst_n(rrst_n), .d(wptr_x), .q(wptr_r));
+  sync2 #(A+1) u_r2w (.clk(wclk), .rst_n(wrst_n), .d(rptr_x), .q(rptr_w));
+endmodule
+```
+
+`BUG_BINARY_PTR` is the planted bug. The encoder and the decoder agree with each other, so the logic is correct. Only the crossing is wrong.
+
+**The bench.** It writes 2000 random words, keeps them in a queue, and compares every word it reads. The reader is fast and then slow, so the FIFO becomes both empty and full; a run that did not reach both fails.
+
+<details className="my-4 rounded-xl border border-border/70 p-3">
+<summary className="cursor-pointer font-semibold">Show the bench, tb_fifo.sv</summary>
+
+```systemverilog
+// compile: tb_fifo.sv
+`timescale 1ns/1ps
+module tb_fifo;
+  localparam int WORDS = 2000;
+  logic wclk = 0, rclk = 0, por_n = 0, block_rst_n = 1, wrst_n, rrst_n;
+  logic w_en = 0, r_en = 0, full, empty;
+  logic [7:0] wdata = 0, rdata;
+  int   wper_ps = 10_000, rper_ps = 3_100, skew_pct = 0, one_sided = 0;
+  int   sent = 0, matched = 0, bad = 0, saw_full = 0, saw_empty = 0;
+  byte unsigned expected[$];
+
+  initial begin
+    void'($value$plusargs("wper_ps=%d", wper_ps));
+    void'($value$plusargs("rper_ps=%d", rper_ps));
+    void'($value$plusargs("skew_pct=%d", skew_pct));
+    void'($value$plusargs("one_sided_reset=%d", one_sided));
+    // Skew inside a pointer, as a percentage of the clock period that launches it.
+    dut.u_w2r.u_wire.max_skew_ps = wper_ps * skew_pct / 100;
+    dut.u_r2w.u_wire.max_skew_ps = rper_ps * skew_pct / 100;
+  end
+  always #(wper_ps * 0.5ps) wclk = ~wclk;
+  always #(rper_ps * 0.5ps) rclk = ~rclk;
+
+  // One reset request reaches both sides. With +one_sided_reset=1 a later
+  // request reaches the write side only.
+  reset_sync u_wrst (.clk(wclk), .arst_n(por_n && block_rst_n), .rst_n(wrst_n));
+  reset_sync u_rrst (.clk(rclk), .arst_n(por_n && (block_rst_n || one_sided != 0)), .rst_n(rrst_n));
+
+  async_fifo dut (.*);
+
+  function automatic void check(bit ok, string what);
+    if (ok) return;
+    bad++;
+    if (bad <= 3) $display("[%0t] MISMATCH %s", $realtime, what);
+  endfunction
+
+  // Drive on the falling edges, away from the sampling edges.
+  always @(negedge wclk) begin
+    w_en  <= sent < WORDS && $urandom_range(3) != 0;
+    wdata <= 8'($urandom);
+  end
+  always @(negedge rclk) r_en <= (sent / 200) % 2 == 0 || $urandom_range(7) == 0;  // fast, then slow
+
+  always @(posedge wclk) if (wrst_n) begin
+    if (full) saw_full++;
+    if (w_en && !full) begin expected.push_back(wdata); sent++; end
+  end
+  always @(posedge rclk) if (rrst_n) begin
+    if (empty) saw_empty++;
+    if (r_en && !empty) begin
+      if (expected.size() == 0) check(0, $sformatf("read 0x%02h, but nothing was written", rdata));
+      else begin
+        automatic byte unsigned exp = expected.pop_front();
+        check(rdata === exp, $sformatf("read 0x%02h, expected 0x%02h", rdata, exp));
+        matched += int'(rdata === exp);
+      end
+    end
+  end
+
+  initial begin
+    $timeformat(-9, 1, " ns");
+    #100ns por_n = 1;
+    if ($test$plusargs("mid_reset")) begin     // a block reset in the middle of the traffic
+      wait (sent == 500);
+      @(negedge wclk) block_rst_n = 0;
+      expected.delete();                       // the words in flight are dropped on purpose
+      #100ns block_rst_n = 1;
+    end
+    fork
+      wait (sent == WORDS && expected.size() == 0);
+      #1ms;                                    // a corrupted pointer can also stop the traffic
+    join_any
+    #200ns;
+    check(sent == WORDS && expected.size() == 0, "the traffic stopped, or words are missing");
+    $display("sent=%0d matched=%0d mismatches=%0d full_cycles=%0d empty_cycles=%0d",
+             sent, matched, bad, saw_full, saw_empty);
+    if (bad != 0 || saw_full == 0 || saw_empty == 0) $fatal(1, "FAIL");
+    $display("PASS");
+    $finish;
+  end
+endmodule
+```
+
+</details>
+
+**Build both versions.**
+
+```bash
+verilator --binary --timing --assert -Wno-fatal --top-module tb_fifo -Mdir good \
+  cdc_cells.sv async_fifo.sv tb_fifo.sv
+verilator --binary --timing --assert -Wno-fatal --top-module tb_fifo -Mdir bug \
+  +define+BUG_BINARY_PTR cdc_cells.sv async_fifo.sv tb_fifo.sv
+```
+
+**Predict:** the wires have no skew yet. Which of the two versions passes?
+
+The output below was captured with Verilator 5.052. Its own closing lines, which start with `- `, are left out.
+
+```bash
+./good/Vtb_fifo +verilator+seed+1
+```
+
+```text
+sent=2000 matched=2000 mismatches=0 full_cycles=1042 empty_cycles=3418
+PASS
+```
+
+```bash
+./bug/Vtb_fifo +verilator+seed+1
+```
+
+```text
+sent=2000 matched=2000 mismatches=0 full_cycles=1042 empty_cycles=3418
+PASS
+```
+
+**Both pass, with identical numbers.** All pointer bits change at the same instant, so the reader always samples a complete pointer, in binary or in Gray. This is the false pass: 2000 correct words, and a FIFO that will fail on a chip.
+
+Now give the wires skew, up to 90% of the period of the clock that launches each pointer.
+
+```bash
+./bug/Vtb_fifo +skew_pct=90 +verilator+seed+1
+```
+
+```text
+[196.8 ns] MISMATCH read 0x00, but nothing was written
+[199.9 ns] MISMATCH read 0x00, but nothing was written
+[203.1 ns] MISMATCH read 0x00, but nothing was written
+sent=2000 matched=509 mismatches=3924 full_cycles=1100 empty_cycles=311476
+[1000300.0 ns] %Fatal: tb_fifo.sv:76: Assertion failed in tb_fifo: FAIL
+%Error: tb_fifo.sv:76: Verilog $stop
+Aborting...
+```
+
+```bash
+./good/Vtb_fifo +skew_pct=90 +verilator+seed+1
+```
+
+```text
+sent=2000 matched=2000 mismatches=0 full_cycles=1082 empty_cycles=3417
+PASS
+```
+
+The binary pointer fails within 200 ns: the reader believed a value that was never sent and read words that were not there. The Gray pointer passes under the same skew.
+
+**What this proves, and what it does not.** The bench models one real effect, different delays per bit. It does not model metastability: every flop in it still captures a clean 0 or 1. Take the second flop out of `sync2` and the good FIFO still passes, with and without skew, on seeds 1 to 6.
+
+### Catch it without any skew
+
+The skew model finds the bug through its damage. An assertion can check the rule itself, at the source, in any simulation. Write it for the *launching* clock, on the signal that crosses:
+
+```systemverilog
+// compile: fifo_checks.sv
+`timescale 1ns/1ps
+// Bound into async_fifo: the rules that the pointer crossing depends on.
+module fifo_checks #(parameter int A = 3) (
+  input logic wclk, wrst_n, rclk, rrst_n, full, empty,
+  input logic [A:0] wptr_x, rptr_x, level_w, level_r
+);
+  // At most one bit of a crossing pointer changes per step.
+  a_wptr_one_bit: assert property (@(posedge wclk) disable iff (!wrst_n)
+    $countones(wptr_x ^ $past(wptr_x)) <= 1)
+    else $error("wptr_x changed %0d bits: %b to %b", $countones($sampled(wptr_x) ^ $past(wptr_x)), $past(wptr_x), $sampled(wptr_x));
+  a_rptr_one_bit: assert property (@(posedge rclk) disable iff (!rrst_n)
+    $countones(rptr_x ^ $past(rptr_x)) <= 1)
+    else $error("rptr_x changed %0d bits", $countones($sampled(rptr_x) ^ $past(rptr_x)));
+  // Neither side may ever see more words than the memory holds.
+  a_level_w: assert property (@(posedge wclk) disable iff (!wrst_n) level_w <= (A+1)'(2**A));
+  a_level_r: assert property (@(posedge rclk) disable iff (!rrst_n) level_r <= (A+1)'(2**A))
+    else $error("the read side sees %0d words in a FIFO of %0d", $sampled(level_r), 2**A);
+  c_full:  cover property (@(posedge wclk) disable iff (!wrst_n) full);
+  c_wrap:  cover property (@(posedge wclk) disable iff (!wrst_n) wptr_x == '0 && $past(wptr_x) != '0);
+endmodule
+
+bind async_fifo fifo_checks #(.A(A)) u_checks (.*);
+```
+
+`bind` attaches the checks without editing the FIFO ([I-SV-4C](/curriculum/T2_Intermediate/I-SV-4C_Checkers/index)). Build the buggy version again with the checks, and run it with **no skew**:
+
+```bash
+verilator --binary --timing --assert -Wno-fatal --top-module tb_fifo -Mdir checked \
+  +define+BUG_BINARY_PTR cdc_cells.sv async_fifo.sv fifo_checks.sv tb_fifo.sv
+./checked/Vtb_fifo +verilator+seed+1
+```
+
+```text
+[145.0 ns] %Error: fifo_checks.sv:10: Assertion failed in tb_fifo.dut.u_checks.a_wptr_one_bit: wptr_x changed 2 bits: 0001 to 0010
+%Error: fifo_checks.sv:10: Verilog $stop
+Aborting...
+```
+
+The first step from 1 to 2 already breaks the rule. The bench that passed 2000 words now fails on the second one, and the message names the cause.
+
+### A worked reset crossing
+
+With `+mid_reset` the bench asserts a block reset after 500 words. First the good case: the request reaches both sides, and each side releases on its own clock.
+
+```bash
+./good/Vtb_fifo +skew_pct=90 +mid_reset +verilator+seed+1
+```
+
+```text
+sent=2000 matched=1998 mismatches=0 full_cycles=1066 empty_cycles=3486
+PASS
+```
+
+Two words had been written but not read when the reset came. The bench drops them from its queue on purpose, because a reset FIFO is empty. That is a decision, and the specification must state it.
+
+Now the same reset reaches only the write side:
+
+```bash
+./good/Vtb_fifo +mid_reset +one_sided_reset=1 +verilator+seed+1
+```
+
+```text
+[8873.8 ns] MISMATCH read 0xbf, but nothing was written
+[8876.9 ns] MISMATCH read 0xda, but nothing was written
+[8880.0 ns] MISMATCH read 0x46, but nothing was written
+sent=2000 matched=1999 mismatches=13 full_cycles=1038 empty_cycles=3418
+[37696.0 ns] %Fatal: tb_fifo.sv:76: Assertion failed in tb_fifo: FAIL
+%Error: tb_fifo.sv:76: Verilog $stop
+Aborting...
+```
+
+No wire has any skew here, and the pointers are Gray. The write pointer went back to 0 and the read pointer did not, so the reader sees a word count that means nothing and reads old memory. `a_level_r` in `fifo_checks.sv` states the broken rule: the reader may never see more than 8 words.
+
+This is the **functional** half of a reset crossing, and simulation shows it well. The **electrical** half, a running flop that captures a pointer in the middle of its asynchronous reset, does not appear in this log. Static RDC analysis has to find it.
+
+### How to verify a crossing
+
+1. **List the domains.** Write down every clock and every asynchronous reset, and which are unrelated.
+2. **Name the structure** of each crossing, from the table above. A crossing with no name is a finding.
+3. **Write its assumption as an assertion** on the launching side: one bit per step, word stable, pulse long enough.
+4. **Run the function** at several clock ratios, with each side the faster one, and with per-bit skew where a bus crosses.
+5. **Reset each side** in the middle of traffic, alone if the design allows it, and check what the specification says must happen to the data in flight.
+6. **Read the static CDC and RDC reports.** A waiver needs a reason that a reviewer can check. If the reason is an assumption, step 3 must check it.
+
+**Checklist before moving on:**
+
+- [ ] I can say why the binary pointer passed without skew.
+- [ ] I can say which side samples each pointer, and why a late pointer is harmless.
+- [ ] I ran the one-bit assertion on the buggy FIFO and saw it fail with no skew.
+- [ ] I can name the two halves of a reset crossing, and what finds each of them.
+- [ ] For a crossing in my own design, I can name the structure and its assumption.
+
+## Push Further
+
+### Expert: the clock ratio decides whether the bug shows
+
+The skew was on in the last section, but so was a second ingredient: a reader clock of 3.1 ns against a writer clock of 10 ns. This table shows the same buggy FIFO, with `+skew_pct=90` and seeds 1 to 100, at four reader periods. `+rper_ps` sets the period.
+
+| Reader period | Largest skew, write pointer | Largest skew, read pointer | Seeds that fail |
+|---|---|---|---|
+| 3.1 ns | 9 ns | 2.8 ns | 92 of 100 |
+| 7.3 ns | 9 ns | 6.6 ns | 11 of 100 |
+| 9.5 ns | 9 ns | 8.6 ns | 0 of 100 |
+| 13 ns | 9 ns | 11.7 ns | 5 of 100 |
+
+The bug fades as the reader slows down, disappears, and then comes back. The Predict box above gives the reason: a pointer is in transition only because one word really was written or read, so one corrupted sample does no harm. This FIFO needs **two** receiving edges inside one transition, so the skew must be longer than the *receiving* clock's period. Two pointers cross, so there are two ways to get there:
+
+- **The write pointer, sampled by the reader.** Its skew is up to 9 ns, so a reader period shorter than that is needed: 3.1 ns and 7.3 ns. The reader then reads words that were never written.
+- **The read pointer, sampled by the writer.** Its skew is up to 90% of the reader's period, and the writer's period is 10 ns. Only the 13 ns reader gives more skew than that. The writer then sees free space that is not there, and overwrites words that nobody has read.
+
+At 9.5 ns neither skew is long enough. At 13 ns the margin is small, so the failure is rare. This prints the seeds that fail:
+
+```bash
+( for s in $(seq 1 100); do
+    ./bug/Vtb_fifo +skew_pct=90 +rper_ps=13000 +verilator+seed+$s > /dev/null || echo "seed $s"
+  done ) 2> /dev/null
+```
+
+```text
+seed 36
+seed 63
+seed 71
+seed 81
+seed 85
+```
+
+To see that the read pointer is the cause, set `dut.u_r2w.u_wire.max_skew_ps` to 0 in `tb_fifo.sv` and build again: none of the 100 seeds fails at 13 ns.
+
+Do not read a row of zeros as "safe at 9.5 ns". A design with a registered empty flag or an "almost full" level can be hurt by a single wrong sample. The lesson is about the bench: six seeds at 13 ns would have shown nothing, random clock ratios with too narrow a range can miss a bug that is always there, and the one-bit assertion does not depend on the ratio at all.
+
+### Expert: Gray code has a skew limit too
+
+Run the **good** FIFO with skew far beyond one period of the launching clock:
+
+```bash
+./good/Vtb_fifo +skew_pct=300 +verilator+seed+1
+```
+
+```text
+[1260.2 ns] MISMATCH read 0x58, but nothing was written
+[1263.2 ns] MISMATCH read 0xef, but nothing was written
+[1266.3 ns] MISMATCH read 0x4f, expected 0xab
+sent=2000 matched=1467 mismatches=773 full_cycles=1023 empty_cycles=3212
+[37104.0 ns] %Fatal: tb_fifo.sv:76: Assertion failed in tb_fifo: FAIL
+%Error: tb_fifo.sv:76: Verilog $stop
+Aborting...
+```
+
+Bits from different steps now overtake each other, so the reader can again see a value that was never sent. Seeds 1, 2 and 6 fail and seeds 3, 4 and 5 pass. The RTL is correct, and `a_wptr_one_bit` would pass: the fault is a **missing constraint**. The physical design must bound the skew of each pointer bus. In AMD's Vivado tools, for example, `set_bus_skew` does that (UG903). The guide's reason is that the receiving clock may capture only one transition of the bus at a time. Its Gray-code example is stricter than the limit above: with a 5 ns source clock and a 2.5 ns destination clock it allows 2.5 ns of skew, one *destination* period.
+
+Skew is only the difference between the bits. The total delay needs a limit as well, or the pointer arrives much later than the design expects. AMD's methodology guide (UG949) uses `set_max_delay -datapath_only` for that, and says that one source clock period is usually a sufficient limit. Put "is the pointer bus constrained?" on the review list, because no RTL test can answer it.
+
+### Expert: how rare is rare?
+
+The mean time between failures (MTBF) of a synchronizer is usually modelled as follows (Chen et al., FPGA 2010):
+
+```text
+MTBF = e^(t_met / C2) / (C1 x f_clk x f_data)
+```
+
+`t_met` is the time the chain leaves for settling, `f_clk` is the receiving clock, and `f_data` is how often the input changes. C1 and C2 describe the flop and come from the silicon vendor. The constants below are **invented** to show the shape of the formula: C1 = 0.1 ns, C2 = 20 ps, f_clk = 500 MHz, f_data = 50 MHz.
+
+| Settling time | MTBF |
+|---|---|
+| 0.3 ns | about 1.3 seconds |
+| 2.1 ns | about 1.6 x 10^39 seconds |
+
+The settling time is in the exponent. An extra flop adds most of a clock period to it and changes everything; logic between the two flops takes it away again. The failure *rates* of all synchronizers on a chip add up, so a design with thousands of them needs a better figure for each. No simulation gives you this number: it comes from characterization data and the timing slack of the real chain.
+
+### Expert: what this FIFO leaves out
+
+- **Depth is a power of two.** The pointer counts from 0, and `b ^ (b >> 1)` then wraps with a single-bit change only at a power of two. Other depths need another code sequence. For a depth of 6, for example, a 4-bit pointer can count from 2 to 13 and back to 2: that wrap changes one Gray bit too, but the address and the full and empty logic must then allow for the offset.
+- **`full` and `empty` are combinational** outputs of their own domain. Many real FIFOs register them for timing, which changes the latency and the corner cases.
+- **The memory is read asynchronously.** A block RAM needs a read clock and an extra output stage.
+- **No error reporting.** A write when full is ignored in silence. Decide whether that is legal, and assert it if it is not.
+- **Skew here is not injection.** A delayed bit gives the "one edge later" result for some changes. On silicon the new value can also arrive one edge *earlier* than the simulator shows, after a hold violation. A complete injection model covers both cases. Kumar et al. report that most standard models cover only the late one, so ask what yours does.
+
+### Interview angles
+
+<InterviewQuestionPlayground
+  title="Interview angle: a clean regression as CDC evidence"
+  question="A designer says: 'The async FIFO passed 10,000 random seeds with random clock ratios, so the crossing is verified.' What is the best answer?"
+  options={[
+    { text: "Agree, provided that the two clocks were never exact multiples of each other during any of those 10,000 runs.", isCorrect: false, feedback: "Unrelated ratios are good stimulus, but the simulated flops still captured clean values and all bits still moved together." },
+    { text: "The seeds show function only. Ask for the CDC report, a one-bit pointer check and the skew constraint.", isCorrect: true, feedback: "Right. Each of these covers something the seeds could not show: a missing synchronizer, the Gray assumption, and the physical limit it depends on." },
+    { text: "Ask for 100,000 seeds, because metastability is rare and needs many more runs before it appears.", isCorrect: false, feedback: "It never appears. Plain RTL simulation has no metastability, so the number of runs does not matter." },
+    { text: "Reject it: simulation says nothing about a FIFO that has two clocks, so only formal results count.", isCorrect: false, feedback: "Simulation says a lot about function: ordering, full and empty, and resets. It is one part of the evidence, not worthless." }
+  ]}
+/>
+
+<InterviewQuestionPlayground
+  title="Interview angle: the same clock, and still a crossing"
+  question="Two blocks share one clock. A watchdog can reset block A alone, asynchronously. Block B reads a status register of A. The CDC report is clean. Is there a problem?"
+  options={[
+    { text: "No. With a single clock, static timing analysis already covers the path from A to B on every edge.", isCorrect: false, feedback: "Timing analysis covers changes launched by the clock. The asynchronous reset changes A's output at a moment that no clock edge decides." },
+    { text: "No, as long as the watchdog reset is released in step with the shared clock.", isCorrect: false, feedback: "Synchronous release protects A's own flops. The danger here is the assertion, seen by B while B is running." },
+    { text: "Yes, but only in B's reset logic, so put a reset synchronizer on B's own reset.", isCorrect: false, feedback: "B's reset is not involved. The value that B captures from A is what changes at a bad time." },
+    { text: "Yes: B can capture A's register just as the reset changes it, so the path needs protection.", isCorrect: true, feedback: "Right. This is a reset domain crossing. Block the path first, reset B first, or synchronize it in B. A CDC check does not look for it, because both flops have the same clock." }
+  ]}
+/>
+
+## Practice & Reinforce
+
+Start with the quiz, which covers all five objectives. Then do the two katas. Both use code you can run, and both solutions show captured output.
+
+<VisualRecap
+  title="Cross one thing, and prove its assumption"
+  rule="Send one bit, one held word, or a pointer that changes one bit per step. Then prove the assumption with an assertion, and the structure with static analysis."
+  code={`assign bin_next = bin + (en && !full);
+always_ff @(posedge wclk)
+  gray <= bin_next ^ (bin_next >> 1);
+
+assert property (@(posedge wclk)
+  $countones(gray ^ $past(gray)) <= 1);`}
+  mistake="Taking a green RTL regression as proof of a crossing. The simulated flop always captures a clean 0 or 1."
+  inTestbench="Model skew where a bus crosses, sweep the clock ratios, reset each side in the middle of traffic, and bind the assertions."
+>
+  <ol style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem", lineHeight: 1.6 }}>
+    <li><strong>One bit:</strong> two flops, held long enough.</li>
+    <li><strong>A word:</strong> hold it, and hand over with req and ack.</li>
+    <li><strong>A stream:</strong> memory, and Gray pointers.</li>
+    <li><strong>Reset:</strong> both sides together; release per clock.</li>
+    <li><strong>Evidence:</strong> function, assumptions, structure.</li>
+  </ol>
+</VisualRecap>
+
+### Retrieval quiz
+
+<Quiz questions={[
+  {
+    question: "What does the second flop of a two-flop synchronizer add?",
+    objective: 1,
+    answers: [
+      { text: "It guarantees that the first flop never goes metastable, by filtering its input.", correct: false, feedback: "The first flop is the one that meets the changing input. Nothing after it can protect it." },
+      { text: "Time: the first flop gets almost a whole period to settle.", correct: true, feedback: "Right. Settling time is in the exponent of the MTBF formula, so one more period makes a failure extremely rare." },
+      { text: "It makes sure that a change always comes out after exactly two receiving clock edges.", correct: false, feedback: "The first flop may settle to the old value. The change then comes out one edge later." },
+      { text: "A second sample, so that the design can compare the two and reject a wrong one.", correct: false, feedback: "Nothing is compared. The second flop only waits." }
+    ],
+    explanation: "A synchronizer cannot prevent metastability. It keeps other logic away from the flop until it has very probably settled."
+  },
+  {
+    question: "A signal passes through a correct two-flop synchronizer. What must the receiving logic still accept?",
+    objective: 1,
+    answers: [
+      { text: "That the change may appear one receiving clock cycle later.", correct: true, feedback: "Right. The first flop may settle to the old or the new value, and both are correct behaviour." },
+      { text: "That the output of the second flop can hover between 0 and 1 on most changes.", correct: false, feedback: "That is the case the second flop makes extremely rare. Logic is designed for a clean value." },
+      { text: "That a held level may be missed completely, even when it lasts for many periods.", correct: false, feedback: "A level that lasts long enough is captured. Only pulses that are too short can be lost." },
+      { text: "That the output is inverted whenever the first flop has settled the wrong way.", correct: false, feedback: "It is the old value for one more cycle, not an inverted signal." }
+    ],
+    explanation: "Uncertainty about value becomes uncertainty about time: one cycle, more or less."
+  },
+  {
+    question: "An 8-bit configuration value can change from any value to any other, about once per millisecond. What should carry it to another clock domain?",
+    objective: 2,
+    answers: [
+      { text: "Eight two-flop synchronizers, one per bit, because the value changes so rarely.", correct: false, feedback: "Rare is not never. At each change, bits can arrive one cycle apart and form a value that was never sent." },
+      { text: "Eight three-flop synchronizers, so that all the bits have settled.", correct: false, feedback: "More flops give more settling time, but the bits still take separate decisions at the first flop." },
+      { text: "Gray encoding followed by eight two-flop synchronizers.", correct: false, feedback: "Gray code changes one bit per step of one. A jump between two arbitrary values can change several bits." },
+      { text: "A handshake: hold the value still, and synchronize only req and ack.", correct: true, feedback: "Right. One bit crosses in each direction, and the value is read while it does not change." }
+    ],
+    explanation: "Gray code suits a counter. Arbitrary words need a handshake, or a FIFO if there are many of them."
+  },
+  {
+    question: "start and stop are each synchronized by two flops. The receiver uses start && !stop. The source raises both on the same edge, which should mean 'do nothing'. What can happen?",
+    objective: 2,
+    answers: [
+      { text: "Nothing: both signals have the same number of flops, so they stay aligned.", correct: false, feedback: "The same number of flops does not mean the same edge. Each first flop settles for itself." },
+      { text: "Both signals are lost, since they rise in the same source cycle.", correct: false, feedback: "Levels that are held long enough are both captured, but perhaps on different edges." },
+      { text: "start can arrive a cycle before stop, so the receiver starts by mistake.", correct: true, feedback: "Right. This is reconvergence. Combine the two in the source domain and send one bit." },
+      { text: "The AND gate goes metastable, since it reads two synchronized signals.", correct: false, feedback: "Both inputs are clean. They are only a cycle apart, and that is enough for the wrong decision." }
+    ],
+    explanation: "Separately synchronized signals must not meet again in a decision that needs them from the same moment."
+  },
+  {
+    question: "The binary-pointer FIFO on this page passes 2000 words when the wires have no skew. Why?",
+    objective: 3,
+    answers: [
+      { text: "All pointer bits change at the same simulated instant.", correct: true, feedback: "Right. Every sample is then a complete pointer. A mixture of old and new bits needs different delays, and plain RTL has none." },
+      { text: "The scoreboard compares only the data words, and the data words are correct.", correct: false, feedback: "The scoreboard is good enough: with skew on the wires it finds the bug at once." },
+      { text: "Binary pointers are safe as long as the FIFO depth is a power of two.", correct: false, feedback: "The depth matters for Gray code. A binary step from 1 to 2 changes two bits, whatever the depth of the FIFO." },
+      { text: "The seed was unlucky, and a few more seeds would have shown the failure.", correct: false, feedback: "No seed can show it. Without skew, the mixture never exists in the simulation." }
+    ],
+    explanation: "Simulation shows only what the model contains. Model the skew, or assert the rule."
+  },
+  {
+    question: "The reader's synchronized copy of the write pointer is two cycles old. What is the effect?",
+    objective: 3,
+    answers: [
+      { text: "The reader can read a slot that has not been written yet.", correct: false, feedback: "An old write pointer shows fewer words than there are, never more." },
+      { text: "The writer can overwrite a slot that has not been read yet.", correct: false, feedback: "The writer uses the read pointer. An old read pointer makes it stop too early, not too late." },
+      { text: "The FIFO loses the words that the writer stored in those two cycles.", correct: false, feedback: "They are in the memory. The reader sees them when the newer pointer arrives." },
+      { text: "The reader may see an empty FIFO for a little too long.", correct: true, feedback: "Right. A late pointer is safe on both sides. It costs latency, not data." }
+    ],
+    explanation: "Late is safe; never-sent is not. That is the whole argument for Gray pointers."
+  },
+  {
+    question: "Which assertion finds the binary-pointer bug in any simulation, with no skew model?",
+    objective: 3,
+    answers: [
+      { text: "On rclk: the synchronized write pointer is never X or Z after reset.", correct: false, feedback: "It never is in this simulation. The copy is a clean number, and can still be wrong on a chip." },
+      { text: "On wclk: at most one bit of the crossing pointer changes per cycle.", correct: true, feedback: "Right. It checks the assumption at the source, so it does not need the damage to happen." },
+      { text: "On rclk: the reader never pops while empty is high.", correct: false, feedback: "The buggy reader keeps this rule. Its empty flag itself is wrong." },
+      { text: "On wclk: the writer never pushes while full is high.", correct: false, feedback: "This is a good rule for the user of the FIFO, but the planted bug does not break it." }
+    ],
+    explanation: "Assert the assumption that the structure depends on, on the clock that launches the signal."
+  },
+  {
+    question: "Why does each clock domain need its own reset synchronizer?",
+    objective: 4,
+    answers: [
+      { text: "So that all domains leave reset at exactly the same moment.", correct: false, feedback: "They cannot: their edges come at different times. If the order matters, it must be designed." },
+      { text: "So that the reset is asserted only on an active clock edge of each domain.", correct: false, feedback: "The usual reset synchronizer asserts at once, without waiting for a clock." },
+      { text: "So that the release keeps clear of that domain's clock edge.", correct: true, feedback: "Right. A release too close to the edge violates the recovery time, and a release is only in step with the clock that made it." },
+      { text: "So that short glitches on the reset request cannot reset the domain.", correct: false, feedback: "Assertion is immediate, so a glitch still gets through. A filter is a separate circuit." }
+    ],
+    explanation: "Assert asynchronously; release synchronously, once per clock domain."
+  },
+  {
+    question: "Only the write side of a Gray-pointer FIFO is reset while the reader runs. Why does the FIFO fail even in a simulation without skew?",
+    objective: 4,
+    answers: [
+      { text: "Only one of the two pointers went back to 0, so their difference means nothing.", correct: true, feedback: "Right. The reader sees a count such as 12 in a FIFO of 8, and reads old memory." },
+      { text: "The simulator drives X from the flops being reset, and the reader captures the X.", correct: false, feedback: "The flops go to a clean 0. The log shows old data values, not X." },
+      { text: "The Gray encoder produces a wrong code for the value 0 after a reset.", correct: false, feedback: "The Gray code of 0 is 0. The code is right; the two pointers no longer belong together." },
+      { text: "The memory is cleared by the reset, so the reader reads zeros.", correct: false, feedback: "The memory of this FIFO has no reset. The words it returned were old ones." }
+    ],
+    explanation: "Both pointers describe one FIFO, so they must be cleared together."
+  },
+  {
+    question: "Block A is reset alone. An isolation signal blocks the path from A to the running block B. Which isolation signal is right?",
+    objective: 4,
+    answers: [
+      { text: "One made from A's asynchronous reset, so that it blocks at the same moment.", correct: false, feedback: "Then the isolation itself changes at a bad time for B, together with the data." },
+      { text: "One from a flop in block A, because A knows best when it will be reset.", correct: false, feedback: "That flop is reset with A, so the isolation is lost just when it is needed." },
+      { text: "One on B's clock that starts blocking one or two cycles after A's reset is asserted.", correct: false, feedback: "Too late: B can capture the change before the path is blocked." },
+      { text: "One on B's clock, not reset by A, that already blocks when A's reset asserts.", correct: true, feedback: "Right. These are the conditions the Accellera standard puts on an RDC control signal." }
+    ],
+    explanation: "Block first, then reset, and keep the blocking signal in the receiver's domain."
+  },
+  {
+    question: "Which evidence can show that a synchronizer is missing on one of 4000 crossings?",
+    objective: 5,
+    answers: [
+      { text: "A long RTL regression with random phases between the clocks.", correct: false, feedback: "The unprotected flop captures a clean value at every phase, so nothing marks it as wrong." },
+      { text: "Full functional coverage of the receiving block.", correct: false, feedback: "Coverage says which behaviour was seen. In RTL a missing synchronizer only makes the signal arrive a little sooner." },
+      { text: "A structural CDC report that lists every crossing and its structure.", correct: true, feedback: "Right. This question is about structure, so a tool that reads the structure answers it." },
+      { text: "An MTBF calculation for the synchronizers in the design.", correct: false, feedback: "It covers the synchronizers that exist. It says nothing about a missing one." }
+    ],
+    explanation: "Match the evidence to the question: structure, assumptions, function, failure rate."
+  },
+  {
+    question: "A simulation injects metastability effects at every synchronizer, and all tests pass. What has been shown?",
+    objective: 5,
+    answers: [
+      { text: "Every crossing in the chip has a synchronizer, with the right number of flops.", correct: false, feedback: "Injection works at the synchronizers it knows about. Finding the missing ones is a structural question." },
+      { text: "In those tests, the receiving logic accepted changes that moved by a cycle.", correct: true, feedback: "Right. That is what injection varies: a cycle late, and in a complete model also a cycle early. It holds for the stimulus that was run." },
+      { text: "The chip meets its target for the mean time between failures.", correct: false, feedback: "The failure rate depends on the flops, the slack and the clock rates. No simulation measures it." },
+      { text: "Metastability cannot occur in this design.", correct: false, feedback: "It can occur at every asynchronous crossing. Synchronizers only make its effects rare." }
+    ],
+    explanation: "Injection tests tolerance to uncertain timing, not the presence or the quality of a synchronizer."
+  }
+]} />
+
+### Kata 1 (guided): the pointer that skips
+
+A colleague adds a "drop packet" feature to the write side: on `drop`, the write pointer moves forward by 2 in one cycle, to leave a gap for a header. The pointer still crosses in Gray code. The regression, which has no skew model, passes.
+
+1. Write the 4-bit Gray codes of 5 and 7. How many bits differ?
+2. Does `a_wptr_one_bit` fail? On which clock, and in which cycle?
+3. Suggest a fix that keeps the feature.
+
+<details className="my-4 rounded-xl border border-border/70 p-3">
+<summary className="cursor-pointer font-semibold">Show the worked solution</summary>
+
+1. 5 is `0101`, and its Gray code is `0101 ^ 0010 = 0111`. 7 is `0111`, and its Gray code is `0111 ^ 0011 = 0100`. Two bits differ. Gray code promises one changed bit per step of **one**, so a step of two breaks the promise.
+2. Yes. It is checked on `wclk`, and fails at the edge where the new value of `wptr_x` is first sampled, one cycle after the edge that moved the pointer. No skew is needed.
+3. Two fixes work. Move the pointer by one on each of two cycles, and hold off other writes meanwhile. Or keep the crossing copy apart: let `wptr` jump, and let `wptr_x` follow it one step per cycle. The reader then learns of the words a little late, and late is safe. With either fix, check first that **two** slots are free: `full` in this FIFO tests for a level of exactly 8, and a jump from 7 to 9 would step over it.
+
+The mutant on this page is the same rule broken in a simpler way. You can see the assertion fail with the commands in "Catch it without any skew".
+
+</details>
+
+### Kata 2 (independent): the handshake that saves a gate
+
+Download <a href="/downloads/cdc/cdc_handshake.sv" download>cdc_handshake.sv</a>, <a href="/downloads/cdc/tb_mode.sv" download>tb_mode.sv</a> and <a href="/downloads/cdc/handshake_checks.sv" download>handshake_checks.sv</a> into the same folder. The bench sends a one-hot mode in two ways at once: bit by bit through four synchronizers, and as a word through this handshake.
+
+```systemverilog
+// compile: cdc_handshake.sv
+`timescale 1ns/1ps
+// Four-phase handshake: req up, ack up, req down, ack down. One word at a time.
+module cdc_handshake #(parameter int W = 8) (
+  input  logic         src_clk, src_rst_n, src_valid,
+  input  logic [W-1:0] src_data,
+  output logic         src_ready,
+  input  logic         dst_clk, dst_rst_n,
+  output logic         dst_valid,
+  output logic [W-1:0] dst_data
+);
+  logic req, req_dst, ack, ack_src;
+  logic [W-1:0] hold, hold_dst;
+
+  assign src_ready = !req && !ack_src;         // the whole previous handshake is over
+  always_ff @(posedge src_clk or negedge src_rst_n)
+    if (!src_rst_n) {req, hold} <= '0;
+    else if (src_valid && src_ready) {req, hold} <= {1'b1, src_data};
+    else if (ack_src) req <= 1'b0;             // hold stays stable while req is up
+
+  sync2 u_req (.clk(dst_clk), .rst_n(dst_rst_n), .d(req), .q(req_dst));
+  sync2 u_ack (.clk(src_clk), .rst_n(src_rst_n), .d(ack), .q(ack_src));
+  cdc_wire #(W) u_data (.a(hold), .y(hold_dst));  // no synchronizer: stable when it is read
+
+  always_ff @(posedge dst_clk or negedge dst_rst_n)
+    if (!dst_rst_n) {ack, dst_valid, dst_data} <= '0;
+    else begin
+      ack       <= req_dst;
+      dst_valid <= req_dst && !ack;            // one tick per word
+      if (req_dst && !ack) dst_data <= hold_dst;
+    end
+endmodule
+```
+
+1. Build it and run it with `+skew_pct=0` and with `+skew_pct=90`. Explain the two lines it prints in each run.
+
+   ```bash
+   verilator --binary --timing --assert -Wno-fatal --top-module tb_mode -Mdir mode \
+     cdc_cells.sv cdc_handshake.sv tb_mode.sv
+   ./mode/Vtb_mode +skew_pct=0 +verilator+seed+1
+   ./mode/Vtb_mode +skew_pct=90 +verilator+seed+1
+   ```
+
+2. Someone changes `src_ready` to `!req`, to start the next word sooner. Make the change and build into the folder `short`. Does the default run fail? Now try a slow destination clock, `+dst_ps=23000`.
+3. Which promise of the handshake was broken? Write an assertion on `src_clk` that catches it at **every** clock ratio, then compare it with `handshake_checks.sv`.
+
+<details className="my-4 rounded-xl border border-border/70 p-3">
+<summary className="cursor-pointer font-semibold">Show the bench, tb_mode.sv</summary>
+
+```systemverilog
+// compile: tb_mode.sv
+`timescale 1ns/1ps
+// A one-hot mode crosses twice: bit by bit through sync2, and as a word through the handshake.
+module tb_mode;
+  localparam int CHANGES = 500;
+  logic src_clk = 0, dst_clk = 0, arst_n = 0, src_rst_n, dst_rst_n;
+  logic src_valid = 0, src_ready, dst_valid;
+  logic [3:0] src_mode = 4'b0001, mode, bitwise_mode, dst_mode;
+  logic [3:0] expected[$];
+  int   dst_ps = 3_700, skew_pct = 0, sent = 0, received = 0, wrong = 0, illegal = 0;
+
+  always #5ns    src_clk = ~src_clk;
+  always #(dst_ps * 0.5ps) dst_clk = ~dst_clk;
+  reset_sync u_srst (.clk(src_clk), .arst_n, .rst_n(src_rst_n));
+  reset_sync u_drst (.clk(dst_clk), .arst_n, .rst_n(dst_rst_n));
+
+  // The mode register of the source block; it changes when a word is accepted.
+  always_ff @(posedge src_clk or negedge src_rst_n)
+    if (!src_rst_n) mode <= 4'b0001;
+    else if (src_valid && src_ready) mode <= src_mode;
+  sync2 #(4) u_bits (.clk(dst_clk), .rst_n(dst_rst_n), .d(mode), .q(bitwise_mode));
+  cdc_handshake #(4) u_hs (.src_clk, .src_rst_n, .src_valid, .src_ready, .src_data(src_mode),
+                           .dst_clk, .dst_rst_n, .dst_valid, .dst_data(dst_mode));
+
+  initial begin
+    void'($value$plusargs("dst_ps=%d", dst_ps));
+    void'($value$plusargs("skew_pct=%d", skew_pct));
+    // Bitwise: a share of one src_clk period. Handshake: a share of two dst_clk periods,
+    // because the word is read on the third dst_clk edge after req rises.
+    u_bits.u_wire.max_skew_ps = 10_000 * skew_pct / 100;
+    u_hs.u_data.max_skew_ps   = 2 * dst_ps * skew_pct / 100;
+    #50ns arst_n = 1;
+  end
+
+  always @(negedge src_clk) begin              // drive between the sampling edges
+    src_valid <= src_rst_n && sent < CHANGES;
+    if (src_ready) src_mode <= 4'b0001 << $urandom_range(3);
+  end
+  always @(posedge src_clk) if (src_valid && src_ready) begin
+    expected.push_back(src_mode);
+    sent++;
+  end
+  always @(posedge dst_clk) begin
+    if (bitwise_mode != 0 && !$onehot(bitwise_mode)) illegal++;
+    if (received > 0 && bitwise_mode == 0) illegal++;
+    if (dst_valid) begin
+      received++;
+      if (expected.size() == 0 || dst_mode !== expected.pop_front()) wrong++;
+    end
+  end
+
+  initial begin
+    $timeformat(-9, 1, " ns");
+    wait (sent == CHANGES);
+    #(20 * dst_ps * 1ps);
+    $display("bit by bit: %0d dst_clk ticks with a mode that is not one-hot", illegal);
+    $display("handshake:  %0d sent, %0d received, %0d wrong", sent, received, wrong);
+    if (received != sent || wrong != 0) $fatal(1, "FAIL: the handshake lost or changed a word");
+    $finish;
+  end
+endmodule
+```
+
+</details>
+
+<details className="my-4 rounded-xl border border-border/70 p-3">
+<summary className="cursor-pointer font-semibold">Show the worked solution</summary>
+
+1. The first line counts what the four synchronizers got wrong; the second checks the handshake.
+
+   ```text
+   bit by bit: 0 dst_clk ticks with a mode that is not one-hot
+   handshake:  500 sent, 500 received, 0 wrong
+   ```
+
+   ```text
+   bit by bit: 238 dst_clk ticks with a mode that is not one-hot
+   handshake:  500 sent, 500 received, 0 wrong
+   ```
+
+   Without skew both look perfect. With skew, the separate bits show modes that were never sent, while the handshake reads each word when it is still.
+
+2. The default run still passes: the destination clock is so much faster than the source that it sees every request, however short. With the slow destination it fails:
+
+   ```bash
+   ./short/Vtb_mode +dst_ps=23000 +verilator+seed+1
+   ```
+
+   ```text
+   bit by bit: 0 dst_clk ticks with a mode that is not one-hot
+   handshake:  500 sent, 116 received, 82 wrong
+   [18205.0 ns] %Fatal: tb_mode.sv:57: Assertion failed in tb_mode: FAIL: the handshake lost or changed a word
+   %Error: tb_mode.sv:57: Verilog $stop
+   Aborting...
+   ```
+
+   `req` now rises again while the old acknowledge is still up. The source takes that old acknowledge for the new word's, drops `req` at once and moves on. The destination misses most of the short requests.
+
+3. The broken promise is "the last acknowledge has gone before the next request". `a_req_after_ack` states it on the source's own signals, so it does not depend on the destination's clock:
+
+   ```systemverilog
+   // compile: handshake_checks.sv
+   `timescale 1ns/1ps
+   // Bound into cdc_handshake: the promises that make an unsynchronized word safe to read.
+   module handshake_checks #(parameter int W = 8) (
+     input logic src_clk, src_rst_n, req, ack_src,
+     input logic [W-1:0] hold
+   );
+     a_word_stable: assert property (@(posedge src_clk) disable iff (!src_rst_n)
+       req && $past(req) |-> $stable(hold))
+       else $error("the word changed while req was up");
+     a_req_held: assert property (@(posedge src_clk) disable iff (!src_rst_n)
+       $fell(req) |-> $past(ack_src))
+       else $error("req fell before the acknowledge");
+     a_req_after_ack: assert property (@(posedge src_clk) disable iff (!src_rst_n)
+       $rose(req) |-> !$past(ack_src))
+       else $error("req rose while the last acknowledge was still up");
+   endmodule
+
+   bind cdc_handshake handshake_checks #(.W(W)) u_checks (.*);
+   ```
+
+   Build the changed handshake with these checks and it fails in the **default** run, the one that passed in step 2:
+
+   ```text
+   [125.0 ns] %Error: handshake_checks.sv:15: Assertion failed in tb_mode.u_hs.u_checks.a_req_after_ack: req rose while the last acknowledge was still up
+   %Error: handshake_checks.sv:15: Verilog $stop
+   Aborting...
+   ```
+
+</details>
+
+### Flashcards
+
+The deck for this lesson covers metastability and the one-cycle uncertainty, the choice of structure, reconvergence, the handshake, the FIFO's pointers and flags, the skew limit, reset crossings and their remedies, and what each verification method can show.
+
+## References & Next Topics
+
+**Primary sources**
+
+- IEEE 1800-2023: §31.3 (timing checks: `$setuphold`, `$recrem`), §31.6 (notifiers), §16.9.3 (`$past`, `$stable`, `$rose`, `$fell`), §16.12 (`disable iff`), §20.9 (`$countones`), §23.11 (`bind`).
+- *Accellera Standard for IP Abstraction for Clock and Reset Domain Crossing Integration* 1.0, March 2026: clause 5 (reset groups, reset order, RDC control signals), clause 8 (crossing categories, and how long a signal must last).
+- D. Chen et al., "A Comprehensive Approach to Modeling, Characterizing and Optimizing for Metastability in FPGAs", FPGA 2010: what a metastable flop does, synchronizer chains and the MTBF formula.
+- C. Cummings, D. Mills, S. Golson, "Asynchronous & Synchronous Reset Design Techniques, Part Deux", SNUG Boston 2003: recovery time, the reset synchronizer, one per clock domain, and the order of release.
+- A. Kumar, M. Khan, B. Mittra, "Pragmatic Formal Verification Methodology for Clock Domain Crossing", arXiv:2406.06533: why RTL simulation misses the uncertainty, early and late arrival, and injection in simulation and formal.
+- Aldec white papers by A. Gnusin, 2018, "Clock Domain Crossings in the FPGA World" and "Resets and Reset Domain Crossings in ASIC and FPGA Designs": reconvergence, reset order and isolation.
+- AMD UG903, *Using Constraints*: `set_bus_skew` on a Gray-coded bus. AMD UG949, *Design Methodology*: `set_max_delay -datapath_only` on the same kind of crossing.
+
+The FIFO on this page was written for this lesson. It follows the widely used structure with Gray pointers one bit wider than the address; C. Cummings's SNUG 2002 paper on asynchronous FIFO design is the usual further reading.
+
+**Prerequisites:** the [E-SOC-1 overview](/curriculum/T4_Expert/E-SOC-1_SoC-Level_Verification_Strategies/index) (where CDC and RDC sit in sign-off), [Multiclock Assertions](/curriculum/T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/multi-clocking) (the pulse synchronizer, and properties on two clocks) and [B-AMBA-F1](/curriculum/T3_Advanced/B-AMBA-F1_Bridges_and_System_Integration/index#clocks-and-resets) (async FIFOs in a bridge).
+
+**Related**
+
+- [A-UVM-9: Reset and Error Injection](/curriculum/T3_Advanced/A-UVM-9_Reset_and_Error_Injection/index): benches that survive a reset in the middle of traffic.
+- [I-SV-4C: SystemVerilog Checkers & Bind](/curriculum/T2_Intermediate/I-SV-4C_Checkers/index): attaching checks to a design without editing it.
+- [E-INT-1: Integrating UVM with Formal Verification](/curriculum/T4_Expert/E-INT-1_Integrating_UVM_with_Formal_Verification/index): proving an assumption such as the one-bit rule for every reachable state.
+- [Build a Regression](/curriculum/T4_Expert/E-DBG-1_Advanced_UVM_Debug_Methodologies/build-a-regression): a list of clock ratios and seeds, run with one command.
+
+<NextLesson />

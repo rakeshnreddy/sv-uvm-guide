@@ -11,15 +11,17 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { PageShell } from '@/components/layout/PageShell';
 import { Section } from '@/components/layout/Section';
 import { siteLabel } from '@/lib/nav-labels';
+import { pageMetadata } from '@/lib/page-metadata';
 import { INTERVIEW_PREP_HREF } from '@/lib/site-links';
 
 import { interviewLevelOptions, loadInterviewBanks, questionPages, totalLevelCounts } from './interview-banks';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: siteLabel(INTERVIEW_PREP_HREF),
   description:
     'Interview questions on SystemVerilog, SVA and formal, UVM, AMBA, debug and SoC verification, from junior to senior staff, with model answers and links to the lessons that teach each topic.',
-};
+  path: INTERVIEW_PREP_HREF,
+});
 
 /**
  * The day of the last accuracy review. The six banks passed theirs in October

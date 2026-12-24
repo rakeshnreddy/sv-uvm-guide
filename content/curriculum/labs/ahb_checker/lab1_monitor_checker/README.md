@@ -92,7 +92,7 @@ With `PIPELINED=0`, the master puts an IDLE on the address bus during every data
 
 ## Run Instructions
 
-The in-browser run compiles the three editable files (`testbench.sv`, `ahb_monitor.sv`, `ahb_checker.sv`); change the switches at the top of `testbench.sv`. With a local simulator:
+The site does not compile or run this lab. Download the workspace and run it with your own simulator. Compile the three files you edit (`testbench.sv`, `ahb_monitor.sv`, `ahb_checker.sv`), and change the switches at the top of `testbench.sv` or on the command line:
 
 ```bash
 # Generic simulator command (tool-neutral)
@@ -107,7 +107,7 @@ The in-browser run compiles the three editable files (`testbench.sv`, `ahb_monit
 <simulator_run_cmd> solution.sv
 ```
 
-The checker needs concurrent SVA (`$past`, `$stable`, `$fell`, `##[1:MAX_WAIT]`, `disable iff`, `cover property`) and `bind`. How much of that a given simulator supports, and in particular the open-source simulators the platform offers, is tool-dependent. This lab was **not run on a simulator in this program**: the results below were derived by tracing `testbench.sv` and `solution.sv` edge by edge (rising edges at 5, 15, 25, ... ns; reset released after the edge at 35 ns).
+The checker needs concurrent SVA (`$past`, `$stable`, `$fell`, `##[1:MAX_WAIT]`, `disable iff`, `cover property`) and `bind`. How much of that a given simulator supports is tool-dependent. **Verilator 5.052 cannot build this lab:** it rejects `@(bus.mst_cb)` in `testbench.sv`, where `bus` is an interface port with a modport, although IEEE 1800-2023 allows it (§14.10, §25.5.5). Use a commercial simulator. The lab was **not run on one here**: the results below were derived by tracing `testbench.sv` and `solution.sv` edge by edge (rising edges at 5, 15, 25, ... ns; reset released after the edge at 35 ns).
 
 ## Success Criteria
 

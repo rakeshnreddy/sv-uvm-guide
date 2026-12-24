@@ -1862,6 +1862,12 @@ In `tb_top`, replace `apb_regs dut (...)` with `apb_rand_completer #(.MAX_WAIT(7
 
 </details>
 
+### Lab: a register model on an APB agent
+
+This lesson's agent, cut down to a port without `PSTRB` and `PPROT`, drives a four-register block. You write the register model, the adapter and the predictor on top of it, and prove that they catch three mutants. Do it after [A-UVM-4B](/curriculum/T3_Advanced/A-UVM-4B_Advanced_RAL_Techniques/index), which teaches explicit prediction.
+
+<LabLink labId="ral-build-1" />
+
 The flashcards below drill the phases, the hold and validity rules, the revisions, and the adapter's byte-enable and error rules.
 
 ## References & Next Topics

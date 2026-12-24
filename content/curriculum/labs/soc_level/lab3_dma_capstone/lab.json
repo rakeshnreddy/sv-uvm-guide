@@ -1,0 +1,99 @@
+{
+  "id": "dma-capstone-1",
+  "version": "1",
+  "title": "DMA Capstone: Build the Whole Bench",
+  "description": "Plan and build a complete UVM bench for a single-channel DMA from its specification: an APB agent, a memory agent, a register model, a scoreboard, coverage, resets in the middle of a copy, injected errors and traffic during a copy. The DUT, its interfaces and five mutants are supplied; the bench is not.",
+  "outcome": "Build a DMA bench from a specification that passes three clean seeds and catches five planted bugs.",
+  "owningModule": "E-SOC-1",
+  "routeSlug": "dma-capstone-1",
+  "status": "available",
+  "labPrerequisites": [
+    "soc-strategy-capstone",
+    "ral-build-1",
+    "reset-error-1"
+  ],
+  "modulePrerequisites": [
+    "A-UVM-4B",
+    "A-UVM-6",
+    "A-UVM-8",
+    "A-UVM-9"
+  ],
+  "steps": [
+    {
+      "id": "strategy",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 1: Write the strategy",
+      "instructions": "Read the specification in the README. Before any code, write one page: scope, agents, a check for every rule, a test for every check, coverage bins with a target, K seeds and the exit criteria. Use the method of the SoC strategy lab.",
+      "starterCode": ""
+    },
+    {
+      "id": "run-starter",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 2: Build the empty project",
+      "instructions": "Build and run the supplied files. The run must fail with one error, NO_BENCH: that proves your simulator, UVM and the DUT build together. From here on the bench is yours.",
+      "starterCode": ""
+    },
+    {
+      "id": "agents",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 3: Two agents and one copy",
+      "instructions": "Write the APB agent and the memory agent. The memory answers with random delays, gives every unwritten address its own value and can return an error for a chosen burst. End the step with one copy of four words that you followed in the log.",
+      "starterCode": ""
+    },
+    {
+      "id": "checks",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 4: Register model and scoreboard",
+      "instructions": "Add the register model with an explicit predictor, and a scoreboard that predicts every burst, STATUS, INT_STATUS and irq from the specification and compares the memory after each copy. Print [SCB_SUMMARY] matches=<n> mismatches=<n> at the end of the run.",
+      "starterCode": ""
+    },
+    {
+      "id": "scenarios",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 5: Reset, errors and concurrent traffic",
+      "instructions": "Add three tests: reset in the middle of a copy, an error response on a read and on a write burst, and register writes while a copy runs. Each must fail when its scenario did not happen, and each must end with a normal copy that is correct.",
+      "starterCode": ""
+    },
+    {
+      "id": "regression",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 6: One command, K seeds, measured coverage",
+      "instructions": "Run every test over your K seeds with one command that ends with an exit code. The clean DUT must give no failure, and coverage must reach the target you wrote in step 1. A clean run that fails is a bench bug: fix it before step 7.",
+      "starterCode": ""
+    },
+    {
+      "id": "mutants",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 7: Five mutants",
+      "instructions": "Run the same regression with +MUT=1 to +MUT=5. Each must turn it red. For a mutant that survives, find the rule of the specification you do not check or never exercise, and only then open its hint. Do not read dma_dut.sv.",
+      "starterCode": ""
+    },
+    {
+      "id": "review",
+      "version": "1",
+      "completion": "self_attested",
+      "title": "Step 8: Compare and defend",
+      "instructions": "Compare your strategy and your bench with the reference solution. Write down one check you have and it lacks, one it has and you lack, and why your K and your coverage target are enough.",
+      "starterCode": ""
+    }
+  ],
+  "assets": [
+    { "path": "README.md", "role": "guide", "language": "markdown", "editable": false },
+    { "path": "solution/dma_agents_pkg.sv", "role": "solution", "language": "systemverilog", "editable": false },
+    { "path": "solution/dma_bench_pkg.sv", "role": "solution", "language": "systemverilog", "editable": false },
+    { "path": "solution/dma_reg_pkg.sv", "role": "solution", "language": "systemverilog", "editable": false },
+    { "path": "solution/m8_regression.txt", "role": "solution", "language": "text", "editable": false },
+    { "path": "solution/strategy.md", "role": "solution", "language": "markdown", "editable": false },
+    { "path": "work/dma_bench_pkg.sv", "role": "starter", "language": "systemverilog", "editable": true },
+    { "path": "work/dma_ifs.sv", "role": "starter", "language": "systemverilog", "editable": true },
+    { "path": "work/dma_dut.sv", "role": "reference", "language": "systemverilog", "editable": false },
+    { "path": "work/tb_top.sv", "role": "reference", "language": "systemverilog", "editable": false }
+  ]
+}

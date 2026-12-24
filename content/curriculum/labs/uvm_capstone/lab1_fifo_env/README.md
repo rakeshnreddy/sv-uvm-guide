@@ -67,9 +67,20 @@ The top module is `tb_top`; the test is `fifo_capstone_test` (it is also the `ru
 
 For step 5 the top module is `tb_passive_top` and the test is `fifo_passive_test`. Because `passive_testbench.sv` includes `testbench.sv`, `tb_top` is compiled too: name `tb_passive_top` as the top with your simulator's top-module option, or both benches elaborate and run at once. The file includes `testbench.sv` instead of being compiled next to it because the classes are declared outside a package, in the compilation unit, and whether two files on one command line share one compilation unit is up to the tool (IEEE 1800-2023 §3.12.1).
 
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and uvm-core 2020.3.1. Set `UVM_HOME` to the uvm-core folder first ([set up Verilator and UVM](/practice/setup#uvm)); the build takes a few minutes.
+
+```bash
+verilator --binary -j 4 -Wno-fatal -Wno-lint -Wno-style --timescale 1ns/1ps +define+UVM_NO_DPI \
+  -I$UVM_HOME/src $UVM_HOME/src/uvm_pkg.sv \
+  testbench.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+Verilator 5.052 ignores the ignore_bins of a cross, so it counts two impossible cells and reports 85.71% where the standard gives 100%. Expect one COV_LOW error from a correct solution. The starter runs clean because it checks nothing yet.
+
 ## Expected log signatures
 
-These come from a hand trace of the reference solution against IEEE 1800-2023 clocking semantics, not from a simulator run; confirm them on yours. File, line and time fields vary by tool.
+These come from a hand trace of the reference solution against IEEE 1800-2023 clocking semantics. Runs of all three on Verilator 5.052 printed the same scoreboard lines. The one difference is the coverage described above: Verilator reports 85.71%, and the extra `COV_LOW` error makes `UVM_ERROR` 1 in the clean run and 2 in the bug run. File, line and time fields vary by tool.
 
 Clean run (no define):
 
@@ -129,7 +140,8 @@ Try each one before you open the answer.
 
 1. If the scoreboard reports zero matches and zero mismatches, which connection is most likely missing?
 
-   <details><summary>Answer</summary>
+   <details>
+   <summary>Answer</summary>
 
    `agent.ap.connect(scoreboard.observed_export)` in the env, or `monitor.ap.connect(ap)` in the agent. An analysis port may legally have no connection, so nothing reports it at build time; your `SCB_NO_TRAFFIC` check is what turns it into a failure. If coverage still reaches 100%, the monitor ran and only the scoreboard's path is broken.
 
@@ -137,7 +149,8 @@ Try each one before you open the answer.
 
 2. Why should the monitor publish observed transactions instead of the driver publishing intended ones?
 
-   <details><summary>Answer</summary>
+   <details>
+   <summary>Answer</summary>
 
    The driver knows what it asked for, not what the DUT did. A push into a full FIFO is requested but not accepted; only the pins show that. A checker fed by the driver would expect data the DUT rightly dropped.
 
@@ -145,7 +158,8 @@ Try each one before you open the answer.
 
 3. What changes if the agent is configured as `UVM_PASSIVE`?
 
-   <details><summary>Answer</summary>
+   <details>
+   <summary>Answer</summary>
 
    The agent builds only the monitor: no sequencer, no driver, so `get_is_active()` guards both the build and the connect. In the active bench nothing would drive the FIFO and the test's `start()` would have no sequencer to run on. A passive agent is for a bus that something else drives: step 5 builds one, and the lesson's second bench shows another.
 
@@ -153,7 +167,8 @@ Try each one before you open the answer.
 
 4. Where does the factory override prove it worked: the build log, the sequence type, or the scoreboard result?
 
-   <details><summary>Answer</summary>
+   <details>
+   <summary>Answer</summary>
 
    The sequence type: the test prints `seq.get_type_name()`, which must read `fifo_capstone_seq`. The scoreboard result only proves that whatever ran was checked; `fifo_base_seq` would also pass, with one match.
 
@@ -161,7 +176,8 @@ Try each one before you open the answer.
 
 5. Which coverage bin tells you the environment exercised a read from a full FIFO?
 
-   <details><summary>Answer</summary>
+   <details>
+   <summary>Answer</summary>
 
    The `op_x_depth` cross bin of `op_cp.read` with `depth_cp.full`. It can only be hit if `depth_before` is the pre-edge `level`, which is why `level` is sampled with `#1step`.
 
@@ -169,7 +185,8 @@ Try each one before you open the answer.
 
 6. Your run ends with `PH_TIMEOUT` and no `SCB_SUMMARY`. What do you look for first?
 
-   <details><summary>Answer</summary>
+   <details>
+   <summary>Answer</summary>
 
    A sequence that never finishes, so the objection is never dropped. The classic cause is a driver loop without `item_done()`: the log then also shows `Get_next_item called twice without item_done or get in between` from the sequencer on every loop. A fatal skips `check_phase` and `report_phase`, which is why the summary line is missing.
 
@@ -177,7 +194,8 @@ Try each one before you open the answer.
 
 7. In the passive run, the topology still shows a `driver` under `agent`. What do you check, in order?
 
-   <details><summary>Answer</summary>
+   <details>
+   <summary>Answer</summary>
 
    First, that the setting reaches the agent: the scope of `uvm_config_db::set` is the context's full name, a dot and the path you give (IEEE 1800.2-2020 C.4.2.2.1), so from the test `"env.agent"` must name the env and agent instances the test builds. A setting that names no component is simply never read, and a default run does not report it. Second, that the agent's `build_phase` calls `super.build_phase(phase)` before it calls `get_is_active()`: in the reference implementation, `uvm_agent`'s `build_phase` is where the setting is read, and without it `get_is_active()` returns `UVM_ACTIVE` (§13.4.2.2). Third, that the driver and the sequencer are created only inside `if (get_is_active() == UVM_ACTIVE)`.
 

@@ -3,6 +3,8 @@ import path from "node:path";
 import process from "node:process";
 import { z } from "zod";
 
+import { logCheckProblems, logCheckSchema, logMarksSchema } from "../src/lib/lab-log-schema.mjs";
+
 const repositoryRoot = process.cwd();
 const labsRoot = path.join(repositoryRoot, "content", "curriculum", "labs");
 const outputPath = path.join(repositoryRoot, "src", "generated", "lab-registry.ts");
@@ -21,6 +23,7 @@ const stepSchema = z.object({
   title: z.string().min(1),
   instructions: z.string().min(1),
   starterCode: z.string(),
+  logCheck: logCheckSchema.optional(),
 }).strict();
 // The same rule as outcomeLineSchema in src/lib/lab-manifest.ts: one whole
 // clause of at most 110 characters for the Practice hub row, never cut.
@@ -44,6 +47,7 @@ const manifestSchema = z.object({
   graderId: z.string().regex(/^[a-z0-9-]+$/).optional(),
   labPrerequisites: z.array(z.string().regex(/^[a-z0-9-]+$/)),
   modulePrerequisites: z.array(z.string().min(1)),
+  logMarks: logMarksSchema.optional(),
   steps: z.array(stepSchema),
   assets: z.array(assetSchema),
 }).strict();
@@ -78,6 +82,9 @@ const records = manifestFiles.map((manifestPath) => {
   if (new Set(stepIds).size !== stepIds.length) throw new Error(`${parsed.id}: duplicate step id`);
   const assetPaths = parsed.assets.map((asset) => asset.path);
   if (new Set(assetPaths).size !== assetPaths.length) throw new Error(`${parsed.id}: duplicate asset path`);
+
+  const logProblems = logCheckProblems(parsed);
+  if (logProblems.length > 0) throw new Error(logProblems.join("; "));
 
   for (const asset of parsed.assets) {
     if (asset.path.startsWith("/") || asset.path.split("/").includes("..")) {

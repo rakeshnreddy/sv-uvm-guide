@@ -5,12 +5,14 @@ import Link from "next/link";
 import { Section } from "@/components/layout/Section";
 import { InfoPage } from "@/components/templates/InfoPage";
 import { Prose } from "@/components/ui/Prose";
+import { pageMetadata } from "@/lib/page-metadata";
 import {
   LABS_HREF,
   NOTEBOOK_HREF,
   PLACEMENT_QUIZ_HREF,
   PRACTICE_SECTION_HREF,
   REVIEW_HREF,
+  SELF_ASSESSMENT_HREF,
   SETTINGS_HREF,
 } from "@/lib/site-links";
 
@@ -18,11 +20,12 @@ import { siteLabel } from "@/lib/nav-labels";
 
 const LEARNING_STRATEGIES_HREF = "/learning-strategies";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: siteLabel(LEARNING_STRATEGIES_HREF),
   description:
     "How to study SystemVerilog and UVM so it sticks: retrieval practice and spaced review with the lesson flashcards, Teach it back and the notebook, lesson quizzes, and deliberate practice in labs and exercises.",
-};
+  path: LEARNING_STRATEGIES_HREF,
+});
 
 const EXERCISES_HREF = PRACTICE_SECTION_HREF.exercises;
 const BACKUP_HREF = `${SETTINGS_HREF}#data`;
@@ -121,6 +124,12 @@ const LearningStrategiesPage = () => {
             Each lesson's <strong>Practice &amp; Reinforce</strong> section has a short quiz. Take it before you scroll back
             up, and answer from memory: a wrong answer now is cheaper than a wrong assumption in a testbench later. Read
             the explanation for every question you missed, then return to that part of the lesson.
+          </p>
+          <p>
+            A question you get wrong comes back on your <GuideLink href={REVIEW_HREF}>{siteLabel(REVIEW_HREF)}</GuideLink>{" "}
+            page until you have answered it correctly on two different days. Each tier also has a checkpoint, a test that
+            mixes quiz questions from all its modules and shows which lessons to reread. The checkpoints are listed on the{" "}
+            <GuideLink href={SELF_ASSESSMENT_HREF}>{siteLabel(SELF_ASSESSMENT_HREF)}</GuideLink> page.
           </p>
           <p>
             If you already know some SystemVerilog or UVM, start with{" "}

@@ -180,6 +180,17 @@ export const GENERATED_LAB_MANIFESTS = [
       "I-UVM-3A",
       "I-SV-3A"
     ],
+    "logMarks": {
+      "lab": {
+        "pattern": "\\bRunning test arb_\\w+|\\bARB_SUMMARY cycles=",
+        "text": "line that names one of its tests, such as `Running test arb_regress_test`"
+      },
+      "end": {
+        "pattern": "^UVM_FATAL : \\d+$",
+        "text": "UVM report summary (`UVM_FATAL : <n>`)",
+        "hint": "Paste it through to the last line. If your run ended without the summary, it crashed or was stopped: look at its last message."
+      }
+    },
     "steps": [
       {
         "id": "run-starter",
@@ -187,7 +198,36 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 1: Read the specification and run the starter",
         "instructions": "Read rules R1 to R5 and the fairness bound in the README. Compile uvm_pkg, work/arb_if.sv, work/arb_pkg.sv, work/rr_arbiter.sv and work/tb_top.sv, and run with no plusargs. The log ends with ARB_SUMMARY cycles=0 grants=0 ... and UVM_ERROR : 0. Before you open the README's answer, explain why that run is not a pass.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "starter",
+              "label": "the starter, as downloaded",
+              "setup": "No plusargs.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test arb_regress_test\\b",
+                  "text": "Running test arb_regress_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "ARB_SUMMARY cycles=0 grants=0 mismatches=0 protocol=0 starved=0",
+                  "text": "ARB_SUMMARY cycles=0 grants=0 mismatches=0 protocol=0 starved=0",
+                  "near": "ARB_SUMMARY cycles="
+                },
+                {
+                  "pattern": "^UVM_ERROR : 0$",
+                  "text": "UVM_ERROR : 0",
+                  "near": "^UVM_ERROR : \\d+$"
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       },
       {
         "id": "agent",
@@ -219,7 +259,47 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 5: The clean regression",
         "instructions": "Run arb_regress_test (the default) on the correct DUT. Expect ARB_SUMMARY cycles=30 grants=24 mismatches=0 protocol=0 starved=0, grant-pattern coverage = 100.00%, UVM_ERROR : 0 and UVM_FATAL : 0. Then run +UVM_TESTNAME=arb_smoke_test and arb_load_test alone and explain from the bins which plan rows each one leaves uncovered.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "regress",
+              "label": "arb_regress_test on the correct DUT",
+              "setup": "No plusargs, no `ARB_BUG`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test arb_regress_test\\b",
+                  "text": "Running test arb_regress_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "ARB_SUMMARY cycles=30 grants=24 mismatches=0 protocol=0 starved=0",
+                  "text": "ARB_SUMMARY cycles=30 grants=24 mismatches=0 protocol=0 starved=0",
+                  "near": "ARB_SUMMARY cycles="
+                },
+                {
+                  "pattern": "grant-pattern coverage = 100\\.00%",
+                  "text": "grant-pattern coverage = 100.00%",
+                  "near": "grant-pattern coverage =",
+                  "hint": "Complete the coverpoints, the cross and the sequences of step 4."
+                },
+                {
+                  "pattern": "^UVM_ERROR : 0$",
+                  "text": "UVM_ERROR : 0",
+                  "near": "^UVM_ERROR : \\d+$"
+                },
+                {
+                  "pattern": "^UVM_FATAL : 0$",
+                  "text": "UVM_FATAL : 0",
+                  "near": "^UVM_FATAL : \\d+$"
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       },
       {
         "id": "prove-it-fails",
@@ -227,7 +307,101 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 6: Plant the starvation bug and watch the environment catch it",
         "instructions": "Predict, then run with +define+ARB_BUG=1 (the pointer does not move when requester 3 wins): arb_smoke_test passes and arb_regress_test ends ARB_SUMMARY cycles=30 grants=24 mismatches=8 protocol=0 starved=4. Rerun with +ARB_FAIRNESS_ONLY: the fairness bound alone still reports starved=4. Then try +define+ARB_BUG=2 and your own bug (search from last instead of last + 1), compare with the README's table, and finish with a clean run.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "bug-1",
+              "label": "the starvation bug, arb_regress_test",
+              "setup": "`+define+ARB_BUG=1` at compile time.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test arb_regress_test\\b",
+                  "text": "Running test arb_regress_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "ARB_SUMMARY cycles=30 grants=24 mismatches=8 protocol=0 starved=4",
+                  "text": "ARB_SUMMARY cycles=30 grants=24 mismatches=8 protocol=0 starved=4",
+                  "near": "ARB_SUMMARY cycles="
+                },
+                {
+                  "pattern": "^UVM_ERROR : 12$",
+                  "text": "UVM_ERROR : 12",
+                  "near": "^UVM_ERROR : \\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "ARB_SUMMARY cycles=\\d+ grants=\\d+ mismatches=0 protocol=0 starved=0",
+                  "message": "The scoreboard saw no fault, so the bug was not in the DUT or not caught. `ARB_BUG` is a compile option: rebuild with it."
+                }
+              ]
+            },
+            {
+              "id": "bug-1-bound",
+              "label": "the starvation bug, the fairness bound alone",
+              "setup": "`+define+ARB_BUG=1`, and `+ARB_FAIRNESS_ONLY` at run time.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test arb_regress_test\\b",
+                  "text": "Running test arb_regress_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "ARB_SUMMARY cycles=30 grants=24 mismatches=0 protocol=0 starved=4",
+                  "text": "ARB_SUMMARY cycles=30 grants=24 mismatches=0 protocol=0 starved=4",
+                  "near": "ARB_SUMMARY cycles="
+                },
+                {
+                  "pattern": "^UVM_ERROR : 4$",
+                  "text": "UVM_ERROR : 4",
+                  "near": "^UVM_ERROR : \\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "ARB_SUMMARY cycles=\\d+ grants=\\d+ mismatches=0 protocol=0 starved=0",
+                  "message": "The scoreboard saw no fault, so the bug was not in the DUT or not caught. `ARB_BUG` is a compile option: rebuild with it."
+                }
+              ]
+            },
+            {
+              "id": "bug-2",
+              "label": "the fixed-priority bug, arb_regress_test",
+              "setup": "`+define+ARB_BUG=2` at compile time.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test arb_regress_test\\b",
+                  "text": "Running test arb_regress_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "ARB_SUMMARY cycles=30 grants=24 mismatches=10 protocol=0 starved=5",
+                  "text": "ARB_SUMMARY cycles=30 grants=24 mismatches=10 protocol=0 starved=5",
+                  "near": "ARB_SUMMARY cycles="
+                },
+                {
+                  "pattern": "^UVM_ERROR : 15$",
+                  "text": "UVM_ERROR : 15",
+                  "near": "^UVM_ERROR : \\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "ARB_SUMMARY cycles=\\d+ grants=\\d+ mismatches=0 protocol=0 starved=0",
+                  "message": "The scoreboard saw no fault, so the bug was not in the DUT or not caught. `ARB_BUG` is a compile option: rebuild with it."
+                }
+              ]
+            }
+          ]
+        }
       }
     ],
     "assets": [
@@ -473,6 +647,17 @@ export const GENERATED_LAB_MANIFESTS = [
       "A-UVM-6",
       "A-UVM-7"
     ],
+    "logMarks": {
+      "lab": {
+        "pattern": "\\bRunning test axi_rd_test\\b|\\[CFG\\] mutant=\\w+ reads=\\d+",
+        "text": "line such as `[CFG] mutant=NONE reads=40`"
+      },
+      "end": {
+        "pattern": "^UVM_FATAL : \\d+$",
+        "text": "UVM report summary (`UVM_FATAL : <n>`)",
+        "hint": "Paste it through to the last line. If your run ended without the summary, it crashed or was stopped: look at its last message."
+      }
+    },
     "steps": [
       {
         "id": "monitor",
@@ -496,7 +681,42 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Run clean across seeds",
         "instructions": "Compile `testbench.sv` with top `tb_top` and run with no plusargs on several seeds. Each run must end with `SCB_SUMMARY matches=40 mismatches=0 pending=0` and `UVM_ERROR :    0`, although the responder reorders, interleaves, stalls and returns SLVERR.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "clean",
+              "label": "the clean run, any seed",
+              "setup": "No plusargs.",
+              "is": [
+                {
+                  "pattern": "\\[CFG\\] mutant=NONE reads=40",
+                  "text": "[CFG] mutant=NONE reads=40",
+                  "near": "\\[CFG\\] mutant=",
+                  "hint": "Run without `+MUTANT`."
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "\\[SCB_SUMMARY\\] matches=40 mismatches=0 pending=0",
+                  "text": "[SCB_SUMMARY] matches=40 mismatches=0 pending=0",
+                  "near": "\\[SCB_SUMMARY\\]"
+                },
+                {
+                  "pattern": "^UVM_ERROR : 0$",
+                  "text": "UVM_ERROR : 0",
+                  "near": "^UVM_ERROR : \\d+$"
+                },
+                {
+                  "pattern": "^UVM_FATAL : 0$",
+                  "text": "UVM_FATAL : 0",
+                  "near": "^UVM_FATAL : \\d+$"
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       },
       {
         "id": "mutants",
@@ -504,7 +724,125 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Prove the checks with four mutants",
         "instructions": "Run with `+MUTANT=SAME_ID_SWAP`, `+MUTANT=DROP_RLAST`, `+MUTANT=EXTRA_BEAT` and `+MUTANT=WRONG_RID`. Each run must end with at least one UVM_ERROR from the component the README's mutant table names.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "same-id-swap",
+              "label": "the younger of two same-ID reads answers first",
+              "setup": "`+MUTANT=SAME_ID_SWAP`.",
+              "is": [
+                {
+                  "pattern": "\\[CFG\\] mutant=SAME_ID_SWAP reads=40",
+                  "text": "[CFG] mutant=SAME_ID_SWAP reads=40",
+                  "near": "\\[CFG\\] mutant=",
+                  "hint": "Pass `+MUTANT=SAME_ID_SWAP` at run time."
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.scb \\[SCB_MISMATCH\\]",
+                  "text": "UVM_ERROR ... uvm_test_top.env.scb [SCB_MISMATCH]",
+                  "hint": "Your scoreboard should compare with the oldest expected read of the ID."
+                },
+                {
+                  "pattern": "^UVM_ERROR : [1-9]\\d*$",
+                  "text": "UVM_ERROR : <1 or more>",
+                  "near": "^UVM_ERROR : \\d+$"
+                }
+              ],
+              "mustNot": []
+            },
+            {
+              "id": "drop-rlast",
+              "label": "the last beat comes without RLAST",
+              "setup": "`+MUTANT=DROP_RLAST`.",
+              "is": [
+                {
+                  "pattern": "\\[CFG\\] mutant=DROP_RLAST reads=40",
+                  "text": "[CFG] mutant=DROP_RLAST reads=40",
+                  "near": "\\[CFG\\] mutant=",
+                  "hint": "Pass `+MUTANT=DROP_RLAST` at run time."
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.mon \\[RLAST\\]",
+                  "text": "UVM_ERROR ... uvm_test_top.env.mon [RLAST]",
+                  "hint": "Your monitor should check RLAST on beat ARLEN + 1."
+                },
+                {
+                  "pattern": "^UVM_ERROR : [1-9]\\d*$",
+                  "text": "UVM_ERROR : <1 or more>",
+                  "near": "^UVM_ERROR : \\d+$"
+                }
+              ],
+              "mustNot": []
+            },
+            {
+              "id": "extra-beat",
+              "label": "one beat too many",
+              "setup": "`+MUTANT=EXTRA_BEAT`.",
+              "is": [
+                {
+                  "pattern": "\\[CFG\\] mutant=EXTRA_BEAT reads=40",
+                  "text": "[CFG] mutant=EXTRA_BEAT reads=40",
+                  "near": "\\[CFG\\] mutant=",
+                  "hint": "Pass `+MUTANT=EXTRA_BEAT` at run time."
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.(?:mon \\[(?:UNEXPECTED_R|RLAST)\\]|scb \\[SCB_MISMATCH\\])",
+                  "text": "UVM_ERROR ... uvm_test_top.env.mon [UNEXPECTED_R]",
+                  "hint": "The `AXI_CHK` errors come from the given checker. Your monitor should report the beat too."
+                },
+                {
+                  "pattern": "^UVM_ERROR : [1-9]\\d*$",
+                  "text": "UVM_ERROR : <1 or more>",
+                  "near": "^UVM_ERROR : \\d+$"
+                }
+              ],
+              "mustNot": []
+            },
+            {
+              "id": "wrong-rid",
+              "label": "a read answered with an ID never issued",
+              "setup": "`+MUTANT=WRONG_RID`.",
+              "is": [
+                {
+                  "pattern": "\\[CFG\\] mutant=WRONG_RID reads=40",
+                  "text": "[CFG] mutant=WRONG_RID reads=40",
+                  "near": "\\[CFG\\] mutant=",
+                  "hint": "Pass `+MUTANT=WRONG_RID` at run time."
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.mon \\[UNEXPECTED_R\\]",
+                  "text": "UVM_ERROR ... uvm_test_top.env.mon [UNEXPECTED_R]",
+                  "hint": "Your monitor should report a beat whose RID has no open read."
+                },
+                {
+                  "pattern": "^UVM_ERROR .*uvm_test_top\\.env\\.scb \\[SCB_PENDING\\]",
+                  "text": "UVM_ERROR ... uvm_test_top.env.scb [SCB_PENDING]",
+                  "hint": "Your scoreboard should report the read that never completed."
+                },
+                {
+                  "pattern": "39 of 40 reads compared",
+                  "text": "39 of 40 reads compared",
+                  "near": "reads compared"
+                },
+                {
+                  "pattern": "^UVM_ERROR : [1-9]\\d*$",
+                  "text": "UVM_ERROR : <1 or more>",
+                  "near": "^UVM_ERROR : \\d+$"
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       },
       {
         "id": "write-path",
@@ -512,7 +850,39 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Stretch: pair AXI4 write data with its addresses",
         "instructions": "Complete `axi_wr_pairer` in `write_pairing.sv` (W bursts pair with AWs in order, W may arrive first, WLAST is checked at pairing, B pops the oldest write per AWID), then run `write_pairing_tb.sv` with top `tb_wr_pairing` and expect `PASS=4 FAIL=0`.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "marks": {
+            "lab": {
+              "pattern": "\\bBID \\d+ (?:completes|should complete) \\w+ \\(\\d+ beats\\)",
+              "text": "line such as `PASS: BID 0 completes P (2 beats)`"
+            },
+            "end": {
+              "pattern": "^PASS=\\d+ FAIL=\\d+$",
+              "text": "summary line (`PASS=<n> FAIL=<m>`)"
+            }
+          },
+          "runs": [
+            {
+              "id": "pairing",
+              "label": "write_pairing_tb.sv, top tb_wr_pairing",
+              "is": [],
+              "must": [
+                {
+                  "pattern": "PASS: exactly one WLAST error \\(Q\\)",
+                  "text": "PASS: exactly one WLAST error (Q)",
+                  "near": "WLAST error|expected 1 error"
+                },
+                {
+                  "pattern": "^PASS=4 FAIL=0$",
+                  "text": "PASS=4 FAIL=0",
+                  "near": "^PASS=\\d+ FAIL=\\d+$"
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       }
     ],
     "assets": [
@@ -1108,6 +1478,17 @@ export const GENERATED_LAB_MANIFESTS = [
     "modulePrerequisites": [
       "I-UVM-3A"
     ],
+    "logMarks": {
+      "lab": {
+        "pattern": "\\bRunning test dma_\\w+|\\btransfers started \\d+, checked",
+        "text": "line that names one of its tests, such as `Running test dma_smoke_test`"
+      },
+      "end": {
+        "pattern": "^UVM_FATAL : \\d+$",
+        "text": "UVM report summary (`UVM_FATAL : <n>`)",
+        "hint": "Paste it through to the last line. If your run ended without the summary, it crashed or was stopped: look at its last message."
+      }
+    },
     "steps": [
       {
         "id": "run-starter",
@@ -1115,7 +1496,39 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 1: Read the specification and run the starter",
         "instructions": "Read the dma_copy specification in the README (registers R1 to R6, memory port M1 to M3) and the bench diagram. Build rtl/dma_copy.sv, tb/dma_ifs.sv, work/dma_tb_pkg.sv and tb/tb_top.sv with the UVM library and run dma_smoke_test. It ends with one UVM_ERROR, 'no transfer was checked', and [RESULT] FAIL: 1 errors. Before you open the README's answer, explain why a run with no errors from the DUT is still a failure.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "starter",
+              "label": "dma_smoke_test with the starter, as downloaded",
+              "is": [
+                {
+                  "pattern": "\\bRunning test dma_smoke_test\\b",
+                  "text": "Running test dma_smoke_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "no transfer was checked: a run that checks nothing is not a pass",
+                  "text": "no transfer was checked: a run that checks nothing is not a pass"
+                },
+                {
+                  "pattern": "\\btransfers started 0, checked 0;",
+                  "text": "transfers started 0, checked 0;",
+                  "near": "transfers started \\d+, checked"
+                },
+                {
+                  "pattern": "\\[RESULT\\] FAIL: 1 errors",
+                  "text": "[RESULT] FAIL: 1 errors",
+                  "near": "\\[RESULT\\] "
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       },
       {
         "id": "translation-sequence",
@@ -1139,7 +1552,51 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 4: Predict and account in the scoreboard",
         "instructions": "Write dma_scoreboard::predict_transfer: for i from 0 to len-1, push_back '{addr: dst + 4*i, data: mem.peek(src + 4*i)} onto exp_q. Write end_of_transfer: a uvm_error for a done pulse while no transfer runs, a uvm_error naming how many words are still in exp_q and the first missing address, otherwise n_checked++; then empty exp_q. Rerun dma_smoke_test and compare with the README's expected log: transfers started 9, checked 9, and [RESULT] PASS.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "smoke",
+              "label": "dma_smoke_test on the correct DUT",
+              "setup": "No `+DMA_BUG`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test dma_smoke_test\\b",
+                  "text": "Running test dma_smoke_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "\\btransfers started 9, checked 9;",
+                  "text": "transfers started 9, checked 9;",
+                  "near": "transfers started \\d+, checked"
+                },
+                {
+                  "pattern": "\\[RESULT\\] PASS$",
+                  "text": "[RESULT] PASS",
+                  "near": "\\[RESULT\\] "
+                },
+                {
+                  "pattern": "^UVM_ERROR : 0$",
+                  "text": "UVM_ERROR : 0",
+                  "near": "^UVM_ERROR : \\d+$"
+                },
+                {
+                  "pattern": "^UVM_FATAL : 0$",
+                  "text": "UVM_FATAL : 0",
+                  "near": "^UVM_FATAL : \\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "planted bug \\d+ is active",
+                  "message": "A planted bug is active. Run without `+DMA_BUG`."
+                }
+              ]
+            }
+          ]
+        }
       },
       {
         "id": "busy-vseq",
@@ -1147,7 +1604,51 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 5: Reprogram while busy",
         "instructions": "Write dma_busy_vseq::body: call start_background and set first.n_random = 0. In a fork...join, run first on the upper-layer sequencer and, in parallel, read STATUS and LEN with dma_cfg_access_seq on p_sequencer.cfg_sqr until the DMA is BUSY with LEN 16, then write DST_ALT to DST. After the join, read DST back, then call stop_background. Run +UVM_TESTNAME=dma_busy_test: [RESULT] PASS. Explain how two sequences share the register sequencer without corrupting each other's accesses.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "busy",
+              "label": "dma_busy_test on the correct DUT",
+              "setup": "`+UVM_TESTNAME=dma_busy_test`, no `+DMA_BUG`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test dma_busy_test\\b",
+                  "text": "Running test dma_busy_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "\\btransfers started 3, checked 3;",
+                  "text": "transfers started 3, checked 3;",
+                  "near": "transfers started \\d+, checked"
+                },
+                {
+                  "pattern": "\\[RESULT\\] PASS$",
+                  "text": "[RESULT] PASS",
+                  "near": "\\[RESULT\\] "
+                },
+                {
+                  "pattern": "^UVM_ERROR : 0$",
+                  "text": "UVM_ERROR : 0",
+                  "near": "^UVM_ERROR : \\d+$"
+                },
+                {
+                  "pattern": "^UVM_FATAL : 0$",
+                  "text": "UVM_FATAL : 0",
+                  "near": "^UVM_FATAL : \\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "planted bug \\d+ is active",
+                  "message": "A planted bug is active. Run without `+DMA_BUG`."
+                }
+              ]
+            }
+          ]
+        }
       },
       {
         "id": "prove-it-fails",
@@ -1155,7 +1656,151 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 6: Prove the bench can fail, and which test catches what",
         "instructions": "Predict, then run both tests with +DMA_BUG=1 (the copy ends one word early) and +DMA_BUG=2 (a DST write while BUSY is accepted). Fill in the README's table: which test catches each bug and which message names it. Then plant a bench bug: comment out rsp_seq.start in start_background, rebuild and run dma_smoke_test; the translator's poll limit ends the run with a uvm_fatal. Restore the line, rebuild, and confirm PASS for both tests with no plusarg.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "bug-1-smoke",
+              "label": "DUT bug 1, dma_smoke_test",
+              "setup": "`+DMA_BUG=1`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test dma_smoke_test\\b",
+                  "text": "Running test dma_smoke_test...",
+                  "near": "\\[RNTST\\] Running test"
+                },
+                {
+                  "pattern": "dma_copy: planted bug 1 is active",
+                  "text": "dma_copy: planted bug 1 is active",
+                  "near": "planted bug",
+                  "hint": "Pass `+DMA_BUG=1` at run time."
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "\\btransfers started 9, checked 2;",
+                  "text": "transfers started 9, checked 2;",
+                  "near": "transfers started \\d+, checked"
+                },
+                {
+                  "pattern": "\\[RESULT\\] FAIL: \\d+ errors",
+                  "text": "[RESULT] FAIL: <n> errors",
+                  "near": "\\[RESULT\\] "
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "\\[RESULT\\] PASS$",
+                  "message": "The run ends with `[RESULT] PASS`, so the bench did not catch this bug."
+                }
+              ]
+            },
+            {
+              "id": "bug-1-busy",
+              "label": "DUT bug 1, dma_busy_test",
+              "setup": "`+UVM_TESTNAME=dma_busy_test +DMA_BUG=1`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test dma_busy_test\\b",
+                  "text": "Running test dma_busy_test...",
+                  "near": "\\[RNTST\\] Running test"
+                },
+                {
+                  "pattern": "dma_copy: planted bug 1 is active",
+                  "text": "dma_copy: planted bug 1 is active",
+                  "near": "planted bug",
+                  "hint": "Pass `+DMA_BUG=1` at run time."
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "\\btransfers started 3, checked 2;",
+                  "text": "transfers started 3, checked 2;",
+                  "near": "transfers started \\d+, checked"
+                },
+                {
+                  "pattern": "\\[RESULT\\] FAIL: \\d+ errors",
+                  "text": "[RESULT] FAIL: <n> errors",
+                  "near": "\\[RESULT\\] "
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "\\[RESULT\\] PASS$",
+                  "message": "The run ends with `[RESULT] PASS`, so the bench did not catch this bug."
+                }
+              ]
+            },
+            {
+              "id": "bug-2-busy",
+              "label": "DUT bug 2, dma_busy_test",
+              "setup": "`+UVM_TESTNAME=dma_busy_test +DMA_BUG=2`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test dma_busy_test\\b",
+                  "text": "Running test dma_busy_test...",
+                  "near": "\\[RNTST\\] Running test"
+                },
+                {
+                  "pattern": "dma_copy: planted bug 2 is active",
+                  "text": "dma_copy: planted bug 2 is active",
+                  "near": "planted bug",
+                  "hint": "Pass `+DMA_BUG=2` at run time."
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "\\bread 0x04 returned 0x00009000, expected 0x[0-9a-f]{8}",
+                  "text": "read 0x04 returned 0x00009000, expected 0x000087a8",
+                  "near": "read 0x04 returned",
+                  "hint": "Write `DST_ALT` to DST while the copy is BUSY, then read DST back."
+                },
+                {
+                  "pattern": "\\[RESULT\\] FAIL: \\d+ errors",
+                  "text": "[RESULT] FAIL: <n> errors",
+                  "near": "\\[RESULT\\] "
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "\\[RESULT\\] PASS$",
+                  "message": "The run ends with `[RESULT] PASS`, so the bench did not catch this bug."
+                }
+              ]
+            },
+            {
+              "id": "no-responder",
+              "label": "bench bug, the memory responder is not started",
+              "setup": "dma_smoke_test, no `+DMA_BUG`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test dma_smoke_test\\b",
+                  "text": "Running test dma_smoke_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "^UVM_FATAL .*\\[LAYER\\]",
+                  "text": "UVM_FATAL ... [LAYER]",
+                  "near": "^UVM_FATAL .*@",
+                  "hint": "Without a grant, STATUS never shows DONE, so the poll limit of your translation sequence should end the run."
+                },
+                {
+                  "pattern": "^UVM_FATAL : 1$",
+                  "text": "UVM_FATAL : 1",
+                  "near": "^UVM_FATAL : \\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "planted bug \\d+ is active",
+                  "message": "A planted bug is active. Run without `+DMA_BUG`."
+                }
+              ]
+            }
+          ]
+        }
       }
     ],
     "assets": [
@@ -1215,6 +1860,17 @@ export const GENERATED_LAB_MANIFESTS = [
       "F2D",
       "F4B"
     ],
+    "logMarks": {
+      "lab": {
+        "pattern": "\\bTEST \\w+: \\d+ cycles of stimulus|^CORNERS writes=\\d+",
+        "text": "line such as `TEST all: 102 cycles of stimulus`"
+      },
+      "end": {
+        "pattern": "^PASS=\\d+ FAIL=\\d+$",
+        "text": "summary line (`PASS=<n> FAIL=<m>`)",
+        "hint": "Paste it through to the last line. On Verilator, a run stops at its first `$error` unless you pass `+verilator+error+limit+1000`."
+      }
+    },
     "steps": [
       {
         "id": "run-starter",
@@ -1222,7 +1878,31 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 1: Read the specification and run the starter",
         "instructions": "Read the sync_fifo specification in the README (rules F1 to F5). Compile work/sync_fifo.sv, work/fifo_if.sv, work/fifo_tb_pkg.sv and work/tb_top.sv in that order and run without +TEST= (on Verilator, keep +verilator+error+limit+1000). The run ends PASS=0 FAIL=2. Before you open the README's answer, name the two checks in report() that failed and explain why a bench that prints PASS=0 FAIL=0 here would have been worse.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "starter",
+              "label": "the starter, as downloaded",
+              "setup": "No `+TEST=`.",
+              "is": [],
+              "must": [
+                {
+                  "pattern": "TEST all: 0 cycles of stimulus",
+                  "text": "TEST all: 0 cycles of stimulus",
+                  "near": "\\bTEST \\w+: \\d+ cycles",
+                  "hint": "Run the files as downloaded, without `+TEST=`."
+                },
+                {
+                  "pattern": "^PASS=0 FAIL=2$",
+                  "text": "PASS=0 FAIL=2",
+                  "near": "^PASS=\\d+ FAIL=\\d+$"
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       },
       {
         "id": "transactions",
@@ -1270,7 +1950,37 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 7: Run every test and compare with the expected log",
         "instructions": "Run without +TEST= (on Verilator, keep +verilator+error+limit+1000), then with +TEST=smoke, +TEST=fill_drain, +TEST=simultaneous and +TEST=mixed. Compare the CORNERS and PASS lines with the README's table: without +TEST= the run ends PASS=155 FAIL=0 and every corner counter is above 0. If a count differs, find the first cycle where your bench and the reference solution disagree.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "all",
+              "label": "every test, back to back",
+              "setup": "No `+TEST=`, with `.BUG(0)`.",
+              "is": [],
+              "must": [
+                {
+                  "pattern": "TEST all: 102 cycles of stimulus",
+                  "text": "TEST all: 102 cycles of stimulus",
+                  "near": "\\bTEST \\w+: \\d+ cycles",
+                  "hint": "Run without `+TEST=`."
+                },
+                {
+                  "pattern": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                  "text": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                  "near": "^CORNERS "
+                },
+                {
+                  "pattern": "^PASS=155 FAIL=0$",
+                  "text": "PASS=155 FAIL=0",
+                  "near": "^PASS=\\d+ FAIL=\\d+$",
+                  "hint": "Compare the CORNERS line with the table in the README first: a difference there is a stimulus or model difference."
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       },
       {
         "id": "prove-it-fails",
@@ -1278,7 +1988,131 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 8: Break the DUT, then break the bench",
         "instructions": "Set .BUG(1) in work/tb_top.sv (a write while full is stored) and predict which tests fail; run each one. Repeat with .BUG(2) (a write and a read on one edge add 1 to the count). Then set .BUG(0) and plant two bench bugs one at a time: in the monitor create one fifo_obs before the forever loop instead of one per edge; in the generator push the blueprint instead of its clone. Compare every summary line with the README's table, explain each with handles, then undo the bugs and rerun: PASS=155 FAIL=0.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "bug-1",
+              "label": "DUT bug 1, a write while full is stored",
+              "setup": "`.BUG(1)`, no `+TEST=`.",
+              "is": [],
+              "must": [
+                {
+                  "pattern": "TEST all: 102 cycles of stimulus",
+                  "text": "TEST all: 102 cycles of stimulus",
+                  "near": "\\bTEST \\w+: \\d+ cycles",
+                  "hint": "Run without `+TEST=`."
+                },
+                {
+                  "pattern": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                  "text": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                  "near": "^CORNERS "
+                },
+                {
+                  "pattern": "^PASS=100 FAIL=55$",
+                  "text": "PASS=100 FAIL=55",
+                  "near": "^PASS=\\d+ FAIL=\\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "^PASS=\\d+ FAIL=0$",
+                  "message": "The run ends with `FAIL=0`, so the bench did not catch this bug. Check that you planted it, saved the file and rebuilt."
+                }
+              ]
+            },
+            {
+              "id": "bug-2",
+              "label": "DUT bug 2, a write and a read on one edge add 1 to the count",
+              "setup": "`.BUG(2)`, no `+TEST=`.",
+              "is": [],
+              "must": [
+                {
+                  "pattern": "TEST all: 102 cycles of stimulus",
+                  "text": "TEST all: 102 cycles of stimulus",
+                  "near": "\\bTEST \\w+: \\d+ cycles",
+                  "hint": "Run without `+TEST=`."
+                },
+                {
+                  "pattern": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                  "text": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                  "near": "^CORNERS "
+                },
+                {
+                  "pattern": "^PASS=106 FAIL=49$",
+                  "text": "PASS=106 FAIL=49",
+                  "near": "^PASS=\\d+ FAIL=\\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "^PASS=\\d+ FAIL=0$",
+                  "message": "The run ends with `FAIL=0`, so the bench did not catch this bug. Check that you planted it, saved the file and rebuilt."
+                }
+              ]
+            },
+            {
+              "id": "one-object",
+              "label": "bench bug, the monitor reuses one object",
+              "setup": "`.BUG(0)`, no `+TEST=`.",
+              "is": [],
+              "must": [
+                {
+                  "pattern": "TEST all: 102 cycles of stimulus",
+                  "text": "TEST all: 102 cycles of stimulus",
+                  "near": "\\bTEST \\w+: \\d+ cycles",
+                  "hint": "Run without `+TEST=`."
+                },
+                {
+                  "pattern": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                  "text": "CORNERS writes=50 reads=50 full=15 wr_full=16 rd_empty=5 rw_empty=1 rw_mid=17 rw_full=13",
+                  "near": "^CORNERS "
+                },
+                {
+                  "pattern": "^PASS=105 FAIL=50$",
+                  "text": "PASS=105 FAIL=50",
+                  "near": "^PASS=\\d+ FAIL=\\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "^PASS=\\d+ FAIL=0$",
+                  "message": "The run ends with `FAIL=0`, so the bench did not catch this bug. Check that you planted it, saved the file and rebuilt."
+                }
+              ]
+            },
+            {
+              "id": "blueprint",
+              "label": "bench bug, the generator stores the blueprint",
+              "setup": "`.BUG(0)`, no `+TEST=`.",
+              "is": [],
+              "must": [
+                {
+                  "pattern": "TEST all: 102 cycles of stimulus",
+                  "text": "TEST all: 102 cycles of stimulus",
+                  "near": "\\bTEST \\w+: \\d+ cycles",
+                  "hint": "Run without `+TEST=`."
+                },
+                {
+                  "pattern": "CORNERS writes=0 reads=0 full=0 wr_full=0 rd_empty=0 rw_empty=0 rw_mid=0 rw_full=0",
+                  "text": "CORNERS writes=0 reads=0 full=0 wr_full=0 rd_empty=0 rw_empty=0 rw_mid=0 rw_full=0",
+                  "near": "^CORNERS "
+                },
+                {
+                  "pattern": "^PASS=105 FAIL=2$",
+                  "text": "PASS=105 FAIL=2",
+                  "near": "^PASS=\\d+ FAIL=\\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "^PASS=\\d+ FAIL=0$",
+                  "message": "The run ends with `FAIL=0`, so the bench did not catch this bug. Check that you planted it, saved the file and rebuilt."
+                }
+              ]
+            }
+          ]
+        }
       }
     ],
     "assets": [
@@ -1584,6 +2418,17 @@ export const GENERATED_LAB_MANIFESTS = [
       "A-UVM-7",
       "I-SV-5"
     ],
+    "logMarks": {
+      "lab": {
+        "pattern": "\\bRunning test mx_\\w+|\\bSCB_SUMMARY matches=\\d+ mismatches=\\d+ pending=\\d+ order=",
+        "text": "line that names one of its tests, such as `Running test mx_reconfig_test`"
+      },
+      "end": {
+        "pattern": "^UVM_FATAL : \\d+$",
+        "text": "UVM report summary (`UVM_FATAL : <n>`)",
+        "hint": "Paste it through to the last line. If your run ended without the summary, it crashed or was stopped: look at its last message."
+      }
+    },
     "steps": [
       {
         "id": "run-starter",
@@ -1591,7 +2436,35 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 1: Read the specification and run the starter",
         "instructions": "Read the key_stream specification in the README (rules R1 to R4) and the complete parts of work/mx_tb.sv: the three interfaces, the agents, the agent sequences and mx_reconfig_test. Build work/key_stream.sv with work/mx_tb.sv and run it. It stops at 0 ns with UVM_FATAL [NO_CFG] from uvm_test_top.env.cfg_agt. Before you open the README's answer, say which component failed to do its job.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "starter",
+              "label": "mx_reconfig_test with the starter, as downloaded",
+              "is": [
+                {
+                  "pattern": "\\bRunning test mx_reconfig_test\\b",
+                  "text": "Running test mx_reconfig_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "^UVM_FATAL .*uvm_test_top\\.env\\.cfg_agt \\[NO_CFG\\]",
+                  "text": "UVM_FATAL ... uvm_test_top.env.cfg_agt [NO_CFG]",
+                  "near": "^UVM_FATAL .*@"
+                },
+                {
+                  "pattern": "^UVM_FATAL : 1$",
+                  "text": "UVM_FATAL : 1",
+                  "near": "^UVM_FATAL : \\d+$"
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       },
       {
         "id": "env-topology",
@@ -1615,7 +2488,46 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 4: The end-to-end scoreboard follows the configuration bus",
         "instructions": "Fill in mx_scoreboard from the specification: apply (R1 and R4 on the shadow registers, ORDER for a KEY write while en is 1), commit_before (apply every pending write stamped earlier than t), predict (R3), write_cfg, write_in (ORDER for a byte sent while en is 0, otherwise push the prediction), write_out (compare with !==) and check_phase (SCB_PENDING, SCB_NO_TRAFFIC). Run mx_reconfig_test and expect SCB_SUMMARY matches=12 mismatches=0 pending=0 order=0.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "clean",
+              "label": "mx_reconfig_test on the correct DUT",
+              "setup": "No `+BUG`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test mx_reconfig_test\\b",
+                  "text": "Running test mx_reconfig_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "SCB_SUMMARY matches=12 mismatches=0 pending=0 order=0",
+                  "text": "SCB_SUMMARY matches=12 mismatches=0 pending=0 order=0",
+                  "near": "SCB_SUMMARY matches="
+                },
+                {
+                  "pattern": "\\[RESULT\\] TEST PASSED",
+                  "text": "[RESULT] TEST PASSED",
+                  "near": "\\[RESULT\\] "
+                },
+                {
+                  "pattern": "^UVM_ERROR : 0$",
+                  "text": "UVM_ERROR : 0",
+                  "near": "^UVM_ERROR : \\d+$"
+                },
+                {
+                  "pattern": "^UVM_FATAL : 0$",
+                  "text": "UVM_FATAL : 0",
+                  "near": "^UVM_FATAL : \\d+$"
+                }
+              ],
+              "mustNot": []
+            }
+          ]
+        }
       },
       {
         "id": "assertions",
@@ -1631,7 +2543,112 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 6: Run the mutant tests",
         "instructions": "Without editing work/mx_mutants.svh, run +UVM_TESTNAME=mx_data_first_test, mx_no_quiesce_test and mx_passive_cfg_test. Predict each signature before you run it, then compare with the README's table: 3 ORDER and 3 ORDER_SVA with matches=9; 1 ORDER and 1 LOCK_SVA with matches=12; UVM_FATAL [NO_SQR] at 0 ns. Every mutant must end with RESULT TEST FAILED or a fatal.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "data-first",
+              "label": "the burst does not wait for EN",
+              "setup": "`+UVM_TESTNAME=mx_data_first_test`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test mx_data_first_test\\b",
+                  "text": "Running test mx_data_first_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "SCB_SUMMARY matches=9 mismatches=0 pending=0 order=3",
+                  "text": "SCB_SUMMARY matches=9 mismatches=0 pending=0 order=3",
+                  "near": "SCB_SUMMARY matches="
+                },
+                {
+                  "pattern": "^UVM_ERROR .*\\[ORDER_SVA\\]",
+                  "text": "UVM_ERROR ... [ORDER_SVA]",
+                  "hint": "This is the assertion of step 5."
+                },
+                {
+                  "pattern": "\\[RESULT\\] TEST FAILED: \\d+ errors",
+                  "text": "[RESULT] TEST FAILED: <n> errors",
+                  "near": "\\[RESULT\\] "
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "\\[RESULT\\] TEST PASSED",
+                  "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+                }
+              ]
+            },
+            {
+              "id": "no-quiesce",
+              "label": "KEY is written while EN is 1",
+              "setup": "`+UVM_TESTNAME=mx_no_quiesce_test`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test mx_no_quiesce_test\\b",
+                  "text": "Running test mx_no_quiesce_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "SCB_SUMMARY matches=12 mismatches=0 pending=0 order=1",
+                  "text": "SCB_SUMMARY matches=12 mismatches=0 pending=0 order=1",
+                  "near": "SCB_SUMMARY matches="
+                },
+                {
+                  "pattern": "^UVM_ERROR .*\\[LOCK_SVA\\]",
+                  "text": "UVM_ERROR ... [LOCK_SVA]",
+                  "hint": "This is the assertion of step 5."
+                },
+                {
+                  "pattern": "\\[RESULT\\] TEST FAILED: \\d+ errors",
+                  "text": "[RESULT] TEST FAILED: <n> errors",
+                  "near": "\\[RESULT\\] "
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "\\[RESULT\\] TEST PASSED",
+                  "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+                }
+              ]
+            },
+            {
+              "id": "passive-cfg",
+              "label": "the configuration agent is passive",
+              "setup": "`+UVM_TESTNAME=mx_passive_cfg_test`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test mx_passive_cfg_test\\b",
+                  "text": "Running test mx_passive_cfg_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "^UVM_FATAL .*\\[NO_SQR\\]",
+                  "text": "UVM_FATAL ... [NO_SQR]",
+                  "near": "^UVM_FATAL .*@",
+                  "hint": "`check_handles` of step 3 should name the null handle."
+                },
+                {
+                  "pattern": "^UVM_FATAL : 1$",
+                  "text": "UVM_FATAL : 1",
+                  "near": "^UVM_FATAL : \\d+$"
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "\\[RESULT\\] TEST PASSED",
+                  "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+                }
+              ]
+            }
+          ]
+        }
       },
       {
         "id": "prove-it-fails",
@@ -1639,7 +2656,71 @@ export const GENERATED_LAB_MANIFESTS = [
         "completion": "self_attested",
         "title": "Step 7: Break the DUT and watch the bench catch it",
         "instructions": "Run mx_reconfig_test with +BUG=1 (MODE ignored) and with +BUG=2 (EN takes effect one edge late), and compare each summary with the README's table. Then plant your own bug in work/key_stream.sv: make a CTRL write while EN is 1 also update MODE. Predict which test catches it, run all four tests, then remove it and rerun mx_reconfig_test: RESULT TEST PASSED.",
-        "starterCode": ""
+        "starterCode": "",
+        "logCheck": {
+          "runs": [
+            {
+              "id": "bug-1",
+              "label": "DUT bug 1, MODE is ignored",
+              "setup": "mx_reconfig_test with `+BUG=1`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test mx_reconfig_test\\b",
+                  "text": "Running test mx_reconfig_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "SCB_SUMMARY matches=7 mismatches=5 pending=0 order=0",
+                  "text": "SCB_SUMMARY matches=7 mismatches=5 pending=0 order=0",
+                  "near": "SCB_SUMMARY matches="
+                },
+                {
+                  "pattern": "\\[RESULT\\] TEST FAILED: \\d+ errors",
+                  "text": "[RESULT] TEST FAILED: <n> errors",
+                  "near": "\\[RESULT\\] "
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "\\[RESULT\\] TEST PASSED",
+                  "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+                }
+              ]
+            },
+            {
+              "id": "bug-2",
+              "label": "DUT bug 2, EN takes effect one edge late",
+              "setup": "mx_reconfig_test with `+BUG=2`.",
+              "is": [
+                {
+                  "pattern": "\\bRunning test mx_reconfig_test\\b",
+                  "text": "Running test mx_reconfig_test...",
+                  "near": "\\[RNTST\\] Running test"
+                }
+              ],
+              "must": [
+                {
+                  "pattern": "SCB_SUMMARY matches=0 mismatches=10 pending=2 order=0",
+                  "text": "SCB_SUMMARY matches=0 mismatches=10 pending=2 order=0",
+                  "near": "SCB_SUMMARY matches="
+                },
+                {
+                  "pattern": "\\[RESULT\\] TEST FAILED: \\d+ errors",
+                  "text": "[RESULT] TEST FAILED: <n> errors",
+                  "near": "\\[RESULT\\] "
+                }
+              ],
+              "mustNot": [
+                {
+                  "pattern": "\\[RESULT\\] TEST PASSED",
+                  "message": "The run ends with `TEST PASSED`, so the bench did not catch this fault."
+                }
+              ]
+            }
+          ]
+        }
       }
     ],
     "assets": [
@@ -1907,6 +2988,141 @@ export const GENERATED_LAB_MANIFESTS = [
     "assetLocation": "content/curriculum/labs/ral_advanced/lab1_mirror_bug"
   },
   {
+    "id": "ral-build-1",
+    "version": "1",
+    "title": "Build a Register Model",
+    "description": "Milestone M7: write the register classes, the bus adapter and the explicit predictor for a four-register APB block, run the built-in reset sequence and your own write-1-to-clear test, and prove that three mutants all fail.",
+    "outcome": "Build a register model, adapter and explicit predictor that catch three planted bugs.",
+    "owningModule": "A-UVM-4B",
+    "routeSlug": "ral-build-1",
+    "status": "available",
+    "labPrerequisites": [],
+    "modulePrerequisites": [
+      "A-UVM-4A"
+    ],
+    "steps": [
+      {
+        "id": "run-starter",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 1: Run the starter",
+        "instructions": "Read the register table in the README and the complete files in work/. Build the starter and run it. It stops at 0 ns with NO_MODEL errors, one for each register that m7_reg_block does not have yet.",
+        "starterCode": ""
+      },
+      {
+        "id": "register-model",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 2: The register classes and the block",
+        "instructions": "In work/reg_model_pkg.sv, create and configure every field of CTRL, STATUS, INT_STATUS and EVT_COUNT with the access policy, reset value and volatile setting from the README's table, then build the block: four registers, default_map, lock_model(). Decide which fields are volatile, and why, before you open the README's answer. Rerun: the run now stops with UVM_FATAL [NO_SEQUENCER].",
+        "starterCode": ""
+      },
+      {
+        "id": "adapter",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 3: The adapter, and the reset sequence",
+        "instructions": "In work/reg_env_pkg.sv, write apb_reg_adapter (reg2bus, bus2reg with PSLVERR as UVM_NOT_OK, and the two settings that match apb_driver), create it in m7_env, and give default_map the sequencer and the adapter with auto prediction off. Rerun: uvm_reg_hw_reset_seq verifies three registers with no register error, and six NOT_EXERCISED errors remain. Explain why it skips EVT_COUNT, and why it passes without a predictor.",
+        "starterCode": ""
+      },
+      {
+        "id": "predictor",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 4: See a stale mirror, then connect the predictor",
+        "instructions": "Write ctrl_seq (write CTRL with 'hA3, mirror with UVM_CHECK, then set() and update()), and run it before you add the predictor: CTRL reads 'hA3 and the mirror still holds 'h50. Then create the predictor with the factory, set its map and adapter, and connect agt.ap to its bus_in. The CTRL errors go away. Explain desired value and mirrored value with the VALUES lines of your own log.",
+        "starterCode": ""
+      },
+      {
+        "id": "w1c-test",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 5: The W1C test",
+        "instructions": "Write w1c_seq: raise both events, read INT_STATUS and expect 'h3, write 0 and check that nothing changed, write 1 and check that only EVT0 cleared, then compare EVT_COUNT and STATUS with the values the specification gives. m7_test must end with TEST PASSED, UVM_ERROR : 0 and UVM_FATAL : 0.",
+        "starterCode": ""
+      },
+      {
+        "id": "mutants",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 6: Prove that the bench can fail",
+        "instructions": "Predict, then run: +MUT=1 (wrong CTRL reset value), +MUT=2 (INT_STATUS is read-write) and +UVM_TESTNAME=m7_no_predict_test (the predictor predicts nothing). Each run must end with TEST FAILED and at least one RegModel error. Then plant the README's fourth bug in the DUT yourself, see it fail, and undo it.",
+        "starterCode": ""
+      },
+      {
+        "id": "decode-error",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 7: An address the DUT does not decode",
+        "instructions": "Add HOLE to the model at 'h10 and see uvm_reg_hw_reset_seq fail on it. Exclude HOLE from the built-in sequences with the NO_REG_TESTS resource, so that m7_test is clean again, then run +UVM_TESTNAME=m7_decode_test: both accesses to HOLE must return UVM_NOT_OK.",
+        "starterCode": ""
+      }
+    ],
+    "assets": [
+      {
+        "path": "README.md",
+        "role": "guide",
+        "language": "markdown",
+        "editable": false
+      },
+      {
+        "path": "solution/reg_model_pkg.sv",
+        "role": "solution",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "solution/reg_env_pkg.sv",
+        "role": "solution",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "work/reg_model_pkg.sv",
+        "role": "starter",
+        "language": "systemverilog",
+        "editable": true
+      },
+      {
+        "path": "work/reg_env_pkg.sv",
+        "role": "starter",
+        "language": "systemverilog",
+        "editable": true
+      },
+      {
+        "path": "work/apb_reg_block.sv",
+        "role": "starter",
+        "language": "systemverilog",
+        "editable": true
+      },
+      {
+        "path": "work/apb_agent.sv",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "work/m7_support.svh",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "work/m7_tests.svh",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "work/tb_top.sv",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      }
+    ],
+    "assetLocation": "content/curriculum/labs/ral_advanced/lab2_build_ral"
+  },
+  {
     "id": "randomization-advanced-1",
     "version": "1",
     "title": "Silent Failure Triage",
@@ -1978,6 +3194,130 @@ export const GENERATED_LAB_MANIFESTS = [
       }
     ],
     "assetLocation": "content/curriculum/labs/randomization_advanced/lab1_dependent_fields"
+  },
+  {
+    "id": "reset-error-1",
+    "version": "1",
+    "title": "Survive a Reset, Account for an Error",
+    "description": "Repair a UVM bench that fails when a reset cuts its traffic and two requests carry the wrong parity: a reset-aware driver and monitor, a scoreboard that forgets what reset destroyed and predicts error responses, and a report catcher that demotes the two planned errors and nothing else. Then prove it on two DUT mutants.",
+    "outcome": "Make a UVM bench survive a mid-transfer reset and account for injected errors without hiding a real one.",
+    "owningModule": "A-UVM-9",
+    "routeSlug": "reset-error-1",
+    "status": "available",
+    "labPrerequisites": [],
+    "modulePrerequisites": [
+      "I-UVM-1D",
+      "I-UVM-3C"
+    ],
+    "steps": [
+      {
+        "id": "run-starter",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 1: Run the starter",
+        "instructions": "Read the reset rule and the bench table in the README, then build and run the starter. It ends with TEST FAILED: 12 errors. Sort the error IDs by the component that causes each one: the driver, the monitor, the scoreboard or the missing catcher.",
+        "starterCode": ""
+      },
+      {
+        "id": "driver",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 2: The driver",
+        "instructions": "In work/mem_bench_pkg.sv, make mem_drv check the sampled rst_n after the accept edge: when reset won, call release_item() (count, log, item_done()) and wait for the release. Hold an item that arrives while reset is on. Rerun: BUS_IN_RESET and DRV_COUNT are gone.",
+        "starterCode": ""
+      },
+      {
+        "id": "monitor",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 3: The monitor",
+        "instructions": "Make mem_mon publish MEM_RST_ASSERTED at the first edge of a reset and MEM_RST_RELEASED at the first edge after it, and discard the request that still waits for its response. Nothing is captured or published while reset is on. Rerun: MON_COUNT is gone.",
+        "starterCode": ""
+      },
+      {
+        "id": "scoreboard",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 4: The scoreboard",
+        "instructions": "In write_rst(), check the completed transfers that still wait in item_fifo, then set the model to the specification's reset values and count the reset. In check_item(), predict err from the request alone, count expected and seen errors, and leave the model unchanged for a rejected request. Rerun: only the two MEM_PARITY errors and ERR_ACCOUNT are left.",
+        "starterCode": ""
+      },
+      {
+        "id": "catcher",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 5: The catcher",
+        "instructions": "Write mem_err_catcher::catch(): demote a report only when it is a UVM_ERROR with the ID MEM_PARITY and fewer than `expected` reports were demoted before it. Count it and keep it in the log. The run must end with TEST PASSED, and ERR_ACCOUNT must show four equal counts. Then move the reset with +RST_EDGE.",
+        "starterCode": ""
+      },
+      {
+        "id": "mutants",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 6: Two DUT mutants",
+        "instructions": "Predict, then run +MUT=1 (a rejected write is written anyway) and +MUT=2 (reset clears half of the memory). The first fails; the second passes, so your bench has a gap. Write after_reset_seq to close it. Both mutants must now end with TEST FAILED, and the correct DUT with TEST PASSED.",
+        "starterCode": ""
+      },
+      {
+        "id": "broad-catcher",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 7: See a broad catcher hide a bug",
+        "instructions": "Run +UVM_TESTNAME=mem_broad_test +MUT=1: the DUT is broken and the run says TEST PASSED. Find the hidden errors in the log, explain why ERR_ACCOUNT did not save the run, and name the line of the log a regression script could check instead.",
+        "starterCode": ""
+      }
+    ],
+    "assets": [
+      {
+        "path": "README.md",
+        "role": "guide",
+        "language": "markdown",
+        "editable": false
+      },
+      {
+        "path": "solution/mem_bench_pkg.sv",
+        "role": "solution",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "work/mem_bench_pkg.sv",
+        "role": "starter",
+        "language": "systemverilog",
+        "editable": true
+      },
+      {
+        "path": "work/mem_dut.sv",
+        "role": "starter",
+        "language": "systemverilog",
+        "editable": true
+      },
+      {
+        "path": "work/mem_if.sv",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "work/mem_base_pkg.sv",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "work/mem_test_pkg.sv",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "work/tb_top.sv",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      }
+    ],
+    "assetLocation": "content/curriculum/labs/reset_error/lab1_survive_reset"
   },
   {
     "id": "scoreboard-reference-model",
@@ -2417,6 +3757,156 @@ export const GENERATED_LAB_MANIFESTS = [
       }
     ],
     "assetLocation": "content/curriculum/labs/soc_level/lab2_soc_strategy_capstone"
+  },
+  {
+    "id": "dma-capstone-1",
+    "version": "1",
+    "title": "DMA Capstone: Build the Whole Bench",
+    "description": "Plan and build a complete UVM bench for a single-channel DMA from its specification: an APB agent, a memory agent, a register model, a scoreboard, coverage, resets in the middle of a copy, injected errors and traffic during a copy. The DUT, its interfaces and five mutants are supplied; the bench is not.",
+    "outcome": "Build a DMA bench from a specification that passes three clean seeds and catches five planted bugs.",
+    "owningModule": "E-SOC-1",
+    "routeSlug": "dma-capstone-1",
+    "status": "available",
+    "labPrerequisites": [
+      "soc-strategy-capstone",
+      "ral-build-1",
+      "reset-error-1"
+    ],
+    "modulePrerequisites": [
+      "A-UVM-4B",
+      "A-UVM-6",
+      "A-UVM-8",
+      "A-UVM-9"
+    ],
+    "steps": [
+      {
+        "id": "strategy",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 1: Write the strategy",
+        "instructions": "Read the specification in the README. Before any code, write one page: scope, agents, a check for every rule, a test for every check, coverage bins with a target, K seeds and the exit criteria. Use the method of the SoC strategy lab.",
+        "starterCode": ""
+      },
+      {
+        "id": "run-starter",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 2: Build the empty project",
+        "instructions": "Build and run the supplied files. The run must fail with one error, NO_BENCH: that proves your simulator, UVM and the DUT build together. From here on the bench is yours.",
+        "starterCode": ""
+      },
+      {
+        "id": "agents",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 3: Two agents and one copy",
+        "instructions": "Write the APB agent and the memory agent. The memory answers with random delays, gives every unwritten address its own value and can return an error for a chosen burst. End the step with one copy of four words that you followed in the log.",
+        "starterCode": ""
+      },
+      {
+        "id": "checks",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 4: Register model and scoreboard",
+        "instructions": "Add the register model with an explicit predictor, and a scoreboard that predicts every burst, STATUS, INT_STATUS and irq from the specification and compares the memory after each copy. Print [SCB_SUMMARY] matches=<n> mismatches=<n> at the end of the run.",
+        "starterCode": ""
+      },
+      {
+        "id": "scenarios",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 5: Reset, errors and concurrent traffic",
+        "instructions": "Add three tests: reset in the middle of a copy, an error response on a read and on a write burst, and register writes while a copy runs. Each must fail when its scenario did not happen, and each must end with a normal copy that is correct.",
+        "starterCode": ""
+      },
+      {
+        "id": "regression",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 6: One command, K seeds, measured coverage",
+        "instructions": "Run every test over your K seeds with one command that ends with an exit code. The clean DUT must give no failure, and coverage must reach the target you wrote in step 1. A clean run that fails is a bench bug: fix it before step 7.",
+        "starterCode": ""
+      },
+      {
+        "id": "mutants",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 7: Five mutants",
+        "instructions": "Run the same regression with +MUT=1 to +MUT=5. Each must turn it red. For a mutant that survives, find the rule of the specification you do not check or never exercise, and only then open its hint. Do not read dma_dut.sv.",
+        "starterCode": ""
+      },
+      {
+        "id": "review",
+        "version": "1",
+        "completion": "self_attested",
+        "title": "Step 8: Compare and defend",
+        "instructions": "Compare your strategy and your bench with the reference solution. Write down one check you have and it lacks, one it has and you lack, and why your K and your coverage target are enough.",
+        "starterCode": ""
+      }
+    ],
+    "assets": [
+      {
+        "path": "README.md",
+        "role": "guide",
+        "language": "markdown",
+        "editable": false
+      },
+      {
+        "path": "solution/dma_agents_pkg.sv",
+        "role": "solution",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "solution/dma_bench_pkg.sv",
+        "role": "solution",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "solution/dma_reg_pkg.sv",
+        "role": "solution",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "solution/m8_regression.txt",
+        "role": "solution",
+        "language": "text",
+        "editable": false
+      },
+      {
+        "path": "solution/strategy.md",
+        "role": "solution",
+        "language": "markdown",
+        "editable": false
+      },
+      {
+        "path": "work/dma_bench_pkg.sv",
+        "role": "starter",
+        "language": "systemverilog",
+        "editable": true
+      },
+      {
+        "path": "work/dma_ifs.sv",
+        "role": "starter",
+        "language": "systemverilog",
+        "editable": true
+      },
+      {
+        "path": "work/dma_dut.sv",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      },
+      {
+        "path": "work/tb_top.sv",
+        "role": "reference",
+        "language": "systemverilog",
+        "editable": false
+      }
+    ],
+    "assetLocation": "content/curriculum/labs/soc_level/lab3_dma_capstone"
   },
   {
     "id": "callbacks-driver-behavior",

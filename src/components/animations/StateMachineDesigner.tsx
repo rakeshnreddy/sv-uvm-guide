@@ -51,27 +51,26 @@ const DraggableState = ({
   visited: boolean;
   encodingValue: string;
 }) => {
-  const { attributes, listeners, setNodeRef, transform } = useDraggable({ id });
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform } = useDraggable({ id });
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : {};
 
+  // The state and its remove button are siblings: a control inside another control is lost to screen readers.
   return (
-    <div
-      ref={setNodeRef}
-      style={{ ...style, position: 'absolute', left: state.x, top: state.y }}
-      {...listeners}
-      {...attributes}
-      onClick={() => onClick(id)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onClick(id);
-        }
-      }}
-      tabIndex={0}
-      aria-label={`State ${state.name} encoded as ${encodingValue}${current ? ', current state' : ''}${visited ? ', visited' : ''}${selected ? ', transition source selected' : ''}`}
-    >
+    <div ref={setNodeRef} className="h-16 w-24" style={{ ...style, position: 'absolute', left: state.x, top: state.y }}>
       <div
-        className={`relative flex h-16 w-24 cursor-grab items-center justify-center rounded-lg bg-primary text-primary-foreground ${selected ? 'ring-2 ring-amber-400' : ''} ${current ? 'outline outline-2 outline-offset-2 outline-cyan-500' : ''}`}
+        ref={setActivatorNodeRef}
+        {...listeners}
+        {...attributes}
+        onClick={() => onClick(id)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick(id);
+          }
+        }}
+        tabIndex={0}
+        aria-label={`State ${state.name} encoded as ${encodingValue}${current ? ', current state' : ''}${visited ? ', visited' : ''}${selected ? ', transition source selected' : ''}`}
+        className={`flex h-full w-full cursor-grab items-center justify-center rounded-lg bg-primary text-primary-foreground ${selected ? 'ring-2 ring-amber-400' : ''} ${current ? 'outline outline-2 outline-offset-2 outline-cyan-500' : ''}`}
       >
         <div className="flex flex-col items-center">
           <span>
@@ -81,24 +80,23 @@ const DraggableState = ({
           <span className="font-mono text-xs [font-variant-ligatures:none]">{encodingValue}</span>
           {visited ? <span className="text-[10px]" aria-hidden>✓ visited</span> : null}
         </div>
-        <button
-          type="button"
-          className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-xs text-destructive-foreground"
-          onPointerDown={(e) => e.stopPropagation()}
-          onMouseDown={(e) => e.stopPropagation()}
-          onTouchStart={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove(id);
-          }}
-          aria-label={`Remove ${state.name}`}
-        >
-          ×
-        </button>
       </div>
+      <button
+        type="button"
+        className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-xs text-destructive-foreground"
+        onClick={() => onRemove(id)}
+        aria-label={`Remove ${state.name}`}
+      >
+        ×
+      </button>
     </div>
   );
+};
+
+/** Replaces dnd-kit's default text: here Space draws a transition, it does not pick the state up. */
+const STATE_INSTRUCTIONS = {
+  draggable:
+    'Press Enter or Space to start a transition from this state, then press Enter or Space on the target state. Drag with a mouse or a finger to move the state.',
 };
 
 const RESET_CODE: Record<string, string> = {
@@ -248,7 +246,7 @@ const StateMachineDesigner = () => {
   });
 
   return (
-    <DndContext onDragEnd={handleDragEnd}>
+    <DndContext onDragEnd={handleDragEnd} accessibility={{ screenReaderInstructions: STATE_INSTRUCTIONS }}>
       <Card className="w-full">
         <CardHeader>
           <CardTitle>State Machine Designer</CardTitle>

@@ -13,6 +13,17 @@
   "modulePrerequisites": [
     "I-UVM-3A"
   ],
+  "logMarks": {
+    "lab": {
+      "pattern": "\\bRunning test dma_\\w+|\\btransfers started \\d+, checked",
+      "text": "line that names one of its tests, such as `Running test dma_smoke_test`"
+    },
+    "end": {
+      "pattern": "^UVM_FATAL : \\d+$",
+      "text": "UVM report summary (`UVM_FATAL : <n>`)",
+      "hint": "Paste it through to the last line. If your run ended without the summary, it crashed or was stopped: look at its last message."
+    }
+  },
   "steps": [
     {
       "id": "run-starter",
@@ -20,7 +31,38 @@
       "completion": "self_attested",
       "title": "Step 1: Read the specification and run the starter",
       "instructions": "Read the dma_copy specification in the README (registers R1 to R6, memory port M1 to M3) and the bench diagram. Build rtl/dma_copy.sv, tb/dma_ifs.sv, work/dma_tb_pkg.sv and tb/tb_top.sv with the UVM library and run dma_smoke_test. It ends with one UVM_ERROR, 'no transfer was checked', and [RESULT] FAIL: 1 errors. Before you open the README's answer, explain why a run with no errors from the DUT is still a failure.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "starter",
+            "label": "dma_smoke_test with the starter, as downloaded",
+            "is": [
+              {
+                "pattern": "\\bRunning test dma_smoke_test\\b",
+                "text": "Running test dma_smoke_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "no transfer was checked: a run that checks nothing is not a pass",
+                "text": "no transfer was checked: a run that checks nothing is not a pass"
+              },
+              {
+                "pattern": "\\btransfers started 0, checked 0;",
+                "text": "transfers started 0, checked 0;",
+                "near": "transfers started \\d+, checked"
+              },
+              {
+                "pattern": "\\[RESULT\\] FAIL: 1 errors",
+                "text": "[RESULT] FAIL: 1 errors",
+                "near": "\\[RESULT\\] "
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "translation-sequence",
@@ -44,7 +86,51 @@
       "completion": "self_attested",
       "title": "Step 4: Predict and account in the scoreboard",
       "instructions": "Write dma_scoreboard::predict_transfer: for i from 0 to len-1, push_back '{addr: dst + 4*i, data: mem.peek(src + 4*i)} onto exp_q. Write end_of_transfer: a uvm_error for a done pulse while no transfer runs, a uvm_error naming how many words are still in exp_q and the first missing address, otherwise n_checked++; then empty exp_q. Rerun dma_smoke_test and compare with the README's expected log: transfers started 9, checked 9, and [RESULT] PASS.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "smoke",
+            "label": "dma_smoke_test on the correct DUT",
+            "setup": "No `+DMA_BUG`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test dma_smoke_test\\b",
+                "text": "Running test dma_smoke_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "\\btransfers started 9, checked 9;",
+                "text": "transfers started 9, checked 9;",
+                "near": "transfers started \\d+, checked"
+              },
+              {
+                "pattern": "\\[RESULT\\] PASS$",
+                "text": "[RESULT] PASS",
+                "near": "\\[RESULT\\] "
+              },
+              {
+                "pattern": "^UVM_ERROR : 0$",
+                "text": "UVM_ERROR : 0",
+                "near": "^UVM_ERROR : \\d+$"
+              },
+              {
+                "pattern": "^UVM_FATAL : 0$",
+                "text": "UVM_FATAL : 0",
+                "near": "^UVM_FATAL : \\d+$"
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "planted bug \\d+ is active",
+                "message": "A planted bug is active. Run without `+DMA_BUG`."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "busy-vseq",
@@ -52,7 +138,51 @@
       "completion": "self_attested",
       "title": "Step 5: Reprogram while busy",
       "instructions": "Write dma_busy_vseq::body: call start_background and set first.n_random = 0. In a fork...join, run first on the upper-layer sequencer and, in parallel, read STATUS and LEN with dma_cfg_access_seq on p_sequencer.cfg_sqr until the DMA is BUSY with LEN 16, then write DST_ALT to DST. After the join, read DST back, then call stop_background. Run +UVM_TESTNAME=dma_busy_test: [RESULT] PASS. Explain how two sequences share the register sequencer without corrupting each other's accesses.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "busy",
+            "label": "dma_busy_test on the correct DUT",
+            "setup": "`+UVM_TESTNAME=dma_busy_test`, no `+DMA_BUG`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test dma_busy_test\\b",
+                "text": "Running test dma_busy_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "\\btransfers started 3, checked 3;",
+                "text": "transfers started 3, checked 3;",
+                "near": "transfers started \\d+, checked"
+              },
+              {
+                "pattern": "\\[RESULT\\] PASS$",
+                "text": "[RESULT] PASS",
+                "near": "\\[RESULT\\] "
+              },
+              {
+                "pattern": "^UVM_ERROR : 0$",
+                "text": "UVM_ERROR : 0",
+                "near": "^UVM_ERROR : \\d+$"
+              },
+              {
+                "pattern": "^UVM_FATAL : 0$",
+                "text": "UVM_FATAL : 0",
+                "near": "^UVM_FATAL : \\d+$"
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "planted bug \\d+ is active",
+                "message": "A planted bug is active. Run without `+DMA_BUG`."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "prove-it-fails",
@@ -60,7 +190,151 @@
       "completion": "self_attested",
       "title": "Step 6: Prove the bench can fail, and which test catches what",
       "instructions": "Predict, then run both tests with +DMA_BUG=1 (the copy ends one word early) and +DMA_BUG=2 (a DST write while BUSY is accepted). Fill in the README's table: which test catches each bug and which message names it. Then plant a bench bug: comment out rsp_seq.start in start_background, rebuild and run dma_smoke_test; the translator's poll limit ends the run with a uvm_fatal. Restore the line, rebuild, and confirm PASS for both tests with no plusarg.",
-      "starterCode": ""
+      "starterCode": "",
+      "logCheck": {
+        "runs": [
+          {
+            "id": "bug-1-smoke",
+            "label": "DUT bug 1, dma_smoke_test",
+            "setup": "`+DMA_BUG=1`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test dma_smoke_test\\b",
+                "text": "Running test dma_smoke_test...",
+                "near": "\\[RNTST\\] Running test"
+              },
+              {
+                "pattern": "dma_copy: planted bug 1 is active",
+                "text": "dma_copy: planted bug 1 is active",
+                "near": "planted bug",
+                "hint": "Pass `+DMA_BUG=1` at run time."
+              }
+            ],
+            "must": [
+              {
+                "pattern": "\\btransfers started 9, checked 2;",
+                "text": "transfers started 9, checked 2;",
+                "near": "transfers started \\d+, checked"
+              },
+              {
+                "pattern": "\\[RESULT\\] FAIL: \\d+ errors",
+                "text": "[RESULT] FAIL: <n> errors",
+                "near": "\\[RESULT\\] "
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "\\[RESULT\\] PASS$",
+                "message": "The run ends with `[RESULT] PASS`, so the bench did not catch this bug."
+              }
+            ]
+          },
+          {
+            "id": "bug-1-busy",
+            "label": "DUT bug 1, dma_busy_test",
+            "setup": "`+UVM_TESTNAME=dma_busy_test +DMA_BUG=1`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test dma_busy_test\\b",
+                "text": "Running test dma_busy_test...",
+                "near": "\\[RNTST\\] Running test"
+              },
+              {
+                "pattern": "dma_copy: planted bug 1 is active",
+                "text": "dma_copy: planted bug 1 is active",
+                "near": "planted bug",
+                "hint": "Pass `+DMA_BUG=1` at run time."
+              }
+            ],
+            "must": [
+              {
+                "pattern": "\\btransfers started 3, checked 2;",
+                "text": "transfers started 3, checked 2;",
+                "near": "transfers started \\d+, checked"
+              },
+              {
+                "pattern": "\\[RESULT\\] FAIL: \\d+ errors",
+                "text": "[RESULT] FAIL: <n> errors",
+                "near": "\\[RESULT\\] "
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "\\[RESULT\\] PASS$",
+                "message": "The run ends with `[RESULT] PASS`, so the bench did not catch this bug."
+              }
+            ]
+          },
+          {
+            "id": "bug-2-busy",
+            "label": "DUT bug 2, dma_busy_test",
+            "setup": "`+UVM_TESTNAME=dma_busy_test +DMA_BUG=2`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test dma_busy_test\\b",
+                "text": "Running test dma_busy_test...",
+                "near": "\\[RNTST\\] Running test"
+              },
+              {
+                "pattern": "dma_copy: planted bug 2 is active",
+                "text": "dma_copy: planted bug 2 is active",
+                "near": "planted bug",
+                "hint": "Pass `+DMA_BUG=2` at run time."
+              }
+            ],
+            "must": [
+              {
+                "pattern": "\\bread 0x04 returned 0x00009000, expected 0x[0-9a-f]{8}",
+                "text": "read 0x04 returned 0x00009000, expected 0x000087a8",
+                "near": "read 0x04 returned",
+                "hint": "Write `DST_ALT` to DST while the copy is BUSY, then read DST back."
+              },
+              {
+                "pattern": "\\[RESULT\\] FAIL: \\d+ errors",
+                "text": "[RESULT] FAIL: <n> errors",
+                "near": "\\[RESULT\\] "
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "\\[RESULT\\] PASS$",
+                "message": "The run ends with `[RESULT] PASS`, so the bench did not catch this bug."
+              }
+            ]
+          },
+          {
+            "id": "no-responder",
+            "label": "bench bug, the memory responder is not started",
+            "setup": "dma_smoke_test, no `+DMA_BUG`.",
+            "is": [
+              {
+                "pattern": "\\bRunning test dma_smoke_test\\b",
+                "text": "Running test dma_smoke_test...",
+                "near": "\\[RNTST\\] Running test"
+              }
+            ],
+            "must": [
+              {
+                "pattern": "^UVM_FATAL .*\\[LAYER\\]",
+                "text": "UVM_FATAL ... [LAYER]",
+                "near": "^UVM_FATAL .*@",
+                "hint": "Without a grant, STATUS never shows DONE, so the poll limit of your translation sequence should end the run."
+              },
+              {
+                "pattern": "^UVM_FATAL : 1$",
+                "text": "UVM_FATAL : 1",
+                "near": "^UVM_FATAL : \\d+$"
+              }
+            ],
+            "mustNot": [
+              {
+                "pattern": "planted bug \\d+ is active",
+                "message": "A planted bug is active. Run without `+DMA_BUG`."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "assets": [
