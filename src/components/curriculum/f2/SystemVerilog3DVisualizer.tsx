@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Grid, OrbitControls, Text } from "@react-three/drei";
 import * as THREE from "three";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -31,7 +31,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { ContainerControls, ContainerStateView, FIG_WELL, OpResultPanel } from "./DynamicStructureVisualizer";
-import { MemBlockMode, TOUCH_BUTTONS, type MemBlockCaseId } from "./MemBlockScene";
+import { fitCameraDistance, MemBlockMode, TOUCH_BUTTONS, type Bounds, type MemBlockCaseId } from "./MemBlockScene";
 
 // ---- 3D materials ----------------------------------------------------------
 
@@ -91,10 +91,95 @@ function useSceneColours(theme: string | undefined): SceneColours {
 
 const fixedColors = [0x0891b2, 0xbe185d, 0x059669, 0xb45309, 0x5b21b6, 0x4d7c0f, 0x9f1239, 0x1d4ed8];
 
-/** Cubes sit 1.5 apart; the row is centred on the origin, where the camera looks. */
+/** Cubes sit at least this far apart; a wider label takes a wider cell, so neighbouring labels never touch. */
 const PITCH = 1.5;
+const ASSOC_PITCH = 2;
+const LABEL_SIZE = 0.42;
+/** A label's baseline over its cube's centre, and the height kept for it. */
+const LABEL_RISE = 0.8;
+const LABEL_ROOM = 0.5;
+const LABEL_GAP = 0.25;
+/** Key cubes stand high enough over the value cubes that the value's label shows between the two. */
+export const ASSOC_KEY_Y = 2.1;
 /** A cube in a state (just written, or the key the iterator is on) stands this much higher. */
 const LIFT = 0.35;
+
+/** An upper estimate of a label's width in scene units, from the widest IBM Plex Sans letters of each kind. */
+export function labelWidth(text: string): number {
+  let em = 0;
+  for (const c of text) em += /[MW@%mw]/.test(c) ? 0.95 : /[A-Z&#]/.test(c) ? 0.72 : /[[\] ]/.test(c) ? 0.36 : 0.62;
+  return em * LABEL_SIZE;
+}
+
+/** The x of each cube in a row centred on the origin, and the row's width. Each entry lists the labels in its cell. */
+export function rowLayout(cells: string[][], pitch: number): { xs: number[]; width: number } {
+  const widths = cells.map((labels) => Math.max(pitch, ...labels.map((l) => labelWidth(l) + LABEL_GAP)));
+  const width = Math.max(pitch, widths.reduce((a, b) => a + b, 0));
+  let left = -width / 2;
+  const xs = widths.map((w) => {
+    left += w;
+    return left - w / 2;
+  });
+  return { xs, width };
+}
+
+const elementCells = (values: SvElem[]) => values.map((v, i) => [`[${i}] ${formatElem(v)}`]);
+const assocCells = (state: AssocArrayState) => state.entries.map((e) => [formatAssocKey(e.key), formatElem(e.value)]);
+const layoutOf = (state: ContainerState) => (state.kind === "assoc" ? rowLayout(assocCells(state), ASSOC_PITCH) : rowLayout(elementCells(state.values), PITCH));
+
+/** Everything a container row can draw, labels and lifted cubes included, so the view does not jump when a cube lifts. */
+export function rowBounds(state: ContainerState): Bounds {
+  const { width } = layoutOf(state);
+  const top = (state.kind === "assoc" ? ASSOC_KEY_Y : 0) + LIFT + LABEL_RISE + LABEL_ROOM;
+  return { min: [-width / 2, -0.5, -0.5], max: [width / 2, top, 0.5] };
+}
+
+/** The camera looks at the cubes of an index row, and at the middle of the two tiers of an associative array. */
+export const rowTarget = (kind: ContainerState["kind"]): [number, number, number] => [0, kind === "assoc" ? ASSOC_KEY_Y / 2 : 0, 0];
+
+export const ROW_CAMERA: [number, number, number] = [2.6, 3.4, 8];
+export const ROW_FOV = 50;
+
+/** The packed/unpacked block is seen from a little higher and wider. */
+export const BLOCK_CAMERA: [number, number, number] = [6, 6, 10];
+export const BLOCK_FOV = 60;
+
+/** The packed/unpacked block is centred over the origin and stands on the floor (its lowest cubes are centred at 0). */
+export function blockFrame(instances: readonly { position: readonly number[] }[]): { offset: [number, number, number]; bounds: Bounds; target: [number, number, number] } {
+  const max = [0, 0, 0];
+  for (const { position } of instances) for (let a = 0; a < 3; a += 1) max[a] = Math.max(max[a], position[a]);
+  const [x, y, z] = max;
+  return {
+    offset: [-x / 2, 0, -z / 2],
+    bounds: { min: [-x / 2 - 0.5, -0.5, -z / 2 - 0.5], max: [x / 2 + 0.5, y + 0.5 + LIFT, z / 2 + 0.5] },
+    target: [0, y / 2, 0],
+  };
+}
+
+/** How far the camera stands from the target: the usual close view, or farther when the scene needs it. */
+export function sceneCameraDistance(bounds: Bounds, target: readonly number[], from: readonly number[], fov: number, aspect: number): number {
+  return Math.max(Math.hypot(...ROW_CAMERA), fitCameraDistance(bounds, target, from, fov, aspect));
+}
+
+/** Keeps the whole scene in view as it grows or the canvas changes shape, until the learner turns or zooms the view. */
+function SceneCamera({ bounds, target, from }: { bounds: Bounds; target: [number, number, number]; from: [number, number, number] }) {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const invalidate = useThree((s) => s.invalidate);
+  const placed = useRef<THREE.Vector3 | null>(null);
+  const width = size?.width ?? 0;
+  const height = size?.height ?? 0;
+  useLayoutEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera) || !width || !height) return;
+    if (placed.current && placed.current.distanceTo(camera.position) > 1e-3) return;
+    const at = new THREE.Vector3(...target);
+    camera.position.set(...from).setLength(sceneCameraDistance(bounds, target, from, camera.fov, width / height)).add(at);
+    camera.lookAt(at);
+    placed.current = camera.position.clone();
+    invalidate();
+  }, [bounds, camera, from, height, invalidate, target, width]);
+  return null;
+}
 
 /**
  * The site's own IBM Plex Sans, as WOFF because troika-three-text (behind drei's Text) cannot read WOFF2. Without a font,
@@ -110,7 +195,7 @@ export const LABEL_FONT_URL = "/fonts/ibm-plex-sans/ibm-plex-sans-latin-400-norm
 function CubeLabel({ position, colour, children }: { position: [number, number, number]; colour: string; children: string }) {
   return (
     <Suspense fallback={null}>
-      <Text font={LABEL_FONT_URL} position={position} fontSize={0.42} color={colour} anchorX="center" anchorY="bottom">
+      <Text font={LABEL_FONT_URL} position={position} fontSize={LABEL_SIZE} color={colour} anchorX="center" anchorY="bottom">
         {children}
       </Text>
     </Suspense>
@@ -124,7 +209,7 @@ function Cube({ position, material, label, labelColour }: { position: [number, n
         <boxGeometry args={[1, 1, 1]} />
       </mesh>
       {label ? (
-        <CubeLabel position={[position[0], position[1] + 0.8, position[2]]} colour={labelColour}>
+        <CubeLabel position={[position[0], position[1] + LABEL_RISE, position[2]]} colour={labelColour}>
           {label}
         </CubeLabel>
       ) : null}
@@ -133,14 +218,15 @@ function Cube({ position, material, label, labelColour }: { position: [number, n
 }
 
 function ElementRow3D({ values, changed = [], colours }: { values: SvElem[]; changed?: number[]; colours: SceneColours }) {
+  const { xs } = rowLayout(elementCells(values), PITCH);
   return (
-    <group position={[-((values.length - 1) * PITCH) / 2, 0, 0]}>
+    <group>
       {values.map((v, i) => {
         const wrote = changed.includes(i);
         return (
           <Cube
             key={i}
-            position={[i * PITCH, wrote ? LIFT : 0, 0]}
+            position={[xs[i], wrote ? LIFT : 0, 0]}
             material={wrote ? colours.changed : v === "X" ? colours.unknown : colours.value}
             label={`[${i}] ${formatElem(v)}`}
             labelColour={colours.label}
@@ -152,14 +238,15 @@ function ElementRow3D({ values, changed = [], colours }: { values: SvElem[]; cha
 }
 
 function AssocRow3D({ state, colours }: { state: AssocArrayState; colours: SceneColours }) {
+  const { xs } = rowLayout(assocCells(state), ASSOC_PITCH);
   return (
-    <group position={[-((state.entries.length - 1) * 2) / 2, 0, 0]}>
+    <group>
       {state.entries.map((e, i) => {
         const iter = e.key === state.iter;
         return (
           <group key={String(e.key)}>
-            <Cube position={[i * 2, 1.5 + (iter ? LIFT : 0), 0]} material={iter ? colours.iter : colours.key} label={formatAssocKey(e.key)} labelColour={colours.label} />
-            <Cube position={[i * 2, 0, 0]} material={e.value === "X" ? colours.unknown : colours.value} label={formatElem(e.value)} labelColour={colours.label} />
+            <Cube position={[xs[i], ASSOC_KEY_Y + (iter ? LIFT : 0), 0]} material={iter ? colours.iter : colours.key} label={formatAssocKey(e.key)} labelColour={colours.label} />
+            <Cube position={[xs[i], 0, 0]} material={e.value === "X" ? colours.unknown : colours.value} label={formatElem(e.value)} labelColour={colours.label} />
           </group>
         );
       })}
@@ -167,25 +254,31 @@ function AssocRow3D({ state, colours }: { state: AssocArrayState; colours: Scene
   );
 }
 
-function FixedArrayView({ packed, unpacked, highlightLogicalIndex }: { packed: number[]; unpacked: number[]; highlightLogicalIndex: number | null }) {
+function FixedArrayView({ packed, unpacked, highlightLogicalIndex, highlightColour, offset }: { packed: number[]; unpacked: number[]; highlightLogicalIndex: number | null; highlightColour: THREE.Color; offset: [number, number, number] }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
+  const invalidate = useThree((s) => s.invalidate);
   const model = useMemo(() => buildArrayInstances({ packed, unpacked }, MAX_VISIBLE_INSTANCES, highlightLogicalIndex), [highlightLogicalIndex, packed, unpacked]);
   const geometry = useMemo(() => new THREE.BoxGeometry(0.9, 0.9, 0.9), []);
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.5, vertexColors: true }), []);
+  // Without the vertexColors flag: the box has no colour attribute, and with it three.js multiplies each instance's colour by it, to black.
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.5 }), []);
 
   useLayoutEffect(() => {
     if (!mesh.current || typeof mesh.current.setMatrixAt !== "function") return;
     const matrix = new THREE.Matrix4();
     const color = new THREE.Color();
     model.instances.forEach((instance, index) => {
-      matrix.makeTranslation(...instance.position);
-      mesh.current!.setMatrixAt(index, matrix);
+      // The found bit is cyan, as in the 2D view, and stands higher, so it shows in an element of any colour.
       const highlighted = highlightLogicalIndex === instance.logicalIndex;
-      mesh.current!.setColorAt(index, color.setHex(highlighted ? 0xdb2777 : fixedColors[instance.colorIndex]));
+      const [x, y, z] = instance.position;
+      matrix.makeTranslation(x, y + (highlighted ? LIFT : 0), z);
+      mesh.current!.setMatrixAt(index, matrix);
+      mesh.current!.setColorAt(index, highlighted ? highlightColour : color.setHex(fixedColors[instance.colorIndex]));
     });
     mesh.current.instanceMatrix.needsUpdate = true;
     if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;
-  }, [highlightLogicalIndex, model]);
+    // The canvas draws on demand, and writing to the instance buffers asks for no frame by itself.
+    invalidate();
+  }, [highlightColour, highlightLogicalIndex, invalidate, model]);
 
   useEffect(
     () => () => {
@@ -195,7 +288,7 @@ function FixedArrayView({ packed, unpacked, highlightLogicalIndex }: { packed: n
     [geometry, material],
   );
 
-  return <instancedMesh ref={mesh} args={[geometry, material, model.instances.length]} position={[-5, 0, -5]} />;
+  return <instancedMesh ref={mesh} args={[geometry, material, model.instances.length]} position={offset} />;
 }
 
 // ---- 2D packed/unpacked view -------------------------------------------------
@@ -363,6 +456,11 @@ export function SystemVerilog3DVisualizer({ className, height = 420, initialScen
 
   const current: ContainerState | null = mode === "fixed" || mode === "mem" ? null : containers[mode];
 
+  const kind = current?.kind;
+  const block = useMemo(() => blockFrame(fixedModel.instances), [fixedModel]);
+  const bounds = useMemo(() => (current ? rowBounds(current) : block.bounds), [block, current]);
+  const target = useMemo(() => (kind ? rowTarget(kind) : block.target), [block, kind]);
+
   const run = (op: ContainerOp) => {
     if (!current) return;
     const r = applyContainerOp(current, op);
@@ -488,7 +586,7 @@ export function SystemVerilog3DVisualizer({ className, height = 420, initialScen
                       light from the top left. The packed/unpacked block keeps its own wider view. */}
                   <Canvas
                     key={mode === "fixed" ? "block" : "row"}
-                    camera={mode === "fixed" ? { position: [6, 6, 10], fov: 60 } : { position: [2.6, 3.4, 8], fov: 50 }}
+                    camera={mode === "fixed" ? { position: BLOCK_CAMERA, fov: BLOCK_FOV } : { position: ROW_CAMERA, fov: ROW_FOV }}
                     dpr={[1, 1.5]}
                     frameloop="demand"
                   >
@@ -496,11 +594,12 @@ export function SystemVerilog3DVisualizer({ className, height = 420, initialScen
                     <directionalLight position={[-5, 10, 7.5]} intensity={1.1} />
                     {/* The floor sits under the cubes (their centres are at 0), so they stand on it instead of being cut by it. */}
                     <Grid position={[0, -0.5, 0]} args={[50, 50]} cellColor={colours.grid} sectionColor={colours.grid} fadeDistance={24} infiniteGrid />
-                    <OrbitControls makeDefault dampingFactor={0.1} />
+                    <OrbitControls key={`orbit-${mode}`} makeDefault dampingFactor={0.1} target={target} />
+                    <SceneCamera key={mode} bounds={bounds} target={target} from={mode === "fixed" ? BLOCK_CAMERA : ROW_CAMERA} />
                     {mode === "dynamic" ? <ElementRow3D values={containers.dynamic.values} changed={lastResult?.changedIndices} colours={colours} /> : null}
                     {mode === "queue" ? <ElementRow3D values={containers.queue.values} changed={lastResult?.changedIndices} colours={colours} /> : null}
                     {mode === "assoc" ? <AssocRow3D state={containers.assoc} colours={colours} /> : null}
-                    {mode === "fixed" ? <FixedArrayView packed={packedDims} unpacked={unpackedDims} highlightLogicalIndex={activeHighlight} /> : null}
+                    {mode === "fixed" ? <FixedArrayView packed={packedDims} unpacked={unpackedDims} highlightLogicalIndex={activeHighlight} highlightColour={colours.changed.color} offset={block.offset} /> : null}
                   </Canvas>
                 </WebGLFallbackBoundary>
               ) : (

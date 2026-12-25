@@ -44,7 +44,21 @@ vi.mock("three", async () => {
   return { ...actual, MeshStandardMaterial };
 });
 
-import SystemVerilog3DVisualizer, { LABEL_FONT_URL } from "@/components/curriculum/f2/SystemVerilog3DVisualizer";
+import SystemVerilog3DVisualizer, {
+  ASSOC_KEY_Y,
+  BLOCK_CAMERA,
+  BLOCK_FOV,
+  LABEL_FONT_URL,
+  ROW_CAMERA,
+  ROW_FOV,
+  blockFrame,
+  labelWidth,
+  rowBounds,
+  rowLayout,
+  rowTarget,
+  sceneCameraDistance,
+} from "@/components/curriculum/f2/SystemVerilog3DVisualizer";
+import { buildArrayInstances, createAssocArray, createQueue, type ContainerState } from "@/lib/systemverilog-array-model";
 import * as THREE from "three";
 import {
   CAMERA_DIR,
@@ -75,6 +89,7 @@ import {
   memOutlineBox,
   memReadSet,
   useMemBlockFrame,
+  type Bounds,
 } from "@/components/curriculum/f2/MemBlockScene";
 import { SELECT_KIND_LABELS, evaluateCase, formatBits, lessonDecl, memByte, orderedOptions, selectOptions, wordBits } from "@/lib/sv-array-select-model";
 
@@ -656,5 +671,67 @@ describe("Memory block scene: goal and reveal state", () => {
     expect(screen.queryByTestId("mem-block-3d-result")).not.toBeInTheDocument();
     predict("mem5_2");
     expect(screen.getByTestId("mem-block-3d-result")).toHaveTextContent(`mem[5][2] = ${evaluateCase(memCase("mem5_2"), "logic").valueText}`);
+  });
+});
+
+describe("3D scenes: layout and camera", () => {
+  const look = (bounds: Bounds, target: [number, number, number], from: [number, number, number], fov: number, w: number, h: number) => {
+    const camera = new THREE.PerspectiveCamera(fov, w / h, 0.1, 1000);
+    const at = new THREE.Vector3(...target);
+    camera.position.set(...from).setLength(sceneCameraDistance(bounds, target, from, fov, w / h)).add(at);
+    camera.lookAt(at);
+    camera.updateMatrixWorld();
+    return { bounds, camera };
+  };
+  const place = (state: ContainerState, w: number, h: number) => look(rowBounds(state), rowTarget(state.kind), ROW_CAMERA, ROW_FOV, w, h);
+  const expectInView = ({ bounds, camera }: ReturnType<typeof look>) => {
+    for (const x of [bounds.min[0], bounds.max[0]])
+      for (const y of [bounds.min[1], bounds.max[1]])
+        for (const z of [bounds.min[2], bounds.max[2]]) {
+          const p = new THREE.Vector3(x, y, z).project(camera);
+          expect(Math.max(Math.abs(p.x), Math.abs(p.y))).toBeLessThanOrEqual(1);
+        }
+  };
+  const three = createAssocArray("aa", "int", "string", [["banana", 8], ["apple", 5], ["Cherry", 3]]);
+  const long = createAssocArray("aa", "int", "string", [["WWWWWWWWWWWW", 8], ["twelve_chars", -2147483648], ["a", 1]]);
+  const queue = createQueue("q", "int", null, Array.from({ length: 12 }, (_, i) => i * 1000));
+
+  it("keeps every cube and label of the row inside the canvas, phone to desktop", () => {
+    for (const state of [three, long, queue])
+      for (const [w, h] of [[543, 839], [310, 420], [672, 420]]) expectInView(place(state, w, h));
+  });
+
+  it("keeps the whole packed/unpacked block inside the canvas, and paints each unpacked element its own colour", () => {
+    for (const dims of [{ packed: [4], unpacked: [2] }, { packed: [8, 4], unpacked: [3, 2] }, { packed: [64], unpacked: [64] }]) {
+      const { instances } = buildArrayInstances(dims);
+      const { bounds, offset, target } = blockFrame(instances);
+      for (const { position } of instances)
+        position.forEach((v, a) => {
+          expect(v + offset[a] - 0.45).toBeGreaterThanOrEqual(bounds.min[a]);
+          expect(v + offset[a] + 0.45).toBeLessThanOrEqual(bounds.max[a]);
+        });
+      for (const [w, h] of [[543, 839], [310, 420], [672, 420]]) expectInView(look(bounds, target, BLOCK_CAMERA, BLOCK_FOV, w, h));
+    }
+    // With vertexColors and a box that has no colour attribute, three.js draws every instance black.
+    const source = readFileSync(join(process.cwd(), "src/components/curriculum/f2/SystemVerilog3DVisualizer.tsx"), "utf8");
+    expect(source).not.toMatch(/vertexColors:/);
+  });
+
+  it("shows a value's label between the value cube and the key cube", () => {
+    for (const [w, h] of [[543, 839], [310, 420], [672, 420]]) {
+      const { camera } = place(three, w, h);
+      const y = (py: number, pz: number) => new THREE.Vector3(0, py, pz).project(camera).y;
+      // The label stands at z = 0 from 0.8 up, about 0.45 high; the key cube's lower front edge is what could cover it.
+      expect(y(0.8 + 0.45, 0)).toBeLessThan(y(ASSOC_KEY_Y - 0.5, 0.5));
+      expect(y(0.8, 0)).toBeGreaterThan(y(0.5, -0.5));
+    }
+  });
+
+  it("gives a long label a wider cell, so neighbouring labels do not touch", () => {
+    const labels = ['"twelve_chars"', '"WWWWWWWWWWWW"', '"a"'];
+    const { xs, width } = rowLayout(labels.map((l) => [l]), 2);
+    for (let i = 1; i < xs.length; i += 1) expect(xs[i] - xs[i - 1]).toBeGreaterThan((labelWidth(labels[i]) + labelWidth(labels[i - 1])) / 2);
+    expect(xs[0] - labelWidth(labels[0]) / 2).toBeGreaterThanOrEqual(-width / 2);
+    expect(rowLayout([["[0] 10"], ["[1] 20"], ["[2] 30"]], 1.5).xs).toEqual([-1.5, 0, 1.5]);
   });
 });
