@@ -1,0 +1,33 @@
+name: Set up the project
+description: Node, the npm packages and, when asked for, Playwright's Chromium.
+
+inputs:
+  browser:
+    description: "'true' installs Chromium with its system packages"
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: npm
+
+    # The postinstall script would download every Playwright browser.
+    - name: Install dependencies
+      shell: bash
+      env:
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
+      run: npm ci
+
+    # Chromium's system packages are already on the runner image apart from a few extra fonts.
+    # If the package mirror is unreachable, install the browser alone and say so.
+    - name: Install Chromium
+      if: inputs.browser == 'true'
+      shell: bash
+      run: |
+        if ! npx playwright install --with-deps chromium; then
+          echo "::warning::Playwright could not install its system packages (package mirror unreachable); installing the browser only."
+          npx playwright install chromium
+        fi

@@ -163,7 +163,7 @@ describe('Security Configuration', () => {
   describe('e2e server environment (playwright.config.ts)', () => {
     type PlaywrightConfigModule = typeof import('../playwright.config');
 
-    // Mirrors the job-level env of .github/workflows/quality-gates.yml.
+    // Mirrors the workflow-level env of .github/workflows/quality-gates.yml.
     const CI_ENV = Object.freeze({
       CI: 'true',
       DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:5432/migration_rehearsal',

@@ -142,7 +142,7 @@ with `rm -rf` between builds, because `rm -rf` does not follow symlinks.
   files and solutions are read at build time and travel as props. Nothing
   redirects: there is no sign-in wall in front of a lab, and an unknown or
   coming-soon lab id is a 404. `npm run check:prerender`
-  (`scripts/check-prerendered-labs.mjs`, run by `npm run test:ci` after the build)
+  (`scripts/check-prerendered-labs.mjs`, run after the build by `npm run test:ci` and by CI)
   fails unless `.next/prerender-manifest.json` lists every available lab plus the
   four learner pages below. The server chunks of these pages contain no Prisma
   client, `next-auth` or `src/lib/auth.ts` code; only the `/api/*` route chunks do.
