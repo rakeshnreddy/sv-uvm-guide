@@ -3,7 +3,12 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 62 (2026-12-24, current)
+## Start here: after checkpoint 63 (2026-12-25, current)
+
+**Consolidated on 2026-12-25 at the owner's word.** The work of every session is on `main`: checkpoints 61 to 63, the
+CI timeout fix, "Follow-ups of the learning backlog", and pull request 400 (the 3D array sandbox works without the
+jsdelivr font). `curriculum-quality-program` took `main` in by a merge commit, because pull request 400 went straight
+to `main`. No branch holds unreleased reviewed work.
 
 **Live.** Checkpoint 61 (`c3e569b05`) and checkpoint 62 (two commits: the one titled "Checkpoint 62" and the one
 titled "Checkpoint 62, second part") on top of checkpoint 60, then one commit with the CI timeout fix and these
@@ -38,10 +43,8 @@ build 4.5M, close-out with the site-wide items 2.7M. 14.8M in all; the all-model
 52% while the row 18 session also ran.
 
 **Next, in order.**
-1. `TASKS.md` row 31. Released on 2026-12-25 after the CI timeout fix, in the commit titled "Follow-ups of the
-   learning backlog": the kit decision for wide diagrams, the Z3 runs and the `/knowledge-hub` fix. Open: the F1C
-   released baseline (needs a `--skip G2` exception the owner approves), and clauses 31.3 and 31.6 of
-   IEEE 1800-2023 in the crossing lesson, which need the standard's PDF (on the owner's Mac, not in the repository).
+1. `TASKS.md` row 31: only the F1C released baseline is open (it needs a `--skip G2` exception the owner approves).
+   Clauses 31.3 and 31.6 of IEEE 1800-2023 were compared with the standard's text on 2026-12-25 and are right.
 2. Row 15 at the next F1B unfreeze (row 18 is done, checkpoint 63).
 3. For the owner: row 30 (the PDFs in the git history); the never-landed GitHub branches; whether agents may delete
    the six unused assessment components, `test_output.txt`, `SESSION_HANDOFF.txt` and the Dockerfile that cannot

@@ -8,10 +8,10 @@ itself; the structure stays.
 Current for the week that starts at the reset on 2026-12-20 05:00 UTC (2026-12-19 21:00 Pacific). Written at the
 handoff of 2026-12-15, when the owner asked for a clean stop.
 
-Update of 2026-12-25 (read this first; it overrides everything below where they differ): after checkpoint 62, two
-more releases without a checkpoint number: "CI: let the event loop turn between tests and between lessons" and
-"Follow-ups of the learning backlog". Of row 31 only the F1C baseline exception and two IEEE clauses are open, and
-both need the owner.
+Update of 2026-12-25 (read this first; it overrides everything below where they differ): checkpoint 63 (row 18, the
+figure follow-ups) is released, and so are the CI timeout fix, "Follow-ups of the learning backlog" and pull request
+400 (the 3D array sandbox without jsdelivr). No session or branch holds unreleased reviewed work. Open rows, all
+waiting for the owner: 15 (F1B unfreeze), 30 (the PDFs in the git history) and 31 (the F1C baseline exception).
 
 Update of 2026-12-24 (it overrides everything below where they differ): checkpoints 61 and 62 are
 live (62 is two commits, the second titled "Checkpoint 62, second part"). They carry the whole learning backlog of
