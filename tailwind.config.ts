@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 /** A colour role from globals.css that keeps Tailwind's opacity modifier (`bg-success/10`). */
 const role = (name: string) => `hsl(var(--${name}) / <alpha-value>)`;
@@ -275,7 +276,16 @@ const config: Config = {
       },
     },
   },
-  plugins: [require("@tailwindcss/typography")],
+  plugins: [
+    require("@tailwindcss/typography"),
+    // The kit diagrams' text floor goes by the width of the frame a drawing sits in (the `kit-frame` container in
+    // BlockDiagram.tsx), not by the viewport. 606 is KIT_FLOOR_FRAME_WIDTH in diagram-layout.ts; a test checks both.
+    plugin(({ addVariant }) => {
+      // On screens only: paper cannot scroll, so a printed drawing is scaled to its frame as before.
+      addVariant("kit-narrow", "@media screen { @container kit-frame (max-width: 605.98px) { & } }");
+      addVariant("kit-wide", "@container kit-frame (min-width: 606px)");
+    }),
+  ],
 };
 
 export default config;

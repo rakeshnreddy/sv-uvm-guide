@@ -287,7 +287,8 @@ Not faults of the lessons; they go to the kit backlog.
 **Kit requests from figures batch 13 (2026-12-24, `TASKS.md` row 18).** Left as requests; batch 13 edited no kit
 drawing part for them. The record is `cloud/batch-13.md`.
 
-- Recap cards: 28 kit-drawn recap pictures show text under 11 px from a 640 px viewport up to desktop widths: 25
+- **Done 2026-12-25 (kit floor by frame width):** the floor goes by the frame the drawing sits in (under 606 px, a
+  container query), and timing axis numbers are 11 px. The request was: Recap cards: 28 kit-drawn recap pictures show text under 11 px from a 640 px viewport up to desktop widths: 25
   `BlockDiagram` (6.2 to 9.5 px at 1280), 1 `SequenceDiagram` (I-UVM-3B interrupt-handling @1123, 6.24 px) and 2
   timing diagrams (B-APB-1 @623 and E-PYUVM-1 @545, 10 px at every width). The kit's phone floor goes by the viewport
   (under 640 px) and not by the width of the frame the drawing sits in, so in a 279 px recap picture at 1280 the
@@ -301,7 +302,8 @@ drawing part for them. The record is `cloud/batch-13.md`.
 - Kit waveform text 9 to 10.5 px at 390 after the reveal in `SelfCheckBenchLab`, `CovergroupBuilder` `sampling`,
   `AxiChannelHandshakeVisualizer`, `AxiIdOrderingVisualizer`, `TimeSlotTraceVisualizer`, `RaceConditionDebugger` and
   `FsmEdgeStepper`; in the sampling lab of `SvaSequenceWaveformVisualizer` (F3B @744) the axis numbers are 10 px and
-  the "q≠" note 9 px.
+  the "q≠" note 9 px. Since 2026-12-25 the axis numbers and the bus values are 11 px (a value too wide for its
+  cell is condensed to it, by at most 4.5%). Marker short labels (9 px) are still open.
 - `<details>` in kit frames (`FidelityBadge.tsx:24`, `SequenceDiagram.tsx:285`): React's dev build warns when one is
   opened before the page has hydrated. The gate now waits for hydration, so G10 no longer reports it; the kit could
   also carry `suppressHydrationWarning` on the two elements.

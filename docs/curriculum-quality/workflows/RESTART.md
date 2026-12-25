@@ -38,6 +38,29 @@ blocking a lesson; kit requests are in `REVIEW-QUEUE.md`). Its worktree `sv-uvm-
 `figures/batch-13` equal the released tree. On a loaded machine run the figure gate with `FIGURE_GATE_SLOW=<n>`:
 a run that ends "Browser measurement incomplete" proves nothing and is run again.
 
+**Checkpoint 64 (2026-12-25): the kit's text floor goes by the frame.** The first kit request of figures batch 13 is
+done; no lesson file changed. An MDX kit architecture or sequence diagram keeps its smallest text at 11 px and scrolls
+while the frame it sits in is narrower than 606 px (`KIT_FLOOR_FRAME_WIDTH`, a container query: the Tailwind variants
+`kit-narrow` and `kit-wide` on the container `kit-frame`), on screens only. Before, the switch was a viewport under
+640 px, so a recap picture (a frame of 277 to 591 px at any viewport) was drawn at 6 to 9.5 px. Timing diagrams: axis
+numbers and bus values are 11 px (10 and 10.5 before); a bus value too wide for its cell at 11 px is condensed to the
+width it had at 10.5 px (105 of 1,692 values in lessons), so none grows. Marker short labels are still 9 px.
+- Checked on a production build of the change: `scripts/recap-text-sweep.cjs` lists 0 recap cards with text under
+  11 px (132 cards in 111 lessons, every 20 px from 480 to 1440; report
+  `reports/recap-text-sweep-2026-12-25.md`). The full figure gate passes on I-SV-3B closure-workflow, B-AXI-2 and
+  A-UVM-6 (base `c3e569b0535c`, as in batch 13). Their 17 kit figures outside a recap card measure the same as on the
+  live site at 390, 656, 768, 1024, 1280 and 1440, except the 11 px timing text.
+- What does change outside recap cards: at viewports of 640 to about 655 px the lesson column's frame is 590 to
+  605 px, so a kit figure there now takes the floor and scrolls, as it does at 639.
+- Still open in `REVIEW-QUEUE.md` ("Kit requests from figures batch 13"): kit diagrams inside interactives at 390,
+  marker short labels at 9 px, and the other bullets. G6 still files kit-drawn recap text under 11 px as a kit note
+  (ruling H17); with the floor in place it could count as a finding again.
+- Cost: one Opus worker, 0.39M tokens in two rounds; the build, sweep, gates and comparison were scripts.
+- During this work the main checkout's `node_modules` was found empty (0 entries, changed at 06:25 on 2026-12-25) while
+  a build in a linked worktree was running. No npm log and no command of this work explains it. Repaired as below
+  (`npm ci --prefer-offline`, `npx prisma generate`). A worktree that must not lose its build to this can carry its own
+  install instead of the link.
+
 **Costs (subagent tokens, all Opus workers).** Audit 2.0M. Wave 1: build 3.9M, close-out 1.7M. Waves 2 and 3:
 build 4.5M, close-out with the site-wide items 2.7M. 14.8M in all; the all-models meter moved from 42% to about
 52% while the row 18 session also ran.

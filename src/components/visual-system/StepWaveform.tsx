@@ -101,7 +101,7 @@ export function StepWaveform({ signals, snapshots, currentIndex, onSelect, axisL
                     const py = prev === 1 || prev === "1" ? hi : lo;
                     return <BitCell key={i} x0={x0} x1={x1} hi={hi} lo={lo} high={high} edgeFrom={changed && !isUnknown(prev) ? py : null} y={y} cover={cursor} clock={isClockName(signal)} depthId={id} />;
                   }
-                  return <BusCell key={i} x0={x0} x1={x1} hi={hi} lo={lo} changed={changed} notch={4} textSize="text-[11px]" label={changed || i === 0 ? String(v) : null} depthId={id} />;
+                  return <BusCell key={i} x0={x0} x1={x1} hi={hi} lo={lo} changed={changed} notch={4} label={changed || i === 0 ? String(v) : null} depthId={id} />;
                 })}
               </g>
             );
@@ -121,10 +121,10 @@ export function StepWaveform({ signals, snapshots, currentIndex, onSelect, axisL
                 />
               ))
             : null}
-          <text x={LABEL_W} y={height - 4} className="fill-muted-foreground text-[10px]">
+          <text x={LABEL_W} y={height - 4} className="fill-muted-foreground text-[11px]">
             step 1
           </text>
-          <text x={width - PAD} y={height - 4} textAnchor="end" className="fill-muted-foreground text-[10px]">
+          <text x={width - PAD} y={height - 4} textAnchor="end" className="fill-muted-foreground text-[11px]">
             step {snapshots.length}
           </text>
         </svg>

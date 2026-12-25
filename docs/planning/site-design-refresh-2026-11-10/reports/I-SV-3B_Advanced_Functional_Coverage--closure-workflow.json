@@ -1,7 +1,7 @@
 {
   "lesson": "content/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/closure-workflow.mdx",
   "base": "c3e569b0535cef8064dbfece889c76a685a60d90",
-  "head": "03b09089964e846828934c120a06915f3fb591b8",
+  "head": "5f5a458c50ea5bd951a7ec7365fc9624dc89a727",
   "incomplete": false,
   "gates": {
     "G1": {
@@ -1690,7 +1690,7 @@
           "--render",
           "content/curriculum/T2_Intermediate/I-SV-3B_Advanced_Functional_Coverage/closure-workflow.mdx"
         ],
-        "output": "Checked 1 file(s): 0 error(s), 0 warning(s).\n\nRendering through the lesson page's pipeline (vitest)...\n\n RUN  v3.2.4 <repo>\n\n ✓ tests/curriculum/mdx-render-smoke.test.tsx (2 tests) 479ms\n   ✓ lesson MDX render smoke test > compiles, evaluates and renders every lesson with the lesson page's pipeline  408ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  13:24:44\n   Duration  7.70s (transform 1.61s, setup 170ms, collect 4.96s, tests 479ms, environment 0ms, prepare 74ms)"
+        "output": "Checked 1 file(s): 0 error(s), 0 warning(s).\n\nRendering through the lesson page's pipeline (vitest)...\n\n RUN  v3.2.4 <repo>\n\n ✓ tests/curriculum/mdx-render-smoke.test.tsx (2 tests) 3316ms\n   ✓ lesson MDX render smoke test > compiles, evaluates and renders every lesson with the lesson page's pipeline  2183ms\n   ✓ lesson MDX render smoke test > reports undefined expressions and unknown components with file lines  1118ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  07:13:11\n   Duration  681.08s (transform 26.09s, setup 132.77s, collect 109.93s, tests 3.32s, environment 0ms, prepare 109.53s)"
       }
     },
     "G5": {
@@ -1734,7 +1734,7 @@
               "label": "rect stroke-tier-current",
               "kit": false,
               "focal": true,
-              "ratio": 5.681950576847173
+              "ratio": 5.681950576847174
             }
           },
           {
@@ -1745,7 +1745,7 @@
               "label": "Spec: a BURST to the register region (addr 48..63) is forbidden. The DUT must never receive one.",
               "kit": false,
               "size": 14,
-              "ratio": 6.295938965491916
+              "ratio": 6.295938965491915
             },
             "mark": {
               "label": "CODE font-mono [font-variant-ligatures:none] rounded-t-sm border-b-2 border-dashed border-fig-generic [box-decoration-break:clone] bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]",
@@ -1762,13 +1762,13 @@
               "label": "p = 0:",
               "kit": false,
               "size": 12.5,
-              "ratio": 6.990582569790553
+              "ratio": 6.990582569790554
             },
             "mark": {
               "label": "line stroke-tier-current",
               "kit": false,
               "focal": true,
-              "ratio": 5.357840840915731
+              "ratio": 5.357840840915732
             }
           },
           {
@@ -1785,7 +1785,7 @@
               "label": "rect",
               "kit": false,
               "focal": true,
-              "ratio": 6.146421290381237
+              "ratio": 6.146421290381238
             }
           },
           {
@@ -1819,7 +1819,7 @@
               "label": "rect stroke-tier-current",
               "kit": false,
               "focal": true,
-              "ratio": 6.640615847733843
+              "ratio": 6.6406158477338435
             }
           },
           {
@@ -1887,7 +1887,7 @@
               "label": "rect",
               "kit": false,
               "focal": true,
-              "ratio": 4.6857241746143785
+              "ratio": 4.685724174614378
             }
           },
           {
@@ -1904,7 +1904,7 @@
               "label": "rect stroke-tier-current",
               "kit": false,
               "focal": true,
-              "ratio": 5.74609541845319
+              "ratio": 5.746095418453189
             }
           },
           {
@@ -1915,7 +1915,7 @@
               "label": "Spec: a BURST to the register region (addr 48..63) is forbidden. The DUT must never receive one.",
               "kit": false,
               "size": 14,
-              "ratio": 6.295938965491916
+              "ratio": 6.295938965491915
             },
             "mark": {
               "label": "CODE font-mono [font-variant-ligatures:none] rounded-t-sm border-b-2 border-dashed border-fig-generic [box-decoration-break:clone] bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]",
@@ -1932,13 +1932,13 @@
               "label": "p = 0:",
               "kit": false,
               "size": 12.5,
-              "ratio": 6.96992861729289
+              "ratio": 6.969928617292891
             },
             "mark": {
               "label": "line stroke-tier-current",
               "kit": false,
               "focal": true,
-              "ratio": 5.357840840915731
+              "ratio": 5.357840840915732
             }
           },
           {
@@ -1955,7 +1955,7 @@
               "label": "rect",
               "kit": false,
               "focal": true,
-              "ratio": 6.068747421326247
+              "ratio": 6.068747421326248
             }
           },
           {
@@ -1989,7 +1989,7 @@
               "label": "rect stroke-tier-current",
               "kit": false,
               "focal": true,
-              "ratio": 6.640615847733843
+              "ratio": 6.6406158477338435
             }
           },
           {
@@ -2057,7 +2057,7 @@
               "label": "rect",
               "kit": false,
               "focal": true,
-              "ratio": 4.692091680567195
+              "ratio": 4.692091680567194
             }
           }
         ],
@@ -2083,7 +2083,7 @@
     },
     "G9": {
       "status": "PASS",
-      "summary": "tsc 0, Vitest 0 (10 files), ESLint 0/0 (15 files)",
+      "summary": "PASS (3 files retried serially); tsc 0, Vitest 0 (10 files), ESLint 0/0 (22 files)",
       "details": [
         {
           "status": 0,
@@ -2102,12 +2102,14 @@
             "--no-install",
             "vitest",
             "--run",
+            "--testTimeout",
+            "20000",
             "--maxWorkers",
             "2",
             "--reporter=default",
             "--reporter=json",
             "--outputFile.json",
-            "/var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-75k4PY/vitest.json",
+            "/var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-qdpEX6/vitest.json",
             "tests/app/assessment-page.test.tsx",
             "tests/app/theme-contrast.test.ts",
             "tests/components/DiagramKit.test.tsx",
@@ -2119,7 +2121,55 @@
             "tests/lib/practice-links.test.ts",
             "tests/scripts/figure-gates.test.ts"
           ],
-          "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/scripts/figure-gates.test.ts (92 tests) 1921ms\n   ✓ figure gate word proof > compares every composition, aria value, caption and ordered repeated label  405ms\n   ✓ figure gate G7 shade-only changes > accepts dark: and hover: variant prefixes when matched, and keeps unchanged siblings out of failures  909ms\n ✓ tests/components/DiagramKit.test.tsx (46 tests) 951ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > check-mdx reports a role error on a part whose label holds braces  393ms\n ✓ tests/lib/diagram-layout.test.ts (49 tests) 18ms\n ✓ tests/app/theme-contrast.test.ts (315 tests) 2955ms\n   ✓ light mode figure art direction contrast > on the stage, every figure stroke holds 3:1 and every figure text, primary, secondary, subtle and info text 4.5:1  414ms\n ✓ tests/lib/learning-paths.test.ts (31 tests) 194ms\n ✓ tests/app/assessment-page.test.tsx (14 tests) 833ms\n   ✓ /assessment > renders whatever the tracking flag says: the self-assessment is always on  320ms\n ✓ tests/lib/practice-links.test.ts (225 tests) 220ms\n ✓ tests/components/RouteNextLink.test.tsx (15 tests) 99ms\n ✓ tests/components/LabNavigation.test.tsx (6 tests) 60ms\n ✓ tests/components/lazy-mdx-heights.test.ts (28 tests) 86ms\n\n Test Files  10 passed (10)\n      Tests  821 passed (821)\n   Start at  13:24:44\n   Duration  25.37s (transform 1.69s, setup 1.13s, collect 20.58s, tests 7.34s, environment 8.72s, prepare 812ms)\n\nJSON report written to /var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-75k4PY/vitest.json"
+          "output": "RUN  v3.2.4 <repo>\n\n ❯ tests/components/DiagramKit.test.tsx (47 tests | 1 failed) 40716ms\n   ✓ MDX diagram kit > is registered for lessons 2ms\n   ✓ MDX diagram kit > ArchitectureDiagram draws a labelled figure with role tags, a legend and a caption 180ms\n   ✓ MDX diagram kit > ArchitectureDiagram legend: protocol diagrams show no UVM port symbols, and legend={false} hides it 26ms\n   ✓ MDX diagram kit > ArchitectureDiagram draws exactly the edge routes the geometry checks measure 84ms\n   ✓ MDX diagram kit > ArchitectureDiagram keeps narrow diagrams as before and lets wide ones scroll at a readable scale 166ms\n   ✓ MDX diagram kit > ArchitectureDiagram sets a floor that keeps its smallest text at 11 px in a frame narrower than 606 px 104ms\n   ✓ MDX diagram kit > BlockDiagram used directly (interactives) has no phone floor, scrollbar or hint 22ms\n   ✓ MDX diagram kit > node text fit (the kit only) > wraps a sublabel wider than its part into tspans, keeping the text of every <text> unchanged 27ms\n   ✓ MDX diagram kit > node text fit (the kit only) > keeps a wrapped step number on its badge: the number stays with the next word, badge and digits read one string 50ms\n   ✓ MDX diagram kit > node text fit (the kit only) > moves a label whose step badge meets the tag chip below the chip band, the badge with it 20ms\n   ✓ MDX diagram kit > node text fit (the kit only) > draws a part whose text fits exactly as before: one <text>, no tspan, the old baselines 21ms\n   ✓ MDX diagram kit > node text fit (the kit only) > leaves BlockDiagram used directly (interactives) untouched: no wrap, no move 13ms\n   ✓ MDX diagram kit > ArchitectureDiagram draws each edge label where the layout places it; BlockDiagram used directly keeps the middle 27ms\n   ✓ MDX diagram kit > scroll frame measurement > becomes a focusable region only while its content actually overflows 15ms\n   ✓ MDX diagram kit > scroll frame measurement > renders the hint and the edge fades for every phone-floor figure, and lets CSS decide when they show 40ms\n   ✓ MDX diagram kit > scroll frame measurement > reserves the hint line from the server render and hydrates it unchanged, measured or not (no insertion after load) 125ms\n   ✓ MDX diagram kit > scroll frame measurement > fades the hint and the right fade out at the scrolled end, keeping the line, and shows the left fade once scrolled 38ms\n   ✓ MDX diagram kit > scroll frame measurement > scrollEdges: the start within 1 px, the end within 1 px of the last scroll position, and never an end without overflow 1ms\n   ✓ MDX diagram kit > ArchitectureDiagram shows data errors on the page 132ms\n   ✓ MDX diagram kit > SequenceDiagram has an accessible name, numbered steps and a text version 42ms\n   ✓ MDX diagram kit > SequenceDiagram widens for self-message text on the last lifeline without shrinking the lifelines on a phone 19ms\n   ✓ MDX diagram kit > SequenceDiagram stays whole where it fits its frame and scrolls at MIN_RENDER_SCALE where it does not 58ms\n   ✓ MDX diagram kit > TimingDiagram renders signals and flags values that do not fit the edge count 36ms\n   ✓ figure colours and marks (DESIGN.md section 13) > draws a numbered step on a filled badge without changing the label text 30ms\n   ✓ figure colours and marks (DESIGN.md section 13) > draws control amber only where it touches a testbench node 6ms\n   ✓ figure colours and marks (DESIGN.md section 13) > marks ok and error with a check and a cross, rings a selection in the neutral, and leaves nested containers unfilled 37ms\n   ✓ figure colours and marks (DESIGN.md section 13) > StepWaveform: unique hatch ids, a quiet clock, and no cyan fill stacked under the cursor 6ms\n   ✓ diagram frames are quiet liquid glass (DESIGN.md section 12) > ArchitectureDiagram 14ms\n   ✓ diagram frames are quiet liquid glass (DESIGN.md section 12) > TimingDiagram 12ms\n   ✓ diagram frames are quiet liquid glass (DESIGN.md section 12) > SequenceDiagram 7ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > keeps the layout identical with and without roles 4ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > draws the role colour and corner shape with no tag chip and the same text positions 21ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > lists every role colour in use in the legend, and says each text-free role in words in the description 23ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > names a selectable node by its role in words 8ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > reports a wrong role value, and a role that contradicts the kind, as data errors 14ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > SequenceDiagram: a participant role colours its header and lifeline, adds no tag, and is said in the description 71ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > legend: a figure with only role-coloured parts lists their roles, and one with kinds and roles lists each role once 33ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > side-overridable kinds: an RTL fifo with role \"design\" keeps its tag, text and geometry and draws as design 37ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > side-overridable kinds: a role on any other tagged kind is still a data error; on fifo and reg it is not 3ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > SequenceDiagram: an RTL fifo participant with role \"design\" draws as design and keeps its tag 86ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > shows a focal part only when the figure names one (focus) or a state marks it; it never guesses 34ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > keeps the focus key on one rule across the kit, check-mdx and the figure guard  857ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > keeps the side-overridable kinds on one list across the kit, check-mdx and the figure tools  634ms\n   × text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > check-mdx reports a role error on a part whose label holds braces 37380ms\n     → Test timed out in 20000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > legend: a part drawn in a state colour adds no role term, since its role colour is not drawn 1ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > role key: a figure with no full legend still lists the role terms when a part takes its colour from a role 113ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > keeps the CSS roles, the guard and the docs on one list 30ms\n ✓ tests/scripts/figure-gates.test.ts (98 tests) 9623ms\n   ✓ figure gate wait for hydration before details are opened (batch 13) > waits until every details element of the article has its React key, and opens none itself  315ms\n   ✓ figure gate word proof > compares every composition, aria value, caption and ordered repeated label  3229ms\n   ✓ figure gate word proof > skips examples, preserves prose bytes, and scopes permitted keys to kit data  727ms\n   ✓ figure gate G7 shade-only changes > accepts dark: and hover: variant prefixes when matched, and keeps unchanged siblings out of failures  1214ms\n   ✓ accepts only exact released-baseline findings and limits cleared rows to the focused visual  832ms\n   ✓ prints a known G1 exception with its figure and line, and no undefined field  1546ms\n ✓ tests/lib/diagram-layout.test.ts (50 tests) 145ms\n ✓ tests/app/theme-contrast.test.ts (315 tests) 10463ms\n   ✓ light mode figure art direction contrast > on the stage, every figure stroke holds 3:1 and every figure text, primary, secondary, subtle and info text 4.5:1  1283ms\n   ✓ light mode figure art direction contrast > a cell in fig-slate drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  877ms\n   ✓ light mode figure art direction contrast > a cell in fig-cyan drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  732ms\n   ✓ light mode figure art direction contrast > a cell in fig-rose drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  904ms\n   ✓ light mode figure art direction contrast > a cell in fig-amber drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  668ms\n   ✓ light mode figure art direction contrast > a cell in fig-violet drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  518ms\n   ✓ light mode figure art direction contrast > a cell in fig-indigo drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  421ms\n   ✓ light mode figure art direction contrast > a cell in fig-teal drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  504ms\n   ✓ light mode figure art direction contrast > a cell in fig-emerald drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  315ms\n   ✓ light mode figure art direction contrast > a container in fig-violet, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  311ms\n   ✓ light mode figure art direction contrast > a solid ramp mark: every step holds 3:1 against its surround, a well included  336ms\n ❯ tests/app/assessment-page.test.tsx (17 tests | 1 failed) 104985ms\n   ✓ trackForModule > sorts module folders, codes and deck ids into the five tracks 1ms\n   ✓ trackForModule > places every curriculum module in a track 2ms\n   ✓ nextLessonInTrack > starts at the first lesson when nothing is recorded 2ms\n   ✓ nextLessonInTrack > finishes an opened lesson before moving on, then goes past the furthest one 1ms\n   ✓ nextLessonInTrack > returns null when every lesson is done 1ms\n   ✓ buildAssessmentSummary > reports no data, one summary per track and a first lesson for each 9ms\n   ✓ buildAssessmentSummary > never gives the expert topics a placement result, nor AMBA one from an attempt without that area 4ms\n   ✓ buildAssessmentSummary > gives the AMBA track the result of the AMBA area 3ms\n   × /assessment > renders whatever the tracking flag says: the self-assessment is always on 62632ms\n     → Test timed out in 60000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n   ✓ /assessment > renders a static shell on the server with no stored data and no mock content  17259ms\n   ✓ /assessment > shows the empty state when nothing is recorded  4214ms\n   ✓ /assessment > shows a checkpoint result, on its own enough to leave the empty state  2522ms\n   ✓ /assessment > says progress is in the account while server sync is the target  2591ms\n   ✓ /assessment > summarizes each track from the seeded store and recommends next steps  2726ms\n   ✓ /assessment > shows a row per module and names the weak objectives of the latest quiz attempt  8106ms\n   ✓ /assessment > shows module rows for results saved before objectives were scored, naming none  2196ms\n   ✓ /assessment > marks an attempt from an earlier placement quiz  2715ms\n ✓ tests/components/lazy-mdx-heights.test.ts (28 tests) 810ms\n   ✓ the height table against every lesson embed > reserves a positive whole height in every band for every embed  395ms\n ❯ tests/lib/learning-paths.test.ts (31 tests | 1 failed) 27904ms\n   ✓ learning routes against the manifest > pass validation: modules, lessons, order, prerequisites, milestones, labs and links  3702ms\n   ✓ learning routes against the manifest > name lessons that exist on disk, and every prerequisite is earlier on the route, listed for review or assumed 14ms\n   ✓ learning routes against the manifest > take I-UVM-4 before A-UVM-6 on the Junior route (G30-PATH-V10) 0ms\n   ✓ learning routes against the manifest > keep each route in manifest order and visit each module once 2ms\n   ✓ learning routes against the manifest > report a forward prerequisite, an unknown lesson, a lesson out of order and a lab that is not available 2ms\n   ✓ learning routes against the manifest > accept a prerequisite that is listed for review 1ms\n   × resolved routes > use canonical lesson URLs that exist 24154ms\n     → Test timed out in 20000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n   ✓ resolved routes > start Junior at F1A, Practitioner at the placement quiz and Expert at the expert index 3ms\n   ✓ resolved routes > take practice page titles, kinds and routes from the practice map (NB4 request 8) 7ms\n   ✓ resolved routes > report and refuse a practice page that is not in the practice map 1ms\n   ✓ resolved routes > label labs from the lab registry and link them with no note, since they open without an account 2ms\n   ✓ resolved routes > give the Expert debug-and-methodology step one lab for each of its modules, performance included 0ms\n   ✓ resolved routes > link every project practice item to a milestone brief that exists on /projects, M7 included 2ms\n   ✓ resolved routes > render a lab that is not available as text marked coming soon, never as a link 1ms\n   ✓ resolved routes > list the core modules the Junior route leaves for later 0ms\n   ✓ resolved routes > give every lesson one step and keep step numbers in order 1ms\n   ✓ milestone ladder > runs M0 to M8 and links only labs that are available 1ms\n   ✓ placement plans > start at the first lesson of the chosen step and skim earlier steps 0ms\n   ✓ placement plans > skim the timing review and both deep-dive steps for the Tier 3 placement 0ms\n   ✓ placement plans > match the starting steps the route position uses, tier by tier 1ms\n   ✓ placement plans > refuse a skim step that does not come before the start 0ms\n   ✓ route state helpers > start at the first lesson when nothing on the route was opened 1ms\n   ✓ route state helpers > do not move on after a peek ahead 0ms\n   ✓ route state helpers > do not move back after reviewing an earlier lesson 0ms\n   ✓ route state helpers > continue after the furthest lesson marked done, then offer the lessons left before it 0ms\n   ✓ route state helpers > start at the lesson the placement result names while no lesson is marked done 0ms\n   ✓ route state helpers > take a placement start only from a result for the same route 0ms\n   ✓ route state helpers > are complete only when every lesson is done or opened 1ms\n   ✓ route state helpers > read visits saved before the lesson log: the last lesson of a module counts the ones before it in that module 0ms\n   ✓ route state helpers > order recent visits newest first, one per module 0ms\n   ✓ route state helpers > read route ids from anchors 0ms\n ✓ tests/lib/practice-links.test.ts (235 tests) 12591ms\n   ✓ practice pages > maps every exercise, practice visualization and tool route, and nothing else  384ms\n   ✓ practice pages > /practice/visualizations/coverage-analyzer renders its \"Learn this in\" back link from the map  671ms\n   ✓ practice pages > /practice/visualizations/assertion-builder renders its \"Learn this in\" back link from the map  375ms\n   ✓ practice pages > /practice/visualizations/uvm-architecture renders its \"Learn this in\" back link from the map  519ms\n   ✓ practice pages > /practice/visualizations/data-type-comparison renders its \"Learn this in\" back link from the map  655ms\n   ✓ practice pages > /practice/setup renders its \"Learn this in\" back link from the map  3096ms\n   ✓ practice pages > /practice/waveform-studio renders its \"Learn this in\" back link from the map  789ms\n   ✓ labs > assertions-1 belongs to a lesson that launches it  769ms\n   ✓ labs > basics-1 belongs to a lesson that launches it  412ms\n   ✓ labs > common-1 belongs to a lesson that launches it  405ms\n ✓ tests/components/LabNavigation.test.tsx (6 tests) 88ms\n ✓ tests/components/RouteNextLink.test.tsx (15 tests) 268ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/app/assessment-page.test.tsx > /assessment > renders whatever the tracking flag says: the self-assessment is always on\nError: Test timed out in 60000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n ❯ tests/app/assessment-page.test.tsx:335:3\n    333|   });\n    334| \n    335|   it('renders whatever the tracking flag says: the self-assessment is …\n       |   ^\n    336|     flags.tracking = false;\n    337|     vi.resetModules();\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\n\n FAIL  tests/components/DiagramKit.test.tsx > text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > check-mdx reports a role error on a part whose label holds braces\nError: Test timed out in 20000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n ❯ tests/components/DiagramKit.test.tsx:963:3\n    961|   });\n    962| \n    963|   it('check-mdx reports a role error on a part whose label holds brace…\n       |   ^\n    964|     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-mdx-'));\n    965|     const file = path.join(dir, 'braced.mdx');\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/lib/learning-paths.test.ts > resolved routes > use canonical lesson URLs that exist\nError: Test timed out in 20000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n ❯ tests/lib/learning-paths.test.ts:147:3\n    145|   const routes = resolveRoutes(curriculumData, { labs });\n    146| \n    147|   it('use canonical lesson URLs that exist', () => {\n       |   ^\n    148|     for (const route of routes) {\n    149|       expect(route.sequence.length, route.id).toBeGreaterThan(0);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\n\n\n Test Files  3 failed | 7 passed (10)\n      Tests  3 failed | 839 passed (842)\n   Start at  07:13:11\n   Duration  1338.84s (transform 62.31s, setup 101.09s, collect 530.96s, tests 207.59s, environment 897.14s, prepare 245.18s)\n\nJSON report written to /var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-qdpEX6/vitest.json",
+          "retried": 3,
+          "retries": [
+            {
+              "status": 0,
+              "command": [
+                "npx",
+                "--no-install",
+                "vitest",
+                "--run",
+                "--testTimeout",
+                "20000",
+                "--maxWorkers",
+                "1",
+                "tests/app/assessment-page.test.tsx"
+              ],
+              "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/app/assessment-page.test.tsx (17 tests) 2398ms\n   ✓ /assessment > renders whatever the tracking flag says: the self-assessment is always on  833ms\n   ✓ /assessment > shows the empty state when nothing is recorded  404ms\n\n Test Files  1 passed (1)\n      Tests  17 passed (17)\n   Start at  07:35:34\n   Duration  4.97s (transform 668ms, setup 207ms, collect 848ms, tests 2.40s, environment 625ms, prepare 43ms)"
+            },
+            {
+              "status": 0,
+              "command": [
+                "npx",
+                "--no-install",
+                "vitest",
+                "--run",
+                "--testTimeout",
+                "20000",
+                "--maxWorkers",
+                "1",
+                "tests/components/DiagramKit.test.tsx"
+              ],
+              "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/components/DiagramKit.test.tsx (47 tests) 767ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > check-mdx reports a role error on a part whose label holds braces  368ms\n\n Test Files  1 passed (1)\n      Tests  47 passed (47)\n   Start at  07:35:41\n   Duration  3.16s (transform 580ms, setup 237ms, collect 1.49s, tests 767ms, environment 425ms, prepare 50ms)"
+            },
+            {
+              "status": 0,
+              "command": [
+                "npx",
+                "--no-install",
+                "vitest",
+                "--run",
+                "--testTimeout",
+                "20000",
+                "--maxWorkers",
+                "1",
+                "tests/lib/learning-paths.test.ts"
+              ],
+              "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/lib/learning-paths.test.ts (31 tests) 100ms\n\n Test Files  1 passed (1)\n      Tests  31 passed (31)\n   Start at  07:35:45\n   Duration  1.11s (transform 217ms, setup 132ms, collect 323ms, tests 100ms, environment 360ms, prepare 46ms)"
+            }
+          ]
         },
         {
           "status": 0,
@@ -2129,10 +2179,16 @@
             "eslint",
             "--max-warnings",
             "0",
-            "src/components/visuals/DecisionLab.tsx",
-            "src/components/visuals/ScoreboardMatchingVisualizer.tsx",
-            "tests/components/DecisionLab.test.tsx",
-            "tests/components/ScoreboardMatchingVisualizer.test.tsx",
+            "src/components/mdx/DiagramKit.tsx",
+            "src/components/visual-system/BlockDiagram.tsx",
+            "src/components/visual-system/CycleWaveform.tsx",
+            "src/components/visual-system/SequenceDiagram.tsx",
+            "src/components/visual-system/StepWaveform.tsx",
+            "src/components/visual-system/diagram-layout.ts",
+            "tailwind.config.ts",
+            "tests/components/DiagramKit.test.tsx",
+            "tests/components/visual-system.test.tsx",
+            "tests/lib/diagram-layout.test.ts",
             "scripts/figure-gates.cjs",
             "scripts/figure-gates/audit.cjs",
             "scripts/figure-gates/browser.cjs",
@@ -2141,6 +2197,7 @@
             "scripts/figure-gates/recap.cjs",
             "scripts/figure-gates/released.cjs",
             "scripts/figure-gates/repository.cjs",
+            "scripts/figure-gates/slow.cjs",
             "scripts/figure-gates/source.cjs",
             "tests/scripts/figure-gates.test.ts"
           ],
@@ -2301,8 +2358,8 @@
       "label": "polyline stroke-fig-indigo",
       "kit": true,
       "focal": false,
-      "ratio": 1.6600773272322062,
-      "value": 1.6600773272322062
+      "ratio": 1.660077327232206,
+      "value": 1.660077327232206
     },
     {
       "gate": "G12",

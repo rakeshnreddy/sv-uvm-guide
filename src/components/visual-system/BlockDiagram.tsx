@@ -103,11 +103,13 @@ interface BlockDiagramProps {
   /** Minimum rendered width before the diagram scrolls horizontally (px). */
   minWidth?: number;
   /**
-   * Phone floor (the MDX kit sets it): below 640 px the drawing keeps its
-   * smallest text at PHONE_TEXT_FLOOR (11 px) and scrolls sideways instead,
+   * Text floor (the MDX kit sets it): in a frame narrower than
+   * KIT_FLOOR_FRAME_WIDTH (606 px: every phone, and a recap card's picture
+   * cell at any viewport) the drawing keeps its smallest text at
+   * PHONE_TEXT_FLOOR (11 px) and scrolls sideways instead,
    * with a thin visible scrollbar, a soft fade at the edge that has more to
    * show, and a "Scroll for the rest →" hint while it overflows (CSS decides,
-   * from the first paint; see DiagramScrollFrame). At 640 px and up only the
+   * from the first paint; see DiagramScrollFrame). In a wider frame only the
    * fade shows, while the drawing overflows.
    */
   phoneFloor?: boolean;
@@ -359,7 +361,8 @@ export const SCROLL_HINT_TEXT = "Scroll for the rest →";
  * How far (px, as a CSS length) the drawing overflows its phone-floor frame,
  * minus the 1 px the measurement forgives. Inside the frame's wrapper, `100%`
  * (a padding or a width) is the frame's width, the drawing is
- * --kit-phone-min-w wide below 640 px, and the stage adds its side padding
+ * --kit-phone-min-w wide while the frame is narrower than
+ * KIT_FLOOR_FRAME_WIDTH, and the stage adds its side padding
  * (--kit-stage-px), so this is above zero exactly when the frame scrolls.
  */
 const PHONE_OVERFLOW = "(var(--kit-phone-min-w) + var(--kit-stage-px) - 100% - 1px)";
@@ -378,10 +381,15 @@ export function scrollEdges(el: { scrollLeft: number; scrollWidth: number; clien
  * users can scroll it with the arrow keys. Before the first measurement (and
  * without ResizeObserver) it trusts `initiallyScrolls`.
  *
- * `phoneFloor` (the MDX kit; give it `phoneMinWidth`, the drawing's width
- * below 640 px): the frame is marked `data-phone-floor`, shows a thin
- * scrollbar in the theme's colours, and sits in a wrapper that adds, below
- * 640 px and only while the drawing overflows, two cues:
+ * `phoneFloor` (the MDX kit; give it `phoneMinWidth`, the drawing's width in
+ * a frame narrower than KIT_FLOOR_FRAME_WIDTH, 606 px): the frame is marked
+ * `data-phone-floor`, shows a thin scrollbar in the theme's colours, and sits
+ * in a wrapper that is the size container `kit-frame`. The Tailwind variants
+ * `kit-narrow` and `kit-wide` read the wrapper's width, so the floor goes by
+ * the room the drawing has and not by the viewport. An inline-size container
+ * gives no width to its parent, so the wrapper must be a block child of a
+ * block that has a width of its own, never of a shrink-to-fit box. In a narrow
+ * frame, and only while the drawing overflows, the wrapper adds two cues:
  * - a soft fade at the right edge while more of the drawing lies to the right
  *   (and one at the left edge once the reader has scrolled away from the
  *   start), so the first screen of a tall figure says it goes on;
@@ -391,9 +399,9 @@ export function scrollEdges(el: { scrollLeft: number; scrollWidth: number; clien
  * nothing below the figure moves after load. At the scrolled end the hint and
  * the right fade turn transparent; the hint keeps its height. The cues are
  * hidden from assistive technology (the region's name already says
- * "Scrollable diagram") and from print, and take no pointer events. From
- * 640 px up the hint is never shown, and the fades show once the frame has
- * been measured and overflows: a wide drawing scrolls there too, and a system
+ * "Scrollable diagram") and from print, and take no pointer events. In a
+ * frame of 606 px or more the hint is never shown, and the fades show once it
+ * has been measured and overflows: a wide drawing scrolls there too, and a system
  * that hides its scrollbars gives no other sign of it. Without `phoneFloor`
  * the frame is the bare scroll div.
  */
@@ -469,11 +477,11 @@ export function DiagramScrollFrame({
     </div>
   );
   if (!phoneFloor) return scroller;
-  const fade = cn("pointer-events-none absolute inset-y-0.5 from-card to-card/0 print:hidden motion-safe:transition-opacity motion-safe:duration-200", !overflows && "sm:hidden");
+  const fade = cn("pointer-events-none absolute inset-y-0.5 from-card to-card/0 print:hidden motion-safe:transition-opacity motion-safe:duration-200", !overflows && "kit-wide:hidden");
   return (
-    // --kit-stage-px is the stage's side padding under a title strip (.fig-stage in globals.css): 0.5rem a side, 0.25rem below 480 px.
+    // --kit-stage-px is the stage's side padding under a title strip (.fig-stage in globals.css): 0.5rem a side, 0.25rem in a viewport below 480 px. Both go by the viewport.
     <div
-      className="relative [--kit-stage-px:1rem] max-[479px]:[--kit-stage-px:0.5rem]"
+      className="relative [container-name:kit-frame] [container-type:inline-size] [--kit-stage-px:1rem] max-[479px]:[--kit-stage-px:0.5rem]"
       style={phoneMinWidth ? ({ "--kit-phone-min-w": `${phoneMinWidth}px` } as React.CSSProperties) : undefined}
       data-scroll-cue=""
       data-scroll-start={edges.atStart ? "" : undefined}
@@ -486,7 +494,7 @@ export function DiagramScrollFrame({
         <span aria-hidden className={cn(fade, "right-0.5 w-6 bg-gradient-to-l", edges.atEnd ? "opacity-0" : "opacity-100")} style={{ maxWidth: whenPhoneOverflows("1.5rem") }} data-scroll-fade="right" />
       </div>
       {/* The line's height is reserved from the first paint when the drawing overflows (a padding, so 100% is the frame's width) and is 0 when it fits. */}
-      <div aria-hidden className="relative h-0 overflow-hidden sm:hidden print:hidden" style={{ paddingTop: whenPhoneOverflows("1.75rem") }} data-scroll-hint="">
+      <div aria-hidden className="relative h-0 overflow-hidden kit-wide:hidden print:hidden" style={{ paddingTop: whenPhoneOverflows("1.75rem") }} data-scroll-hint="">
         <p className={cn("absolute inset-x-0 top-0 px-3.5 pb-2 text-xs max-[479px]:px-2.5 leading-5 text-muted-foreground motion-safe:transition-opacity motion-safe:duration-200", edges.atEnd ? "opacity-0" : "opacity-100")}>
           {SCROLL_HINT_TEXT}
         </p>
@@ -649,7 +657,7 @@ export function BlockDiagram({
         <svg
           viewBox={`0 0 ${width} ${height}`}
           style={phoneMinW !== undefined ? ({ minWidth, "--kit-phone-min-w": `${phoneMinW}px` } as React.CSSProperties) : { minWidth }}
-          className={cn("block h-auto w-full", phoneFloor && "max-sm:!min-w-[var(--kit-phone-min-w)]")}
+          className={cn("block h-auto w-full", phoneFloor && "kit-narrow:!min-w-[var(--kit-phone-min-w)]")}
           {...a11y}
         >
           {role === "img" ? <title id={`${id}-title`}>{title}</title> : null}

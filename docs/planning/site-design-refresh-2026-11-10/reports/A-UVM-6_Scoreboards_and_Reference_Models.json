@@ -1,7 +1,7 @@
 {
   "lesson": "content/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index.mdx",
   "base": "c3e569b0535cef8064dbfece889c76a685a60d90",
-  "head": "fbdd2eb76d0b4d1e9968fbfffbc556ff90dc800b",
+  "head": "5f5a458c50ea5bd951a7ec7365fc9624dc89a727",
   "incomplete": false,
   "gates": {
     "G1": {
@@ -2186,7 +2186,7 @@
           "--render",
           "content/curriculum/T3_Advanced/A-UVM-6_Scoreboards_and_Reference_Models/index.mdx"
         ],
-        "output": "Checked 1 file(s): 0 error(s), 0 warning(s).\n\nRendering through the lesson page's pipeline (vitest)...\n\n RUN  v3.2.4 <repo>\n\n ✓ tests/curriculum/mdx-render-smoke.test.tsx (2 tests) 1064ms\n   ✓ lesson MDX render smoke test > compiles, evaluates and renders every lesson with the lesson page's pipeline  818ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  01:51:57\n   Duration  15.39s (transform 2.53s, setup 560ms, collect 12.53s, tests 1.06s, environment 0ms, prepare 263ms)"
+        "output": "Checked 1 file(s): 0 error(s), 0 warning(s).\n\nRendering through the lesson page's pipeline (vitest)...\n\n RUN  v3.2.4 <repo>\n\n ✓ tests/curriculum/mdx-render-smoke.test.tsx (2 tests) 1588ms\n   ✓ lesson MDX render smoke test > compiles, evaluates and renders every lesson with the lesson page's pipeline  1162ms\n   ✓ lesson MDX render smoke test > reports undefined expressions and unknown components with file lines  425ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  07:50:33\n   Duration  150.03s (transform 13.66s, setup 32.29s, collect 108.86s, tests 1.59s, environment 0ms, prepare 4.23s)"
       }
     },
     "G5": {
@@ -2197,12 +2197,12 @@
           {
             "width": 1440,
             "theme": "dark",
-            "samples": 737
+            "samples": 738
           },
           {
             "width": 1440,
             "theme": "light",
-            "samples": 737
+            "samples": 738
           },
           {
             "width": 390,
@@ -2241,13 +2241,13 @@
               "label": "x-axis: simulation time in ns (one column per 10 ns cycle). EXP chips are dashed, ACT chips solid; each shows #request and id·data. ✓ match, ✕ mismatch or unexpected, ⏸ held for check_phase, ! overwrote an outstanding prediction.",
               "kit": false,
               "size": 12,
-              "ratio": 6.922349291238604
+              "ratio": 6.9223492912386035
             },
             "mark": {
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.915181276812305
+              "ratio": 7.915181276812304
             }
           },
           {
@@ -2258,7 +2258,7 @@
               "label": "10 ns",
               "kit": false,
               "size": 12,
-              "ratio": 6.218274327008243
+              "ratio": 6.218274327008242
             },
             "mark": null
           },
@@ -2277,13 +2277,13 @@
               "label": "Inside the scoreboard after this step",
               "kit": false,
               "size": 12,
-              "ratio": 6.302557589545581
+              "ratio": 6.3025575895455805
             },
             "mark": {
               "label": "CODE flex min-w-[6rem] shrink-0 items-center rounded-l-md border border-fig-generic px-1.5 py-0.5 text-xs text-foreground font-mono [font-variant-ligatures:none] bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 6.117425015042528
+              "ratio": 6.117425015042527
             }
           },
           {
@@ -2294,7 +2294,7 @@
               "label": "Every DUT bug against every policy,",
               "kit": false,
               "size": 12,
-              "ratio": 7.908484402712136
+              "ratio": 7.908484402712135
             },
             "mark": {
               "label": "!",
@@ -2311,7 +2311,7 @@
               "label": "count 1",
               "kit": false,
               "size": 12.464192708333332,
-              "ratio": 7.9016440860161525
+              "ratio": 7.901644086016152
             },
             "mark": {
               "label": "rect",
@@ -2345,7 +2345,7 @@
               "label": "UVM_ERROR [SCB] item 0: DUT data=3, stored expected data=9",
               "kit": false,
               "size": 12,
-              "ratio": 10.452701434705661
+              "ratio": 10.452701434705665
             },
             "mark": {
               "label": "DIV rounded-xl border border-fig-rose bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]",
@@ -2368,7 +2368,7 @@
               "label": "SPAN pointer-events-none absolute inset-0 rounded-xl border-[2.5px] border-fig-generic shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)),0_0_10px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))] [--muted-foreground:var(--code-muted)]",
               "kit": false,
               "focal": true,
-              "ratio": 8.565381383955012
+              "ratio": 8.56538138395501
             }
           },
           {
@@ -2500,13 +2500,13 @@
               "label": "UVM_ERROR [SCB] item 0: DUT data=3, stored expected data=9",
               "kit": false,
               "size": 12,
-              "ratio": 10.452701434705661
+              "ratio": 10.452701434705665
             },
             "mark": {
               "label": "DIV rounded-xl border border-fig-rose bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]",
               "kit": false,
               "focal": true,
-              "ratio": 3.8108937287838023
+              "ratio": 3.810893728783803
             }
           },
           {
@@ -2523,7 +2523,7 @@
               "label": "SPAN pointer-events-none absolute inset-0 rounded-xl border-[2.5px] border-fig-generic shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)),0_0_10px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))] [--muted-foreground:var(--code-muted)]",
               "kit": false,
               "focal": true,
-              "ratio": 8.565381383955012
+              "ratio": 8.56538138395501
             }
           },
           {
@@ -2551,7 +2551,7 @@
               "label": "x-axis: simulation time in ns (one column per 10 ns cycle). EXP chips are dashed, ACT chips solid; each shows #request and id·data. ✓ match, ✕ mismatch or unexpected, ⏸ held for check_phase, ! overwrote an outstanding prediction.",
               "kit": false,
               "size": 12,
-              "ratio": 6.951357190218892
+              "ratio": 6.951357190218891
             },
             "mark": {
               "label": "rect fill-none stroke-fig-teal",
@@ -2568,7 +2568,7 @@
               "label": "10 ns",
               "kit": false,
               "size": 12,
-              "ratio": 6.134166654773643
+              "ratio": 6.134166654773642
             },
             "mark": null
           },
@@ -2587,13 +2587,13 @@
               "label": "Inside the scoreboard after this step",
               "kit": false,
               "size": 12,
-              "ratio": 6.302557589545581
+              "ratio": 6.3025575895455805
             },
             "mark": {
               "label": "CODE flex min-w-[6rem] shrink-0 items-center rounded-l-md border border-fig-generic px-1.5 py-0.5 text-xs text-foreground font-mono [font-variant-ligatures:none] bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 6.117425015042528
+              "ratio": 6.117425015042527
             }
           },
           {
@@ -2604,7 +2604,7 @@
               "label": "Every DUT bug against every policy,",
               "kit": false,
               "size": 12,
-              "ratio": 7.908484402712136
+              "ratio": 7.908484402712135
             },
             "mark": {
               "label": "!",
@@ -2621,7 +2621,7 @@
               "label": "count 1",
               "kit": false,
               "size": 11,
-              "ratio": 7.908484402712136
+              "ratio": 7.908484402712135
             },
             "mark": {
               "label": "rect",
@@ -2655,7 +2655,7 @@
               "label": "UVM_ERROR [SCB] item 0: DUT data=3, stored expected data=9",
               "kit": false,
               "size": 12,
-              "ratio": 10.452701434705661
+              "ratio": 10.452701434705665
             },
             "mark": {
               "label": "DIV rounded-xl border border-fig-rose bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]",
@@ -2678,7 +2678,7 @@
               "label": "SPAN pointer-events-none absolute inset-0 rounded-xl border-[2.5px] border-fig-generic shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)),0_0_10px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))] [--muted-foreground:var(--code-muted)]",
               "kit": false,
               "focal": true,
-              "ratio": 8.565381383955012
+              "ratio": 8.56538138395501
             }
           },
           {
@@ -2810,13 +2810,13 @@
               "label": "UVM_ERROR [SCB] item 0: DUT data=3, stored expected data=9",
               "kit": false,
               "size": 12,
-              "ratio": 10.452701434705661
+              "ratio": 10.452701434705665
             },
             "mark": {
               "label": "DIV rounded-xl border border-fig-rose bg-code-surface p-3 font-mono text-xs text-code-foreground [font-variant-ligatures:none]",
               "kit": false,
               "focal": true,
-              "ratio": 3.8108937287838023
+              "ratio": 3.810893728783803
             }
           },
           {
@@ -2833,7 +2833,7 @@
               "label": "SPAN pointer-events-none absolute inset-0 rounded-xl border-[2.5px] border-fig-generic shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)),0_0_10px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))] [--muted-foreground:var(--code-muted)]",
               "kit": false,
               "focal": true,
-              "ratio": 8.565381383955012
+              "ratio": 8.56538138395501
             }
           }
         ],
@@ -2844,12 +2844,12 @@
     },
     "G6": {
       "status": "PASS",
-      "summary": "0 phone text samples under 11 px; recap pictures at 1280: 19 texts (min 8.62 px), 0 under 11 px, 14 kit-drawn under 11 px (kit note); in the narrowest two-column cell below 1280: 19 texts (min 8.62 px), 0 under 11 px, 14 kit-drawn under 11 px (kit note), at viewport 686 (cell 318.0 px)",
+      "summary": "0 phone text samples under 11 px; recap pictures at 1280: 19 texts (min 11.01 px), 0 under 11 px; in the narrowest two-column cell below 1280: 19 texts (min 11.01 px), 0 under 11 px, at viewport 686 (cell 318.0 px)",
       "details": []
     },
     "G7": {
       "status": "PASS",
-      "summary": "0 new literal paints in lesson visuals and 2 changed component files",
+      "summary": "0 new literal paints in lesson visuals and 4 changed component files",
       "details": []
     },
     "G8": {
@@ -2873,7 +2873,7 @@
     },
     "G9": {
       "status": "PASS",
-      "summary": "tsc 0, Vitest 0 (20 files), ESLint 0/0 (14 files)",
+      "summary": "tsc 0, Vitest 0 (25 files), ESLint 0/0 (24 files)",
       "details": [
         {
           "status": 0,
@@ -2893,13 +2893,13 @@
             "vitest",
             "--run",
             "--testTimeout",
-            "25000",
+            "20000",
             "--maxWorkers",
             "2",
             "--reporter=default",
             "--reporter=json",
             "--outputFile.json",
-            "/var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-6jzeaG/vitest.json",
+            "/var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-rgjdcr/vitest.json",
             "tests/app/projects-page.test.tsx",
             "tests/app/theme-contrast.test.ts",
             "tests/components/CurriculumOverview.test.tsx",
@@ -2909,19 +2909,24 @@
             "tests/components/SignalTag.test.tsx",
             "tests/components/UvmPhasingDiagram.test.tsx",
             "tests/components/glass-pages.test.tsx",
+            "tests/components/kit-port-label-x-chip.test.ts",
             "tests/components/lazy-mdx-heights.test.ts",
+            "tests/components/visual-system.test.tsx",
+            "tests/components/visuals/VIPReuseVisualizer.test.tsx",
             "tests/curriculum-navigation.spec.ts",
             "tests/lib/block-diagram-overlap.test.ts",
             "tests/lib/curriculum-navigation.test.ts",
             "tests/lib/curriculum-overview.test.ts",
+            "tests/lib/diagram-kit-content.test.ts",
             "tests/lib/diagram-layout.test.ts",
             "tests/lib/learning-paths.test.ts",
             "tests/lib/lesson-context.test.ts",
+            "tests/lib/selfcheck-bench-model.test.ts",
             "tests/placement-links.spec.ts",
             "tests/scripts/figure-gates.test.ts",
             "tests/search/search-recall.test.ts"
           ],
-          "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/placement-links.spec.ts (6 tests) 4045ms\n   ✓ placement page with default flags > links the dashboard and never the assessment center, and every link resolves (G30-PATH-02, G30-PATH-06)  3786ms\n ✓ tests/app/theme-contrast.test.ts (315 tests) 8777ms\n   ✓ light mode figure art direction contrast > on the stage, every figure stroke holds 3:1 and every figure text, primary, secondary, subtle and info text 4.5:1  3157ms\n   ✓ light mode figure art direction contrast > a cell in fig-slate drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  430ms\n   ✓ light mode figure art direction contrast > a cell in fig-rose drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  369ms\n   ✓ light mode figure art direction contrast > a cell in fig-amber drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  364ms\n   ✓ light mode figure art direction contrast > a cell in fig-violet drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  419ms\n   ✓ light mode figure art direction contrast > a cell in fig-indigo drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  337ms\n   ✓ light mode figure art direction contrast > a cell in fig-emerald drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  314ms\n   ✓ light mode figure art direction contrast > the ordered ramp: fuchsia (outside every protected family), each step 3:1 on every surface, ordered by lightness, its text 4.5:1  415ms\n   ✓ light mode figure art direction contrast > a solid ramp mark: every step holds 3:1 against its surround, a well included  574ms\n ✓ tests/components/ScoreboardMatchingVisualizer.test.tsx (29 tests) 5589ms\n   ✓ ScoreboardMatchingVisualizer > hides the run until a prediction is locked in, then shows the verdict and the timeline  407ms\n   ✓ ScoreboardMatchingVisualizer variant=plain-sv (F2B Make It Work) > final: counters stay hidden until the SCB_SUMMARY prediction, then the lesson's line and the pending key show  418ms\n   ✓ ScoreboardMatchingVisualizer variant=plain-sv navigation, focus and the probe > phone excerpt shows the highlighted call next to the prediction; the plain-SV code has no TB gutter tags  349ms\n   ✓ ScoreboardMatchingVisualizer figure declarations (UVM experiment and debugging challenge) > the experiment has one focal part at every step of the run: what the scoreboard holds  584ms\n ✓ tests/components/CurriculumOverview.test.tsx (36 tests) 6713ms\n   ✓ route chooser > shows a full and a core reading time for each route, and says what they count  333ms\n   ✓ route chooser > offers the three routes with their calls to action  465ms\n   ✓ route chooser > fills only the Junior call to action with the accent; the other routes use the secondary style  319ms\n   ✓ route chooser > shows the ordered steps of a followed route on request and remembers the choice  436ms\n   ✓ route chooser > follows the route named in the URL hash, with its steps open  420ms\n   ✓ modules by tier > opens the tier named in the URL hash  353ms\n   ✓ pick up where you left off > shows the next lesson on the followed route once, and marks the current step  517ms\n ✓ tests/search/search-recall.test.ts (101 tests) 2958ms\n   ✓ searchWithFallback > does not correct the name of a tool  417ms\n ✓ tests/scripts/figure-gates.test.ts (98 tests) 5624ms\n   ✓ figure gate wait for hydration before details are opened (batch 13) > waits until every details element of the article has its React key, and opens none itself  313ms\n   ✓ figure gate word proof > compares every composition, aria value, caption and ordered repeated label  1845ms\n   ✓ figure gate G7 shade-only changes > accepts dark: and hover: variant prefixes when matched, and keeps unchanged siblings out of failures  1332ms\n   ✓ prints a known G1 exception with its figure and line, and no undefined field  595ms\n ✓ tests/app/projects-page.test.tsx (12 tests) 4546ms\n   ✓ /projects page > renders while draft pages are off, since the page is public  780ms\n   ✓ /projects page > shows every milestone with its sections  399ms\n   ✓ /projects page > builds the milestone ladder and each brief from the shared Section, with spaced heading names  1257ms\n   ✓ /projects page > links every preparing lesson and every available lab, and no unavailable lab  680ms\n   ✓ /projects page > says plainly that projects are self-checked and keep no progress claims  1174ms\n ✓ tests/components/glass-pages.test.tsx (10 tests) 2023ms\n   ✓ /curriculum overview > makes the routes one quiet-glass strip with a tier edge per route, and shows their first modules as tinted tags  464ms\n   ✓ /curriculum overview > puts the four tier jump links in the page header and the stack cards on quiet glass  1086ms\n ✓ tests/components/UvmPhasingDiagram.test.tsx (14 tests) 1420ms\n ✓ tests/components/DiagramKit.test.tsx (46 tests) 11197ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > check-mdx reports a role error on a part whose label holds braces  10443ms\n ✓ tests/lib/learning-paths.test.ts (31 tests) 10804ms\n   ✓ learning routes against the manifest > pass validation: modules, lessons, order, prerequisites, milestones, labs and links  1935ms\n   ✓ resolved routes > use canonical lesson URLs that exist  8828ms\n ✓ tests/components/RouteNextLink.test.tsx (15 tests) 366ms\n ✓ tests/components/SignalTag.test.tsx (9 tests) 181ms\n ✓ tests/components/lazy-mdx-heights.test.ts (28 tests) 187ms\n ✓ tests/lib/lesson-context.test.ts (13 tests) 66ms\n ✓ tests/curriculum-navigation.spec.ts (3 tests) 13ms\n ✓ tests/lib/curriculum-overview.test.ts (10 tests) 24ms\n ✓ tests/lib/diagram-layout.test.ts (49 tests) 245ms\n ✓ tests/lib/curriculum-navigation.test.ts (5 tests) 4ms\n ✓ tests/lib/block-diagram-overlap.test.ts (19 tests) 424ms\n\n Test Files  20 passed (20)\n      Tests  849 passed (849)\n   Start at  01:51:57\n   Duration  266.09s (transform 12.31s, setup 37.17s, collect 151.43s, tests 65.21s, environment 168.37s, prepare 25.35s)\n\nJSON report written to /var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-6jzeaG/vitest.json"
+          "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/lib/selfcheck-bench-model.test.ts (120 tests) 2107ms\n   ✓ anatomy tokens agree with the other panes > on back-to-back sends the new a+b leaves send() while the older one sits at the DUT, and no two pills overlap in any run  557ms\n   ✓ debug clinic: broken benches reproduce the lesson's symptoms > every case names a culprit line that exists in its own source and diagnoses every other suspect  340ms\n ✓ tests/app/theme-contrast.test.ts (315 tests) 22262ms\n   ✓ light mode figure art direction contrast > on the stage, every figure stroke holds 3:1 and every figure text, primary, secondary, subtle and info text 4.5:1  2348ms\n   ✓ light mode figure art direction contrast > a cell in fig-slate drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  731ms\n   ✓ light mode figure art direction contrast > a cell in fig-cyan drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  324ms\n   ✓ light mode figure art direction contrast > a cell in fig-rose drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  1389ms\n   ✓ light mode figure art direction contrast > a cell in fig-amber drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  2065ms\n   ✓ light mode figure art direction contrast > a cell in fig-violet drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  1472ms\n   ✓ light mode figure art direction contrast > a cell in fig-indigo drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  1330ms\n   ✓ light mode figure art direction contrast > a cell in fig-teal drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  1307ms\n   ✓ light mode figure art direction contrast > a cell in fig-emerald drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  1552ms\n   ✓ light mode figure art direction contrast > a container in fig-slate, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  429ms\n   ✓ light mode figure art direction contrast > a container in fig-cyan, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  866ms\n   ✓ light mode figure art direction contrast > a container in fig-rose, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  618ms\n   ✓ light mode figure art direction contrast > a container in fig-amber, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  701ms\n   ✓ light mode figure art direction contrast > a container in fig-violet, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  562ms\n   ✓ light mode figure art direction contrast > a container in fig-indigo, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  624ms\n   ✓ light mode figure art direction contrast > a container in fig-teal, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  612ms\n   ✓ light mode figure art direction contrast > a container in fig-emerald, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  634ms\n   ✓ light mode figure art direction contrast > a port label on an object in fig-cyan (the primary colour at 80%) holds 4.5:1 at both ends of the gradient  364ms\n   ✓ light mode figure art direction contrast > the ordered ramp: fuchsia (outside every protected family), each step 3:1 on every surface, ordered by lightness, its text 4.5:1  1083ms\n   ✓ light mode figure art direction contrast > a solid ramp mark: every step holds 3:1 against its surround, a well included  1015ms\n ✓ tests/search/search-recall.test.ts (101 tests) 2652ms\n   ✓ searchWithFallback > does not correct the name of a tool  330ms\n ✓ tests/scripts/figure-gates.test.ts (98 tests) 5322ms\n   ✓ figure gate wait for hydration before details are opened (batch 13) > waits until every details element of the article has its React key, and opens none itself  311ms\n   ✓ figure gate word proof > compares every composition, aria value, caption and ordered repeated label  2710ms\n   ✓ figure gate G7 shade-only changes > accepts dark: and hover: variant prefixes when matched, and keeps unchanged siblings out of failures  739ms\n   ✓ accepts only exact released-baseline findings and limits cleared rows to the focused visual  513ms\n ✓ tests/components/DiagramKit.test.tsx (47 tests) 19430ms\n   ✓ diagram frames are quiet liquid glass (DESIGN.md section 12) > ArchitectureDiagram  349ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > lists every role colour in use in the legend, and says each text-free role in words in the description  445ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > shows a focal part only when the figure names one (focus) or a state marks it; it never guesses  364ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > keeps the focus key on one rule across the kit, check-mdx and the figure guard  7975ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > keeps the side-overridable kinds on one list across the kit, check-mdx and the figure tools  2158ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > check-mdx reports a role error on a part whose label holds braces  6011ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > keeps the CSS roles, the guard and the docs on one list  468ms\n ✓ tests/lib/diagram-layout.test.ts (50 tests) 160ms\n ✓ tests/components/CurriculumOverview.test.tsx (36 tests) 12182ms\n   ✓ route chooser > shows a full and a core reading time for each route, and says what they count  366ms\n   ✓ route chooser > offers the three routes with their calls to action  799ms\n   ✓ route chooser > fills only the Junior call to action with the accent; the other routes use the secondary style  467ms\n   ✓ route chooser > shows the ordered steps of a followed route on request and remembers the choice  1634ms\n   ✓ route chooser > follows the route named in the URL hash, with its steps open  521ms\n   ✓ route chooser > shows the milestone ladder from M0 to M8 as one line of tags, and does not link labs that are coming soon  353ms\n   ✓ route chooser > lays the routes out as one strip: name, who it is for, lesson count, one call to action and the follow toggle  327ms\n   ✓ modules by tier > puts each tier heading around its disclosure button, with the manifest audience  408ms\n   ✓ modules by tier > lists the open tier in manifest order and opens another tier on request  521ms\n   ✓ modules by tier > opens a tier when a link on the page points at its section (no hashchange fires for a client navigation)  475ms\n   ✓ modules by tier > renders module codes, prerequisites and milestones as signal tags  876ms\n   ✓ modules by tier > opens every tier with a search match and says how many modules match  360ms\n   ✓ modules by tier > shows each module card’s state from this browser: done, opened, and where you are  316ms\n   ✓ modules by tier > draws the curriculum map with a link per module and planned modules as text  411ms\n   ✓ pick up where you left off > shows the next lesson on the followed route once, and marks the current step  624ms\n   ✓ pick up where you left off > keeps the route at its first unopened lesson after a peek at its last one  429ms\n   ✓ a followed route after the placement quiz > starts at the step the result names, with nothing marked done (placement-v5)  359ms\n   ✓ a followed route after the placement quiz > starts at the step the result names, with nothing marked done (placement-v1)  392ms\n   ✓ a followed route after the placement quiz > follows the lessons marked done once there is one  348ms\n ✓ tests/components/lazy-mdx-heights.test.ts (28 tests) 342ms\n ✓ tests/lib/learning-paths.test.ts (31 tests) 290ms\n ✓ tests/components/visual-system.test.tsx (14 tests) 196ms\n ✓ tests/components/ScoreboardMatchingVisualizer.test.tsx (29 tests) 2437ms\n ✓ tests/components/RouteNextLink.test.tsx (15 tests) 136ms\n ✓ tests/components/glass-pages.test.tsx (10 tests) 770ms\n ✓ tests/app/projects-page.test.tsx (14 tests) 941ms\n   ✓ /projects page > renders while draft pages are off, since the page is public  320ms\n ✓ tests/lib/lesson-context.test.ts (13 tests) 69ms\n ✓ tests/lib/curriculum-overview.test.ts (10 tests) 25ms\n ✓ tests/components/UvmPhasingDiagram.test.tsx (14 tests) 612ms\n ✓ tests/components/visuals/VIPReuseVisualizer.test.tsx (8 tests) 532ms\n ✓ tests/components/SignalTag.test.tsx (9 tests) 75ms\n ✓ tests/placement-links.spec.ts (6 tests) 1610ms\n   ✓ placement page with default flags > links the dashboard and never the assessment center, and every link resolves (G30-PATH-02, G30-PATH-06)  1493ms\n ✓ tests/lib/curriculum-navigation.test.ts (5 tests) 7ms\n ✓ tests/curriculum-navigation.spec.ts (3 tests) 35ms\n ✓ tests/components/kit-port-label-x-chip.test.ts (4 tests) 7ms\n ✓ tests/lib/diagram-kit-content.test.ts (2 tests) 130ms\n ✓ tests/lib/block-diagram-overlap.test.ts (19 tests) 288ms\n\n Test Files  25 passed (25)\n      Tests  1001 passed (1001)\n   Start at  07:50:19\n   Duration  418.25s (transform 23.53s, setup 25.87s, collect 374.82s, tests 72.62s, environment 284.01s, prepare 17.82s)\n\nJSON report written to /var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-rgjdcr/vitest.json"
         },
         {
           "status": 0,
@@ -2932,7 +2937,17 @@
             "--max-warnings",
             "0",
             "src/components/visuals/ScoreboardMatchingVisualizer.tsx",
+            "src/components/visual-system/BlockDiagram.tsx",
+            "src/components/visual-system/diagram-layout.ts",
             "src/components/diagrams/UvmPhasingDiagram.tsx",
+            "src/components/mdx/DiagramKit.tsx",
+            "src/components/visual-system/CycleWaveform.tsx",
+            "src/components/visual-system/SequenceDiagram.tsx",
+            "src/components/visual-system/StepWaveform.tsx",
+            "tailwind.config.ts",
+            "tests/components/DiagramKit.test.tsx",
+            "tests/components/visual-system.test.tsx",
+            "tests/lib/diagram-layout.test.ts",
             "scripts/figure-gates.cjs",
             "scripts/figure-gates/audit.cjs",
             "scripts/figure-gates/browser.cjs",
@@ -3026,6 +3041,55 @@
   ],
   "known": [],
   "kitNotes": [
+    {
+      "file": "src/components/visual-system/BlockDiagram.tsx",
+      "token": "fill-rose-500",
+      "line": 912,
+      "gate": "G7",
+      "value": "fill-rose-500"
+    },
+    {
+      "file": "src/components/visual-system/BlockDiagram.tsx",
+      "token": "stroke-rose-300",
+      "line": 912,
+      "gate": "G7",
+      "value": "stroke-rose-300"
+    },
+    {
+      "file": "src/components/visual-system/BlockDiagram.tsx",
+      "token": "fill-amber-400",
+      "line": 912,
+      "gate": "G7",
+      "value": "fill-amber-400"
+    },
+    {
+      "file": "src/components/visual-system/BlockDiagram.tsx",
+      "token": "stroke-amber-200",
+      "line": 912,
+      "gate": "G7",
+      "value": "stroke-amber-200"
+    },
+    {
+      "file": "src/components/visual-system/BlockDiagram.tsx",
+      "token": "fill-cyan-500",
+      "line": 912,
+      "gate": "G7",
+      "value": "fill-cyan-500"
+    },
+    {
+      "file": "src/components/visual-system/BlockDiagram.tsx",
+      "token": "stroke-cyan-200",
+      "line": 912,
+      "gate": "G7",
+      "value": "stroke-cyan-200"
+    },
+    {
+      "file": "src/components/visual-system/BlockDiagram.tsx",
+      "token": "fill-slate-950",
+      "line": 916,
+      "gate": "G7",
+      "value": "fill-slate-950"
+    },
     {
       "gate": "G7",
       "figure": "ScoreboardMatchingVisualizer",
@@ -3183,8 +3247,8 @@
       "label": "rect fig-band fill-fig-rose-fill stroke-fig-rose/40",
       "kit": true,
       "focal": false,
-      "ratio": 1.8403733455692364,
-      "value": 1.8403733455692364
+      "ratio": 1.8403733455692362,
+      "value": 1.8403733455692362
     },
     {
       "gate": "G5",
@@ -3243,8 +3307,8 @@
       "label": "rect fill-fig-cyan-fill stroke-fig-cyan/50",
       "kit": true,
       "focal": false,
-      "ratio": 2.3919605609073233,
-      "value": 2.3919605609073233
+      "ratio": 2.391960560907323,
+      "value": 2.391960560907323
     },
     {
       "gate": "G5",
@@ -3351,8 +3415,32 @@
       "label": "rect fill-muted stroke-border",
       "kit": true,
       "focal": false,
-      "ratio": 1.3931858300344548,
-      "value": 1.3931858300344548
+      "ratio": 1.3931858300344546,
+      "value": 1.3931858300344546
+    },
+    {
+      "gate": "G5",
+      "width": 1440,
+      "theme": "dark",
+      "figure": "Two streams in, five verdicts out",
+      "line": 606,
+      "label": "polyline stroke-fig-indigo",
+      "kit": true,
+      "focal": false,
+      "ratio": 1,
+      "value": 1
+    },
+    {
+      "gate": "G5",
+      "width": 1440,
+      "theme": "dark",
+      "figure": "Two streams in, five verdicts out",
+      "line": 606,
+      "label": "polyline stroke-foreground/75",
+      "kit": true,
+      "focal": false,
+      "ratio": 1.3706636145313176,
+      "value": 1.3706636145313176
     },
     {
       "gate": "G5",
@@ -3651,8 +3739,8 @@
       "label": "rect fill-fig-indigo-fill stroke-fig-indigo/40",
       "kit": true,
       "focal": false,
-      "ratio": 1.9208321844213325,
-      "value": 1.9208321844213325
+      "ratio": 1.9208321844213327,
+      "value": 1.9208321844213327
     },
     {
       "gate": "G5",
@@ -3785,6 +3873,30 @@
       "focal": false,
       "ratio": 1.2389232684107507,
       "value": 1.2389232684107507
+    },
+    {
+      "gate": "G5",
+      "width": 1440,
+      "theme": "light",
+      "figure": "Two streams in, five verdicts out",
+      "line": 606,
+      "label": "polyline stroke-fig-indigo",
+      "kit": true,
+      "focal": false,
+      "ratio": 1,
+      "value": 1
+    },
+    {
+      "gate": "G5",
+      "width": 1440,
+      "theme": "light",
+      "figure": "Two streams in, five verdicts out",
+      "line": 606,
+      "label": "polyline stroke-foreground/75",
+      "kit": true,
+      "focal": false,
+      "ratio": 1.2722512260236991,
+      "value": 1.2722512260236991
     },
     {
       "gate": "G5",
@@ -3963,7 +4075,7 @@
       "label": "E1",
       "kit": true,
       "size": 9,
-      "ratio": 7.724242936555877,
+      "ratio": 7.724242936555876,
       "value": 9
     },
     {
@@ -3975,236 +4087,8 @@
       "label": "R1",
       "kit": true,
       "size": 9,
-      "ratio": 7.901577917572801,
+      "ratio": 7.9015779175728005,
       "value": 9
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "0",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.23856117247618,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "A1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "A2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "A3",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "0",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.269268530965755,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.193170235662866,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "R1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "R2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.208425474318338,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "R3",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.193170235662866,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "0",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.908484402712136,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "1",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.908484402712136,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "2",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.908484402712136,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "3",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.848956626277075,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "4",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.71254080284832,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "5",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.61609205364446,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "6",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.588461925819818,
-      "value": 10
     },
     {
       "gate": "G5",
@@ -4299,7 +4183,7 @@
       "label": "MON",
       "kit": true,
       "size": 6.75,
-      "ratio": 7.047823674670331,
+      "ratio": 7.047823674670332,
       "value": 6.75
     },
     {
@@ -4359,7 +4243,7 @@
       "label": "MON",
       "kit": true,
       "size": 6.75,
-      "ratio": 7.047823674670331,
+      "ratio": 7.047823674670332,
       "value": 6.75
     },
     {
@@ -4383,7 +4267,7 @@
       "label": "PRD",
       "kit": true,
       "size": 6.75,
-      "ratio": 7.047823674670331,
+      "ratio": 7.047823674670332,
       "value": 6.75
     },
     {
@@ -4407,7 +4291,7 @@
       "label": "SCB",
       "kit": true,
       "size": 6.75,
-      "ratio": 7.047823674670331,
+      "ratio": 7.047823674670332,
       "value": 6.75
     },
     {
@@ -4707,7 +4591,7 @@
       "label": "235 ns",
       "kit": true,
       "size": 9,
-      "ratio": 7.908484402712136,
+      "ratio": 7.908484402712135,
       "value": 9
     },
     {
@@ -4719,236 +4603,8 @@
       "label": "255 ns",
       "kit": true,
       "size": 9,
-      "ratio": 7.908484402712136,
+      "ratio": 7.908484402712135,
       "value": 9
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "15",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.23856117247618,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "0",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "3",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "13",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "14",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "15",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "0",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.2540411272274135,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.208425474318338,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 5.878830857315773,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "3",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 5.849591365649309,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "0",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.908484402712136,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "1",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.908484402712136,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "2",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.908484402712136,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "3",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.841488933709438,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "4",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.704448684726562,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "5",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.607087789117839,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "dark",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "6",
-      "kit": true,
-      "size": 10,
-      "ratio": 7.524290149488504,
-      "value": 10
     },
     {
       "gate": "G5",
@@ -5153,234 +4809,6 @@
       "size": 9,
       "ratio": 6.658454099622814,
       "value": 9
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "0",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.262754209097088,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.262754209097088,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.200410237378848,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "A1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.306779585894459,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "A2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.200410237378848,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "A3",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.187572971744238,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "0",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.293859240964791,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.23131783707333,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.23131783707333,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "R1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.24415510270794,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "R2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.24415510270794,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "R3",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.293859240964791,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "0",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.712116122157882,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "1",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.695509219222849,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "2",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.687487932478297,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "3",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.629696861999082,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "4",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.675272053812662,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "5",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.633956898105854,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "alu_pipe: requests at edges 1 to 3, results at edges 3 to 5",
-      "line": 211,
-      "label": "6",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.621806363605891,
-      "value": 10
     },
     {
       "gate": "G5",
@@ -5751,8 +5179,8 @@
       "label": "rect fill-fig-indigo-fill stroke-fig-indigo/40",
       "kit": true,
       "focal": false,
-      "ratio": 1.9218604124156642,
-      "value": 1.9218604124156642
+      "ratio": 1.9218604124156646,
+      "value": 1.9218604124156646
     },
     {
       "gate": "G5",
@@ -5775,8 +5203,8 @@
       "label": "rect fill-fig-indigo-fill stroke-fig-indigo/40",
       "kit": true,
       "focal": false,
-      "ratio": 1.8985405108437132,
-      "value": 1.8985405108437132
+      "ratio": 1.8985405108437134,
+      "value": 1.8985405108437134
     },
     {
       "gate": "G5",
@@ -5921,234 +5349,6 @@
       "size": 9,
       "ratio": 6.683227896371525,
       "value": 9
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "15",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.262754209097088,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "0",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.262754209097088,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.200410237378848,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.206088998838329,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "3",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.249833864167421,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "13",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.306779585894459,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "14",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.200410237378848,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "15",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.200410237378848,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "0",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.293859240964791,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "1",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 6.23131783707333,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "2",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 5.691369715064508,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "3",
-      "kit": true,
-      "size": 10.5,
-      "ratio": 5.680161247615671,
-      "value": 10.5
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "0",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.699769255329621,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "1",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.699769255329621,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "2",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.683227896371525,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "3",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.629696861999082,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "4",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.675272053812662,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "5",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.633956898105854,
-      "value": 10
-    },
-    {
-      "gate": "G6",
-      "width": 390,
-      "theme": "light",
-      "figure": "The last 60 ns of alu_test: the scoreboard holds run_phase",
-      "line": 1269,
-      "label": "6",
-      "kit": true,
-      "size": 10,
-      "ratio": 6.621806363605891,
-      "value": 10
     },
     {
       "gate": "G5",
@@ -6317,24 +5517,6 @@
       "focal": false,
       "ratio": 1.2397137198894368,
       "value": 1.2397137198894368
-    },
-    {
-      "gate": "G6",
-      "figure": "Two streams in, five verdicts out",
-      "line": 606,
-      "theme": "light",
-      "width": 1280,
-      "value": 8.617003676470588,
-      "label": "recap picture, 14 block kit texts under 11 px, smallest"
-    },
-    {
-      "gate": "G6",
-      "figure": "Two streams in, five verdicts out",
-      "line": 606,
-      "theme": "light",
-      "width": 686,
-      "value": 8.617003676470588,
-      "label": "recap picture, 14 block kit texts under 11 px, smallest"
     },
     {
       "gate": "G12",

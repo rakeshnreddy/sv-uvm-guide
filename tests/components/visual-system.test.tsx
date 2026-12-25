@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { BlockDiagram, pointAlong } from "@/components/visual-system/BlockDiagram";
-import { bandOutlineGaps, BUS_TEXT_PX, CycleWaveform, MARKER_GLYPH_BASELINE, MARKER_GLYPH_BASELINE_LABELLED, MARKER_SHORT_BASELINE } from "@/components/visual-system/CycleWaveform";
+import { bandOutlineGaps, BUS_TEXT_PX, busTextLength, CycleWaveform, MARKER_GLYPH_BASELINE, MARKER_GLYPH_BASELINE_LABELLED, MARKER_SHORT_BASELINE } from "@/components/visual-system/CycleWaveform";
 import { HintLadder } from "@/components/visual-system/HintLadder";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 
@@ -160,7 +160,7 @@ describe("CycleWaveform highlight bands", () => {
   });
 
   it("leaves a gap in a band's side outline where it crosses a bus value, and only there", () => {
-    // "NONSEQ" from x 100: 6 mono characters at 10.5 px, 37.8 wide. The band's left side at 104 crosses it; its right side at 160 does not.
+    // "NONSEQ" from x 100: 6 mono characters at 11 px, 39.6 wide. The band's left side at 104 crosses it; its right side at 160 does not.
     const gaps = bandOutlineGaps([{ x0: 104, x1: 160 }, { x0: 200, x1: 240 }], [{ x: 100, text: "NONSEQ", mid: 50 }]);
     expect(gaps[1]).toEqual([]);
     expect(gaps[0]).toHaveLength(1);
@@ -170,6 +170,38 @@ describe("CycleWaveform highlight bands", () => {
     // The gap spans the text's height (0.6 em each side of its middle) and 1 px more.
     expect(g.y).toBeCloseTo(50 - 0.6 * BUS_TEXT_PX - 1, 9);
     expect(g.y + g.height).toBeCloseTo(50 + 0.6 * BUS_TEXT_PX + 1, 9);
+  });
+
+  it("measures a condensed bus value at the width it is drawn at", () => {
+    // Naturally 39.6 wide, to 139.6: a side at 140 crosses its margin. Drawn at 37.8 it ends at 137.8, and the side is clear.
+    const band = [{ x0: 60, x1: 140 }];
+    expect(bandOutlineGaps(band, [{ x: 100, text: "NONSEQ", mid: 50 }])[0]).toHaveLength(1);
+    expect(bandOutlineGaps(band, [{ x: 100, text: "NONSEQ", mid: 50, width: 37.8 }])[0]).toHaveLength(0);
+  });
+
+  it("condenses a bus value only when it does not fit at 11 px, and never below its width at 10.5 px", () => {
+    // "NONSEQ" is 39.6 px wide at 11 px and 37.8 px at 10.5 px.
+    expect(BUS_TEXT_PX).toBe(11);
+    expect(busTextLength("NONSEQ", 45)).toBeUndefined();
+    expect(busTextLength("NONSEQ", 38.5)).toBe(38.5);
+    expect(busTextLength("NONSEQ", 20)).toBeCloseTo(37.8, 9);
+    // Characters, not UTF-16 units: one astral character is 6.6 px.
+    expect(busTextLength("\u{1D53B}", 7)).toBeUndefined();
+  });
+
+  it("gives a tight bus value a textLength, and leaves a roomy one or one whose run is long enough as it is", () => {
+    // cycleWidth 44: a one-cycle value in the middle has 44 - 6 - 3 = 35 px. "ABCDEF" needs 39.6 (37.8 at 10.5 px); held for two cycles it has 79.
+    const { container } = render(
+      <CycleWaveform title="Tight" caption="Bus text." edges={6} signals={[{ name: "d", kind: "bus", values: ["A0", "ABCDEF", "B1", "UVWXYZ", "UVWXYZ", "C2"] }]} />,
+    );
+    const text = (value: string) => [...container.querySelectorAll("text")].find((t) => t.textContent === value)!;
+    expect(Number(text("ABCDEF").getAttribute("textLength"))).toBeCloseTo(37.8, 9);
+    expect(text("ABCDEF")).toHaveAttribute("lengthAdjust", "spacingAndGlyphs");
+    for (const value of ["A0", "B1", "UVWXYZ", "C2"]) {
+      expect(text(value)).toHaveClass("text-[11px]");
+      expect(text(value)).not.toHaveAttribute("textLength");
+      expect(text(value)).not.toHaveAttribute("lengthAdjust");
+    }
   });
 
   it("masks the band's outline around a crossed bus value, and draws a band that crosses no text as before", () => {

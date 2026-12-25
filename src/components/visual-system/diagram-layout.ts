@@ -304,16 +304,34 @@ export const KIT_TEXT = {
   },
 } as const;
 
-/** Smallest kit text on a phone (px): DESIGN.md sections 13 and 14, gate G6. */
+/** Smallest kit text (px) in a frame narrower than KIT_FLOOR_FRAME_WIDTH: DESIGN.md sections 13 and 14, gate G6. */
 export const PHONE_TEXT_FLOOR = 11;
 
 /**
- * Minimum rendered width (px) on a phone (below 640 px, Tailwind sm) of a
+ * The text floor applies while the frame a kit drawing sits in is narrower
+ * than this (px). It goes by the frame and not by the viewport, because a
+ * recap card's picture cell is 277 to 443 px wide on a desktop too (up to
+ * 591 px when the card has one column).
+ *
+ * Why 606: in the lesson column the frame is the viewport less 34 px below
+ * 640 px, so 605 px is the widest frame a phone-width viewport gives, and every
+ * one of them keeps the floor. From a viewport of about 656 px up the column's
+ * frame is 606 px or more (638 px at 1280, 862 px at most), so figures in the
+ * column are drawn whole there. Every recap picture is under it.
+ *
+ * tailwind.config.ts writes it out in the `kit-narrow` and `kit-wide` variants
+ * (Tailwind needs literal strings); tests/lib/diagram-layout.test.ts checks
+ * that they agree.
+ */
+export const KIT_FLOOR_FRAME_WIDTH = 606;
+
+/**
+ * Minimum rendered width (px), in a frame narrower than KIT_FLOOR_FRAME_WIDTH, of a
  * diagram `width` units wide whose smallest text is `smallestTextUnit` units:
  * at that width the smallest text draws at PHONE_TEXT_FLOOR px. It is never
  * below `base` (the diagram's own minimum width; readableMinWidth by default),
- * so a phone never draws a diagram smaller than before. Wider than the screen,
- * the diagram scrolls sideways inside its frame.
+ * so a narrow frame never draws a diagram smaller than that. Wider than the
+ * frame, the diagram scrolls sideways inside it.
  */
 export function phoneMinWidth(width: number, smallestTextUnit: number, base: number = readableMinWidth(width)): number {
   return Math.max(base, Math.ceil((width * PHONE_TEXT_FLOOR) / smallestTextUnit));

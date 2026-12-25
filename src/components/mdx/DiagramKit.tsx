@@ -32,13 +32,14 @@ import { cn } from "@/lib/utils";
  * are shown outside production and checked per lesson by
  * tests/lib/diagram-kit-content.test.ts.
  *
- * On a phone (below 640 px) an ArchitectureDiagram or SequenceDiagram keeps
- * its smallest text at PHONE_TEXT_FLOOR (11 px) and scrolls sideways inside its
- * own (keyboard-focusable) frame instead of shrinking its text, with a thin
+ * In a frame narrower than KIT_FLOOR_FRAME_WIDTH (606 px: every phone, and a
+ * recap card's picture cell at any viewport) an ArchitectureDiagram or
+ * SequenceDiagram keeps its smallest text at PHONE_TEXT_FLOOR (11 px) and
+ * scrolls sideways inside its own (keyboard-focusable) frame instead of shrinking its text, with a thin
  * visible scrollbar, a soft fade at the edge that has more to show and a
  * "Scroll for the rest →" hint while it overflows (decided by CSS from the
- * first paint, so nothing below the figure moves after load). At
- * 640 px and up a wide ArchitectureDiagram, and a SequenceDiagram whose
+ * first paint, so nothing below the figure moves after load). In a
+ * wider frame a wide ArchitectureDiagram, and a SequenceDiagram whose
  * frame is too narrow for it, keep at least MIN_RENDER_SCALE and scroll the
  * same way, with the edge fade as their cue.
  */

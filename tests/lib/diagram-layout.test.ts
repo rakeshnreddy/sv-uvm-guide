@@ -16,6 +16,7 @@ import {
   nodeTextWarnings,
   SUBLABEL_LINE,
   layoutSequence,
+  KIT_FLOOR_FRAME_WIDTH,
   KIT_TEXT,
   lengthInside,
   MIN_RENDER_SCALE,
@@ -559,6 +560,19 @@ describe('phone text floor', () => {
     expect(smallestSequenceText([{}, {}], [{ kind: 'divider' }])).toBe(10);
     expect(smallestSequenceText([{ sublabel: 's' }], [])).toBe(9);
     expect(smallestSequenceText([{}], [{}])).toBe(10.5);
+  });
+
+  it('the kit-narrow and kit-wide variants of the Tailwind config switch at KIT_FLOOR_FRAME_WIDTH', () => {
+    // Every frame of a viewport under 640 px (605 px at most) is narrow; the lesson column's 638 px at 1280 is wide.
+    expect(KIT_FLOOR_FRAME_WIDTH).toBeGreaterThan(605);
+    expect(KIT_FLOOR_FRAME_WIDTH).toBeLessThan(638);
+    const config = fs.readFileSync(path.join(process.cwd(), 'tailwind.config.ts'), 'utf8');
+    const variants = Object.fromEntries([...config.matchAll(/addVariant\("(kit-[a-z]+)", "([^"]+)"\)/g)].map((m) => [m[1], m[2]]));
+    expect(variants).toEqual({
+      // On screens only: paper cannot scroll, so a printed drawing is scaled to its frame.
+      'kit-narrow': `@media screen { @container kit-frame (max-width: ${(KIT_FLOOR_FRAME_WIDTH - 0.02).toFixed(2)}px) { & } }`,
+      'kit-wide': `@container kit-frame (min-width: ${KIT_FLOOR_FRAME_WIDTH}px)`,
+    });
   });
 
   it('phoneMinWidth draws the smallest text at 11 px and is never below the diagram\'s own minimum', () => {

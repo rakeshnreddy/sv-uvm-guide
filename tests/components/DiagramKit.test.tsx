@@ -121,18 +121,23 @@ describe('MDX diagram kit', () => {
     expect(readableMinWidth(824)).toBe(742);
   });
 
-  it('ArchitectureDiagram sets a phone floor that keeps its smallest text at 11 px below 640 px', () => {
+  it('ArchitectureDiagram sets a floor that keeps its smallest text at 11 px in a frame narrower than 606 px', () => {
     // Untagged parts with no edge labels: the smallest text is the 11.5 px label.
     const wide = [0, 1, 2, 3].map((col) => ({ id: `n${col}`, label: `n${col}`, col, row: 0 }));
     const { container, unmount } = render(<ArchitectureDiagram title="Wide" caption="c" nodes={wide} />);
     const svg = container.querySelector('svg')!;
-    // The inline minWidth (640 px and up) is unchanged; the phone floor is a variable read by a max-sm class.
+    // The inline minWidth (a frame of 606 px or more) is unchanged; the floor is a variable read by a kit-narrow class.
     expect(svg).toHaveStyle({ minWidth: '742px' });
     expect(svg.style.getPropertyValue('--kit-phone-min-w')).toBe(`${phoneMinWidth(824, 11.5)}px`);
-    expect(svg).toHaveClass('max-sm:!min-w-[var(--kit-phone-min-w)]');
+    expect(svg).toHaveClass('kit-narrow:!min-w-[var(--kit-phone-min-w)]');
     const frame = svg.parentElement!;
     expect(frame).toHaveAttribute('data-phone-floor');
     expect(frame).toHaveClass('[scrollbar-width:thin]');
+    // The floor goes by the frame's own width: the wrapper in the figure is the container the kit variants query.
+    const cue = container.querySelector('[data-scroll-cue]')!;
+    expect(cue).toHaveClass('[container-name:kit-frame]', '[container-type:inline-size]');
+    expect(cue).toContainElement(svg);
+    expect(cue.parentElement!.tagName).toBe('FIGURE');
     unmount();
 
     // A tagged part with a sublabel: the 9 px tag chip sets the floor (11 / 9 of the width).
@@ -300,9 +305,9 @@ describe('MDX diagram kit', () => {
       const { container, unmount } = render(<ArchitectureDiagram title="Wide on a phone" caption="c" nodes={wideNodes} />);
       const hint = container.querySelector('[data-scroll-hint]') as HTMLElement;
       expect(hint).toHaveTextContent(/^Scroll for the rest →$/);
-      // Decorative (the region's name already says it scrolls), never printed, never shown from 640 px up.
+      // Decorative (the region's name already says it scrolls), never printed, never shown in a frame of 606 px or more.
       expect(hint).toHaveAttribute('aria-hidden', 'true');
-      expect(hint).toHaveClass('print:hidden', 'sm:hidden');
+      expect(hint).toHaveClass('print:hidden', 'kit-wide:hidden');
       // Its line (28 px, as before) is a padding that is 0 unless the frame is narrower than the drawing's phone width.
       expect(hint.style.paddingTop).toBe(whenPhoneOverflows('1.75rem'));
       expect(whenPhoneOverflows('1.75rem')).toBe('clamp(0px, calc((var(--kit-phone-min-w) + var(--kit-stage-px) - 100% - 1px) * 1000), 1.75rem)');
@@ -316,8 +321,8 @@ describe('MDX diagram kit', () => {
       for (const f of fades) {
         expect(f).toHaveAttribute('aria-hidden', 'true');
         expect(f).toHaveClass('pointer-events-none', 'absolute', 'print:hidden');
-        // Measured and overflowing: the fade is the cue at 640 px and up too.
-        expect(f).not.toHaveClass('sm:hidden');
+        // Measured and overflowing: the fade is the cue in a wide frame too.
+        expect(f).not.toHaveClass('kit-wide:hidden');
         expect(f.style.maxWidth).toBe(whenPhoneOverflows('1.5rem'));
       }
       // At the start: the right fade shows, the left one does not.
@@ -332,7 +337,7 @@ describe('MDX diagram kit', () => {
       const { container: c2, unmount: u2 } = render(<ArchitectureDiagram title="Wide on desktop" caption="c" nodes={wideNodes} />);
       expect(c2.querySelector('[data-scroll-hint]')).toHaveTextContent('Scroll for the rest →');
       expect(c2.querySelectorAll('[data-scroll-fade]')).toHaveLength(2);
-      for (const f of c2.querySelectorAll('[data-scroll-fade]')) expect(f).toHaveClass('sm:hidden');
+      for (const f of c2.querySelectorAll('[data-scroll-fade]')) expect(f).toHaveClass('kit-wide:hidden');
       u2();
       // The sequence kit takes the same cues.
       scrollWidth.mockReturnValue(900);
@@ -349,8 +354,8 @@ describe('MDX diagram kit', () => {
       expect(server).toContain('data-scroll-hint');
       expect(server).toContain('Scroll for the rest →');
       expect(server.match(/data-scroll-fade/g)).toHaveLength(2);
-      // Before a measurement no fade shows on a wide screen, where most drawings fit.
-      expect(server.match(/sm:hidden/g)).toHaveLength(3);
+      // Before a measurement no fade shows in a wide frame, where most drawings fit.
+      expect(server.match(/kit-wide:hidden/g)).toHaveLength(3);
       // Hydrating that markup (the first client render, before any measurement) finds nothing to change: no hydration warning.
       for (const observer of [undefined, class { observe() {} disconnect() {} }]) {
         vi.stubGlobal('ResizeObserver', observer);
@@ -459,10 +464,10 @@ describe('MDX diagram kit', () => {
     expect(width).toBeGreaterThan(330);
     // Same scale as the 330-unit, 320-px floor it had before; the extra width scrolls.
     expect(svg).toHaveStyle({ minWidth: `${Math.round((320 * width) / 330)}px` });
-    // Below 640 px its smallest text (the 10.5 px message) draws at 11 px.
+    // In a frame narrower than 606 px its smallest text (the 10.5 px message) draws at 11 px.
     expect(smallestSequenceText(participants, [{ kind: 'self' }])).toBe(10.5);
     expect(svg.style.getPropertyValue('--kit-phone-min-w')).toBe(`${Math.max(Math.round((320 * width) / 330), Math.ceil((width * 11) / 10.5))}px`);
-    expect(svg).toHaveClass('max-sm:!min-w-[var(--kit-phone-min-w)]');
+    expect(svg).toHaveClass('kit-narrow:!min-w-[var(--kit-phone-min-w)]');
     expect(svg.parentElement).toHaveAttribute('data-phone-floor');
   });
 

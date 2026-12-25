@@ -117,26 +117,44 @@ export function XHatch({ id }: { id: string }) {
   );
 }
 
-/** A bus value's text: JetBrains Mono at 10.5 px (BusCell's default), from the notch plus 3 px into its cell, centred on the row's middle. */
-export const BUS_TEXT_PX = 10.5;
+/** A bus value's text: JetBrains Mono at 11 px (BusCell's default), from the notch plus 3 px into its cell, centred on the row's middle. */
+export const BUS_TEXT_PX = 11;
 const BUS_TEXT_INSET = 3 + 3;
+/** Room kept clear after a value for the notch that closes its run. */
+const BUS_TEXT_END = 3;
+/** The size bus values had before 2026-12-25. Lessons space their cycles for it, so no value is drawn wider than at this size unless its cell has the room. */
+const BUS_TEXT_FIT_PX = 10.5;
+/** A bus value's natural width at `px`: every JetBrains Mono character advances 0.6 em. */
+const busTextWidth = (text: string, px: number) => [...text].length * 0.6 * px;
+
+/**
+ * The SVG `textLength` of a bus value with `avail` px of room, or undefined
+ * when it fits at its natural width. A value too wide for its room keeps its
+ * 11 px height and is condensed to the room, but never below its width at
+ * 10.5 px, so by at most 4.5%.
+ */
+export function busTextLength(text: string, avail: number): number | undefined {
+  if (busTextWidth(text, BUS_TEXT_PX) <= avail) return undefined;
+  return Math.max(avail, busTextWidth(text, BUS_TEXT_FIT_PX));
+}
 
 /**
  * Where a highlight band's side outline (`x0` or `x1`) crosses a bus value's
  * text, the outline leaves a gap the height of the text (0.6 em each side of
  * its middle, and 1 px more), 2.5 px wide, so it never runs through the
  * letters; the band's tint and the rest of its outline are unchanged. Returns
- * the gaps for each band, in band order (empty where none crosses text).
+ * the gaps for each band, in band order (empty where none crosses text). A
+ * label's `width` is the width it is drawn at (its natural width by default).
  */
 export function bandOutlineGaps(
   bands: { x0: number; x1: number }[],
-  labels: { x: number; text: string; mid: number }[],
+  labels: { x: number; text: string; mid: number; width?: number }[],
 ): { x: number; y: number; width: number; height: number }[][] {
   const half = 0.6 * BUS_TEXT_PX + 1;
   return bands.map(({ x0, x1 }) =>
     [x0, x1].flatMap((ex) =>
       labels
-        .filter((l) => ex > l.x - 1.5 && ex < l.x + l.text.length * 0.6 * BUS_TEXT_PX + 1.5)
+        .filter((l) => ex > l.x - 1.5 && ex < l.x + (l.width ?? busTextWidth(l.text, BUS_TEXT_PX)) + 1.5)
         .map((l) => ({ x: ex - 1.25, y: l.mid - half, width: 2.5, height: 2 * half })),
     ),
   );
@@ -206,7 +224,7 @@ export function BitCell({
 }
 
 /** One cycle of a bus: an indigo outline with a faint indigo fill, a crossing where the value changes, and the value in text. */
-export function BusCell({ x0, x1, hi, lo, changed, label, notch = 3, textSize = "text-[10.5px]", depthId }: { x0: number; x1: number; hi: number; lo: number; changed: boolean; label: string | null; notch?: number; textSize?: string; depthId?: string }) {
+export function BusCell({ x0, x1, hi, lo, changed, label, notch = 3, textSize = "text-[11px]", textLength, depthId }: { x0: number; x1: number; hi: number; lo: number; changed: boolean; label: string | null; notch?: number; textSize?: string; /** Condense the value to this width (see busTextLength). */ textLength?: number; depthId?: string }) {
   const mid = (hi + lo) / 2;
   const left = changed ? x0 + notch : x0;
   const outline = changed ? `M${x0},${mid} L${left},${hi} L${x1},${hi} M${x0},${mid} L${left},${lo} L${x1},${lo}` : `M${x0},${hi} L${x1},${hi} M${x0},${lo} L${x1},${lo}`;
@@ -219,7 +237,7 @@ export function BusCell({ x0, x1, hi, lo, changed, label, notch = 3, textSize = 
       <path d={outline} className="stroke-fig-indigo" strokeWidth={1.5} fill="none" strokeLinejoin="round" />
       {depthId ? <path aria-hidden d={`M${left + 1},${hi + 1.5} H${x1}`} stroke={rimStroke(depthId)} strokeWidth={1} fill="none" className="fig-fx" /> : null}
       {label !== null ? (
-        <text x={x0 + notch + 3} y={mid} dominantBaseline="middle" className={cn("fill-fig-indigo-text font-mono font-medium [font-variant-ligatures:none]", textSize)}>
+        <text x={x0 + notch + 3} y={mid} dominantBaseline="middle" textLength={textLength} lengthAdjust={textLength === undefined ? undefined : "spacingAndGlyphs"} className={cn("fill-fig-indigo-text font-mono font-medium [font-variant-ligatures:none]", textSize)}>
           {label}
         </text>
       ) : null}
@@ -255,6 +273,12 @@ export function CycleWaveform({
   // value[k] spans from just after edge k-1 to just after edge k.
   const segStart = (k: number) => (k === 0 ? LABEL_W : edgeX(k - 1) + W * 0.2);
   const segEnd = (k: number) => (k === edges - 1 ? LABEL_W + edges * W : edgeX(k) + W * 0.2);
+  // The textLength of the bus value drawn at index k: its room runs to the end of its run of equal values.
+  const busLengthAt = (values: CycleValue[], k: number) => {
+    let last = k;
+    while (last + 1 < Math.min(values.length, edges) && values[last + 1] === values[k]) last += 1;
+    return busTextLength(show(values[k]), segEnd(last) - (segStart(k) + BUS_TEXT_INSET) - BUS_TEXT_END);
+  };
   // Where a cyan (attempt) band already tints the rows, a high level draws no fill of its own.
   const cyanCover: [number, number][] = highlights
     .filter((h) => (h.tone ?? "attempt") === "attempt")
@@ -264,10 +288,11 @@ export function CycleWaveform({
   const busLabels = signals.flatMap((signal, row) => {
     if (signal.kind !== "bus") return [];
     const mid = MARKER_H + row * ROW_H + ROW_H / 2 - 1;
-    return (signal.values ?? []).slice(0, edges).flatMap((v, k) => {
-      const changed = k > 0 && signal.values?.[k - 1] !== v;
+    const values = signal.values ?? [];
+    return values.slice(0, edges).flatMap((v, k) => {
+      const changed = k > 0 && values[k - 1] !== v;
       if (isUnknown(v) || isHighZ(v) || !(changed || k === 0)) return [];
-      return [{ x: segStart(k) + BUS_TEXT_INSET, text: show(v), mid }];
+      return [{ x: segStart(k) + BUS_TEXT_INSET, text: show(v), mid, width: busLengthAt(values, k) }];
     });
   });
   const bandGaps = bandOutlineGaps(
@@ -400,7 +425,8 @@ export function CycleWaveform({
                         const py = isHigh(prev) ? hi : isUnknown(prev) || isHighZ(prev) ? mid : lo;
                         return <BitCell x0={x0} x1={x1} hi={hi} lo={lo} high={high} edgeFrom={changed ? py : null} y={y} cover={cyanCover} depthId={id} />;
                       }
-                      return <BusCell x0={x0} x1={x1} hi={hi} lo={lo} changed={changed} label={changed || k === 0 ? show(v) : null} depthId={id} />;
+                      const labelled = changed || k === 0;
+                      return <BusCell x0={x0} x1={x1} hi={hi} lo={lo} changed={changed} label={labelled ? show(v) : null} textLength={labelled ? busLengthAt(signal.values ?? [], k) : undefined} depthId={id} />;
                     })();
                     if (!signal.editable || signal.kind !== "bit" || !onToggle) return <g key={k}>{cell}</g>;
                     return (
@@ -456,12 +482,12 @@ export function CycleWaveform({
                 className="cursor-pointer focus:outline-none [&:focus-visible>rect]:stroke-ring"
               >
                 <rect x={edgeX(k) - 12} y={height - AXIS_H + 2} width={24} height={AXIS_H - 4} rx={4} className={k === cursor ? "fill-fig-cyan-fill" : "fill-transparent"} strokeWidth={1.5} />
-                <text x={edgeX(k)} y={height - 8} textAnchor="middle" className="fill-muted-foreground font-mono text-[10px]">
+                <text x={edgeX(k)} y={height - 8} textAnchor="middle" className="fill-muted-foreground font-mono text-[11px]">
                   {k}
                 </text>
               </g>
             ) : (
-              <text key={`ax-${k}`} x={edgeX(k)} y={height - 8} textAnchor="middle" className="fill-muted-foreground font-mono text-[10px]">
+              <text key={`ax-${k}`} x={edgeX(k)} y={height - 8} textAnchor="middle" className="fill-muted-foreground font-mono text-[11px]">
                 {k}
               </text>
             ),

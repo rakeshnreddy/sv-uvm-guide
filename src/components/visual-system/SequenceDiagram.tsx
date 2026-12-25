@@ -24,7 +24,7 @@ interface SequenceDiagramProps {
   showRoleKey?: boolean;
   /** Show the title in a strip at the top of the panel (DESIGN.md section 14). The MDX kit sets it. */
   showTitle?: boolean;
-  /** Phone floor (the MDX kit sets it): see BlockDiagram's `phoneFloor`. */
+  /** Text floor in a frame narrower than KIT_FLOOR_FRAME_WIDTH (the MDX kit sets it): see BlockDiagram's `phoneFloor`. */
   phoneFloor?: boolean;
   className?: string;
 }
@@ -98,12 +98,12 @@ export function SequenceDiagram({ title, participants, messages, numbered = true
   const id = useId();
   const layout = layoutSequence({ participants, messages, columnWidth, numbered });
   const { width, height, headerHeight, lifelineX } = layout;
-  // Phone floor for the lifeline columns; extra width for self-message text keeps the same scale and scrolls.
+  // Smallest width for the lifeline columns; extra width for self-message text keeps the same scale and scrolls.
   const minWidth = Math.round((Math.min(layout.columnsWidth, Math.max(320, participants.length * 120)) * width) / layout.columnsWidth);
   // In a lesson a drawing whose frame is too narrow for it scrolls at MIN_RENDER_SCALE, like an architecture diagram,
   // instead of shrinking its messages to about 8 px as well. Where it fits, it is left whole.
   const stageMinWidth = phoneFloor ? scrollMinWidth(minWidth, Math.ceil(width * MIN_RENDER_SCALE)) : minWidth;
-  // Below 640 px the kit keeps its smallest text at 11 px and scrolls (BlockDiagram's `phoneFloor`).
+  // In a frame narrower than KIT_FLOOR_FRAME_WIDTH the kit keeps its smallest text at 11 px and scrolls (BlockDiagram's `phoneFloor`).
   const phoneMinW = phoneFloor ? phoneMinWidth(width, smallestSequenceText(participants, messages), minWidth) : undefined;
   const phoneStyle = phoneMinW !== undefined ? { "--kit-phone-min-w": `${phoneMinW}px` } : {};
   // Roles given without a tag are said in words in the description, so colour is never the only cue.
@@ -126,7 +126,7 @@ export function SequenceDiagram({ title, participants, messages, numbered = true
         <svg
           viewBox={`0 0 ${width} ${height}`}
           style={{ minWidth: stageMinWidth, ...phoneStyle } as React.CSSProperties}
-          className={cn("block h-auto w-full", phoneFloor && "max-sm:!min-w-[var(--kit-phone-min-w)]")}
+          className={cn("block h-auto w-full", phoneFloor && "kit-narrow:!min-w-[var(--kit-phone-min-w)]")}
           role="img"
           aria-labelledby={`${id}-title`}
           aria-describedby={roleDescription ? `${id}-desc` : undefined}
