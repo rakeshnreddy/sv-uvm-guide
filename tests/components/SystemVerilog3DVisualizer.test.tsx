@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import React from "react";
 import { fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,9 +20,16 @@ vi.mock("@react-three/fiber", () => ({
   }),
 }));
 
+const label = vi.hoisted(() => ({ fontPending: false, fonts: new Set<string | undefined>() }));
+
 vi.mock("@react-three/drei", () => ({
   OrbitControls: () => null,
-  Text: () => null,
+  // Like drei's Text, suspends while its font is loading (and for good when the font never arrives).
+  Text: ({ font }: { font?: string }) => {
+    label.fonts.add(font);
+    if (label.fontPending) throw new Promise(() => {});
+    return null;
+  },
   // Html labels render in place, carrying their scene position so tests can check where a label sits.
   Html: ({ children, position }: { children: React.ReactNode; position?: number[] }) => <div data-position={JSON.stringify(position)}>{children}</div>,
   Grid: () => null,
@@ -34,7 +44,7 @@ vi.mock("three", async () => {
   return { ...actual, MeshStandardMaterial };
 });
 
-import SystemVerilog3DVisualizer from "@/components/curriculum/f2/SystemVerilog3DVisualizer";
+import SystemVerilog3DVisualizer, { LABEL_FONT_URL } from "@/components/curriculum/f2/SystemVerilog3DVisualizer";
 import * as THREE from "three";
 import {
   CAMERA_DIR,
@@ -79,6 +89,8 @@ afterEach(() => {
   delete (window as unknown as Record<string, unknown>).WebGLRenderingContext;
   vi.restoreAllMocks();
   replace.mockClear();
+  label.fontPending = false;
+  label.fonts.clear();
 });
 
 describe("SystemVerilog3DVisualizer", () => {
@@ -99,6 +111,30 @@ describe("SystemVerilog3DVisualizer", () => {
     expect(viewport.getAttribute("aria-label")).toMatch(/dyn_array: 10, 20, 30/);
     fireEvent.click(screen.getByRole("radio", { name: "2D / text" }));
     expect(screen.queryByTestId("r3f-canvas")).not.toBeInTheDocument();
+  });
+
+  it("3D labels use a font file of this site, in a format troika reads (WOFF, not WOFF2)", () => {
+    enableWebGL();
+    render(<SystemVerilog3DVisualizer />);
+    fireEvent.click(screen.getByRole("radio", { name: "Associative array" }));
+    expect([...label.fonts]).toEqual([LABEL_FONT_URL]);
+    expect(readFileSync(join(process.cwd(), "public", LABEL_FONT_URL)).toString("latin1", 0, 4)).toBe("wOFF");
+  });
+
+  it("keeps the canvas and the controls while the label font has not arrived", () => {
+    enableWebGL();
+    label.fontPending = true;
+    render(
+      <React.Suspense fallback={<p>page skeleton</p>}>
+        <SystemVerilog3DVisualizer />
+      </React.Suspense>,
+    );
+    expect(label.fonts.size).toBe(1);
+    expect(screen.queryByText("page skeleton")).not.toBeInTheDocument();
+    expect(screen.getByTestId("r3f-canvas")).toBeVisible();
+    expect(screen.getByRole("radiogroup", { name: "Structure" })).toBeVisible();
+    fireEvent.click(screen.getByRole("radio", { name: "2D / text" }));
+    expect(screen.getByRole("group", { name: /^dyn_array:/ })).toBeVisible();
   });
 
   it("§7.5.1: new[N] default-initializes int elements to 0 (not 1..N)", () => {
