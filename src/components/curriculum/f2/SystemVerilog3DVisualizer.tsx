@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Grid, OrbitControls, Text } from "@react-three/drei";
 import * as THREE from "three";
@@ -96,6 +96,27 @@ const PITCH = 1.5;
 /** A cube in a state (just written, or the key the iterator is on) stands this much higher. */
 const LIFT = 0.35;
 
+/**
+ * The site's own IBM Plex Sans, as WOFF because troika-three-text (behind drei's Text) cannot read WOFF2. Without a font,
+ * or for a character this one lacks, troika fetches font data from cdn.jsdelivr.net. Labels hold printable ASCII only
+ * (ContainerControls filters typed keys), which this latin subset covers.
+ */
+export const LABEL_FONT_URL = "/fonts/ibm-plex-sans/ibm-plex-sans-latin-400-normal.woff";
+
+/**
+ * Text suspends until its font arrives, for good if the font fails, and Canvas passes a suspension on to the page: without
+ * a boundary here the whole sandbox, controls included, stays hidden. With it, only the label is missing.
+ */
+function CubeLabel({ position, colour, children }: { position: [number, number, number]; colour: string; children: string }) {
+  return (
+    <Suspense fallback={null}>
+      <Text font={LABEL_FONT_URL} position={position} fontSize={0.42} color={colour} anchorX="center" anchorY="bottom">
+        {children}
+      </Text>
+    </Suspense>
+  );
+}
+
 function Cube({ position, material, label, labelColour }: { position: [number, number, number]; material: THREE.Material; label?: string; labelColour: string }) {
   return (
     <group>
@@ -103,9 +124,9 @@ function Cube({ position, material, label, labelColour }: { position: [number, n
         <boxGeometry args={[1, 1, 1]} />
       </mesh>
       {label ? (
-        <Text position={[position[0], position[1] + 0.8, position[2]]} fontSize={0.42} color={labelColour} anchorX="center" anchorY="bottom">
+        <CubeLabel position={[position[0], position[1] + 0.8, position[2]]} colour={labelColour}>
           {label}
-        </Text>
+        </CubeLabel>
       ) : null}
     </group>
   );
