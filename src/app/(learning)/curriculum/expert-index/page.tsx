@@ -133,8 +133,8 @@ function UntaggedModules({ tier, modules }: { tier: ExpertIndexTier; modules: Ex
   );
 }
 
-export default function ExpertIndexPage() {
-  const index = loadExpertIndex(curriculumData);
+export default async function ExpertIndexPage() {
+  const index = await loadExpertIndex(curriculumData);
   const summary =
     index.topicCount === 0
       ? 'No lesson has tagged expert topics yet. Each module below links its Push Further section where it has one.'

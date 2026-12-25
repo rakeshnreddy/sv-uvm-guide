@@ -21,6 +21,8 @@ import {
   type LazyMdxInteractiveName,
 } from "@/components/mdx/lazy-mdx-interactives";
 
+import { yieldToEventLoop } from "../setup/event-loop";
+
 const option = (length: number) => ({ text: "x".repeat(length), correct: false });
 
 describe("placeholder heights re-measured on 2026-11-11", () => {
@@ -313,10 +315,11 @@ function mdxFiles(dir: string): string[] {
   return out.sort();
 }
 
-function lazyEmbeds(): LazyEmbed[] {
+async function lazyEmbeds(): Promise<LazyEmbed[]> {
   const parser = unified().use(remarkParse).use(remarkMdx);
   const out: LazyEmbed[] = [];
   for (const file of mdxFiles(CURRICULUM)) {
+    await yieldToEventLoop();
     const raw = readFileSync(file, "utf8");
     const body = matter(raw).content;
     const offset = raw.slice(0, raw.length - body.length).split("\n").length - 1;
@@ -351,8 +354,8 @@ function lazyEmbeds(): LazyEmbed[] {
   return out;
 }
 
-describe("the height table against every lesson embed", () => {
-  const embeds = lazyEmbeds();
+describe("the height table against every lesson embed", async () => {
+  const embeds = await lazyEmbeds();
 
   it("finds the lesson embeds (the walk itself works)", () => {
     expect(embeds.length).toBeGreaterThan(500);

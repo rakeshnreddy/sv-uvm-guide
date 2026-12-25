@@ -185,32 +185,36 @@ export interface ExpertIndexInput {
   /** Tier titles and audiences from the manifest. */
   tiers: readonly { id: string; title: string; audience: string }[];
   /** The MDX body of a lesson without frontmatter, or null when the file is missing. */
-  readLesson: (tierId: string, moduleId: string, lessonSlug: string) => string | null;
+  readLesson: (tierId: string, moduleId: string, lessonSlug: string) => string | null | Promise<string | null>;
 }
 
-export function buildExpertIndex(input: ExpertIndexInput): ExpertIndex {
+export async function buildExpertIndex(input: ExpertIndexInput): Promise<ExpertIndex> {
   const unparsedLessons: string[] = [];
 
-  const tiers = input.data.map((tier): ExpertIndexTier => {
+  // One lesson at a time, so only one body is in memory.
+  const tiers: ExpertIndexTier[] = [];
+  for (const tier of input.data) {
     const meta = input.tiers.find((t) => t.id === tier.slug);
-    const modules = tier.sections.map((section): ExpertIndexModule => {
+    const modules: ExpertIndexModule[] = [];
+    for (const section of tier.sections) {
       const code = moduleCode(section.slug);
-      const lessons = section.topics.map((topic): ExpertIndexLesson => {
+      const lessons: ExpertIndexLesson[] = [];
+      for (const topic of section.topics) {
         const href = lessonHref(tier.slug, section.slug, topic.slug);
-        const body = input.readLesson(tier.slug, section.slug, topic.slug);
+        const body = await input.readLesson(tier.slug, section.slug, topic.slug);
         const layer: LessonExpertLayer = body === null ? { topics: [], parsed: true } : scanExpertLayer(body);
         if (!layer.parsed) unparsedLessons.push(`${section.slug}/${topic.slug}`);
-        return {
+        lessons.push({
           slug: topic.slug,
           title: cleanLessonTitle(topic.title),
           href,
           topics: layer.topics.map((t) => ({ topic: t.topic, href: `${href}#${t.anchor}` })),
           ...(layer.pushFurtherAnchor ? { pushFurtherHref: `${href}#${layer.pushFurtherAnchor}` } : {}),
-        };
-      });
+        });
+      }
       const indexLesson = lessons.find((l) => l.slug === 'index') ?? lessons[0];
       const pushFurtherHref = lessons.find((l) => l.pushFurtherHref)?.pushFurtherHref;
-      return {
+      modules.push({
         id: section.slug,
         code,
         title: cleanLessonTitle(section.title),
@@ -220,17 +224,17 @@ export function buildExpertIndex(input: ExpertIndexInput): ExpertIndex {
         lessons,
         topicCount: lessons.reduce((sum, l) => sum + l.topics.length, 0),
         ...(pushFurtherHref ? { pushFurtherHref } : {}),
-      };
-    });
-    return {
+      });
+    }
+    tiers.push({
       id: tier.slug,
       anchor: tierAnchor(tier.slug),
       title: meta?.title ?? tier.title,
       audience: meta?.audience ?? '',
       modules,
       topicCount: modules.reduce((sum, m) => sum + m.topicCount, 0),
-    };
-  });
+    });
+  }
 
   const modules = tiers.flatMap((t) => t.modules);
   return {

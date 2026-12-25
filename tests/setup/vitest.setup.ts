@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom/vitest';
-import { afterAll, beforeAll, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+
+import { yieldToEventLoop } from './event-loop';
 
 process.env.SESSION_SECRET = 'test-session-secret-32-bytes-minimum';
 
@@ -54,6 +56,10 @@ beforeAll(() => {
     originalWarn(...args);
   });
 });
+
+// Vitest starts the next test without letting the event loop turn, so a file of many short synchronous tests blocks its
+// worker for as long as the whole file takes. See event-loop.ts for what that does to the run.
+afterEach(yieldToEventLoop);
 
 afterAll(() => {
   warnSpy?.mockRestore();

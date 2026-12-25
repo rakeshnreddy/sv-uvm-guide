@@ -7,7 +7,7 @@
  * SV_RUN_SHELL. The rest needs no simulator: it judges the captured logs in
  * tests/fixtures/lab-logs.
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -133,32 +133,39 @@ describe.skipIf(!canRun)("the script, on a real lab", () => {
     fs.writeFileSync(target, applyEdit(before, { file, find, replace }));
     return () => fs.writeFileSync(target, before);
   };
-  const runScript = () => {
-    const { status, stdout, stderr } = spawnSync(
-      process.execPath,
-      ["scripts/run-lab-references.mjs", "simple-dut-1", "--labs-root", root],
-      { encoding: "utf8" },
-    );
+  /** Not spawnSync: building and running the lab would block the Vitest worker for up to minutes. */
+  const runScript = async () => {
+    const child = spawn(process.execPath, ["scripts/run-lab-references.mjs", "simple-dut-1", "--labs-root", root], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (text: string) => (stdout += text));
+    child.stderr.setEncoding("utf8").on("data", (text: string) => (stderr += text));
+    const status = await new Promise<number | null>((resolve, reject) => {
+      child.on("error", reject);
+      child.on("close", resolve);
+    });
     return { status, failed: [...stdout.matchAll(/^FAIL simple-dut-1 (\S+)/gm)].map((match) => match[1]), text: stdout + stderr };
   };
 
-  it("passes on the lab as it is", () => {
-    const { status, failed, text } = runScript();
+  it("passes on the lab as it is", async () => {
+    const { status, failed, text } = await runScript();
     expect({ status, failed }, text).toEqual({ status: 0, failed: [] });
   }, 300_000);
 
-  it("fails when the reference solution is broken", () => {
+  it("fails when the reference solution is broken", async () => {
     // The model forgets to saturate, so the bench rejects the correct DUT.
     const undo = change("solution/tb_top.sv", "if (total > MAX_SUM) return MAX_SUM[W-1:0];", "if (total > MAX_SUM) return total[W-1:0];");
-    const { status, failed, text } = runScript();
+    const { status, failed, text } = await runScript();
     undo();
     expect(status, text).toBe(1);
     expect(failed, text).toContain("solution");
   }, 300_000);
 
-  it("fails when a mutant no longer changes the DUT", () => {
+  it("fails when a mutant no longer changes the DUT", async () => {
     const undo = change("work/sat_adder_reg.sv", "if (BUG == 1) next_sum = a + b;", "if (BUG == 9) next_sum = a + b;");
-    const { status, failed, text } = runScript();
+    const { status, failed, text } = await runScript();
     undo();
     expect(status, text).toBe(1);
     expect(failed, text).toEqual(["bug-1"]);

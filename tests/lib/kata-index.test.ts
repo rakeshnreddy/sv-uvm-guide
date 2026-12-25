@@ -12,6 +12,8 @@ import manifest from '../../content/curriculum/curriculum.manifest.json';
 import { KATA_RECORDS, getKataItems, kataHeadingParts } from '@/components/practice/kata-items';
 import { remarkHeadingIds } from '@/lib/curriculum/remark-heading-ids';
 
+import { yieldToEventLoop } from '../setup/event-loop';
+
 interface MdNode {
   type: string;
   data?: { hProperties?: { id: string } };
@@ -59,11 +61,12 @@ describe('kata index', () => {
     expect(KATA_RECORDS.map((kata) => `${refOf(kata)} ${plain(kata.title)}`), STALE).toEqual(fromLessons);
   });
 
-  it('gives every kata an anchor its lesson page renders, on the heading with that text', () => {
+  it('gives every kata an anchor its lesson page renders, on the heading with that text', async () => {
     const processor = unified().use(remarkParse).use(remarkMdx).use(remarkGfm).use(remarkHeadingIds);
     for (const { ref, body } of lessons) {
       const katas = KATA_RECORDS.filter((kata) => refOf(kata) === ref);
       if (katas.length === 0) continue;
+      await yieldToEventLoop();
       const headings = new Map<string, string>();
       const walk = (node: MdNode) => {
         if (node.type === 'heading') headings.set(node.data!.hProperties!.id, body.slice(node.position!.start.offset, node.position!.end.offset));

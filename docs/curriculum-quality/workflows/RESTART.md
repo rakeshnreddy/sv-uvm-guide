@@ -3,7 +3,77 @@
 Written 2026-10-12, when the weekly usage limit paused the program. Read this first in the next session,
 then `docs/curriculum-quality/plan.md` (§3 wave table) and the backlog in `TASKS.md`.
 
-## Start here: after checkpoint 60 (2026-12-22, current)
+## Start here: after checkpoint 62 (2026-12-24, current)
+
+**Live.** Checkpoint 61 (`c3e569b05`) and checkpoint 62 (two commits: the one titled "Checkpoint 62" and the one
+titled "Checkpoint 62, second part") on top of checkpoint 60, then one commit with the CI timeout fix and these
+notes. Together they are the learning backlog of
+`TASKS.md` (rows 19 to 29) and row 2. The audit behind the backlog is
+`docs/curriculum-quality/learning-audit-2026-12-24.md` (25 ranked items; all built except the three it leaves to
+the owner).
+- Checkpoint 61, wave 1: placement quiz with 18 questions and the right answer spread over the positions; lesson
+  quiz options shuffled; search that finds identifiers, synonyms, tool names and misspellings; route position that
+  follows the lessons done; reading time from prose; "Resume at" inside a lesson; every kata on the Practice hub;
+  `/practice/setup`; an F1C kata and 15 interview questions with a second accuracy review; an answer box before each
+  model answer; one-year caching of hashed assets (`public/_headers`). The two standards PDFs left the tracked tree
+  (`TASKS.md` row 30 keeps the owner's question about the git history).
+- Checkpoint 62, waves 2 and 3 and the site-wide items: missed quiz questions on the Review page; mastery by module
+  and objective; a checkpoint test per tier (`/quiz/checkpoint/[tier]`); a tested Verilator command with captured
+  output for every lab that runs on it (`content/curriculum/labs/run-commands.json`); a check of a pasted simulator
+  log; lab guides rendered as pages with closed answers; labs `ral-build-1` (M7), `reset-error-1` and
+  `dma-capstone-1` (M8); lessons "Build a regression" (E-DBG-1) and "Clock and Reset Domain Crossing" (E-SOC-1),
+  114 lessons in all; `pageMetadata()` on every sitemap page; `tests/e2e/accessibility.spec.ts` in the release
+  specs; the workflow `.github/workflows/lab-references.yml` (its first run passed).
+
+**State of the tree.** The worktree `sv-uvm-guide-lw` (branch `lead/learning-work`) held this work and equals the
+released tree; `sv-uvm-guide-l2` (branch `lead/learning-wave-2`) is merged into it. Both can be removed. The
+figure follow-ups session (row 18) works in `sv-uvm-guide-fu` on `figures/batch-13`, dev server 3210, and releases
+on its own as the next checkpoint.
+
+**Costs (subagent tokens, all Opus workers).** Audit 2.0M. Wave 1: build 3.9M, close-out 1.7M. Waves 2 and 3:
+build 4.5M, close-out with the site-wide items 2.7M. 14.8M in all; the all-models meter moved from 42% to about
+52% while the row 18 session also ran.
+
+**Next, in order.**
+1. `TASKS.md` row 31, the follow-ups this work left: the F1C released baseline (needs a `--skip G2` exception the
+   owner approves), kit text of 8 to 9 px at 1280 px in three-column figures, the Z3 runs, clauses 31.3 and 31.6 of
+   IEEE 1800-2023 in the crossing lesson, and why `/knowledge-hub` grew by 6.8 kB.
+2. Row 18 (its session), then row 15 at the next F1B unfreeze.
+3. For the owner: row 30 (the PDFs in the git history); the never-landed GitHub branches; whether agents may delete
+   the six unused assessment components, `test_output.txt`, `SESSION_HANDOFF.txt` and the Dockerfile that cannot
+   build; registering the site with search engines and submitting the sitemap.
+
+**Lessons from these checkpoints.**
+- `npm ci --dry-run` on npm 10.5 really empties `node_modules`. Every worktree links to the main checkout's folder,
+  so one such call broke all worktrees and both dev servers for ten minutes. Repair: `npm ci --prefer-offline` in
+  the main checkout, `npx prisma generate`, restart the servers. Never put it in a gate list.
+- A dev server started before a merge does not see route folders the merge adds (`/quiz/checkpoint/[tier]`
+  answered 404) and breaks on an import of a generated folder that does not exist yet (`src/generated/quiz-bank`
+  gave 500 on every route). After a merge: run the generators, then restart the server, before any browser job.
+- "Timeout calling onTaskUpdate" failed the unit step of CI at checkpoint 61 and three times in a row on the second
+  commit of checkpoint 62, every test passing each time. Cause, shown with a proof test: a Vitest worker must read
+  the answer to each report within 60 s and can only do so when its event loop turns. Synchronous code holds it,
+  so does an `await` of a settled promise, and so does a file of many short synchronous tests, because Vitest
+  starts the next test without a turn. Four files sat at 53 to 63 s on CI. The fix (the commit titled "CI: let the
+  event loop turn between tests and between lessons", released after checkpoint 62): one turn after every test in
+  `tests/setup/vitest.setup.ts`, one per lesson in every loop over all lessons, and asynchronous reads in the
+  expert index and the search index builder. A new loop over all lessons must await `yieldToEventLoop()`
+  (`tests/setup/event-loop.ts`) per item. A starved runner can still pass 60 s; the proof is CI passing several
+  times in a row. On this Mac under heavy load from other programs the full suite still showed the error once per
+  run, each time in a file that used about 2 s of CPU.
+- The release script used to print "CI run ... failed" when its watch dropped out as well as when CI failed. It now
+  polls the REST API, treats a failed call as a missed poll, and works in cloud sessions, where `gh run` is refused.
+  `PARALLEL_GATES=1` runs independent gates side by side; leave it off on the Mac.
+- The bundle check sums the initial chunks of every route, so new pages raise the total. Checkpoint 62 went 20 kB
+  over the allowance; the baseline total in `docs/bundle-baseline.json` was raised to the value CI measured, after
+  comparing the route tables of the two CI builds to see what grew.
+- A release that adds a workflow file needs the `workflow` scope on the token git pushes with. The keychain token
+  has it; the `gh` token shown by `gh auth status` does not list it.
+- Builders in one shared worktree need their own scratch folders and a rule about generated data: nobody commits
+  `src/generated`, one step regenerates and commits it. Cross-batch edits come back as lead actions; hand the whole
+  results file to the close-out agents instead of copying items out of it.
+
+## Start here: after checkpoint 60 (2026-12-22)
 
 **Live.** Checkpoints 59 (`dd1904a2d`) and 60 (the commit titled "Checkpoint 60") on top of checkpoints 57
 (`822afc439`, batch 8) and 58 (`e3d6dc738`, batch 11). The figure tracker stands at **0 old-look visuals of 1,796**

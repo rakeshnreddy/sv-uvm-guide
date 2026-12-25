@@ -52,7 +52,7 @@ describe('/curriculum', () => {
 describe('/curriculum/expert-index', () => {
   it('renders one h1, every tier and only links that resolve', async () => {
     const { default: ExpertIndexPage } = await import('@/app/(learning)/curriculum/expert-index/page');
-    const html = renderToStaticMarkup(<ExpertIndexPage />);
+    const html = renderToStaticMarkup(await ExpertIndexPage());
 
     expect(count(html, /<h1[\s>]/g)).toBe(1);
     expect(html).not.toMatch(/<main[\s>]/);

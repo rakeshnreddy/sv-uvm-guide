@@ -55,6 +55,7 @@ import { TLM_BUILDER_SCENARIOS, elaborate } from '@/lib/uvm-tlm-model';
 import { buildAgent, DEFAULT_AGENT_CONFIG, type Level } from '@/lib/vip-agent-model';
 import { variantLabels, type VseqVariant } from '@/lib/vseq-coordination-model';
 
+import { yieldToEventLoop } from '../setup/event-loop';
 import { CURRICULUM, extractBlockDiagrams, mdxFiles, type KitDiagram } from './diagram-kit-mdx';
 
 interface KnownOverlap {
@@ -86,7 +87,7 @@ function blockNodes(diagram: KitDiagram): DiagramNode[] {
   return drawn;
 }
 
-describe('BlockDiagram container-overlap CI gate', () => {
+describe('BlockDiagram container-overlap CI gate', async () => {
   it('flags container-overlap warnings on raw DiagramNode specs', () => {
     const overlapping: DiagramNode[] = [
       { id: 'c1', label: 'c1', kind: 'env', x: 0, y: 0, w: 120, h: 100, container: true },
@@ -129,7 +130,11 @@ describe('BlockDiagram container-overlap CI gate', () => {
 
   // Collect the corpus once, as in diagram-kit-content.test.ts. The per-test
   // timeout applies to checking the layouts, independent of MDX parsing time.
-  const diagrams = mdxFiles(CURRICULUM).flatMap((file) => extractBlockDiagrams(file));
+  const diagrams: KitDiagram[] = [];
+  for (const file of mdxFiles(CURRICULUM)) {
+    await yieldToEventLoop();
+    diagrams.push(...extractBlockDiagrams(file));
+  }
 
   it('matches lesson container crossings exactly to documented kit requests', () => {
     expect(diagrams.some((d) => d.component === 'ArchitectureDiagram')).toBe(true);

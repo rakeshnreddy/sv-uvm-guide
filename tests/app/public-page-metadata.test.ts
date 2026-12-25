@@ -15,6 +15,8 @@ import { env } from '@/lib/env';
 import { SITE_NAME } from '@/lib/site-links';
 import { SOCIAL_IMAGE } from '@/lib/social-image';
 
+import { yieldToEventLoop } from '../setup/event-loop';
+
 // React's cache() is a server-only export; the lesson loader wraps its reader in it.
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>();
@@ -70,7 +72,10 @@ describe('metadata of the public pages', () => {
 
   // The first import of each page module compiles it, which is slow on a loaded machine.
   beforeAll(async () => {
-    for (const pathname of [...sitemapPaths, ...LEARNER_PAGES]) all.set(pathname, await metadataOf(pathname));
+    for (const pathname of [...sitemapPaths, ...LEARNER_PAGES]) {
+      await yieldToEventLoop();
+      all.set(pathname, await metadataOf(pathname));
+    }
   }, 600_000);
 
   it('covers every kind of page in the sitemap', () => {

@@ -559,7 +559,7 @@ export async function buildSearchIndex() {
 
       for (const lessonSlug of mod.lessons) {
         const file = path.join(curriculumRoot, tier.id, mod.id, `${lessonSlug}.mdx`);
-        const raw = fs.readFileSync(file, "utf8");
+        const raw = await fs.promises.readFile(file, "utf8");
         const { title, description, body, data } = readLessonMeta(raw, lessonSlug);
         // The generator leaves a redirect-only module out of navigation; so does search.
         if (lessonSlug === "index" && data.redirect && mod.lessons.every((slug) => slug === "index")) {

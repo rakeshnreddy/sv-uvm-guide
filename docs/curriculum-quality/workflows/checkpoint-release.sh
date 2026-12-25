@@ -18,7 +18,8 @@
 #
 # Environment (all optional): MAIN (default: this repo's top level), BRANCH (default: curriculum-quality-program),
 # UVM_HOME, and RELEASE_MODE=pr, which stops after the branch push: no CI wait and no push to main (a cloud
-# session that may only push its own branch; open the PR separately).
+# session that may only push its own branch; open the PR separately). PARALLEL_GATES=1 runs tsc beside lint and the
+# Verilator check beside the unit suite; leave it off on a machine short of memory or under load.
 set -euo pipefail
 MAIN=${MAIN:-$(cd "$(dirname "$0")" && git rev-parse --show-toplevel)}
 SCR=${SCR:?set SCR to your session scratchpad directory}
@@ -52,9 +53,18 @@ npm run -s validate:flashcards
 npm run -s validate:content | tail -2
 mdx=$(grep -E '\.mdx$' "$LIST" | while read -r f; do [ -e "$WT/$f" ] && echo "$f"; done || true)
 [ -n "$mdx" ] && node scripts/check-mdx.mjs --render $mdx | tail -3
+PARALLEL_GATES=${PARALLEL_GATES:-0}
+compile_check() { node scripts/compile-sv.mjs --prune-known > "$SCR/compile-release.log" 2>&1; }
 echo "== tsc and lint"
-npx tsc --noEmit -p .
-npm run -s lint
+if [ "$PARALLEL_GATES" = 1 ]; then
+  npx tsc --noEmit -p . & TSC=$!
+  npm run -s lint
+  wait "$TSC"
+else
+  npx tsc --noEmit -p .
+  npm run -s lint
+fi
+if [ "$PARALLEL_GATES" = 1 ]; then compile_check & COMPILE=$!; fi
 echo "== unit tests"
 NODE_OPTIONS='--require @prisma/client' npx vitest run tests/curriculum-generator.test.ts -u --reporter=dot >/dev/null 2>&1 || true
 # Half the workers and longer timeouts: a fresh worktree starts with a cold transform cache, and the
@@ -69,7 +79,9 @@ NODE_OPTIONS='--require @prisma/client' npx vitest run --reporter=dot --maxWorke
 }
 sed 's/\x1b\[[0-9;]*m//g' "$SCR/vitest-release.log" | grep -E "Test Files|Tests " | sort -u
 echo "== Verilator compile check"
-node scripts/compile-sv.mjs --prune-known | tail -2
+if [ "$PARALLEL_GATES" = 1 ]; then wait "$COMPILE" || { tail -20 "$SCR/compile-release.log"; echo "compile check failed"; exit 1; }
+else compile_check || { tail -20 "$SCR/compile-release.log"; echo "compile check failed"; exit 1; }; fi
+tail -2 "$SCR/compile-release.log"
 
 echo "== commit"
 git add -A   # node_modules (a symlink here) and the .env files are gitignored
@@ -91,13 +103,23 @@ git push -q -u origin "$BRANCH"
 if [ "$RELEASE_MODE" = "pr" ]; then echo "pushed $(git rev-parse --short "$COMMIT") to $BRANCH (pr mode: open or update the PR; CI runs there)"; exit 0; fi
 echo "pushed $(git rev-parse --short "$COMMIT"); waiting for CI"
 
+# REST calls only: `gh run` needs GraphQL, which cloud sessions refuse, and `gh run watch` drops out on a network
+# error and looks like a failed run. A failed call (gh prints the error body on
+# stdout, so its output is dropped) is only a missed poll: CI has failed when GitHub says so.
+REPO_API=repos/rakeshnreddy/sv-uvm-guide
 RUN=""
 for _ in $(seq 1 20); do
-  RUN=$(gh run list --branch "$BRANCH" --commit "$COMMIT" --workflow "Required quality gates" --json databaseId --jq '.[0].databaseId' 2>/dev/null || true)
+  RUN=$(gh api "$REPO_API/actions/runs?head_sha=$COMMIT&per_page=50" --jq '[.workflow_runs[] | select(.name=="Required quality gates")] | first | .id // empty' 2>/dev/null) || RUN=
   [ -n "$RUN" ] && break; sleep 15
 done
 [ -n "$RUN" ] || { echo "no CI run found for $COMMIT; main not updated"; exit 1; }
-if gh run watch "$RUN" --exit-status --interval 60 >/dev/null 2>&1; then
+RESULT=""
+for _ in $(seq 1 120); do
+  RESULT=$(gh api "$REPO_API/actions/runs/$RUN" --jq 'select(.status=="completed") | .conclusion' 2>/dev/null) || RESULT=
+  [ -n "$RESULT" ] && break; sleep 60
+done
+[ -n "$RESULT" ] || { echo "CI run $RUN has no result after two hours of polling; main not updated"; exit 1; }
+if [ "$RESULT" = "success" ]; then
   PUSHED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   git push -q origin "$COMMIT:main"
   echo "CI run $RUN passed; main is now $(git rev-parse --short "$COMMIT"); waiting for the production build"
@@ -105,13 +127,13 @@ if gh run watch "$RUN" --exit-status --interval 60 >/dev/null 2>&1; then
   # not set up). Only the build that starts after the main push is the production deploy.
   BUILD=""
   for _ in $(seq 1 40); do
-    BUILD=$(gh api "repos/rakeshnreddy/sv-uvm-guide/commits/$COMMIT/check-runs?filter=all" --jq "[.check_runs[] | select((.name|test(\"Workers\")) and .started_at >= \"$PUSHED\" and .status == \"completed\")] | last | .conclusion // empty" 2>/dev/null || true)
+    BUILD=$(gh api "$REPO_API/commits/$COMMIT/check-runs?filter=all" --jq "[.check_runs[] | select((.name|test(\"Workers\")) and .started_at >= \"$PUSHED\" and .status == \"completed\")] | last | .conclusion // empty" 2>/dev/null) || BUILD=
     [ -n "$BUILD" ] && break; sleep 30
   done
   echo "production Workers build: ${BUILD:-not finished after 20 minutes}"
   [ "$BUILD" = "success" ] || exit 1
 else
-  echo "CI run $RUN failed; main not updated:"
-  gh run view "$RUN" --json jobs --jq '.jobs[].steps[] | select(.conclusion=="failure") | .name'
+  echo "CI run $RUN ended with: $RESULT; main not updated:"
+  gh api "$REPO_API/actions/runs/$RUN/jobs" --jq '.jobs[].steps[] | select(.conclusion=="failure") | .name'
   exit 1
 fi

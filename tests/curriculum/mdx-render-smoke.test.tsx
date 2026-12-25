@@ -46,6 +46,8 @@ import { getLinkableConcepts } from "@/lib/knowledge-graph-engine";
 import { getAllLabs } from "@/lib/lab-registry";
 import { getPracticeForModule } from "@/lib/practice-links";
 
+import { yieldToEventLoop } from "../setup/event-loop";
+
 const ROOT = process.cwd();
 const CURRICULUM = path.join(ROOT, "content", "curriculum");
 
@@ -214,6 +216,7 @@ describe("lesson MDX render smoke test", () => {
       expect(files.length).toBeGreaterThan(0);
       const failures: string[] = [];
       for (const file of files) {
+        await yieldToEventLoop(); // the awaits in renderLesson do not let the event loop turn
         failures.push(...(await renderLesson(file)));
       }
       expect(failures, `${failures.length} problem(s) in ${files.length} lesson(s):\n${failures.join("\n")}`).toEqual([]);

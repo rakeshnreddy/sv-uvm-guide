@@ -34,6 +34,16 @@ export function readManifestTiers(root: string = defaultRoot()): ManifestTierMet
   return manifest.tiers.map(({ id, title, audience }) => ({ id, title, audience }));
 }
 
+function lessonPath(root: string, tierId: string, moduleId: string, lessonSlug: string): string {
+  return path.join(root, tierId, moduleId, `${lessonSlug}.mdx`);
+}
+
+/** For a failed read: null when the file does not exist; any other error is thrown again. */
+function nullIfMissing(error: unknown): null {
+  if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+  throw error;
+}
+
 /** The MDX body of a lesson without its frontmatter, or null when the file does not exist. */
 export function readLessonBody(
   tierId: string,
@@ -42,10 +52,9 @@ export function readLessonBody(
   root: string = defaultRoot(),
 ): string | null {
   try {
-    return matter(fs.readFileSync(path.join(root, tierId, moduleId, `${lessonSlug}.mdx`), 'utf8')).content;
+    return matter(fs.readFileSync(lessonPath(root, tierId, moduleId, lessonSlug), 'utf8')).content;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    throw error;
+    return nullIfMissing(error);
   }
 }
 
@@ -63,11 +72,21 @@ export function readLessonMinutes(data: readonly CurriculumTier[]): Record<strin
   );
 }
 
-/** Every "Expert:" heading across the lessons, grouped by tier and module. */
-export function loadExpertIndex(data: readonly CurriculumTier[], root: string = defaultRoot()): ExpertIndex {
+/**
+ * Every "Expert:" heading across the lessons, grouped by tier and module.
+ * Asynchronous reads: parsing every lesson takes many seconds, and each read
+ * lets the event loop turn in between.
+ */
+export async function loadExpertIndex(data: readonly CurriculumTier[], root: string = defaultRoot()): Promise<ExpertIndex> {
   return buildExpertIndex({
     data,
     tiers: readManifestTiers(root),
-    readLesson: (tierId, moduleId, lessonSlug) => readLessonBody(tierId, moduleId, lessonSlug, root),
+    readLesson: async (tierId, moduleId, lessonSlug) => {
+      try {
+        return matter(await fs.promises.readFile(lessonPath(root, tierId, moduleId, lessonSlug), 'utf8')).content;
+      } catch (error) {
+        return nullIfMissing(error);
+      }
+    },
   });
 }

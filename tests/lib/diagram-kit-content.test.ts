@@ -31,6 +31,7 @@ import { describe, expect, it } from 'vitest';
 
 import { layoutGridDiagram, layoutSequence, type GridDiagramSpec, type SequenceSpec } from '@/components/visual-system/diagram-layout';
 
+import { yieldToEventLoop } from '../setup/event-loop';
 import { CURRICULUM, ROOT, extractKitDiagrams, mdxFiles, type KitDiagram } from './diagram-kit-mdx';
 
 const KNOWN_ISSUES_FILE = path.join(ROOT, 'tests', 'lib', 'diagram-kit-known-issues.json');
@@ -81,8 +82,12 @@ function writeKnownIssues(keys: string[]) {
 
 const format = (f: KitFinding) => `${f.file}:${f.line} "${f.title}" [${f.code}] ${f.message}`;
 
-describe('diagram kit across lessons', () => {
-  const diagrams = mdxFiles(CURRICULUM).flatMap(extractKitDiagrams);
+describe('diagram kit across lessons', async () => {
+  const diagrams: KitDiagram[] = [];
+  for (const file of mdxFiles(CURRICULUM)) {
+    await yieldToEventLoop();
+    diagrams.push(...extractKitDiagrams(file));
+  }
   const findings = diagrams.flatMap(checkKitDiagram);
 
   it('reads every ArchitectureDiagram and SequenceDiagram from the lesson MDX', () => {

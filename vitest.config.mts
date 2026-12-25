@@ -23,10 +23,9 @@ export default defineConfig({
     include: ['tests/**/*.{test,spec}.{ts,tsx}'],
     exclude: ['tests/e2e/**'],
     sourcemap: false,
-    // CI only: the full suite has ended with "[vitest-worker]: Timeout calling onTaskUpdate" while every test
-    // passed (checkpoints 51, 57 and 58). The worker's report to the main process timed out, so leave the main
-    // process a core and give it less to print. It happened again at checkpoint 61 with those settings, so CI also
-    // drops the tests' console output: each line is one more message from a worker to the main process.
+    // CI only: leave the main process a core and give it less to print. These settings were added against
+    // "[vitest-worker]: Timeout calling onTaskUpdate" but do not prevent it: the cause is a worker whose event loop does
+    // not turn for 60 seconds. tests/setup/event-loop.ts explains it and holds the remedy.
     ...(process.env.CI ? { maxWorkers: 3, minWorkers: 1, reporters: ['dot', 'github-actions'], silent: true } : {}),
 
   },

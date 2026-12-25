@@ -133,8 +133,8 @@ describe('buildExpertIndex', () => {
     'F9A_Sample/deep': '## Push Further\n\n### Expert: Corner case one\n\n### Expert: Corner case two\n',
   };
 
-  it('groups topics by tier and module, links anchors, and keeps an honest empty state', () => {
-    const index = buildExpertIndex({
+  it('groups topics by tier and module, links anchors, and keeps an honest empty state', async () => {
+    const index = await buildExpertIndex({
       data,
       tiers: [{ id: 'T1_Foundational', title: 'Tier 1: Foundations', audience: 'New to verification.' }],
       readLesson: (_tier, moduleId, lessonSlug) => bodies[`${moduleId}/${lessonSlug}`] ?? null,
@@ -192,8 +192,8 @@ describe.skipIf(!fs.existsSync(headingIdsPlugin))('anchors agree with the lesson
   }, 120_000); // parses every lesson; slow on CI and under a loaded parallel run
 });
 
-describe('the expert index over the real curriculum', () => {
-  const index = loadExpertIndex(curriculumData);
+describe('the expert index over the real curriculum', async () => {
+  const index = await loadExpertIndex(curriculumData);
 
   it('lists every tier and module of the manifest exactly once, in order', () => {
     const manifestTiers = readManifestTiers();
