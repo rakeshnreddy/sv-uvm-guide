@@ -13,8 +13,9 @@
  * references to the skin's <defs>. Elements in a <use> shadow tree do not match
  * selectors that name their ancestors, so a scoped rule cannot reach them.
  * Custom properties do inherit into the shadow tree from the <use> element, so
- * the wrapper sets --wd-* variables and unscoped two-class rules read them, with
- * WaveDrom's own colour as the fallback: outside the wrapper nothing changes.
+ * the wrapper sets --wd-* variables and two-class rules read them, with WaveDrom's
+ * own colour as the fallback. Those rules name the marker of a waveform's own parts,
+ * so a path of another drawing that has a class such as s1 is not restyled.
  *
  * Text, the tick grid, edge arrows and edge-label backgrounds are real children
  * of the SVG, so those rules are scoped to the wrapper; the last three carry
@@ -54,6 +55,12 @@ export const WAVEDROM_PALETTE = {
   },
 } as const;
 
+/**
+ * The marker src/lib/wavedrom.ts puts on every classed part of a drawn waveform. A <use> copy keeps it, so a rule
+ * can name it where it cannot name an ancestor; :where() leaves the specificity as it is.
+ */
+const PART = ':where([data-wavedrom-part])';
+
 const scope = `[${WAVEDROM_SURFACE_ATTR}] svg`;
 
 /** WaveDrom's default skin colours, used as the fallbacks outside the wrapper. */
@@ -79,19 +86,19 @@ export function wavedromSurfaceCss(palette = WAVEDROM_PALETTE): string {
     .map(([cls, fill]) => `--wd-${cls}:${fill};`)
     .join('');
   const laneRules = Object.keys(palette.lanes)
-    .map((cls) => `path.${cls}.${cls}{fill:var(--wd-${cls},${DEFAULT_SKIN.lanes[cls as keyof typeof DEFAULT_SKIN.lanes]})}`)
+    .map((cls) => `path.${cls}.${cls}${PART}{fill:var(--wd-${cls},${DEFAULT_SKIN.lanes[cls as keyof typeof DEFAULT_SKIN.lanes]})}`)
     .join('');
   return [
     // Variables on the wrapper, inherited by every <use> instance inside it.
     `[${WAVEDROM_SURFACE_ATTR}]{--wd-stroke:${palette.stroke};--wd-hatch:${palette.hatch};--wd-surface:${palette.surface};--wd-edge:${palette.edge};${laneVars}}`,
     // Shadow-tree shapes: two-class selectors beat the skin's single-class rules.
-    `path.s1.s1,path.s3.s3,path.s4.s4{stroke:var(--wd-stroke,${DEFAULT_SKIN.stroke})}`,
-    `path.s2.s2{stroke:var(--wd-hatch,${DEFAULT_SKIN.stroke})}`,
-    `path.s5.s5{fill:var(--wd-surface,${DEFAULT_SKIN.surface})}`,
-    `path.s6.s6{fill:var(--wd-stroke,${DEFAULT_SKIN.stroke})}`,
+    `path.s1.s1${PART},path.s3.s3${PART},path.s4.s4${PART}{stroke:var(--wd-stroke,${DEFAULT_SKIN.stroke})}`,
+    `path.s2.s2${PART}{stroke:var(--wd-hatch,${DEFAULT_SKIN.stroke})}`,
+    `path.s5.s5${PART}{fill:var(--wd-surface,${DEFAULT_SKIN.surface})}`,
+    `path.s6.s6${PART}{fill:var(--wd-stroke,${DEFAULT_SKIN.stroke})}`,
     laneRules,
-    `path.s15.s15{fill:var(--wd-edge,${DEFAULT_SKIN.edge})}`,
-    `path.s16.s16{stroke:var(--wd-edge,${DEFAULT_SKIN.edge})}`,
+    `path.s15.s15${PART}{fill:var(--wd-edge,${DEFAULT_SKIN.edge})}`,
+    `path.s16.s16${PART}{stroke:var(--wd-edge,${DEFAULT_SKIN.edge})}`,
     // Real children of the SVG, scoped to the wrapper.
     `${scope} text{fill:${palette.text}}`,
     `${scope} text.info,${scope} .info{fill:${palette.text}}`,

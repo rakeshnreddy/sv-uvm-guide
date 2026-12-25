@@ -1,6 +1,7 @@
 "use strict";
 
 const sharp = require("sharp");
+const { slow } = require("./slow.cjs");
 const DPR = 2;
 const linear = Array.from({ length: 256 }, (_, v) =>
   v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
@@ -756,7 +757,7 @@ async function sampleRegion(locator, focusOnly) {
         : null;
       try {
         return await sharp(
-          await locator.screenshot({ animations: "disabled", timeout: 45000 }),
+          await locator.screenshot({ animations: "disabled", timeout: slow(45000) }),
         )
           .removeAlpha()
           .raw()

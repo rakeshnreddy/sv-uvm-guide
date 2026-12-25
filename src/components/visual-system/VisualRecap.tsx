@@ -26,13 +26,15 @@ export const VISUAL_RECAP_CLASS = "glass-liquid not-prose my-8 overflow-hidden";
 export const VISUAL_RECAP_TAG_CLASS =
   "rounded border border-tier-current-border bg-tier-current-subtle px-1.5 py-0.5 text-label text-tier-current";
 /**
- * The card's two cells (picture, then rule and code): side by side when each gets 280 px, else stacked.
- * A picture that cannot keep its text at 11 px in a 280 px cell asks for more with `data-recap-picture="wide"`
+ * The card's two cells (picture, then rule and code): side by side when each gets 318 px, else stacked.
+ * 318 is the cell the 1280 layout gives (319) less a pixel of slack, so no two-column cell is narrower than the
+ * one the pictures are drawn for: a picture of 278 px inside the cell's padding.
+ * A picture that cannot keep its text at 11 px in a 318 px cell asks for more with `data-recap-picture="wide"`
  * on its root element; the cells then sit side by side only when each gets 360 px (a picture of 320 px), and
  * stack below that. No other card changes.
  */
 export const VISUAL_RECAP_GRID_CLASS =
-  "grid gap-0 grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] has-[[data-recap-picture=wide]]:grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))]";
+  "grid gap-0 grid-cols-[repeat(auto-fit,minmax(min(100%,318px),1fr))] has-[[data-recap-picture=wide]]:grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))]";
 /** The minimal code: on the code surface (dark in both modes), a focusable region when it scrolls sideways. */
 export const VISUAL_RECAP_CODE_CLASS =
   "overflow-x-auto rounded-lg border border-code-border bg-code-surface p-3 font-mono text-code text-code-foreground [font-variant-ligatures:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";

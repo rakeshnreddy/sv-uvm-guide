@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import UvmPhasingDiagram from "@/components/diagrams/UvmPhasingDiagram";
 
@@ -83,5 +83,55 @@ describe("UvmPhasingDiagram (objections and end of test)", () => {
     fireEvent.keyDown(healthy, { key: "ArrowRight" });
     expect(scenario("Ends at 0 ns")).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText(/Bug: nobody raises an objection/)).toBeInTheDocument();
+  });
+});
+
+describe("UvmPhasingDiagram timeline layout", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** Reveals a scenario's timeline in a scroll box of the given width (null: not measured, the wide drawing). */
+  const reveal = (name: string, answer: RegExp, box: number | null) => {
+    if (box !== null) {
+      vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+      vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(box);
+    }
+    render(<UvmPhasingDiagram />);
+    fireEvent.click(scenario(name));
+    lockIn(answer);
+    const svg = timeline() as HTMLElement;
+    const num = (e: Element | null, a: string) => Number(e?.getAttribute(a));
+    const text = (re: RegExp) => Array.from(svg.querySelectorAll("text")).filter((t) => re.test(t.textContent ?? ""));
+    return { svg, num, text, ring: svg.querySelector("circle"), line: svg.querySelector("[data-fig-focus] line:not(.fig-fx)") };
+  };
+
+  it.each([250, 280])("Healthy test in a %i px box: the end label caps its line, the response label stays on the ring's row", (box) => {
+    const { num, text, ring, line } = reveal("Healthy test", /It ends after 400 ns/, box);
+    const [end] = text(/run_phase ends/);
+    const [response] = text(/response/);
+    expect(num(end, "x")).toBeGreaterThan(num(line, "x1"));
+    expect(num(end, "x") - num(response, "x")).toBeGreaterThan(40);
+    expect(num(line, "y1") - num(end, "y")).toBeGreaterThanOrEqual(7);
+    expect(num(ring, "cx") - num(response, "x")).toBeCloseTo(10);
+  });
+
+  it.each([null, 618])("Lost response (box %s): the label stands beside its ring, 4 units clear of it", (box) => {
+    const { num, text, ring } = reveal("Lost response", /It ends at 400 ns/, box);
+    const [response] = text(/response lost/);
+    expect(num(response, "x") - num(ring, "cx")).toBeCloseTo(10);
+    expect(num(response, "y") - num(ring, "cy")).toBe(4);
+  });
+
+  it.each([250, 280])("phase_ready_to_end in a %i px box: the re-raise sits on its step and the glow gives way beside it", (box) => {
+    const { svg, num, text, line } = reveal("phase_ready_to_end", /It ends after 400 ns/, box);
+    const raise = text(/^▲$/)[1];
+    const tick = text(/^400 ns$/)[0];
+    expect(num(raise, "x")).toBeCloseTo(num(tick, "x"));
+    const tip = num(raise, "y");
+    const beside = Array.from(svg.querySelectorAll(".fig-glow")).filter((g) => num(g, "y1") < tip && num(g, "y2") > tip - 8);
+    expect(beside.length).toBeGreaterThan(0);
+    for (const g of beside) expect(num(g, "x1") - num(g, "stroke-width") / 2).toBeGreaterThanOrEqual(num(line, "x1"));
   });
 });

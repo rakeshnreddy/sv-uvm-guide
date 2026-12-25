@@ -5,7 +5,9 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { literalColours } = require("./source.cjs");
 const { measure, collectRegions } = require("./pixels.cjs");
-const { allWidths, auditVisual, captureArtwork, visualScreenshot } = require("./audit.cjs");
+const { allWidths, auditVisual, captureArtwork, recordLooks, visualScreenshot } = require("./audit.cjs");
+const { narrowTwoColumn } = require("./recap.cjs");
+const { slow } = require("./slow.cjs");
 
 const article = "[data-lesson-article]";
 async function settle(page) {
@@ -15,6 +17,29 @@ async function settle(page) {
       requestAnimationFrame(() => requestAnimationFrame(r)),
     );
   });
+}
+// The lesson's <details> that React has not hydrated yet. React puts a
+// __reactFiber key on each element it owns.
+function unhydratedDetails(selector) {
+  const details = [...document.querySelectorAll(selector)];
+  return {
+    total: details.length,
+    waiting: details.filter((el) => !Object.keys(el).some((key) => key.startsWith("__reactFiber"))).length,
+  };
+}
+// Opening a <details> before React hydrates it makes React log "Extra
+// attributes from the server: open", which G10 would count as a page error.
+// Wait for hydration first. After the limit, go on and return a note.
+async function waitForHydratedDetails(page, limit = 30000) {
+  const selector = article + " details";
+  const deadline = Date.now() + limit;
+  for (;;) {
+    const { total, waiting } = await page.evaluate(unhydratedDetails, selector);
+    if (!waiting) return null;
+    if (Date.now() >= deadline)
+      return `${waiting} of ${total} details elements not hydrated after ${limit / 1000} s; opened anyway, so G10 may show a React warning about "open"`;
+    await new Promise((r) => setTimeout(r, 100));
+  }
 }
 async function openDetails(page) {
   await page.locator(article + " details").evaluateAll((nodes) =>
@@ -54,8 +79,13 @@ function inventory() {
       ".fig-stage, .fig-well, [class*='--fig-well'], [style*='--fig-well']";
     // A new kit diagram nested in an old interactive does not restyle its
     // containing instrument. Inspect the actual mounted component frame.
+    // Step through what draws nothing of its own: display: contents, and a
+    // bare wrapper (no class, no style, one element child), such as the
+    // <div data-testid> the Axi visualizers put around their panel.
+    const bare = (el) =>
+      !el.hasAttribute("class") && !el.hasAttribute("style") && el.childElementCount === 1;
     let frame = e.firstElementChild;
-    while (frame && getComputedStyle(frame).display === "contents")
+    while (frame && (getComputedStyle(frame).display === "contents" || bare(frame)))
       frame = frame.firstElementChild;
     const panel = slot
       ? !!frame?.matches(".fig-panel")
@@ -228,6 +258,7 @@ function reconcile(source, dom) {
 // In the page: the rendered size of every text with a letter or digit in the
 // recap pictures of the given rows that are not marked
 // data-recap-picture="wide" (a wide picture gets a 320 px cell instead).
+// `kit` names the diagram kit part that drew the text, null for a hand drawing.
 function recapTextSizes(items) {
   const out = [];
   for (const { index, domIndex } of items) {
@@ -248,10 +279,44 @@ function recapTextSizes(items) {
           index,
           label,
           width: Math.round(box.width * 10) / 10,
+          kit: svg.closest("[data-figure-kit]")?.getAttribute("data-figure-kit") || null,
           size: parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.c, m.d) : 1),
         });
       }
     }
+  }
+  return out;
+}
+// The same texts in the narrowest cell each picture's card gives it while its
+// two cells sit side by side at a viewport narrower than `width`, each with
+// that viewport and cell width. A card that never shows two columns there
+// adds nothing. The viewport is set back to width x height.
+async function narrowRecapTexts(page, items, { width, height }) {
+  const cards = await page.evaluate((rows) => {
+    const sections = [...document.querySelectorAll('section[aria-label^="Visual recap"]')];
+    return rows.map(({ domIndex }) =>
+      sections.indexOf(document.querySelector(`[data-gate-item="${domIndex}"]`)?.closest('section[aria-label^="Visual recap"]')));
+  }, items);
+  const out = [];
+  try {
+    // From 479 in steps of 20 the scan ends at 1279 for a width of 1280.
+    const spots = new Map((await narrowTwoColumn(page, { from: width - 801, to: width - 1, height }))
+      .map((spot) => [spot.index, spot]));
+    const views = new Map();
+    items.forEach((item, i) => {
+      const spot = spots.get(cards[i]);
+      if (spot?.viewport == null) return;
+      views.set(spot.viewport, [...views.get(spot.viewport) || [], { item, cell: spot.cell }]);
+    });
+    for (const [viewport, group] of views) {
+      await page.setViewportSize({ width: viewport, height });
+      await settle(page);
+      for (const { item, cell } of group)
+        out.push(...(await page.evaluate(recapTextSizes, [item])).map((text) => ({ ...text, viewport, cell })));
+    }
+  } finally {
+    await page.setViewportSize({ width, height });
+    await settle(page);
   }
   return out;
 }
@@ -288,7 +353,7 @@ async function captureArt(page, rows, dir, theme) {
     await target.screenshot({
       path: path.join(dir, `${String(i + 1).padStart(2, "0")}-${theme}.png`),
       animations: "disabled",
-      timeout: 30000,
+      timeout: slow(30000),
     });
   }
 }
@@ -464,6 +529,7 @@ async function scenario(browser, opts, width, theme) {
   });
   const errors = [];
   try {
+    ctx.setDefaultTimeout(slow(30000));
     await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
     const page = await ctx.newPage();
     page.on("console", (m) => {
@@ -472,7 +538,7 @@ async function scenario(browser, opts, width, theme) {
     page.on("pageerror", (e) => errors.push(e.message));
     const response = await page.goto(opts.url + "/curriculum/" + opts.route, {
       waitUntil: "networkidle",
-      timeout: 180000,
+      timeout: slow(180000),
     });
     if (!response?.ok()) throw Error("Lesson HTTP " + response?.status());
     await page.locator(article).waitFor();
@@ -482,7 +548,7 @@ async function scenario(browser, opts, width, theme) {
           "[data-interactive-snapshot],[data-interactive-placeholder]",
         ),
       null,
-      { timeout: 60000 },
+      { timeout: slow(60000) },
     );
     await settle(page);
     if (
@@ -491,6 +557,9 @@ async function scenario(browser, opts, width, theme) {
         .evaluate((e, t) => e.getAttribute("data-theme") !== t, theme)
     )
       throw Error("Wrong rendered theme");
+    // Before the first of the two steps below that open a <details>.
+    const hydrationNote = await waitForHydratedDetails(page);
+    if (hydrationNote) console.log(`NOTE hydration ${width} ${theme}: ${hydrationNote}`);
     const slots = page.locator(article + " [data-mdx-interactive]");
     if (await slots.evaluateAll(openDetailsForEmptyEmbeds)) await settle(page);
     const texts = await slots.evaluateAll((es) =>
@@ -591,10 +660,9 @@ async function scenario(browser, opts, width, theme) {
     const active = selectRows(rows);
     // G6 at 1280: the text of each recap picture that is not marked wide,
     // in the cell the card gives it at this width.
-    const recapTexts = width === 1280
-      ? await page.evaluate(recapTextSizes, active.flatMap((row, index) =>
-        row.recap && row.domIndex != null && !row.controlOnly ? [{ index, domIndex: row.domIndex }] : []))
-      : [];
+    const recapItems = width === 1280 ? active.flatMap((row, index) =>
+      row.recap && row.domIndex != null && !row.controlOnly ? [{ index, domIndex: row.domIndex }] : []) : [];
+    const recapTexts = await page.evaluate(recapTextSizes, recapItems);
     for (const [index, row] of rows.entries())
       if (selected(index) && row.domIndex != null) {
         const kitPaint = await page
@@ -609,6 +677,7 @@ async function scenario(browser, opts, width, theme) {
         if (row.kind === "interactive" && artwork[index]?.kitOnly)
           row.look = "kit-drawn, not redesigned";
       }
+    recordLooks(artwork, rows);
     if (opts.images && width === 1440)
       await captureArt(page, rows, opts.images, theme);
     let pixels = [];
@@ -630,6 +699,11 @@ async function scenario(browser, opts, width, theme) {
         pixels = [];
       }
     }
+    // G6 in the narrowest two-column cell: last, so nothing that is measured
+    // at this width follows a resize. One theme is enough for a text size.
+    const measuredRecaps = recapItems.filter(({ index }) => recapTexts.some((text) => text.index === index));
+    const recapNarrow = theme === "light" && measuredRecaps.length
+      ? await narrowRecapTexts(page, measuredRecaps, { width, height: 1000 }) : [];
     if (await page.locator("[data-interactive-error]").count())
       errors.push("Interactive rendered its error boundary");
     return {
@@ -641,6 +715,7 @@ async function scenario(browser, opts, width, theme) {
       revealedWords,
       pixels,
       recapTexts,
+      recapNarrow,
       audits,
       initialAudits,
       initialFocus,
@@ -674,4 +749,4 @@ async function inspectBrowser(opts) {
     await browser.close();
   }
 }
-module.exports = { inspectBrowser, interactiveWords, inventory, openDetailsForEmptyEmbeds, recapTextSizes, reconcile };
+module.exports = { inspectBrowser, interactiveWords, inventory, narrowRecapTexts, openDetails, openDetailsForEmptyEmbeds, recapTextSizes, reconcile, waitForHydratedDetails };

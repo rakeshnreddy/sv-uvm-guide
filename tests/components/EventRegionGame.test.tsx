@@ -134,6 +134,21 @@ describe("EventRegionGame region sorter (items prop)", () => {
     expect(screen.getByText(deck.cards[0].ask)).toBeInTheDocument();
   });
 
+  it("is in the figure look with one focal part per state, never a rung before the check", () => {
+    render(<EventRegionGame items={["blocking"]} />);
+    const frame = screen.getByRole("region", { name: "Region sorter" });
+    const focal = () => Array.from(frame.querySelectorAll<HTMLElement>("[data-fig-focus]"));
+    expect(frame).toHaveClass("fig-panel");
+    expect(focal().map((e) => e.dataset.figFocus)).toEqual(["card"]);
+    placeOn("active");
+    expect(focal().map((e) => e.dataset.figFocus)).toEqual(["card"]);
+    expect(ladder().querySelector("[data-fig-focus]")).toBeNull();
+    check();
+    expect(focal().map((e) => e.dataset.figFocus)).toEqual(["verdict"]);
+    fireEvent.click(screen.getByRole("button", { name: "See results" }));
+    expect(focal().map((e) => e.dataset.figFocus)).toEqual(["summary"]);
+  });
+
   it("hides the answer until the learner checks, then shows the reference row and its clause", () => {
     render(<EventRegionGame items="first-read" />);
     const first = resolveSorterDeck("first-read").cards[0];

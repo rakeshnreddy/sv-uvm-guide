@@ -1052,7 +1052,7 @@ endclass`}
   mistake="Reading a -> b as 'a first, then b', and trusting that a constraint that looks satisfiable never fails. Both sides constrain each other, and a size, a function argument or a randc variable settled first can land in a dead end."
   inTestbench="Every sequence item: mode rules such as kind == WRAP -> …, payload sizes and byte budgets, distinct tags with unique, and header objects reached through rand handles that new() creates."
 >
-  <svg viewBox="0 0 300 286" role="img" aria-labelledby="ac-recap-title ac-recap-desc" className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 360, aspectRatio: "300 / 286", containerType: "inline-size" }}>
+  <svg viewBox="2 0 296 286" role="img" aria-labelledby="ac-recap-title ac-recap-desc" className="mx-auto block h-auto w-full text-foreground" style={{ maxWidth: 360, aspectRatio: "296 / 286", containerType: "inline-size" }}>
     <title id="ac-recap-title">{"One randomize() call: gather, settle a few things first, then solve the rest together"}</title>
     <desc id="ac-recap-desc">{"Three boxes from top to bottom, joined by arrows. Box 1, gather the problem: this object plus every object behind an active rand handle. Box 2, dashed, settled before the joint solve: guards, where FALSE drops a rule and ERROR fails the call; random function arguments, solved first and then used as state; array sizes, solved first and then state inside foreach; randc variables, first within each step. A cross marks that a dead end here makes randomize() fail. The standard does not fix the order of the items in box 2. Box 3, one joint Boolean problem: both directions, and each legal combination equally likely unless a dist or solve…before reshapes the odds. Two outcomes below: a tick for returns 1, a cross for no solution, returns 0."}</desc>
     <defs>
@@ -1081,7 +1081,7 @@ endclass`}
       <path d="M62 221 V232" />
       <path d="M213 221 V232" />
     </g>
-    <g fill="currentColor" textAnchor="middle" fontSize="11.85" style={{ fontSize: "min(11.85px, calc(12px * (300px / 100cqw)))" }}>
+    <g fill="currentColor" textAnchor="middle" fontSize="12" style={{ fontSize: "min(12px, calc(12px * (296px / 100cqw)))" }}>
       <rect x="4" y="3" width="292" height="39" rx="7" className="fill-card" />
       <rect x="4" y="3" width="292" height="39" rx="7" fill="url(#ac-recap-quiet)" className="stroke-fig-generic" strokeWidth="1.5" />
       <rect x="5.4" y="4.4" width="289.2" height="36.2" rx="5.6" fill="none" stroke="url(#ac-recap-rim)" className="fig-fx" />

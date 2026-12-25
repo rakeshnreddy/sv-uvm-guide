@@ -84,4 +84,22 @@ describe("ClockingBlockSkewVisualizer", () => {
     fireEvent.click(screen.getByRole("checkbox"));
     expect(screen.getByRole("alert")).toHaveTextContent(/§14\.11/);
   });
+
+  it("rests the result note as a neutral panel, with and without a compile error", () => {
+    render(<ClockingBlockSkewVisualizer />);
+    const expectNeutralNote = () => {
+      fireEvent.click(screen.getByRole("button", { name: /reveal without predicting/i }));
+      const note = screen.getByText(/^cb\.dout = 2$/).closest("p");
+      expect(note).toHaveClass("border-border", "bg-card");
+      expect(note?.className).not.toMatch(/info|rose|emerald/);
+      return note;
+    };
+    expectNeutralNote();
+
+    fireEvent.click(screen.getByRole("button", { name: /show advanced/i }));
+    fireEvent.click(screen.getByRole("radio", { name: "##1 cb.din <= v;" }));
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(expectNeutralNote()).toHaveTextContent(/assumes you fix the compile error/);
+    expect(screen.getByRole("alert")).toHaveClass("border-fig-rose");
+  });
 });

@@ -191,6 +191,10 @@ const QUIET_BODY = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-q
 const CHIP = cn("rounded-lg border border-fig-generic px-3 py-1.5 text-sm", QUIET_BODY, AT_REST);
 /** The play area: a recessed, opaque tray whose border is the parts' own hairline. */
 const TRAY = "rounded-xl border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] p-3 shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+/** The waveform's own panel, on the same amber card: an opaque, recessed screen (S7, S12). A glass panel inside another
+ * glass panel is transparent, and that nested rule outranks a plain utility, so the paint is marked important; the
+ * hairline is the panel's own. Paint only: the panel keeps its size. */
+const WAVE_SCREEN = "!bg-card !bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] !shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
 /** The focal part: an opaque raised card (offset 7) with the foreground ring drawn inside its 1 px rim (the rim is in
  * the secondary neutral, so the figure gate can measure the outline; the ring takes no layout). */
 const FOCAL =
@@ -249,6 +253,7 @@ function OrderWave({ preset, sequence }: { preset: OrderingPreset; sequence: str
   }));
   return (
     <CycleWaveform
+      className={WAVE_SCREEN}
       title={`${names.ch} channel order`}
       signals={signals}
       edges={edges}
@@ -415,6 +420,7 @@ function ReadAfterWriteWave({ preset, result }: { preset: ReadAfterWritePreset; 
   ];
   return (
     <CycleWaveform
+      className={WAVE_SCREEN}
       title="Write, then two reads of the same address"
       signals={signals}
       edges={edges}

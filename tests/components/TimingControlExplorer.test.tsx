@@ -187,6 +187,19 @@ describe("TimingControlExplorer: wake mode", () => {
     fireEvent.click(radio("Waiter", "@(posedge a)"));
     expect(screen.getByText(/Write 1 of 4/)).toBeInTheDocument();
   });
+
+  it("is a figure panel with one focal part, the current write, in every step", () => {
+    const { container } = render(<TimingControlExplorer mode="wake" />);
+    expect(screen.getByRole("region", { name: /what wakes a waiting process/ })).toHaveClass("fig-panel");
+    const cards = within(screen.getByRole("list", { name: /^Lane for/ })).getAllByRole("listitem");
+    cards.forEach((card, i) => {
+      expect(Array.from(container.querySelectorAll("[data-fig-focus]"))).toEqual([card]);
+      expect(card).toHaveAttribute("aria-current", "step");
+      predict(/Does @\(a\) wake/, "wakes");
+      expect(Array.from(container.querySelectorAll("[data-fig-focus]"))).toEqual([card]);
+      if (i < cards.length - 1) fireEvent.click(screen.getByRole("button", { name: /Next write/ }));
+    });
+  });
 });
 
 describe("TimingControlExplorer: intra mode", () => {

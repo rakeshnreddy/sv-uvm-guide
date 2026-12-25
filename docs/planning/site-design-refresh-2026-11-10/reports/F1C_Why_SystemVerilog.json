@@ -1,7 +1,7 @@
 {
   "lesson": "content/curriculum/T1_Foundational/F1C_Why_SystemVerilog/index.mdx",
-  "base": "8ca1bdba053bd9c2717e7033ba5fb0a3cedc417a",
-  "head": "b8a56afd64b5b30ac843468ba36394ebea9385d3",
+  "base": "c3e569b0535cef8064dbfece889c76a685a60d90",
+  "head": "fbdd2eb76d0b4d1e9968fbfffbc556ff90dc800b",
   "incomplete": false,
   "gates": {
     "G1": {
@@ -3250,33 +3250,33 @@
           "--render",
           "content/curriculum/T1_Foundational/F1C_Why_SystemVerilog/index.mdx"
         ],
-        "output": "Checked 1 file(s): 0 error(s), 0 warning(s).\n\nRendering through the lesson page's pipeline (vitest)...\n\n RUN  v3.2.4 <repo>\n\n ✓ tests/curriculum/mdx-render-smoke.test.tsx (2 tests) 1117ms\n   ✓ lesson MDX render smoke test > compiles, evaluates and renders every lesson with the lesson page's pipeline  923ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  12:57:44\n   Duration  5.57s (transform 989ms, setup 173ms, collect 3.30s, tests 1.12s, environment 0ms, prepare 60ms)"
+        "output": "Checked 1 file(s): 0 error(s), 0 warning(s).\n\nRendering through the lesson page's pipeline (vitest)...\n\n RUN  v3.2.4 <repo>\n\n ✓ tests/curriculum/mdx-render-smoke.test.tsx (2 tests) 492ms\n   ✓ lesson MDX render smoke test > compiles, evaluates and renders every lesson with the lesson page's pipeline  341ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  01:47:44\n   Duration  201.79s (transform 3.59s, setup 39.28s, collect 25.69s, tests 492ms, environment 0ms, prepare 7.25s)"
       }
     },
     "G5": {
       "status": "PASS",
-      "summary": "348 texts (min 5.75:1), 172 marks (min 3.24:1), 0 below floor, 0 unmeasured",
+      "summary": "360 texts (min 5.18:1), 192 marks (min 3.22:1), 0 below floor, 0 unmeasured",
       "details": {
         "perView": [
           {
             "width": 1440,
             "theme": "dark",
-            "samples": 522
+            "samples": 530
           },
           {
             "width": 1440,
             "theme": "light",
-            "samples": 522
+            "samples": 530
           },
           {
             "width": 390,
             "theme": "dark",
-            "samples": 527
+            "samples": 535
           },
           {
             "width": 390,
             "theme": "light",
-            "samples": 527
+            "samples": 535
           }
         ],
         "perFigure": [
@@ -3288,13 +3288,13 @@
               "label": "Legend:",
               "kit": false,
               "size": 14,
-              "ratio": 8.009600160458865
+              "ratio": 8.009600160458866
             },
             "mark": {
               "label": "⊘",
               "kit": false,
               "size": 14,
-              "ratio": 8.112776707129873
+              "ratio": 8.112776707129875
             }
           },
           {
@@ -3318,7 +3318,7 @@
               "label": "→",
               "kit": false,
               "size": 14,
-              "ratio": 6.837589261621882
+              "ratio": 6.837589261621883
             }
           },
           {
@@ -3329,13 +3329,13 @@
               "label": "reg (and integer, time, real) for variables, wire for nets. You choose reg or wire by how the signal is assigned, not by whether it is a register. No structs, enums or typedef.",
               "kit": false,
               "size": 14,
-              "ratio": 6.438616801269945
+              "ratio": 6.438616801269946
             },
             "mark": {
               "label": "DIV min-w-0 rounded-xl border border-fig-generic border-t-2 border-t-fig-ramp-1 p-3 bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 6.640285596564131
+              "ratio": 6.640285596564132
             }
           },
           {
@@ -3394,7 +3394,7 @@
               "label": "IEEE 1800-2023 (6.8): initial value set before any procedure starts",
               "kit": false,
               "size": 12,
-              "ratio": 7.541431943537616
+              "ratio": 7.541431943537617
             },
             "mark": {
               "label": ":",
@@ -3408,16 +3408,67 @@
             "width": 1440,
             "theme": "dark",
             "text": {
+              "label": "Only one order is possible: no two processes are ever ready at the same time, so there is no scheduler choice.",
+              "kit": false,
+              "size": 14,
+              "ratio": 8.824027499102947
+            },
+            "mark": {
+              "label": "P rounded-lg border px-3 py-2 text-sm font-medium border-fig-emerald text-fig-emerald-text bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+              "kit": false,
+              "focal": false,
+              "ratio": 6.986297588977496
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 1440,
+            "theme": "dark",
+            "text": {
+              "label": "Start",
+              "kit": false,
+              "size": 11,
+              "ratio": 9.468134677962675
+            },
+            "mark": {
+              "label": "SPAN rounded px-1.5 py-0.5 font-bold uppercase tracking-wider border border-fig-cyan bg-fig-cyan-fill text-fig-cyan-text",
+              "kit": false,
+              "focal": false,
+              "ratio": 7.183327001448256
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 1440,
+            "theme": "dark",
+            "text": {
+              "label": "Before any procedure starts (§6.8)",
+              "kit": false,
+              "size": 11,
+              "ratio": 7.708412850852765
+            },
+            "mark": {
+              "label": "SPAN inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 border-fig-generic text-muted-foreground",
+              "kit": false,
+              "focal": false,
+              "ratio": 7.773493241108912
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 1440,
+            "theme": "dark",
+            "text": {
               "label": "Horizontal axis: simulation time (ns). Dashed segment ◌ = spawned but not started; bar = alive (amber while blocked); ● = printed; ✓ finished; ✕ killed; ⏸ still waiting. The dashed cursor marks the current step.",
               "kit": false,
               "size": 12,
-              "ratio": 7.213176893982295
+              "ratio": 7.213176893982296
             },
             "mark": {
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.277415761837759
+              "ratio": 4.370751419590655
             }
           },
           {
@@ -3435,7 +3486,7 @@
               "label": "Inner ring first: each version reserves its own table plus every ring inside it (22.14.2 to 22.14.8). \"1800-2017\" and \"1800-2023\" add no ring (22.14.9).",
               "kit": false,
               "size": 12,
-              "ratio": 7.3167293157493685
+              "ratio": 7.316729315749369
             },
             "mark": {
               "label": "SPAN fig-solid h-2.5 w-2.5 shrink-0 rounded-sm bg-fig-ramp-1",
@@ -3572,6 +3623,57 @@
             "width": 1440,
             "theme": "light",
             "text": {
+              "label": "Only one order is possible: no two processes are ever ready at the same time, so there is no scheduler choice.",
+              "kit": false,
+              "size": 14,
+              "ratio": 5.178560083082401
+            },
+            "mark": {
+              "label": "P rounded-lg border px-3 py-2 text-sm font-medium border-fig-emerald text-fig-emerald-text bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+              "kit": false,
+              "focal": false,
+              "ratio": 3.7321668633022997
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 1440,
+            "theme": "light",
+            "text": {
+              "label": "Start",
+              "kit": false,
+              "size": 11,
+              "ratio": 5.919597808058358
+            },
+            "mark": {
+              "label": "SPAN rounded px-1.5 py-0.5 font-bold uppercase tracking-wider border border-fig-cyan bg-fig-cyan-fill text-fig-cyan-text",
+              "kit": false,
+              "focal": false,
+              "ratio": 3.6658700141975493
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 1440,
+            "theme": "light",
+            "text": {
+              "label": "Before any procedure starts (§6.8)",
+              "kit": false,
+              "size": 11,
+              "ratio": 6.510388520987502
+            },
+            "mark": {
+              "label": "SPAN inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 border-fig-generic text-muted-foreground",
+              "kit": false,
+              "focal": false,
+              "ratio": 6.555323708261059
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 1440,
+            "theme": "light",
+            "text": {
               "label": "Horizontal axis: simulation time (ns). Dashed segment ◌ = spawned but not started; bar = alive (amber while blocked); ● = printed; ✓ finished; ✕ killed; ⏸ still waiting. The dashed cursor marks the current step.",
               "kit": false,
               "size": 12,
@@ -3581,7 +3683,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 6.189663619952789
+              "ratio": 3.244042426811389
             }
           },
           {
@@ -3599,7 +3701,7 @@
               "label": "Inner ring first: each version reserves its own table plus every ring inside it (22.14.2 to 22.14.8). \"1800-2017\" and \"1800-2023\" add no ring (22.14.9).",
               "kit": false,
               "size": 12,
-              "ratio": 6.205674330679153
+              "ratio": 6.205674330679152
             },
             "mark": {
               "label": "SPAN fig-solid h-2.5 w-2.5 shrink-0 rounded-sm bg-fig-ramp-1",
@@ -3616,13 +3718,13 @@
               "label": "Legend:",
               "kit": false,
               "size": 14,
-              "ratio": 7.675041754004632
+              "ratio": 7.675041754004633
             },
             "mark": {
               "label": "⊘",
               "kit": false,
               "size": 14,
-              "ratio": 8.112776707129873
+              "ratio": 8.112776707129875
             }
           },
           {
@@ -3640,13 +3742,13 @@
               "label": "antecedent matched at edge 1; consequent starts at the same edge 1",
               "kit": false,
               "size": 14,
-              "ratio": 6.279003444576621
+              "ratio": 6.279003444576622
             },
             "mark": {
               "label": "→",
               "kit": false,
               "size": 14,
-              "ratio": 6.837589261621882
+              "ratio": 6.837589261621883
             }
           },
           {
@@ -3657,13 +3759,13 @@
               "label": "reg (and integer, time, real) for variables, wire for nets. You choose reg or wire by how the signal is assigned, not by whether it is a register. No structs, enums or typedef.",
               "kit": false,
               "size": 14,
-              "ratio": 6.381361403680963
+              "ratio": 6.381361403680964
             },
             "mark": {
               "label": "DIV min-w-0 rounded-xl border border-fig-generic border-t-2 border-t-fig-ramp-1 p-3 bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 6.615937980517461
+              "ratio": 6.615937980517462
             }
           },
           {
@@ -3722,7 +3824,7 @@
               "label": "IEEE 1800-2023 (6.8): initial value set before any procedure starts",
               "kit": false,
               "size": 12,
-              "ratio": 7.189292184837179
+              "ratio": 7.18929218483718
             },
             "mark": {
               "label": ":",
@@ -3736,16 +3838,67 @@
             "width": 390,
             "theme": "dark",
             "text": {
+              "label": "Only one order is possible: no two processes are ever ready at the same time, so there is no scheduler choice.",
+              "kit": false,
+              "size": 14,
+              "ratio": 8.729520621977436
+            },
+            "mark": {
+              "label": "P rounded-lg border px-3 py-2 text-sm font-medium border-fig-emerald text-fig-emerald-text bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+              "kit": false,
+              "focal": false,
+              "ratio": 7.004393928000119
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 390,
+            "theme": "dark",
+            "text": {
+              "label": "Start",
+              "kit": false,
+              "size": 11,
+              "ratio": 9.456119380365493
+            },
+            "mark": {
+              "label": "SPAN rounded px-1.5 py-0.5 font-bold uppercase tracking-wider border border-fig-cyan bg-fig-cyan-fill text-fig-cyan-text",
+              "kit": false,
+              "focal": false,
+              "ratio": 7.183327001448256
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 390,
+            "theme": "dark",
+            "text": {
+              "label": "Before any procedure starts (§6.8)",
+              "kit": false,
+              "size": 11,
+              "ratio": 7.776414564049464
+            },
+            "mark": {
+              "label": "SPAN inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 border-fig-generic text-muted-foreground",
+              "kit": false,
+              "focal": false,
+              "ratio": 7.82855752899185
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 390,
+            "theme": "dark",
+            "text": {
               "label": "Horizontal axis: simulation time (ns). Dashed segment ◌ = spawned but not started; bar = alive (amber while blocked); ● = printed; ✓ finished; ✕ killed; ⏸ still waiting. The dashed cursor marks the current step.",
               "kit": false,
               "size": 12,
-              "ratio": 7.228002361555292
+              "ratio": 7.228002361555293
             },
             "mark": {
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.278611398181101
+              "ratio": 4.414951555937921
             }
           },
           {
@@ -3763,7 +3916,7 @@
               "label": "Inner ring first: each version reserves its own table plus every ring inside it (22.14.2 to 22.14.8). \"1800-2017\" and \"1800-2023\" add no ring (22.14.9).",
               "kit": false,
               "size": 12,
-              "ratio": 7.373789473830777
+              "ratio": 7.368167356026931
             },
             "mark": {
               "label": "SPAN fig-solid h-2.5 w-2.5 shrink-0 rounded-sm bg-fig-ramp-1",
@@ -3900,6 +4053,57 @@
             "width": 390,
             "theme": "light",
             "text": {
+              "label": "Only one order is possible: no two processes are ever ready at the same time, so there is no scheduler choice.",
+              "kit": false,
+              "size": 14,
+              "ratio": 5.176526505650049
+            },
+            "mark": {
+              "label": "P rounded-lg border px-3 py-2 text-sm font-medium border-fig-emerald text-fig-emerald-text bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+              "kit": false,
+              "focal": false,
+              "ratio": 3.765665261589874
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 390,
+            "theme": "light",
+            "text": {
+              "label": "Start",
+              "kit": false,
+              "size": 11,
+              "ratio": 5.963361880408995
+            },
+            "mark": {
+              "label": "SPAN rounded px-1.5 py-0.5 font-bold uppercase tracking-wider border border-fig-cyan bg-fig-cyan-fill text-fig-cyan-text",
+              "kit": false,
+              "focal": false,
+              "ratio": 3.670836894222979
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 390,
+            "theme": "light",
+            "text": {
+              "label": "Before any procedure starts (§6.8)",
+              "kit": false,
+              "size": 11,
+              "ratio": 6.445497005282056
+            },
+            "mark": {
+              "label": "SPAN inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 border-fig-generic text-muted-foreground",
+              "kit": false,
+              "focal": false,
+              "ratio": 6.559405809033811
+            }
+          },
+          {
+            "figure": "ProceduralBlocksSimulator",
+            "width": 390,
+            "theme": "light",
+            "text": {
               "label": "Horizontal axis: simulation time (ns). Dashed segment ◌ = spawned but not started; bar = alive (amber while blocked); ● = printed; ✓ finished; ✕ killed; ⏸ still waiting. The dashed cursor marks the current step.",
               "kit": false,
               "size": 12,
@@ -3909,7 +4113,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 6.189663619952789
+              "ratio": 3.2234209836196013
             }
           },
           {
@@ -3927,7 +4131,7 @@
               "label": "Inner ring first: each version reserves its own table plus every ring inside it (22.14.2 to 22.14.8). \"1800-2017\" and \"1800-2023\" add no ring (22.14.9).",
               "kit": false,
               "size": 12,
-              "ratio": 6.205674330679153
+              "ratio": 6.261164185694671
             },
             "mark": {
               "label": "SPAN fig-solid h-2.5 w-2.5 shrink-0 rounded-sm bg-fig-ramp-1",
@@ -3938,7 +4142,8 @@
           }
         ],
         "bad": [],
-        "unmeasured": []
+        "unmeasured": [],
+        "thickStrikes": []
       }
     },
     "G6": {
@@ -3948,21 +4153,15 @@
     },
     "G7": {
       "status": "PASS",
-      "summary": "0 new literal paints in lesson visuals and 11 changed component files",
+      "summary": "0 new literal paints in lesson visuals and 1 changed component files",
       "details": []
     },
     "G8": {
       "status": "PASS",
-      "summary": "411 embeds across 33 pages, 0 outside ±4 px, 0 missing/failed",
+      "summary": "138 embeds across 15 pages, 0 outside ±4 px, 0 missing/failed",
       "details": {
         "routes": [
-          "T1_Foundational/F1B_The_Verification_Mindset/index",
           "T1_Foundational/F1C_Why_SystemVerilog/index",
-          "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/index",
-          "T1_Foundational/F2D_Reusable_Code_and_Parallelism/ipc",
-          "T1_Foundational/F2D_Reusable_Code_and_Parallelism/tasks-functions",
-          "T1_Foundational/F2E_First_Self_Checking_Testbench/index",
-          "T1_Foundational/F3A_Simulation_Semantics/index",
           "T1_Foundational/F3B_Scheduling_Regions/index",
           "T2_Intermediate/I-SV-4A_SVA_Fundamentals/index",
           "T2_Intermediate/I-SV-4B_Advanced_Temporal_Logic/index",
@@ -3976,7 +4175,7 @@
     },
     "G9": {
       "status": "PASS",
-      "summary": "tsc 0, Vitest 0 (25 files), ESLint 0/0 (21 files)",
+      "summary": "tsc 0, Vitest 0 (14 files), ESLint 0/0 (13 files)",
       "details": [
         {
           "status": 0,
@@ -3995,39 +4194,30 @@
             "--no-install",
             "vitest",
             "--run",
+            "--testTimeout",
+            "25000",
             "--maxWorkers",
             "2",
             "--reporter=default",
             "--reporter=json",
             "--outputFile.json",
-            "/var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-prMh8J/vitest.json",
+            "/var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-AHKVpA/vitest.json",
             "tests/app/theme-contrast.test.ts",
             "tests/components/CurriculumOverview.test.tsx",
             "tests/components/DiagramKit.test.tsx",
-            "tests/components/F1Lesson.spec.tsx",
-            "tests/components/ForkJoinVisualizer.test.tsx",
-            "tests/components/InteractiveSlot.test.tsx",
-            "tests/components/KeywordSetExplorer.test.tsx",
-            "tests/components/ProceduralBlocksSimulator.test.tsx",
-            "tests/components/ScenarioSorter.test.tsx",
-            "tests/components/SelfCheckBenchLab.test.tsx",
             "tests/components/SvaSequenceWaveformVisualizer.test.tsx",
-            "tests/components/VisualFrameLabels.test.tsx",
             "tests/components/lazy-mdx-heights.test.ts",
-            "tests/components/lesson-glass-panels.test.tsx",
-            "tests/components/visual-system.test.tsx",
-            "tests/lib/diagram-kit-content.test.ts",
+            "tests/curriculum/t1-practice-coverage.test.ts",
             "tests/lib/diagram-layout.test.ts",
             "tests/lib/knowledge-graph-engine.test.ts",
             "tests/lib/lesson-urls.test.ts",
             "tests/lib/procedural-blocks-data.test.ts",
             "tests/lib/scenario-sorter-decks.test.ts",
-            "tests/lib/selfcheck-bench-model.test.ts",
             "tests/lib/sv-keyword-model.test.ts",
             "tests/lib/sva-model.test.ts",
             "tests/scripts/figure-gates.test.ts"
           ],
-          "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/app/theme-contrast.test.ts (315 tests) 7007ms\n   ✓ light mode figure art direction contrast > on the stage, every figure stroke holds 3:1 and every figure text, primary, secondary, subtle and info text 4.5:1  927ms\n   ✓ light mode figure art direction contrast > a cell in fig-slate drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  577ms\n   ✓ light mode figure art direction contrast > a cell in fig-rose drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  314ms\n   ✓ light mode figure art direction contrast > a cell in fig-amber drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  999ms\n   ✓ light mode figure art direction contrast > a cell in fig-violet drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  440ms\n   ✓ light mode figure art direction contrast > a container in fig-violet, three wells deep on the stage: its tag on its chip and its name hold 4.5:1, its dashed border 3:1  338ms\n   ✓ light mode figure art direction contrast > a solid ramp mark: every step holds 3:1 against its surround, a well included  487ms\n ✓ tests/components/CurriculumOverview.test.tsx (30 tests) 2392ms\n   ✓ route chooser > offers the three routes with their calls to action  344ms\n ✓ tests/components/ProceduralBlocksSimulator.test.tsx (20 tests) 952ms\n ✓ tests/components/SvaSequenceWaveformVisualizer.test.tsx (23 tests) 1214ms\n ✓ tests/components/SelfCheckBenchLab.test.tsx (81 tests) 16487ms\n   ✓ SelfCheckBenchLab step mode > hides out_valid, sum and the checker's log until the edge prediction is locked in, then reveals them  835ms\n   ✓ SelfCheckBenchLab step mode > keeps the exp_q strip behind the second prediction and shows it after  988ms\n   ✓ SelfCheckBenchLab step mode > steps edge by edge with the keyboard and narrates each edge from the model  405ms\n   ✓ SelfCheckBenchLab step mode > the gate holds in the anatomy and code panes: stepping to edge 4 before predicting lights no checker and highlights no compare  396ms\n   ✓ SelfCheckBenchLab step mode > the exp_q gate drops the queue's tokens from the anatomy until the second prediction  328ms\n   ✓ SelfCheckBenchLab step mode > comparing DUTs keeps the edge; a new test starts over  789ms\n   ✓ SelfCheckBenchLab step mode > the strip says its state is the one after this edge  551ms\n   ✓ SelfCheckBenchLab step mode > a popped chip keeps its text at full opacity: only the tag and operands are muted, once  310ms\n   ✓ SelfCheckBenchLab step mode > a new test re-arms the gates; the queue question waits for the edge answer again  311ms\n   ✓ SelfCheckBenchLab step mode > a DUT that moves no result keeps both gates open; the extra stage changes the answers, so it re-arms them  908ms\n   ✓ SelfCheckBenchLab debug mode > case 1: the log and raw counters show a vacuous pass; a wrong suspect is diagnosed, hints fade in, the culprit unlocks the fixes  462ms\n   ✓ SelfCheckBenchLab debug mode > every case opens on tb_top with its suspect controls in view: the DUT's source is behind a disclosure  417ms\n   ✓ SelfCheckBenchLab debug mode > case 1: the model reruns each fix: initialising rst_n high is rejected with its log, restoring reset_dut() is accepted  317ms\n   ✓ SelfCheckBenchLab debug mode > the code carries no label for the culprit: the deleted statements' lines read as ordinary code  307ms\n   ✓ SelfCheckBenchLab debug mode > the regression line tells a hung run from a caught one, and a caught run that never ends from one that does  492ms\n   ✓ SelfCheckBenchLab debug mode > an accepted fix marks the case solved and offers the next unsolved case; focus moves to its heading  469ms\n   ✓ SelfCheckBenchLab debug mode > case 7: no $finish shows a run that never ends; $stop is rejected, $finish accepted; switching cases resets the clinic  392ms\n ✓ tests/components/ForkJoinVisualizer.test.tsx (20 tests) 1181ms\n ✓ tests/components/ScenarioSorter.test.tsx (40 tests) 468ms\n ✓ tests/lib/selfcheck-bench-model.test.ts (120 tests) 370ms\n ✓ tests/components/KeywordSetExplorer.test.tsx (16 tests) 723ms\n ✓ tests/components/DiagramKit.test.tsx (46 tests) 1594ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > check-mdx reports a role error on a part whose label holds braces  826ms\n ✓ tests/components/F1Lesson.spec.tsx (11 tests) 615ms\n ✓ tests/lib/knowledge-graph-engine.test.ts (124 tests) 156ms\n ✓ tests/scripts/figure-gates.test.ts (12 tests) 177ms\n ✓ tests/components/InteractiveSlot.test.tsx (22 tests) 130ms\n ✓ tests/components/visual-system.test.tsx (11 tests) 165ms\n ✓ tests/lib/procedural-blocks-data.test.ts (47 tests) 54ms\n ✓ tests/components/VisualFrameLabels.test.tsx (5 tests) 64ms\n ✓ tests/components/lesson-glass-panels.test.tsx (2 tests) 57ms\n ✓ tests/lib/sv-keyword-model.test.ts (54 tests) 20ms\n ✓ tests/lib/scenario-sorter-decks.test.ts (178 tests) 58ms\n ✓ tests/lib/sva-model.test.ts (83 tests) 26ms\n ✓ tests/lib/diagram-layout.test.ts (49 tests) 25ms\n ✓ tests/lib/lesson-urls.test.ts (14 tests) 21ms\n ✓ tests/components/lazy-mdx-heights.test.ts (13 tests) 10ms\n ✓ tests/lib/diagram-kit-content.test.ts (2 tests) 12ms\n\n Test Files  25 passed (25)\n      Tests  1338 passed (1338)\n   Start at  12:57:44\n   Duration  46.24s (transform 2.00s, setup 1.86s, collect 22.68s, tests 33.98s, environment 10.97s, prepare 1.65s)\n\nJSON report written to /var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-prMh8J/vitest.json"
+          "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/components/DiagramKit.test.tsx (46 tests) 931ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > check-mdx reports a role error on a part whose label holds braces  395ms\n ✓ tests/components/CurriculumOverview.test.tsx (36 tests) 3318ms\n ✓ tests/app/theme-contrast.test.ts (315 tests) 3677ms\n   ✓ light mode figure art direction contrast > on the stage, every figure stroke holds 3:1 and every figure text, primary, secondary, subtle and info text 4.5:1  637ms\n   ✓ light mode figure art direction contrast > a cell in fig-cyan drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  314ms\n ✓ tests/scripts/figure-gates.test.ts (98 tests) 2082ms\n   ✓ figure gate wait for hydration before details are opened (batch 13) > waits until every details element of the article has its React key, and opens none itself  308ms\n   ✓ figure gate G7 shade-only changes > accepts dark: and hover: variant prefixes when matched, and keeps unchanged siblings out of failures  785ms\n ✓ tests/components/SvaSequenceWaveformVisualizer.test.tsx (24 tests) 1475ms\n ✓ tests/lib/knowledge-graph-engine.test.ts (124 tests) 494ms\n ✓ tests/lib/procedural-blocks-data.test.ts (47 tests) 61ms\n ✓ tests/lib/scenario-sorter-decks.test.ts (178 tests) 66ms\n ✓ tests/lib/diagram-layout.test.ts (49 tests) 20ms\n ✓ tests/lib/sv-keyword-model.test.ts (54 tests) 24ms\n ✓ tests/lib/sva-model.test.ts (83 tests) 31ms\n ✓ tests/curriculum/t1-practice-coverage.test.ts (22 tests) 18ms\n ✓ tests/lib/lesson-urls.test.ts (14 tests) 18ms\n ✓ tests/components/lazy-mdx-heights.test.ts (28 tests) 108ms\n\n Test Files  14 passed (14)\n      Tests  1118 passed (1118)\n   Start at  01:47:44\n   Duration  230.20s (transform 2.03s, setup 1.64s, collect 26.91s, tests 12.32s, environment 118.72s, prepare 8.21s)\n\nJSON report written to /var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-AHKVpA/vitest.json"
         },
         {
           "status": 0,
@@ -4038,23 +4228,15 @@
             "--max-warnings",
             "0",
             "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-            "src/components/visual-system/CycleWaveform.tsx",
-            "src/components/visual-system/BlockDiagram.tsx",
-            "src/components/visual-system/diagram-layout.ts",
-            "src/components/visual-system/VisualFrame.tsx",
-            "src/components/visual-system/text-metrics.ts",
-            "src/components/visuals/VerilogVsSystemVerilog.tsx",
-            "src/components/visuals/ScenarioSorter.tsx",
-            "src/components/visuals/KeywordSetExplorer.tsx",
-            "src/components/animations/ProceduralBlocksSimulator.tsx",
-            "src/components/visuals/ForkJoinVisualizer.tsx",
             "scripts/figure-gates.cjs",
             "scripts/figure-gates/audit.cjs",
             "scripts/figure-gates/browser.cjs",
             "scripts/figure-gates/mutation-proofs.cjs",
             "scripts/figure-gates/pixels.cjs",
+            "scripts/figure-gates/recap.cjs",
             "scripts/figure-gates/released.cjs",
             "scripts/figure-gates/repository.cjs",
+            "scripts/figure-gates/slow.cjs",
             "scripts/figure-gates/source.cjs",
             "tests/scripts/figure-gates.test.ts"
           ],
@@ -4100,7 +4282,7 @@
     },
     "G14": {
       "status": "PASS",
-      "summary": "(8 baseline, 0 new) 34 visual views checked, 8 findings — VerilogVsSystemVerilog @268: design declaration (missing a declared focal part or a report reason)",
+      "summary": "(4 baseline, 0 new) 34 visual views checked, 4 findings — VerilogVsSystemVerilog @268: design declaration (missing a declared focal part or a report reason)",
       "details": [
         {
           "gate": "G14",
@@ -4123,24 +4305,6 @@
         {
           "gate": "G14",
           "label": "design declaration",
-          "value": "missing a stage with depth",
-          "figure": "ProceduralBlocksSimulator",
-          "line": 608,
-          "width": 1440,
-          "theme": "dark"
-        },
-        {
-          "gate": "G14",
-          "label": "first drawing pixels",
-          "value": "0.41% changed (floor 5.5%)",
-          "figure": "ProceduralBlocksSimulator",
-          "line": 608,
-          "width": 1440,
-          "theme": "dark"
-        },
-        {
-          "gate": "G14",
-          "label": "design declaration",
           "value": "missing a declared focal part or a report reason",
           "figure": "VerilogVsSystemVerilog",
           "line": 268,
@@ -4153,24 +4317,6 @@
           "value": "missing a declared focal part or a report reason",
           "figure": "uvm_pkg, the UVM library whose API IEEE 1800.2-2020 defines, sits on top of IEEE 1800-2023 SystemVerilog. The SystemVerilog box contains a design half, a verification half and the whole Verilog base, IEEE 1364-2005, merged in 2009.",
           "line": 379,
-          "width": 1440,
-          "theme": "light"
-        },
-        {
-          "gate": "G14",
-          "label": "design declaration",
-          "value": "missing a stage with depth",
-          "figure": "ProceduralBlocksSimulator",
-          "line": 608,
-          "width": 1440,
-          "theme": "light"
-        },
-        {
-          "gate": "G14",
-          "label": "first drawing pixels",
-          "value": "0.12% changed (floor 5.5%)",
-          "figure": "ProceduralBlocksSimulator",
-          "line": 608,
           "width": 1440,
           "theme": "light"
         }
@@ -4188,14 +4334,47 @@
     },
     "G17": {
       "status": "PASS",
-      "summary": "64 visual views checked, 0 findings",
+      "summary": "72 visual views checked, 0 findings",
       "details": []
     }
   },
   "release": {
-    "retained": 8,
+    "retained": 4,
     "newFindings": [],
-    "cleared": []
+    "cleared": [
+      {
+        "gate": "G14",
+        "visual": "ProceduralBlocksSimulator@608",
+        "label": "design declaration",
+        "width": 1440,
+        "theme": "dark",
+        "value": "missing a stage with depth"
+      },
+      {
+        "gate": "G14",
+        "visual": "ProceduralBlocksSimulator@608",
+        "label": "first drawing pixels",
+        "width": 1440,
+        "theme": "dark",
+        "value": "0.41% changed (floor 5.5%)"
+      },
+      {
+        "gate": "G14",
+        "visual": "ProceduralBlocksSimulator@608",
+        "label": "design declaration",
+        "width": 1440,
+        "theme": "light",
+        "value": "missing a stage with depth"
+      },
+      {
+        "gate": "G14",
+        "visual": "ProceduralBlocksSimulator@608",
+        "label": "first drawing pixels",
+        "width": 1440,
+        "theme": "light",
+        "value": "0.12% changed (floor 5.5%)"
+      }
+    ]
   },
   "decisions": [
     {
@@ -4259,55 +4438,6 @@
   ],
   "known": [],
   "kitNotes": [
-    {
-      "file": "src/components/visual-system/BlockDiagram.tsx",
-      "token": "fill-rose-500",
-      "line": 883,
-      "gate": "G7",
-      "value": "fill-rose-500"
-    },
-    {
-      "file": "src/components/visual-system/BlockDiagram.tsx",
-      "token": "stroke-rose-300",
-      "line": 883,
-      "gate": "G7",
-      "value": "stroke-rose-300"
-    },
-    {
-      "file": "src/components/visual-system/BlockDiagram.tsx",
-      "token": "fill-amber-400",
-      "line": 883,
-      "gate": "G7",
-      "value": "fill-amber-400"
-    },
-    {
-      "file": "src/components/visual-system/BlockDiagram.tsx",
-      "token": "stroke-amber-200",
-      "line": 883,
-      "gate": "G7",
-      "value": "stroke-amber-200"
-    },
-    {
-      "file": "src/components/visual-system/BlockDiagram.tsx",
-      "token": "fill-cyan-500",
-      "line": 883,
-      "gate": "G7",
-      "value": "fill-cyan-500"
-    },
-    {
-      "file": "src/components/visual-system/BlockDiagram.tsx",
-      "token": "stroke-cyan-200",
-      "line": 883,
-      "gate": "G7",
-      "value": "stroke-cyan-200"
-    },
-    {
-      "file": "src/components/visual-system/BlockDiagram.tsx",
-      "token": "fill-slate-950",
-      "line": 887,
-      "gate": "G7",
-      "value": "fill-slate-950"
-    },
     {
       "gate": "G5",
       "width": 1440,
@@ -4857,8 +4987,8 @@
       "label": "rect fig-band fill-fig-cyan-fill stroke-fig-cyan/40",
       "kit": true,
       "focal": false,
-      "ratio": 1.6850297315783338,
-      "value": 1.6850297315783338
+      "ratio": 1.6850297315783336,
+      "value": 1.6850297315783336
     },
     {
       "gate": "G5",
@@ -4917,8 +5047,8 @@
       "label": "rect fig-band fill-fig-emerald-fill stroke-fig-emerald/40",
       "kit": true,
       "focal": false,
-      "ratio": 1.5838762787504772,
-      "value": 1.5838762787504772
+      "ratio": 1.5838762787504777,
+      "value": 1.5838762787504777
     },
     {
       "gate": "G5",
@@ -4941,8 +5071,8 @@
       "label": "line stroke-muted-foreground/25",
       "kit": true,
       "focal": false,
-      "ratio": 1.4310544755111287,
-      "value": 1.4310544755111287
+      "ratio": 1.4310544755111285,
+      "value": 1.4310544755111285
     },
     {
       "gate": "G5",
@@ -5337,7 +5467,7 @@
       "label": "0",
       "kit": true,
       "size": 10,
-      "ratio": 7.908484402712135,
+      "ratio": 7.908484402712136,
       "value": 10
     },
     {
@@ -5349,7 +5479,7 @@
       "label": "1",
       "kit": true,
       "size": 10,
-      "ratio": 7.908484402712135,
+      "ratio": 7.908484402712136,
       "value": 10
     },
     {
@@ -5361,7 +5491,7 @@
       "label": "2",
       "kit": true,
       "size": 10,
-      "ratio": 7.908484402712135,
+      "ratio": 7.908484402712136,
       "value": 10
     },
     {
@@ -5373,7 +5503,7 @@
       "label": "3",
       "kit": true,
       "size": 10,
-      "ratio": 7.7204259081032465,
+      "ratio": 7.720425908103247,
       "value": 10
     },
     {
@@ -5385,7 +5515,7 @@
       "label": "4",
       "kit": true,
       "size": 10,
-      "ratio": 7.597877758953045,
+      "ratio": 7.597877758953046,
       "value": 10
     },
     {
@@ -5397,7 +5527,7 @@
       "label": "5",
       "kit": true,
       "size": 10,
-      "ratio": 7.418903280212038,
+      "ratio": 7.418903280212039,
       "value": 10
     },
     {
@@ -5409,7 +5539,7 @@
       "label": "6",
       "kit": true,
       "size": 10,
-      "ratio": 7.597877758953045,
+      "ratio": 7.597877758953046,
       "value": 10
     },
     {
@@ -5421,7 +5551,7 @@
       "label": "7",
       "kit": true,
       "size": 10,
-      "ratio": 7.418903280212038,
+      "ratio": 7.418903280212039,
       "value": 10
     },
     {
@@ -5481,7 +5611,7 @@
       "label": "→3",
       "kit": true,
       "size": 9,
-      "ratio": 7.803703382252574,
+      "ratio": 7.803703382252575,
       "value": 9
     },
     {
@@ -5493,7 +5623,7 @@
       "label": "→6",
       "kit": true,
       "size": 9,
-      "ratio": 7.908484402712135,
+      "ratio": 7.908484402712136,
       "value": 9
     },
     {
@@ -5505,7 +5635,7 @@
       "label": "0",
       "kit": true,
       "size": 10,
-      "ratio": 7.803703382252574,
+      "ratio": 7.803703382252575,
       "value": 10
     },
     {
@@ -5517,7 +5647,7 @@
       "label": "1",
       "kit": true,
       "size": 10,
-      "ratio": 5.947393348411385,
+      "ratio": 5.947393348411386,
       "value": 10
     },
     {
@@ -5529,7 +5659,7 @@
       "label": "2",
       "kit": true,
       "size": 10,
-      "ratio": 7.908484402712135,
+      "ratio": 7.908484402712136,
       "value": 10
     },
     {
@@ -5541,7 +5671,7 @@
       "label": "3",
       "kit": true,
       "size": 10,
-      "ratio": 7.908484402712135,
+      "ratio": 7.908484402712136,
       "value": 10
     },
     {
@@ -5553,7 +5683,7 @@
       "label": "4",
       "kit": true,
       "size": 10,
-      "ratio": 7.908484402712135,
+      "ratio": 7.908484402712136,
       "value": 10
     },
     {
@@ -5565,7 +5695,7 @@
       "label": "5",
       "kit": true,
       "size": 10,
-      "ratio": 7.848956626277074,
+      "ratio": 7.848956626277075,
       "value": 10
     },
     {
@@ -5577,7 +5707,7 @@
       "label": "6",
       "kit": true,
       "size": 10,
-      "ratio": 7.7815976858204055,
+      "ratio": 7.781597685820406,
       "value": 10
     },
     {
@@ -5589,7 +5719,7 @@
       "label": "7",
       "kit": true,
       "size": 10,
-      "ratio": 7.70444868472656,
+      "ratio": 7.704448684726562,
       "value": 10
     },
     {
@@ -5697,8 +5827,8 @@
       "label": "line stroke-muted-foreground/25",
       "kit": true,
       "focal": false,
-      "ratio": 1.6027223094352527,
-      "value": 1.6027223094352527
+      "ratio": 1.6027223094352525,
+      "value": 1.6027223094352525
     },
     {
       "gate": "G5",
@@ -5985,7 +6115,7 @@
       "label": "0",
       "kit": true,
       "size": 10,
-      "ratio": 7.908484402712135,
+      "ratio": 7.908484402712136,
       "value": 10
     },
     {
@@ -5997,7 +6127,7 @@
       "label": "1",
       "kit": true,
       "size": 10,
-      "ratio": 7.908484402712135,
+      "ratio": 7.908484402712136,
       "value": 10
     },
     {
@@ -6009,7 +6139,7 @@
       "label": "2",
       "kit": true,
       "size": 10,
-      "ratio": 7.848956626277074,
+      "ratio": 7.848956626277075,
       "value": 10
     },
     {
@@ -6033,7 +6163,7 @@
       "label": "4",
       "kit": true,
       "size": 10,
-      "ratio": 7.514603713915942,
+      "ratio": 7.514603713915943,
       "value": 10
     },
     {
@@ -6477,8 +6607,8 @@
       "label": "rect fig-band fill-fig-emerald-fill stroke-fig-emerald/40",
       "kit": true,
       "focal": false,
-      "ratio": 1.5838762787504772,
-      "value": 1.5838762787504772
+      "ratio": 1.5838762787504777,
+      "value": 1.5838762787504777
     },
     {
       "gate": "G5",
@@ -6501,8 +6631,8 @@
       "label": "line stroke-muted-foreground/25",
       "kit": true,
       "focal": false,
-      "ratio": 1.4310544755111287,
-      "value": 1.4310544755111287
+      "ratio": 1.4310544755111285,
+      "value": 1.4310544755111285
     },
     {
       "gate": "G5",
@@ -8991,1458 +9121,289 @@
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-emerald-500",
-      "line": 75
+      "line": 76
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-emerald-500",
-      "line": 75
+      "line": 76
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-800",
-      "line": 75
+      "line": 76
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-200",
-      "line": 75
+      "line": 76
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-rose-500",
-      "line": 76
+      "line": 77
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-rose-500",
-      "line": 76
+      "line": 77
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-800",
-      "line": 76
+      "line": 77
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-200",
-      "line": 76
+      "line": 77
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-slate-400",
-      "line": 77
+      "line": 78
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-slate-500",
-      "line": 77
+      "line": 78
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-slate-700",
-      "line": 77
+      "line": 78
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-slate-300",
-      "line": 77
+      "line": 78
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-amber-500",
-      "line": 78
+      "line": 79
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-amber-500",
-      "line": 78
+      "line": 79
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-amber-900",
-      "line": 78
+      "line": 79
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-amber-200",
-      "line": 78
+      "line": 79
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-sky-500",
-      "line": 79
+      "line": 80
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-sky-500",
-      "line": 79
+      "line": 80
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-sky-800",
-      "line": 79
+      "line": 80
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-sky-200",
-      "line": 79
+      "line": 80
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-cyan-500",
-      "line": 346
+      "line": 347
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-cyan-500",
-      "line": 346
+      "line": 347
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-cyan-500",
-      "line": 346
+      "line": 347
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-rose-500",
-      "line": 361
+      "line": 362
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-rose-500",
-      "line": 361
+      "line": 362
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-800",
-      "line": 361
+      "line": 362
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-200",
-      "line": 361
+      "line": 362
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-700",
-      "line": 377
+      "line": 378
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-300",
-      "line": 377
+      "line": 378
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-cyan-500",
-      "line": 418
+      "line": 419
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-cyan-500",
-      "line": 418
+      "line": 419
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-amber-500",
-      "line": 424
+      "line": 425
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-amber-500",
-      "line": 424
+      "line": 425
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-amber-500",
-      "line": 454
+      "line": 455
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-slate-950",
-      "line": 454
+      "line": 455
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "ring-cyan-500",
-      "line": 497
+      "line": 498
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-700",
-      "line": 503
+      "line": 504
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-300",
-      "line": 503
+      "line": 504
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-700",
-      "line": 503
+      "line": 504
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-300",
-      "line": 503
+      "line": 504
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-cyan-500",
-      "line": 534
+      "line": 535
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-cyan-500",
-      "line": 534
+      "line": 535
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-cyan-500",
-      "line": 534
+      "line": 535
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-700",
-      "line": 542
+      "line": 543
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-300",
-      "line": 542
+      "line": 543
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-700",
-      "line": 567
+      "line": 568
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-300",
-      "line": 567
+      "line": 568
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-700",
-      "line": 567
+      "line": 568
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-300",
-      "line": 567
+      "line": 568
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-600",
-      "line": 577
+      "line": 578
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-rose-400",
-      "line": 577
+      "line": 578
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-600",
-      "line": 577
+      "line": 578
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-400",
-      "line": 577
+      "line": 578
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "border-emerald-500",
-      "line": 598
+      "line": 599
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "bg-emerald-500",
-      "line": 598
+      "line": 599
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-800",
-      "line": 598
+      "line": 599
     },
     {
       "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
       "token": "text-emerald-200",
-      "line": 598
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-cyan-400",
-      "line": 656
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "stroke-cyan-400",
-      "line": 656
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-violet-600",
-      "line": 658
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-violet-300",
-      "line": 658
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-emerald-600",
-      "line": 670
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-emerald-400",
-      "line": 670
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-rose-600",
-      "line": 672
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-rose-400",
-      "line": 672
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-sky-600",
-      "line": 673
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-sky-400",
-      "line": 673
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-amber-600",
-      "line": 682
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "fill-amber-300",
-      "line": 682
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "border-amber-500",
-      "line": 703
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "bg-amber-500",
-      "line": 703
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "accent-amber-500",
-      "line": 713
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "border-cyan-500",
-      "line": 804
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "bg-cyan-500",
-      "line": 804
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "bg-cyan-500",
-      "line": 804
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "accent-cyan-500",
-      "line": 878
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "border-amber-500",
-      "line": 892
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "bg-amber-500",
-      "line": 892
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "border-amber-500",
-      "line": 904
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "bg-amber-500",
-      "line": 904
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "accent-amber-500",
-      "line": 913
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "bg-amber-500",
-      "line": 931
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "text-slate-950",
-      "line": 931
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "text-emerald-700",
-      "line": 961
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "text-emerald-300",
-      "line": 961
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "text-rose-700",
-      "line": 961
-    },
-    {
-      "file": "src/components/visualizers/SvaSequenceWaveformVisualizer.tsx",
-      "token": "text-rose-300",
-      "line": 961
-    },
-    {
-      "file": "src/components/visuals/VerilogVsSystemVerilog.tsx",
-      "token": "border-cyan-500",
-      "line": 119
-    },
-    {
-      "file": "src/components/visuals/VerilogVsSystemVerilog.tsx",
-      "token": "bg-cyan-500",
-      "line": 119
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-emerald-300",
-      "line": 162
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-slate-300",
-      "line": 168
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-cyan-500",
-      "line": 283
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "stroke-cyan-600",
-      "line": 283
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "stroke-cyan-400",
-      "line": 283
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-cyan-700",
-      "line": 289
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-cyan-300",
-      "line": 289
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "border-indigo-500",
-      "line": 329
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-indigo-500",
-      "line": 329
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-cyan-500",
-      "line": 382
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "stroke-cyan-600",
-      "line": 382
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "stroke-cyan-400",
-      "line": 382
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-slate-500",
-      "line": 382
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "stroke-slate-400",
-      "line": 382
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-emerald-500",
-      "line": 403
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "stroke-emerald-600",
-      "line": 403
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "stroke-emerald-400",
-      "line": 403
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-rose-500",
-      "line": 403
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "stroke-rose-600",
-      "line": 403
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "stroke-rose-400",
-      "line": 403
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-emerald-700",
-      "line": 408
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-emerald-300",
-      "line": 408
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-rose-700",
-      "line": 408
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "fill-rose-300",
-      "line": 408
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "ring-cyan-500",
-      "line": 422
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "border-cyan-500",
-      "line": 479
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-cyan-500",
-      "line": 479
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "ring-cyan-500",
-      "line": 479
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "border-cyan-500",
-      "line": 483
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-cyan-500",
-      "line": 483
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "ring-cyan-500",
-      "line": 483
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "border-rose-500",
-      "line": 534
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-rose-500",
-      "line": 534
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "decoration-rose-500",
-      "line": 536
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-rose-700",
-      "line": 538
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-rose-300",
-      "line": 538
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-emerald-700",
-      "line": 544
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-emerald-300",
-      "line": 544
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-cyan-500",
-      "line": 615
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "ring-cyan-500",
-      "line": 615
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "border-rose-500",
-      "line": 752
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-rose-500",
-      "line": 752
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-rose-800",
-      "line": 752
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-rose-200",
-      "line": 752
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "border-amber-500",
-      "line": 915
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-amber-500",
-      "line": 915
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "border-amber-500",
-      "line": 980
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-amber-500",
-      "line": 980
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-amber-900",
-      "line": 980
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-amber-100",
-      "line": 980
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-cyan-700",
-      "line": 1017
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-white",
-      "line": 1017
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-cyan-500",
-      "line": 1017
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "border-rose-500",
-      "line": 1036
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "bg-rose-500",
-      "line": 1036
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-rose-800",
-      "line": 1036
-    },
-    {
-      "file": "src/components/visuals/ScenarioSorter.tsx",
-      "token": "text-rose-200",
-      "line": 1036
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "border-violet-500",
-      "line": 96
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-violet-500",
-      "line": 96
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-violet-800",
-      "line": 96
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-violet-200",
-      "line": 96
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "border-emerald-500",
-      "line": 97
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-emerald-500",
-      "line": 97
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-emerald-800",
-      "line": 97
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-emerald-200",
-      "line": 97
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "border-amber-500",
-      "line": 98
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-amber-500",
-      "line": 98
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-amber-900",
-      "line": 98
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-amber-100",
-      "line": 98
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "border-rose-500",
-      "line": 99
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-rose-500",
-      "line": 99
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-rose-800",
-      "line": 99
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-rose-200",
-      "line": 99
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "border-rose-500",
-      "line": 300
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-rose-500",
-      "line": 300
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-rose-800",
-      "line": 300
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-rose-200",
-      "line": 300
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "border-cyan-500",
-      "line": 496
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-cyan-500",
-      "line": 496
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-cyan-500",
-      "line": 516
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-rose-500",
-      "line": 516
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-slate-400",
-      "line": 520
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-rose-500",
-      "line": 528
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-rose-100",
-      "line": 528
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-cyan-500",
-      "line": 528
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-cyan-50",
-      "line": 528
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-amber-900",
-      "line": 574
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "text-amber-100",
-      "line": 574
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "border-cyan-500",
-      "line": 713
-    },
-    {
-      "file": "src/components/visuals/KeywordSetExplorer.tsx",
-      "token": "bg-cyan-500",
-      "line": 713
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "border-amber-500",
-      "line": 300
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-amber-500",
-      "line": 300
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-amber-500",
-      "line": 300
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "border-emerald-500",
-      "line": 337
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-emerald-500",
-      "line": 337
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-emerald-800",
-      "line": 337
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-emerald-200",
-      "line": 337
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "border-rose-500",
-      "line": 338
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-rose-500",
-      "line": 338
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-rose-800",
-      "line": 338
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-rose-200",
-      "line": 338
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-rose-500",
-      "line": 541
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-rose-800",
-      "line": 541
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-rose-200",
-      "line": 541
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-cyan-500",
-      "line": 541
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-cyan-800",
-      "line": 541
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-cyan-200",
-      "line": 541
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-amber-500",
-      "line": 548
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-amber-800",
-      "line": 548
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-amber-200",
-      "line": 548
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "border-amber-500",
-      "line": 552
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-amber-800",
-      "line": 552
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-amber-200",
-      "line": 552
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "border-cyan-300",
-      "line": 594
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-cyan-400",
-      "line": 594
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-cyan-100",
-      "line": 594
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "border-slate-500",
-      "line": 594
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-slate-300",
-      "line": 594
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "ring-cyan-300",
-      "line": 717
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "border-cyan-300",
-      "line": 718
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-cyan-400",
-      "line": 718
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-cyan-50",
-      "line": 718
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "border-slate-500",
-      "line": 718
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "text-slate-300",
-      "line": 718
-    },
-    {
-      "file": "src/components/animations/ProceduralBlocksSimulator.tsx",
-      "token": "bg-white",
-      "line": 718
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-sky-700",
-      "line": 77
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-sky-300",
-      "line": 77
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-cyan-700",
-      "line": 78
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-cyan-300",
-      "line": 78
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-amber-700",
-      "line": 79
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-amber-300",
-      "line": 79
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-700",
-      "line": 80
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-300",
-      "line": 80
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-700",
-      "line": 81
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-300",
-      "line": 81
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-rose-500",
-      "line": 124
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-800",
-      "line": 124
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-200",
-      "line": 124
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-cyan-500",
-      "line": 124
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-cyan-800",
-      "line": 124
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-cyan-200",
-      "line": 124
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-amber-500",
-      "line": 131
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-amber-800",
-      "line": 131
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-amber-200",
-      "line": 131
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-cyan-500",
-      "line": 171
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-cyan-200",
-      "line": 314
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-700",
-      "line": 343
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-300",
-      "line": 343
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-amber-500",
-      "line": 345
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-amber-500",
-      "line": 345
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-indigo-400",
-      "line": 374
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-indigo-500",
-      "line": 374
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-cyan-300",
-      "line": 598
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-cyan-400",
-      "line": 598
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-cyan-100",
-      "line": 598
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-emerald-500",
-      "line": 1116
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-emerald-500",
-      "line": 1116
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-800",
-      "line": 1116
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-200",
-      "line": 1116
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-rose-500",
-      "line": 1117
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-rose-500",
-      "line": 1117
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-800",
-      "line": 1117
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-200",
-      "line": 1117
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-amber-500",
-      "line": 1218
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-amber-500",
-      "line": 1218
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-amber-800",
-      "line": 1219
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-amber-200",
-      "line": 1219
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-amber-500",
-      "line": 1222
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-amber-500",
-      "line": 1222
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "accent-amber-500",
-      "line": 1223
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "ring-cyan-300",
-      "line": 1314
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-emerald-300",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-emerald-400",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-100",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-rose-300",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-rose-400",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-100",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-cyan-400",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-cyan-400",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-cyan-100",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-cyan-400",
-      "line": 1315
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-rose-500",
-      "line": 1325
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-rose-500",
-      "line": 1325
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-700",
-      "line": 1342
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-300",
-      "line": 1342
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-700",
-      "line": 1342
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-300",
-      "line": 1342
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-cyan-500",
-      "line": 1363
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-cyan-500",
-      "line": 1363
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "accent-cyan-500",
-      "line": 1365
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-700",
-      "line": 1385
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-300",
-      "line": 1385
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-700",
-      "line": 1385
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-rose-300",
-      "line": 1385
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-emerald-500",
-      "line": 1407
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-emerald-500",
-      "line": 1407
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-900",
-      "line": 1407
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-emerald-100",
-      "line": 1407
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "border-amber-500",
-      "line": 1408
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "bg-amber-500",
-      "line": 1408
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-amber-900",
-      "line": 1408
-    },
-    {
-      "file": "src/components/visuals/ForkJoinVisualizer.tsx",
-      "token": "text-amber-100",
-      "line": 1408
+      "line": 599
     }
   ],
-  "summary": "PASS (8 baseline, 0 new)"
+  "shadeOnly": [],
+  "summary": "PASS (4 baseline, 0 new)"
 }

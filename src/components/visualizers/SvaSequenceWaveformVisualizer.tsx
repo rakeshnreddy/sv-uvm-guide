@@ -4,6 +4,7 @@ import React, { useEffect, useId, useMemo, useState } from "react";
 
 import { CodeTrace } from "@/components/visual-system/CodeTrace";
 import { CycleWaveform, type CycleHighlight, type CycleMarker, type CycleSignal, type MarkerTone } from "@/components/visual-system/CycleWaveform";
+import { FigureDepthDefs, ObjectBody, ObjectRim, ObjectShadow, shadowFilter } from "@/components/visual-system/figure-depth";
 import { PredictionPrompt } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
@@ -609,13 +610,15 @@ function ChallengeResult({ result }: { result: { met: boolean; message: string }
 /* Reactive. Every sentence comes from evaluateSamplingLab / grading.        */
 /* ------------------------------------------------------------------------ */
 
+/** The reveal card: flat and opaque, so the focal column stays the one raised part. A disabled attempt is neither an error nor a pass: neutral. */
 const verdictClass: Record<SamplingVerdict, string> = {
-  PASS: statusClass.PASS,
-  FAIL: statusClass.FAIL,
-  DISABLED: statusClass.DISABLED,
+  PASS: "border-fig-emerald bg-card bg-[linear-gradient(hsl(var(--fig-emerald-fill)),hsl(var(--fig-emerald-fill)))]",
+  FAIL: "border-fig-rose bg-card bg-[linear-gradient(hsl(var(--fig-rose-fill)),hsl(var(--fig-rose-fill)))]",
+  DISABLED: "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))]",
 };
+const verdictFill: Record<SamplingVerdict, string> = { PASS: "fill-fig-emerald-text", FAIL: "fill-fig-rose-text", DISABLED: "fill-fig-slate-text" };
 const verdictGlyph: Record<SamplingVerdict, string> = { PASS: "✓", FAIL: "✕", DISABLED: "⊘" };
-const verdictTone: Record<SamplingVerdict, MarkerTone> = { PASS: "pass", FAIL: "fail", DISABLED: "info" };
+const verdictTone: Record<SamplingVerdict, MarkerTone> = { PASS: "pass", FAIL: "fail", DISABLED: "vacuous" };
 const LOGIC_OPTIONS: { value: string; label: string }[] = [
   { value: "0", label: "0" },
   { value: "1", label: "1" },
@@ -623,64 +626,71 @@ const LOGIC_OPTIONS: { value: string; label: string }[] = [
 ];
 const toLogic = (v: string): LogicBit => (v === "x" ? "x" : v === "1" ? 1 : 0);
 
-/** Lane geometry matches CycleWaveform (label column 76 px) so markers sit under their edges. */
+/** Lane geometry matches CycleWaveform (label column 76 px, centred on its stage) so each slot sits under its edge. */
 const LANE_LABEL_W = 76;
 const LANE_CYCLE_W = 38;
-const LANE_ROW_H = 22;
+const LANE_ROW_H = 20;
+const LANE_PAD = 4;
+/** The recessed stage the lanes stand on: the same side padding as the waveform's panel, so the columns line up. */
+const LANE_STAGE = "fig-stage !px-2 !py-0 mt-1.5 overflow-x-auto rounded-lg border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
 
 function RegionLane({ edges, revealed, cursor }: { edges: SamplingEdge[]; revealed: Set<number>; cursor: number }) {
+  const id = useId();
   const width = LANE_LABEL_W + edges.length * LANE_CYCLE_W + 8;
   const rows = ["Preponed", "Observed", "Reactive"] as const;
+  const lanesH = rows.length * LANE_ROW_H;
+  const height = lanesH + 2 * LANE_PAD;
   const x = (k: number) => LANE_LABEL_W + k * LANE_CYCLE_W + LANE_CYCLE_W / 2;
+  const baseline = (row: number) => LANE_PAD + row * LANE_ROW_H + 14;
+  // The focal part: the time slot of the edge on screen, its three regions in one raised column.
+  const slot = { x: x(cursor) - LANE_CYCLE_W / 2 + 2, y: LANE_PAD, w: LANE_CYCLE_W - 4, h: lanesH, rx: 5 };
   return (
     <svg
       width={width}
-      height={rows.length * LANE_ROW_H + 4}
-      viewBox={`0 0 ${width} ${rows.length * LANE_ROW_H + 4}`}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
       aria-hidden
-      className="block"
+      className="mx-auto block"
       data-testid="sva-region-lane"
     >
+      <defs>
+        <FigureDepthDefs id={id} hues={["tier"]} width={width} height={height} />
+      </defs>
+      <rect x={0} y={LANE_PAD} width={LANE_LABEL_W - 4} height={lanesH} rx={6} className="fill-foreground/[0.035]" />
+      {rows.map((name, r) =>
+        r === 0 ? null : (
+          <line key={name} x1={4} x2={width - 4} y1={LANE_PAD + r * LANE_ROW_H} y2={LANE_PAD + r * LANE_ROW_H} className="fig-fx stroke-border/70" strokeWidth={1} />
+        ),
+      )}
+      {edges[cursor] ? (
+        <g data-fig-focus="current-slot">
+          <g aria-hidden className="fig-fx fig-fx-blur" filter={shadowFilter(id)}>
+            <ObjectShadow {...slot} rise={7} />
+          </g>
+          <ObjectBody id={id} hue="tier" {...slot} />
+          <ObjectRim id={id} {...slot} />
+          <rect x={slot.x} y={slot.y} width={slot.w} height={slot.h} rx={slot.rx} fill="none" className="stroke-foreground" strokeWidth={2} />
+        </g>
+      ) : null}
       {rows.map((name, r) => (
-        <text key={name} x={6} y={r * LANE_ROW_H + 15} className="fill-muted-foreground text-[10px]">
+        <text key={name} x={6} y={baseline(r)} className="fill-muted-foreground text-[11px]">
           {name}
         </text>
       ))}
       {edges.map((e) => {
         const shown = revealed.has(e.edge);
         const cx = x(e.edge);
+        const hidden = e.edge === cursor ? "fill-foreground" : "fill-muted-foreground";
         const reactive = e.verdict === "PASS" ? `${e.sampledQ}|${e.currentQ}` : e.verdict === "FAIL" ? "err" : "–";
         return (
           <g key={e.edge}>
-            {e.edge === cursor ? (
-              <rect x={cx - LANE_CYCLE_W / 2 + 1} y={1} width={LANE_CYCLE_W - 2} height={rows.length * LANE_ROW_H + 2} rx={4} className="fill-cyan-400/10 stroke-cyan-400" />
-            ) : null}
-            <text x={cx} y={15} textAnchor="middle" className={cn("text-[11px] font-semibold", shown ? "fill-violet-600 dark:fill-violet-300" : "fill-muted-foreground/60")}>
+            <text x={cx} y={baseline(0)} textAnchor="middle" className={cn("text-[11px] font-semibold", shown ? "fill-fig-violet-text" : hidden)}>
               {shown ? `▼${e.sampledQ}` : "?"}
             </text>
-            <text
-              x={cx}
-              y={LANE_ROW_H + 15}
-              textAnchor="middle"
-              className={cn(
-                "text-[12px] font-bold",
-                !shown
-                  ? "fill-muted-foreground/60"
-                  : e.verdict === "PASS"
-                    ? "fill-emerald-600 dark:fill-emerald-400"
-                    : e.verdict === "FAIL"
-                      ? "fill-rose-600 dark:fill-rose-400"
-                      : "fill-sky-600 dark:fill-sky-400",
-              )}
-            >
+            <text x={cx} y={baseline(1)} textAnchor="middle" className={cn("text-[12px] font-bold", shown ? verdictFill[e.verdict] : hidden)}>
               {shown ? verdictGlyph[e.verdict] : "?"}
             </text>
-            <text
-              x={cx}
-              y={2 * LANE_ROW_H + 15}
-              textAnchor="middle"
-              className={cn("font-mono text-[10px]", !shown ? "fill-muted-foreground/60" : e.disagree ? "fill-amber-600 font-bold dark:fill-amber-300" : "fill-foreground")}
-            >
+            <text x={cx} y={baseline(2)} textAnchor="middle" className={cn("font-mono text-[11px]", !shown ? hidden : e.disagree ? "fill-fig-amber-text font-bold" : "fill-foreground")}>
               {shown ? reactive : "?"}
             </text>
           </g>
@@ -700,7 +710,7 @@ function LogicRadios({ legend, name, value, onChange }: { legend: string; name: 
             key={o.value}
             className={cn(
               "flex min-h-10 min-w-10 cursor-pointer items-center justify-center gap-1 rounded-lg border border-border/70 px-2 font-mono text-sm",
-              value !== undefined && String(value) === o.value && "border-amber-500/70 bg-amber-500/10",
+              value !== undefined && String(value) === o.value && "border-primary bg-primary/10",
             )}
           >
             <input
@@ -710,7 +720,7 @@ function LogicRadios({ legend, name, value, onChange }: { legend: string; name: 
               aria-label={`${legend} ${o.label}`}
               checked={value !== undefined && String(value) === o.value}
               onChange={() => onChange(toLogic(o.value))}
-              className="size-5 shrink-0 accent-amber-500"
+              className="size-5 shrink-0 accent-primary"
             />
             {o.label}
           </label>
@@ -779,6 +789,7 @@ function SvaSamplingLab() {
 
   return (
     <VisualFrame
+      className="fig-panel"
       label="Sampling and regions lab"
       eyebrow="Experiment"
       title="Sample in Preponed, evaluate in Observed, act in Reactive"
@@ -790,7 +801,7 @@ function SvaSamplingLab() {
       fidelity="model"
       assumptions={SAMPLING_ASSUMPTIONS}
     >
-      <div data-testid="sva-sampling-lab" className="space-y-4">
+      <div data-testid="sva-sampling-lab" className="space-y-3.5">
         <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
           <CodeTrace label="Flop and assertion (generated)" lines={result.code.map((text, i) => ({ text, key: `s${i}` }))} className="min-w-0" />
           <div className="min-w-0 space-y-3 text-sm">
@@ -801,7 +812,10 @@ function SvaSamplingLab() {
                 setDisableOnRst((v) => !v);
                 resetRun();
               }}
-              className="inline-flex min-h-10 items-center rounded-lg border border-cyan-500/60 bg-cyan-500/15 px-3 font-semibold text-foreground hover:bg-cyan-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(
+                "inline-flex min-h-10 items-center rounded-lg border px-3 font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                disableOnRst ? "border-primary bg-primary/10 hover:bg-primary/20" : "border-border hover:bg-muted",
+              )}
             >
               {disableOnRst ? "Remove disable iff (rst)" : "Add disable iff (rst)"}
             </button>
@@ -847,10 +861,10 @@ function SvaSamplingLab() {
             onSelectEdge={goTo}
             caption={`x-axis: posedge clk edges 0–${n - 1}. A level drawn changing just after edge k−1 is the value sampled at edge k (Preponed, §16.5.1). Toggle d or rst; q follows the flop, one edge later.`}
           />
-          <div className="overflow-x-auto px-2">
+          <div className={LANE_STAGE}>
             <RegionLane edges={result.edges} revealed={revealed} cursor={cursor} />
           </div>
-          <p className="px-2 text-xs text-muted-foreground">
+          <p className="mt-1 px-2 text-xs text-muted-foreground">
             Lanes: <span aria-hidden>▼</span> the sample of q (Preponed) · <span aria-hidden>✓ ✕ ⊘</span> the verdict (Observed) · the pass message as <code>$sampled(q)|q</code>, or <code>err</code> for <code>$error</code> (Reactive). Amber: the two printed values differ.
           </p>
         </div>
@@ -875,7 +889,7 @@ function SvaSamplingLab() {
               aria-label="Edge"
               aria-valuetext={`edge ${cursor} of ${n - 1}`}
               onChange={(e) => goTo(Number(e.target.value))}
-              className="min-w-0 flex-1 accent-cyan-500"
+              className="min-w-0 flex-1 accent-primary"
             />
           </label>
           <button
@@ -889,7 +903,7 @@ function SvaSamplingLab() {
         </div>
 
         {!isRevealed ? (
-          <div className="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/[0.06] p-3">
+          <div className="space-y-3 rounded-xl border border-[hsl(var(--fig-amber)/0.4)] bg-[hsl(var(--fig-amber-body)/0.08)] dark:bg-[hsl(var(--fig-amber)/0.06)] p-3">
             <fieldset className="space-y-2">
               <legend className="text-sm font-semibold text-foreground">
                 <span className="mr-2 rounded bg-warning-subtle px-1.5 py-0.5 text-label text-warning">Predict</span>
@@ -901,7 +915,7 @@ function SvaSamplingLab() {
                     key={v}
                     className={cn(
                       "flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border/70 px-3 text-sm",
-                      draft.verdict === v && "border-amber-500/70 bg-amber-500/10",
+                      draft.verdict === v && "border-primary bg-primary/10",
                     )}
                   >
                     <input
@@ -910,7 +924,7 @@ function SvaSamplingLab() {
                       value={v}
                       checked={draft.verdict === v}
                       onChange={() => setDraft((p) => ({ ...p, verdict: v }))}
-                      className="size-5 shrink-0 accent-amber-500"
+                      className="size-5 shrink-0 accent-primary"
                     />
                     {v === "PASS" ? "pass" : v === "FAIL" ? "fail" : "disabled"}
                   </label>
@@ -928,7 +942,7 @@ function SvaSamplingLab() {
                 type="button"
                 disabled={!canLock}
                 onClick={() => reveal(true)}
-                className="inline-flex h-10 items-center rounded-lg bg-amber-500 px-4 text-sm font-semibold text-slate-950 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Lock in edge {cursor}
               </button>
@@ -952,13 +966,13 @@ function SvaSamplingLab() {
 
         <div aria-live="polite" className="space-y-2">
           {isRevealed ? (
-            <div data-testid="sva-sampling-reveal" className={cn("rounded-xl border p-3 text-sm", verdictClass[edge.verdict])}>
+            <div data-testid="sva-sampling-reveal" className={cn("rounded-xl border p-3 text-sm text-foreground", verdictClass[edge.verdict])}>
               <p className="font-semibold">
                 <span aria-hidden>{verdictGlyph[edge.verdict]} </span>
                 Edge {cursor}: {edge.verdict}
               </p>
               {grade ? (
-                <p className={cn("mt-1", grade.correct ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+                <p className="mt-1">
                   <strong>{grade.correct ? "Your prediction ✓ " : "Your prediction ✕ "}</strong>
                   <Rich text={grade.message} />
                 </p>

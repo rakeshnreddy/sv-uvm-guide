@@ -152,14 +152,17 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-/** `focal` false keeps the statement's look but hands the one focal declaration to a part drawn after the reveal. */
+/** The statement on the code screen. The screen is dark in both themes, so the neutral outline reads the screen's own greys, not the page's. */
+const statementLine = "-mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px]";
+
+/** `focal` false rests the statement's outline and hands the one focal declaration to a part drawn after the reveal. */
 function CodeBlock({ lines, label, staged = false, focal = true }: { lines: string[]; label: string; staged?: boolean; focal?: boolean }) {
   const code = (
-    <pre aria-label={label} className={cn("whitespace-pre-wrap break-words rounded-lg p-3 text-[12px] leading-5", mono, staged ? "bg-card text-foreground" : "bg-code-surface text-code-foreground")} data-testid="lab-code">
+    <pre aria-label={label} className={cn("whitespace-pre-wrap break-words rounded-lg bg-code-surface p-3 text-[12px] leading-5 text-code-foreground shadow-[inset_0_2px_4px_-2px_hsl(var(--fig-obj-shadow))]", mono)} data-testid="lab-code">
       <code>{staged ? (
         <>
           {lines.slice(0, -1).join("\n")}{"\n"}
-          <span data-fig-focus={focal ? "statement" : "false"} className={cn("-mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px]", indigoBody, raisedRim)}>
+          <span data-fig-focus={focal ? "statement" : "false"} className={cn(statementLine, focal ? "[--muted-foreground:var(--code-foreground)]" : "[--muted-foreground:var(--code-muted)]")}>
             {lines.at(-1)}
           </span>
         </>

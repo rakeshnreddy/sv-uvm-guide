@@ -39,6 +39,15 @@ describe("StreamPackLab · stream", () => {
     streamRun("big-endian").compare.forEach((row) => expect(code).not.toContain(row.result));
   });
 
+  it.each(["stream", "cast"] as const)("%s: shows the code on the dark code screen, with no page or figure tint on the statement", (mode) => {
+    render(<StreamPackLab mode={mode} />);
+    const code = screen.getByTestId("lab-code");
+    expect(code).toHaveClass("bg-code-surface", "text-code-foreground");
+    expect(code).not.toHaveClass("bg-card");
+    const statement = code.querySelector("[data-fig-focus]") as HTMLElement;
+    expect(statement.className).not.toMatch(/fig-indigo|bg-fig|gradient/);
+  });
+
   it("confirms a correct prediction with the model's reasons, then steps pack, slice, reverse and fit", () => {
     const run = streamRun("big-endian");
     render(<StreamPackLab mode="stream" preset="big-endian" />);

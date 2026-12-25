@@ -24,8 +24,9 @@ export interface RegionMark {
 // Figure look (DESIGN.md section 14). The slot is a rail of nine segments, one per region, left to right. A mark
 // stands on its region's segment: the DUT read (▼) in violet (design), the testbench write (◆) in amber (testbench),
 // each with its label above the rail; the segment under a mark is lit in the same hue. Where a read and a write share a
-// region the state wins (rose, error): the segment glows and a rose box holds both marks. That region is the strip's
-// one point. Region names sit under the rail in two staggered rows, so a five-letter name never meets its neighbour
+// region the state wins (rose, error): the segment glows and a rose box holds both marks, which take the foreground
+// colour there (their glyphs and labels tell them apart); the region's name, the cause of the race, takes the error text
+// hue. That region is the strip's one point. Region names sit under the rail in two staggered rows, so a five-letter name never meets its neighbour
 // in a column 25 px wide. Preponed and Postponed keep their dashed outline. Every paint is a pseudo-element, a
 // transform or a token colour: no word moves out of its list item and the strip keeps its height (64 px, 90 px with
 // two marks in one region).
@@ -42,7 +43,7 @@ const segmentLook = {
 /** The box that holds a read and a write in one region: the rose soft fill with a rose outline, above the rail. */
 const COLLIDE_BOX =
   "after:absolute after:-inset-x-2.5 after:top-0 after:bottom-[32px] after:-z-10 after:rounded-md after:border after:border-fig-rose after:bg-fig-rose-fill after:shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))]";
-const markInk = { read: "text-fig-violet-text", write: "text-fig-amber-text" } as const;
+const markInk = { read: "text-fig-violet-text", write: "text-fig-amber-text", collide: "text-foreground" } as const;
 
 /**
  * Horizontal ladder in miniature: where a read (▼) and a write (◆) land
@@ -74,7 +75,7 @@ export function RegionStrip({ marks, className }: { marks: RegionMark[]; classNa
                 className={cn(
                   "order-last mt-[10px] whitespace-nowrap text-label leading-3",
                   index % 2 === 0 && "translate-y-3",
-                  here.length ? "font-semibold text-foreground" : "text-muted-foreground",
+                  collide ? "font-semibold text-fig-rose-text" : here.length ? "font-semibold text-foreground" : "text-muted-foreground",
                 )}
                 aria-hidden
               >
@@ -86,7 +87,7 @@ export function RegionStrip({ marks, className }: { marks: RegionMark[]; classNa
                   aria-hidden
                   className={cn(
                     "mt-0.5 whitespace-nowrap text-xs font-semibold leading-3 [font-variant-ligatures:none]",
-                    markInk[m.kind],
+                    markInk[collide ? "collide" : m.kind],
                   )}
                 >
                   {m.kind === "read" ? "▼" : "◆"}

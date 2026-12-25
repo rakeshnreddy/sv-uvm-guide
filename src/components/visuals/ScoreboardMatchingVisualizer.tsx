@@ -8,6 +8,7 @@ import { HintLadder } from "@/components/visual-system/HintLadder";
 import { PlaybackControls } from "@/components/visual-system/PlaybackControls";
 import { PredictionPrompt, type PredictionOption } from "@/components/visual-system/PredictionPrompt";
 import { SegmentedControl } from "@/components/visual-system/SegmentedControl";
+import { FigureDepthDefs, ObjectBody, ObjectRim, ObjectShadow, type DepthHue } from "@/components/visual-system/figure-depth";
 import { VisualFrame } from "@/components/visual-system/VisualFrame";
 import { usePlayback } from "@/components/visual-system/usePlayback";
 import {
@@ -61,23 +62,15 @@ export const SCOREBOARD_MODEL_ASSUMPTIONS = [
   "Not modelled: latency checks, reset flush, monitors that reuse one handle (always publish a clone).",
 ];
 
-const truthTone: Record<SbTruth, string> = {
-  "clean-pass": "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200",
-  "hollow-pass": "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-100",
-  "false-alarm": "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-100",
-  "caught-run": "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200",
-  "caught-check": "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200",
-  escaped: "border-rose-500/60 bg-rose-500/10 text-rose-800 dark:text-rose-200",
-};
-
+/** A clean match is emerald and a mismatch rose; a held response and an overwritten slot are neither, so they rest neutral. */
 const actionGlyph: Partial<Record<SbStep["action"], { glyph: string; text: string; className: string }>> = {
-  match: { glyph: "✓", text: "match", className: "fill-emerald-600 dark:fill-emerald-400" },
-  "held-match": { glyph: "✓", text: "match (held)", className: "fill-emerald-600 dark:fill-emerald-400" },
-  mismatch: { glyph: "✕", text: "mismatch", className: "fill-rose-600 dark:fill-rose-400" },
-  "held-mismatch": { glyph: "✕", text: "mismatch (held)", className: "fill-rose-600 dark:fill-rose-400" },
-  unexpected: { glyph: "✕", text: "unexpected", className: "fill-rose-600 dark:fill-rose-400" },
-  held: { glyph: "⏸", text: "held", className: "fill-amber-600 dark:fill-amber-300" },
-  overwrite: { glyph: "!", text: "overwrote an outstanding item", className: "fill-amber-600 dark:fill-amber-300" },
+  match: { glyph: "✓", text: "match", className: "fill-fig-emerald-text" },
+  "held-match": { glyph: "✓", text: "match (held)", className: "fill-fig-emerald-text" },
+  mismatch: { glyph: "✕", text: "mismatch", className: "fill-fig-rose-text" },
+  "held-mismatch": { glyph: "✕", text: "mismatch (held)", className: "fill-fig-rose-text" },
+  unexpected: { glyph: "✕", text: "unexpected", className: "fill-fig-rose-text" },
+  held: { glyph: "⏸", text: "held", className: "fill-foreground" },
+  overwrite: { glyph: "!", text: "overwrote an outstanding item", className: "fill-foreground" },
 };
 
 /* ------------------------------------------------------------------------- */
@@ -86,130 +79,178 @@ const actionGlyph: Partial<Record<SbStep["action"], { glyph: string; text: strin
 
 const LANE_LABEL_W = 78;
 const COL_W = 46;
-const ROW_H = 40;
+const ROW_H = 42;
+/** The band over the lanes: it holds the label of the line where run_phase ends. */
+const HEAD_H = 24;
+const CHIP_W = COL_W - 6;
+const CHIP_H = 32;
+/** Room the label of the run_phase line needs, at 11 px. */
+const END_LABEL_W = 212;
+/** Every text of the timeline is 11 px: it keeps its natural size and scrolls sideways on a phone. */
+const laneText = "text-[11px]";
 
-function Chip({ x, y, item, kind, active, faded }: { x: number; y: number; item: SbItem; kind: "exp" | "act"; active: boolean; faded: boolean }) {
-  const w = COL_W - 6;
+/**
+ * One item on its lane. Expected: teal, dashed. Actual: sky, solid. The item of the current step takes its hue at full
+ * strength and a heavier outline; the others rest. An item written after run_phase ended never reached the scoreboard,
+ * so it has no body: a hollow neutral frame that keeps its lane's dash and corners.
+ */
+function Chip({ defs, x, y, item, kind, active, unseen }: { defs: string; x: number; y: number; item: SbItem; kind: "exp" | "act"; active: boolean; unseen: boolean }) {
+  const box = { x: x - CHIP_W / 2, y, w: CHIP_W, h: CHIP_H, rx: kind === "exp" ? 4 : 8 };
   return (
-    <g opacity={faded ? 0.4 : 1}>
+    <g>
+      {unseen ? null : kind === "exp" ? (
+        <ObjectBody id={defs} hue="teal" level={active ? "full" : "rest"} {...box} />
+      ) : (
+        <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={box.rx} className="fig-fx fill-card" />
+      )}
       <rect
-        x={x - w / 2}
-        y={y}
-        width={w}
-        height={30}
-        rx={kind === "exp" ? 4 : 8}
-        className={cn(kind === "exp" ? "fill-teal-500/10 stroke-teal-600 dark:stroke-teal-400" : "fill-sky-500/15 stroke-sky-600 dark:stroke-sky-400", active && "stroke-amber-500")}
+        x={box.x}
+        y={box.y}
+        width={box.w}
+        height={box.h}
+        rx={box.rx}
+        className={cn(unseen ? "fill-none stroke-fig-generic" : kind === "exp" ? "fill-none stroke-fig-teal" : "fill-fig-info-fill stroke-info")}
         strokeWidth={active ? 2.4 : 1.2}
         strokeDasharray={kind === "exp" ? "4 2" : undefined}
       />
-      <text x={x} y={y + 12} textAnchor="middle" className="fill-foreground font-mono text-[10.5px] font-bold [font-variant-ligatures:none]">
+      {unseen ? null : <ObjectRim id={defs} {...box} />}
+      <text x={x} y={y + 14} textAnchor="middle" className={cn("font-mono font-bold [font-variant-ligatures:none]", laneText, unseen ? "fill-muted-foreground" : "fill-foreground")}>
         #{item.seq}
       </text>
-      <text x={x} y={y + 25} textAnchor="middle" className="fill-muted-foreground font-mono text-[9px] [font-variant-ligatures:none]">
+      <text x={x} y={y + 26} textAnchor="middle" className={cn("font-mono [font-variant-ligatures:none]", laneText, unseen ? "fill-muted-foreground" : "fill-foreground/80")}>
         {item.id}·{item.data.toString(16).toUpperCase()}
       </text>
     </g>
   );
 }
 
+/**
+ * Who holds run_phase open. The test and the scoreboard are testbench parts (amber); a drain time is held by nobody, so
+ * it is neutral and dashed; a watchdog that had to end the wait is an error (rose). The name stands above its bar.
+ */
+function ObjectionBar({ defs, x, y, w, hue, label }: { defs: string; x: number; y: number; w: number; hue: Extract<DepthHue, "amber" | "rose" | "tier">; label: string }) {
+  // A bar one cycle long is shorter than its name: the name then ends where the bar ends, clear of the run_phase line.
+  const short = w < 60 && label !== "test";
+  return (
+    <>
+      <ObjectBody id={defs} hue={hue} level="rest" x={x} y={y} w={w} h={12} rx={3} />
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={12}
+        rx={3}
+        className={cn("fill-none", hue === "amber" ? "stroke-fig-amber" : hue === "rose" ? "stroke-fig-rose" : "stroke-fig-generic")}
+        strokeDasharray={hue === "tier" ? "3 2" : undefined}
+      />
+      <text x={short ? x + w - 2 : x + 1} y={y - 5} textAnchor={short ? "end" : undefined} className={cn("fill-foreground", laneText)}>
+        {label}
+      </text>
+    </>
+  );
+}
+
 function ScoreboardLanes({ result, current }: { result: SbResult; current?: SbStep }) {
+  const defs = `sb-lanes-${useId().replace(/:/g, "")}`;
   const maxT = Math.max(result.endTime, ...result.actuals.map((a) => a.t), ...result.expected.map((e) => e.t)) + 1;
   const cols = maxT + 1;
   const width = LANE_LABEL_W + cols * COL_W + 8;
-  const height = 22 + ROW_H * 4 + 20;
+  const height = HEAD_H + ROW_H * 4 + 22;
   const cx = (t: number) => LANE_LABEL_W + t * COL_W + COL_W / 2;
-  const rowY = (r: number) => 22 + r * ROW_H;
+  const rowY = (r: number) => HEAD_H + r * ROW_H;
   const endX = cx(result.endTime) + COL_W / 2;
+  const endLabelLeft = width - endX < END_LABEL_W;
   const runSteps = result.steps.filter((s) => s.phase === "run");
   const verdicts = runSteps.filter((s) => actionGlyph[s.action]);
+  // The bar that ends with run_phase stops 4 px short of the line, so the two marks never touch.
   const objectionEnd = result.config.endOfTest === "none" ? SB_T_DROP : result.endTime;
   const describe = `Expected items at ${result.expected.map((e) => `#${e.item.seq} ${ns(e.t)}`).join(", ")}. Actual items at ${result.actuals
     .map((a) => `#${a.item.seq} ${ns(a.t)}`)
     .join(", ")}. run_phase ends at ${ns(result.endTime)}.`;
+  const isCurrent = (kind: "exp" | "act", t: number, seq?: number) => current?.kind === kind && current.t === t && (seq === undefined || current.item?.seq === seq);
 
   return (
-    <figure className="rounded-xl border border-border bg-card p-2">
-      <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="block min-w-[300px]" role="img" aria-label={`Transaction timeline. ${describe}`}>
-          {/* not-observed region */}
-          <rect x={endX} y={14} width={Math.max(0, width - endX - 4)} height={ROW_H * 4 + 10} className="fill-slate-500/10" />
-          <line x1={endX} x2={endX} y1={10} y2={rowY(4)} className="stroke-rose-500" strokeWidth={1.8} strokeDasharray="5 3" />
-          <text x={endX + 4} y={11} className="fill-rose-700 text-[9.5px] font-semibold dark:fill-rose-300">
-            run_phase ends · later writes unseen
-          </text>
-          {current ? <rect x={cx(current.t) - COL_W / 2} y={14} width={COL_W} height={ROW_H * 4 + 10} className="fill-cyan-400/10" /> : null}
-          {["EXP predictor", "ACT monitor", "SCB verdict", "objection"].map((label, r) => (
-            <g key={label}>
-              <line x1={LANE_LABEL_W} x2={width - 4} y1={rowY(r) + ROW_H - 2} y2={rowY(r) + ROW_H - 2} className="stroke-border" strokeWidth={0.6} />
-              <text x={4} y={rowY(r) + 16} className="fill-foreground text-[10.5px] font-semibold">
-                {label.split(" ")[0]}
-              </text>
-              <text x={4} y={rowY(r) + 29} className="fill-muted-foreground text-[9px]">
-                {label.split(" ")[1]}
-              </text>
-            </g>
-          ))}
-          {result.expected.map((e) => (
-            <Chip
-              key={`e${e.item.seq}`}
-              x={cx(e.t)}
-              y={rowY(0) + 4}
-              item={e.item}
-              kind="exp"
-              active={current?.kind === "exp" && current.item?.seq === e.item.seq && current.t === e.t}
-              faded={e.t > result.endTime}
-            />
-          ))}
-          {result.actuals.map((a, i) => (
-            <Chip
-              key={`a${i}`}
-              x={cx(a.t)}
-              y={rowY(1) + 4}
-              item={a.item}
-              kind="act"
-              active={current?.kind === "act" && current.t === a.t}
-              faded={a.t > result.endTime}
-            />
-          ))}
-          {verdicts.map((s, i) => {
-            const g = actionGlyph[s.action]!;
-            const stacked = verdicts.slice(0, i).filter((v) => v.t === s.t).length;
-            return (
-              <text key={`v${i}`} x={cx(s.t) + stacked * 12} y={rowY(2) + 24} textAnchor="middle" className={cn("text-[15px] font-bold", g.className)}>
-                <title>{`${ns(s.t)}: ${g.text}`}</title>
-                {g.glyph}
-              </text>
-            );
-          })}
-          {/* objection: test objection to the drop, then the drain */}
-          <rect x={cx(0) - COL_W / 2} y={rowY(3) + 10} width={cx(SB_T_DROP) - cx(0) + COL_W / 2} height={12} rx={3} className="fill-violet-500/30 stroke-violet-500" />
-          <text x={cx(0) - COL_W / 2 + 4} y={rowY(3) + 19} className="fill-foreground text-[8.5px]">
-            test
-          </text>
-          {objectionEnd > SB_T_DROP ? (
-            <>
-              <rect
-                x={cx(SB_T_DROP) + COL_W / 2}
-                y={rowY(3) + 10}
-                width={cx(objectionEnd) - cx(SB_T_DROP)}
-                height={12}
-                rx={3}
-                className={result.config.endOfTest === "drain-time" ? "fill-slate-400/30 stroke-slate-500" : "fill-amber-400/30 stroke-amber-500"}
-                strokeDasharray={result.config.endOfTest === "drain-time" ? "3 2" : undefined}
-              />
-              <text x={cx(SB_T_DROP) + COL_W / 2 + 4} y={rowY(3) + 19} className="fill-foreground text-[8.5px]">
-                {result.config.endOfTest === "drain-time" ? "drain time" : result.timedOut ? "scoreboard (watchdog)" : "scoreboard"}
-              </text>
-            </>
-          ) : null}
-          {Array.from({ length: cols }, (_, t) => (
-            <text key={`ax${t}`} x={cx(t)} y={height - 6} textAnchor="middle" className="fill-muted-foreground font-mono text-[9.5px]">
-              {t * 10}
+    <figure>
+      <div className={cn("rounded-xl", sbStageOnCard)} data-fig-art="">
+        <div className="overflow-x-auto">
+          <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="block min-w-[300px]" role="img" aria-label={`Transaction timeline. ${describe}`}>
+            <defs>
+              <FigureDepthDefs id={defs} hues={["teal", "amber", "rose", "tier"]} width={width} height={height} />
+            </defs>
+            {/* not-observed region */}
+            <rect x={endX} y={HEAD_H - 6} width={Math.max(0, width - endX - 4)} height={ROW_H * 4 + 8} className="fill-foreground/[0.05]" />
+            {current ? <rect x={cx(current.t) - COL_W / 2} y={HEAD_H - 6} width={COL_W} height={ROW_H * 4 + 8} className="fill-fig-cyan-fill" /> : null}
+            <line x1={endX} x2={endX} y1={4} y2={rowY(4) + 2} className={result.timedOut ? "stroke-fig-rose" : "stroke-fig-generic"} strokeWidth={1.8} strokeDasharray="5 3" />
+            <text
+              x={endLabelLeft ? endX - 6 : endX + 6}
+              y={12}
+              textAnchor={endLabelLeft ? "end" : undefined}
+              className={cn("font-semibold", laneText, result.timedOut ? "fill-fig-rose-text" : "fill-foreground")}
+            >
+              run_phase ends · later writes unseen
             </text>
-          ))}
-        </svg>
+            {["EXP predictor", "ACT monitor", "SCB verdict", "objection"].map((label, r) => (
+              <g key={label}>
+                <line x1={LANE_LABEL_W} x2={width - 4} y1={rowY(r) + ROW_H - 1} y2={rowY(r) + ROW_H - 1} className="fig-fx stroke-border" strokeWidth={0.6} />
+                <text x={4} y={rowY(r) + 17} className={cn("fill-foreground font-semibold", laneText)}>
+                  {label.split(" ")[0]}
+                </text>
+                <text x={4} y={rowY(r) + 30} className={cn("fill-muted-foreground", laneText)}>
+                  {label.split(" ")[1]}
+                </text>
+              </g>
+            ))}
+            {/* One blurred pass for every shadow: 3 px under a part at rest, 7 px under the current item. */}
+            <g className="fig-fx fig-fx-blur" filter={`url(#${defs}-shadow)`}>
+              {result.expected.map((e) =>
+                e.t > result.endTime ? null : (
+                  <ObjectShadow key={`se${e.item.seq}`} x={cx(e.t) - CHIP_W / 2} y={rowY(0) + 4} w={CHIP_W} h={CHIP_H} rx={4} rise={isCurrent("exp", e.t, e.item.seq) ? 7 : 3} />
+                ),
+              )}
+              {result.actuals.map((a, i) =>
+                a.t > result.endTime ? null : (
+                  <ObjectShadow key={`sa${i}`} x={cx(a.t) - CHIP_W / 2} y={rowY(1) + 4} w={CHIP_W} h={CHIP_H} rx={8} rise={isCurrent("act", a.t) ? 7 : 3} />
+                ),
+              )}
+            </g>
+            {result.expected.map((e) => (
+              <Chip key={`e${e.item.seq}`} defs={defs} x={cx(e.t)} y={rowY(0) + 4} item={e.item} kind="exp" active={isCurrent("exp", e.t, e.item.seq)} unseen={e.t > result.endTime} />
+            ))}
+            {result.actuals.map((a, i) => (
+              <Chip key={`a${i}`} defs={defs} x={cx(a.t)} y={rowY(1) + 4} item={a.item} kind="act" active={isCurrent("act", a.t)} unseen={a.t > result.endTime} />
+            ))}
+            {verdicts.map((s, i) => {
+              const g = actionGlyph[s.action]!;
+              const stacked = verdicts.slice(0, i).filter((v) => v.t === s.t).length;
+              const together = verdicts.filter((v) => v.t === s.t).length;
+              return (
+                <text key={`v${i}`} x={cx(s.t) + (stacked - (together - 1) / 2) * 18} y={rowY(2) + 26} textAnchor="middle" className={cn("text-[15px] font-bold", g.className)}>
+                  <title>{`${ns(s.t)}: ${g.text}`}</title>
+                  {g.glyph}
+                </text>
+              );
+            })}
+            {/* objection: test objection to the drop, then the drain */}
+            <ObjectionBar defs={defs} x={cx(0) - COL_W / 2} y={rowY(3) + 21} w={cx(SB_T_DROP) - cx(0) + COL_W / 2} hue="amber" label="test" />
+            {objectionEnd > SB_T_DROP ? (
+              <ObjectionBar
+                defs={defs}
+                x={cx(SB_T_DROP) + COL_W / 2}
+                y={rowY(3) + 21}
+                w={cx(objectionEnd) - cx(SB_T_DROP) - 4}
+                hue={result.config.endOfTest === "drain-time" ? "tier" : result.timedOut ? "rose" : "amber"}
+                label={result.config.endOfTest === "drain-time" ? "drain time" : result.timedOut ? "scoreboard (watchdog)" : "scoreboard"}
+              />
+            ) : null}
+            {Array.from({ length: cols }, (_, t) => (
+              <text key={`ax${t}`} x={cx(t)} y={height - 6} textAnchor="middle" className={cn("fill-muted-foreground font-mono", laneText)}>
+                {t * 10}
+              </text>
+            ))}
+          </svg>
+        </div>
       </div>
-      <figcaption className="mt-1 text-xs text-muted-foreground">
+      <figcaption className="mt-2 text-xs text-muted-foreground">
         x-axis: simulation time in ns (one column per 10 ns cycle). EXP chips are dashed, ACT chips solid; each shows #request and id·data. ✓ match, ✕
         mismatch or unexpected, ⏸ held for check_phase, ! overwrote an outstanding prediction.
       </figcaption>
@@ -314,37 +355,49 @@ function verdictOptions(r: SbResult): PredictionOption[] {
   ];
 }
 
+/** A queue of the scoreboard as one drawer: its name in front, its track holding the items (the plain-SV tracker's look). */
+function QueueRow({ name, empty, children }: { name: string; empty: boolean; children: React.ReactNode }) {
+  return (
+    <div className="flex items-stretch">
+      <code className={cn("flex min-w-[6rem] shrink-0 items-center rounded-l-md border border-fig-generic px-1.5 py-0.5 text-xs text-foreground", monoText, sbQuiet, sbRim)}>{name}</code>
+      <div className={cn("flex min-h-8 min-w-0 flex-wrap items-center gap-1.5 rounded-r-md border border-l-0 px-1.5 py-1", sbTrack)}>
+        {empty ? <span className="text-muted-foreground">empty</span> : null}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** What the scoreboard holds after the current step: the focal part, as "Inside exp_by_id" is in the plain-SV tracker. */
 function PendingPanel({ step }: { step?: SbStep }) {
   if (!step) return null;
   const { pending, held, outstanding } = step.snapshot;
   return (
-    <div className="rounded-xl border border-border bg-card p-3 text-xs">
-      <p className="mb-2 text-label text-muted-foreground">Inside the scoreboard after this step</p>
-      <div className="space-y-1.5">
-        {pending.length === 0 ? <p className="text-muted-foreground">No expected items pending.</p> : null}
-        {pending.map((p) => (
-          <div key={p.name} className="flex flex-wrap items-center gap-1.5">
-            <code className="min-w-[5.5rem] font-mono text-xs text-foreground [font-variant-ligatures:none]">{p.name}</code>
-            {p.items.length === 0 ? <span className="text-muted-foreground">empty</span> : null}
-            {p.items.map((it, i) => (
-              <span key={`${p.name}-${i}`} className="rounded border border-dashed border-teal-500/70 px-1.5 py-0.5 font-mono text-xs text-teal-800 dark:text-teal-200">
-                EXP #{it.seq} {itemShort(it)}
+    <div className={cn("rounded-2xl", sbStageOnCard)} data-fig-art="">
+      <div className={cn("rounded-xl border-2 border-fig-generic p-[11px] text-xs", sbQuiet, sbRaised)} data-fig-focus="scoreboard-queues">
+        <p className="mb-2 text-label text-muted-foreground">Inside the scoreboard after this step</p>
+        <div className="space-y-1.5">
+          {pending.length === 0 ? <p className="text-muted-foreground">No expected items pending.</p> : null}
+          {pending.map((p) => (
+            <QueueRow key={p.name} name={p.name} empty={p.items.length === 0}>
+              {p.items.map((it, i) => (
+                <span key={`${p.name}-${i}`} className={cn("rounded border px-1.5 py-0.5 text-xs", monoText, sbExpected, sbRim)}>
+                  EXP #{it.seq} {itemShort(it)}
+                </span>
+              ))}
+            </QueueRow>
+          ))}
+          <QueueRow name="held_q" empty={held.length === 0}>
+            {held.map((it, i) => (
+              <span key={`h${i}`} className={cn("rounded border px-1.5 py-0.5 text-xs", monoText, sbActual, sbRim)}>
+                ACT {itemShort(it)}
               </span>
             ))}
-          </div>
-        ))}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <code className="min-w-[5.5rem] font-mono text-xs text-foreground">held_q</code>
-          {held.length === 0 ? <span className="text-muted-foreground">empty</span> : null}
-          {held.map((it, i) => (
-            <span key={`h${i}`} className="rounded border border-sky-500/70 bg-sky-500/10 px-1.5 py-0.5 font-mono text-xs text-sky-800 dark:text-sky-100">
-              ACT {itemShort(it)}
-            </span>
-          ))}
+          </QueueRow>
+          <p className="text-muted-foreground">
+            outstanding = <strong className="text-foreground">{outstanding}</strong>
+          </p>
         </div>
-        <p className="text-muted-foreground">
-          outstanding = <strong className="text-foreground">{outstanding}</strong>
-        </p>
       </div>
     </div>
   );
@@ -358,18 +411,18 @@ function RunReveal({ result }: { result: SbResult }) {
   const t = truthLabels[result.truth];
   return (
     <div className="space-y-4">
-      <div className={cn("rounded-xl border p-3 text-sm", truthTone[result.truth])} aria-live="polite">
+      <div className={cn("rounded-xl border p-3 text-sm text-foreground", truthCard[result.truth])} aria-live="polite">
         <p className="font-semibold">
           <span aria-hidden className="mr-1.5">
             {t.glyph}
           </span>
           {result.verdict} · {t.text}
         </p>
-        <p className="mt-1 text-foreground/90">{result.summary}</p>
+        <p className="mt-1">{result.summary}</p>
       </div>
       <ScoreboardLanes result={result} current={step} />
       <PlaybackControls playback={playback} stepCount={steps.length} stepNoun="Scoreboard step" describeStep={(i) => steps[i]?.what ?? ""} />
-      <div className="rounded-xl border border-cyan-500/40 bg-cyan-500/[0.06] p-3 text-sm" aria-live="polite">
+      <div className={cn("rounded-xl border border-border p-3 text-sm", sbQuietCard, sbRim)} aria-live="polite">
         <p className="text-label text-muted-foreground">
           {step.phase === "check" ? "check_phase" : step.phase === "end" ? "end of run_phase" : ns(step.t)} · step {playback.index + 1} of {steps.length}
         </p>
@@ -427,7 +480,7 @@ const reorderOptions: PredictionOption[] = [
 function PolicyMatrix({ dut }: { dut: DutOrdering }) {
   const matrix = useMemo(() => policyMatrix(dut), [dut]);
   return (
-    <div className="overflow-x-auto">
+    <div className={cn("overflow-x-auto rounded-xl", sbStageOnCard)}>
       <table className="w-full min-w-[300px] border-collapse text-xs">
         <caption className="mb-2 text-left text-xs text-muted-foreground">
           Every DUT bug against every policy, {dut === "cross-id" ? "DUT reorders across IDs" : "in-order DUT"}, wait-until-idle, check_phase on.
@@ -451,7 +504,7 @@ function PolicyMatrix({ dut }: { dut: DutOrdering }) {
                 {mutantLabels[row.mutant]}
               </th>
               {row.cells.map((c) => (
-                <td key={c.policy} className={cn("border-b border-border/60 p-1.5", c.truth === "escaped" || c.truth === "false-alarm" ? "font-semibold text-rose-700 dark:text-rose-300" : "text-foreground")}>
+                <td key={c.policy} className={cn("border-b border-border/60 p-1.5", c.truth === "escaped" || c.truth === "false-alarm" ? "font-semibold text-fig-rose-text" : "text-foreground")}>
                   <span aria-hidden className="mr-1">
                     {truthLabels[c.truth].glyph}
                   </span>
@@ -480,6 +533,7 @@ function ScoreboardExplorer() {
       summary="Pick a matching policy, a DUT and a DUT bug. Predict the report, then step through every write to the scoreboard."
       fidelity="model"
       assumptions={SCOREBOARD_MODEL_ASSUMPTIONS}
+      className="fig-panel"
     >
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
         <div>
@@ -511,7 +565,7 @@ function ScoreboardExplorer() {
             options={(["none", "drain-time", "until-idle"] as EndOfTest[]).map((e) => ({ value: e, label: endOfTestLabels[e] }))}
           />
           <label className="mt-2 flex min-h-10 items-center gap-2 text-xs text-foreground">
-            <input type="checkbox" checked={config.checkPhase} onChange={(e) => set("checkPhase", e.target.checked)} className="size-5 shrink-0 accent-cyan-500" />
+            <input type="checkbox" checked={config.checkPhase} onChange={(e) => set("checkPhase", e.target.checked)} className="size-5 shrink-0 accent-primary" />
             check_phase reports leftovers
           </label>
         </div>
@@ -593,10 +647,15 @@ function ScoreboardDebugChallenge() {
       summary="The DUT keeps each ID in order and answers id 1 faster, which the protocol allows. The scoreboard below still reports errors. Find the line, then pick a fix; the model regrades it against a correct DUT and four buggy ones."
       fidelity="model"
       assumptions={SCOREBOARD_MODEL_ASSUMPTIONS}
+      className="fig-panel"
     >
-      <pre className="overflow-x-auto rounded-xl bg-code-surface p-3 font-mono text-[12px] leading-5 text-code-foreground [font-variant-ligatures:none]" aria-label="Failing log">
-        {buggy.log.join("\n")}
-      </pre>
+      {/* The failing log leads until a fix is graded; then the verdict on the fix does. */}
+      <div className="fig-stage relative rounded-xl !p-0" data-fig-art="">
+        <pre className="overflow-x-auto rounded-xl bg-code-surface p-3 font-mono text-[12px] leading-5 text-code-foreground [font-variant-ligatures:none]" aria-label="Failing log">
+          {buggy.log.join("\n")}
+        </pre>
+        {found && grade ? null : <span aria-hidden data-fig-focus="failing-log" className={sbLogRing} />}
+      </div>
       <div>
         <p className="mb-2 text-sm font-semibold text-foreground">Step 1: select the line that causes the false errors</p>
         <CodeTrace
@@ -611,8 +670,8 @@ function ScoreboardDebugChallenge() {
                 aria-label={`Suspect line: ${line.text.trim()}`}
                 onClick={() => setSuspect(line.key as string)}
                 className={cn(
-                  "min-h-7 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
-                  suspect === line.key ? "border-amber-400 bg-amber-400/20 text-amber-100" : "border-slate-500 text-slate-300 hover:bg-white/10",
+                  "min-h-7 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-foreground",
+                  suspect === line.key ? "border-primary bg-code-foreground/20 text-code-foreground" : "border-code-muted text-code-muted hover:bg-code-foreground/10",
                 )}
               >
                 {suspect === line.key ? "suspected" : "suspect"}
@@ -621,7 +680,7 @@ function ScoreboardDebugChallenge() {
           }
         />
         {chosen ? (
-          <p aria-live="polite" className={cn("mt-2 text-sm", found ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300")}>
+          <p aria-live="polite" className={cn("mt-2 text-sm", found ? "text-fig-emerald-text" : "text-fig-rose-text")}>
             <strong>{found ? "Found it. " : "Not this one. "}</strong>
             {chosen.feedback}
           </p>
@@ -642,8 +701,8 @@ function ScoreboardDebugChallenge() {
           <legend className="mb-2 text-sm font-semibold text-foreground">Step 2: choose a fix; the model reruns a correct DUT and every DUT bug</legend>
           <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]">
             {fixes.map((f) => (
-              <label key={f.policy} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fix === f.policy ? "border-cyan-500 bg-cyan-500/10" : "border-border/70")}>
-                <input type="radio" name="sb-fix" checked={fix === f.policy} onChange={() => setFix(f.policy)} className="size-5 shrink-0 mt-px accent-cyan-500" />
+              <label key={f.policy} className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm", fix === f.policy ? "border-primary bg-primary/10" : "border-border")}>
+                <input type="radio" name="sb-fix" checked={fix === f.policy} onChange={() => setFix(f.policy)} className="size-5 shrink-0 mt-px accent-primary" />
                 <span>{f.label}</span>
               </label>
             ))}
@@ -651,7 +710,8 @@ function ScoreboardDebugChallenge() {
           {grade ? (
             <div
               aria-live="polite"
-              className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", grade.ok ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10")}
+              data-fig-focus="fix-verdict"
+              className={cn("mt-3 space-y-2 rounded-xl border p-3 text-sm", grade.ok ? sbVerdict.accepted : sbVerdict.rejected)}
             >
               <p className="font-semibold text-foreground">
                 {grade.ok
@@ -663,8 +723,8 @@ function ScoreboardDebugChallenge() {
               <ul className="space-y-1">
                 {grade.rows.map(({ mutant, r }) => (
                   <li key={mutant} className="flex flex-wrap gap-x-2">
-                    <span className="min-w-[13rem] text-muted-foreground">{mutantLabels[mutant]}</span>
-                    <span className={r.truth === "escaped" || r.truth === "false-alarm" ? "font-semibold text-rose-700 dark:text-rose-300" : "text-foreground"}>
+                    <span className="min-w-[13rem] text-foreground/80">{mutantLabels[mutant]}</span>
+                    <span className={r.truth === "escaped" || r.truth === "false-alarm" ? "font-semibold text-fig-rose-text" : "text-foreground"}>
                       <span aria-hidden className="mr-1">
                         {truthLabels[r.truth].glyph}
                       </span>
@@ -744,6 +804,37 @@ const sbTrack = "border-fig-generic bg-[hsl(var(--fig-well))] shadow-[inset_0_2p
 const sbStage = "fig-stage border border-border bg-[hsl(var(--fig-well))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
 const sbNextCall =
   "border-fig-cyan-text bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]";
+
+/*
+ * The UVM modes (the experiment and the debugging challenge) take the same parts. The experiment opens its run inside
+ * the amber prediction card, so its stages and cards are opaque there. Its focal part is "Inside the scoreboard after
+ * this step"; the challenge's is the failing log, then the verdict on the fix.
+ */
+const sbStageOnCard = "fig-stage border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow))]";
+const sbQuietCard = "bg-card bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+/** The report of a run, at rest (40% of its hue): a caught bug or a clean pass is emerald, an escape or a false alarm rose. */
+const sbReportOk = `border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))] ${sbRim}`;
+const sbReportBad = `border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-rose-body)/calc(var(--fig-obj-bottom)*0.4)))] ${sbRim}`;
+const truthCard: Record<SbTruth, string> = {
+  "clean-pass": sbReportOk,
+  "caught-run": sbReportOk,
+  "caught-check": sbReportOk,
+  // Neither an error nor a clean end: the run passed with items nobody checked.
+  "hollow-pass": `border-fig-generic ${sbQuietCard} ${sbRim}`,
+  "false-alarm": sbReportBad,
+  escaped: sbReportBad,
+};
+/** The verdict on a fix, the focal part once it is graded: its hue at full strength, raised, a doubled outline and a soft glow. */
+const sbVerdict = {
+  accepted: "border-fig-emerald bg-card bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-emerald)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-3px_hsl(var(--fig-emerald)/calc(var(--fig-glow)*0.6))]",
+  rejected: "border-fig-rose bg-card bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),inset_0_0_0_1px_hsl(var(--fig-rose)),0_7px_14px_-5px_hsl(var(--fig-obj-shadow)),0_0_16px_-3px_hsl(var(--fig-rose)/calc(var(--fig-glow)*0.6))]",
+} as const;
+/**
+ * The ring of the failing log: an empty overlay on the log's own edge, so it takes no layout and the log stays the dark
+ * code screen. The outline is the figure's secondary neutral in the code screen's own ink (--code-muted).
+ */
+const sbLogRing =
+  "pointer-events-none absolute inset-0 rounded-xl border-[2.5px] border-fig-generic shadow-[inset_0_2px_6px_hsl(var(--fig-obj-shadow)),0_0_10px_-3px_hsl(var(--muted-foreground)/calc(var(--fig-glow)*0.6))] [--muted-foreground:var(--code-muted)]";
 
 interface PlainSvAnswer {
   verdict?: string;

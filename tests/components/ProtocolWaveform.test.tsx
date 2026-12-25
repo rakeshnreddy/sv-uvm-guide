@@ -114,4 +114,20 @@ describe('ProtocolWaveform', () => {
     expect(legendLabel.className).not.toMatch(/uppercase|tracking-/);
     expect(screen.getByText('READY low applies backpressure from the slave.')).toBeInTheDocument();
   });
+
+  it('marks only the two complete AXI transactions as drawn at the native pitch, where their values shrink to fit', async () => {
+    const spec = { signal: [{ name: 'BRESP', wave: 'x=x', data: ['OKAY'] }] };
+    render(
+      <>
+        <ProtocolWaveform spec={spec} title="Complete AXI write transaction" />
+        <ProtocolWaveform spec={spec} title="AXI VALID/READY handshake: one transfer" />
+      </>,
+    );
+
+    await waitFor(() => expect(renderWaveDromToElementMock).toHaveBeenCalledTimes(2));
+
+    // jsdom has no layout, so there is never room for the doubled columns.
+    expect(screen.getByRole('img', { name: 'Complete AXI write transaction' })).toHaveAttribute('data-native-pitch');
+    expect(screen.getByRole('img', { name: 'AXI VALID/READY handshake: one transfer' })).not.toHaveAttribute('data-native-pitch');
+  });
 });

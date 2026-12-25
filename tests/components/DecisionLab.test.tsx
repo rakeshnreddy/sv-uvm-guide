@@ -57,6 +57,17 @@ describe("DecisionLab (qualifiers mode)", () => {
     expect(document.querySelector('[aria-current="step"]')?.textContent).toContain("2'b01:");
   });
 
+  it("has one focal part in each step: the select until the reveal, then the ringed cell of this run", () => {
+    render(<DecisionLab />);
+    const focal = () => Array.from(document.querySelectorAll("[data-fig-focus]"));
+    expect(screen.getByTestId("decision-lab-qualifiers").className).toContain("fig-panel");
+    expect(focal()).toEqual([screen.getByRole("group", { name: "Values of sel to try" })]);
+    predict(/Which case item runs/, /item 2: 2'b01/);
+    expect(focal()).toEqual([screen.getByRole("group", { name: "Values of sel to try" })]);
+    predict(/What is reported/, "nothing is reported");
+    expect(focal()).toEqual([liveGridCell()]);
+  });
+
   it("sel = xx under unique: nothing runs and the no-match ticket names §12.5.3 and the deferred report", () => {
     render(<DecisionLab />);
     fireEvent.click(screen.getByRole("button", { name: "sel = 2'bxx" }));

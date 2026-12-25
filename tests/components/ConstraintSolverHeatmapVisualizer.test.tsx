@@ -2,7 +2,7 @@ import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ConstraintSolverHeatmapVisualizer } from "@/components/visualizers/ConstraintSolverHeatmapVisualizer";
+import { ConstraintSolverHeatmapVisualizer, GRID_CURSOR_OUTLINE } from "@/components/visualizers/ConstraintSolverHeatmapVisualizer";
 
 const lockIn = (label: RegExp) => {
   fireEvent.click(screen.getByLabelText(label));
@@ -54,6 +54,26 @@ describe("ConstraintSolverHeatmapVisualizer", () => {
     fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" });
     expect(document.activeElement).toHaveAccessibleName("x = 1, y = 6: legal, P = 2.8% (1/36)");
     expect(screen.getByText(/Selected:/).parentElement).toHaveTextContent("x = 1, y = 6: legal");
+  });
+
+  it("paints the ring on the reading cursor only: the bare outline class survives and the cell is raised over its neighbours", () => {
+    render(<ConstraintSolverHeatmapVisualizer />);
+    fireEvent.click(screen.getByRole("button", { name: /reveal without predicting/i }));
+    const cells = within(screen.getByRole("grid")).getAllByRole("gridcell");
+    const expectOnlyRing = (name: RegExp) => {
+      const marked = cells.filter((c) => c.classList.contains("outline"));
+      expect(marked).toHaveLength(1);
+      expect(marked[0]).toHaveAccessibleName(name);
+      expect(marked[0]).toHaveAttribute("aria-selected", "true");
+      for (const c of ["outline", "outline-2", "z-10"]) expect(marked[0]).toHaveClass(c);
+      for (const c of GRID_CURSOR_OUTLINE.split(" ")) expect(marked[0]).toHaveClass(c);
+    };
+    expectOnlyRing(/^x = 0, y = 7:/);
+    // A legal cell, then an illegal one: the ring moves with the cursor.
+    fireEvent.click(cells.find((c) => c.getAttribute("aria-label")?.startsWith("x = 3, y = 3:")) as HTMLElement);
+    expectOnlyRing(/^x = 3, y = 3: legal/);
+    fireEvent.click(cells.find((c) => c.getAttribute("aria-label")?.startsWith("x = 4, y = 4:")) as HTMLElement);
+    expectOnlyRing(/^x = 4, y = 4: illegal pair/);
   });
 
   it("samples N randomize() calls beside the exact distribution, deterministically", () => {

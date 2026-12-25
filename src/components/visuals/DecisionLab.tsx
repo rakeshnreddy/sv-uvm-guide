@@ -119,17 +119,24 @@ const quietDecisionBody = "bg-[linear-gradient(180deg,hsl(var(--foreground)/var(
 const selectDecisionBody = "bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]";
 const matchDecisionBody = "bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/var(--fig-obj-top)),hsl(var(--fig-emerald-body)/var(--fig-obj-bottom)))]";
 const decisionRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+/** A recessed surface for a drawing inside the amber prompt card: opaque, so the card's hue stays out of it. */
+const decisionWell = "border border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))] shadow-[inset_0_2px_5px_-2px_hsl(var(--fig-obj-shadow))]";
+/** The notes of a reveal: flat and opaque, so none of them rises beside the focal part. */
+const quietNote = "border-border bg-card bg-[linear-gradient(hsl(var(--fig-well)),hsl(var(--fig-well)))]";
+const okNote = "border-fig-emerald bg-card bg-[linear-gradient(hsl(var(--fig-emerald-fill)),hsl(var(--fig-emerald-fill)))]";
+const cautionNote = "border-fig-amber bg-card bg-[linear-gradient(hsl(var(--fig-amber-fill)),hsl(var(--fig-amber-fill)))]";
+const errorNote = "border-fig-rose bg-card bg-[linear-gradient(hsl(var(--fig-rose-fill)),hsl(var(--fig-rose-fill)))]";
 
-function QuickValues({ name, options, current, tried, progress, onPick, compared }: { name: string; options: string[]; current: Bit4[]; tried: readonly string[]; progress: TriedProgress | null; onPick: (body: string) => void; compared?: boolean }) {
+function QuickValues({ name, options, current, tried, progress, onPick, focus }: { name: string; options: string[]; current: Bit4[]; tried: readonly string[]; progress: TriedProgress | null; onPick: (body: string) => void; /** The focal marker while the select is the focal part; without it the strip rests. */ focus?: string }) {
   const now = bitsToString(current);
   return (
-    <div className={cn("space-y-1.5", compared && "fig-stage !p-0")}>
+    <div className="fig-stage !p-0 space-y-1.5">
       <div
         role="group"
         aria-label={`Values of ${name} to try`}
-        data-fig-art={compared ? "" : undefined}
-        data-fig-focus={compared ? "shared-select" : undefined}
-        className={cn("flex flex-wrap gap-1.5", compared && ["-mx-px w-full box-content rounded-xl border border-fig-indigo", selectDecisionBody, decisionRim])}
+        data-fig-art=""
+        data-fig-focus={focus}
+        className={cn("-mx-px flex w-full flex-wrap gap-1.5 box-content rounded-xl border", focus ? ["border-fig-indigo", selectDecisionBody] : ["border-fig-generic", quietDecisionBody], decisionRim)}
       >
         {options.map((body) => {
           const literal = `${body.length}'b${body}`;
@@ -142,9 +149,8 @@ function QuickValues({ name, options, current, tried, progress, onPick, compared
               aria-pressed={active}
               onClick={() => onPick(body)}
               className={cn(
-                "min-h-10 rounded-full border px-3 py-1 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [font-variant-ligatures:none]",
-                active ? "border-cyan-500 bg-cyan-500/15 font-semibold text-foreground" : "border-border/70 text-muted-foreground hover:bg-muted",
-                compared && (active ? "rounded-md border-fig-cyan-text bg-fig-cyan-text text-background" : "rounded-md border-transparent bg-transparent text-foreground"),
+                "min-h-10 rounded-md border px-3 py-1 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [font-variant-ligatures:none]",
+                active ? "border-fig-cyan-text bg-fig-cyan-text font-semibold text-background" : "border-transparent bg-transparent text-foreground hover:bg-muted",
               )}
             >
               {name} = {literal}
@@ -216,9 +222,9 @@ function TryNext({ name, next, progress, onTry }: { name: string; next: string; 
       <button
         type="button"
         onClick={onTry}
-        className="inline-flex min-h-10 items-center rounded-lg border border-cyan-500 bg-cyan-500/15 px-3 py-1 text-sm font-semibold text-foreground transition-colors hover:bg-cyan-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+        className="inline-flex min-h-10 items-center rounded-lg bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
       >
-        Try next value: {code(`${name} = ${formatLiteral(parseBits(next))}`)}
+        Try next value: <code className="rounded px-1 font-mono text-[0.95em] [font-variant-ligatures:none]">{`${name} = ${formatLiteral(parseBits(next))}`}</code>
       </button>
       {progress ? <span className="text-xs text-muted-foreground">{progressText(progress)}</span> : null}
     </div>
@@ -396,7 +402,7 @@ function StatusBadge({ status, config }: { status: ItemVerdict["status"]; config
     );
   if (status === "matches-not-run")
     return (
-      <strong className="text-xs text-amber-800 dark:text-amber-200">
+      <strong className="text-xs text-foreground">
         <span aria-hidden>◐ </span>
         {laterMatchBadge(config.form, config.qualifier)}
       </strong>
@@ -425,7 +431,7 @@ function TermDetail({ term, why, result, expressionName, showChips }: { term: Te
       <p className="text-sm text-muted-foreground">
         {code(term.text)} <span aria-hidden>→</span> <span className="sr-only">gives</span>
         {term.unsupported ? (
-          <span className="ml-1 inline-flex h-5 items-center rounded border border-dashed border-amber-500/70 bg-amber-500/10 px-1.5 text-label text-warning">
+          <span className="ml-1 inline-flex h-5 items-center rounded border border-dashed border-fig-generic bg-card px-1.5 text-label text-foreground">
             Not comparable
           </span>
         ) : (
@@ -438,7 +444,7 @@ function TermDetail({ term, why, result, expressionName, showChips }: { term: Te
   );
 }
 
-function ItemCard({ verdict, whys, result, expressionName, showOr, onFoldToggle, compared }: { verdict: ItemVerdict; whys: string[]; result: DecisionResult; expressionName: string; showOr: boolean; onFoldToggle: () => void; compared?: boolean }) {
+function ItemCard({ verdict, whys, result, expressionName, showOr, onFoldToggle }: { verdict: ItemVerdict; whys: string[]; result: DecisionResult; expressionName: string; showOr: boolean; onFoldToggle: () => void }) {
   const { form } = result.config;
   // Chips only where the eye should go: a comparison that matched or gave x. A plain miss folds to one line, and its detail stays one tap away.
   const plainMiss = isPlainMiss(verdict);
@@ -460,14 +466,10 @@ function ItemCard({ verdict, whys, result, expressionName, showOr, onFoldToggle,
   return (
     <li
       className={cn(
-        "space-y-2 rounded-lg border p-2.5",
-        verdict.status === "runs" ? "border-emerald-500/60 bg-emerald-500/10" : verdict.status === "matches-not-run" ? "border-amber-500/50 bg-amber-500/[0.06]" : "border-border/60",
-        compared && [
-          "bg-transparent",
-          verdict.status === "runs" ? ["border-fig-emerald", matchDecisionBody] : ["border-fig-generic", quietDecisionBody],
-          verdict.status === "matches-not-run" && "border-dashed",
-          decisionRim,
-        ],
+        "space-y-2 rounded-lg border bg-transparent p-2.5",
+        verdict.status === "runs" ? ["border-fig-emerald", matchDecisionBody] : ["border-fig-generic", quietDecisionBody],
+        verdict.status === "matches-not-run" && "border-dashed",
+        decisionRim,
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -493,7 +495,7 @@ function ItemCard({ verdict, whys, result, expressionName, showOr, onFoldToggle,
         </>
       )}
       {verdict.result === "x" ? (
-        <p className="flex flex-wrap items-center gap-2 text-xs text-rose-800 dark:text-rose-200">
+        <p className="flex flex-wrap items-center gap-2 text-xs text-fig-rose-text">
           <NoMatchStamp /> {form === "case-inside" ? "§12.5.4" : "§12.4"}
         </p>
       ) : null}
@@ -501,24 +503,20 @@ function ItemCard({ verdict, whys, result, expressionName, showOr, onFoldToggle,
   );
 }
 
-function ItemList({ result, told, expressionName, showOr = false, onFoldToggle, compared }: { result: DecisionResult; told: readonly string[]; expressionName: string; showOr?: boolean; onFoldToggle: () => void; compared?: boolean }) {
+function ItemList({ result, told, expressionName, showOr = false, onFoldToggle }: { result: DecisionResult; told: readonly string[]; expressionName: string; showOr?: boolean; onFoldToggle: () => void }) {
   const { form, catchAll } = result.config;
   const word = itemWord(form);
   const whys = freshWhys(result, told);
   return (
     <ol aria-label={`${word}s in source order`} className="space-y-2">
       {result.items.map((v) => (
-        <ItemCard key={v.index} verdict={v} whys={whys[v.index]} result={result} expressionName={expressionName} showOr={showOr} onFoldToggle={onFoldToggle} compared={compared} />
+        <ItemCard key={v.index} verdict={v} whys={whys[v.index]} result={result} expressionName={expressionName} showOr={showOr} onFoldToggle={onFoldToggle} />
       ))}
       {catchAll ? (
         <li className={cn(
-          "flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2.5 text-sm",
-          result.runs.kind === "catch-all" ? "border-fig-emerald bg-fig-emerald-fill" : "border-border/60",
-          compared && [
-            "bg-transparent",
-            result.runs.kind === "catch-all" ? ["border-fig-emerald", matchDecisionBody] : ["border-fig-generic", quietDecisionBody],
-            decisionRim,
-          ],
+          "flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-transparent p-2.5 text-sm",
+          result.runs.kind === "catch-all" ? ["border-fig-emerald", matchDecisionBody] : ["border-fig-generic", quietDecisionBody],
+          decisionRim,
         )}>
           <code className="font-mono font-semibold [font-variant-ligatures:none]">{catchAllWord(form)}</code>
           {result.runs.kind === "catch-all" ? (
@@ -538,7 +536,7 @@ function ItemList({ result, told, expressionName, showOr = false, onFoldToggle, 
 function Caveats({ result }: { result: DecisionResult }) {
   if (result.unsupported.length === 0) return null;
   return (
-    <p role="note" aria-label="Not comparable" className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-100">
+    <p role="note" aria-label="Not comparable" className={cn("rounded-lg border px-3 py-2 text-xs text-foreground", quietNote)}>
       <span aria-hidden>⚠ </span>
       {result.unsupported.join(" ")}
     </p>
@@ -548,12 +546,12 @@ function Caveats({ result }: { result: DecisionResult }) {
 function Ticket({ result }: { result: DecisionResult }) {
   if (result.report) {
     return (
-      <div role="note" aria-label="Violation ticket" className="space-y-1 rounded-xl border-2 border-dashed border-rose-500/70 bg-rose-500/[0.06] p-3">
-        <p className="text-label text-danger">
+      <div role="note" aria-label="Violation ticket" className={cn("space-y-1 rounded-xl border-2 border-dashed p-3", errorNote)}>
+        <p className="text-label text-fig-rose-text">
           <span aria-hidden>✕ </span>Violation report · {result.report.clause}
         </p>
         <p className="font-mono text-sm font-semibold text-foreground [font-variant-ligatures:none]">{result.report.title}</p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-foreground">
           <span aria-hidden>⏱ </span>
           {result.report.deferred}
         </p>
@@ -561,8 +559,8 @@ function Ticket({ result }: { result: DecisionResult }) {
     );
   }
   return (
-    <div role="note" aria-label="No violation" className="space-y-1 rounded-xl border border-emerald-500/50 bg-emerald-500/[0.06] p-3">
-      <p className="text-label text-success">
+    <div role="note" aria-label="No violation" className={cn("space-y-1 rounded-xl border p-3", okNote)}>
+      <p className="text-label text-fig-emerald-text">
         <span aria-hidden>✓ </span>Nothing reported
       </p>
     </div>
@@ -573,18 +571,18 @@ function OutcomeGrid({ result }: { result: DecisionResult }) {
   const { form, qualifier, catchAll } = result.config;
   const formWord = isIfChain(form) ? "if" : FORM_LABELS[form];
   return (
-    <div className="overflow-x-auto">
+    <div className={cn("fig-stage !p-1.5 sm:!p-2 overflow-x-auto rounded-lg", decisionWell)}>
       <table aria-label={`Outcome by qualifier and number of matching ${itemWord(form)}s`} className="w-full border-collapse text-left text-xs">
         <caption className="mb-1 text-left text-xs text-muted-foreground">
           Outcome by qualifier and by how many {itemWord(form)}s match. The ringed cell is this run{catchAll ? `; the ${catchAllWord(form)} changes the first column` : ""}.
         </caption>
         <thead>
           <tr>
-            <th scope="col" className="border border-border/60 px-2 py-1 font-medium text-muted-foreground">
+            <th scope="col" className="border border-border/60 px-1.5 py-1 sm:px-2 font-medium text-muted-foreground">
               qualifier
             </th>
             {MATCH_COLUMNS.map((c) => (
-              <th key={c} scope="col" className="border border-border/60 px-2 py-1 font-medium">
+              <th key={c} scope="col" className="border border-border/60 px-1.5 py-1 sm:px-2 font-medium">
                 {matchColumnLabel(c, form)}
               </th>
             ))}
@@ -593,7 +591,7 @@ function OutcomeGrid({ result }: { result: DecisionResult }) {
         <tbody>
           {QUALIFIERS.map((q) => (
             <tr key={q}>
-              <th scope="row" className={cn("border border-border/60 px-2 py-1 font-mono font-semibold [font-variant-ligatures:none]", q === qualifier ? "text-foreground" : "text-muted-foreground")}>
+              <th scope="row" className={cn("border border-border/60 px-1.5 py-1 sm:px-2 font-mono font-semibold [font-variant-ligatures:none]", q === qualifier ? "text-foreground" : "text-muted-foreground")}>
                 {q === "plain" ? `plain ${formWord}` : q}
               </th>
               {MATCH_COLUMNS.map((c) => {
@@ -603,10 +601,11 @@ function OutcomeGrid({ result }: { result: DecisionResult }) {
                   <td
                     key={c}
                     aria-current={live ? "true" : undefined}
+                    data-fig-focus={live ? "this-run" : undefined}
                     className={cn(
-                      "border border-border/60 px-2 py-1 transition-colors motion-reduce:transition-none",
-                      cell.reports ? "font-semibold text-rose-800 dark:text-rose-200" : "text-foreground/85",
-                      live && "bg-cyan-500/15 ring-2 ring-inset ring-cyan-500",
+                      "border border-border/60 px-1.5 py-1 sm:px-2 transition-colors motion-reduce:transition-none",
+                      cell.reports ? "font-semibold text-fig-rose-text" : "text-foreground/85",
+                      live && "bg-fig-cyan-fill text-foreground [outline-style:solid] outline-2 -outline-offset-2 outline-foreground",
                     )}
                   >
                     {cell.reports ? <span aria-hidden>✕ </span> : null}
@@ -640,7 +639,7 @@ function LiveLine({ text }: { text: string }) {
 /** What the preset or item set demonstrates, shown only inside the reveal. */
 function RevealNote({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <p role="note" aria-label={label} className="rounded-lg border border-cyan-500/40 bg-cyan-500/[0.06] px-3 py-2 text-sm text-foreground">
+    <p role="note" aria-label={label} className={cn("rounded-lg border px-3 py-2 text-sm text-foreground", quietNote)}>
       {children}
     </p>
   );
@@ -748,6 +747,7 @@ function QualifierLab({ preset }: { preset?: string }) {
       summary={<>Pick a value, then predict two things before the reveal: which {word} runs, and what is reported. Every answer is computed from the statement shown.</>}
       fidelity="model"
       assumptions={DECISION_ASSUMPTIONS}
+      className="fig-panel"
     >
       <div className="space-y-3">
         <div className="flex flex-col gap-1">
@@ -769,7 +769,7 @@ function QualifierLab({ preset }: { preset?: string }) {
           <p className="text-sm text-muted-foreground">{edited ? editedPresetNote(presetDef) : presetDef.summary}</p>
         </div>
 
-        <QuickValues name={config.selectName} options={presetDef.selectOptions} current={config.select} tried={edited ? [] : tried} progress={progress} onPick={pickValue} />
+        <QuickValues name={config.selectName} options={presetDef.selectOptions} current={config.select} tried={edited ? [] : tried} progress={progress} onPick={pickValue} focus={revealed ? undefined : "select"} />
 
         <ControlFold>
           <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
@@ -790,7 +790,7 @@ function QualifierLab({ preset }: { preset?: string }) {
           </div>
 
           <label className="inline-flex min-h-10 items-center gap-2 text-sm text-foreground">
-            <input type="checkbox" checked={config.catchAll} onChange={(e) => update({ catchAll: e.target.checked })} className="size-5 shrink-0 accent-cyan-600" />
+            <input type="checkbox" checked={config.catchAll} onChange={(e) => update({ catchAll: e.target.checked })} className="size-5 shrink-0 accent-primary" />
             {isIfChain(config.form) ? "final else" : "default item"}
             <span className="text-xs text-muted-foreground">({isIfChain(config.form) ? "runs when no condition matches" : "runs when no item matches"})</span>
           </label>
@@ -838,13 +838,15 @@ function QualifierLab({ preset }: { preset?: string }) {
               <OutcomeGrid result={result} />
               <ChipScope visible={showsChips(result)} rightName={rightNameFor(config.form)} marks={chipMarks(result)}>
                 {(onFoldToggle) => (
-                  <ItemList
-                    result={result}
-                    told={[...toldBy(runOpts, pair.firstChoice), ...toldBy(reportOpts, pair.secondChoice)]}
-                    expressionName={expressionName}
-                    showOr={config.form === "case-inside" || isIfChain(config.form)}
-                    onFoldToggle={onFoldToggle}
-                  />
+                  <div className={cn("fig-stage !p-2 rounded-xl [&_.text-muted-foreground]:text-foreground", decisionWell)}>
+                    <ItemList
+                      result={result}
+                      told={[...toldBy(runOpts, pair.firstChoice), ...toldBy(reportOpts, pair.secondChoice)]}
+                      expressionName={expressionName}
+                      showOr={config.form === "case-inside" || isIfChain(config.form)}
+                      onFoldToggle={onFoldToggle}
+                    />
+                  </div>
                 )}
               </ChipScope>
               <TryNext
@@ -894,16 +896,16 @@ function CompareColumn({ title, result, told, expressionName, showOr, onFoldTogg
         {result.ranLine}
       </p>
       <Caveats result={result} />
-      <ItemList result={result} told={told} expressionName={expressionName} showOr={showOr} onFoldToggle={onFoldToggle} compared />
+      <ItemList result={result} told={told} expressionName={expressionName} showOr={showOr} onFoldToggle={onFoldToggle} />
       {form !== "case-inside" && hidesUnknownSelect(result) ? (
-        <p className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-100">
+        <p className={cn("rounded-lg border px-3 py-2 text-xs text-foreground", cautionNote)}>
           <span aria-hidden>⚠ </span>Looks clean: {form === "casez" ? "a z in the select" : "an unknown select"} ran a real branch, because {form} skips {form === "casez" ? "z" : "x and z"} bits in the case expression too
           (§12.5.1). The bug hides.
         </p>
       ) : null}
       {/* Only what the prompt and the x stamps do not already say: what makes the unknown visible. */}
       {!ranItem && unknownSelect && result.config.form === "case-inside" ? (
-        <p className="rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-900 dark:text-emerald-100">
+        <p className={cn("rounded-lg border px-3 py-2 text-xs text-foreground", okNote)}>
           <span aria-hidden>✓ </span>No real branch runs.{" "}
           {result.config.catchAll ? "The unknown stays visible: it reaches default, where a testbench can report it." : "To see the unknown, add a default that reports it or a unique or priority qualifier (§12.5.3)."}
         </p>
@@ -992,7 +994,7 @@ function CompareLab({ preset }: { preset?: string }) {
           <p className="text-label text-muted-foreground">Item set</p>
           <SegmentedControl label="Item set" value={set.id} onChange={chooseSet} options={COMPARE_SETS.map((s) => ({ value: s.id, label: s.title }))} />
         </div>
-        <QuickValues name={set.selectName} options={set.selectOptions} current={select} tried={tried} progress={progress} onPick={pickValue} compared />
+        <QuickValues name={set.selectName} options={set.selectOptions} current={select} tried={tried} progress={progress} onPick={pickValue} focus="shared-select" />
         <ControlFold>
           <div className="space-y-1">
             <p className="text-label text-muted-foreground">Left column</p>

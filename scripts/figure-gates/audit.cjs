@@ -1,6 +1,7 @@
 "use strict";
 
 const sharp = require("sharp");
+const { slow } = require("./slow.cjs");
 const { createConnection } = require("node:net");
 
 const allWidths = [1440, 1280, 768, 390];
@@ -575,7 +576,7 @@ async function auditVisual(locator, theme) {
 
 async function visualScreenshot(locator, options) {
   try {
-    return await locator.screenshot({ ...options, animations: "disabled", timeout: 8000 });
+    return await locator.screenshot({ ...options, animations: "disabled", timeout: slow(8000) });
   } catch (error) {
     if (error.name !== "TimeoutError") throw error;
     // An animated or lazy frame can keep changing its bounds. Crop its current
@@ -587,7 +588,7 @@ async function visualScreenshot(locator, options) {
       return { x, y, width: Math.ceil(rect.right + scrollX) - x, height: Math.ceil(rect.bottom + scrollY) - y };
     });
     if (clip.width <= 0 || clip.height <= 0) throw error;
-    return locator.page().screenshot({ ...options, clip, fullPage: true, animations: "disabled", timeout: 60000 });
+    return locator.page().screenshot({ ...options, clip, fullPage: true, animations: "disabled", timeout: slow(60000) });
   }
 }
 
@@ -633,9 +634,18 @@ async function captureArtwork(locator) {
   return { ...info, parts };
 }
 
+// The look G1 reads for each captured drawing's visual, stored with the
+// drawing, so a base capture tells a later run whether the visual was already
+// in the new look (standing rule S19).
+function recordLooks(artwork, rows) {
+  for (const [index, entry] of Object.entries(artwork)) entry.look = rows[index]?.look ?? null;
+  return artwork;
+}
+
 function auditResults(matrix, saved, report, kitNotes, { released = false, skipPixels = false, decisions = [] } = {}) {
   const grouped = Object.fromEntries(auditGates.map(gate => [gate, []]));
   const checks = Object.fromEntries(auditGates.map(gate => [gate, 0]));
+  const floorless = new Set();
   const add = (item, view, row, kit = false) => {
     const finding = { ...item, figure: row.name, line: row.line, width: view.width, theme: view.theme };
     (kit || item.kit ? kitNotes : grouped[item.gate]).push(finding);
@@ -673,7 +683,12 @@ function auditResults(matrix, saved, report, kitNotes, { released = false, skipP
           if (!kit && !skipPixels) {
             const before = saved?.artwork?.[view.theme]?.[index];
             const delta = artworkDifference(selectArtwork(before), selectArtwork(artwork));
-            if (delta == null || delta < 0.055)
+            // The floor proves a redesign. A visual the base already shows in
+            // the new look has nothing to prove (S19); a base capture without
+            // the look keeps the floor, and a missing capture stays a finding.
+            const wasNew = before?.look === "new look";
+            if (wasNew && delta != null) floorless.add(index);
+            if (delta == null || (delta < 0.055 && !wasNew))
               add({ gate: "G14", label: "first drawing pixels", value: delta == null
                 ? "missing comparable art capture"
                 : `${(delta * 100).toFixed(2)}% changed (floor 5.5%)` }, view, row);
@@ -700,36 +715,78 @@ function auditResults(matrix, saved, report, kitNotes, { released = false, skipP
       status: failed ? "FAIL" : skipped ? "SKIPPED" : "PASS",
       summary: (skipped ? "F1A is the approved reference without a before capture; pixel comparison skipped. " : "") +
         `${checks[gate]} visual views checked, ${grouped[gate].length} findings` +
+        (gate === "G14" && floorless.size
+          ? `, pixel floor not applied to ${floorless.size} ${floorless.size === 1 ? "visual" : "visuals"} already in the new look at the base` : "") +
         (grouped[gate].length ? ` — ${grouped[gate][0].figure} @${grouped[gate][0].line}: ${grouped[gate][0].label} (${grouped[gate][0].value})` : ""),
       details: grouped[gate],
     }];
   }));
 }
 
-// G6 at 1280 for recap pictures. A recap picture not marked
-// data-recap-picture="wide" sits in a cell of about 280 px at 1280, where the
-// phone measurement at 390 does not see it. Reads the light view at 1280
-// (text size does not change with the theme; the dark view when there is no
-// light one) and returns the texts measured and those under 11 px that no
-// exception acknowledges, as G6 findings at width 1280.
+// G6 on recap pictures at desktop widths. A recap picture not marked
+// data-recap-picture="wide" sits in a narrow cell at 1280, where the phone
+// measurement at 390 does not see it, and in a cell as narrow or narrower at
+// some viewport below 1280 (recapNarrow: the narrowest two-column cell of its
+// card). Reads the light view at 1280 (text size does not change with the
+// theme; the dark view when there is no light one) and returns the texts
+// measured and those under 11 px that no exception acknowledges, as G6
+// findings at width 1280, and in `narrow` the same for the narrowest cell,
+// as findings at that cell's viewport width. Text a diagram kit part drew
+// (BlockDiagram, SequenceDiagram, the timing diagrams) is not a finding of the
+// lesson: the kit sets its size, so it is returned apart in `kit` and reported
+// as a kit note (recapKitNotes), as the gate does for kit text at 390.
+/**
+ * @param {(gate: string, finding: { width: number }, value: number) => boolean} [acknowledge]
+ */
 function recapText(matrix, acknowledge = () => false) {
   const views = matrix.filter((v) => v.width === 1280 && Array.isArray(v.recapTexts));
   const view = views.find((v) => v.theme === "light") || views[0];
-  if (!view) return { measured: 0, small: [], min: null };
-  const entries = view.recapTexts.map((t) => ({
-    width: 1280, theme: view.theme, figure: view.rows?.[t.index]?.name, line: view.rows?.[t.index]?.line,
-    label: t.label, size: t.size, cell: t.width,
-  }));
-  return {
-    measured: entries.length,
-    min: entries.length ? Math.min(...entries.map((e) => e.size)) : null,
-    small: entries.filter((e) => e.size < 11 && !acknowledge("G6", e, e.size)),
+  const read = (texts, width) => {
+    const entries = texts.map((t) => ({
+      width: width ?? t.viewport, theme: view.theme, figure: view.rows?.[t.index]?.name, line: view.rows?.[t.index]?.line,
+      label: t.label, size: t.size, cell: t.width, ...(t.kit ? { kit: t.kit } : {}),
+    }));
+    const under = entries.filter((e) => e.size < 11);
+    return {
+      measured: entries.length,
+      min: entries.length ? Math.min(...entries.map((e) => e.size)) : null,
+      small: under.filter((e) => !e.kit && !acknowledge("G6", e, e.size)),
+      kit: under.filter((e) => e.kit),
+    };
   };
+  const narrow = view?.recapNarrow || [];
+  const at = [...new Map(narrow.map((t) => [`${t.viewport}/${t.cell}`, { viewport: t.viewport, cell: t.cell }])).values()];
+  return { ...read(view?.recapTexts || [], 1280), narrow: { ...read(narrow), at } };
+}
+// What the G6 line says about recapText's result.
+function recapSummary({ measured, min, small, kit = [], narrow }) {
+  const count = (r) => `${r.measured} texts (min ${r.min.toFixed(2)} px), ${r.small.length} under 11 px` +
+    (r.small.length ? ` (${[...new Set(r.small.map((e) => `${e.figure}@${e.line}`))].join(", ")})` : "") +
+    (r.kit?.length ? `, ${r.kit.length} kit-drawn under 11 px (kit note)` : "");
+  return `recap pictures at 1280: ${count({ measured, min, small, kit })}; in the narrowest two-column cell below 1280: ` +
+    (narrow.measured
+      ? `${count(narrow)}, at ${narrow.at.map((a) => `viewport ${a.viewport} (cell ${a.cell.toFixed(1)} px)`).join(", ")}`
+      : "none measured (one column at every width)");
+}
+
+// One kit note for each recap picture and width with kit-drawn text under 11 px.
+function recapKitNotes(recap) {
+  const notes = new Map();
+  for (const e of [...recap.kit || [], ...recap.narrow?.kit || []]) {
+    const key = `${e.figure}@${e.line}/${e.width}`;
+    const note = notes.get(key) || { gate: "G6", figure: e.figure, line: e.line, theme: e.theme, width: e.width, kit: e.kit, count: 0, value: e.size };
+    note.count++;
+    note.value = Math.min(note.value, e.size);
+    notes.set(key, note);
+  }
+  return [...notes.values()].map(({ count, kit, ...note }) => ({
+    ...note, label: `recap picture, ${count} ${kit} kit ${count === 1 ? "text" : "texts"} under 11 px, smallest`,
+  }));
 }
 
 module.exports = {
   rampFindings,
-  recapText,
+  recapText, recapSummary, recapKitNotes, recordLooks,
   allWidths, auditGates, selectVisuals, artworkDifference, focalWaiver, requireServer,
   auditResults, auditVisual, captureArtwork, markArtwork, selectArtwork, visualScreenshot,
 };

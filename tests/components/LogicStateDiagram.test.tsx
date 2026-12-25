@@ -172,6 +172,12 @@ describe("LogicStateDiagram (four-state explorer)", () => {
     expect(screen.getByText(/No item matches under case rules, so default runs/)).toBeInTheDocument();
   });
 
+  it("keeps the bit editor's label on one line in a fixed column", () => {
+    render(<LogicStateDiagram initialTab="control" initialConstruct="case" initialValue="x0" tabs={["control"]} />);
+    const label = within(screen.getByRole("group", { name: /Bits of sel/ })).getByText("sel");
+    expect(label).toHaveClass("w-6", "shrink-0", "whitespace-nowrap");
+  });
+
   it("casez on sel = 1z matches item B (2'b1?) because ? is z in both places (§12.5.1)", () => {
     expect(caseItemMatches("casez", parseBits("1z"), parseBits("1?"))).toBe(true);
     render(<LogicStateDiagram initialTab="control" initialConstruct="casez" initialValue="1z" tabs={["control"]} />);

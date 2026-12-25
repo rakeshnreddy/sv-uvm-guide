@@ -65,6 +65,8 @@ function roomToWiden(output: HTMLElement) {
   return room > 0 && view.width * 2 - origin <= room;
 }
 
+const MAX_NAME_CUT = 8;
+
 // Bring a bracket that ends past the visible screen into view once, without
 // pushing the drawing further than needed. Later scrolling stays the reader's.
 function revealSampleWindow(output: HTMLElement) {
@@ -74,6 +76,14 @@ function revealSampleWindow(output: HTMLElement) {
   if (!surface || Number.isNaN(start) || Number.isNaN(width)) return;
   const end = output.offsetLeft + start + width + 8;
   if (end > surface.clientWidth) surface.scrollLeft = end - surface.clientWidth;
+
+  // When that leaves only the first letter of the longest signal name behind the screen's edge,
+  // slightly smaller names (they are right-aligned) keep it whole. Measure at the full size.
+  output.removeAttribute('data-tight-names');
+  const edge = surface.getBoundingClientRect().left;
+  const names = Array.from(output.querySelectorAll('text.info'), (name) => name.getBoundingClientRect().left);
+  const cut = edge - Math.min(...names);
+  output.toggleAttribute('data-tight-names', cut > 0 && cut <= MAX_NAME_CUT);
 }
 
 export function ProtocolWaveform({
@@ -122,6 +132,8 @@ export function ProtocolWaveform({
         render(widenColumns ? 2 : undefined);
         const widen = widenWhenRoom && !source.config?.hscale && roomToWiden(outputElement);
         if (widen) render(2);
+        // At the native 40 px pitch, 0x1000 and OKAY run over the hatching and the edges of their cells.
+        outputElement.toggleAttribute('data-native-pitch', widenWhenRoom && !widen);
         markSampleWindow(outputElement, sampleWindow, !!sampleWindow || widenWhenRoom);
         if (initial) revealSampleWindow(outputElement);
         setErrorMessage(null);
@@ -191,6 +203,9 @@ export function ProtocolWaveform({
                 'before:absolute before:top-1.5 before:left-[var(--sample-start)] before:h-1.5 before:w-[var(--sample-width)] before:rounded-t-sm before:border-x-2 before:border-t-2 before:border-code-foreground',
                 'after:absolute after:bottom-1.5 after:left-[var(--sample-start)] after:h-1.5 after:w-[var(--sample-width)] after:rounded-b-sm after:border-x-2 after:border-b-2 after:border-code-foreground',
                 '[&:not([style*="--sample-width"])]:before:hidden [&:not([style*="--sample-width"])]:after:hidden',
+                // Data values (siblings of the lane shapes) at 11 px, centred, fit inside a one-column cell.
+                '[&[data-native-pitch]_use~text]:-translate-y-px [&[data-native-pitch]_use~text]:text-[11px]',
+                'max-sm:[&[data-tight-names]_text.info]:text-[13.5px]',
                 errorMessage ? 'hidden' : 'block',
               )}
               role="img"

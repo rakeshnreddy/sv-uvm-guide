@@ -143,6 +143,15 @@ const RAMP_CELL: Record<1 | 2 | 3 | 4 | 5, string> = {
 /** The ramp step of a legal cell: its share of the largest cell probability, in fifths. */
 const rampStep = (p: number, maxP: number) => Math.min(5, Math.max(1, Math.ceil((5 * p) / maxP - 1e-9))) as 1 | 2 | 3 | 4 | 5;
 
+/**
+ * The reading cursor: a neutral outline in the foreground colour, outside the cell, so the cell keeps its ramp step.
+ * The cell is raised, because the ring (2 px line) reaches over the neighbouring cells, which are 1 px away.
+ * On a phone the ring hugs the cell: a four-character value ("25.0") nearly fills its neighbour, and a 1 px gap would
+ * put the line against that value.
+ * Joined to the class list outside cn(): tailwind-merge drops the bare "outline" when "outline-2" follows it.
+ */
+export const GRID_CURSOR_OUTLINE = "z-10 outline outline-2 outline-offset-0 outline-foreground sm:outline-offset-1";
+
 const pct = (p: number) => formatPercent(p);
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 const withFraction = (p: number) => (p === 0 || p === 1 ? pct(p) : `${pct(p)} (${toFraction(p)})`);
@@ -415,7 +424,7 @@ function SolutionGrid({ result }: { result: SolveResult }) {
       <figcaption className="text-xs text-muted-foreground">
         Each cell is one (x, y) pair. Numbers are exact probabilities in %; <span aria-hidden>·</span> marks an illegal pair. Use the arrow keys to read cells.
       </figcaption>
-      <div role="grid" aria-label="Solution space: x across, y up. Each cell gives the exact probability." className="max-w-[26rem] space-y-px" onKeyDown={onKey}>
+      <div role="grid" aria-label="Solution space: x across, y up. Each cell gives the exact probability." className="isolate max-w-[26rem] space-y-px" onKeyDown={onKey}>
         {Array.from({ length: SIDE }, (_, r) => SIDE - 1 - r).map((y) => (
           <div role="row" key={y} className="grid gap-px" style={rowTemplate}>
             <div role="rowheader" className="flex items-center justify-end pr-1 font-mono text-xs text-muted-foreground">
@@ -437,14 +446,12 @@ function SolutionGrid({ result }: { result: SolveResult }) {
                   aria-label={describe(x, y)}
                   onFocus={() => setFocus({ x, y })}
                   onClick={() => setFocus({ x, y })}
-                  className={cn(
+                  className={`${cn(
                     "flex h-9 min-w-0 items-center justify-center rounded-[3px] font-mono text-xs tabular-nums outline-none sm:text-[11px] [font-variant-ligatures:none]",
                     sol && maxP > 0
                       ? ["border border-t-[3px] text-foreground", RAMP_CELL[rampStep(sol.probability, maxP)], rim]
                       : "border border-dashed border-border/60 bg-muted/20 text-muted-foreground",
-                    // The reading cursor: a neutral outline in the foreground colour, outside the cell, so the cell keeps its ramp step.
-                    isFocus && "outline outline-2 outline-offset-1 outline-foreground",
-                  )}
+                  )}${isFocus ? ` ${GRID_CURSOR_OUTLINE}` : ""}`}
                 >
                   {sol ? cellText(sol.probability) : <span aria-hidden>·</span>}
                 </div>

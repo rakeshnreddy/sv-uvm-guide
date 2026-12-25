@@ -262,4 +262,20 @@ describe("SvaSequenceWaveformVisualizer: flop-output-low sampling lab", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reveal without predicting" }));
     expect(screen.getByTestId("sva-sampling-reveal")).toHaveTextContent(/Edge 0: FAIL.*counts as false \(§16\.6\)/);
   });
+
+  it("draws the figure panel with the lanes on one stage, and marks one focal column: the slot of the edge on screen", () => {
+    const { container } = renderLab();
+    expect(screen.getByRole("region", { name: "Sampling and regions lab" })).toHaveClass("fig-panel");
+    const lane = screen.getByTestId("sva-region-lane");
+    expect(lane.parentElement).toHaveClass("fig-stage");
+    const focal = () => container.querySelectorAll("[data-fig-focus]");
+    const ringX = () => Number(focal()[0].querySelector(".stroke-foreground")!.getAttribute("x"));
+    expect(focal()).toHaveLength(1);
+    expect(lane).toContainElement(focal()[0] as SVGElement);
+    const first = ringX();
+    next();
+    fireEvent.click(screen.getByRole("button", { name: "Reveal every edge" }));
+    expect(focal()).toHaveLength(1);
+    expect(ringX() - first).toBe(38); // one cycle of the waveform above
+  });
 });

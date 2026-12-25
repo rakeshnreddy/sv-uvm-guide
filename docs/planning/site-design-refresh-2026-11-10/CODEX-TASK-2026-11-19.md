@@ -103,11 +103,11 @@ The gates:
 | G3 interactives unchanged in substance | For every interactive embedded in the lesson: its model and data files under `src/lib` are byte-identical to the base; its visible text in the default state (the root's `innerText`, whitespace-normalised) equals a capture taken at the base ref. Provide `--capture-base` to record that capture before you start a lesson. |
 | G4 render | `node scripts/check-mdx.mjs --render <lesson>` reports 0 errors. |
 | G5 contrast | In dark and in light, at 1440 and at 390 wide: every text in every redesigned visual is at least 4.5:1 and every mark at least 3:1 against the pixels behind it (sample rendered pixels; see `reference-scripts/contrast4.cjs`). |
-| G6 text size | At 390 wide, no text in a hand-drawn figure or a redesigned interactive visual renders under 11 px. Kit diagrams are exempt (a known limit of the kit on phones). |
+| G6 text size | At 390 wide, no text in a hand-drawn figure or a redesigned interactive visual renders under 11 px. Kit diagrams are exempt (a known limit of the kit on phones). Since batches 11 and 13 the same floor holds, kit pictures included, for a recap picture not marked `data-recap-picture="wide"` at 1280 and in the narrowest two-column cell its card has below 1280. |
 | G7 no literal colours | The lesson's figure markup and the changed component files contain no `#hex`, `rgb(`, `hsl(` with literal numbers, or Tailwind palette colour classes. |
 | G8 heights | `node scripts/measure-lazy-interactive-heights.cjs --lessons <every lesson that embeds an interactive you changed> --bands desktop,mid,phone` has every embed within 4 px of its reserved height. |
 | G9 tests | `npx tsc --noEmit` is clean; `npx vitest --run` passes for `tests/app/theme-contrast.test.ts`, `tests/components/DiagramKit.test.tsx`, `tests/lib/diagram-layout.test.ts`, `tests/components/lazy-mdx-heights.test.ts` and every test file that mentions the lesson or a component you changed; `npx eslint` is clean on changed files. |
-| G10 no page errors | Loading the lesson and scrolling it top to bottom in both themes logs no console error and no figure scrolls the page sideways at 390 or 1440. |
+| G10 no page errors | Loading the lesson and scrolling it top to bottom in both themes logs no console error and no figure scrolls the page sideways at 390 or 1440. Since batch 13 the gate waits (30 s at most) until React has hydrated the lesson's `<details>` before it opens them; past the limit it goes on and prints a `NOTE hydration` line. |
 
 Add unit tests for the gate's pure parts (string extraction, the literal-colour scan) under `tests/scripts/`.
 

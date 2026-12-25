@@ -93,6 +93,8 @@ const cyanBody = "bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-
 const objectRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
 /** The focal cell: raised (shadow offset 7) with a soft cyan glow around it. */
 const focalRim = "shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow)),0_0_14px_hsl(var(--fig-cyan)/0.35)]";
+/** The focal write card: raised, with a 2 px foreground ring outside its own border, the strongest outline of the lane; cyan stays "wakes". */
+const focalCard = "ring-2 ring-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]";
 /** A well: the recessed screen a drawing sits on. */
 const well = "bg-[hsl(var(--fig-well))]";
 /** The "active" state (a control that wakes): cyan, outlined in its text colour in light so the edge keeps 3:1 on its body. */
@@ -175,7 +177,7 @@ function Fold({ label, open, onOpenChange, children }: { label: string; open: bo
 }
 
 const primaryButton =
-  "inline-flex min-h-10 items-center rounded-lg border border-cyan-500 bg-cyan-500/15 px-3 py-1 text-sm font-semibold text-foreground transition-colors hover:bg-cyan-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+  "inline-flex min-h-10 items-center gap-1 rounded-lg bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
 
 /* ------------------------------------------------------------------ */
 /* Table 9-2                                                           */
@@ -541,6 +543,7 @@ function WakeLab({ start, testId }: LabProps) {
 
   return (
     <VisualFrame
+      className="fig-panel"
       testId={testId}
       label="Timing control explorer: what wakes a waiting process"
       eyebrow="Wake rules"
@@ -558,38 +561,39 @@ function WakeLab({ start, testId }: LabProps) {
         </p>
       </div>
 
-      <ol aria-label={`Lane for ${waiterCode}`} className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))]">
-        {steps.map((s) => {
-          const shown = revealedSteps.includes(s.index);
-          const outcome = wakeOutcome(waiter, s).outcome;
-          return (
-            <li
-              key={s.index}
-              aria-current={s.index === stepIndex ? "step" : undefined}
-              className={cn(
-                "rounded-lg border p-2 text-xs",
-                s.index === stepIndex ? "border-cyan-500 bg-cyan-500/10" : "border-border/60",
-                shown && outcome === "wakes" && "border-emerald-500/70",
-              )}
-            >
-              <p className="font-semibold text-muted-foreground">Write {s.index + 1}</p>
-              <p className="font-mono [font-variant-ligatures:none]">
-                {s.signal}: {s.from} → {s.to}
-              </p>
-              <p className="mt-1 font-semibold">{shown ? outcomeGlyph[outcome] : s.index === stepIndex ? "your call" : "–"}</p>
-            </li>
-          );
-        })}
-      </ol>
-
-      <div className="rounded-lg border border-border/70 bg-background/50 p-3 text-sm">
-        <p className={sectionLabel}>Now</p>
-        <p className="font-mono [font-variant-ligatures:none]">
-          a = {step.before.a}, b = {step.before.b}; waiting on {waiterCode}
-        </p>
-        <p className="mt-1">
-          Write {stepIndex + 1} of {steps.length}: {code(writeText(step))}
-        </p>
+      {/* One stage: the four writes on their lane, and the state they start from under it. */}
+      <div data-fig-art="" className={cn("fig-stage !p-3 rounded-lg border border-border", well)}>
+        <ol aria-label={`Lane for ${waiterCode}`} className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,137px),1fr))]">
+          {steps.map((s) => {
+            const current = s.index === stepIndex;
+            const shown = revealedSteps.includes(s.index);
+            const outcome = wakeOutcome(waiter, s).outcome;
+            const woke = shown && outcome === "wakes";
+            return (
+              <li
+                key={s.index}
+                aria-current={current ? "step" : undefined}
+                data-fig-focus={current ? "current-write" : undefined}
+                className={cn("rounded-lg border p-2 text-xs", woke ? [activeOutline, cyanBody] : ["border-fig-generic", quietBody], current ? focalCard : objectRim)}
+              >
+                <p className="font-semibold text-muted-foreground">Write {s.index + 1}</p>
+                <p className="font-mono [font-variant-ligatures:none]">
+                  {s.signal}: {s.from} → {s.to}
+                </p>
+                <p className="mt-1 font-semibold">{shown ? outcomeGlyph[outcome] : current ? "your call" : "–"}</p>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="mt-2 border-t border-border pt-[7px] text-sm">
+          <p className={sectionLabel}>Now</p>
+          <p className="font-mono [font-variant-ligatures:none]">
+            a = {step.before.a}, b = {step.before.b}; waiting on {waiterCode}
+          </p>
+          <p className="mt-1">
+            Write {stepIndex + 1} of {steps.length}: {code(writeText(step))}
+          </p>
+        </div>
       </div>
 
       <PredictionPrompt resetKey={`${waiter}-${stepIndex}`} question={<>Does {code(waiterCode)} wake on this write?</>} options={options}>
@@ -597,7 +601,7 @@ function WakeLab({ start, testId }: LabProps) {
         <FocusOnMount label="Wake outcome">
           {stepIndex < steps.length - 1 ? (
             <button type="button" className={primaryButton} onClick={() => setStepIndex((i) => i + 1)}>
-              Next write: {code(writeText(steps[stepIndex + 1]))}
+              Next write: <code className="rounded bg-primary-foreground/10 px-1 font-mono text-[0.95em] [font-variant-ligatures:none]">{writeText(steps[stepIndex + 1])}</code>
             </button>
           ) : (
             <button type="button" className={primaryButton} onClick={() => chooseWaiter(waiter)}>
@@ -608,8 +612,8 @@ function WakeLab({ start, testId }: LabProps) {
       </PredictionPrompt>
 
       {finished ? (
-        <div className="overflow-x-auto">
-          <table aria-label="Every waiter against every write" className="w-full border-collapse text-xs">
+        <div className="overflow-x-auto" data-fig-art="">
+          <table aria-label="Every waiter against every write" className={cn("w-full border-collapse text-xs", well)}>
             <caption className="mb-1 text-left text-muted-foreground">All five waiters against the same four writes.</caption>
             <thead>
               <tr>
@@ -625,12 +629,12 @@ function WakeLab({ start, testId }: LabProps) {
             </thead>
             <tbody>
               {wakeMatrix().map((row) => (
-                <tr key={row.waiter.id} className="border-t border-border/60">
+                <tr key={row.waiter.id}>
                   <th scope="row" className="p-1 text-left font-mono">
                     {row.waiter.code}
                   </th>
                   {row.outcomes.map((o, i) => (
-                    <td key={i} className="p-1 text-center">
+                    <td key={i} className={cn("border border-border/60 p-1 text-center", quietBody, o === "wakes" && "text-fig-cyan-text")}>
                       {outcomeGlyph[o]}
                     </td>
                   ))}

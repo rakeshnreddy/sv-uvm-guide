@@ -107,6 +107,30 @@ describe("TestbenchDriveComparison", () => {
     expect(screen.getAllByText("⚠ race")).toHaveLength(1);
     expect(screen.getAllByText("✓ deterministic")).toHaveLength(2);
   });
+
+  it("gives a shared region neutral marks and an error-hued name, and every strip an opaque well", () => {
+    const { container } = render(<TestbenchDriveComparison />);
+    fireEvent.click(screen.getByLabelText(/and the clocking block/));
+    fireEvent.click(screen.getByRole("button", { name: /lock in prediction/i }));
+
+    const strips = Array.from(container.querySelectorAll('[data-figure-part="RegionStrip"]'));
+    expect(strips).toHaveLength(3);
+    strips.forEach((strip) => expect(strip).toHaveClass("bg-card"));
+
+    const shared = screen.getByRole("listitem", { name: /read and write in the same region/ });
+    const [name, ...marks] = Array.from(shared.querySelectorAll("span"));
+    expect(name).toHaveClass("text-fig-rose-text");
+    expect(marks).toHaveLength(2);
+    marks.forEach((mark) => {
+      expect(mark).toHaveClass("text-foreground");
+      expect(mark).not.toHaveClass("text-fig-amber-text");
+      expect(mark).not.toHaveClass("text-fig-violet-text");
+    });
+
+    // A mark that has its region to itself keeps its role hue.
+    const nbaWrite = screen.getAllByRole("listitem", { name: "NBA: write din" })[0];
+    expect(nbaWrite.querySelectorAll("span")[1]).toHaveClass("text-fig-amber-text");
+  });
 });
 
 describe("RaceDebugChallenge", () => {

@@ -481,7 +481,9 @@ export default function ClockingBlockSkewVisualizer() {
       >
         <RevealSignal onChange={setRevealed} />
         <div className="space-y-4" aria-live="polite">
-          <p className="rounded-lg border border-info/60 bg-fig-info-fill px-3 py-2 text-sm text-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_10px_-6px_hsl(var(--fig-obj-shadow))]">
+          {/* The value read is neither an error nor a clean end, so the note rests neutral in every state; a compile
+              error is told in rose by the alert under the timeline. Opaque, because it sits on the amber card. */}
+          <p className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_10px_-6px_hsl(var(--fig-obj-shadow))]">
             <strong>cb.dout = {formatClockValue(correct)}</strong> at edge {q.edge}. Sample point: {describePoint(q.sample.at, unit)} ({q.sample.clause}).{" "}
             {q.afterCb.why}
             {run.driveError ? " (This assumes you fix the compile error in the drive line first.)" : ""}

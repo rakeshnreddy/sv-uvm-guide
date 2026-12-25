@@ -362,9 +362,12 @@ function pictureHiding(n) {
 // Inside an svg that is aria-hidden (a decorative picture beside the words,
 // as in a figure whose every svg is aria-hidden) only the words and what
 // hides them are compared: its element names, gradient ids and other
-// attributes are paint that assistive technology never reads.
+// attributes are paint that assistive technology never reads. Which words lie
+// in such an svg is compared too (silent: [place among the words, word]), so
+// words moved out of the visible HTML into it, in the same order, still differ.
 function pictureWords(node) {
   const words = [];
+  const silent = [];
   const attributes = [];
   const elements = [];
   const hidden = [];
@@ -388,10 +391,12 @@ function pictureWords(node) {
       if (marks.length)
         hidden.push([norm([...strings(n), ...named.map(String)].join(" ")), marks]);
     }
+    const from = words.length;
     if (n.type === "text" || n.type === "inlineCode")
       words.push(...n.value.split(/\s+/).filter(Boolean));
     else if (/^mdx(?:Text|Flow)Expression$/.test(n.type))
       words.push(...strings(n).flatMap((s) => s.split(/\s+/)).filter(Boolean));
+    if (paint) words.slice(from).forEach((word, i) => silent.push([from + i, word]));
     for (const a of paint ? [] : n.attributes || []) {
       if (!pictureAttribute(a.name)) continue;
       // A decorative element with no words of its own may be hidden from
@@ -406,7 +411,7 @@ function pictureWords(node) {
       attributes.push([a.name, attributeValue(a)]);
     }
   });
-  return { words, attributes, elements, hidden };
+  return { words, attributes, elements, hidden, silent };
 }
 // Which responsive copy of a drawing an svg is: "phone" when it or a wrapper
 // inside the figure is hidden from the sm breakpoint up, "wide" when it is
@@ -474,6 +479,9 @@ function handWords(node) {
   const holders = [];
   const headingStrips = [];
   const looseWithStrips = [];
+  // The words outside the drawings that lie in an aria-hidden svg, each with
+  // its place among those words: moving a word into one is a change.
+  const silent = [];
   let drawn = 0;
   // How a holder's words are read: for the holder and each element inside it
   // that holds words or a name (an alt, aria-label, title), its name when it
@@ -497,7 +505,7 @@ function handWords(node) {
     });
     return out;
   };
-  function outside(n, hidden = false) {
+  function outside(n, hidden = false, inHiddenSvg = false) {
     if (drawings.includes(n)) {
       drawn++;
       return;
@@ -525,6 +533,7 @@ function handWords(node) {
     if (strip) return;
     if (n.type === "text" || /^mdx(?:Text|Flow)Expression$/.test(n.type)) {
       loose.push(...strings(n));
+      if (inHiddenSvg) strings(n).forEach((word, i) => silent.push([looseWithStrips.length + i, word]));
       looseWithStrips.push(...strings(n));
     }
     if (
@@ -533,7 +542,8 @@ function handWords(node) {
     ) {
       wrapperAttributes.push(...accessible({ ...n, children: [] }));
     }
-    (n.children || []).forEach((c) => outside(c, hides));
+    // Every svg read here is aria-hidden: the announced ones are the drawings.
+    (n.children || []).forEach((c) => outside(c, hides, inHiddenSvg || n.name === "svg"));
   }
   outside(node);
   return {
@@ -542,6 +552,7 @@ function handWords(node) {
     holders,
     headingStrips,
     wrapperAttributes,
+    silent,
     // A figure whose every svg is aria-hidden has no announced drawing: its
     // words are HTML text beside decorative pictures, compared as an HTML
     // picture's are (in reading order) by compareWords.
@@ -784,7 +795,7 @@ function compareWords(base, current, accept = () => false) {
     // word-bearing attributes, role-giving elements and hidden word-holders
     // in reading order, as for an HTML picture.
     if (html)
-      for (const key of ["words", "attributes", "elements", "hidden"]) {
+      for (const key of ["words", "attributes", "elements", "hidden", "silent"]) {
         const x = b.html[key],
           y = a.html[key];
         if (same(x, y)) continue;
@@ -794,6 +805,9 @@ function compareWords(base, current, accept = () => false) {
           `${item.name} picture: ${key}[${k}] differs (${JSON.stringify(x[k])} → ${JSON.stringify(y[k])})`,
         );
       }
+    // Beside an announced drawing the same holds for the words around it.
+    else if (!same(a.silent, b.silent))
+      failures.push(item.name + ": words moved into or out of an aria-hidden svg");
     a.versions.forEach((v, j) => {
       const want = counterpart(v);
       for (const key of ["words", "titles", "descriptions", "aria"]) {

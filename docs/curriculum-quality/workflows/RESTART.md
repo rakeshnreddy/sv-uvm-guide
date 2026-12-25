@@ -26,9 +26,12 @@ the owner).
   specs; the workflow `.github/workflows/lab-references.yml` (its first run passed).
 
 **State of the tree.** The worktree `sv-uvm-guide-lw` (branch `lead/learning-work`) held this work and equals the
-released tree; `sv-uvm-guide-l2` (branch `lead/learning-wave-2`) is merged into it. Both can be removed. The
-figure follow-ups session (row 18) works in `sv-uvm-guide-fu` on `figures/batch-13`, dev server 3210, and releases
-on its own as the next checkpoint.
+released tree; `sv-uvm-guide-l2` (branch `lead/learning-wave-2`) is merged into it. Both can be removed. Row 18,
+the figure follow-ups, is released as checkpoint 63 (2026-12-25): figures batch 13, record in
+`docs/planning/site-design-refresh-2026-11-10/cloud/batch-13.md` (its "Follow-ups" lists what is left, none of it
+blocking a lesson; kit requests are in `REVIEW-QUEUE.md`). Its worktree `sv-uvm-guide-fu` and branch
+`figures/batch-13` equal the released tree. On a loaded machine run the figure gate with `FIGURE_GATE_SLOW=<n>`:
+a run that ends "Browser measurement incomplete" proves nothing and is run again.
 
 **Costs (subagent tokens, all Opus workers).** Audit 2.0M. Wave 1: build 3.9M, close-out 1.7M. Waves 2 and 3:
 build 4.5M, close-out with the site-wide items 2.7M. 14.8M in all; the all-models meter moved from 42% to about
@@ -39,7 +42,7 @@ build 4.5M, close-out with the site-wide items 2.7M. 14.8M in all; the all-model
    learning backlog": the kit decision for wide diagrams, the Z3 runs and the `/knowledge-hub` fix. Open: the F1C
    released baseline (needs a `--skip G2` exception the owner approves), and clauses 31.3 and 31.6 of
    IEEE 1800-2023 in the crossing lesson, which need the standard's PDF (on the owner's Mac, not in the repository).
-2. Row 18 (its session), then row 15 at the next F1B unfreeze.
+2. Row 15 at the next F1B unfreeze (row 18 is done, checkpoint 63).
 3. For the owner: row 30 (the PDFs in the git history); the never-landed GitHub branches; whether agents may delete
    the six unused assessment components, `test_output.txt`, `SESSION_HANDOFF.txt` and the Dockerfile that cannot
    build; registering the site with search engines and submitting the sitemap.
@@ -115,9 +118,9 @@ stopped. The worktrees `sv-uvm-guide-la` and `sv-uvm-guide-b8` are removed; the 
 **Next, in order.**
 1. `TASKS.md` row 18, the small items the reviews left open (lists in `cloud/batch-12.md` and `cloud/batch-11.md`).
    Start with a script that lists the recap pictures under 11 px at desktop widths (about 40), then one small batch.
-2. Gate follow-ups: G14 skips the pixel-change floor where the base is already in the new look (S19); G1 reads three
-   Axi components as old because they have no panel; the recap check also measures the two-column cell near 600 px;
-   a gate that measures a very long page in parts (E-PERF-1's full gate does not finish on this machine).
+2. Gate follow-ups: a gate that measures a very long page in parts (E-PERF-1's full gate does not finish on this
+   machine). The other three (G14 under S19, G1 on the three Axi components, the recap check in the narrowest
+   two-column cell) were done in figures batch 13; G14 needs a base captured after that change.
 3. Row 15 at the next F1B unfreeze.
 4. For the owner: whether row 2 of `TASKS.md` (the T1 foundational upgrade) closes (row 1 was closed on 2026-12-24
    at the owner's word); what to do with the

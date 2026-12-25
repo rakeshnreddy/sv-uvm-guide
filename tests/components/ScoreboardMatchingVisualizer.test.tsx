@@ -367,3 +367,58 @@ describe("ScoreboardMatchingVisualizer variant=plain-sv figure declarations (F2B
     expect(container.querySelectorAll("[data-fig-focus]")).toHaveLength(0);
   });
 });
+
+describe("ScoreboardMatchingVisualizer figure declarations (UVM experiment and debugging challenge)", () => {
+  const literalHue = /\b(?:emerald|rose|cyan|amber|violet|sky|teal|slate|indigo)-\d{2,3}\b/;
+
+  it("both modes sit in the figure panel", () => {
+    render(
+      <>
+        <ScoreboardMatchingVisualizer />
+        <ScoreboardMatchingVisualizer mode="debug" />
+      </>,
+    );
+    expect(screen.getByRole("region", { name: "Scoreboard matching experiment" })).toHaveClass("fig-panel");
+    expect(screen.getByRole("region", { name: "Scoreboard debugging challenge" })).toHaveClass("fig-panel");
+  });
+
+  it("the experiment has one focal part at every step of the run: what the scoreboard holds", () => {
+    const { container } = render(<ScoreboardMatchingVisualizer />);
+    lockIn("PASS: no UVM_ERROR at all");
+    const slider = screen.getByRole("slider");
+    const steps = Number(slider.getAttribute("max")) + 1;
+    expect(steps).toBeGreaterThan(1);
+    for (let i = 0; i < steps; i += 1) {
+      const focal = container.querySelectorAll("[data-fig-focus]");
+      expect(focal).toHaveLength(1);
+      expect(focal[0]).toHaveTextContent("Inside the scoreboard after this step");
+      if (i < steps - 1) fireEvent.click(screen.getByRole("button", { name: /next scoreboard step/i }));
+    }
+  });
+
+  it("the timeline uses figure tokens only and no text under 11 px", () => {
+    render(<ScoreboardMatchingVisualizer />);
+    lockIn("PASS: no UVM_ERROR at all");
+    const timeline = screen.getByRole("img", { name: /Transaction timeline/ });
+    expect(timeline.outerHTML).not.toMatch(literalHue);
+    for (const text of timeline.querySelectorAll("text")) {
+      const size = /text-\[([\d.]+)px\]/.exec(text.getAttribute("class") ?? "");
+      expect(Number(size?.[1])).toBeGreaterThanOrEqual(11);
+    }
+  });
+
+  it("the challenge's focal part is the failing log, then the verdict on the fix", () => {
+    const { container } = render(<ScoreboardMatchingVisualizer mode="debug" />);
+    const focal = () => [...container.querySelectorAll("[data-fig-focus]")].map((e) => e.getAttribute("data-fig-focus"));
+    expect(focal()).toEqual(["failing-log"]);
+    // The ring is an empty overlay beside the log, so the log's own text and name are untouched.
+    expect(container.querySelector("[data-fig-focus]")?.previousElementSibling).toBe(screen.getByLabelText("Failing log"));
+    fireEvent.click(screen.getByRole("button", { name: /Suspect line: expected\[t\.id\] = t;/ }));
+    expect(focal()).toEqual(["failing-log"]);
+    fireEvent.click(screen.getByLabelText(/Use one queue for every ID/));
+    expect(focal()).toEqual(["fix-verdict"]);
+    // Going back to a wrong suspect hides the fixes, so the log leads again.
+    fireEvent.click(screen.getByRole("button", { name: /Suspect line: `uvm_error\("SCB", \$sformatf\("Unexpected/ }));
+    expect(focal()).toEqual(["failing-log"]);
+  });
+});

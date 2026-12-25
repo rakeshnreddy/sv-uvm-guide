@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { interactiveWords, openDetailsForEmptyEmbeds, recapTextSizes, reconcile } from "../../scripts/figure-gates/browser.cjs";
-import { recapText } from "../../scripts/figure-gates/audit.cjs";
+import { interactiveWords, inventory, narrowRecapTexts, openDetailsForEmptyEmbeds, recapTextSizes, reconcile, waitForHydratedDetails } from "../../scripts/figure-gates/browser.cjs";
+import { auditResults, recapKitNotes, recapSummary, recapText, recordLooks } from "../../scripts/figure-gates/audit.cjs";
+import { factor, slow } from "../../scripts/figure-gates/slow.cjs";
 import { collectRegions, markContrast, splitStrikes, struckTexts, textContrast, thinStrike, visibleRect } from "../../scripts/figure-gates/pixels.cjs";
 import {
   addedPaints,
@@ -56,6 +57,39 @@ it("opens the lesson disclosures needed to read an embed's default text", () => 
   expect(fixture.querySelector("#internal")?.hasAttribute("open")).toBe(false);
   expect(fixture.querySelector("#other")?.hasAttribute("open")).toBe(false);
   expect(openDetailsForEmptyEmbeds([hidden, visible])).toBe(false);
+});
+
+describe("figure gate wait for hydration before details are opened (batch 13)", () => {
+  const page = { evaluate: async (fn: (arg?: unknown) => unknown, arg?: unknown) => fn(arg) };
+  const hydrate = (id: string) => Object.assign(document.getElementById(id)!, { [`__reactFiber$${id}`]: {} });
+  const lesson = () => {
+    document.body.innerHTML = `
+      <details id="outside"></details>
+      <article data-lesson-article><details id="a"></details><details id="b"></details></article>`;
+  };
+  it("waits until every details element of the article has its React key, and opens none itself", async () => {
+    lesson();
+    hydrate("a");
+    let done = false;
+    const wait = waitForHydratedDetails(page, 5000).then((note: string | null) => {
+      done = true;
+      return note;
+    });
+    await new Promise((r) => setTimeout(r, 250));
+    expect(done).toBe(false);
+    hydrate("b");
+    expect(await wait).toBeNull();
+    expect(document.querySelectorAll("details[open]")).toHaveLength(0);
+  });
+  it("goes on after the limit and says how many were not hydrated", async () => {
+    lesson();
+    hydrate("a");
+    expect(await waitForHydratedDetails(page, 200)).toContain("1 of 2 details elements not hydrated after 0.2 s; opened anyway");
+  });
+  it("does not wait on an article with no details", async () => {
+    document.body.innerHTML = `<details></details><article data-lesson-article></article>`;
+    expect(await waitForHydratedDetails(page, 0)).toBeNull();
+  });
 });
 
 describe("figure gate word proof", () => {
@@ -1127,6 +1161,30 @@ describe("figure gate G2 and G1 on a figure whose svgs are all aria-hidden (batc
     expect(compareWords(await inspectSource(announced), await inspectSource(plain))).not.toEqual([]);
   });
 
+  it("fails words moved, in order, from the visible HTML into an aria-hidden svg, and back", async () => {
+    const base = await inspectSource(plain);
+    const svgWords = '<text x="36" y="15">int x = 0</text>';
+    // The same words in the same order: "Static locals" now lies in the hidden svg before it.
+    const moved = redrawn
+      .replace(svgWords, `${svgWords}<text x="36" y="30">Static locals</text>`)
+      .replace("<strong>Static locals</strong>", "<strong></strong>");
+    expect(moved).not.toBe(redrawn);
+    const failures = compareWords(base, await inspectSource(moved));
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain("silent[4] differs");
+    expect(compareWords(await inspectSource(moved), base)).not.toEqual([]);
+  });
+
+  it("fails the same move beside an announced drawing", async () => {
+    const beside = (hidden: string, note: string) =>
+      `Intro.\n\n<figure>\n  <svg viewBox="0 0 10 10" role="img" aria-label="Clocks"><text>clk</text></svg>\n  <svg viewBox="0 0 10 10" aria-hidden="true"><text>edge</text>${hidden}</svg>\n  <div>${note}</div>\n</figure>\n\nOutro.\n`;
+    const base = await inspectSource(beside("", "sampled here"));
+    expect(compareWords(base, await inspectSource(beside('<rect width="4" height="4" />', "sampled here")))).toEqual([]);
+    expect(compareWords(base, await inspectSource(beside("<text>sampled here</text>", "")))).toEqual([
+      expect.stringContaining("words moved into or out of an aria-hidden svg"),
+    ]);
+  });
+
   const row = (htmlText: string | null, drawingWords: unknown[] = []) => [{
     key: "drawing", name: "Recall", panel: true, hasStage: true, hasTokens: true, unstyled: 0,
     titleStrip: true, recap: false, controlOnly: false, paint: "", drawingWords, htmlText,
@@ -1256,6 +1314,180 @@ describe("figure gate G6 on recap pictures at 1280 (batch 11 closing)", () => {
   });
 });
 
+describe("figure gate G6 on recap pictures in the narrowest two-column cell (batch 13)", () => {
+  const narrow = (size: number, viewport = 687, cell = 318.5) =>
+    ({ index: 0, label: "AW handshake", size, width: cell - 40, viewport, cell });
+  const view = (texts: ReturnType<typeof narrow>[]) => ({
+    width: 1280, theme: "light", rows: [{ name: "Recap", line: 388 }],
+    recapTexts: [{ index: 0, label: "AW handshake", size: 11.3, width: 279.1 }], recapNarrow: texts,
+  });
+  it("fails a text that is under 11 px only there, at that viewport, unless an exception names it", () => {
+    const recap = recapText([view([narrow(10.91)])]);
+    expect(recap.small).toEqual([]);
+    expect(recap.narrow.small).toEqual([expect.objectContaining({ width: 687, theme: "light", figure: "Recap", line: 388, size: 10.91 })]);
+    expect(recapText([view([narrow(11.02)])]).narrow.small).toEqual([]);
+    const asked: unknown[] = [];
+    const accepted = recapText([view([narrow(10.91)])], (gate: string, e: { width: number }, value: number) => {
+      asked.push([gate, e.width, value]);
+      return true;
+    });
+    expect(accepted.narrow.small).toEqual([]);
+    expect(asked).toEqual([["G6", 687, 10.91]]);
+  });
+  it("reports both views, with the viewport and cell width of the narrow one", () => {
+    expect(recapSummary(recapText([view([narrow(10.91)])]))).toBe(
+      "recap pictures at 1280: 1 texts (min 11.30 px), 0 under 11 px; in the narrowest two-column cell below 1280: " +
+      "1 texts (min 10.91 px), 1 under 11 px (Recap@388), at viewport 687 (cell 318.5 px)");
+    expect(recapSummary(recapText([view([])]))).toContain("below 1280: none measured (one column at every width)");
+  });
+
+  it("reports kit-drawn text under 11 px as a kit note, not as a finding of the lesson", () => {
+    const kit = (size: number) => ({ index: 0, label: "SCB", size, width: 279.1, kit: "block" });
+    const recap = recapText([{
+      width: 1280, theme: "light", rows: [{ name: "Two streams in", line: 606 }],
+      recapTexts: [kit(8.62), kit(9.1), kit(11.4), { index: 0, label: "by hand", size: 10.4, width: 279.1 }],
+      recapNarrow: [{ ...kit(8.62), viewport: 686, cell: 318 }],
+    }]);
+    expect(recap.small).toEqual([expect.objectContaining({ label: "by hand", size: 10.4 })]);
+    expect(recap.kit).toHaveLength(2);
+    expect(recap.narrow.small).toEqual([]);
+    expect(recapSummary(recap)).toBe(
+      "recap pictures at 1280: 4 texts (min 8.62 px), 1 under 11 px (Two streams in@606), 2 kit-drawn under 11 px (kit note); " +
+      "in the narrowest two-column cell below 1280: 1 texts (min 8.62 px), 0 under 11 px, 1 kit-drawn under 11 px (kit note), at viewport 686 (cell 318.0 px)");
+    expect(recapKitNotes(recap)).toEqual([
+      { gate: "G6", figure: "Two streams in", line: 606, theme: "light", width: 1280, value: 8.62,
+        label: "recap picture, 2 block kit texts under 11 px, smallest" },
+      { gate: "G6", figure: "Two streams in", line: 606, theme: "light", width: 686, value: 8.62,
+        label: "recap picture, 1 block kit text under 11 px, smallest" },
+    ]);
+    expect(recapKitNotes(recapText([view([narrow(10.91)])]))).toEqual([]);
+  });
+  it("names the kit part that drew a recap text", () => {
+    document.body.innerHTML =
+      '<div data-gate-item="0"><figure data-figure-kit="block"><svg viewBox="0 0 100 50"><text>SCB</text></svg></figure></div>' +
+      '<div data-gate-item="1"><svg viewBox="0 0 100 50"><text>by hand</text></svg></div>';
+    const box = { width: 100, height: 20, top: 0, left: 0, right: 100, bottom: 20, x: 0, y: 0, toJSON: () => ({}) };
+    for (const e of document.querySelectorAll("svg,text")) {
+      (e as unknown as { getBoundingClientRect: () => typeof box }).getBoundingClientRect = () => box;
+      (e as unknown as { getScreenCTM: () => { c: number; d: number } }).getScreenCTM = () => ({ c: 0, d: 1 });
+    }
+    expect(recapTextSizes([{ index: 0, domIndex: 0 }, { index: 1, domIndex: 1 }]).map((t: { kit: string | null }) => t.kit))
+      .toEqual(["block", null]);
+  });
+
+  // A page whose first recap card has two columns from `from` px up, in a cell
+  // of half the viewport, and whose second card never has two columns.
+  const page = (from: number) => {
+    document.body.innerHTML = ["0", "1"].map((id) => `
+      <section aria-label="Visual recap: ${id}"><div>
+        <div><svg data-gate-item="${id}" viewBox="0 0 300 100"><text style="font-size:12px">word ${id}</text></svg></div>
+        <div>rule</div></div></section>`).join("");
+    const sizes: number[] = [];
+    let width = 1280;
+    document.querySelectorAll("section").forEach((section, card) => {
+      const two = () => card === 0 && width >= from;
+      const cell = () => (two() ? width / 2 : width);
+      const box = (left: number, w: number) => new DOMRect(left, 0, w, 20);
+      const [picture, rule] = [...section.firstElementChild!.children];
+      picture.getBoundingClientRect = () => box(0, cell());
+      rule.getBoundingClientRect = () => box(two() ? width / 2 : 0, cell());
+      for (const e of section.querySelectorAll("svg, text")) {
+        e.getBoundingClientRect = () => box(0, cell());
+        (e as unknown as { getScreenCTM: () => object }).getScreenCTM = () => ({ a: cell() / 300, b: 0, c: 0, d: cell() / 300 });
+      }
+    });
+    Object.defineProperty(document, "fonts", { configurable: true, value: { ready: Promise.resolve() } });
+    return {
+      sizes,
+      setViewportSize: async (size: { width: number; height: number }) => { width = size.width; sizes.push(width); },
+      evaluate: async (fn: (arg?: unknown) => unknown, arg?: unknown) => fn(arg),
+    };
+  };
+  const items = [{ index: 4, domIndex: 0 }, { index: 7, domIndex: 1 }];
+  it("finds the narrowest two-column viewport, measures there, and sets the viewport back", async () => {
+    const fake = page(607);
+    const texts = await narrowRecapTexts(fake, items, { width: 1280, height: 1000 });
+    expect(texts).toEqual([expect.objectContaining({ index: 4, label: "word 0", viewport: 607, cell: 303.5 })]);
+    expect(texts[0].size).toBeCloseTo((12 * 303.5) / 300, 5);
+    expect(Math.max(...fake.sizes.slice(0, -1))).toBe(1279);
+    expect(fake.sizes.at(-1)).toBe(1280);
+  });
+  it("measures nothing for a card that has two columns only from 1280 up", async () => {
+    const fake = page(1280);
+    expect(await narrowRecapTexts(fake, items, { width: 1280, height: 1000 })).toEqual([]);
+    expect(fake.sizes.at(-1)).toBe(1280);
+  });
+});
+
+describe("figure gate G14 under S19: no pixel floor for a visual already in the new look (batch 13)", () => {
+  const pixels = Buffer.from([30, 30, 30]).toString("base64");
+  const redrawn = Buffer.from([180, 180, 180]).toString("base64");
+  const run = (before: object | undefined, now = pixels) => {
+    const view = {
+      rows: [{ name: "Trace", line: 20, domIndex: 0, hasStage: true, hasTokens: true }],
+      width: 1440, pixels: [], audits: { 0: { findings: [], depth: true, focus: 1 } },
+      artwork: { 0: { parts: [now], partKinds: ["own"] } },
+    };
+    const art = before ? { 0: before } : {};
+    return auditResults([{ ...view, theme: "dark" }, { ...view, theme: "light" }], { artwork: { dark: art, light: art } }, "", []).G14 as
+      { status: string; summary: string; details: { value: string }[] };
+  };
+  it("raises nothing for 0% change when the base is in the new look, and says how many visuals that was", () => {
+    const gate = run({ parts: [pixels], look: "new look" });
+    expect(gate.status).toBe("PASS");
+    expect(gate.summary).toBe("2 visual views checked, 0 findings, pixel floor not applied to 1 visual already in the new look at the base");
+  });
+  it("keeps the floor for a base in the old look, a kit-drawn one, and a base file without the look", () => {
+    for (const look of [{ look: "old" }, { look: "kit-drawn, not redesigned" }, { look: null }, {}]) {
+      const gate = run({ parts: [pixels], ...look });
+      expect(gate.status, JSON.stringify(look)).toBe("FAIL");
+      expect(gate.details[0].value).toBe("0.00% changed (floor 5.5%)");
+      expect(gate.summary).not.toContain("not applied");
+      expect(run({ parts: [pixels], ...look }, redrawn).status).toBe("PASS");
+    }
+  });
+  it("still fails a missing capture, whatever look is recorded", () => {
+    for (const before of [undefined, { look: "new look" }]) {
+      const gate = run(before);
+      expect(gate.status).toBe("FAIL");
+      expect(gate.details[0].value).toBe("missing comparable art capture");
+      expect(gate.summary).not.toContain("not applied");
+    }
+  });
+  it("records the look G1 reads beside each captured drawing", () => {
+    const artwork = { 0: { parts: [pixels] }, 2: { parts: [] } };
+    recordLooks(artwork, [{ look: "new look" }, { look: "controls only" }, { look: "old" }]);
+    expect(artwork).toEqual({ 0: { parts: [pixels], look: "new look" }, 2: { parts: [], look: "old" } });
+  });
+});
+
+describe("figure gate G1 on a panel inside a bare wrapper (batch 13)", () => {
+  const panel = '<section class="fig-panel"><div class="fig-stage border-fig-cyan"></div></section>';
+  const panelOf = (inner: string) => {
+    document.body.innerHTML = `<div data-lesson-article><div data-mdx-interactive="Axi">${inner}</div></div>`;
+    const slot = document.querySelector("[data-mdx-interactive]")!;
+    slot.getBoundingClientRect = () => ({ toJSON: () => ({}) }) as DOMRect;
+    const [row] = inventory();
+    return row.panel;
+  };
+  it("steps through wrappers with no class, no style and one element child", () => {
+    expect(panelOf(panel)).toBe(true);
+    expect(panelOf(`<div data-testid="axi">${panel}</div>`)).toBe(true);
+    expect(panelOf(`<div data-testid="axi"><div>${panel}</div></div>`)).toBe(true);
+    expect(panelOf(`<div style="display: contents"><div data-testid="axi">${panel}</div></div>`)).toBe(true);
+  });
+  it("still stops at a wrapper that has a class, a style or a second child, and at an old frame", () => {
+    for (const inner of [
+      `<div class="rounded-xl border">${panel}</div>`,
+      `<div style="padding: 4px">${panel}</div>`,
+      `<div data-testid="axi">${panel}<p>more</p></div>`,
+      '<div data-testid="axi"><section class="rounded-xl border"><div class="fig-stage"></div></section></div>',
+      '<div data-testid="axi"></div>',
+    ])
+      expect(panelOf(inner), inner).toBe(false);
+  });
+});
+
 describe("G16 ramp rims", () => {
   // A 20 x 40 picture: a light body with two 4 px rims, rank 1 at rows 10 to 13 and rank 2 (darker) at rows 30 to 33.
   const body = [245, 246, 248], first = [200, 220, 240], second = [120, 160, 220];
@@ -1286,5 +1518,16 @@ describe("G16 ramp rims", () => {
     const swapped = rampFindings([entry(1, 31, second, 4), entry(2, 11, first, 4)], picture, "light");
     expect(swapped).toHaveLength(1);
     expect(swapped[0]).toMatchObject({ gate: "G16", label: "ramp 1 → 2" });
+  });
+});
+
+describe("figure gate waits on a loaded machine (batch 13)", () => {
+  it("multiplies a wait by FIGURE_GATE_SLOW between 1 and 10, and leaves it alone otherwise", () => {
+    expect(slow(30000, {})).toBe(30000);
+    expect(slow(30000, { FIGURE_GATE_SLOW: "3" })).toBe(90000);
+    expect(slow(45000, { FIGURE_GATE_SLOW: "2.5" })).toBe(112500);
+    const env = (value: string) => ({ FIGURE_GATE_SLOW: value }) as unknown as NodeJS.ProcessEnv;
+    expect(factor(env("40"))).toBe(10);
+    for (const value of ["0", "0.5", "-2", "fast", ""]) expect(factor(env(value))).toBe(1);
   });
 });

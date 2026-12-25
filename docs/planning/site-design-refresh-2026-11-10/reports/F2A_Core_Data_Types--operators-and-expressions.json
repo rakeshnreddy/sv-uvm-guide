@@ -1,7 +1,7 @@
 {
   "lesson": "content/curriculum/T1_Foundational/F2A_Core_Data_Types/operators-and-expressions.mdx",
-  "base": "822afc4396c2d3ee127fafafc9a6f93a7dd96f83",
-  "head": "8f7b9c624e2a205642fe6f1227167df8d87bddcc",
+  "base": "c3e569b0535cef8064dbfece889c76a685a60d90",
+  "head": "720393343c381e1ceea98f077fba3f31630b489c",
   "incomplete": false,
   "gates": {
     "G1": {
@@ -5978,7 +5978,7 @@
           "--render",
           "content/curriculum/T1_Foundational/F2A_Core_Data_Types/operators-and-expressions.mdx"
         ],
-        "output": "Checked 1 file(s): 0 error(s), 0 warning(s).\n\nRendering through the lesson page's pipeline (vitest)...\n\n RUN  v3.2.4 <repo>\n\n ✓ tests/curriculum/mdx-render-smoke.test.tsx (2 tests) 1493ms\n   ✓ lesson MDX render smoke test > compiles, evaluates and renders every lesson with the lesson page's pipeline  922ms\n   ✓ lesson MDX render smoke test > reports undefined expressions and unknown components with file lines  567ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  08:51:53\n   Duration  6.29s (transform 1.14s, setup 194ms, collect 3.16s, tests 1.49s, environment 0ms, prepare 196ms)"
+        "output": "Checked 1 file(s): 0 error(s), 0 warning(s).\n\nRendering through the lesson page's pipeline (vitest)...\n\n RUN  v3.2.4 <repo>\n\n ✓ tests/curriculum/mdx-render-smoke.test.tsx (2 tests) 4545ms\n   ✓ lesson MDX render smoke test > compiles, evaluates and renders every lesson with the lesson page's pipeline  1626ms\n   ✓ lesson MDX render smoke test > reports undefined expressions and unknown components with file lines  2916ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  22:52:04\n   Duration  145.92s (transform 15.76s, setup 31.31s, collect 105.97s, tests 4.54s, environment 0ms, prepare 3.25s)"
       }
     },
     "G5": {
@@ -6050,7 +6050,7 @@
               "label": "`&` is applied last: the parser builds `flags & (mask == 0)`. `==` binds tighter than `&`: in Table 11-2 the row \"== != === !== ==? !=?\" sits above the row \"& (binary)\".",
               "kit": false,
               "size": 14,
-              "ratio": 7.502269416945007
+              "ratio": 7.5022694169450075
             },
             "mark": {
               "label": "DIV flex flex-wrap items-center gap-y-1 rounded-lg border-2 border-fig-amber px-1 py-0.5 font-mono text-base text-foreground [font-variant-ligatures:none] bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -6068,7 +6068,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.963995270421989
+              "ratio": 7.96399527042199
             }
           },
           {
@@ -6080,7 +6080,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 8.042110912448885
+              "ratio": 8.042110912448887
             }
           },
           {
@@ -6091,7 +6091,7 @@
               "label": "4'b1x11",
               "kit": false,
               "size": 12,
-              "ratio": 6.0910479733585
+              "ratio": 6.091047973358501
             },
             "mark": {
               "label": "DIV grid gap-3 rounded-xl border p-3 grid-cols-[repeat(auto-fit,minmax(min(100%,136px),1fr))] fig-stage !p-3 w-fit max-w-full border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -6108,13 +6108,13 @@
               "label": "(bit",
               "kit": false,
               "size": 12,
-              "ratio": 5.766214859463051
+              "ratio": 5.766214859463052
             },
             "mark": {
               "label": ")",
               "kit": false,
               "size": 12,
-              "ratio": 5.707718481822795
+              "ratio": 5.707718481822796
             }
           },
           {
@@ -6125,7 +6125,7 @@
               "label": "4'b1x10",
               "kit": false,
               "size": 12,
-              "ratio": 5.942864153576933
+              "ratio": 5.9428641535769335
             },
             "mark": {
               "label": "DIV min-w-0 w-fit max-w-full space-y-0.5 rounded-lg border px-1.5 pb-0.5 pt-1 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
@@ -6148,7 +6148,7 @@
               "label": "SPAN inline-flex items-center gap-2 rounded-lg border border-fig-generic px-2 py-1 bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 6.767572568023181
+              "ratio": 6.767572568023182
             }
           },
           {
@@ -6159,10 +6159,10 @@
               "label": "Values tried: 0 of 7",
               "kit": false,
               "size": 12,
-              "ratio": 7.249375922196847
+              "ratio": 7.2493759221968475
             },
             "mark": {
-              "label": "DIV flex flex-wrap gap-1.5 -mx-px w-full box-content rounded-xl border border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+              "label": "DIV -mx-px flex w-full flex-wrap gap-1.5 box-content rounded-xl border border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
               "ratio": 5.118408415861954
@@ -6176,7 +6176,7 @@
               "label": "4'b1010",
               "kit": false,
               "size": 12,
-              "ratio": 5.994967567960274
+              "ratio": 5.994967567960275
             },
             "mark": {
               "label": "DIV min-w-0 w-fit max-w-full space-y-0.5 rounded-lg border px-1.5 pb-0.5 pt-1 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
@@ -6193,13 +6193,13 @@
               "label": "would be",
               "kit": false,
               "size": 14,
-              "ratio": 5.950320342947803
+              "ratio": 5.950320342947804
             },
             "mark": {
               "label": ")",
               "kit": false,
               "size": 14,
-              "ratio": 5.867069215360048
+              "ratio": 5.867069215360049
             }
           },
           {
@@ -6216,7 +6216,7 @@
               "label": "P rounded-md px-[7px] py-[3px] border-2 border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 6.690374519016632
+              "ratio": 6.690374519016633
             }
           },
           {
@@ -6244,13 +6244,13 @@
               "label": "Code variant",
               "kit": false,
               "size": 12,
-              "ratio": 5.481477851168785
+              "ratio": 5.481477851168786
             },
             "mark": {
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.1320048673971135
+              "ratio": 7.132004867397114
             }
           },
           {
@@ -6261,7 +6261,7 @@
               "label": "Differs from",
               "kit": false,
               "size": 12,
-              "ratio": 8.651936307304812
+              "ratio": 8.65193630730481
             },
             "mark": {
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 [--fig-actual:var(--info)] border-[hsl(var(--fig-actual))] bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--info)/0.1),hsl(var(--info)/0.23))] dark:bg-[linear-gradient(180deg,hsl(var(--info)/0.34),hsl(var(--info)/0.14))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -6278,13 +6278,13 @@
               "label": "Step",
               "kit": false,
               "size": 12,
-              "ratio": 5.563485887418383
+              "ratio": 5.563485887418384
             },
             "mark": {
               "label": ",",
               "kit": false,
               "size": 12,
-              "ratio": 5.930357661602716
+              "ratio": 5.9303576616027165
             }
           },
           {
@@ -6301,7 +6301,7 @@
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.152616231269954
+              "ratio": 7.152616231269955
             }
           },
           {
@@ -6312,7 +6312,7 @@
               "label": "Differs from",
               "kit": false,
               "size": 12,
-              "ratio": 8.672593318256915
+              "ratio": 8.672593318256913
             },
             "mark": {
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 [--fig-actual:var(--info)] border-[hsl(var(--fig-actual))] bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--info)/0.1),hsl(var(--info)/0.23))] dark:bg-[linear-gradient(180deg,hsl(var(--info)/0.34),hsl(var(--info)/0.14))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -6329,7 +6329,7 @@
               "label": "§10.7, §11.8.3",
               "kit": false,
               "size": 12,
-              "ratio": 5.623544799914682
+              "ratio": 5.623544799914683
             },
             "mark": {
               "label": "LI rounded-xl border p-3 bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))] border-fig-rose border-t-fig-ramp-3 border-t-4 pt-[9px]",
@@ -6346,13 +6346,13 @@
               "label": "Code variant",
               "kit": false,
               "size": 12,
-              "ratio": 5.531039990327971
+              "ratio": 5.5310399903279714
             },
             "mark": {
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.155087764209073
+              "ratio": 7.155087764209074
             }
           },
           {
@@ -6380,7 +6380,7 @@
               "label": "§10.7, §11.8.3",
               "kit": false,
               "size": 12,
-              "ratio": 5.623544799914682
+              "ratio": 5.623544799914683
             },
             "mark": {
               "label": "LI rounded-xl border p-3 bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight))] border-fig-generic border-t-fig-ramp-1 border-t-4 pt-[9px]",
@@ -6397,13 +6397,13 @@
               "label": "4'b1100",
               "kit": false,
               "size": 12,
-              "ratio": 4.640811808933149
+              "ratio": 4.64081180893315
             },
             "mark": {
               "label": "=",
               "kit": false,
               "size": 12,
-              "ratio": 4.711013804705323
+              "ratio": 4.711013804705324
             }
           },
           {
@@ -6431,7 +6431,7 @@
               "label": "4'b1000",
               "kit": false,
               "size": 12,
-              "ratio": 4.709467000302038
+              "ratio": 4.7094670003020385
             },
             "mark": {
               "label": "=",
@@ -6465,7 +6465,7 @@
               "label": "0",
               "kit": false,
               "size": 11,
-              "ratio": 6.603383441480741
+              "ratio": 6.603383441480742
             },
             "mark": {
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))]",
@@ -6516,13 +6516,13 @@
               "label": "Preset",
               "kit": false,
               "size": 12,
-              "ratio": 6.982654616338483
+              "ratio": 6.9826546163384835
             },
             "mark": {
               "label": ".",
               "kit": false,
               "size": 12,
-              "ratio": 7.435969313468197
+              "ratio": 7.435969313468198
             }
           },
           {
@@ -6533,13 +6533,13 @@
               "label": "q = {>> {hdr}};",
               "kit": false,
               "size": 12,
-              "ratio": 11.996912415555911
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-foreground)]",
               "kit": false,
               "focal": true,
-              "ratio": 5.092732707240075
+              "ratio": 13.69962615084332
             }
           },
           {
@@ -6550,7 +6550,7 @@
               "label": "1",
               "kit": false,
               "size": 12,
-              "ratio": 7.764352533142006
+              "ratio": 7.764352533142007
             },
             "mark": {
               "label": "P text-sm text-foreground rounded-lg border border-fig-indigo bg-card px-3 py-2 bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] step-text",
@@ -6567,7 +6567,7 @@
               "label": "a",
               "kit": false,
               "size": 12,
-              "ratio": 5.901954845872999
+              "ratio": 5.901954845873
             },
             "mark": {
               "label": "DIV grid gap-3 rounded-xl border p-3 grid-cols-[repeat(auto-fit,minmax(min(100%,136px),1fr))] fig-stage !p-3 border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -6607,7 +6607,7 @@
               "label": "P rounded-lg border border-fig-generic px-3 py-2 text-xs text-foreground bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 6.539084083926949
+              "ratio": 6.53908408392695
             }
           },
           {
@@ -6618,13 +6618,13 @@
               "label": "Preset",
               "kit": false,
               "size": 12,
-              "ratio": 7.047204656075485
+              "ratio": 7.047204656075486
             },
             "mark": {
               "label": ".",
               "kit": false,
               "size": 12,
-              "ratio": 7.435969313468197
+              "ratio": 7.435969313468198
             }
           },
           {
@@ -6635,13 +6635,13 @@
               "label": "v = word_t'(rec);",
               "kit": false,
               "size": 12,
-              "ratio": 12.02173111724832
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-foreground)]",
               "kit": false,
               "focal": true,
-              "ratio": 5.092732707240075
+              "ratio": 13.69962615084332
             }
           },
           {
@@ -6652,7 +6652,7 @@
               "label": "sel",
               "kit": false,
               "size": 12,
-              "ratio": 5.592371634674358
+              "ratio": 5.592371634674359
             },
             "mark": {
               "label": "DIV min-w-0 w-fit max-w-full space-y-0.5 rounded-lg border px-1.5 pb-0.5 pt-1 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
@@ -6669,7 +6669,7 @@
               "label": "x",
               "kit": false,
               "size": 12,
-              "ratio": 7.119194852395504
+              "ratio": 7.119194852395505
             },
             "mark": {
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))]",
@@ -6686,7 +6686,7 @@
               "label": "if",
               "kit": false,
               "size": 11.04,
-              "ratio": 6.983105624719877
+              "ratio": 6.983105624719878
             },
             "mark": {
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))]",
@@ -6737,7 +6737,7 @@
               "label": "`**` is applied last: the parser builds `(2 ** 3) ** 2`. `**` and `**` share the row \"**\", which groups left to right (§11.3.2), so the left one is applied first.",
               "kit": false,
               "size": 14,
-              "ratio": 7.435969313468197
+              "ratio": 7.435969313468198
             },
             "mark": {
               "label": "DIV flex flex-wrap items-center gap-y-1 rounded-lg border-2 border-fig-amber px-1 py-0.5 font-mono text-base text-foreground [font-variant-ligatures:none] bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -6755,7 +6755,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.963995270421989
+              "ratio": 7.96399527042199
             }
           },
           {
@@ -6767,7 +6767,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 8.042110912448885
+              "ratio": 8.042110912448887
             }
           },
           {
@@ -6784,7 +6784,7 @@
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.139522377576826
+              "ratio": 7.139522377576827
             }
           },
           {
@@ -6795,7 +6795,7 @@
               "label": "halve s and keep its sign",
               "kit": false,
               "size": 12,
-              "ratio": 8.795108452552068
+              "ratio": 8.795108452552066
             },
             "mark": {
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 [--fig-actual:var(--info)] border-[hsl(var(--fig-actual))] bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--info)/0.1),hsl(var(--info)/0.23))] dark:bg-[linear-gradient(180deg,hsl(var(--info)/0.34),hsl(var(--info)/0.14))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -6829,13 +6829,13 @@
               "label": "Code variant",
               "kit": false,
               "size": 12,
-              "ratio": 5.531039990327971
+              "ratio": 5.5310399903279714
             },
             "mark": {
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.139522377576826
+              "ratio": 7.139522377576827
             }
           },
           {
@@ -6863,7 +6863,7 @@
               "label": "Step",
               "kit": false,
               "size": 12,
-              "ratio": 5.622919367185855
+              "ratio": 5.6229193671858555
             },
             "mark": {
               "label": "SPAN font-mono text-xs [font-variant-ligatures:none] rounded-md border border-fig-rose px-1.5 py-0.5 font-medium text-foreground bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -6880,13 +6880,13 @@
               "label": "Preset",
               "kit": false,
               "size": 12,
-              "ratio": 6.982654616338483
+              "ratio": 6.9826546163384835
             },
             "mark": {
               "label": ".",
               "kit": false,
               "size": 12,
-              "ratio": 7.863262363632159
+              "ratio": 7.86326236363216
             }
           },
           {
@@ -6897,13 +6897,13 @@
               "label": "w = {>> {{<< 8 {hdr.len}}, {<< 8 {hdr.addr}}, {<< 8 {hdr.kind}}}};",
               "kit": false,
               "size": 12,
-              "ratio": 12.02173111724832
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-muted)]",
               "kit": false,
               "focal": false,
-              "ratio": 5.092732707240075
+              "ratio": 7.017206413223189
             }
           },
           {
@@ -6914,7 +6914,7 @@
               "label": "1",
               "kit": false,
               "size": 12,
-              "ratio": 7.764352533142006
+              "ratio": 7.764352533142007
             },
             "mark": {
               "label": "P text-sm text-foreground rounded-lg border border-fig-indigo bg-card px-3 py-2 bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] step-text",
@@ -6931,7 +6931,7 @@
               "label": "Reverse (§11.4.14.2): nothing to reverse; >> keeps the order: 32'h04EF_BE01.",
               "kit": false,
               "size": 12,
-              "ratio": 6.770238196408729
+              "ratio": 6.77023819640873
             },
             "mark": {
               "label": "LI rounded-xl border bg-card p-3 space-y-1 text-sm shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
@@ -6948,13 +6948,13 @@
               "label": "Reverse (§11.4.14.2): << streams the slices right to left, so slice 0 comes first and slice 3 last; the bits inside each slice keep their order: 32'h01EF_BE04.",
               "kit": false,
               "size": 12,
-              "ratio": 7.764352533142006
+              "ratio": 7.764352533142007
             },
             "mark": {
               "label": "LI rounded-xl border bg-card p-3 space-y-1 text-sm shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] border-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.764352533142006
+              "ratio": 7.764352533142007
             }
           },
           {
@@ -6971,7 +6971,7 @@
               "label": "path",
               "kit": false,
               "focal": false,
-              "ratio": 4.428063598168055
+              "ratio": 4.428063598168056
             }
           },
           {
@@ -7005,7 +7005,7 @@
               "label": "DIV flex flex-wrap items-center gap-y-1 rounded-lg border-2 border-fig-amber px-1 py-0.5 font-mono text-base text-foreground [font-variant-ligatures:none] bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 4.231030051842879
+              "ratio": 4.231030051842878
             }
           },
           {
@@ -7111,7 +7111,7 @@
               "ratio": 6.58643937483971
             },
             "mark": {
-              "label": "DIV flex flex-wrap gap-1.5 -mx-px w-full box-content rounded-xl border border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+              "label": "DIV -mx-px flex w-full flex-wrap gap-1.5 box-content rounded-xl border border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
               "ratio": 5.797297695857881
@@ -7182,7 +7182,7 @@
               "label": "DIV break-words rounded-sm border-l-2 border-fig-generic pl-2 bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]",
               "kit": false,
               "focal": true,
-              "ratio": 5.037861282430657
+              "ratio": 5.037861282430658
             }
           },
           {
@@ -7216,7 +7216,7 @@
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 [--fig-actual:var(--info)] border-[hsl(var(--fig-actual))] bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--info)/0.1),hsl(var(--info)/0.23))] dark:bg-[linear-gradient(180deg,hsl(var(--info)/0.34),hsl(var(--info)/0.14))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 5.4232935018340225
+              "ratio": 5.423293501834022
             }
           },
           {
@@ -7233,7 +7233,7 @@
               "label": ",",
               "kit": false,
               "size": 12,
-              "ratio": 5.460540958109591
+              "ratio": 5.46054095810959
             }
           },
           {
@@ -7380,7 +7380,7 @@
               "label": "3'b001",
               "kit": false,
               "size": 12,
-              "ratio": 4.983621704704516
+              "ratio": 4.983621704704517
             },
             "mark": {
               "label": "DIV min-w-0 w-fit max-w-full space-y-0.5 rounded-lg border px-1.5 pb-0.5 pt-1 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]",
@@ -7397,7 +7397,7 @@
               "label": "0",
               "kit": false,
               "size": 12,
-              "ratio": 6.507233272649176
+              "ratio": 6.507233272649177
             },
             "mark": {
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))]",
@@ -7420,7 +7420,7 @@
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-cyan text-fig-cyan-text bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]",
               "kit": false,
               "focal": false,
-              "ratio": 3.6805709314277095
+              "ratio": 3.680570931427709
             }
           },
           {
@@ -7454,7 +7454,7 @@
               "label": "rect stroke-fig-rose",
               "kit": false,
               "focal": false,
-              "ratio": 4.814955214257285
+              "ratio": 4.814955214257287
             }
           },
           {
@@ -7482,13 +7482,13 @@
               "label": "q = {>> {hdr}};",
               "kit": false,
               "size": 12,
-              "ratio": 13.202927518936264
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-foreground)]",
               "kit": false,
               "focal": true,
-              "ratio": 6.068690195979637
+              "ratio": 13.69962615084332
             }
           },
           {
@@ -7505,7 +7505,7 @@
               "label": "P text-sm text-foreground rounded-lg border border-fig-indigo bg-card px-3 py-2 bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] step-text",
               "kit": false,
               "focal": false,
-              "ratio": 6.068690195979637
+              "ratio": 6.068690195979636
             }
           },
           {
@@ -7584,13 +7584,13 @@
               "label": "v = word_t'(rec);",
               "kit": false,
               "size": 12,
-              "ratio": 13.202927518936264
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-foreground)]",
               "kit": false,
               "focal": true,
-              "ratio": 6.068690195979637
+              "ratio": 13.69962615084332
             }
           },
           {
@@ -7658,7 +7658,7 @@
               "label": "rect stroke-fig-rose",
               "kit": false,
               "focal": true,
-              "ratio": 4.789043210027085
+              "ratio": 4.789043210027086
             }
           },
           {
@@ -7675,7 +7675,7 @@
               "label": "DIV break-words rounded-sm border-l-2 border-fig-generic pl-2 bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]",
               "kit": false,
               "focal": true,
-              "ratio": 5.037861282430657
+              "ratio": 5.037861282430658
             }
           },
           {
@@ -7767,7 +7767,7 @@
               "label": "SPAN text-xs rounded-md border border-fig-rose px-2 py-1 font-medium text-foreground bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 3.8753776182594977
+              "ratio": 3.8753776182594986
             }
           },
           {
@@ -7801,7 +7801,7 @@
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 border-fig-rose bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 4.789043210027085
+              "ratio": 4.789043210027086
             }
           },
           {
@@ -7818,7 +7818,7 @@
               "label": "SPAN font-mono text-xs [font-variant-ligatures:none] rounded-md border border-fig-rose px-1.5 py-0.5 font-medium text-foreground bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 3.8676420855905707
+              "ratio": 3.8676420855905715
             }
           },
           {
@@ -7846,13 +7846,13 @@
               "label": "w = {>> {{<< 8 {hdr.len}}, {<< 8 {hdr.addr}}, {<< 8 {hdr.kind}}}};",
               "kit": false,
               "size": 12,
-              "ratio": 13.202927518936264
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-muted)]",
               "kit": false,
               "focal": false,
-              "ratio": 6.068690195979637
+              "ratio": 7.017206413223189
             }
           },
           {
@@ -7869,7 +7869,7 @@
               "label": "P text-sm text-foreground rounded-lg border border-fig-indigo bg-card px-3 py-2 bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] step-text",
               "kit": false,
               "focal": false,
-              "ratio": 6.057300612195089
+              "ratio": 6.057300612195088
             }
           },
           {
@@ -7886,7 +7886,7 @@
               "label": "LI rounded-xl border bg-card p-3 space-y-1 text-sm shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
               "kit": false,
               "focal": false,
-              "ratio": 6.068690195979637
+              "ratio": 6.068690195979636
             }
           },
           {
@@ -7937,7 +7937,7 @@
               "label": "rect stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.970563824245553
+              "ratio": 7.970563824245554
             }
           },
           {
@@ -7948,7 +7948,7 @@
               "label": "`&` is applied last: the parser builds `flags & (mask == 0)`. `==` binds tighter than `&`: in Table 11-2 the row \"== != === !== ==? !=?\" sits above the row \"& (binary)\".",
               "kit": false,
               "size": 14,
-              "ratio": 7.435969313468197
+              "ratio": 7.435969313468198
             },
             "mark": {
               "label": "DIV flex flex-wrap items-center gap-y-1 rounded-lg border-2 border-fig-amber px-1 py-0.5 font-mono text-base text-foreground [font-variant-ligatures:none] bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -7966,7 +7966,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.970563824245553
+              "ratio": 7.970563824245554
             }
           },
           {
@@ -7978,7 +7978,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 8.10619989272498
+              "ratio": 8.106199892724982
             }
           },
           {
@@ -7989,7 +7989,7 @@
               "label": "4'b1x11",
               "kit": false,
               "size": 12,
-              "ratio": 6.0910479733585
+              "ratio": 6.091047973358501
             },
             "mark": {
               "label": "DIV grid gap-3 rounded-xl border p-3 grid-cols-[repeat(auto-fit,minmax(min(100%,136px),1fr))] fig-stage !p-3 w-fit max-w-full border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -8006,13 +8006,13 @@
               "label": "(bit",
               "kit": false,
               "size": 12,
-              "ratio": 5.784238861447725
+              "ratio": 5.784238861447726
             },
             "mark": {
               "label": ")",
               "kit": false,
               "size": 12,
-              "ratio": 5.784238861447725
+              "ratio": 5.784238861447726
             }
           },
           {
@@ -8023,7 +8023,7 @@
               "label": "4'b1x10",
               "kit": false,
               "size": 12,
-              "ratio": 5.994967567960274
+              "ratio": 5.994967567960275
             },
             "mark": {
               "label": "DIV min-w-0 w-fit max-w-full space-y-0.5 rounded-lg border px-1.5 pb-0.5 pt-1 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
@@ -8040,13 +8040,13 @@
               "label": "§11.4.5",
               "kit": false,
               "size": 12,
-              "ratio": 5.950320342947803
+              "ratio": 5.950320342947804
             },
             "mark": {
               "label": "SPAN inline-flex items-center gap-2 rounded-lg px-[7px] py-[3px] border-2 border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 6.858354886974678
+              "ratio": 6.858354886974679
             }
           },
           {
@@ -8057,10 +8057,10 @@
               "label": "Values tried: 0 of 7",
               "kit": false,
               "size": 12,
-              "ratio": 7.186757819170363
+              "ratio": 7.186757819170364
             },
             "mark": {
-              "label": "DIV flex flex-wrap gap-1.5 -mx-px w-full box-content rounded-xl border border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+              "label": "DIV -mx-px flex w-full flex-wrap gap-1.5 box-content rounded-xl border border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
               "ratio": 5.157597331694146
@@ -8074,7 +8074,7 @@
               "label": "4'b1010",
               "kit": false,
               "size": 12,
-              "ratio": 5.942864153576933
+              "ratio": 5.9428641535769335
             },
             "mark": {
               "label": "DIV min-w-0 w-fit max-w-full space-y-0.5 rounded-lg border px-1.5 pb-0.5 pt-1 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
@@ -8091,13 +8091,13 @@
               "label": "would be",
               "kit": false,
               "size": 14,
-              "ratio": 6.358383982778112
+              "ratio": 6.358383982778115
             },
             "mark": {
               "label": ")",
               "kit": false,
               "size": 14,
-              "ratio": 6.286435117378067
+              "ratio": 6.286435117378068
             }
           },
           {
@@ -8114,7 +8114,7 @@
               "label": "P rounded-md px-[7px] py-[3px] border-2 border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 6.611969370873688
+              "ratio": 6.611969370873689
             }
           },
           {
@@ -8142,13 +8142,13 @@
               "label": "Code variant",
               "kit": false,
               "size": 12,
-              "ratio": 5.457815328465027
+              "ratio": 5.457815328465028
             },
             "mark": {
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.155087764209073
+              "ratio": 7.155087764209074
             }
           },
           {
@@ -8159,7 +8159,7 @@
               "label": "Differs from",
               "kit": false,
               "size": 12,
-              "ratio": 8.28806557759873
+              "ratio": 8.288065577598728
             },
             "mark": {
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 [--fig-actual:var(--info)] border-[hsl(var(--fig-actual))] bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--info)/0.1),hsl(var(--info)/0.23))] dark:bg-[linear-gradient(180deg,hsl(var(--info)/0.34),hsl(var(--info)/0.14))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -8199,7 +8199,7 @@
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.155087764209073
+              "ratio": 7.155087764209074
             }
           },
           {
@@ -8210,7 +8210,7 @@
               "label": "Differs from",
               "kit": false,
               "size": 12,
-              "ratio": 8.28806557759873
+              "ratio": 8.288065577598728
             },
             "mark": {
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 [--fig-actual:var(--info)] border-[hsl(var(--fig-actual))] bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--info)/0.1),hsl(var(--info)/0.23))] dark:bg-[linear-gradient(180deg,hsl(var(--info)/0.34),hsl(var(--info)/0.14))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -8244,13 +8244,13 @@
               "label": "Code variant",
               "kit": false,
               "size": 12,
-              "ratio": 5.518799448413317
+              "ratio": 5.518799448413318
             },
             "mark": {
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.155087764209073
+              "ratio": 7.155087764209074
             }
           },
           {
@@ -8278,13 +8278,13 @@
               "label": "§10.7, §11.8.3",
               "kit": false,
               "size": 12,
-              "ratio": 5.615025735134704
+              "ratio": 5.615025735134705
             },
             "mark": {
               "label": ",",
               "kit": false,
               "size": 12,
-              "ratio": 6.117083807343928
+              "ratio": 6.117083807343929
             }
           },
           {
@@ -8301,7 +8301,7 @@
               "label": "=",
               "kit": false,
               "size": 12,
-              "ratio": 4.725568177793783
+              "ratio": 4.725568177793784
             }
           },
           {
@@ -8329,7 +8329,7 @@
               "label": "4'b1000",
               "kit": false,
               "size": 12,
-              "ratio": 4.640811808933149
+              "ratio": 4.64081180893315
             },
             "mark": {
               "label": "=",
@@ -8363,7 +8363,7 @@
               "label": "0",
               "kit": false,
               "size": 11,
-              "ratio": 6.524527278027162
+              "ratio": 6.524527278027163
             },
             "mark": {
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))] border-dashed",
@@ -8414,13 +8414,13 @@
               "label": "Preset",
               "kit": false,
               "size": 12,
-              "ratio": 6.982654616338483
+              "ratio": 6.9826546163384835
             },
             "mark": {
               "label": ".",
               "kit": false,
               "size": 12,
-              "ratio": 7.908484402712135
+              "ratio": 7.908484402712136
             }
           },
           {
@@ -8431,13 +8431,13 @@
               "label": "q = {>> {hdr}};",
               "kit": false,
               "size": 12,
-              "ratio": 12.02173111724832
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-foreground)]",
               "kit": false,
               "focal": true,
-              "ratio": 5.092732707240075
+              "ratio": 13.69962615084332
             }
           },
           {
@@ -8448,7 +8448,7 @@
               "label": "1",
               "kit": false,
               "size": 12,
-              "ratio": 7.764352533142006
+              "ratio": 7.764352533142007
             },
             "mark": {
               "label": "P text-sm text-foreground rounded-lg border border-fig-indigo bg-card px-3 py-2 bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] step-text",
@@ -8465,7 +8465,7 @@
               "label": "a",
               "kit": false,
               "size": 12,
-              "ratio": 5.938385913392153
+              "ratio": 5.938385913392154
             },
             "mark": {
               "label": "DIV grid gap-3 rounded-xl border p-3 grid-cols-[repeat(auto-fit,minmax(min(100%,136px),1fr))] fig-stage !p-3 border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -8505,7 +8505,7 @@
               "label": "P rounded-lg border border-fig-generic px-3 py-2 text-xs text-foreground bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 6.630792521626237
+              "ratio": 6.630792521626238
             }
           },
           {
@@ -8516,13 +8516,13 @@
               "label": "Preset",
               "kit": false,
               "size": 12,
-              "ratio": 6.982654616338483
+              "ratio": 6.9826546163384835
             },
             "mark": {
               "label": ".",
               "kit": false,
               "size": 12,
-              "ratio": 7.908484402712135
+              "ratio": 7.908484402712136
             }
           },
           {
@@ -8533,13 +8533,13 @@
               "label": "v = word_t'(rec);",
               "kit": false,
               "size": 12,
-              "ratio": 12.02173111724832
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-foreground)]",
               "kit": false,
               "focal": true,
-              "ratio": 5.092732707240075
+              "ratio": 13.69962615084332
             }
           },
           {
@@ -8550,7 +8550,7 @@
               "label": "sel",
               "kit": false,
               "size": 12,
-              "ratio": 5.599308827894875
+              "ratio": 5.599308827894876
             },
             "mark": {
               "label": "DIV min-w-0 w-fit max-w-full space-y-0.5 rounded-lg border px-1.5 pb-0.5 pt-1 shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
@@ -8567,7 +8567,7 @@
               "label": "x",
               "kit": false,
               "size": 12,
-              "ratio": 7.119194852395504
+              "ratio": 7.119194852395505
             },
             "mark": {
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))]",
@@ -8584,7 +8584,7 @@
               "label": "if",
               "kit": false,
               "size": 11.04,
-              "ratio": 6.983105624719877
+              "ratio": 6.983105624719878
             },
             "mark": {
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))]",
@@ -8635,7 +8635,7 @@
               "label": "`**` is applied last: the parser builds `(2 ** 3) ** 2`. `**` and `**` share the row \"**\", which groups left to right (§11.3.2), so the left one is applied first.",
               "kit": false,
               "size": 14,
-              "ratio": 7.428654276979556
+              "ratio": 7.4286542769795565
             },
             "mark": {
               "label": "DIV flex flex-wrap items-center gap-y-1 rounded-lg border-2 border-fig-amber px-1 py-0.5 font-mono text-base text-foreground [font-variant-ligatures:none] bg-[linear-gradient(180deg,hsl(var(--fig-amber-body)/var(--fig-obj-top)),hsl(var(--fig-amber-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -8653,7 +8653,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.970563824245553
+              "ratio": 7.970563824245554
             }
           },
           {
@@ -8665,7 +8665,7 @@
               "label": "line stroke-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 8.112776707129873
+              "ratio": 8.112776707129875
             }
           },
           {
@@ -8682,7 +8682,7 @@
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.1320048673971135
+              "ratio": 7.132004867397114
             }
           },
           {
@@ -8693,7 +8693,7 @@
               "label": "halve s and keep its sign",
               "kit": false,
               "size": 12,
-              "ratio": 8.269787028551912
+              "ratio": 8.26978702855191
             },
             "mark": {
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 [--fig-actual:var(--info)] border-[hsl(var(--fig-actual))] bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--info)/0.1),hsl(var(--info)/0.23))] dark:bg-[linear-gradient(180deg,hsl(var(--info)/0.34),hsl(var(--info)/0.14))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
@@ -8716,7 +8716,7 @@
               "label": "SPAN text-xs rounded-md border border-fig-rose px-2 py-1 font-medium text-foreground bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 4.47714985021281
+              "ratio": 4.477149850212809
             }
           },
           {
@@ -8727,13 +8727,13 @@
               "label": "Code variant",
               "kit": false,
               "size": 12,
-              "ratio": 5.457815328465027
+              "ratio": 5.457815328465028
             },
             "mark": {
               "label": "DIV fig-stage !px-2 !py-1 !mb-[-8px] space-y-0.5 w-full rounded-lg border border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 7.1320048673971135
+              "ratio": 7.132004867397114
             }
           },
           {
@@ -8778,13 +8778,13 @@
               "label": "Preset",
               "kit": false,
               "size": 12,
-              "ratio": 7.045149881290611
+              "ratio": 7.0451498812906115
             },
             "mark": {
               "label": ".",
               "kit": false,
               "size": 12,
-              "ratio": 7.435969313468197
+              "ratio": 7.435969313468198
             }
           },
           {
@@ -8795,13 +8795,13 @@
               "label": "w = {>> {{<< 8 {hdr.len}}, {<< 8 {hdr.addr}}, {<< 8 {hdr.kind}}}};",
               "kit": false,
               "size": 12,
-              "ratio": 11.780786928097667
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-muted)]",
               "kit": false,
               "focal": false,
-              "ratio": 5.092732707240075
+              "ratio": 7.017206413223189
             }
           },
           {
@@ -8812,7 +8812,7 @@
               "label": "1",
               "kit": false,
               "size": 12,
-              "ratio": 7.764352533142006
+              "ratio": 7.764352533142007
             },
             "mark": {
               "label": "P text-sm text-foreground rounded-lg border border-fig-indigo bg-card px-3 py-2 bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] step-text",
@@ -8829,7 +8829,7 @@
               "label": "Reverse (§11.4.14.2): nothing to reverse; >> keeps the order: 32'h04EF_BE01.",
               "kit": false,
               "size": 12,
-              "ratio": 6.689816473272667
+              "ratio": 6.689816473272668
             },
             "mark": {
               "label": "LI rounded-xl border bg-card p-3 space-y-1 text-sm shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
@@ -8846,13 +8846,13 @@
               "label": "Reverse (§11.4.14.2): << streams the slices right to left, so slice 0 comes first and slice 3 last; the bits inside each slice keep their order: 32'h01EF_BE04.",
               "kit": false,
               "size": 12,
-              "ratio": 7.764352533142006
+              "ratio": 7.764352533142007
             },
             "mark": {
               "label": "LI rounded-xl border bg-card p-3 space-y-1 text-sm shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] border-fig-generic",
               "kit": false,
               "focal": false,
-              "ratio": 7.764352533142006
+              "ratio": 7.764352533142007
             }
           },
           {
@@ -8869,7 +8869,7 @@
               "label": "path",
               "kit": false,
               "focal": false,
-              "ratio": 4.402291721492326
+              "ratio": 4.402291721492327
             }
           },
           {
@@ -9009,7 +9009,7 @@
               "ratio": 6.574678791923522
             },
             "mark": {
-              "label": "DIV flex flex-wrap gap-1.5 -mx-px w-full box-content rounded-xl border border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+              "label": "DIV -mx-px flex w-full flex-wrap gap-1.5 box-content rounded-xl border border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
               "ratio": 5.803998599263045
@@ -9046,7 +9046,7 @@
               "label": ")",
               "kit": false,
               "size": 14,
-              "ratio": 5.398580592784485
+              "ratio": 5.423990333698469
             }
           },
           {
@@ -9080,7 +9080,7 @@
               "label": "DIV break-words rounded-sm border-l-2 border-fig-generic pl-2 bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]",
               "kit": false,
               "focal": true,
-              "ratio": 5.037861282430657
+              "ratio": 5.037861282430658
             }
           },
           {
@@ -9114,7 +9114,7 @@
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 [--fig-actual:var(--info)] border-[hsl(var(--fig-actual))] bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--info)/0.1),hsl(var(--info)/0.23))] dark:bg-[linear-gradient(180deg,hsl(var(--info)/0.34),hsl(var(--info)/0.14))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 5.4232935018340225
+              "ratio": 5.423293501834022
             }
           },
           {
@@ -9318,7 +9318,7 @@
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-cyan text-fig-cyan-text bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))]",
               "kit": false,
               "focal": false,
-              "ratio": 3.6829800012732905
+              "ratio": 3.68298000127329
             }
           },
           {
@@ -9352,7 +9352,7 @@
               "label": "rect stroke-fig-rose",
               "kit": false,
               "focal": false,
-              "ratio": 4.796744365860049
+              "ratio": 4.79674436586005
             }
           },
           {
@@ -9380,13 +9380,13 @@
               "label": "q = {>> {hdr}};",
               "kit": false,
               "size": 12,
-              "ratio": 13.202927518936264
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-foreground)]",
               "kit": false,
               "focal": true,
-              "ratio": 6.068690195979637
+              "ratio": 13.69962615084332
             }
           },
           {
@@ -9403,7 +9403,7 @@
               "label": "P text-sm text-foreground rounded-lg border border-fig-indigo bg-card px-3 py-2 bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] step-text",
               "kit": false,
               "focal": false,
-              "ratio": 6.057300612195089
+              "ratio": 6.057300612195088
             }
           },
           {
@@ -9431,7 +9431,7 @@
               "label": "1",
               "kit": false,
               "size": 12,
-              "ratio": 4.738555173972451
+              "ratio": 4.738555173972452
             },
             "mark": {
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))]",
@@ -9482,13 +9482,13 @@
               "label": "v = word_t'(rec);",
               "kit": false,
               "size": 12,
-              "ratio": 13.202927518936264
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-foreground)]",
               "kit": false,
               "focal": true,
-              "ratio": 6.068690195979637
+              "ratio": 13.69962615084332
             }
           },
           {
@@ -9522,7 +9522,7 @@
               "label": "SPAN flex h-6 w-5 items-center justify-center rounded-[3px] border text-xs font-semibold shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))] border-fig-slate text-fig-slate-text bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))]",
               "kit": false,
               "focal": true,
-              "ratio": 3.8784509924447845
+              "ratio": 3.878450992444784
             }
           },
           {
@@ -9556,7 +9556,7 @@
               "label": "rect stroke-fig-rose",
               "kit": false,
               "focal": true,
-              "ratio": 4.789043210027085
+              "ratio": 4.789043210027086
             }
           },
           {
@@ -9573,7 +9573,7 @@
               "label": "DIV break-words rounded-sm border-l-2 border-fig-generic pl-2 bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]",
               "kit": false,
               "focal": true,
-              "ratio": 5.037861282430657
+              "ratio": 5.037861282430658
             }
           },
           {
@@ -9665,7 +9665,7 @@
               "label": "SPAN text-xs rounded-md border border-fig-rose px-2 py-1 font-medium text-foreground bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 3.8304926785711793
+              "ratio": 3.8304926785711806
             }
           },
           {
@@ -9699,7 +9699,7 @@
               "label": "SPAN rounded-md border px-2 py-1 font-mono [font-variant-ligatures:none] border-solid dark:text-sky-100 border-fig-rose bg-card text-foreground bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": true,
-              "ratio": 4.789043210027085
+              "ratio": 4.789043210027086
             }
           },
           {
@@ -9716,7 +9716,7 @@
               "label": "SPAN font-mono text-xs [font-variant-ligatures:none] rounded-md border border-fig-rose px-1.5 py-0.5 font-medium text-foreground bg-[linear-gradient(180deg,hsl(var(--fig-rose-body)/var(--fig-obj-top)),hsl(var(--fig-rose-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
               "kit": false,
               "focal": false,
-              "ratio": 3.8676420855905707
+              "ratio": 3.8676420855905715
             }
           },
           {
@@ -9744,13 +9744,13 @@
               "label": "w = {>> {{<< 8 {hdr.len}}, {<< 8 {hdr.addr}}, {<< 8 {hdr.kind}}}};",
               "kit": false,
               "size": 12,
-              "ratio": 13.063728957936375
+              "ratio": 13.69962615084332
             },
             "mark": {
-              "label": "SPAN -mx-1.5 block rounded-md border border-fig-indigo px-1.5 leading-[18px] bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))]",
+              "label": "SPAN -mx-1.5 block rounded-md border border-fig-generic bg-code-foreground/10 px-1.5 leading-[18px] [--muted-foreground:var(--code-muted)]",
               "kit": false,
               "focal": false,
-              "ratio": 6.068690195979637
+              "ratio": 7.017206413223189
             }
           },
           {
@@ -9767,7 +9767,7 @@
               "label": "P text-sm text-foreground rounded-lg border border-fig-indigo bg-card px-3 py-2 bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))] shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] step-text",
               "kit": false,
               "focal": false,
-              "ratio": 6.057300612195089
+              "ratio": 6.057300612195088
             }
           },
           {
@@ -9784,7 +9784,7 @@
               "label": "LI rounded-xl border bg-card p-3 space-y-1 text-sm shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_2px_4px_hsl(var(--fig-obj-shadow))] border-fig-indigo bg-[linear-gradient(180deg,hsl(var(--fig-indigo-body)/var(--fig-obj-top)),hsl(var(--fig-indigo-body)/var(--fig-obj-bottom)))]",
               "kit": false,
               "focal": false,
-              "ratio": 6.057300612195089
+              "ratio": 6.057300612195088
             }
           },
           {
@@ -9817,17 +9817,26 @@
     },
     "G7": {
       "status": "PASS",
-      "summary": "0 new literal paints in lesson visuals and 0 changed component files",
+      "summary": "0 new literal paints in lesson visuals and 2 changed component files",
       "details": []
     },
     "G8": {
       "status": "PASS",
-      "summary": "0 changed interactives, 0 affected embeds",
-      "details": []
+      "summary": "108 embeds across 6 pages, 0 outside ±4 px, 0 missing/failed",
+      "details": {
+        "routes": [
+          "T1_Foundational/F2A_Core_Data_Types/operators-and-expressions",
+          "T1_Foundational/F2C_Procedural_Code_and_Flow_Control/flow-control"
+        ],
+        "missing": [],
+        "bad": [],
+        "failedPages": [],
+        "maximum": 4
+      }
     },
     "G9": {
       "status": "PASS",
-      "summary": "tsc 0, Vitest 0 (25 files), ESLint 0/0 (10 files)",
+      "summary": "PASS (1 file retried serially); tsc 0, Vitest 0 (30 files), ESLint 0/0 (13 files)",
       "details": [
         {
           "status": 0,
@@ -9851,17 +9860,20 @@
             "--reporter=default",
             "--reporter=json",
             "--outputFile.json",
-            "/var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-ZfLlu4/vitest.json",
+            "/var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-lyxpcA/vitest.json",
             "tests/app/assessment-page.test.tsx",
             "tests/app/knowledge-hub-page.test.tsx",
             "tests/app/root-metadata.test.ts",
             "tests/app/theme-contrast.test.ts",
             "tests/components/CurriculumOverview.test.tsx",
             "tests/components/DataTypeQuiz.test.tsx",
+            "tests/components/DecisionLab.test.tsx",
             "tests/components/DiagramKit.test.tsx",
+            "tests/components/FixPathDecisionLab.test.tsx",
             "tests/components/LabLink.test.tsx",
             "tests/components/Navbar.test.tsx",
             "tests/components/Sidebar.test.tsx",
+            "tests/components/StreamPackLab.test.tsx",
             "tests/components/lazy-mdx-heights.test.ts",
             "tests/components/practice-hub-data.test.ts",
             "tests/lib/curriculum-overview.test.ts",
@@ -9873,12 +9885,30 @@
             "tests/lib/lesson-context.test.ts",
             "tests/lib/progress-trace.test.ts",
             "tests/lib/rehype-lesson-text.test.ts",
+            "tests/lib/sv-decision-model.test.ts",
             "tests/lib/x-check-model.test.ts",
             "tests/scripts/figure-gates.test.ts",
             "tests/scripts/figure-tracker.test.ts",
-            "tests/scripts/measure-lazy-interactive-heights.test.ts"
+            "tests/scripts/measure-lazy-interactive-heights.test.ts",
+            "tests/search/search-recall.test.ts"
           ],
-          "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/components/Sidebar.test.tsx (32 tests) 3706ms\n   ✓ docked course outline on a lesson page > opens the current tier and module, and lets each tier collapse  440ms\n   ✓ docked course outline on a lesson page > links each tier heading to its section of /curriculum, beside the tier's disclosure button  467ms\n ✓ tests/app/theme-contrast.test.ts (315 tests) 5361ms\n   ✓ light mode figure art direction contrast > on the stage, every figure stroke holds 3:1 and every figure text, primary, secondary, subtle and info text 4.5:1  632ms\n   ✓ light mode figure art direction contrast > a cell in fig-slate drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  302ms\n   ✓ light mode figure art direction contrast > a cell in fig-rose drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  307ms\n   ✓ light mode figure art direction contrast > a cell in fig-amber drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  440ms\n   ✓ light mode figure art direction contrast > a cell in fig-indigo drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  322ms\n   ✓ light mode figure art direction contrast > a cell in fig-teal drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  527ms\nBrowserslist: browsers data (caniuse-lite) is 10 months old. Please run:\n  npx update-browserslist-db@latest\n  Why you should do it regularly: https://github.com/browserslist/update-db#readme\n ✓ tests/app/root-metadata.test.ts (16 tests) 996ms\n   ✓ root metadata > takes the title template, default title and site name from site-links.ts  410ms\n   ✓ pages that set their own openGraph keep the social image > names the site card in a lab's metadata  507ms\n ✓ tests/components/CurriculumOverview.test.tsx (30 tests) 2389ms\n ✓ tests/components/Navbar.test.tsx (43 tests) 1774ms\n ✓ tests/app/assessment-page.test.tsx (13 tests) 426ms\n ✓ tests/scripts/figure-gates.test.ts (80 tests) 834ms\n   ✓ figure gate G7 shade-only changes > accepts dark: and hover: variant prefixes when matched, and keeps unchanged siblings out of failures  446ms\n ✓ tests/app/knowledge-hub-page.test.tsx (9 tests) 777ms\n ✓ tests/lib/knowledge-graph-engine.test.ts (124 tests) 171ms\n ✓ tests/scripts/measure-lazy-interactive-heights.test.ts (1 test) 96ms\n ✓ tests/components/DiagramKit.test.tsx (46 tests) 593ms\n ✓ tests/scripts/figure-tracker.test.ts (10 tests) 126ms\n ✓ tests/lib/rehype-lesson-text.test.ts (18 tests) 78ms\n ✓ tests/components/DataTypeQuiz.test.tsx (7 tests) 111ms\n ✓ tests/lib/learning-paths.test.ts (24 tests) 137ms\n ✓ tests/components/LabLink.test.tsx (13 tests) 103ms\n ✓ tests/lib/lesson-context.test.ts (13 tests) 53ms\n ✓ tests/lib/learner-store/repositories.test.ts (45 tests) 50ms\n ✓ tests/lib/diagram-layout.test.ts (49 tests) 20ms\n ✓ tests/components/practice-hub-data.test.ts (12 tests) 29ms\n ✓ tests/lib/curriculum-overview.test.ts (10 tests) 15ms\n ✓ tests/lib/x-check-model.test.ts (35 tests) 15ms\n ✓ tests/lib/learner-stats.test.ts (19 tests) 10ms\n ✓ tests/lib/progress-trace.test.ts (11 tests) 5ms\n ✓ tests/components/lazy-mdx-heights.test.ts (28 tests) 100ms\n\n Test Files  25 passed (25)\n      Tests  1003 passed (1003)\n   Start at  08:51:53\n   Duration  33.14s (transform 1.92s, setup 1.55s, collect 22.31s, tests 17.98s, environment 8.76s, prepare 1.25s)\n\nJSON report written to /var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-ZfLlu4/vitest.json"
+          "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/lib/knowledge-graph-engine.test.ts (124 tests) 7361ms\n   ✓ key terms > functional-coverage is used in every lesson said to teach it  3339ms\n   ✓ key terms > verification-plan is used in every lesson said to teach it  669ms\n ✓ tests/components/DecisionLab.test.tsx (70 tests) 14365ms\n   ✓ DecisionLab: the note speaks about the value on screen, and the walk ends with the whole lesson > lrm-unique-case: the standard's whole comment appears only after all eight values  578ms\n   ✓ DecisionLab: the note speaks about the value on screen, and the walk ends with the whole lesson > the casez toggle starts its own walk and gets its own closing line  508ms\n   ✓ DecisionLab: a screen-reader learner hears each prediction land and keeps focus > no first-commit announcement answers the report question, for any preset and value  1410ms\n   ✓ DecisionLab: one statement of each fact, in the reveal as rendered > no sentence appears twice for any preset and value, on a skip  3961ms\n   ✓ DecisionLab: one statement of each fact, in the reveal as rendered > no sentence appears twice for any item set, value and left column, on a skip  2214ms\n ✓ tests/components/CurriculumOverview.test.tsx (36 tests) 5217ms\n   ✓ pick up where you left off > shows the next lesson on the followed route once, and marks the current step  354ms\n   ✓ a followed route after the placement quiz > starts at the step the result names, with nothing marked done (placement-v5)  314ms\n   ✓ a followed route after the placement quiz > starts at the step the result names, with nothing marked done (placement-v1)  343ms\n ✓ tests/lib/sv-decision-model.test.ts (146 tests) 7427ms\n   ✓ sv-decision-model: a catch-all does not match; it runs when nothing else does (§12.4.2, §12.5) > no reachable text says a catch-all matches, that no match cannot happen, or that a check it lacks was silenced  932ms\n   ✓ sv-decision-model: outcomes pinned one by one, independent of the report predicates > the literal rule is not worded as if it applied only without a qualifier  888ms\n   ✓ sv-decision-model: one paragraph says each thing once > no feedback repeats a sentence, for every run choice and report choice  509ms\n   ✓ sv-decision-model: the whole reveal says each sentence once, for every pick (model-level sweep) > qualifiers mode: both prompts, the outcome line, the caveat, the value note, the wrap-up and the cards  2708ms\n   ✓ sv-decision-model: the whole reveal says each sentence once, for every pick (model-level sweep) > compare mode: both prompts, the value note with the asymmetry rule, the wrap-up and both columns' cards  619ms\n ✓ tests/app/theme-contrast.test.ts (315 tests) 4053ms\n   ✓ light mode figure art direction contrast > on the stage, every figure stroke holds 3:1 and every figure text, primary, secondary, subtle and info text 4.5:1  457ms\n   ✓ light mode figure art direction contrast > a cell in fig-cyan drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  337ms\n   ✓ light mode figure art direction contrast > a cell in fig-amber drawn straight on a figure surface or the stage (a bus value): its text holds 4.5:1 and its outline 3:1  321ms\n ✓ tests/components/Sidebar.test.tsx (32 tests) 2270ms\n ✓ tests/search/search-recall.test.ts (101 tests) 1913ms\n ❯ tests/scripts/figure-gates.test.ts (95 tests | 3 failed) 21685ms\n   ✓ G2 reads an InteractiveCode embed the same before and after Monaco mounts, and still sees its own aria 19ms\n   ✓ opens the lesson disclosures needed to read an embed's default text 3ms\n   ✓ figure gate wait for hydration before details are opened (batch 13) > waits until every details element of the article has its React key, and opens none itself  311ms\n   ✓ figure gate wait for hydration before details are opened (batch 13) > goes on after the limit and says how many were not hydrated 205ms\n   ✓ figure gate wait for hydration before details are opened (batch 13) > does not wait on an article with no details 1ms\n   × figure gate word proof > compares every composition, aria value, caption and ordered repeated label 6214ms\n     → Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n   × figure gate word proof > skips examples, preserves prose bytes, and scopes permitted keys to kit data 6408ms\n     → Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n   × figure gate word proof > leaves numeric layout props of kit diagrams out of the compared prose, and nothing else 5356ms\n     → Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n   ✓ figure gate word proof > detects a dangling phone aria reference and stray visible words in the panel  1642ms\n   ✓ figure gate literal colour scan > finds literals, arbitrary values, alpha colours, side borders and responsive variants 8ms\n   ✓ figure gate literal colour scan > preserves fragment references, variables, figure classes, and SVG IDs 2ms\n   ✓ figure gate G7 shade-only changes > accepts darkening the same hue with the same utility prefix 3ms\n   ✓ figure gate G7 shade-only changes > accepts lightening the same hue across prefixes (border, fill, stroke, ring, gradients) 54ms\n   ✓ figure gate G7 shade-only changes > accepts opacity suffix changes on the same hue (numeric and arbitrary) 11ms\n   ✓ figure gate G7 shade-only changes > accepts dark: and hover: variant prefixes when matched, and keeps unchanged siblings out of failures  724ms\n   ✓ figure gate G7 shade-only changes > rejects a hue change 0ms\n   ✓ figure gate G7 shade-only changes > rejects a new token with no counterpart on the base line 1ms\n   ✓ figure gate G7 shade-only changes > rejects arbitrary colour values such as text-[#123456] 1ms\n   ✓ figure gate G7 shade-only changes > matches colours in order, so swapping hues is not a shade-only change 3ms\n   ✓ figure gate G7 shade-only changes > fails unchanged colours on a changed line that has no shade-only change 1ms\n   ✓ figure gate G7 shade-only changes > maps changed lines to their corresponding base lines across shifted diff hunks 0ms\n   ✓ per-visual figure gates > selects a single source line without losing its inventory index 3ms\n   ✓ per-visual figure gates > requires a substantial change to the drawing pixels 0ms\n   ✓ per-visual figure gates > G14 drawing selection > keeps every drawing of a kit-only visual and prefers a shared part over the kit 1ms\n   ✓ per-visual figure gates > G14 drawing selection > ignores an unchanged kit drawing beside a redrawn one 1ms\n   ✓ per-visual figure gates > G14 drawing selection > ignores an unchanged shared drawing beside a redrawn one 1ms\n   ✓ per-visual figure gates > G14 drawing selection > passes a redrawn shared part beside an unchanged kit drawing (TimeSlotTraceVisualizer@280) 1ms\n   ✓ per-visual figure gates > G14 drawing selection > still fails an unchanged drawing of the visual beside kit and changed drawings 0ms\n   ✓ per-visual figure gates > G14 drawing selection > recognizes both kit markers and shared parts on a drawing or its ancestor 71ms\n   ✓ per-visual figure gates > requires a reason tied to the visual to waive a focal part 2ms\n   ✓ per-visual figure gates > accepts a named focal record only for a released lesson 0ms\n   ✓ per-visual figure gates > sends an undetected drawing to review and still checks reference depth 2ms\n   ✓ accepts only exact released-baseline findings and limits cleared rows to the focused visual 29ms\n   ✓ keeps an exception recorded at the released baseline's base when a run uses a newer base 1ms\n   ✓ accepts a changed accessible name in an interactive embed only where a reviewer recorded it 1ms\n   ✓ accepts a drawing string split into tspans only where a reviewer recorded it and the joined words are unchanged 16ms\n   ✓ G7 reports only the literal paints a lesson visual did not have in the base 2ms\n   ✓ G1 drops an old-look visual only where a reviewer exception names it 2ms\n   ✓ prints a known G1 exception with its figure and line, and no undefined field 65ms\n   ✓ figure gate G5 overflow clipping > keeps a rectangle wholly inside a clipper or with no clippers unchanged 0ms\n   ✓ figure gate G5 overflow clipping > clips a rectangle partly outside on each side and across multiple sides 0ms\n   ✓ figure gate G5 overflow clipping > returns null when a rectangle is wholly outside or only touches an edge 0ms\n   ✓ figure gate G5 overflow clipping > intersects nested clippers and drops disjoint ones 0ms\n   ✓ figure gate G5 overflow clipping > returns null for a zero-size clipper or zero-size rectangle 0ms\n   ✓ figure gate G5 overflow clipping > clips only along the axes marked as clipping 0ms\n   ✓ figure gate G2 on HTML pictures (batch 10 closing) > passes a restyled picture whose words, order and aria are the same 24ms\n   ✓ figure gate G2 on HTML pictures (batch 10 closing) > fails a changed, added, removed or reordered word, a changed aria-label, and a changed prose character 16ms\n   ✓ figure gate G2 on HTML pictures (batch 10 closing) > derives the base the same way when only the figure's source is compared (--only) 8ms\n   ✓ figure gate G2 on what else gives an HTML picture's words meaning (batch 10 closing review) > passes added div and span wrappers, layout classes and layout style 8ms\n   ✓ figure gate G2 on what else gives an HTML picture's words meaning (batch 10 closing review) > fails a role-giving element replaced by a div or span 17ms\n   ✓ figure gate G2 on what else gives an HTML picture's words meaning (batch 10 closing review) > fails a hiding class, the hidden or inert attribute, or an inline style that hides a cell with words 61ms\n   ✓ figure gate G2 on what else gives an HTML picture's words meaning (batch 10 closing review) > passes a hiding class on a decorative element with no words 8ms\n   ✓ figure gate G2 on what else gives an HTML picture's words meaning (batch 10 closing review) > fails a changed or removed scope, colSpan or lang 21ms\n   ✓ figure gate G2 on a figure with two different drawings (batch 10 closing) > compares each drawing with its own base drawing, not the second with the first 18ms\n   ✓ figure gate G2 on a figure with two different drawings (batch 10 closing) > still fails a changed word or aria-label in the second drawing 13ms\n   ✓ figure gate G2 on a figure with two different drawings (batch 10 closing) > pairs a wide and a phone copy of one drawing with that drawing, and each with its own copy 6ms\n   ✓ figure gate G5 on struck glyphs (batch 10 closing) > flags only texts whose glyph boxes meet a strike's box 0ms\n   ✓ figure gate G5 on struck glyphs (batch 10 closing) > passes a struck digit with good contrast against the surface under its strike 1ms\n   ✓ figure gate G5 on struck glyphs (batch 10 closing) > still fails text that is low-contrast against its real background, struck or not 0ms\n   ✓ figure gate G17 on an HTML focal part (batch 10 closing) > reads a lesson figure with no svg as one region for its focal part only 11ms\n   ✓ figure gate G17 on an HTML focal part (batch 10 closing) > measures a plain outline as strong and a faint one as weak 0ms\n   ✓ figure gate G17 on an HTML focal part (batch 10 closing) > fails G17 for a faint HTML focal outline and for one with no measurement, and passes a plain one 1ms\n   ✓ figure gate G1 on drawing words split by tspans (batch 10 last items) > reads a recap drawing whose <text> joins a tspan glyph and a digit as the new look 0ms\n   ✓ figure gate G1 on drawing words split by tspans (batch 10 last items) > still reads a drawing whose words changed as old (stale) 0ms\n   ✓ figure gate G5: only a thin strike counts as one (batch 10 last items) > keeps the batch's thin rotated card strike (1.2 x 30 rect) and a thin line as strikes 0ms\n   ✓ figure gate G5: only a thin strike counts as one (batch 10 last items) > reads a plate, a thick bar, a thick line or a path marked data-fig-strike as paint and names it 1ms\n   ✓ figure gate G2: more hiding on HTML pictures (batch 10 last items) > fails a cell with words hidden by scale-0, text-[0px] or opacity-[0], with or without a variant 8ms\n   ✓ figure gate G2: more hiding on HTML pictures (batch 10 last items) > passes hidden={false} and inert={false}, and near classes that do not hide 12ms\n   ✓ figure gate G2 and G1 on a figure whose svgs are all aria-hidden (batch 11 closing) > passes the base against itself (it failed with 'missing drawing or incorrect title strip') 1ms\n   ✓ figure gate G2 and G1 on a figure whose svgs are all aria-hidden (batch 11 closing) > passes the redrawn figure: new paint inside the hidden svgs, the heading now a fig-titlebar strip 4ms\n   ✓ figure gate G2 and G1 on a figure whose svgs are all aria-hidden (batch 11 closing) > fails one changed word, two words swapped, a word added inside a hidden svg, and a changed heading 18ms\n   ✓ figure gate G2 and G1 on a figure whose svgs are all aria-hidden (batch 11 closing) > fails when a drawing that was announced at base is now hidden 3ms\n   ✓ figure gate G2 and G1 on a figure whose svgs are all aria-hidden (batch 11 closing) > fails words moved, in order, from the visible HTML into an aria-hidden svg, and back 5ms\n   ✓ figure gate G2 and G1 on a figure whose svgs are all aria-hidden (batch 11 closing) > fails the same move beside an announced drawing 2ms\n   ✓ figure gate G2 and G1 on a figure whose svgs are all aria-hidden (batch 11 closing) > G1 reads it as the new look when the page shows the source's words in order, and as old when they differ 3ms\n   ✓ figure gate G2 on a title strip made from a visible heading (batch 11 closing) > passes the heading that now carries fig-titlebar (it failed as 'incorrect title strip'), with or without the removed indicator span 8ms\n   ✓ figure gate G2 on a title strip made from a visible heading (batch 11 closing) > passes a base that already holds the heading strip, against itself and against the strip changed back to a plain heading 11ms\n   ✓ figure gate G2 on a title strip made from a visible heading (batch 11 closing) > passes F2D's shape: a heading div with an id that keeps its tag, id and words 1ms\n   ✓ figure gate G2 on a title strip made from a visible heading (batch 11 closing) > still fails a strip whose words are not in the base, one that repeats words already shown, and one that changes tag, id, place, visibility or how its words are read 27ms\n   ✓ figure gate G2 on a title strip made from a visible heading (batch 11 closing) > keeps the strip made from a <title> 3ms\n   ✓ figure gate G6 on recap pictures at 1280 (batch 11 closing) > fails 13-unit text in a 360-unit recap picture at 1280 (10.08 px) and passes it at 11 px or more 0ms\n   ✓ figure gate G6 on recap pictures at 1280 (batch 11 closing) > reads the light view, takes an exception, and measures nothing without a 1280 view 0ms\n   ✓ figure gate G6 on recap pictures at 1280 (batch 11 closing) > measures the text of a recap picture in the page and leaves out one marked wide 7ms\n   ✓ figure gate G6 on recap pictures in the narrowest two-column cell (batch 13) > fails a text that is under 11 px only there, at that viewport, unless an exception names it 1ms\n   ✓ figure gate G6 on recap pictures in the narrowest two-column cell (batch 13) > reports both views, with the viewport and cell width of the narrow one 0ms\n   ✓ figure gate G6 on recap pictures in the narrowest two-column cell (batch 13) > finds the narrowest two-column viewport, measures there, and sets the viewport back 91ms\n   ✓ figure gate G6 on recap pictures in the narrowest two-column cell (batch 13) > measures nothing for a card that has two columns only from 1280 up 42ms\n   ✓ figure gate G14 under S19: no pixel floor for a visual already in the new look (batch 13) > raises nothing for 0% change when the base is in the new look, and says how many visuals that was 0ms\n   ✓ figure gate G14 under S19: no pixel floor for a visual already in the new look (batch 13) > keeps the floor for a base in the old look, a kit-drawn one, and a base file without the look 0ms\n   ✓ figure gate G14 under S19: no pixel floor for a visual already in the new look (batch 13) > still fails a missing capture, whatever look is recorded 0ms\n   ✓ figure gate G14 under S19: no pixel floor for a visual already in the new look (batch 13) > records the look G1 reads beside each captured drawing 0ms\n   ✓ figure gate G1 on a panel inside a bare wrapper (batch 13) > steps through wrappers with no class, no style and one element child 12ms\n   ✓ figure gate G1 on a panel inside a bare wrapper (batch 13) > still stops at a wrapper that has a class, a style or a second child, and at an old frame 22ms\n   ✓ G16 ramp rims > finds a rim by its colour when the card moved a few rows after the points were measured 5ms\n   ✓ G16 ramp rims > drops a rim sample when the rim is out of reach, and still reports a ramp that is out of order 1ms\n ✓ tests/components/Navbar.test.tsx (43 tests) 2683ms\n ✓ tests/components/FixPathDecisionLab.test.tsx (19 tests) 1087ms\n ✓ tests/app/assessment-page.test.tsx (14 tests) 1083ms\n   ✓ /assessment > renders whatever the tracking flag says: the self-assessment is always on  560ms\n ✓ tests/lib/learning-paths.test.ts (31 tests) 198ms\nBrowserslist: browsers data (caniuse-lite) is 10 months old. Please run:\n  npx update-browserslist-db@latest\n  Why you should do it regularly: https://github.com/browserslist/update-db#readme\n(node:91529) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n ✓ tests/app/knowledge-hub-page.test.tsx (9 tests) 1484ms\n   ✓ /knowledge-hub > searches the concept list and shows a module on the map  614ms\n ✓ tests/app/root-metadata.test.ts (16 tests) 1496ms\n   ✓ root metadata > takes the title template, default title and site name from site-links.ts  572ms\n   ✓ pages that set their own openGraph keep the social image > names the site card in a lab's metadata  801ms\n ✓ tests/components/StreamPackLab.test.tsx (23 tests) 953ms\n ✓ tests/components/DiagramKit.test.tsx (46 tests) 941ms\n   ✓ text-free colour roles (DESIGN.md section 13, \"Assigning roles in lessons\") > check-mdx reports a role error on a part whose label holds braces  461ms\n ✓ tests/scripts/measure-lazy-interactive-heights.test.ts (1 test) 185ms\n ✓ tests/scripts/figure-tracker.test.ts (10 tests) 212ms\n ✓ tests/components/DataTypeQuiz.test.tsx (7 tests) 157ms\n ✓ tests/lib/rehype-lesson-text.test.ts (18 tests) 67ms\n ✓ tests/components/LabLink.test.tsx (13 tests) 158ms\n ✓ tests/lib/learner-store/repositories.test.ts (45 tests) 77ms\n ✓ tests/lib/lesson-context.test.ts (13 tests) 40ms\n ✓ tests/lib/x-check-model.test.ts (35 tests) 19ms\n ✓ tests/lib/curriculum-overview.test.ts (10 tests) 28ms\n ✓ tests/lib/diagram-layout.test.ts (49 tests) 18ms\n ✓ tests/components/practice-hub-data.test.ts (12 tests) 25ms\n ✓ tests/lib/learner-stats.test.ts (19 tests) 12ms\n ✓ tests/lib/progress-trace.test.ts (11 tests) 5ms\n ✓ tests/components/lazy-mdx-heights.test.ts (28 tests) 94ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/scripts/figure-gates.test.ts > figure gate word proof > compares every composition, aria value, caption and ordered repeated label\nError: Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n ❯ tests/scripts/figure-gates.test.ts:95:3\n     93| \n     94| describe(\"figure gate word proof\", () => {\n     95|   it(\"compares every composition, aria value, caption and ordered repe…\n       |   ^\n     96|     const before = draw(\n     97|       '<text>{\"A\"}</text><text>{\"B\"}</text><text>{\"A\"}</text>',\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\n\n FAIL  tests/scripts/figure-gates.test.ts > figure gate word proof > skips examples, preserves prose bytes, and scopes permitted keys to kit data\nError: Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n ❯ tests/scripts/figure-gates.test.ts:116:3\n    114|   });\n    115| \n    116|   it(\"skips examples, preserves prose bytes, and scopes permitted keys…\n       |   ^\n    117|     const lesson =\n    118|       'Example\\n\\n```mdx\\n<svg></svg>\\n```\\n\\n<ArchitectureDiagram tit…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/scripts/figure-gates.test.ts > figure gate word proof > leaves numeric layout props of kit diagrams out of the compared prose, and nothing else\nError: Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n ❯ tests/scripts/figure-gates.test.ts:142:3\n    140|   });\n    141| \n    142|   it(\"leaves numeric layout props of kit diagrams out of the compared …\n       |   ^\n    143|     const lesson = [\n    144|       \"Intro\",\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\n\n\n Test Files  1 failed | 29 passed (30)\n      Tests  3 failed | 1388 passed (1391)\n   Start at  22:52:04\n   Duration  335.06s (transform 8.25s, setup 36.35s, collect 91.42s, tests 75.31s, environment 349.06s, prepare 21.06s)\n\nJSON report written to /var/folders/51/5h7bczbx7jn_lx0vr37g7pjh0000gp/T/figure-g9-lyxpcA/vitest.json",
+          "retried": 1,
+          "retries": [
+            {
+              "status": 0,
+              "command": [
+                "npx",
+                "--no-install",
+                "vitest",
+                "--run",
+                "--maxWorkers",
+                "1",
+                "tests/scripts/figure-gates.test.ts"
+              ],
+              "output": "RUN  v3.2.4 <repo>\n\n ✓ tests/scripts/figure-gates.test.ts (95 tests) 1891ms\n   ✓ figure gate wait for hydration before details are opened (batch 13) > waits until every details element of the article has its React key, and opens none itself  308ms\n   ✓ figure gate G7 shade-only changes > accepts dark: and hover: variant prefixes when matched, and keeps unchanged siblings out of failures  690ms\n\n Test Files  1 passed (1)\n      Tests  95 passed (95)\n   Start at  22:57:45\n   Duration  6.37s (transform 229ms, setup 173ms, collect 1.99s, tests 1.89s, environment 774ms, prepare 67ms)"
+            }
+          ]
         },
         {
           "status": 0,
@@ -9888,11 +9918,14 @@
             "eslint",
             "--max-warnings",
             "0",
+            "src/components/visuals/DecisionLab.tsx",
+            "src/components/visuals/StreamPackLab.tsx",
             "scripts/figure-gates.cjs",
             "scripts/figure-gates/audit.cjs",
             "scripts/figure-gates/browser.cjs",
             "scripts/figure-gates/mutation-proofs.cjs",
             "scripts/figure-gates/pixels.cjs",
+            "scripts/figure-gates/recap.cjs",
             "scripts/figure-gates/released.cjs",
             "scripts/figure-gates/repository.cjs",
             "scripts/figure-gates/source.cjs",
@@ -12547,7 +12580,53 @@
       "theme": "light"
     }
   ],
-  "existingPalette": [],
+  "existingPalette": [
+    {
+      "file": "src/components/visuals/StreamPackLab.tsx",
+      "token": "accent-cyan-500",
+      "line": 429
+    },
+    {
+      "file": "src/components/visuals/StreamPackLab.tsx",
+      "token": "accent-cyan-500",
+      "line": 450
+    },
+    {
+      "file": "src/components/visuals/StreamPackLab.tsx",
+      "token": "border-amber-500",
+      "line": 460
+    },
+    {
+      "file": "src/components/visuals/StreamPackLab.tsx",
+      "token": "bg-amber-500",
+      "line": 460
+    },
+    {
+      "file": "src/components/visuals/StreamPackLab.tsx",
+      "token": "text-amber-900",
+      "line": 460
+    },
+    {
+      "file": "src/components/visuals/StreamPackLab.tsx",
+      "token": "text-amber-100",
+      "line": 460
+    },
+    {
+      "file": "src/components/visuals/StreamPackLab.tsx",
+      "token": "text-amber-900",
+      "line": 475
+    },
+    {
+      "file": "src/components/visuals/StreamPackLab.tsx",
+      "token": "text-amber-100",
+      "line": 475
+    },
+    {
+      "file": "src/components/visuals/StreamPackLab.tsx",
+      "token": "accent-cyan-500",
+      "line": 561
+    }
+  ],
   "shadeOnly": [],
   "summary": "PASS (0 baseline, 0 new)"
 }

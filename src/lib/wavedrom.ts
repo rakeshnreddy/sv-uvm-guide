@@ -76,7 +76,8 @@ export function renderWaveDromToElement({
 
   const svg = outputElement.querySelector('svg');
   if (svg) {
-    scopeSkinTextRule(svg);
+    scopeSkinRules(svg);
+    paintEdgesFromSurface(svg);
     svg.removeAttribute('width');
     svg.style.display = 'block';
     svg.style.height = 'auto';
@@ -85,18 +86,40 @@ export function renderWaveDromToElement({
   }
 }
 
-// The skin's <style> opens with a bare "text{font-size:11pt;...;font-family:Helvetica}" rule. A <style>
-// inside inline svg applies to the whole page, so that rule set the font of every other svg's text on a
-// lesson with a waveform. Scope it to this diagram's own svg; :where() keeps the type selector's
-// specificity, so the skin's .h1 to .h6 classes still win over it as before.
-const BARE_TEXT_RULE = /(^|\})\s*text\s*\{/g;
+// The skin's <style> is a flat list of rules with bare selectors: "text{font-size:11pt;...}", ".h1{...}",
+// ".muted{...}", ".s1{...}". A <style> inside inline svg applies to the whole page, so those rules reached
+// every other svg (and html element) of a lesson with a waveform. Scope them; :where() adds no specificity,
+// so the order in which the skin's rules and the surface rules win stays as it was.
+// - The text rule names this diagram's own svg.
+// - The class rules name a marker on the element itself: the lane shapes are <use> copies of the skin's
+//   <defs>, and a selector that names an ancestor does not match inside a copy, but the copy keeps the marker.
+const SKIN_PART_ATTR = 'data-wavedrom-part';
+const SKIN_RULE_SELECTOR = /(^|\})\s*([^{}@]+)\{/g;
 
-function scopeSkinTextRule(svg: SVGSVGElement): void {
+export function scopeSkinCss(css: string, svgId: string): string {
+  const scopeSelector = (selector: string) =>
+    selector.startsWith('.') ? `${selector}:where([${SKIN_PART_ATTR}])` : `:where(#${svgId}) ${selector}`;
+  return css.replace(
+    SKIN_RULE_SELECTOR,
+    (_rule, before: string, selectors: string) =>
+      `${before}${selectors.split(',').map((selector) => scopeSelector(selector.trim())).join(',')}{`,
+  );
+}
+
+function scopeSkinRules(svg: SVGSVGElement): void {
   if (!svg.id) return;
+  svg.querySelectorAll('[class]').forEach((element) => element.setAttribute(SKIN_PART_ATTR, ''));
   svg.querySelectorAll('style').forEach((style) => {
-    const css = style.textContent ?? '';
-    const scoped = css.replace(BARE_TEXT_RULE, `$1:where(#${svg.id}) text{`);
-    if (scoped !== css) style.textContent = scoped;
+    style.textContent = scopeSkinCss(style.textContent ?? '', svg.id);
+  });
+}
+
+// Group brackets and edges carry WaveDrom's blue inline. Read the surface's --wd-edge there (the blue stays the
+// fallback), so the colour does not depend on an !important rule that also beats the figure gate's hide rule.
+function paintEdgesFromSurface(svg: SVGSVGElement): void {
+  svg.querySelectorAll('path[style*="stroke:#0041c4"]').forEach((path) => {
+    const style = path.getAttribute('style') ?? '';
+    path.setAttribute('style', style.replace('stroke:#0041c4', 'stroke:var(--wd-edge,#0041c4)'));
   });
 }
 

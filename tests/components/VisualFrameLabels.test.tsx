@@ -48,7 +48,7 @@ describe("visual-system labels", () => {
     expect(code).toHaveTextContent("logic a;");
   });
 
-  it("keeps the VisualRecap cells side by side from 280 px each, and from 360 px each only for a picture marked wide", () => {
+  it("keeps the VisualRecap cells side by side from 318 px each, and from 360 px each only for a picture marked wide", () => {
     render(
       <VisualRecap title="Recap title" rule="r" code="c" mistake="m" inTestbench="t">
         <svg data-recap-picture="wide" data-testid="picture" />
@@ -58,7 +58,7 @@ describe("visual-system labels", () => {
     expect(grid?.className).toBe(VISUAL_RECAP_GRID_CLASS);
     const tracks = VISUAL_RECAP_GRID_CLASS.split(" ").filter((name) => name.includes("grid-cols-"));
     expect(tracks).toEqual([
-      "grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]",
+      "grid-cols-[repeat(auto-fit,minmax(min(100%,318px),1fr))]",
       "has-[[data-recap-picture=wide]]:grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))]",
     ]);
   });

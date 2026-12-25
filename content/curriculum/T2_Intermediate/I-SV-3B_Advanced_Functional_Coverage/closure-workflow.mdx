@@ -520,7 +520,7 @@ illegal_bins div_by_zero = binsof(cp_op) intersect {DIV} &&
   mistake="Treating every hole the same way: running more seeds at a probability-0 cell, or adding ignore_bins until the number reaches 100%. The first wastes the budget; the second hides a legal scenario, and on a forbidden cell lets a violation pass silently."
   inTestbench="After every merged regression: read the report per plan row, classify each new hole with its evidence, apply the matching action, write a waiver for every exclusion, check the budget, rerun, and record each decision next to its plan row."
 >
-  <svg viewBox="0 0 330 178" role="img" aria-label="The closure loop: run seeds, merge and find holes, then classify each hole into one of four classes, each with its action: unobserved, fix the collector; forbidden, illegal_bins with a constraint and a check; unreachable here, a scoped exclusion with a reviewed waiver; under-stimulated, fix a probability-0 constraint or budget and steer a rare cell. Apply the action and run again." className="block h-auto w-full text-foreground" style={{ maxWidth: 380, aspectRatio: "330 / 178", containerType: "inline-size" }}>
+  <svg viewBox="4 0 323 178" role="img" aria-label="The closure loop: run seeds, merge and find holes, then classify each hole into one of four classes, each with its action: unobserved, fix the collector; forbidden, illegal_bins with a constraint and a check; unreachable here, a scoped exclusion with a reviewed waiver; under-stimulated, fix a probability-0 constraint or budget and steer a rare cell. Apply the action and run again." className="block h-auto w-full text-foreground" style={{ maxWidth: 380, aspectRatio: "323 / 178", containerType: "inline-size" }}>
     <defs>
       <linearGradient id="cw-quiet" x2="0" y2="1" className="fig-grad-quiet">
         <stop offset="0" className="fig-stop-top" /><stop offset="1" className="fig-stop-bottom" />
@@ -572,13 +572,13 @@ illegal_bins div_by_zero = binsof(cp_op) intersect {DIV} &&
       <circle cx="30" cy="110.5" r="9" />
       <circle cx="30" cy="137" r="9" />
     </g>
-    <g fill="currentColor" fontSize="12" style={{ fontSize: "min(13.25px, calc(11.6px * (330px / 100cqw)))" }}>
+    <g fill="currentColor" fontSize="13.1" style={{ fontSize: "min(13.1px, calc(11.6px * (323px / 100cqw)))" }}>
       <g textAnchor="middle" fontWeight="500">
         <text x="60.5" y="24.3">run seeds</text>
         <text x="168" y="24.3">merge + holes</text>
         <text x="281.5" y="24.3" fontWeight="600">classify hole</text>
       </g>
-      <g fontSize="0.95em">
+      <g>
         <text x="26.8 41" y="61.8">1 unobserved → fix the collector</text>
         <text x="26.8 41" y="88.3">2 forbidden → illegal_bins + constraint + check</text>
         <text x="26.8 41" y="114.8">3 unreachable here → exclusion + waiver</text>

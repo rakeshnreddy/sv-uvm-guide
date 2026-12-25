@@ -17,7 +17,8 @@ const {
   changedLineMap,
 } = require("./figure-gates/source.cjs");
 const { inspectBrowser } = require("./figure-gates/browser.cjs");
-const { allWidths, auditGates, auditResults, recapText, requireServer, selectVisuals } =
+const { slow, factor } = require("./figure-gates/slow.cjs");
+const { allWidths, auditGates, auditResults, recapKitNotes, recapSummary, recapText, requireServer, selectVisuals } =
   require("./figure-gates/audit.cjs");
 const { git, files, repoAt, run } = require("./figure-gates/repository.cjs");
 const { knownLine, matchException, oldLooks, onlyAcceptedNames, releaseStatus, releasedFindings, releasedRoutes, writeReleasedBaseline } = require("./figure-gates/released.cjs");
@@ -49,7 +50,8 @@ const result = (pass, summary, details) => ({
 async function testWithRetry(tests) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "figure-g9-"));
   const json = path.join(dir, "vitest.json");
-  const args = ["--no-install", "vitest", "--run"];
+  // The per-test limit follows FIGURE_GATE_SLOW, as the browser waits do.
+  const args = ["--no-install", "vitest", "--run", ...(factor() > 1 ? ["--testTimeout", String(slow(5000))] : [])];
   const env = { NODE_OPTIONS: "--require @prisma/client" };
   try {
     const initial = await run("npx", [...args, "--maxWorkers", "2", "--reporter=default", "--reporter=json", "--outputFile.json", json, ...tests], env);
@@ -737,14 +739,15 @@ async function main() {
       );
     }
     Object.assign(G, samples(matrix.filter(view => [1440, 390].includes(view.width)), acknowledge, kitNotes, !!v.only));
-    // G6 also holds recap pictures not marked wide to 11 px in their cell at 1280.
+    // G6 also holds recap pictures not marked wide to 11 px in their cell at
+    // 1280 and in the narrowest two-column cell their card has below 1280.
     const recap = recapText(matrix, acknowledge);
+    kitNotes.push(...recapKitNotes(recap));
     if (recap.measured)
       G.G6 = result(
-        G.G6.status === "PASS" && !recap.small.length,
-        `${G.G6.summary}; recap pictures at 1280: ${recap.measured} texts (min ${recap.min.toFixed(2)} px), ${recap.small.length} under 11 px` +
-          (recap.small.length ? ` (${[...new Set(recap.small.map((e) => `${e.figure}@${e.line}`))].join(", ")})` : ""),
-        [...G.G6.details, ...recap.small],
+        G.G6.status === "PASS" && !recap.small.length && !recap.narrow.small.length,
+        `${G.G6.summary}; ${recapSummary(recap)}`,
+        [...G.G6.details, ...recap.small, ...recap.narrow.small],
       );
     Object.assign(G, auditResults(matrix, designBase, fs.existsSync(reportText) ? fs.readFileSync(reportText, "utf8") : "", kitNotes,
       { released, skipPixels: f1aReference, decisions }));

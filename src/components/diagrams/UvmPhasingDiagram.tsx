@@ -281,8 +281,12 @@ const HALO_WELL = "fig-fx [stroke:hsl(var(--fig-well))]";
 
 /** Rough advance of a label, for keeping it clear of the end line (sans text, about 0.6 em a character). */
 const textWidth = (text: string, size: number) => text.length * size * 0.6;
-/** The response label's advance, measured in Chromium at about 0.48 em a character; 0.52 keeps a margin. */
-const responseWidth = (text: string, size: number) => text.length * size * 0.52;
+/** The response label's advance, measured in Chromium at about 0.48 em a character; 0.5 keeps a margin. */
+const responseWidth = (text: string, size: number) => text.length * size * 0.5;
+/** The end label's advance (semibold, measured in Chromium at about 0.51 em a character); 0.53 keeps a margin. */
+const endWidth = (text: string, size: number) => text.length * size * 0.53;
+/** The response ring's outer radius is 6 (r 5, stroke 2); its label starts 4 units past that. */
+const RING_LABEL = 6 + 4;
 /** A tick label's advance (digits and "ns", measured in Chromium at about 0.51 em a character). */
 const tickWidth = (text: string, size: number) => text.length * size * 0.53;
 /** The focal line's glow is 8 wide; a label or mark keeps 4 px clear of it, so it stays this far from the line's centre. */
@@ -310,6 +314,25 @@ function spreadMarks(wanted: number[], half: number, gap: number, lineX: number)
     next = at;
   }
   return out;
+}
+
+/** A stretch of the focal line where its glow gives way on one side, because a mark stands closer than 4 px to it there. */
+interface GlowNotch {
+  from: number;
+  to: number;
+  side: "left" | "right";
+}
+/** The glow of one stretch of the focal line, as strokes `width` wide centred `dx` from the line: 8 wide, 4 beside a notch. */
+function glowStrokes([top, bottom]: [number, number], notches: GlowNotch[]) {
+  const cuts = [top, bottom, ...notches.flatMap((n) => [n.from, n.to])].filter((v) => v >= top && v <= bottom);
+  const ys = [...new Set(cuts)].sort((a, b) => a - b);
+  return ys.slice(1).flatMap((to, i) => {
+    const from = ys[i];
+    const cut = (side: GlowNotch["side"]) => notches.some((n) => n.side === side && n.from < to && n.to > from);
+    const left = cut("left") ? 0 : -4;
+    const right = cut("right") ? 0 : 4;
+    return right > left ? [{ from, to, dx: (left + right) / 2, width: right - left }] : [];
+  });
 }
 
 function ObjectionTimeline({ result }: { result: RunResult }) {
@@ -362,7 +385,7 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
   const dotY = y(2) - 6;
   const dotOnLine = arrival !== undefined && Math.abs(x(arrival.at) - markerX) < 8;
   const endText = `■ run_phase ends ${formatTime(end)}`;
-  const endLeft = x(end) + GLOW_CLEAR + 1 + textWidth(endText, label) > W - 2;
+  const endLeft = x(end) + GLOW_CLEAR + 1 + endWidth(endText, label) > W - 2;
   const drainLeft = (dr: { from: number; cancelled: boolean }) =>
     markerX > x(dr.from) && markerX < x(dr.from) + 2 + textWidth(dr.cancelled ? "drain cancelled" : "drain", small) + 2;
   const arrivalText = arrival ? (arrival.seen ? "✓ response" : "✕ response lost") : "";
@@ -375,8 +398,10 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
   let arrivalAbove = false;
   if (arrival) {
     const dot = x(arrival.at);
-    if (dot + 8 + arrivalWidth <= W - 2 && !crosses(dot + 8, dot + 8 + arrivalWidth)) arrivalX = dot + 8;
-    else if (!crosses(dot - 8 - arrivalWidth, dot - 8)) [arrivalX, arrivalAnchor] = [dot - 8, "end"];
+    const right = dot + RING_LABEL;
+    const left = dot - RING_LABEL;
+    if (right + arrivalWidth <= W - 2 && !crosses(right, right + arrivalWidth)) arrivalX = right;
+    else if (!crosses(left - arrivalWidth, left)) [arrivalX, arrivalAnchor] = [left, "end"];
     else {
       // No room on the ring's side of the end line: the label stands above the ring, in a band over the line's top.
       [arrivalX, arrivalAnchor, arrivalY] = [W - 2, "end", 12];
@@ -385,9 +410,16 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
   }
   // Label rows: the end (or timeout) label sits above the response row with a clear band between them. When the
   // response label stands above the ring, the end line starts below it and the end label moves down to the ring's
-  // row, so the two labels never share an edge or read as one block.
-  const endY = arrivalAbove ? y(2) + 4 : 16;
-  const lineTop = arrivalAbove ? 24 : 12;
+  // row. When both labels would stand left of the end line, the end label caps the line instead (over its top, as far
+  // right as the drawing allows). So the two labels never share an edge or read as one block.
+  const endAbove = !result.fatal && endLeft && arrivalAnchor === "end" && !arrivalAbove;
+  const endY = arrivalAbove ? y(2) + 4 : endAbove ? 12 : 16;
+  const lineTop = arrivalAbove ? 24 : endAbove ? 19 : 12;
+  const endX = endAbove
+    ? Math.min(W - 2, markerX + endWidth(endText, label) / 2)
+    : endLeft
+      ? markerX - GLOW_CLEAR - 1
+      : markerX + GLOW_CLEAR + 1;
   const endSegments: [number, number][] = dotOnLine
     ? [
         [lineTop, dotY - 9],
@@ -400,10 +432,21 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
   const dropX = spreadMarks(drops.map((e) => x(e.t) - (narrow ? 9 : 8)), glyphHalf, 3, markerX);
   // The ◆ row is under the axis, below the end line's foot, so only its neighbours move it.
   const readyX = spreadMarks(ready.map((e) => x(e.t)), label * 0.4, 3, -Infinity);
+  // A ▲ sits on its step. Where the end line's glow would come within 4 px of it, the glow gives way on that side; only
+  // a ▲ that would meet the line's halo moves off its step.
   const raiseX = raises.map((e) => {
     const at = x(e.t);
-    return Math.abs(at - markerX) < GLOW_CLEAR + glyphHalf ? markerX - GLOW_CLEAR - glyphHalf : at;
+    return Math.abs(at - markerX) < HALO_W / 2 + glyphHalf ? markerX - GLOW_CLEAR - glyphHalf : at;
   });
+  const notches: GlowNotch[] = raises.flatMap((e, i) => {
+    const tip = y(e.count ?? 1) - 6;
+    const near = raiseX[i] < markerX && markerX - raiseX[i] < GLOW_CLEAR + glyphHalf;
+    return near ? [{ from: tip - glyph * 0.7 - 4, to: tip + 4, side: "left" as const }] : [];
+  });
+  // The same for a ring beside the line (Lost response on a phone), from the line's top: only a sliver would be left there.
+  if (arrival && !dotOnLine && Math.abs(x(arrival.at) - markerX) < GLOW_CLEAR + 6) {
+    notches.push({ from: 0, to: dotY + 10, side: x(arrival.at) < markerX ? "left" : "right" });
+  }
 
   return (
     <figure className={WELL}>
@@ -483,7 +526,9 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
                 <g key={y1}>
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_CARD} />
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_WELL} />
-                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="8" className="fig-fx fig-glow stroke-fig-rose" strokeOpacity="0.35" />
+                  {glowStrokes([y1, y2], notches).map((g) => (
+                    <line key={g.from} x1={markerX + g.dx} x2={markerX + g.dx} y1={g.from} y2={g.to} strokeWidth={g.width} className="fig-fx fig-glow stroke-fig-rose" strokeOpacity="0.35" />
+                  ))}
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="2.5" className="stroke-fig-rose" />
                 </g>
               ))}
@@ -497,11 +542,13 @@ function ObjectionTimeline({ result }: { result: RunResult }) {
                 <g key={y1}>
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_CARD} />
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth={HALO_W} className={HALO_WELL} />
-                  <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeWidth="8" className="fig-fx fig-glow stroke-foreground" strokeOpacity="0.18" />
+                  {glowStrokes([y1, y2], notches).map((g) => (
+                    <line key={g.from} x1={markerX + g.dx} x2={markerX + g.dx} y1={g.from} y2={g.to} strokeWidth={g.width} className="fig-fx fig-glow stroke-foreground" strokeOpacity="0.18" />
+                  ))}
                   <line x1={markerX} x2={markerX} y1={y1} y2={y2} strokeDasharray="5 3" strokeWidth="2.5" className="stroke-foreground" />
                 </g>
               ))}
-              <text x={endLeft ? x(end) - GLOW_CLEAR - 1 : x(end) + GLOW_CLEAR + 1} y={endY} fontSize={label} textAnchor={endLeft ? "end" : undefined} className="fill-foreground font-semibold">
+              <text x={endX} y={endY} fontSize={label} textAnchor={endLeft ? "end" : undefined} className="fill-foreground font-semibold">
                 ■ run_phase ends {formatTime(end)}
               </text>
             </g>

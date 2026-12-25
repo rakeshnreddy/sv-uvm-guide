@@ -68,7 +68,8 @@ kit-drawn; the "Add parentheses" button label differs from the prose "Rewrite as
 Three lessons for the loop. Run one full lesson gate before the review, because G1 never runs with `--only`.
 When the machine is short of memory, G10 (a hydration warning from a disclosure the gate opens early), G15 (one
 selected-chip reading) and G16 (samples on elements taller than the viewport) report findings that are not in
-the drawing; rerun at normal load before treating one as real. And a fix made for a review finding can undo
+the drawing; rerun at normal load before treating one as real. (Since batch 13 the gate waits for hydration before
+it opens a disclosure, so G10 shows that warning only after a `NOTE hydration` line.) And a fix made for a review finding can undo
 what a gate requires, so the gate must run again after the fixes, in full.
 
 **Update, 2026-11-22, evening.** Operators and Expressions is not released yet. State of `figures/operators`
@@ -280,8 +281,35 @@ Not faults of the lessons; they go to the kit backlog.
 - The `KIT_TEXT` guard test pins the `text-[Npx]` literals in source order (review note F6;
   `tests/lib/diagram-layout.test.ts`).
 - Tooling: the figure gate reports false G10, G15 and G16 findings when the machine is loaded (see the 2026-11-23
-  update above).
+  update above). The G10 hydration warning is fixed in batch 13; G15 and G16 are not.
 - Tooling: the capture scripts should hide the sticky "On this page" bar, which covers some captures. [Picture](../../../test-results/design-previews/kit-fixes/block-subtitle/pairs/f2a-sue-bus-pkg-390-dark.png)
+
+**Kit requests from figures batch 13 (2026-12-24, `TASKS.md` row 18).** Left as requests; batch 13 edited no kit
+drawing part for them. The record is `cloud/batch-13.md`.
+
+- Recap cards: 28 kit-drawn recap pictures show text under 11 px from a 640 px viewport up to desktop widths: 25
+  `BlockDiagram` (6.2 to 9.5 px at 1280), 1 `SequenceDiagram` (I-UVM-3B interrupt-handling @1123, 6.24 px) and 2
+  timing diagrams (B-APB-1 @623 and E-PYUVM-1 @545, 10 px at every width). The kit's phone floor goes by the viewport
+  (under 640 px) and not by the width of the frame the drawing sits in, so in a 279 px recap picture at 1280 the
+  drawing is scaled down instead of keeping 11 px and scrolling. Request: the floor goes by the container's width,
+  and timing diagram text is 11 px. List: `reports/recap-text-sweep-2026-12-24.md`. The 40 hand-drawn pictures on
+  that list are fixed in batch 13 (the card's two-column minimum raised from 280 to 318 px, and three pictures
+  redrawn with larger text).
+- Kit block diagrams inside interactives at 390: `AnalysisBroadcastVisualizer` 5.1 px (F6.2 above) and
+  `FileReadCursorVisualizer` `bench` 7.0 px after the reveal, `MultiAgentCoordinationVisualizer` 6.8 px in the default
+  state. Request: a kit diagram inside an interactive keeps the 11 px floor as well.
+- Kit waveform text 9 to 10.5 px at 390 after the reveal in `SelfCheckBenchLab`, `CovergroupBuilder` `sampling`,
+  `AxiChannelHandshakeVisualizer`, `AxiIdOrderingVisualizer`, `TimeSlotTraceVisualizer`, `RaceConditionDebugger` and
+  `FsmEdgeStepper`; in the sampling lab of `SvaSequenceWaveformVisualizer` (F3B @744) the axis numbers are 10 px and
+  the "q≠" note 9 px.
+- `<details>` in kit frames (`FidelityBadge.tsx:24`, `SequenceDiagram.tsx:285`): React's dev build warns when one is
+  opened before the page has hydrated. The gate now waits for hydration, so G10 no longer reports it; the kit could
+  also carry `suppressHydrationWarning` on the two elements.
+- The segmented control of the sampling lab ("q before edge 0") keeps the kit's cyan selected look next to a neutral
+  figure; a neutral selected tone would match.
+- `FsmEdgeStepper`: its prediction button could be the kit's prediction part (a tidy-up, not a fault).
+- Still open from earlier batches: a wider gap for one column (E-EMU-1), a neutral `CycleWaveform` highlight tone,
+  `BlockDiagram` `focusId` for a container part, a `fig-generic` tone for marks on a code screen.
 
 ## Needs a reviewer decision
 

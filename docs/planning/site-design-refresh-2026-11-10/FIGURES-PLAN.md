@@ -96,7 +96,8 @@ that shows each one:
 12. The `KIT_TEXT` guard test pins the `text-[Npx]` literals in source order, so a reorder fails it with no change in
     behaviour (review note F6).
 13. Tooling: the figure gate reports false G10, G15 and G16 findings when the machine is loaded, and the capture
-    scripts should hide the sticky "On this page" bar, which covers some captures.
+    scripts should hide the sticky "On this page" bar, which covers some captures. (The G10 hydration warning is fixed
+    in batch 13; G15 and G16 are not.)
 
 ## Decisions the owner made (2026-11-15)
 

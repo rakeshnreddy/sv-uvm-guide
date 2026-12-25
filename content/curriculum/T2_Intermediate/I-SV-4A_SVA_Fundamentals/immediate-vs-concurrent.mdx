@@ -908,7 +908,7 @@ a_conc: assert property (@(posedge clk) a == b)
       <filter id="sva-recap-glow" filterUnits="userSpaceOnUse" x="116" y="-10" width="260" height="50"><feGaussianBlur stdDeviation="3" /></filter>
     </defs>
     <rect x="129" y="26" width="235" height="203" rx="6" className="fig-well" />
-    <path d="M250 26V229 M129 77H364 M129 128H364 M129 179H364" fill="none" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" />
+    <path d="M247.5 26V229 M129 77H364 M129 128H364 M129 179H364" fill="none" className="fig-fx stroke-fig-generic" strokeOpacity="0.5" />
     <g className="fig-fx fig-fx-blur fig-shadow" filter="url(#sva-recap-shadow)" aria-hidden="true">
       <rect x="131" y="10" width="231" height="20" rx="6" />
       <rect x="4" y="31" width="119" height="46" rx="6" />
@@ -927,7 +927,7 @@ a_conc: assert property (@(posedge clk) a == b)
       <rect x="2" y="181" width="123" height="46" rx="6" />
     </g>
     <rect x="129" y="3" width="235" height="20" rx="6" fill="url(#sva-recap-timing)" className="stroke-tier-current" strokeWidth="2.5" data-fig-focus="checks-and-reports" />
-    <path d="M250 6V20" className="fig-fx stroke-tier-current" strokeWidth="1.5" />
+    <path d="M247.5 6V20" className="fig-fx stroke-tier-current" strokeWidth="1.5" />
     <g fill="url(#sva-recap-kind)" className="stroke-fig-generic" strokeWidth="1.5">
       <rect x="2" y="28" width="123" height="46" rx="6" />
       <rect x="2" y="79" width="123" height="46" rx="6" />
@@ -941,50 +941,50 @@ a_conc: assert property (@(posedge clk) a == b)
       <rect x="3.5" y="131.5" width="120" height="43" rx="4.5" />
       <rect x="3.5" y="182.5" width="120" height="43" rx="4.5" />
     </g>
-    <g textAnchor="middle" fill="currentColor" fontSize="12.6" style={{ fontSize: "min(12.65px, calc(11.4px * (366px / 100cqw)))" }}>
+    <g textAnchor="middle" fill="currentColor" fontSize="13.15" style={{ fontSize: "min(13.15px, calc(11.4px * (366px / 100cqw)))" }}>
       <g fontWeight="600">
-        <text x="63.5" y="17.5">kind</text>
-        <text x="189.5" y="17.5">checks</text>
-        <text x="307" y="17.5">reports</text>
+        <text x="63.5" y="16.75">kind</text>
+        <text x="188.25" y="16.75">checks</text>
+        <text x="305.75" y="16.75">reports</text>
       </g>
       <g transform="translate(0 51)">
-        <text x="63.5" y="-3" fontWeight="600">simple</text>
-        <text x="63.5" y="11.5" className="font-mono" letterSpacing="-0.02em">assert (e)</text>
-        <text x="189.5" y="-10.25">when code</text>
-        <text x="189.5" y="4.25">reaches it,</text>
-        <text x="189.5" y="18.75">current values</text>
-        <text x="307" y="-3">at once, in the</text>
-        <text x="307" y="11.5">same region</text>
+        <text x="63.5" y="-3.5" fontWeight="600">simple</text>
+        <text x="63.5" y="12" className="font-mono" letterSpacing="-0.02em">assert (e)</text>
+        <text x="188.25" y="-10.25">when code</text>
+        <text x="188.25" y="4.25">reaches it,</text>
+        <text x="188.25" y="18.75">current values</text>
+        <text x="305.75" y="-3.5">at once, in the</text>
+        <text x="305.75" y="12">same region</text>
       </g>
       <g transform="translate(0 102)">
         <text x="63.5" y="-10.25" fontWeight="600">observed</text>
         <text x="63.5" y="4.25" fontWeight="600">deferred</text>
         <text x="63.5" y="18.75" className="font-mono" letterSpacing="-0.02em">assert #0</text>
-        <text x="189.5" y="-10.25">when code</text>
-        <text x="189.5" y="4.25">reaches it,</text>
-        <text x="189.5" y="18.75">current values</text>
-        <text x="307" y="-3">Reactive, unless</text>
-        <text x="307" y="11.5">flushed first</text>
+        <text x="188.25" y="-10.25">when code</text>
+        <text x="188.25" y="4.25">reaches it,</text>
+        <text x="188.25" y="18.75">current values</text>
+        <text x="305.75" y="-3.5">Reactive, unless</text>
+        <text x="305.75" y="12">flushed first</text>
       </g>
       <g transform="translate(0 153)">
         <text x="63.5" y="-10.25" fontWeight="600">final</text>
         <text x="63.5" y="4.25" fontWeight="600">deferred</text>
         <text x="63.5" y="18.75" className="font-mono" letterSpacing="-0.02em">assert final</text>
-        <text x="189.5" y="-10.25">when code</text>
-        <text x="189.5" y="4.25">reaches it,</text>
-        <text x="189.5" y="18.75">current values</text>
-        <text x="307" y="-10.25">Postponed, unless</text>
-        <text x="307" y="4.25">flushed first;</text>
-        <text x="307" y="18.75">print only</text>
+        <text x="188.25" y="-10.25">when code</text>
+        <text x="188.25" y="4.25">reaches it,</text>
+        <text x="188.25" y="18.75">current values</text>
+        <text x="305.75" y="-10.25">Postponed, unless</text>
+        <text x="305.75" y="4.25">flushed first;</text>
+        <text x="305.75" y="18.75">print only</text>
       </g>
       <g transform="translate(0 204)">
-        <text x="63.5" y="-3" fontWeight="600">concurrent</text>
-        <text x="63.5" y="11.5" className="font-mono" letterSpacing="-0.02em">assert property</text>
-        <text x="189.5" y="-10.25">Observed, at each</text>
-        <text x="189.5" y="4.25">clock tick, on</text>
-        <text x="189.5" y="18.75">Preponed samples</text>
-        <text x="307" y="-3">Reactive; print</text>
-        <text x="307" y="11.5">$sampled values</text>
+        <text x="63.5" y="-3.5" fontWeight="600">concurrent</text>
+        <text x="63.5" y="12" className="font-mono" letterSpacing="-0.02em">assert property</text>
+        <text x="188.25" y="-10.25">Observed, at each</text>
+        <text x="188.25" y="4.25">clock tick, on</text>
+        <text x="188.25" y="18.75">Preponed samples</text>
+        <text x="305.75" y="-3.5">Reactive; print</text>
+        <text x="305.75" y="12">$sampled values</text>
       </g>
     </g>
   </svg>

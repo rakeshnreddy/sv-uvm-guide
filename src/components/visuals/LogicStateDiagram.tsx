@@ -100,7 +100,8 @@ const chipValue = (bit: Bit4) => (bit === "x" ? "X" : bit === "z" ? "Z" : bit);
 function BitEditor({ name, bits, onChange }: { name: string; bits: Bit4[]; onChange: (bits: Bit4[]) => void }) {
   return (
     <div role="group" aria-label={`Bits of ${name}, most significant first`} className="flex flex-wrap items-center gap-1.5">
-      <span className="w-6 font-mono text-sm font-semibold text-foreground [font-variant-ligatures:none]">{name}</span>
+      {/* The bits keep one column for every name; "sel" is a pixel or two wider than the label's box and runs into the gap. */}
+      <span className="w-6 shrink-0 whitespace-nowrap font-mono text-sm font-semibold text-foreground [font-variant-ligatures:none]">{name}</span>
       {bits.map((bit, i) => {
         const index = bits.length - 1 - i;
         const next = BIT4_VALUES[(BIT4_VALUES.indexOf(bit) + 1) % BIT4_VALUES.length];

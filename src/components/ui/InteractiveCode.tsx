@@ -353,6 +353,26 @@ const STEP_COUNTER =
   'rounded-full bg-[hsl(var(--fig-well))] px-3 py-1 text-sm tabular-nums text-muted-foreground ' +
   'shadow-[inset_0_1px_3px_hsl(var(--fig-obj-shadow)),inset_0_0_0_1px_hsl(var(--border))]';
 
+// Narrower than this (the editor's own width, not the viewport's) the minimap goes: on a phone it was a
+// 31 px strip of clipped fragments that took room from the code (batch 13 H8).
+export const MINIMAP_MIN_WIDTH = 640;
+
+/** True while the element has a measured width under minWidth; false until it has one. */
+function useNarrowerThan(ref: React.RefObject<HTMLElement>, minWidth: number): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const measure = () => setNarrow(el.clientWidth > 0 && el.clientWidth < minWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, minWidth]);
+  return narrow;
+}
+
 export const InteractiveCode: React.FC<InteractiveCodeProps> = ({
   children,
   code: codeProp,
@@ -367,6 +387,9 @@ export const InteractiveCode: React.FC<InteractiveCodeProps> = ({
 }) => {
   const [currentStepIndex, setCurrentStepIndex] = useState(initialStep);
   const editorRef = useRef<MonacoEditorInstance | null>(null);
+  // The code screen's inner width is the editor's width.
+  const screenRef = useRef<HTMLDivElement>(null);
+  const hideMinimap = useNarrowerThan(screenRef, MINIMAP_MIN_WIDTH);
   const monacoRef = useRef<Monaco | null>(null);
   const decorationsRef = useRef<string[]>([]);
   // True while the plain text editor stands in for Monaco (it cannot highlight lines).
@@ -566,7 +589,7 @@ export const InteractiveCode: React.FC<InteractiveCodeProps> = ({
       className={FIG_PANEL}
     >
       {/* The editor is dark in both modes (DESIGN.md section 3), so its frame uses the code-surface roles; the figure look is the well around it. */}
-      <div className={CODE_SCREEN}>
+      <div ref={screenRef} className={CODE_SCREEN}>
         {fileName && (
           <div className={CODE_TITLE}>{fileName}</div>
         )}
@@ -601,7 +624,7 @@ export const InteractiveCode: React.FC<InteractiveCodeProps> = ({
           theme={SITE_MONACO_THEME.dark}
           options={{
             domReadOnly: !isEditable,
-            minimap: { enabled: true },
+            minimap: { enabled: !hideMinimap },
             // Sticky-scroll rows covered the step's highlighted lines after revealLineInCenter (batch 4b R14/B12).
             stickyScroll: { enabled: false },
             scrollBeyondLastLine: false,

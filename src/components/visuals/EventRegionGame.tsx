@@ -371,14 +371,46 @@ const sorterPrimaryButton =
 const codeChip = "font-mono [font-variant-ligatures:none]";
 
 const STATUS_TEXT: Record<PlacementResult["status"], { mark: string; text: string; className: string }> = {
-  correct: { mark: "✓", text: "right", className: "text-success" },
+  correct: { mark: "✓", text: "right", className: "text-fig-emerald-text" },
   partial: { mark: "◐", text: "partly right", className: "text-foreground" },
-  wrong: { mark: "✕", text: "not quite", className: "text-danger" },
+  wrong: { mark: "✕", text: "not quite", className: "text-fig-rose-text" },
+};
+
+/*
+ * The sorter's figure look (DESIGN.md section 14). The ladder and the tray stand on one recessed stage; each rung is a
+ * lit object in its region family's hue, as in the quiz: at rest (40%) until it is chosen, then at full strength. After
+ * a check a landing is emerald (dashed where it was missed), a wrong place rose, the rest dimmed, each with its mark
+ * and words. The focal part is never a rung, which would give the answer away: it is the card to place, then the
+ * verdict, then the summary line.
+ */
+const RUNG_PLACED: Record<RegionFamily, string> = {
+  readOnly:
+    "border-fig-slate bg-[linear-gradient(180deg,hsl(var(--fig-slate-body)/var(--fig-obj-top)),hsl(var(--fig-slate-body)/var(--fig-obj-bottom)))] shadow-[inset_0_0_0_1px_hsl(var(--fig-slate)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  activeSet:
+    "border-fig-cyan bg-[linear-gradient(180deg,hsl(var(--fig-cyan-body)/var(--fig-obj-top)),hsl(var(--fig-cyan-body)/var(--fig-obj-bottom)))] shadow-[inset_0_0_0_1px_hsl(var(--fig-cyan)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  observed:
+    "border-info bg-[linear-gradient(180deg,hsl(var(--info)/0.28),hsl(var(--info)/0.12))] shadow-[inset_0_0_0_1px_hsl(var(--info)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+  reactiveSet:
+    "border-fig-violet bg-[linear-gradient(180deg,hsl(var(--fig-violet-body)/var(--fig-obj-top)),hsl(var(--fig-violet-body)/var(--fig-obj-bottom)))] shadow-[inset_0_0_0_1px_hsl(var(--fig-violet)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]",
+};
+/** The tray is no region, so it is neutral glass with no hue. */
+const trayRest = "border-dashed border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))]";
+const trayPlaced =
+  "border-fig-generic bg-[linear-gradient(180deg,hsl(var(--foreground)/var(--fig-quiet-top)),hsl(var(--foreground)/var(--fig-quiet-bottom)))] shadow-[inset_0_0_0_1px_hsl(var(--fig-generic)),0_3px_7px_-4px_hsl(var(--fig-obj-shadow))]";
+const missedObject =
+  "border-dashed border-fig-emerald bg-[linear-gradient(180deg,hsl(var(--fig-emerald-body)/calc(var(--fig-obj-top)*0.4)),hsl(var(--fig-emerald-body)/calc(var(--fig-obj-bottom)*0.4)))]";
+/** The one focal part: raised, with the strongest outline in the figure. Keyboard and moved focus draw a second line outside it. */
+const sorterFocal =
+  "border ring-2 ring-inset ring-foreground shadow-[inset_0_1px_hsl(var(--fig-obj-highlight)),0_7px_14px_-6px_hsl(var(--fig-obj-shadow))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const VERDICT_BODY: Record<PlacementResult["status"], string> = {
+  correct: "border-fig-emerald bg-fig-emerald-fill",
+  partial: "border-fig-generic bg-card",
+  wrong: "border-fig-rose bg-fig-rose-fill",
 };
 
 type RungState = "idle" | "placed" | "hit" | "missed" | "extra" | "clear";
 
-/** Per-place marker after a check: a label and a shape, on the neutral surface (no signal colours). */
+/** Per-place state: before a check only what is placed, after it what the check found. */
 function rungState(place: SorterPlace, picked: SorterPlace[], result?: PlacementResult): RungState {
   if (!result) return picked.includes(place) ? "placed" : "idle";
   if (result.hits.includes(place)) return "hit";
@@ -387,12 +419,21 @@ function rungState(place: SorterPlace, picked: SorterPlace[], result?: Placement
   return "clear";
 }
 
-const RUNG_MARK: Record<Exclude<RungState, "idle" | "clear">, { mark: string; text: string; className: string }> = {
-  placed: { mark: "●", text: "placed", className: "text-foreground" },
-  hit: { mark: "✓", text: "lands here", className: "text-success" },
-  missed: { mark: "○", text: "missed: lands here", className: "text-foreground" },
-  extra: { mark: "✕", text: "not here", className: "text-danger" },
+/** The mark of each state: a shape and words, in the foreground colour because it stands on the rung's coloured body. */
+const RUNG_MARK: Record<Exclude<RungState, "idle" | "clear">, { mark: string; text: string }> = {
+  placed: { mark: "●", text: "placed" },
+  hit: { mark: "✓", text: "lands here" },
+  missed: { mark: "○", text: "missed: lands here" },
+  extra: { mark: "✕", text: "not here" },
 };
+
+function rungLook(place: SorterPlace, state: RungState): string {
+  if (state === "hit") return cn(emeraldObject, rungRaised);
+  if (state === "extra") return cn(roseObject, rungRaised);
+  if (state === "missed") return cn(missedObject, rungRim);
+  if (state === "placed") return place === "none" ? trayPlaced : RUNG_PLACED[regionGuideById[place].family];
+  return cn(place === "none" ? trayRest : RUNG_REST[regionGuideById[place].family], rungRim);
+}
 
 function SorterRung({
   place,
@@ -415,19 +456,18 @@ function SorterRung({
       disabled={checked}
       onClick={onToggle}
       className={cn(
-        "flex min-h-10 w-full items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default motion-reduce:transition-none",
-        state === "placed" ? "border-border border-l-2 border-l-primary bg-muted" : "border-border",
-        state === "missed" && "border-dashed border-foreground/60",
-        !checked && "hover:bg-muted",
+        "flex min-h-10 w-full items-center justify-between gap-1.5 rounded-lg border bg-card px-2.5 py-2 sm:gap-3 sm:px-3 text-left transition-[filter,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default motion-reduce:transition-none",
+        rungLook(place, state),
+        !checked && "hover:brightness-110",
         state === "clear" && "opacity-60",
       )}
     >
       <span className="min-w-0">
         <span className="text-sm font-medium text-foreground">{PLACE_LABELS[place]}</span>
-        <span className="ml-2 text-xs text-muted-foreground">{hint}</span>
+        <span className={cn("ml-1.5 text-xs sm:ml-2", mark ? "text-foreground/80" : "text-muted-foreground")}>{hint}</span>
       </span>
       {mark ? (
-        <span className={cn("shrink-0 text-xs font-medium", mark.className)}>
+        <span className="shrink-0 text-xs font-medium text-foreground">
           <span aria-hidden>{mark.mark} </span>
           {mark.text}
         </span>
@@ -462,10 +502,8 @@ function SorterReveal({
       className="space-y-3 rounded-xl border border-border bg-card p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       data-testid="sorter-reveal"
     >
-      <p id={verdictId} className="font-semibold text-foreground">
-        <span aria-hidden className={STATUS_TEXT[result.status].className}>
-          {STATUS_TEXT[result.status].mark}{" "}
-        </span>
+      <p id={verdictId} data-fig-focus="verdict" className={cn("rounded-lg px-3 py-2 font-semibold text-foreground", sorterFocal, VERDICT_BODY[result.status])}>
+        <span aria-hidden>{STATUS_TEXT[result.status].mark} </span>
         {placementVerdict(card, result)}
       </p>
       {result.extra.length > 0 ? (
@@ -613,6 +651,7 @@ function RegionSorter({ items, allowMulti }: { items: SorterItems | string; allo
   return (
     <VisualFrame
       label="Region sorter"
+      className="fig-panel"
       eyebrow="Retrieval practice"
       title="Place each construct in its region"
       summary={`${
@@ -683,7 +722,7 @@ function RegionSorter({ items, allowMulti }: { items: SorterItems | string; allo
                       onClick={() => goTo(i)}
                       className={cn(
                         "inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                        current && "border-l-2 border-l-primary bg-muted",
+                        current && "border-primary bg-primary/10 hover:bg-primary/10",
                       )}
                     >
                       <span className={cn(codeChip, "truncate")}>{labels[i]}</span>
@@ -700,8 +739,13 @@ function RegionSorter({ items, allowMulti }: { items: SorterItems | string; allo
           </div>
 
           {finished ? (
-            <div className="space-y-3 rounded-xl border border-border bg-card p-3">
-              <p ref={summaryRef} tabIndex={-1} className="text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <div className="fig-stage space-y-3 rounded-xl bg-[hsl(var(--fig-well))] !p-3">
+              <p
+                ref={summaryRef}
+                tabIndex={-1}
+                data-fig-focus="summary"
+                className={cn("rounded-lg border-fig-generic bg-card px-3 py-2 text-sm font-semibold text-foreground", sorterFocal)}
+              >
                 {sorterSummary(cards.map((c) => results[c.id]).filter(Boolean), cards.length)}
               </p>
               <ol className="space-y-1 text-sm" aria-label="Your placements">
@@ -731,7 +775,13 @@ function RegionSorter({ items, allowMulti }: { items: SorterItems | string; allo
                 tabIndex={-1}
                 role="group"
                 aria-label={cardName(index)}
-                className="space-y-2 rounded-xl border border-border bg-card p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                data-fig-focus={result ? undefined : "card"}
+                className={cn(
+                  "space-y-2 rounded-xl p-3",
+                  result
+                    ? "border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    : cn("border-fig-generic bg-card", sorterFocal),
+                )}
               >
                 <p className="text-xs text-muted-foreground">
                   Card {index + 1} of {cards.length}
@@ -746,20 +796,27 @@ function RegionSorter({ items, allowMulti }: { items: SorterItems | string; allo
                 </p>
               </div>
 
-              <div role="group" aria-label="Regions of a time slot, in order" className="grid gap-1.5">
-                {ladder.map((region) => (
-                  <SorterRung
-                    key={region}
-                    place={region}
-                    hint={`${setLabel(region)} · ${REGION_CLAUSES[region]}`}
-                    state={rungState(region, picked, result)}
-                    checked={Boolean(result)}
-                    onToggle={() => toggle(region)}
-                  />
-                ))}
-              </div>
-              <div role="group" aria-label="Not on the ladder" className="rounded-lg border border-dashed border-border p-1.5">
-                <SorterRung place="none" hint="tray: not a region of the ladder" state={rungState("none", picked, result)} checked={Boolean(result)} onToggle={() => toggle("none")} />
+              <div className="fig-stage space-y-3 rounded-xl bg-[hsl(var(--fig-well))] !px-2.5 sm:!px-4">
+                <div className="relative">
+                  {/* The ladder's two rails (structure, decoration only), as in the quiz. The tray below stands clear of them: it is not on the ladder. */}
+                  <span aria-hidden className="fig-fx pointer-events-none absolute -left-2 inset-y-0 w-[3px] rounded-full bg-fig-generic opacity-50 sm:-left-2.5" />
+                  <span aria-hidden className="fig-fx pointer-events-none absolute -right-2 inset-y-0 w-[3px] rounded-full bg-fig-generic opacity-50 sm:-right-2.5" />
+                  <div role="group" aria-label="Regions of a time slot, in order" className="relative grid gap-1.5">
+                    {ladder.map((region) => (
+                      <SorterRung
+                        key={region}
+                        place={region}
+                        hint={`${setLabel(region)} · ${REGION_CLAUSES[region]}`}
+                        state={rungState(region, picked, result)}
+                        checked={Boolean(result)}
+                        onToggle={() => toggle(region)}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div role="group" aria-label="Not on the ladder">
+                  <SorterRung place="none" hint="tray: not a region of the ladder" state={rungState("none", picked, result)} checked={Boolean(result)} onToggle={() => toggle("none")} />
+                </div>
               </div>
 
               {result ? <SorterReveal card={card} result={result} focusRef={revealRef} /> : null}

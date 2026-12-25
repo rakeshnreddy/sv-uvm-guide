@@ -32,6 +32,17 @@ describe("AxiIdOrderingVisualizer", () => {
     expect(screen.getByRole("button", { name: "Send A" })).toBeInTheDocument();
   });
 
+  it("sets every waveform on an opaque, recessed screen, so the amber card does not show through", () => {
+    const { container } = render(<AxiIdOrderingVisualizer />);
+    for (const { label } of ID_ORDERING_MENU) {
+      situation(label);
+      fireEvent.click(screen.getByRole("button", { name: /reveal without predicting/i }));
+      const panel = container.querySelector('figure[data-figure-kit="timing"]');
+      expect(panel, label).toHaveClass("!bg-card");
+      expect(panel?.getAttribute("class"), label).toContain("!shadow-[inset_");
+    }
+  });
+
   it("explains why same-ID read data may not be reordered (A5.3.1)", () => {
     render(<AxiIdOrderingVisualizer />);
     lockIn("B0, B1, A0, A1");
