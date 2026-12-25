@@ -43,7 +43,7 @@ vi.mock("next/dynamic", async () => {
     onChange?: (value: string | undefined) => void;
     onMount?: (editor: unknown, monaco: unknown) => void;
     loading?: React.ReactNode;
-    options?: { ariaLabel?: string; readOnly?: boolean };
+    options?: { ariaLabel?: string; readOnly?: boolean; renderFinalNewline?: string };
   };
   function MockMonaco({ value, onChange, onMount, loading, options }: MonacoProps) {
     ReactModule.useEffect(() => {
@@ -56,6 +56,7 @@ vi.mock("next/dynamic", async () => {
     if (mocks.behaviour === "never") return ReactModule.createElement("div", null, loading);
     return ReactModule.createElement("textarea", {
       "data-testid": "monaco",
+      "data-final-newline": options?.renderFinalNewline,
       "aria-label": options?.ariaLabel,
       value,
       readOnly: options?.readOnly,
@@ -121,6 +122,11 @@ describe("CodeEditor", () => {
   afterEach(() => {
     vi.useRealTimers();
     consoleError.mockRestore();
+  });
+
+  it("does not leave the last line number to Monaco's default, which is too faint on Linux", async () => {
+    render(<Harness />);
+    expect(await screen.findByTestId("monaco")).toHaveAttribute("data-final-newline", "on");
   });
 
   it("uses Monaco when it loads, with the same accessible name and no note", async () => {

@@ -38,8 +38,9 @@ import { cn } from "@/lib/utils";
  * visible scrollbar, a soft fade at the edge that has more to show and a
  * "Scroll for the rest →" hint while it overflows (decided by CSS from the
  * first paint, so nothing below the figure moves after load). At
- * 640 px and up a wide ArchitectureDiagram keeps at least MIN_RENDER_SCALE, as
- * before.
+ * 640 px and up a wide ArchitectureDiagram, and a SequenceDiagram whose
+ * frame is too narrow for it, keep at least MIN_RENDER_SCALE and scroll the
+ * same way, with the edge fade as their cue.
  */
 
 function Caption({ children }: { children: React.ReactNode }) {

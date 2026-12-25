@@ -14,7 +14,7 @@ import {
   type MapKey,
   TIER_NAMES,
 } from '@/lib/knowledge-graph-engine';
-import { milestoneName } from '@/lib/learning-paths';
+import { milestoneName } from '@/lib/milestones';
 import { TIER_LINKS } from '@/lib/site-links';
 import type { TierNumber } from '@/lib/tier-colors';
 import { cn } from '@/lib/utils';

@@ -22,6 +22,9 @@
  * signature must also not match a clean run of the same lab: a mutant that
  * changes nothing, or a signature that a clean run has as well, fails.
  *
+ * A lab whose testedWith names a solver is left out, because the pinned Verilator
+ * image has none: run it with run-lab-commands.mjs on a machine that has it.
+ *
  * Needs verilator on the PATH, or SV_RUN_SHELL (scripts/run-lab-commands.mjs),
  * and UVM_HOME pointing at uvm-core for the UVM labs (see /practice/setup).
  * Two runs of the same files and defines share one build. C++ is compiled
@@ -84,7 +87,7 @@ export function readPlan(root) {
     const page = pages[manifest.id] ?? {};
     const reference = references[manifest.id] ?? {};
     /** The page's own runs; their args already include the lab's. */
-    const pageRuns = Object.entries(reference.pageRuns ?? { solution: "clean" }).flatMap(([unit, kind]) => {
+    const pageRuns = (page.testedWith?.solver ? [] : Object.entries(reference.pageRuns ?? { solution: "clean" })).flatMap(([unit, kind]) => {
       const run = page.runs?.find((candidate) => candidate.unit === unit);
       if (!run && reference.pageRuns) throw new Error(`${manifest.id}: run-commands.json has no run ${unit}`);
       return run ? [{ ...page, args: page.args ?? [], ...run, name: unit, kind }] : [];
@@ -102,7 +105,11 @@ export function readPlan(root) {
       manifest,
       units: units[folder] ?? [],
       runs,
-      leftOut: [...(reference.leftOut ?? []), ...(page.reason ? [{ name: "solution", reason: page.reason }] : [])],
+      leftOut: [
+        ...(reference.leftOut ?? []),
+        ...(page.reason ? [{ name: "solution", reason: page.reason }] : []),
+        ...(page.testedWith?.solver ? [{ name: "solution", reason: `Its randomize() calls need the solver ${page.testedWith.solver}, which the pinned Verilator image does not have.` }] : []),
+      ],
     };
   });
   const unknown = Object.keys(references).filter((id) => !labs.some((lab) => lab.id === id));

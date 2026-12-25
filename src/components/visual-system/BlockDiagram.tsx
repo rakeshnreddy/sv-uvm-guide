@@ -107,8 +107,8 @@ interface BlockDiagramProps {
    * smallest text at PHONE_TEXT_FLOOR (11 px) and scrolls sideways instead,
    * with a thin visible scrollbar, a soft fade at the edge that has more to
    * show, and a "Scroll for the rest →" hint while it overflows (CSS decides,
-   * from the first paint; see DiagramScrollFrame). At 640 px and up nothing
-   * changes.
+   * from the first paint; see DiagramScrollFrame). At 640 px and up only the
+   * fade shows, while the drawing overflows.
    */
   phoneFloor?: boolean;
   /**
@@ -391,8 +391,11 @@ export function scrollEdges(el: { scrollLeft: number; scrollWidth: number; clien
  * nothing below the figure moves after load. At the scrolled end the hint and
  * the right fade turn transparent; the hint keeps its height. The cues are
  * hidden from assistive technology (the region's name already says
- * "Scrollable diagram") and from print, take no pointer events, and are never
- * shown from 640 px up. Without `phoneFloor` the frame is the bare scroll div.
+ * "Scrollable diagram") and from print, and take no pointer events. From
+ * 640 px up the hint is never shown, and the fades show once the frame has
+ * been measured and overflows: a wide drawing scrolls there too, and a system
+ * that hides its scrollbars gives no other sign of it. Without `phoneFloor`
+ * the frame is the bare scroll div.
  */
 export function DiagramScrollFrame({
   label,
@@ -411,6 +414,8 @@ export function DiagramScrollFrame({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(initiallyScrolls);
+  // Known only after a measurement: `initiallyScrolls` is a guess for phones and would flash a fade on a wide screen.
+  const [overflows, setOverflows] = useState(false);
   // The server and the first client render assume the start: nothing to the left, more to the right.
   const [edges, setEdges] = useState({ atStart: true, atEnd: false });
   useEffect(() => {
@@ -433,7 +438,9 @@ export function DiagramScrollFrame({
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
       const update = () => {
-        setScrolls(el.scrollWidth > el.clientWidth + 1);
+        const over = el.scrollWidth > el.clientWidth + 1;
+        setScrolls(over);
+        setOverflows(over);
         updateEdges();
       };
       update();
@@ -462,7 +469,7 @@ export function DiagramScrollFrame({
     </div>
   );
   if (!phoneFloor) return scroller;
-  const fade = "pointer-events-none absolute inset-y-0.5 from-card to-card/0 sm:hidden print:hidden motion-safe:transition-opacity motion-safe:duration-200";
+  const fade = cn("pointer-events-none absolute inset-y-0.5 from-card to-card/0 print:hidden motion-safe:transition-opacity motion-safe:duration-200", !overflows && "sm:hidden");
   return (
     // --kit-stage-px is the stage's side padding under a title strip (.fig-stage in globals.css): 0.5rem a side, 0.25rem below 480 px.
     <div

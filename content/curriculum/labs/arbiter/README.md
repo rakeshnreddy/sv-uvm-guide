@@ -237,7 +237,7 @@ Leave out `+UVM_TESTNAME` to run `arb_regress_test`. Add `+define+ARB_BUG=1` (or
 Notes on Verilator, which this lab was run on (version 5.052):
 
 - **UVM builds and runs.** Building `uvm_pkg` takes a few minutes and a few hundred megabytes in `obj_dir`. Without `+define+UVM_NO_DPI`, the link fails on UVM's C functions (`uvm_hdl_*`, `uvm_re_*`) unless you also compile `src/dpi/uvm_dpi.cc`. With the define, UVM prints two warnings, `NO_DPI_USED` and `NO_VISIT_CHECK`. It cannot read or force signals by path (`uvm_hdl_*`), and it cannot match regular expressions in some command-line and name checks. This lab needs none of them.
-- **Constrained randomization needs a solver.** Verilator hands `randomize()` with constraints to an external SMT solver, z3 or cvc5, at run time. Without one, every `randomize()` fails and `arb_random_test` stops at once with `ARB_RAND`. The directed tests do not randomize.
+- **Constrained randomization needs a solver.** Verilator hands `randomize()` with constraints to an external SMT solver, z3 or cvc5, at run time. Without one, every `randomize()` fails and `arb_random_test` stops at once with `ARB_RAND`. The directed tests do not randomize. With Z3 5.5.0, the reference solution ran `arb_random_test` with three seeds and ended each run with `mismatches=0 protocol=0 starved=0`.
 - **Coverage percentages.** Verilator collected the covergroup, but it printed partial coverage as a share of all bins, not as the §19.11 average (step 5).
 - **2-state.** Verilator has no x or z, so an x on `gnt` would never appear there. The scoreboard compares with `!==`, which also catches x and z on a 4-state simulator.
 

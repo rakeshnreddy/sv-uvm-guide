@@ -1,5 +1,5 @@
 {
-  "$comment": "The free-tool command of every lab, shown in the lab page's run card. A command is built from the lab's unit in compile-units.json plus the top, flags and args here. Every output line was copied from a run by scripts/run-lab-commands.mjs with the versions in testedWith; run it again after any change to a lab. A lab with no tested command gives the reason instead.",
+  "$comment": "The free-tool command of every lab, shown in the lab page's run card. A command is built from the lab's unit in compile-units.json plus the top, flags and args here. Every output line was copied from a run by scripts/run-lab-commands.mjs with the versions in testedWith; run it again after any change to a lab. A lab with its own testedWith was run on another machine, and one with a solver there needs it on the PATH. A lab with no tested command gives the reason instead.",
   "testedWith": {
     "date": "24 December 2026",
     "platform": "macOS on an Apple silicon Mac",
@@ -38,7 +38,7 @@
     "arbiter-1": {
       "top": "tb_top",
       "uvm": true,
-      "note": "The directed tests need no solver. The optional arb_random_test calls constrained randomize(), so it needs Z3 and was not run here.",
+      "note": "The directed tests need no solver. The optional arb_random_test calls constrained randomize(), so it needs Z3. With Z3 5.5.0 the reference solution ran it cleanly on Linux: mismatches=0 protocol=0 starved=0.",
       "runs": [
         {
           "unit": "starter",
@@ -111,7 +111,7 @@
       ]
     },
     "axi-scoreboard-lab": {
-      "reason": "The lab builds with Verilator 5.052, but no complete run of it was seen there. Its read requests need constrained randomize(), so they need the Z3 solver, which the test machine does not have. A solver alone may not be enough: a copy of the bench that draws the requests with $urandom_range() instead never finished either, because this Verilator version drove some address handshakes one clock late.",
+      "reason": "The lab builds with Verilator 5.052, but it does not run there, with or without the Z3 solver. With Z3 5.5.0 the test stopped at its first read request: randomize() returned 0, although the constraints have solutions. In a small copy of the class, 15 of 20 calls failed, and none failed once either the dist or the word-alignment rule was taken out, so this looks like a limit of this Verilator version. A copy of the bench that draws the requests with $urandom_range() instead never finished either, because this Verilator version drove some address handshakes one clock late.",
       "instead": "Use a commercial simulator for steps 1 to 4: compile testbench.sv with your UVM library and tb_top as the top module. Step 5, the write path, needs no UVM and no solver, and it runs with Verilator: verilator --binary -Wno-fatal write_pairing_tb.sv --top-module tb_wr_pairing, then ./obj_dir/Vtb_wr_pairing."
     },
     "basics-1": {
@@ -494,9 +494,33 @@
       ]
     },
     "randomization-advanced-1": {
-      "reason": "The lab builds with Verilator 5.052, but its packets need constrained randomize(), which Verilator passes to the Z3 solver. The test machine has no Z3, so no correct run was seen and no command is printed here.",
-      "instead": "Use a commercial simulator, or install Z3 and follow the guide: compile packet.sv, then test.sv, with tb_top as the top module.",
-      "needsSolver": true
+      "top": "tb_top",
+      "uvm": false,
+      "testedWith": {
+        "date": "25 December 2026",
+        "platform": "Linux on x86-64",
+        "solver": "Z3 5.5.0"
+      },
+      "note": "Your RAW lengths may differ with the seed. The payload size is wrong on this tool: Verilator 5.052 solves the size in a call to randomize() with { ... } but does not resize the dynamic array, so it prints 0 where the guide shows the length. A plain randomize() resizes it. Verilator also prints an UNSATCONSTR warning for every constraint in the conflict: do step 2 by hand first, then compare your list with it.",
+      "runs": [
+        {
+          "unit": "starter",
+          "output": [
+            "--- Starting Randomization Test ---",
+            "Wanted: IPV4 | Got proto: IPV4 | Length: 32 | Payload Size: 0",
+            "Wanted: IPV6 | Got proto: IPV4 | Length: 0 | Payload Size: 0",
+            "--- Test Completed ---"
+          ]
+        },
+        {
+          "unit": "solution",
+          "output": [
+            "--- Starting Randomization Test ---",
+            "Wanted: IPV6 | Got proto: IPV6 | Length: 40 | Payload Size: 0",
+            "--- Test Completed ---"
+          ]
+        }
+      ]
     },
     "reset-error-1": {
       "top": "tb_top",

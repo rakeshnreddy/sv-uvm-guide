@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-24T22:30:00.000Z",
+  "generatedAt": "2026-12-25T08:14:00.000Z",
   "totals": {
-    "initialClientGzipBytes": 1491905
+    "initialClientGzipBytes": 1451899
   },
   "entrypointBudgets": {
     "app/curriculum/[...slug]/page": {
@@ -21,6 +21,12 @@
     },
     "app/projects/page": {
       "gzipBytes": 29622
+    },
+    "app/knowledge-hub/page": {
+      "gzipBytes": 59906,
+      "tolerance": {
+        "absoluteBytes": 10240
+      }
     }
   },
   "tolerance": {
@@ -29,6 +35,7 @@
   },
   "notes": [
     "2026-11-10: total raised from 1246008 to 1334123 (the value CI measured on f53bfe07) when /resources, /history, /knowledge-hub, /assessment and /projects were rebuilt with real content. /knowledge-hub is the largest new page (38.6 kB route JS); lazy-loading its concept map would bring the total back down. Entrypoint budgets are unchanged.",
-    "2026-11-15: total raised from 1334123 to 1401753 (the value CI measured on 2588f096, 923 B over the old allowance). The growth since 2026-11-10 is the design refresh (glass, colour field, lesson text), the landing page rework, the registry entries for sixteen new lazy interactives and the route-aware next link (RouteNextLink) on lesson pages. Loading RouteNextLink only for a learner who has chosen a route would take it back out of the initial bundle. Entrypoint budgets are unchanged."
+    "2026-11-15: total raised from 1334123 to 1401753 (the value CI measured on 2588f096, 923 B over the old allowance). The growth since 2026-11-10 is the design refresh (glass, colour field, lesson text), the landing page rework, the registry entries for sixteen new lazy interactives and the route-aware next link (RouteNextLink) on lesson pages. Loading RouteNextLink only for a learner who has chosen a route would take it back out of the initial bundle. Entrypoint budgets are unchanged.",
+    "2026-12-25: total lowered from 1491905 to 1451899. The concept map of /knowledge-hub imported the milestone names from src/lib/learning-paths.ts, which imports the whole lab registry, so the page sent every lab to the browser and grew with each new lab. The names now have their own file (src/lib/milestones.ts). The page has its own budget with a small allowance (10 kB), because the default allowance (50 kB) is larger than the mistake was."
   ]
 }

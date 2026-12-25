@@ -21,11 +21,6 @@ export function LabRunCommands({ info }: { info: LabRunInfo }) {
         <h3 className="text-sm font-semibold text-foreground">No tested free-tool command</h3>
         <p className={bodyClass}>{info.reason}</p>
         <p className={bodyClass}>{info.instead}</p>
-        {info.needsSolver ? (
-          <p className={bodyClass}>
-            <Link href={`${SIMULATOR_SETUP_HREF}#solver`} className={linkClass}>Add the solver that randomize() needs</Link>
-          </p>
-        ) : null}
       </div>
     );
   }
@@ -37,7 +32,14 @@ export function LabRunCommands({ info }: { info: LabRunInfo }) {
       <p className={bodyClass}>
         Run these commands in the unzipped folder. They were run on {testedWith.date} with Verilator{" "}
         {testedWith.verilator}
-        {info.uvm ? ` and uvm-core ${testedWith.uvmCore}` : ""} on {testedWith.platform}.{" "}
+        {info.uvm ? ` and uvm-core ${testedWith.uvmCore}` : ""}
+        {testedWith.solver ? ` and the solver ${testedWith.solver}` : ""} on {testedWith.platform}.{" "}
+        {testedWith.solver ? (
+          <>
+            <Link href={`${SIMULATOR_SETUP_HREF}#solver`} className={linkClass}>Add the solver that randomize() needs</Link>{" "}
+            first.{" "}
+          </>
+        ) : null}
         {info.uvm ? (
           <>
             Set <code className="font-mono">UVM_HOME</code> first, and expect the build to take a few minutes.{" "}

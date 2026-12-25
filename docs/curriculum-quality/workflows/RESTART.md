@@ -35,9 +35,10 @@ build 4.5M, close-out with the site-wide items 2.7M. 14.8M in all; the all-model
 52% while the row 18 session also ran.
 
 **Next, in order.**
-1. `TASKS.md` row 31, the follow-ups this work left: the F1C released baseline (needs a `--skip G2` exception the
-   owner approves), kit text of 8 to 9 px at 1280 px in three-column figures, the Z3 runs, clauses 31.3 and 31.6 of
-   IEEE 1800-2023 in the crossing lesson, and why `/knowledge-hub` grew by 6.8 kB.
+1. `TASKS.md` row 31. Released on 2026-12-25 after the CI timeout fix, in the commit titled "Follow-ups of the
+   learning backlog": the kit decision for wide diagrams, the Z3 runs and the `/knowledge-hub` fix. Open: the F1C
+   released baseline (needs a `--skip G2` exception the owner approves), and clauses 31.3 and 31.6 of
+   IEEE 1800-2023 in the crossing lesson, which need the standard's PDF (on the owner's Mac, not in the repository).
 2. Row 18 (its session), then row 15 at the next F1B unfreeze.
 3. For the owner: row 30 (the PDFs in the git history); the never-landed GitHub branches; whether agents may delete
    the six unused assessment components, `test_output.txt`, `SESSION_HANDOFF.txt` and the Dockerfile that cannot
@@ -64,6 +65,19 @@ build 4.5M, close-out with the site-wide items 2.7M. 14.8M in all; the all-model
 - The release script used to print "CI run ... failed" when its watch dropped out as well as when CI failed. It now
   polls the REST API, treats a failed call as a missed poll, and works in cloud sessions, where `gh run` is refused.
   `PARALLEL_GATES=1` runs independent gates side by side; leave it off on the Mac.
+- The accessibility spec first ran on CI after the timeout fix and failed on the lab page: Monaco dims the number of a
+  last empty line only on Linux (2.13:1), so no Mac run could show it. `CodeEditor` now sets `renderFinalNewline`.
+  Until CI has passed a step once, treat the steps after it as untested.
+- The lab editor loads Monaco from cdn.jsdelivr.net. Where that host is blocked, as in a cloud session, the plain
+  editor takes its place, the accessibility check does not test Monaco and the specs that wait for it fail: serve the same `monaco-editor` version from npm.
+- A client component that imports one constant from `src/lib/learning-paths.ts` ships the whole lab registry
+  (40 kB gzipped). Import milestone names from `src/lib/milestones.ts`.
+- Verilator 5.052 solves constrained `randomize()` only with Z3 on the PATH; the official image has none. In a
+  cloud session the `z3-solver` package from PyPI carries the binary. Two limits remain with Z3:
+  `randomize() with {...}` does not resize a dynamic array (plain `randomize()` does), and the
+  `axi-scoreboard-lab` constraints fail.
+- In a cloud session start Docker first (`dockerd`); the image, uvm-core and `node_modules` last only as long as
+  the container.
 - The bundle check sums the initial chunks of every route, so new pages raise the total. Checkpoint 62 went 20 kB
   over the allowance; the baseline total in `docs/bundle-baseline.json` was raised to the value CI measured, after
   comparing the route tables of the two CI builds to see what grew.

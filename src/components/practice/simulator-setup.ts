@@ -17,6 +17,13 @@ export const SETUP_TESTED = {
   uvmCore: '2020.3.1',
 } as const;
 
+/** What the one run with a solver was made with; the rest as in SETUP_TESTED. */
+export const SETUP_TESTED_SOLVER = {
+  date: '25 December 2026',
+  platform: 'Linux on x86-64',
+  solver: 'Z3 5.5.0',
+} as const;
+
 /** Official pages behind each step. */
 export const SETUP_DOCS = {
   homebrew: 'https://docs.brew.sh/Installation',
@@ -125,6 +132,10 @@ endmodule`;
 
 export const RAND_RUN = `verilator --binary -j 0 rand_tb.sv
 ./obj_dir/Vrand_tb`;
+
+/** Made with SETUP_TESTED_SOLVER; the simulation report after $finish is cut. */
+export const RAND_OUTPUT = `PASS: len = 16 is legal
+- rand_tb.sv:12: Verilog $finish`;
 
 /** From a machine with no z3; the end of the run ($stop) is cut. */
 export const RAND_NO_SOLVER_OUTPUT = `VlRProcess::open: execvp(z3): No such file or directory

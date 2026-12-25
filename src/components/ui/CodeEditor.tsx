@@ -393,7 +393,8 @@ export function CodeEditor({
             onMount={handleMount}
             theme={theme}
             loading={<EditorLoading />}
-            options={{ ...options, ariaLabel, readOnly }}
+            // On Linux only, Monaco dims the number of a last empty line to about 2:1 against the background.
+            options={{ renderFinalNewline: "on", ...options, ariaLabel, readOnly }}
           />
         </MonacoBoundary>
       )}

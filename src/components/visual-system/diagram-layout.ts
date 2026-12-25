@@ -248,6 +248,18 @@ export const PHONE_FIT_WIDTH = 360;
 export const MIN_RENDER_SCALE = 0.9;
 
 /**
+ * CSS min-width of a drawing that fits its frame down to `fitWidth` px and
+ * scrolls below it. Where it fits it stays whole; where it has to scroll it is
+ * drawn `scrollWidth` px wide, because a drawing that scrolls gains nothing by
+ * shrinking its text first. 100% is the frame's own width, so the switch
+ * follows the column and not the window.
+ */
+export function scrollMinWidth(fitWidth: number, scrollWidth: number): number | string {
+  if (scrollWidth <= fitWidth) return fitWidth;
+  return `max(${fitWidth}px, min(${scrollWidth}px, (${fitWidth}px - 100%) * 1000))`;
+}
+
+/**
  * Minimum rendered width (px) of a diagram whose viewBox is `width` units wide.
  * Up to PHONE_FIT_WIDTH / MIN_RENDER_SCALE (400) units this is the old
  * min(width, 360); beyond it the diagram keeps MIN_RENDER_SCALE and scrolls.

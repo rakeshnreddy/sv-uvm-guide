@@ -8,7 +8,12 @@ itself; the structure stays.
 Current for the week that starts at the reset on 2026-12-20 05:00 UTC (2026-12-19 21:00 Pacific). Written at the
 handoff of 2026-12-15, when the owner asked for a clean stop.
 
-Update of 2026-12-24 (read this first; it overrides everything below where they differ): checkpoints 61 and 62 are
+Update of 2026-12-25 (read this first; it overrides everything below where they differ): after checkpoint 62, two
+more releases without a checkpoint number: "CI: let the event loop turn between tests and between lessons" and
+"Follow-ups of the learning backlog". Of row 31 only the F1C baseline exception and two IEEE clauses are open, and
+both need the owner.
+
+Update of 2026-12-24 (it overrides everything below where they differ): checkpoints 61 and 62 are
 live (62 is two commits, the second titled "Checkpoint 62, second part"). They carry the whole learning backlog of
 `TASKS.md` (rows 19 to 29, from the audit in `docs/curriculum-quality/learning-audit-2026-12-24.md`) and close row 2;
 row 1 was closed at the owner's word. The site has 114 lessons and 33 labs. Open rows: 15 (waits for an F1B

@@ -43,8 +43,14 @@ describe("getLabRunInfo", () => {
 
   it("gives a reason, and no command, for a lab that has no tested one", () => {
     for (const labId of ["ahb-checker-lab", "coverage-advanced-1", "formal-harness", "pss-portable-intent", "soc-strategy-capstone"]) {
-      expect(getLabRunInfo(getLabById(labId)!), labId).toMatchObject({ kind: "none", needsSolver: false });
+      expect(getLabRunInfo(getLabById(labId)!), labId).toMatchObject({ kind: "none" });
     }
+  });
+
+  it("names the solver and machine of a lab that was run apart from the others", () => {
+    const { testedWith } = tested("randomization-advanced-1");
+    expect(testedWith).toMatchObject({ solver: "Z3 5.5.0", platform: "Linux on x86-64", verilator: "5.052" });
+    expect(tested("common-1").testedWith.solver).toBeUndefined();
   });
 
   it("returns null for a lab nobody wrote an entry for", () => {

@@ -25,11 +25,21 @@ The test asked for IPv6 and got an empty IPv4 packet. `randomize()` returned 0, 
 
 ## Run it
 
-The steps are self-checked: the lab page records your progress, but it does not run the code. Run the files on your own simulator, one that supports constrained randomization (`randomize() with`, `constraint_mode()` and size constraints on dynamic arrays). Verilator 5.052 builds the files, but it passes constraints to the Z3 solver when the program runs, so install Z3 first. Without Z3 every `randomize()` fails, IPV4 and RAW included. The lab was not run with Z3 here.
+The steps are self-checked: the lab page records your progress, but it does not run the code. Run the files on your own simulator, one that supports constrained randomization (`randomize() with`, `constraint_mode()` and size constraints on dynamic arrays). Verilator 5.052 builds the files, but it passes constraints to the Z3 solver when the program runs, so install Z3 first. Without Z3 every `randomize()` fails, IPV4 and RAW included.
 
 1. Compile `packet.sv` and then `test.sv` in one compilation, in your simulator's SystemVerilog mode.
 2. Run the top module `tb_top`.
 3. To replay a run exactly, pass the same seed with your simulator's seed option (the option name is tool-specific; IEEE 1800 does not define one).
+
+**Free tool: Verilator.** These commands build and run the files as downloaded. They were run with Verilator 5.052 and Z3 5.5.0. [Set up a simulator](/practice/setup) has the install steps for both.
+
+```bash
+verilator --binary -j 4 -Wno-fatal \
+  packet.sv test.sv --top-module tb_top
+./obj_dir/Vtb_top
+```
+
+On Verilator: Your RAW lengths may differ with the seed. The payload size is wrong on this tool: Verilator 5.052 solves the size in a call to `randomize() with { ... }` but does not resize the dynamic array, so it prints 0 where the guide shows the length. A plain `randomize()` resizes it. Verilator also prints an `UNSATCONSTR` warning for every constraint in the conflict: do step 2 by hand first, then compare your list with it.
 
 ## Your Mission
 

@@ -18,7 +18,8 @@
  * arguments. Practice pages are named by route only: their titles and kinds
  * come from the practice map (getPracticePage in src/lib/practice-links.ts),
  * so a route and the Practice Hub can never disagree (NB4 request 8). That map
- * is server data, so client components import only types from here; the
+ * is server data, so client components import only types from here (the
+ * milestone names they need are in src/lib/milestones.ts); the
  * chosen route and the position on a route live in
  * src/lib/learning-route-state.ts.
  */
@@ -26,6 +27,7 @@
 import type { Module as CurriculumTier } from '@/lib/curriculum-data';
 import { cleanLessonTitle, lessonHref, lessonKey, moduleCode } from '@/lib/curriculum-overview';
 import { isRouteId, routeAnchor, type RouteId } from '@/lib/learning-route-state';
+import { MILESTONES, milestoneName, type Milestone, type MilestoneId } from '@/lib/milestones';
 import {
   PRACTICE_KIND_LABELS as PRACTICE_MAP_KIND_LABELS,
   getPracticePage,
@@ -33,22 +35,13 @@ import {
 } from '@/lib/practice-links';
 import { EXPERT_INDEX_HREF, INTERVIEW_PREP_HREF, PLACEMENT_QUIZ_HREF } from '@/lib/site-links';
 
-export { isRouteId };
-export type { RouteId };
+export { isRouteId, MILESTONES, milestoneName };
+export type { Milestone, MilestoneId, RouteId };
 export { EXPERT_INDEX_HREF, INTERVIEW_PREP_HREF, PLACEMENT_QUIZ_HREF };
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-
-export type MilestoneId = 'M0' | 'M1' | 'M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8';
-
-export interface Milestone {
-  id: MilestoneId;
-  name: string;
-  /** The lab that practises the milestone, when one exists (it may still be coming soon). */
-  lab?: string;
-}
 
 /**
  * Practice linked from a route step. Labs are named by registry id and take
@@ -117,28 +110,6 @@ export interface LearningRoute {
   /** Primary call to action. Without an href it opens the route's first lesson. */
   cta: { label: string; href?: string };
   steps: RouteStep[];
-}
-
-// ---------------------------------------------------------------------------
-// Milestones (docs/audit/2026-10-03-learning-outcomes/tb-mastery-progression.md)
-// ---------------------------------------------------------------------------
-
-export const MILESTONES: readonly Milestone[] = [
-  { id: 'M0', name: 'Self-checking directed testbench', lab: 'simple-dut-1' },
-  { id: 'M1', name: 'Race-aware interface testbench with clocking blocks', lab: 'constructs-1' },
-  { id: 'M2', name: 'Reusable UVM agent, active and passive', lab: 'uvm-mini-capstone' },
-  { id: 'M3', name: 'Reference-model scoreboard with end-of-test accounting', lab: 'scoreboard-reference-model' },
-  { id: 'M4', name: 'Coverage-driven environment with a closure loop', lab: 'coverage-advanced-1' },
-  { id: 'M5', name: 'Multi-agent environment with virtual sequences', lab: 'multi-agent-vseq' },
-  { id: 'M6', name: 'Out-of-order, ID-aware protocol verification', lab: 'axi-scoreboard-lab' },
-  { id: 'M7', name: 'RAL-integrated environment with a predictor', lab: 'ral-build-1' },
-  { id: 'M8', name: 'Subsystem or SoC capstone: reset, errors, concurrency, closure', lab: 'dma-capstone-1' },
-];
-
-const milestoneById = new Map(MILESTONES.map((m) => [m.id, m]));
-
-export function milestoneName(id: string): string {
-  return milestoneById.get(id as MilestoneId)?.name ?? id;
 }
 
 // ---------------------------------------------------------------------------
@@ -647,7 +618,7 @@ export function validateRoutes(
       }
 
       for (const ms of step.milestones ?? []) {
-        if (!milestoneById.has(ms)) problems.push(`${where}: unknown milestone ${ms}`);
+        if (!MILESTONES.some((m) => m.id === ms)) problems.push(`${where}: unknown milestone ${ms}`);
         const fed = step.modules.some((ref) => byId.get(ref.id)?.milestones.includes(ms));
         if (!fed) problems.push(`${where}: milestone ${ms} is not fed by any of the step's modules`);
       }

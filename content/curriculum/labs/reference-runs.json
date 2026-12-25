@@ -61,7 +61,7 @@
         },
         {
           "name": "arb_random_test",
-          "reason": "It calls constrained randomize(), which Verilator passes to the Z3 solver, and its results depend on the random stream."
+          "reason": "It calls constrained randomize(), which Verilator passes to the Z3 solver, and the pinned Verilator image has none. Run by hand with Z3 5.5.0, it ended clean."
         }
       ],
       "runs": [

@@ -23,6 +23,12 @@ const testedWithSchema = z.object({
   uvmCore: z.string().min(1),
 }).strict();
 
+/** What a lab's own runs used, where that differs from the file's testedWith. */
+const labTestedWithSchema = testedWithSchema.partial().extend({
+  /** The constraint solver, with its version, for a lab whose randomize() calls need one. */
+  solver: z.string().min(1).optional(),
+}).strict();
+
 const labRunSchema = z.object({
   /** The compile unit in compile-units.json; the first run is the learner's own files. */
   unit: z.string().min(1),
@@ -39,6 +45,7 @@ const testedLabSchema = z.object({
   uvm: z.boolean(),
   flags: z.array(z.string().min(1)).optional(),
   args: z.array(z.string().min(1)).optional(),
+  testedWith: labTestedWithSchema.optional(),
   /** What differs on this tool, or what a run cannot show. */
   note: z.string().min(1).optional(),
   runs: z.array(labRunSchema).min(1),
@@ -49,8 +56,6 @@ const untestedLabSchema = z.object({
   reason: z.string().min(1),
   /** What to use instead. */
   instead: z.string().min(1),
-  /** True when the reason is the test machine and not the tool. */
-  needsSolver: z.boolean().optional(),
 }).strict();
 
 export const labRunCommandsSchema = z.object({
@@ -68,14 +73,14 @@ export interface LabRun {
 export type LabRunInfo =
   | {
     kind: "tested";
-    testedWith: z.infer<typeof testedWithSchema>;
+    testedWith: z.infer<typeof testedWithSchema> & { solver?: string };
     uvm: boolean;
     note?: string;
     /** The learner's files as downloaded. */
     starter: LabRun;
     solution: LabRun | null;
   }
-  | { kind: "none"; reason: string; instead: string; needsSolver: boolean };
+  | { kind: "none"; reason: string; instead: string };
 
 interface CompileUnit {
   name: string;
@@ -95,7 +100,7 @@ export function getLabRunInfo(lab: Pick<LabManifest, "id" | "assetLocation">): L
   const entry = data.labs[lab.id];
   if (!entry) return null;
   if (!("runs" in entry)) {
-    return { kind: "none", reason: entry.reason, instead: entry.instead, needsSolver: entry.needsSolver ?? false };
+    return { kind: "none", reason: entry.reason, instead: entry.instead };
   }
 
   const labUnits = units[lab.assetLocation.replace(LABS_ROOT, "")] ?? [];
@@ -111,7 +116,7 @@ export function getLabRunInfo(lab: Pick<LabManifest, "id" | "assetLocation">): L
   const solution = entry.runs.find((run) => run.unit === "solution");
   return {
     kind: "tested",
-    testedWith: data.testedWith,
+    testedWith: { ...data.testedWith, ...entry.testedWith },
     uvm: entry.uvm,
     note: entry.note,
     starter: toRun(entry.runs[0]),

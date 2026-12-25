@@ -10,7 +10,8 @@
  *
  * Each lab runs in a copy of the workspace a learner downloads: the files its
  * lab.json lists and nothing else. Needs verilator on the PATH, and UVM_HOME
- * pointing at uvm-core for the UVM labs (see /practice/setup).
+ * pointing at uvm-core for the UVM labs (see /practice/setup). A lab whose
+ * entry names a solver in testedWith also needs z3 on the PATH.
  * Run it again after any change to a lab's files, compile unit or run entry,
  * and copy the new lines into run-commands.json.
  */

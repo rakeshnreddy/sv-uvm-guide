@@ -17,10 +17,12 @@ import {
   PLAYGROUND_UVM_VERSIONS,
   PLAYGROUND_VERILATOR,
   RAND_NO_SOLVER_OUTPUT,
+  RAND_OUTPUT,
   RAND_RUN,
   RAND_TB_SV,
   SETUP_DOCS,
   SETUP_TESTED,
+  SETUP_TESTED_SOLVER,
   UVM_GET,
   UVM_OUTPUT,
   UVM_RUN,
@@ -91,7 +93,7 @@ export default function SimulatorSetupPage() {
           </ul>
           <h3>What was tested</h3>
           <p>
-            The output on this page was captured on {SETUP_TESTED.date} with Verilator {SETUP_TESTED.verilator} and
+            Except for <Jump to="solver">one run with Z3</Jump>, the output on this page was captured on {SETUP_TESTED.date} with Verilator {SETUP_TESTED.verilator} and
             uvm-core {SETUP_TESTED.uvmCore}, on {SETUP_TESTED.platform}. The install commands come from each tool’s
             official documentation and were not run for this page. That includes every Linux and Windows step. Nothing
             was run on EDA Playground.
@@ -180,9 +182,13 @@ export default function SimulatorSetupPage() {
           <CodeBlock fileName="rand_tb.sv" code={RAND_TB_SV} />
           <CodeBlock language="bash" code={RAND_RUN} />
           <p>
-            With Z3 you should get a <code>PASS</code> line with a length from 1 to 16. That run was not captured here,
-            because the test machine has no Z3. Without a solver the code still builds, and <code>randomize()</code>{' '}
-            fails when it runs. This is the start of that output:
+            This run was made on {SETUP_TESTED_SOLVER.date} with {SETUP_TESTED_SOLVER.solver}, on{' '}
+            {SETUP_TESTED_SOLVER.platform}. Your length may be any value from 1 to 16:
+          </p>
+          <CodeBlock language="text" fileName="Output with Z3" code={RAND_OUTPUT} />
+          <p>
+            Without a solver the code still builds, and <code>randomize()</code> fails when it runs. This is the start
+            of that output:
           </p>
           <CodeBlock language="text" fileName="Output without Z3" code={RAND_NO_SOLVER_OUTPUT} />
           <p>

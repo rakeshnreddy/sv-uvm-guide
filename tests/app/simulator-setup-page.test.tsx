@@ -11,7 +11,7 @@ import { findTopicBySlug } from '@/lib/curriculum-data';
 import { requirePracticePage } from '@/lib/practice-links';
 import { SIMULATOR_SETUP_HREF } from '@/lib/site-links';
 
-const OUTPUTS = [setup.COUNTER_OUTPUT, setup.COUNTER_BUG_OUTPUT, setup.RAND_NO_SOLVER_OUTPUT, setup.UVM_OUTPUT];
+const OUTPUTS = [setup.COUNTER_OUTPUT, setup.COUNTER_BUG_OUTPUT, setup.RAND_OUTPUT, setup.RAND_NO_SOLVER_OUTPUT, setup.UVM_OUTPUT];
 const TEXTS = (Object.values(setup) as unknown[]).filter((value): value is string => typeof value === 'string');
 
 /** The 1-based line of `code` that holds `text`. */
@@ -57,6 +57,8 @@ describe('/practice/setup', () => {
   it('says what was tested and marks the platforms that were not', () => {
     const { container } = render(<SimulatorSetupPage />);
     expect(container).toHaveTextContent('Verilator 5.052 and uvm-core 2020.3.1, on macOS');
+    expect(container).toHaveTextContent('Except for one run with Z3, the output on this page was captured on 24 December 2026');
+    expect(container).toHaveTextContent('This run was made on 25 December 2026 with Z3 5.5.0, on Linux on x86-64.');
     expect(screen.getByRole('heading', { name: 'Linux (not tested here)' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Windows (not tested here)' })).toBeInTheDocument();
     expect(container).toHaveTextContent('Nothing was run on EDA Playground.');
@@ -75,6 +77,7 @@ describe('/practice/setup', () => {
     expect(setup.COUNTER_OUTPUT).toContain(`tb.sv:${lineOf(setup.COUNTER_TB_SV, '$finish')}:`);
     expect(setup.COUNTER_BUG_OUTPUT).toContain(`tb.sv:${lineOf(setup.COUNTER_TB_SV, '$error')}:`);
     expect(setup.COUNTER_SV).toContain("4'd1");
+    expect(setup.RAND_OUTPUT).toContain(`rand_tb.sv:${lineOf(setup.RAND_TB_SV, '$finish')}:`);
     expect(setup.RAND_NO_SOLVER_OUTPUT.split('\n')[0]).toBe('VlRProcess::open: execvp(z3): No such file or directory');
     expect(setup.RAND_NO_SOLVER_OUTPUT).toContain(`rand_tb.sv:${lineOf(setup.RAND_TB_SV, '$error')}:`);
     expect(setup.UVM_OUTPUT).toContain(`hello_uvm.sv(${lineOf(setup.HELLO_UVM_SV, '`uvm_info')})`);

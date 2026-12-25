@@ -11,8 +11,9 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { ArchitectureDiagram, SequenceDiagram, TimingDiagram } from '@/components/mdx/DiagramKit';
 import { BlockDiagram, legendEntries, legendItems, nodeKindTags, roleKeyEntries, scrollEdges, whenPhoneOverflows, type DiagramNodeKind } from '@/components/visual-system/BlockDiagram';
 import { figureRoleOf } from '@/components/visual-system/figure-colours';
+import { SequenceDiagram as BareSequenceDiagram } from '@/components/visual-system/SequenceDiagram';
 import { StepWaveform } from '@/components/visual-system/StepWaveform';
-import { layoutGridDiagram, layoutSequence, NODE_SUBLABEL_FONT, nodeTextLayout, phoneMinWidth, pointAlong, readableMinWidth, smallestSequenceText } from '@/components/visual-system/diagram-layout';
+import { layoutGridDiagram, layoutSequence, MIN_RENDER_SCALE, scrollMinWidth, NODE_SUBLABEL_FONT, nodeTextLayout, phoneMinWidth, pointAlong, readableMinWidth, smallestSequenceText } from '@/components/visual-system/diagram-layout';
 import { textWidth } from '@/components/visual-system/text-metrics';
 import { mdxComponents } from '@/generated/mdx-component-registry';
 
@@ -314,7 +315,9 @@ describe('MDX diagram kit', () => {
       expect(fades.map((f) => f.getAttribute('data-scroll-fade'))).toEqual(['left', 'right']);
       for (const f of fades) {
         expect(f).toHaveAttribute('aria-hidden', 'true');
-        expect(f).toHaveClass('pointer-events-none', 'absolute', 'sm:hidden', 'print:hidden');
+        expect(f).toHaveClass('pointer-events-none', 'absolute', 'print:hidden');
+        // Measured and overflowing: the fade is the cue at 640 px and up too.
+        expect(f).not.toHaveClass('sm:hidden');
         expect(f.style.maxWidth).toBe(whenPhoneOverflows('1.5rem'));
       }
       // At the start: the right fade shows, the left one does not.
@@ -329,6 +332,7 @@ describe('MDX diagram kit', () => {
       const { container: c2, unmount: u2 } = render(<ArchitectureDiagram title="Wide on desktop" caption="c" nodes={wideNodes} />);
       expect(c2.querySelector('[data-scroll-hint]')).toHaveTextContent('Scroll for the rest →');
       expect(c2.querySelectorAll('[data-scroll-fade]')).toHaveLength(2);
+      for (const f of c2.querySelectorAll('[data-scroll-fade]')) expect(f).toHaveClass('sm:hidden');
       u2();
       // The sequence kit takes the same cues.
       scrollWidth.mockReturnValue(900);
@@ -345,6 +349,8 @@ describe('MDX diagram kit', () => {
       expect(server).toContain('data-scroll-hint');
       expect(server).toContain('Scroll for the rest →');
       expect(server.match(/data-scroll-fade/g)).toHaveLength(2);
+      // Before a measurement no fade shows on a wide screen, where most drawings fit.
+      expect(server.match(/sm:hidden/g)).toHaveLength(3);
       // Hydrating that markup (the first client render, before any measurement) finds nothing to change: no hydration warning.
       for (const observer of [undefined, class { observe() {} disconnect() {} }]) {
         vi.stubGlobal('ResizeObserver', observer);
@@ -458,6 +464,27 @@ describe('MDX diagram kit', () => {
     expect(svg.style.getPropertyValue('--kit-phone-min-w')).toBe(`${Math.max(Math.round((320 * width) / 330), Math.ceil((width * 11) / 10.5))}px`);
     expect(svg).toHaveClass('max-sm:!min-w-[var(--kit-phone-min-w)]');
     expect(svg.parentElement).toHaveAttribute('data-phone-floor');
+  });
+
+  it('SequenceDiagram stays whole where it fits its frame and scrolls at MIN_RENDER_SCALE where it does not', () => {
+    // Where the frame (100%) is at least the first width the subtraction is 0 or less, so the first width stands; the
+    // browser does the arithmetic, and this checks the rule it is given.
+    const minWidthOf = (container: HTMLElement) => container.querySelector('svg')!.style.minWidth;
+    const widthOf = (container: HTMLElement) => Number(container.querySelector('svg')!.getAttribute('viewBox')!.split(' ')[2]);
+    const participants = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({ id, label: `participant ${id}` }));
+    const messages = participants.slice(1).map((p, i) => ({ from: participants[i].id, to: p.id, label: 'write(tr) with a long label' }));
+    expect(scrollMinWidth(840, 1044)).toBe('max(840px, min(1044px, (840px - 100%) * 1000))');
+    expect(scrollMinWidth(840, 800)).toBe(840);
+
+    const { container, unmount } = render(<SequenceDiagram title="Seven" caption="c" participants={participants} messages={messages} />);
+    const wide = Math.ceil(widthOf(container) * MIN_RENDER_SCALE);
+    expect(wide).toBeGreaterThan(840);
+    expect(minWidthOf(container)).toBe(scrollMinWidth(840, wide));
+    unmount();
+
+    // Inside an interactive (no phone floor) the drawing shrinks as before.
+    const { container: bare } = render(<BareSequenceDiagram title="Seven" participants={participants} messages={messages} />);
+    expect(minWidthOf(bare)).toBe('840px');
   });
 
   it('TimingDiagram renders signals and flags values that do not fit the edge count', () => {
